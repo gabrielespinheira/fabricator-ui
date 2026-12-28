@@ -160,7 +160,7 @@ npx fabcli@latest mcp init --client claude
 | `--verbose`               | Print the underlying commands as they run                                                            |
 | `FABRICATOR_REGISTRY_URL` | Another registry host, such as `http://localhost:4000`; `https://fabricator.sharphaw.com` by default |
 
-The CLI runs a pinned version of the shadcn CLI to resolve and write registry items, so `components.json` stays compatible with it. See [Registry](https://fabricator.sharphaw.com/docs/registry).
+The CLI installs Fabricator packages or source directly. Existing `components.json` files and the [registry](https://fabricator.sharphaw.com/docs/registry) remain compatible with the shadcn CLI. For other registries, the CLI prints a command to run separately and exits without installing anything.
 
 ## License
 

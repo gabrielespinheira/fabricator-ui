@@ -5,7 +5,6 @@ import { Emoji } from "@fabricator-ui/icons/emoji"
 import type { UIMessage } from "ai"
 import { toast } from "sonner"
 
-import { createChat } from "@/lib/ai"
 import { type MessagePartRenderProps } from "@/components/message-parts"
 import {
   Example,
@@ -75,63 +74,6 @@ type MessagePartsMessage = UIMessage<
   MessagePartsData,
   MessagePartsTools
 >
-
-const messagePartsChat = createChat<MessagePartsMessage>()
-  .user("Can you review this screenshot and check the deployment?", {
-    files: [
-      {
-        mediaType: "image/jpeg",
-        filename: "checkout-error.jpg",
-        url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=80",
-      },
-    ],
-  })
-  .assistant(({ writer }) => {
-    writer.reasoning(
-      "The user included an image and asked for deployment status, so I should inspect the screenshot context and call the deployment health tool before answering."
-    )
-
-    const deployment = writer.tool("getDeploymentHealth", {
-      title: "Checking deployment health",
-      input: {
-        project: "checkout",
-        region: "iad1",
-      },
-    })
-
-    deployment.output({
-      status: "healthy",
-      p95: 186,
-      errors: 2,
-      recommendation: "Keep the deployment live and monitor error rate.",
-    })
-
-    writer.data({
-      type: "data-deployment",
-      id: "deployment-health",
-      data: {
-        status: "healthy",
-        region: "iad1",
-        latency: 186,
-      },
-    })
-    writer.text(
-      "The deployment looks healthy. P95 latency is **186ms** with **2 recent errors**, so I would keep it live and monitor error rate for the next 15 minutes."
-    )
-    writer.sourceUrl({
-      sourceId: "source-deployment-docs",
-      title: "Deployment health checks",
-      url: "https://vercel.com/docs/deployments",
-    })
-    writer.sourceDocument({
-      sourceId: "source-runbook",
-      title: "Checkout release runbook",
-      filename: "checkout-release-runbook.md",
-      mediaType: "text/markdown",
-    })
-  })
-
-const messagePartsMessages = messagePartsChat.get()
 
 type MessagePartsPart = MessagePartsMessage["parts"][number]
 

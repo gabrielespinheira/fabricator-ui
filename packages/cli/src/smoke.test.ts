@@ -54,24 +54,22 @@ describe.skipIf(!existsSync(bin))("built CLI (node dist/index.js)", () => {
     expect(run(["--version"]).trim()).toMatch(/^\d+\.\d+\.\d+/)
   })
 
-  it("prints the exact shadcn command for init --dry-run", () => {
+  it("prints the Fabricator commands for init --dry-run", () => {
     const dir = realpathSync(
       mkdtempSync(path.join(tmpdir(), "fabricator-smoke-"))
     )
     try {
       const output = run(["init", "--dry-run", "-t", "next"], dir)
       expect(output).toContain(
-        `init "https://fabricator.sharphaw.com/init?base=base&preset=fabricator&template=next" --template next --base base --cwd ${dir}`
+        `npx fabcli@latest init --distribution source --preset 'https://fabricator.sharphaw.com/init?base=base&preset=fabricator&template=next' --template next --base base --cwd ${dir}`
       )
-      expect(output).toContain(
-        `add @fabricator/button --overwrite --yes --cwd ${path.join(dir, "next-app")}`
-      )
+      expect(output).not.toContain("--overwrite")
 
       const local = run(["init", "--dry-run"], dir, {
         FABRICATOR_REGISTRY_URL: "http://localhost:4000/",
       })
       expect(local).toContain(
-        '"http://localhost:4000/init?base=base&preset=fabricator"'
+        "'http://localhost:4000/init?base=base&preset=fabricator'"
       )
 
       const lucide = run(

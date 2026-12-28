@@ -2,10 +2,10 @@ import { Command } from "commander"
 import { z } from "zod"
 
 import pkg from "../../package.json" with { type: "json" }
+import { captureRegistry, exitLike, runRegistry } from "../registry/run"
 import { getBaseFromStyle } from "../utils/config"
 import { getHtmlBaseUrl } from "../utils/html"
 import { highlight, logger } from "../utils/logger"
-import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
 import { type Base, formatBases, isBase } from "../utils/urls"
 import {
   fail,
@@ -65,7 +65,7 @@ export async function docs(
       "--cwd",
       cwd,
     ]
-    return exitLike(await runShadcn(args, { echo: !rawOptions.json }))
+    return exitLike(await runRegistry(args, { echo: !rawOptions.json }))
   }
 
   const base =
@@ -75,9 +75,8 @@ export async function docs(
   if (!isBase(base))
     fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
 
-  // Resolution stays in shadcn: `shadcn view` fetches the items, we only read their links.
   const addresses = resolveReadAddresses(cwd, components)
-  const result = await captureShadcn(["view", ...addresses, "--cwd", cwd])
+  const result = await captureRegistry(["view", ...addresses, "--cwd", cwd])
   if (result.code !== 0 || result.signal) {
     process.stderr.write(result.stdout + result.stderr)
     return exitLike(result)
@@ -87,7 +86,7 @@ export async function docs(
   try {
     items = JSON.parse(result.stdout) as unknown[]
   } catch {
-    fail("Could not read the registry response from shadcn view.")
+    fail("Could not parse registry items.")
   }
 
   const byName = new Map(
@@ -184,7 +183,7 @@ export function createDocsCommand(): Command {
       "-c, --cwd <cwd>",
       "the working directory (default: current directory)"
     )
-    .option("--upstream", "show the upstream shadcn/ui docs instead")
+    .option("--upstream", "print the command for upstream documentation")
     .option(
       "--html",
       "print the docs examples as HTML for wireframes (@fabricator-ui/html)"

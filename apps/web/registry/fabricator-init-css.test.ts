@@ -1,14 +1,12 @@
 import path from "node:path"
 import { NextRequest } from "next/server"
-import { transformCss } from "@shadcn/registry/internal/updaters/update-css"
-import { transformCssVars } from "@shadcn/registry/internal/updaters/update-css-vars"
-import tailwindcss from "@tailwindcss/postcss"
-import postcss from "postcss"
 import {
-  configSchema,
   type RegistryItem,
   registryItemSchema,
-} from "shadcn/schema"
+} from "@fabricator-ui/setup/schema"
+import { installSourceCss } from "@fabricator-ui/setup/source-css"
+import tailwindcss from "@tailwindcss/postcss"
+import postcss from "postcss"
 import { describe, expect, it } from "vitest"
 
 import { GET } from "@/app/(app)/(create)/init/route"
@@ -20,26 +18,6 @@ import { DEFAULT_LOOK } from "./fabricator/look"
 
 // The web app's folder, so the test runs from any working directory.
 const WEB = path.resolve(import.meta.dirname, "..")
-
-const config = configSchema.parse({
-  style: "base-nova",
-  rsc: true,
-  tsx: true,
-  tailwind: { css: "globals.css", baseColor: "neutral", cssVariables: true },
-  aliases: { components: "@/components", utils: "@/lib/utils" },
-  resolvedPaths: Object.fromEntries(
-    [
-      "cwd",
-      "tailwindConfig",
-      "tailwindCss",
-      "utils",
-      "components",
-      "lib",
-      "hooks",
-      "ui",
-    ].map((key) => [key, WEB])
-  ),
-})
 
 describe("Fabricator init CSS", () => {
   for (const base of ["base"] as const) {
@@ -53,12 +31,9 @@ describe("Fabricator init CSS", () => {
             look: { ...DEFAULT_LOOK, surface },
           }
         )
-        const css = await transformCssVars(
-          '@import "tailwindcss" source(none);',
-          payload.cssVars,
-          config,
-          { tailwindVersion: "v4" }
-        )
+        const css = installSourceCss('@import "tailwindcss" source(none);', [
+          payload,
+        ])
         const result = await postcss([tailwindcss()]).process(
           `${css}\nbody { @apply bg-background text-foreground; }\n.card { @apply bg-card; }\n.popover { @apply bg-popover; }\n.sidebar { @apply bg-sidebar; }`,
           { from: path.join(WEB, "init-regression.css") }
@@ -148,24 +123,7 @@ async function installCss(
   payload: RegistryItem,
   input = '@import "tailwindcss" source(none);'
 ) {
-  // The resolver merges dependency tokens before the init payload's overrides.
-  const cssVars = {
-    theme: {
-      ...FABRICATOR_FOUNDATIONS.cssVars.theme,
-      ...payload.cssVars?.theme,
-    },
-    light: {
-      ...FABRICATOR_FOUNDATIONS.cssVars.light,
-      ...payload.cssVars?.light,
-    },
-    dark: { ...FABRICATOR_FOUNDATIONS.cssVars.dark, ...payload.cssVars?.dark },
-  }
-  let css = await transformCssVars(input, cssVars, config, {
-    tailwindVersion: "v4",
-    overwriteCssVars: true,
-  })
-  css = await transformCss(css, FABRICATOR_FOUNDATIONS.css)
-  return transformCss(css, payload.css ?? {})
+  return installSourceCss(input, [FABRICATOR_FOUNDATIONS, payload], true)
 }
 
 async function compileConsumerCss(css: string) {

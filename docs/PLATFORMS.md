@@ -33,6 +33,8 @@ The device, check, and build commands are in the [demo README](../demos/README.m
 
 ## Web
 
+The site, desktop renderers and copied React components share the Fabricator compiler. Expo uses the native catalog, Uniwind and its own peer versions. Preserve nested `lib/fabricator/` paths when installing native sources, since a platform model can share a filename with its cross-platform counterpart.
+
 - Web, Electron and Tauri share the Base UI implementation.
 - The CLI sets up Next.js, Vite, React Router, TanStack Start, Astro and Laravel, on React 19 and Tailwind 4. Installation guides: `apps/web/content/docs/installation/`.
 

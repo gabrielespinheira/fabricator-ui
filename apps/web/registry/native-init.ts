@@ -1,8 +1,8 @@
 // What `fabcli init` installs in a React Native project, for a look. The
-// CLI writes components.json first, because `shadcn add` needs it to resolve the
+// CLI uses the planned components.json to resolve the
 // `@fabricator` dependency below.
 
-import { type RegistryItem } from "shadcn/schema"
+import { type RegistryItem } from "@fabricator-ui/setup/schema"
 
 import { ICON_STYLES } from "@/registry/fabricator/icon-style"
 import { type FabricatorLook, parseLook } from "@/registry/fabricator/look"

@@ -8,7 +8,7 @@ import {
   iconLibraries,
   type IconLibraryName,
   parseUsageTemplate,
-} from "shadcn/icons"
+} from "@fabricator-ui/setup/icons"
 import { z } from "zod"
 
 import type { ComponentsJson } from "../utils/config"

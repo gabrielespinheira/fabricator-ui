@@ -714,7 +714,6 @@
   {
     "name": "message-scroller",
     "type": "registry:ui",
-    "dependencies": ["@shadcn/react"],
     "registryDependencies": [
       "badge",
       "button",

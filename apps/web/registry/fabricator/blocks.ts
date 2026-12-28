@@ -1,4 +1,4 @@
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 // Fabricator's screen blocks: whole pages people install and adapt. Sources
 // live in registry/fabricator/shared/blocks/<name>/ (per-base parts under

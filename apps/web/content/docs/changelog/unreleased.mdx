@@ -70,6 +70,12 @@ updated:
   - tool-call
 ---
 
+## Independent installation and Tailwind 4
+
+Fabricator UI now builds and installs its own components, registry and Tailwind utilities. Package apps keep their compiled styles and can override them with ordinary Tailwind classes. Message Scroller, Thread and Agent Chat include their scrolling behavior.
+
+**Breaking CLI change.** The CLI and MCP server return a separate command for third-party registries and `--upstream`. Split mixed requests before running them. Existing source projects keep their aliases, theme and other registry entries. Leave legacy CSS imports in place until you have migrated any utilities your app uses.
+
 ## New components
 
 ### Agent Chat

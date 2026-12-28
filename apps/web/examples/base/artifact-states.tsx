@@ -52,7 +52,6 @@ export function ArtifactStates() {
         aspectRatio="4 / 3"
         title="Poster"
         error={{ message: "The image service timed out" }}
-        retry={() => {}}
       >
         <ArtifactHeader>
           <ArtifactIcon>

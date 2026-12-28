@@ -120,7 +120,7 @@ export { DialogContent }
 - **Placeholder** (`cn-<component>[-<part>][-variant-<v>|-size-<s>]`): anything a style could change: radius, colour, border, shadow, spacing, height, gap, type, focus ring, invalid state, timing, cursor.
 - **Placeholders compile only as string literals** in a `className` attribute (directly or as a `cn(...)` argument there) or a `cva(...)` call. One in a ternary, an `&&`, a variable or a `cn(...)` outside a `className` ships unreplaced; a part handed over as a prop or a map (DayPicker's `classNames`) takes a `cva` constant, as Calendar's do. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:control-sm`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
 - Every placeholder needs a rule in the style map. Nothing lints it, so check the compiled class list.
-- State variants come from `shadcn/tailwind.css` (`data-open:`, `data-checked:`, `data-disabled:`, …), which match Base UI's attributes.
+- State variants come from `registry/fabricator/tailwind.ts` (`data-open:`, `data-checked:`, `data-disabled:`, …), which match Base UI's attributes.
 - Install-time markers stay literal for the CLI: `cn-menu-target`, `cn-menu-translucent`, `cn-font-heading`, `cn-rtl-flip`, `cn-logical-sides`.
 
 **Writing the rules**
@@ -461,7 +461,7 @@ Report each applicable line as passed, or name what wasn't run and why.
 
 - [ ] The web source has the change, the look is in the style map with its why-comments, and no rule writes a fixed size, colour or duration.
 - [ ] Logic lives in a tested model; `bun run check` and `bun run test` pass.
-- [ ] A full `bun run registry:build` ran; `shadcn add --dry-run` succeeds against the local registry for each base.
+- [ ] A full `bun run registry:build` ran; `fabcli add --dry-run` succeeds against the local registry for each base.
 - [ ] Examples cover every variant, size and state; new ones are named `<component>-example` or `<component>-<intent>` and indexed with `registry:build --examples`.
 - [ ] The component has one docs page, `apps/web/content/docs/components/<name>.mdx`, with Preview, Installation (CLI + Manual), Usage, Composition, Examples, API reference and Accessibility Its previews and code show the React web component; when the native version differs, `bun run native:differences` regenerated the React Native differences guide. Document setup helpers, bundled parts and compatibility adapters in their owning guide and keep their original install paths.
 - [ ] Seen in the running site: light and dark, each affected density and motion speed, keyboard only, phone and desktop widths, the longest and empty content, axe clean.

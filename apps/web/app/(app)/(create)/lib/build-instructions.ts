@@ -10,6 +10,7 @@ import {
   getInheritedHeadingFontValue,
 } from "@/registry/config"
 import { getFabricatorRegistryUrl } from "@/registry/fabricator"
+import { toFabricatorStylesheet } from "@/registry/fabricator/foundations"
 
 // Builds step-by-step markdown instructions for manually setting up a project.
 export function buildInstructions(config: DesignSystemConfig) {
@@ -87,7 +88,7 @@ function buildCssSection(
     \`\`\`css
     @import "tailwindcss";
     @import "tw-animate-css";
-    @import "shadcn/tailwind.css";
+    ${toFabricatorStylesheet({ light: ":root", dark: ".dark" })}
 
     @theme inline {
       --font-sans: var(--font-sans);

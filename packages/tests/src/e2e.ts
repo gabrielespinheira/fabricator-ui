@@ -72,7 +72,7 @@ const env = {
   BUN_CONFIG_REGISTRY: LOCAL_NPM,
   npm_config_registry: LOCAL_NPM,
   pnpm_config_registry: LOCAL_NPM,
-  // Scaffold and install with Bun (the shadcn CLI reads the user agent).
+  // Scaffold and install with Bun.
   npm_config_user_agent: "bun/1.4.0",
   CI: "1",
 }
@@ -529,17 +529,15 @@ export default function App() {
 
 // A plain shadcn project created from ui.shadcn.com, untouched by Fabricator.
 function scaffoldShadcnApp(dir: string) {
-  const shadcnBin = path.join(
-    path.dirname(CLI),
-    "..",
-    "node_modules",
-    "shadcn",
-    "dist",
-    "index.js"
+  // The compatibility client lives outside the workspace and the app.
+  const client = path.join(dir, "client")
+  fs.mkdirSync(client)
+  fs.writeFileSync(
+    path.join(client, "package.json"),
+    JSON.stringify({ private: true, dependencies: { shadcn: "4.24.1" } })
   )
-  const bin = fs.existsSync(shadcnBin)
-    ? shadcnBin
-    : path.join(ROOT, "node_modules/shadcn/dist/index.js")
+  run("bun", ["install"], client)
+  const bin = path.join(client, "node_modules/shadcn/dist/index.js")
   run(
     "node",
     [bin, "init", "-t", "vite", "-n", "app", "--defaults", "-y", "-c", dir],

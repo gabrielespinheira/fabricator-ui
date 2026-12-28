@@ -1,7 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { registryItemSchema } from "@fabricator-ui/setup/schema"
 import { track } from "@vercel/analytics/server"
-import { isPresetCode } from "shadcn/preset"
-import { registryItemSchema } from "shadcn/schema"
 
 import { createRemovedBaseResponse, isRemovedBase } from "@/lib/removed-bases"
 import {
@@ -22,6 +21,7 @@ import {
   isNativeInit,
   parseNativeLook,
 } from "@/registry/native-init"
+import { isPresetCode } from "@/registry/preset"
 import { parseDesignSystemConfig } from "@/app/(app)/(create)/lib/parse-config"
 import { getPresetCode } from "@/app/(app)/(create)/lib/preset-code"
 

@@ -1,3 +1,4 @@
+import type { CssObject } from "@/registry/fabricator/css-object"
 // Fabricator UI foundations: surfaces, interaction overlays, focus, motion,
 // density, scrollbars and scroll fades.
 //
@@ -11,8 +12,6 @@
 // palette for the shadcn token names lives in FABRICATOR_PALETTE below and is
 // only applied by the `fabricator` preset. The colour roles (primary,
 // secondary, info, success, warning, destructive) come from color-roles.ts.
-
-import type { CssObject } from "@/registry/fabricator/css-object"
 import { DENSITY_CSS } from "@/registry/fabricator/density"
 import {
   type CssVars,
@@ -40,6 +39,8 @@ import {
   TYPE_STYLES,
 } from "@/registry/fabricator/type-scale"
 import { CAP_HEIGHT_FIT } from "@/registry/fabricator/typeface"
+
+import { TAILWIND_CSS } from "./tailwind"
 
 export type { CssObject }
 export { FABRICATOR_PALETTE, PALETTE_LINKS, SURFACE_PALETTE_LINKS }
@@ -253,6 +254,7 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     // The icons' style (data-icon-style).
     ...ICON_STYLE_SWITCH_CSS,
     // Eased scroll fades (scroll-fade-*, scroll-fade-inset-*, sticky-fade-*).
+    ...TAILWIND_CSS,
     ...SCROLL_FADE_CSS,
     // An indeterminate Progress: a segment sweeps from before the track's
     // start to past its end. The track is an inline-size container, so cqi is

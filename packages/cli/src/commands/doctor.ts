@@ -3,6 +3,7 @@ import path from "node:path"
 import { EXPO_SDK } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
+import { captureRegistry } from "../registry/run"
 import {
   getPackageDeclaration,
   getPackageOnlyDirectory,
@@ -28,7 +29,6 @@ import {
 } from "../utils/native"
 import { hasCommand } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
-import { captureShadcn } from "../utils/shadcn"
 import {
   fabricatorRegistryTemplate,
   getBaseUrl,
@@ -52,7 +52,7 @@ export interface Check {
   fix?: string
 }
 
-interface ShadcnInfo {
+interface RegistryInfo {
   project?: { tailwindVersion?: string | null; tailwindCss?: string | null }
 }
 
@@ -65,7 +65,7 @@ type PackageJson = Partial<
 
 export interface DoctorInput {
   componentsJson: ReadResult
-  info?: ShadcnInfo
+  info?: RegistryInfo
   infoError?: string
   packageJson?: PackageJson
   /** `undefined` when components.json has no `tailwind.css`; `null` when the file does not exist. */
@@ -301,17 +301,20 @@ export function collectChecks(input: DoctorInput): Check[] {
     } else if (isReactNativeProject(input.packageJson)) {
       // Uniwind's import is checked with the native checks.
     } else if (
+      /@custom-variant\s+data-open\b|@import\s+["']@(?:fab-js|fabricator-ui)\/react\/tailwind\.css/.test(
+        input.css
+      ) ||
       /@import\s+(url\()?\s*["']shadcn\/tailwind\.css["']/.test(input.css)
     ) {
       checks.push({
         status: "pass",
-        label: `${input.cssPath} imports shadcn/tailwind.css`,
+        label: `${input.cssPath} includes the Tailwind variants`,
       })
     } else {
       checks.push({
         status: "fail",
-        label: `${input.cssPath} does not import shadcn/tailwind.css`,
-        fix: `Add ${highlight.info('@import "shadcn/tailwind.css";')} and install the ${highlight.info("shadcn")} package, or run ${highlight.info("fabcli apply")}.`,
+        label: `${input.cssPath} is missing the Tailwind variants`,
+        fix: "Run fabcli apply to install the Fabricator foundations.",
       })
     }
   }
@@ -355,10 +358,10 @@ async function gather(cwd: string): Promise<DoctorInput> {
     : null
 
   if (componentsJson.exists) {
-    const result = await captureShadcn(["info", "--json", "--cwd", cwd])
+    const result = await captureRegistry(["info", "--json", "--cwd", cwd])
     if (result.code === 0) {
       try {
-        input.info = JSON.parse(result.stdout) as ShadcnInfo
+        input.info = JSON.parse(result.stdout) as RegistryInfo
       } catch {
         input.infoError = "unreadable output"
       }

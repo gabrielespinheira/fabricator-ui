@@ -2081,10 +2081,10 @@
   },
   "SquareIcon": {
     "lucide": "SquareIcon",
-    "tabler": "IconSquare",
-    "hugeicons": "SquareIcon",
-    "phosphor": "SquareIcon",
-    "remixicon": "RiStopLine"
+    "tabler": "IconPlayerStopFilled",
+    "hugeicons": "StopIcon",
+    "phosphor": "StopIcon",
+    "remixicon": "RiStopFill"
   },
   "SquarePenIcon": {
     "lucide": "SquarePenIcon",

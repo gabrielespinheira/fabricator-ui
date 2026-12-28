@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.13.1: 846 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.1: 849 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -2189,7 +2189,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### artifact
 
-- `<fab-artifact>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `size` json, `aspect-ratio` string, `display` "fullscreen" | "inline" | "panel" | "pip", `displays` json, `progress` json, `error` json, `approval` "approved" | "denied" | "requested", `artifact` json, `title` string, `id` string, `definition` json, `respond` json, `input` json, `input-complete` boolean, `name` string, `server` string, `output` json, `invalid` string, `text` string, `send` json, `draft` json, `set-playing` json.
+- `<fab-artifact>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `size` json, `aspect-ratio` string, `variant` "card" | "plain", `display` "fullscreen" | "inline" | "panel" | "pip", `displays` json, `progress` json, `error` json, `approval` "approved" | "denied" | "requested", `artifact` json, `title` string, `id` string, `definition` json, `respond` json, `input` json, `input-complete` boolean, `name` string, `server` string, `output` json, `invalid` string, `text` string, `send` json, `draft` json, `set-playing` json.
 - `<fab-artifact-action>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean, `label` string (required).
 - `<fab-artifact-actions>`
 - `<fab-artifact-content>` No children.
@@ -2224,13 +2224,14 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     </fab-artifact-header>
     <fab-artifact-content></fab-artifact-content>
   </fab-artifact>
-  <fab-artifact status="error" title="Poster" error='{"message":"The image service timed out"}'>
+  <fab-artifact status="error" aspect-ratio="4 / 3" title="Poster" error='{"message":"The image service timed out"}'>
     <fab-artifact-header>
       <fab-artifact-icon>
         <fab-icon name="image"></fab-icon>
       </fab-artifact-icon>
       <fab-artifact-title></fab-artifact-title>
     </fab-artifact-header>
+    <fab-artifact-content></fab-artifact-content>
     <fab-artifact-notice></fab-artifact-notice>
   </fab-artifact>
   <fab-artifact status="skipped" approval="denied" title="Poster">
@@ -2242,7 +2243,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     </fab-artifact-header>
     <fab-artifact-notice></fab-artifact-notice>
   </fab-artifact>
-  <fab-artifact status="pending" approval="requested" title="Launch film" aspect-ratio="16 / 9">
+  <fab-artifact status="pending" approval="requested" title="Launch film" aspect-ratio="4 / 3">
     <fab-artifact-header>
       <fab-artifact-icon>
         <fab-icon name="video"></fab-icon>
@@ -2312,12 +2313,12 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### chain-of-thought
 
-- `<fab-chain-of-thought>` `run` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `started-at` number, `ended-at` number, `answering` boolean, `open` boolean, `default-open` boolean, `collapse-on-complete` boolean, `live-edge` number, `keep-mounted` boolean, `narration` "inside" | "interleaved", `components` json.
+- `<fab-chain-of-thought>` `run` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `started-at` number, `ended-at` number, `answering` boolean, `open` boolean, `default-open` boolean, `collapse-on-complete` boolean, `collapse-offscreen` boolean, `live-edge` number, `keep-mounted` boolean, `narration` "inside" | "interleaved", `show-pinned` boolean, `hide-plan` boolean, `expect-work` boolean, `request` slot, `components` json.
 - `<fab-chain-of-thought-content>`
 - `<fab-chain-of-thought-header>` `title` slot, `description` slot, `icon` slot, `actions` slot. No children.
 - `<fab-chain-of-thought-image>` `src` string (required), `alt` string, `caption` slot.
 - `<fab-chain-of-thought-message>` `step` json.
-- `<fab-chain-of-thought-notice>` `severity` "error" | "info" | "warning", `retry-at` number, `live` boolean.
+- `<fab-chain-of-thought-notice>` `severity` "error" | "info" | "warning", `retry-at` number, `live` boolean, `detail` slot.
 - `<fab-chain-of-thought-source>` `source` json (required).
 - `<fab-chain-of-thought-sources>` `query` string.
 - `<fab-chain-of-thought-steps>` `steps` json (required), `components` json.
@@ -2339,7 +2340,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### chat-component
 
-- `<fab-chat-component-line>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `title` slot (required), `description` slot, `action` json, `href` string.
+- `<fab-chat-component-line>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `title` slot (required), `wrap` boolean, `description` slot, `action` json, `href` string.
 - `<fab-chat-component-outlet>` `id` string (required).
 - `<fab-chat-component-step>` `step` json (required), `where` "composer" | "pinned" | "rail" (required).
 - `<fab-chat-component-view>` `step` json (required), `entry` json (required).
@@ -2579,7 +2580,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### questionnaire
 
-- `<fab-questionnaire>` `items` json, `default-item` string, `item` string, `shortcuts` "false" | "letters" | "numbers", `advance-on-select` boolean.
+- `<fab-questionnaire>` `items` json, `default-item` string, `item` string, `shortcuts` "false" | "letters" | "numbers", `advance-on-select` boolean, `variant` "compact" | "default".
 - `<fab-questionnaire-actions>`
 - `<fab-questionnaire-choice>` `default-checked` boolean, `render` slot, `value` string (required), `checked` boolean, `disabled` boolean.
 - `<fab-questionnaire-choice-description>`
@@ -2633,7 +2634,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 - `<fab-test>` `test` json (required).
 - `<fab-test-error>` `error` json (required).
-- `<fab-test-results>` `suites` json (required), `status` "complete" | "error" | "running", `duration` number, `current-test` string, `error` slot, `empty-message` slot, `filter` "all" | "failed" | "skipped", `default-filter` "all" | "failed" | "skipped", `collapse-on-complete` boolean, `open` boolean, `default-open` boolean.
+- `<fab-test-results>` `suites` json (required), `variant` "card" | "line", `command` string, `status` "complete" | "error" | "running", `duration` number, `current-test` string, `error` slot, `empty-message` slot, `filter` "all" | "failed" | "skipped", `default-filter` "all" | "failed" | "skipped", `collapse-on-complete` boolean, `open` boolean, `default-open` boolean.
 - `<fab-test-results-bar>` `counts` json (required).
 - `<fab-test-results-summary>` `counts` json (required).
 - `<fab-test-suite>` `suite` json (required), `default-open` boolean.
@@ -2641,16 +2642,18 @@ const total = round(applyTax(sum(cart.items), cart.region))
 ### thread
 
 - `<fab-thread>` `controller` json (required), `assistant` json, `chain` json, `approvals` "composer" | "inline", `size` "default" | "lg" | "sm", `components` json, `scroll-position` "end" | "last-anchor" | "start".
+- `<fab-thread-activity>` `sections` json.
+- `<fab-thread-activity-row>` `actions` slot.
 - `<fab-thread-assistant-message>` `align` "end" | "start", `size` "default" | "lg" | "sm".
 - `<fab-thread-banner>`
-- `<fab-thread-composer>` `trays` slot.
+- `<fab-thread-composer>` `activity` json, `trays` slot.
 - `<fab-thread-empty>` `placement` "bottom" | "center".
 - `<fab-thread-history>` `loading` boolean, `has-more` boolean, `auto-load` boolean.
 - `<fab-thread-messages>`
 - `<fab-thread-panel>`
 - `<fab-thread-pip>`
 - `<fab-thread-queue>` `level` number, `trays` slot.
-- `<fab-thread-request>`
+- `<fab-thread-request>` `placement` "composer" | "inline".
 - `<fab-thread-scroll-button>` `render` slot, `behavior` "auto" | "instant" | "smooth", `direction` "end" | "start", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `unread-count` number.
 - `<fab-thread-suggestion>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `loading` boolean, `prompt` string (required), `fill` boolean.
 - `<fab-thread-suggestions>` `suggestions` json.
@@ -2660,7 +2663,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### todo-list
 
-- `<fab-todo-list>` `items` json (required), `title` slot, `planning` boolean, `stopped` boolean, `started-at` number, `ended-at` number, `collapse-on-complete` boolean, `open` boolean, `default-open` boolean. No children.
+- `<fab-todo-list>` `items` json (required), `variant` "card" | "plain", `title` slot, `planning` boolean, `stopped` boolean, `started-at` number, `ended-at` number, `collapse-on-complete` boolean, `open` boolean, `default-open` boolean. No children.
 - `<fab-todo-list-item>` `item` json (required), `is-current` boolean.
 - `<fab-todo-list-progress>` `completed` number (required), `total` number (required), `variant` "bar" | "ring".
 
@@ -2677,11 +2680,12 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### tool-approval
 
-- `<fab-tool-approval>` `status` "approved" | "approving" | "denied" | "error" | "expired" | "pending" (required), `title` slot, `tool` string (required), `risk` "default" | "high", `placement` "composer" | "inline", `scopes` json, `decision` json, `reason` string, `ask-reason` boolean, `index` number, `total` number, `risk-label` string.
+- `<fab-tool-approval>` `status` "approved" | "approving" | "denied" | "error" | "expired" | "pending" (required), `title` slot, `tool` string (required), `risk` "default" | "high", `placement` "composer" | "inline", `scopes` json, `decision` json, `reason` string, `ask-reason` boolean, `index` number, `total` number, `risk-label` string, `hold-label` string.
 - `<fab-tool-approval-code>` `code` string (required), `language` string.
 - `<fab-tool-approval-description>`
 - `<fab-tool-approval-details>` `open` boolean, `default-open` boolean.
 - `<fab-tool-approval-parameter>` `label` slot (required).
+- `<fab-tool-approval-parameters>`
 - `<fab-tool-approval-scope-menu>` `scopes` json (required), `label` string (required), `disabled` boolean.
 
 ### tool-call
@@ -2693,7 +2697,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 - `<fab-tool-call-content>`
 - `<fab-tool-call-group>` `title` slot, `summary` slot, `icon` slot, `live-edge` number, `open` boolean, `default-open` boolean.
 - `<fab-tool-call-header>` `actions` slot.
-- `<fab-tool-call-icon>`
+- `<fab-tool-call-icon>` `persistent` boolean.
 - `<fab-tool-call-input>` `input` json (required), `label` slot, `streaming` boolean.
 - `<fab-tool-call-kind-icon>` `kind` "agent" | "custom" | "edit" | "mcp" | "read" | "request" | "search" | "terminal" | "thinking" | "web" (required).
 - `<fab-tool-call-method>` `method` string (required), `path` string. No children.

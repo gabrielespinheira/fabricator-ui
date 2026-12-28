@@ -5,10 +5,10 @@ import {
   type Registry,
   type RegistryItem,
   registryItemSchema,
-} from "shadcn/schema"
-import { createStyleMap, transformStyle } from "shadcn/utils"
+} from "@fabricator-ui/setup/schema"
 
 import { getNewIconKeys } from "@/lib/release-badges"
+import { createStyleMap, transformStyle } from "@/registry/compiler"
 import { FABRICATOR_REGISTRY } from "@/registry/fabricator"
 import {
   mapDocumentSources,
@@ -249,9 +249,7 @@ export async function buildNativeRegistry() {
  */
 async function checkItems(names: string[]) {
   const styleMap = await buildStyleMap()
-  const items = (nativeItems as RegistryItem[]).filter((item) =>
-    names.includes(item.name)
-  )
+  const items = nativeItems.filter((item) => names.includes(item.name))
   const unknown = names.filter(
     (name) => !items.some((item) => item.name === name)
   )

@@ -1,5 +1,5 @@
+import type { RegistryItem } from "@fabricator-ui/setup/schema"
 import ts from "@typescript/typescript6"
-import type { RegistryItem } from "shadcn/schema"
 
 import { resolvePublicUrls } from "./html-package/public-urls"
 

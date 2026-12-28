@@ -1,7 +1,8 @@
 import { Command } from "commander"
 
+import { checkRequests } from "../registry/catalog"
+import { exitLike, runRegistry } from "../registry/run"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
-import { exitLike, runShadcn } from "../utils/shadcn"
 import { fail, resolveCwd, resolveReadAddresses } from "./shared"
 
 export interface ViewOptions {
@@ -14,11 +15,12 @@ export async function view(
   rawOptions: ViewOptions
 ): Promise<void> {
   const cwd = resolveCwd(rawOptions.cwd)
+  checkRequests(items, ["view", ...items, "--cwd", cwd], rawOptions.upstream)
   if (!rawOptions.upstream) await assertSupportedRenderer(cwd)
   const addresses = resolveReadAddresses(cwd, items, {
     upstream: rawOptions.upstream,
   })
-  exitLike(await runShadcn(["view", ...addresses, "--cwd", cwd]))
+  exitLike(await runRegistry(["view", ...addresses, "--cwd", cwd]))
 }
 
 export function createViewCommand(): Command {
@@ -29,7 +31,7 @@ export function createViewCommand(): Command {
       "-c, --cwd <cwd>",
       "the working directory (default: current directory)"
     )
-    .option("--upstream", "view items from the upstream shadcn/ui registry")
+    .option("--upstream", "print the command to view upstream items")
     .action(async (items: string[], options: ViewOptions) => {
       try {
         await view(items, options)

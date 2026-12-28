@@ -571,6 +571,11 @@ export const MOTION_CSS: CssObject = {
   // duration by --motion-essential-scale, which only the app's own "off"
   // sets to 0.
   "@media (prefers-reduced-motion: reduce)": {
+    ".shimmer": {
+      animation: "none",
+      "background-image": "none",
+      "-webkit-text-fill-color": "currentColor",
+    },
     ":root": { "--motion-essential-scale": "1" },
     [MOTION_SCOPES]: important(STILL),
   },

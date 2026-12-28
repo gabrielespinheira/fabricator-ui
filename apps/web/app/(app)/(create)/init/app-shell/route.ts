@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { PACKAGE_SCOPES, type PackageScope } from "@fabricator-ui/setup"
-import { registryItemSchema } from "shadcn/schema"
+import { registryItemSchema } from "@fabricator-ui/setup/schema"
 
 import { FABRICATOR_THEMED_ICONS } from "@/registry/fabricator"
 import { usesFabricatorIcons } from "@/registry/fabricator-init"

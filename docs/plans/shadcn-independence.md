@@ -1,6 +1,6 @@
 # Make Fabricator UI independent of shadcn and keep Tailwind CSS
 
-Status: planning
+Status: in progress
 
 ## Goal and scope
 
@@ -10,12 +10,12 @@ Keep Tailwind CSS 4, Base UI, React Native with Uniwind, the HTML package, Fabri
 
 ## Decisions
 
-Both choices are open. The proposal below uses the recommended defaults so their cost and effects can be reviewed together.
+Both recommendations were approved on 2026-12-28.
 
-| Decision                          | Status | Proposed default and consequence                                                                                                                                                                                                                                                                                        |
-| --------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full source installation          | Open   | Lead with packages and `eject`. Keep explicit `--distribution source`, existing projects and current source fallbacks working. This requires Fabricator to own source installation and the templates those setups use. Retiring it would require replacement templates and a migration for existing users.              |
-| Upstream and third-party requests | Open   | Keep publishing compatible JSON. For requests outside Fabricator, show the equivalent external CLI command without running it. This changes existing CLI and MCP behavior and requires a breaking release. An optional adapter could preserve the commands at the cost of retaining an external engine for those users. |
+| Decision                          | Status   | Decision and consequence                                                                                                                                                                                                                                                                                                |
+| --------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full source installation          | Approved | Lead with packages and `eject`. Keep explicit `--distribution source`, existing projects and current source fallbacks working. This requires Fabricator to own source installation and the templates those setups use. Retiring it would require replacement templates and a migration for existing users.              |
+| Upstream and third-party requests | Approved | Keep publishing compatible JSON. For requests outside Fabricator, show the equivalent external CLI command without running it. This changes existing CLI and MCP behavior and requires a breaking release. An optional adapter could preserve the commands at the cost of retaining an external engine for those users. |
 
 ## Expected behavior
 
@@ -30,15 +30,15 @@ Both choices are open. The proposal below uses the recommended defaults so their
 
 ## Technical approach
 
-### What still depends on shadcn
+### Baseline before the migration
 
 The [setup planner](../../packages/setup/src/plan.ts) already selects a Fabricator package installer. The [eject command](../../packages/cli/src/commands/eject.ts) already fetches a registry item and rewrites its imports. Keep both. The earlier dependency review found three remaining points of coupling.
 
 - **React runtime.** Of 470 built JavaScript exports inspected, only `message-scroller`, `thread` and `agent-chat` reached `@shadcn/react`. They share [one scrolling primitive](../../apps/web/registry/fabricator/shared/ui/message-scroller.tsx). The native implementation is separate.
-- **CLI startup.** Blocking shadcn imports made even `fabcli --version` fail. [Block handling](../../packages/cli/src/blocks/block-files.ts) eagerly imports `shadcn/icons`. [The command runner](../../packages/cli/src/utils/shadcn.ts) also invokes the pinned CLI for source projects, discovery and MCP.
-- **Build and site.** The registry compiler, code formatter and v0 export pass syntax trees to shadcn transformers. An isolated type check with `ts-morph` 29.1.1 and shadcn 4.24.1 on 28 produced eight errors. Remove that shared type boundary before upgrading. Keep the TypeScript compiler API migration separate.
+- **CLI startup.** Blocking shadcn imports made even `fabcli --version` fail. [Block handling](../../packages/cli/src/blocks/block-files.ts) eagerly imported `shadcn/icons`. The old command runner also invoked the pinned CLI for source projects, discovery and MCP. [The new runner](../../packages/cli/src/registry/run.ts) dispatches these requests inside Fabricator.
+- **Build and site.** The registry compiler, code formatter and v0 export passed syntax trees to shadcn transformers. An isolated type check with `ts-morph` 29.1.1 and shadcn 4.24.1 on 28 produced eight errors. Removing that boundary allowed the upgrade. The TypeScript compiler API migration remains separate.
 
-### Proposed ownership
+### Ownership
 
 Use one Fabricator compiler for the existing authored web and native trees. Keep the current registry files as the interchange format. The same compiled source should drive package builds, previews and copied files. External clients can keep reading it independently.
 
@@ -83,16 +83,37 @@ Test the previous published CLI against the candidate registry and the new CLI a
 
 ## Implementation
 
-- [ ] Capture reference exports, declarations, registry items, dependency graphs, CSS, preset links, CLI responses and representative generated apps. Add regression cases for the behaviors below and demonstrate the current failures with shadcn imports blocked.
-- [ ] Replace the Message Scroller primitive and AI demo helpers. Remove `@shadcn/react` from the [authored registry](../../apps/web/registry/bases/base/ui/_registry.ts), then regenerate the registry and React package. Check the three affected exports and both npm scopes.
-- [ ] Replace the upstream Tailwind stylesheet in every build, setup and documentation path. Extend [CSS ordering tests](../../apps/web/scripts/package-styles.test.ts) and replace upstream-dependent CSS tests with consumer compilation and browser checks.
-- [ ] Move schema validation, icon metadata, presets and code transforms into Fabricator-owned modules. Replace the `shadcn build` subprocess. Compare full, targeted and watched output across web, native, HTML and demos before switching readers.
-- [ ] Remove the eager CLI import. Implement catalog discovery and MCP. Verify package setup, blocks and eject with the external engine absent.
-- [ ] Replace source setup and template creation, including `init`, `add`, `apply`, `update`, `apps add` and `--app` routing. Use the confirmed policy for external items. Update Create, its generated command and the agent prompt together.
-- [ ] Replace test dependencies on installed shadcn internals. Keep compatibility checks in an isolated consumer fixture with a pinned external client. Remove the dependencies from the [site](../../apps/web/package.json) and [CLI](../../packages/cli/package.json), retire the subprocess runner and regenerate package manifests and lockfiles. Verify no remaining import or spawned command requires shadcn.
-- [ ] Upgrade `ts-morph` in a separate tested change without overrides. Check syntax tree transforms, parity analysis, displayed code and v0 export.
-- [ ] Update [project contracts](../../AGENTS.md), [maintenance](../MAINTAINING.md), [registry](../REGISTRY.md), [CLI](../CLI.md), [styles](../STYLES.md), [theme](../THEME.md), [platforms](../PLATFORMS.md) and [website](../WEBSITE.md) where ownership changes. Update READMEs, installation and MCP guides, agent skills and unreleased notes. Preserve license notices. Verify all examples, diagrams and links against shipped behavior.
-- [ ] Run the acceptance matrix and repository checks. Record actual results, differences, screenshot pairs and any unverified paths here before proposing release.
+- [x] Capture the React package and declarations, registry payloads and dependency graph before migration. Reproduce the CLI startup failure with shadcn blocked.
+- [x] Replace the Message Scroller primitive and recorded AI helpers. Regenerate the React package and registry with the local implementation.
+- [x] Move the state variants, animations, scroll fades and other utilities into the Fabricator foundations. Check CSS ordering, consumer compilation and unprefixed utility overrides.
+- [x] Move registry schemas, icon metadata, presets and code transforms into Fabricator. Emit the public registry directly and compare its output with the baseline.
+- [x] Implement catalog discovery and read-only MCP tools. Verify package installation and eject without the external engine.
+- [x] Own source setup and the framework templates. Route source installs, updates, workspace changes and external requests through the new CLI path. Keep Create, the command and agent instructions on the existing setup planner.
+- [x] Remove shadcn dependencies, regenerate manifests and the lockfile, and isolate the pinned compatibility client in a temporary project.
+- [x] Upgrade `ts-morph` to 29.1.1 without an override. Check the registry compiler, native parity analysis, displayed code and v0 export.
+- [x] Update project contracts, maintenance, registry, CLI, theme, platform, website and style docs, READMEs, installation and MCP guides, skills, unreleased notes and license notices.
+- [ ] Close the remaining verification gaps before release.
+
+### Verification on 2026-12-28
+
+The implementation is in review. The change to third-party commands and MCP requires a breaking release. No packages have been published.
+
+| Area              | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dependencies      | Both frozen Bun installs and audits passed. Neither lockfile contains `shadcn` or `@shadcn/*`. The workspace uses `ts-morph` 29.1.1, Tailwind 4.3.5 and Base UI 1.9.0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Workspace         | `bun run check`, `bun run test`, `bun run demo check` and `bun run build` passed. Five lint warnings remain. The production build generated 668 pages. Version and rebrand checks passed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Outputs           | All 1,573 registry JSON paths and all 473 existing React export paths remain. Of the 470 existing JS modules and their declarations, only the Message Scroller import changed. Nine new library paths supply its local implementation for source installs and eject. React size checks passed with 479 JS entries.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Styles            | The Button rendered at 115 px with 16 px horizontal padding using package CSS alone. In a 320 px container, `w-full rounded-full bg-surface-2 px-6` produced a 320 px button with 24 px padding, a pill radius and the surface colour with the app stylesheet in either position.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| CLI               | 21 distinct end-to-end scenarios passed across the runs. These covered Next.js, Vite, Astro, React Router, TanStack Start, Expo exports, package eject, mixed workspaces, adding desktop and mobile, all components, Tauri Cargo checks, configured shells, existing source apps and retired bases. The isolated 4.24.1 client dry-ran `add @fabricator/button` against the local registry. CLI search, view, docs, upstream handoff, MCP discovery and search passed. In Create, Next.js selected package installation, Astro selected editable source, and mobile alone produced an Expo SDK 58 package setup in the CLI preview. A native preview against the local registry staged Metro, config, CSS and components without writes. |
+| Browser           | Scroll anchoring and selection passed. The two recorded chat demos streamed replies. Message Scroller screenshots matched byte for byte at 390 × 844 and 900 × 700 in both themes. The static Artifact example lost a no-op retry action and the interactive demo keeps its retry. Screenshot pairs are in the session comparison report.                                                                                                                                                                                                                                                                                                                                                                                                |
+| Packages and docs | Icons, theme, React, native and HTML builds passed. Strict parity found no new gaps. The differences guide rebuilt. All 409 HTML snippets passed in two themes. All five performance groups passed. The CLI, MCP, Message Scroller, manual installation and Shimmer Markdown endpoints and `llms.txt` responded.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+### Open verification
+
+- The component-level axe checks passed for the three scrollers. The complete Message Scroller documentation page reported the `region` rule on the surrounding site layout at both widths. Keyboard checks covered the skip link and sending messages.
+- The rebuilt iPad simulator completed 147 component screens with one failure. Folder passes an undefined value into colour parsing. The Pixel 10 Pro emulator also reported Folder, then stopped at Image Generation (screen 70) with an Android SVG radial gradient radius error. Neither component's native payload changed in the migration. Fixes for these components are outside the approved migration.
+- The full CLI matrix, including all package managers, backends and Laravel, remains unverified. The compatibility checks covered a pinned external client and rejected old payloads in fixtures. Live checks of every previous CLI and registry combination, interrupted installs, assistive technology and interactive desktop shells remain outstanding.
+- A second production build preserved the recorded checksums of the tracked changes. The icon generator also reproduced the same index on rerun. Its refreshed SquareIcon mapping follows the stop glyph in the authored chat controls. The clean-checkout gate remains for CI because this checkout contains the uncommitted migration.
 
 ## Acceptance Criteria
 

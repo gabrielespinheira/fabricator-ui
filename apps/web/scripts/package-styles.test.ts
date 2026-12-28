@@ -1,6 +1,10 @@
 import { expect, it } from "vitest"
 
-import { buildPackageStyles, buildPackageStylesheets } from "./package-styles"
+import {
+  buildPackageStyles,
+  buildPackageStylesheets,
+  buildPackageTailwindTheme,
+} from "./package-styles"
 
 it("applies text rendering inside React components without resetting the host document", async () => {
   const css = await buildPackageStyles(["fab:font-medium"])
@@ -22,6 +26,15 @@ it("splits one stylesheet per file and keeps shared rules in the base", async ()
     ])
   )
   const button = files.get("ui/button.tsx") ?? ""
+  expect(base.startsWith("@layer theme, base, components, utilities;")).toBe(
+    true
+  )
+  expect(button).toContain("@layer components")
+  expect(button).not.toContain("@layer utilities")
+  const consumer = await buildPackageTailwindTheme()
+  expect(consumer).toContain("--color-surface-2:")
+  expect(consumer).not.toContain("shadcn/")
+  expect(consumer).not.toContain("prefix(fab)")
   expect(button).toContain(".fab\\:inline-flex{display:inline-flex}")
   expect(button).toContain("size-\\'")
   expect(button).not.toContain("@property")

@@ -1,8 +1,8 @@
 import { Command } from "commander"
 
+import { exitLike } from "../registry/run"
 import { toFabricatorAddress } from "../utils/names"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
-import { exitLike } from "../utils/shadcn"
 import { runWithFabricatorRegistry } from "./add"
 import { fail, resolveCwd } from "./shared"
 

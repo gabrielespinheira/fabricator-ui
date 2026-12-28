@@ -125,6 +125,8 @@ New monorepos use Bun 1.5 or later to lint, format and run tasks. To keep npm, p
 
 ## Already using shadcn/ui?
 
+Fabricator UI installs its own packages and source. Existing projects can keep their aliases, theme and registry entries. Run `npx fabcli@latest init` and choose the registry-only option. External registry requests print a separate command for you to run.
+
 Fabricator UI keeps its component names, props, CSS variables and `components.json`. Run `init` in your project and choose:
 
 - **Add registry only:** keep your theme and components, and add Fabricator's beside them.

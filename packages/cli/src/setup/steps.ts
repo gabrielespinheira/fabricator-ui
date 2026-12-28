@@ -34,22 +34,18 @@ import { fetchCatalog } from "../commands/shared"
 import { removeUnusedFontImports } from "../mount/fonts"
 import { writeNativePages, writeWebPages } from "../mount/pages"
 import { mountAstroRoot, mountNativeRoot, mountWebRoot } from "../mount/root"
+import { executeRegistry } from "../registry/run"
 import { ensureRegistry, readComponentsJson } from "../utils/config"
 import { detectFramework } from "../utils/frameworks"
 import {
   findCssEntry,
   isReactNativeProject,
   NATIVE_FONT_NOTE,
+  planNativeSetup,
   readPackageJson,
-  writeNativeSetup,
 } from "../utils/native"
-import {
-  buildDlxCommand,
-  buildInstallArgs,
-  getUserAgentEnv,
-} from "../utils/package-manager"
+import { buildDlxCommand, buildInstallArgs } from "../utils/package-manager"
 import { hasCommand, runLogged } from "../utils/process"
-import { resolveShadcnBin } from "../utils/shadcn"
 import { fabricatorRegistryTemplate } from "../utils/urls"
 import {
   alignWorkspaceAliases,
@@ -155,27 +151,20 @@ export type SetupContext = {
 
 export type Step = (context: SetupContext) => Promise<void>
 
-export function shadcn(
+export async function sourceStep(
   context: SetupContext,
   args: string[],
-  cwd = context.cwd
+  cwd = context.cwd,
+  nativeFiles?: ReadonlyMap<string, string>
 ) {
-  return runLogged(process.execPath, [resolveShadcnBin(), ...args], {
+  const result = await executeRegistry(args, {
     cwd,
+    nativeFiles,
+    packageManager: context.packageManager,
     logFile: context.logFile,
     stream: context.stream,
-    env: {
-      // The engine installs with the user agent's package manager.
-      ...getUserAgentEnv(context.packageManager),
-      // Bun's default fan-out can reset connections while loading an entire registry.
-      ...(context.setup.components === "all" && process.versions.bun
-        ? {
-            BUN_CONFIG_MAX_HTTP_REQUESTS:
-              process.env.BUN_CONFIG_MAX_HTTP_REQUESTS ?? "32",
-          }
-        : {}),
-    },
   })
+  if (result) appendFileSync(context.logFile, result + "\n")
 }
 
 function git(context: SetupContext, args: string[]) {
@@ -234,7 +223,7 @@ const scaffoldWeb: Step = async (context) => {
   if (existsSync(path.join(context.webDir, "components.json"))) return
   const isMonorepo = setup.project === "monorepo"
   const items = isMonorepo ? [] : await webItemsFor(context, setup.framework)
-  await shadcn(context, [
+  await sourceStep(context, [
     "init",
     buildSetupInitUrl(setup, context.baseUrl),
     ...items,
@@ -272,7 +261,7 @@ const scaffoldLaravel: Step = async (context) => {
     })
   }
   if (existsSync(path.join(root, "components.json"))) return
-  await shadcn(context, [
+  await sourceStep(context, [
     "init",
     buildSetupInitUrl({ ...setup, project: "existing" }, context.baseUrl),
     ...(await webItemsFor(context, "laravel")),
@@ -290,7 +279,7 @@ const configureMonorepo: Step = async (context) => {
 }
 
 const addWebItems: Step = async (context) => {
-  await shadcn(context, [
+  await sourceStep(context, [
     "add",
     ...(await webItemsFor(context, context.setup.framework)),
     "--overwrite",
@@ -930,25 +919,30 @@ function pinNativePeers(context: SetupContext) {
 }
 
 async function setUpNativeApp(context: SetupContext, appDir: string) {
-  const environment = writeNativeSetup(appDir, context.baseUrl, {
+  const environment = planNativeSetup(appDir, context.baseUrl, {
     themedIcons: usesThemedIcons(context.setup),
   })
   if (environment.needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
   const peerPins = pinNativePeers(context)
-  await shadcn(context, [
-    "add",
-    buildNativeSetupInitUrl(context.setup, context.baseUrl),
-    ...getNativeItems(
-      context.setup,
-      context.baseUrl,
-      await getAllComponents(context, "native"),
-      await getSetupBlockItems(context, true)
-    ),
-    "--overwrite",
-    "--yes",
-    "--cwd",
-    appDir,
-  ])
+  await sourceStep(
+    context,
+    [
+      "add",
+      buildNativeSetupInitUrl(context.setup, context.baseUrl),
+      ...getNativeItems(
+        context.setup,
+        context.baseUrl,
+        await getAllComponents(context, "native"),
+        await getSetupBlockItems(context, true)
+      ),
+      "--overwrite",
+      "--yes",
+      "--cwd",
+      appDir,
+    ],
+    context.cwd,
+    environment.files
+  )
   if (context.packageManager === "npm" && peerPins) {
     const dependencies = readPackageJson(appDir)?.dependencies ?? {}
     const mismatches = Object.entries(peerPins).filter(
@@ -1246,7 +1240,7 @@ async function setUpExistingWeb(context: SetupContext, dir: string) {
   const read = readComponentsJson(dir)
   const initUrl = buildSetupInitUrl(setup, baseUrl)
   if (!read.exists) {
-    await shadcn(context, [
+    await sourceStep(context, [
       "init",
       initUrl,
       ...items,
@@ -1266,10 +1260,17 @@ async function setUpExistingWeb(context: SetupContext, dir: string) {
         "Applying a look reinstalls your components, and this project has uncommitted work. Commit it first, or pass --force."
       )
     }
-    await shadcn(context, ["apply", "--preset", initUrl, "--yes", "--cwd", dir])
+    await sourceStep(context, [
+      "apply",
+      "--preset",
+      initUrl,
+      "--yes",
+      "--cwd",
+      dir,
+    ])
   }
   if (items.length > 0) {
-    await shadcn(context, ["add", ...items, "--yes", "--cwd", dir])
+    await sourceStep(context, ["add", ...items, "--yes", "--cwd", dir])
   }
   syncWorkspaceAfterAdd(dir)
 }

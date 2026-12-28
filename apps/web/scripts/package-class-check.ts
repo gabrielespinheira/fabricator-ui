@@ -41,7 +41,6 @@ export async function findUnprefixedClasses(
       '@import "tailwindcss/theme.css";',
       '@import "tailwindcss/utilities.css";',
       '@import "tw-animate-css";',
-      '@import "shadcn/tailwind.css";',
       getThemeCss(),
       getUtilitiesCss(),
     ].join("\n"),

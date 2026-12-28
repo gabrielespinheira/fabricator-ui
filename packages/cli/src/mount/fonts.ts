@@ -1,4 +1,4 @@
-// shadcn's preset swaps the template's font call for the look's font but keeps
+// A preset can swap the template's font call for the look's font and leave
 // the old name in the import, which lint then reports as unused.
 
 const FONT_IMPORT = /^import \{([^}]*)\} from "next\/font\/google"\n/m

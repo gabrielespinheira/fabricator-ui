@@ -9,15 +9,17 @@ import {
   SCROLL_FADE_CSS,
 } from "@/registry/fabricator/scroll-fade"
 
+import { TAILWIND_CSS } from "../tailwind"
+
 const WEB_ROOT = fileURLToPath(new URL("../../..", import.meta.url))
 
-// The utilities as a project gets them: Tailwind, then shadcn's scroll-fade,
+// The utilities as a project gets them: Tailwind,
 // then the foundations (the CLI appends them to the global CSS file).
 async function build(candidates: string[]) {
   const compiler = await compile(
     [
       '@import "tailwindcss/utilities.css" source(none);',
-      '@import "shadcn/tailwind.css";',
+      serializeCss(TAILWIND_CSS),
       serializeCss(SCROLL_FADE_CSS),
     ].join("\n"),
     { base: WEB_ROOT, onDependency: () => {} }

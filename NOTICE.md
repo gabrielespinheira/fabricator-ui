@@ -3,7 +3,7 @@
 Fabricator UI is built on [shadcn/ui](https://github.com/shadcn-ui/ui) by shadcn, used under the MIT License.
 
 - The component registry (`apps/web/registry`), examples (`apps/web/examples`), style maps (`apps/web/registry/styles`), the registry build script and large parts of the documentation website are derived from `shadcn-ui/ui` (`apps/v4`), last synced at commit `295a1f114a138f23b5dfee0e0c6812394dfeb90c` (2026-10-02). Fabricator UI has been a hard fork since version 0.12.0 and no longer tracks upstream.
-- The `fabricator-ui` CLI delegates to the official [`shadcn`](https://www.npmjs.com/package/shadcn) CLI.
+- The registry schemas, icon metadata, preset codec, style expansion, Tailwind utilities and source starters adapt MIT-licensed code from [shadcn/ui 4.24.1](https://github.com/shadcn-ui/ui/tree/a3ba5d44947e53034ac124f728e20b3b5b20e53f). The Message Scroller controller and geometry come from the React primitive in the same tree. The syntax-tree transforms for icons, fonts, menus and render props adapt [4.12.0](https://github.com/shadcn-ui/ui/tree/shadcn%404.12.0). Fabricator UI maintains these implementations here.
 
 The original copyright notice is preserved in [`LICENSE.md`](LICENSE.md).
 

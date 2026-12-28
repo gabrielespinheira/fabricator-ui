@@ -1,5 +1,5 @@
 import { getTokenFile } from "@/scripts/native-registry"
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { docs } from "./shared"
 

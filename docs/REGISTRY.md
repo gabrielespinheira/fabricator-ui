@@ -32,7 +32,7 @@ The icon builder also writes the committed icon index. The native differences ge
 
 ## Declaring an item
 
-Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` from `shadcn/schema` and validated at build time.
+Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` from `@fabricator-ui/setup/schema` and validated at build time.
 
 ```ts
 {
@@ -57,7 +57,7 @@ Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` fro
 
 ## Build
 
-- **Pipeline:** placeholders + style map → `createStyleMap` / `transformStyle` from `shadcn/utils` → `shadcn build` (`apps/web/scripts/build-registry.mts`). The build also rewrites bare `registryDependencies` to `@fabricator/<name>` and points `meta.links` at this site.
+- **Pipeline:** placeholders + style map → `createStyleMap` / `transformStyle` from `registry/compiler` → validated registry JSON (`apps/web/scripts/build-registry.mts`). The build also rewrites bare `registryDependencies` to `@fabricator/<name>` and points `meta.links` at this site.
 - The web and native builds remove TypeScript and JSX comments from published `registry:ui` and `registry:component` files. Keep maintainer notes in the authored source and consumer-facing component documentation on the docs page.
 - **Full build** (canonical, formatted; before committing): `bun run registry:build`. It includes React Native and the React and Tauri explorer catalog.
 - **Targeted** (fast, iteration only; in `apps/web`): `bun run registry:build --examples | --indexes | --style <id|all> | --registry <id|all>`. Gitignored output is left unformatted; committed output is formatted as the full build does, so a targeted build leaves no diff of its own.
@@ -92,4 +92,4 @@ Rewrites are in `next.config.mjs`; the retired blend-mode URLs redirect to the F
 
 - [ ] A full `bun run registry:build` ran; the committed indexes changed with it and nothing gitignored is staged.
 - [ ] A new placeholder has a rule under `registry/styles/fabricator/`. No lint checks this since the upstream reference map left; look at the compiled class list in `styles/base-fabricator/ui/`.
-- [ ] `shadcn add --dry-run` of a new or changed item succeeds against the local registry for each base.
+- [ ] `fabcli add --dry-run` of a new or changed item succeeds against the local registry for each base.

@@ -1,4 +1,4 @@
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 export const ui: Registry["items"] = [
   {
@@ -1152,7 +1152,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "message-scroller",
     type: "registry:ui",
-    dependencies: ["@shadcn/react"],
     registryDependencies: [
       "badge",
       "button",

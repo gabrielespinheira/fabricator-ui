@@ -1,9 +1,9 @@
 ---
 title: MCP Server
-description: Use the Fabricator MCP server to browse, search, and install Fabricator UI components with your AI assistant.
+description: Browse Fabricator UI components and get installation commands through your AI assistant.
 ---
 
-The Fabricator MCP server lets AI assistants browse, search and install items from the `@fabricator` registry, and from any other registry configured in your `components.json`. You can ask for components in plain language, and the assistant installs them into your project.
+The Fabricator MCP server lets an assistant search the catalog, inspect source, find examples and prepare installation commands. You decide when to run a command.
 
 For example, you can ask "Show me the components in the fabricator registry" or "Build a settings page with components from @fabricator".
 
@@ -113,23 +113,9 @@ Select your MCP client and run `mcp init` to write the configuration for it. If 
 
 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open protocol that enables AI assistants to securely connect to external data sources and tools. With the Fabricator MCP server, your AI assistant gains direct access to:
 
-- **Browse Components** - List all available components, blocks, and templates from any configured registry
-- **Search Across Registries** - Find specific components by name or functionality across multiple sources
-- **Install with Natural Language** - Add components using simple conversational prompts like "add a login form"
-- **Support for Multiple Registries** - Access the `@fabricator` registry, private company libraries, and third-party sources
-
----
-
 ## How It Works
 
-The MCP server acts as a bridge between your AI assistant, the registries in your `components.json` and the Fabricator CLI.
-
-1. **Registry Connection** - MCP connects to configured registries (`@fabricator`, private registries, third-party sources)
-2. **Natural Language** - You describe what you need in plain English
-3. **AI Processing** - The assistant translates your request into registry commands
-4. **Component Delivery** - Resources are fetched and installed in your project
-
----
+The server reads the Fabricator registry for the selected project. It exposes tools for registry discovery, listing, search, item details, examples, the add command and an audit checklist. The server returns the installation command as text and leaves files untouched.
 
 ## Configuration
 
@@ -231,39 +217,11 @@ After adding the configuration, restart OpenCode to load the MCP server.
 
 ---
 
-## Configuring Registries
+## Configuring the registry
 
-`npx fabcli@latest init` adds the `@fabricator` registry to your `components.json`. The MCP server also works with any other namespaced registry listed there, such as private company libraries and third-party registries:
+Run `npx fabcli@latest init` in a source project to register `@fabricator`. The server also works without a project using the default web catalog. Use `-c apps/mobile` to read a native app’s configuration.
 
-```json title="components.json" showLineNumbers
-{
-  "registries": {
-    "@fabricator": "https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json",
-    "@acme": "https://registry.acme.com/{name}.json",
-    "@internal": {
-      "url": "https://internal.company.com/{name}.json",
-      "headers": {
-        "Authorization": "Bearer ${REGISTRY_TOKEN}"
-      }
-    }
-  }
-}
-```
-
----
-
-## Authentication
-
-For private registries requiring authentication, set environment variables in your `.env.local`:
-
-```bash title=".env.local"
-REGISTRY_TOKEN=your_token_here
-API_KEY=your_api_key_here
-```
-
-See <Link href="/docs/components-json#registries">components.json</Link> for the registry configuration format.
-
----
+Other registries in <Link href="/docs/components-json#registries">components.json</Link> stay available to their own clients. Requests for external items return an error with a separate command. Run it in the appropriate project with your own credentials.
 
 ## Example Prompts
 
@@ -278,15 +236,7 @@ Once the MCP server is configured, you can use natural language to interact with
 
 - Add the @fabricator/button component to my project
 - Create a login form using components from @fabricator
-- Install the Cursor rules from the acme registry
-
-### Work with Namespaces
-
-- Show me components from acme registry
-- Install @internal/auth-form
-- Build me a landing page using hero, features and testimonials sections from the acme registry
-
----
+- Show the command to install @fabricator/button
 
 ## Troubleshooting
 
@@ -301,31 +251,7 @@ If the MCP server isn't responding to prompts:
 
 ### Registry Access Issues
 
-If components aren't loading from registries:
-
-1. **Check components.json** - Verify registry URLs are correct
-2. **Test Authentication** - Ensure environment variables are set for private registries
-3. **Verify Registry** - Confirm the registry is online and accessible
-4. **Check Namespace** - Ensure namespace syntax is correct (`@namespace/component`)
-
-### Installation Failures
-
-If components fail to install:
-
-1. **Check Project Setup** - Ensure you have a valid `components.json` file
-2. **Verify Paths** - Confirm the target directories exist
-3. **Check Permissions** - Ensure write permissions for component directories
-4. **Review Dependencies** - Check that required dependencies are installed
-
-### No Tools or Prompts
-
-If you see the `No tools or prompts` message, try the following:
-
-1. **Clear the npx cache** - Run `npx clear-npx-cache`
-2. **Re-enable the MCP server** - Try to re-enable the MCP server in your MCP client
-3. **Check Logs** - In Cursor, you can see the logs under View -> Output and select `MCP: project-*` in the dropdown.
-
----
+Run `npx fabcli@latest search button --json` in the same folder as your MCP client. An empty list means no items matched. A registry error means the request failed. Check the URL and retry.
 
 ## Learn More
 

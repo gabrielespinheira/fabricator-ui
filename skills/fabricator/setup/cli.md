@@ -159,7 +159,7 @@ Bare names resolve to the `@fabricator` registry (`button` → `@fabricator/butt
 | `--dry-run`     |       | Preview all changes without writing files                                                                            | `false` |
 | `--diff [path]` |       | Show diffs. Without a path, shows the first 5 files. With a path, shows that file only (implies `--dry-run`)         | none    |
 | `--view [path]` |       | Show file contents. Without a path, shows the first 5 files. With a path, shows that file only (implies `--dry-run`) | none    |
-| `--upstream`    |       | Keep bare names as-is and install the upstream registry item instead of `@fabricator`                                | `false` |
+| `--upstream`    |       | Print a separate command for the external registry and exit without installing                                       | `false` |
 
 #### Dry-Run Mode
 
@@ -245,10 +245,10 @@ Displays item info including file contents. Bare names resolve to `@fabricator`.
 `npx fabcli@latest view @acme/login-form`,
 `npx fabcli@latest view owner/repo/item`.
 
-| Flag          | Short | Description                                | Default |
-| ------------- | ----- | ------------------------------------------ | ------- |
-| `--cwd <cwd>` | `-c`  | Working directory                          | current |
-| `--upstream`  |       | View bare names from the upstream registry | `false` |
+| Flag          | Short | Description                     | Default |
+| ------------- | ----- | ------------------------------- | ------- |
+| `--cwd <cwd>` | `-c`  | Working directory               | current |
+| `--upstream`  |       | Print the external view command | `false` |
 
 ### `docs`: Get component documentation URLs
 
@@ -263,7 +263,7 @@ Outputs the documentation, example, and API reference URLs for one or more compo
 | `--base <base>` | `-b`  | The base to use: `base`                                            | the project's |
 | `--json`        |       | Output as JSON (`{ base, results: [{ component, base, links }] }`) | `false`       |
 | `--cwd <cwd>`   | `-c`  | Working directory                                                  | current       |
-| `--upstream`    |       | Show the upstream docs instead                                     | `false`       |
+| `--upstream`    |       | Print the external docs command                                    | `false`       |
 
 Some components include an `api` link to the underlying library (e.g. `cmdk` for the command component).
 
@@ -331,7 +331,7 @@ Displays project info, `components.json` configuration, and installed components
 npx fabcli@latest doctor [options]
 ```
 
-Checks that the project is ready for Fabricator UI and prints a fix for each problem: `components.json` is valid, `style` is a valid style id on a current base, the `@fabricator` registry is configured, Tailwind CSS v4, React 19, the global CSS imports `shadcn/tailwind.css`, and `cn` is installed. Exits with code 1 when a check fails.
+Checks that the project is ready for Fabricator UI and prints a fix for each problem: `components.json` is valid, `style` is a valid style id on a current base, the `@fabricator` registry is configured, Tailwind CSS v4, React 19, the global CSS has Fabricator state variants or a legacy import, and `cn` is installed. Exits with code 1 when a check fails.
 
 | Flag          | Short | Description       | Default |
 | ------------- | ----- | ----------------- | ------- |

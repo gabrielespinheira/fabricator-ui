@@ -1,5 +1,6 @@
 import { Command } from "commander"
 
+import { captureRegistry, exitLike, runRegistry } from "../registry/run"
 import {
   getPackageDeclaration,
   getPackageOnlyDirectory,
@@ -7,7 +8,6 @@ import {
 } from "../setup/package-install"
 import { logger } from "../utils/logger"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
-import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
 import { fail, resolveCwd } from "./shared"
 
 export function createInfoCommand(): Command {
@@ -29,7 +29,7 @@ export function createInfoCommand(): Command {
           return
         }
         if (getPackageDeclaration(cwd) && options.json) {
-          const registry = await captureShadcn(args)
+          const registry = await captureRegistry(args)
           if (registry.code === 0)
             logger.log(
               JSON.stringify(
@@ -46,7 +46,7 @@ export function createInfoCommand(): Command {
         }
         if (getPackageDeclaration(cwd))
           logger.log(JSON.stringify(getPackageStatus(cwd), null, 2))
-        exitLike(await runShadcn(args, { echo: !options.json }))
+        exitLike(await runRegistry(args, { echo: !options.json }))
       } catch (error) {
         fail(error)
       }

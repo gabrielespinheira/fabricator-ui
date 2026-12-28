@@ -1,17 +1,11 @@
 import { Command } from "commander"
 
+import { exitLike, runRegistry } from "../registry/run"
 import { getPackageOnlyDirectory } from "../setup/package-install"
-import { ensureRegistry, getBaseFromStyle } from "../utils/config"
-import { highlight, logger } from "../utils/logger"
+import { getBaseFromStyle } from "../utils/config"
+import { logger } from "../utils/logger"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
-import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
-import {
-  buildInitUrl,
-  fabricatorRegistryTemplate,
-  formatBases,
-  getBaseUrl,
-  isBase,
-} from "../utils/urls"
+import { buildInitUrl, formatBases, getBaseUrl, isBase } from "../utils/urls"
 import { fail, requireComponentsJson, resolveCwd } from "./shared"
 
 export interface ApplyOptions {
@@ -32,40 +26,6 @@ export function buildApplyArgs(
   args.push("--cwd", options.cwd)
   if (options.silent) args.push("--silent")
   return args
-}
-
-// `shadcn apply` reinstalls the project's components by bare name, which pulls
-// the upstream shadcn versions. Re-add the Fabricator versions afterwards.
-export function buildReinstallArgs(
-  components: string[],
-  options: { cwd: string; silent?: boolean }
-): string[] | undefined {
-  if (components.length === 0) return undefined
-  const args = [
-    "add",
-    ...components.map((name) => `@fabricator/${name}`),
-    "--overwrite",
-    "--yes",
-    "--cwd",
-    options.cwd,
-  ]
-  if (options.silent) args.push("--silent")
-  return args
-}
-
-async function getInstalledComponents(cwd: string): Promise<string[]> {
-  const info = await captureShadcn(["info", "--json", "--cwd", cwd])
-  if (info.code !== 0) return []
-  try {
-    const parsed = JSON.parse(info.stdout) as { components?: unknown }
-    return Array.isArray(parsed.components)
-      ? parsed.components.filter(
-          (name): name is string => typeof name === "string"
-        )
-      : []
-  } catch {
-    return []
-  }
 }
 
 export async function apply(
@@ -90,38 +50,10 @@ export async function apply(
     { base, preset, only: rawOptions.only },
     baseUrl
   )
-  const result = await runShadcn(
+  const result = await runRegistry(
     buildApplyArgs(applyUrl, { ...rawOptions, cwd })
   )
-  if (result.code !== 0 || result.signal) {
-    exitLike(result)
-    return
-  }
-
-  const ensured = ensureRegistry(cwd, fabricatorRegistryTemplate(baseUrl))
-  if (ensured.status === "added" && !rawOptions.silent) {
-    logger.info(
-      `Added the ${highlight.info("@fabricator")} registry to components.json.`
-    )
-  }
-
-  if (rawOptions.only) {
-    exitLike(result)
-    return
-  }
-
-  const reinstallArgs = buildReinstallArgs(await getInstalledComponents(cwd), {
-    cwd,
-    silent: rawOptions.silent,
-  })
-  if (!reinstallArgs) {
-    exitLike(result)
-    return
-  }
-  if (!rawOptions.silent) {
-    logger.info("Reinstalling your components from @fabricator.")
-  }
-  exitLike(await runShadcn(reinstallArgs))
+  exitLike(result)
 }
 
 export function createApplyCommand(): Command {
@@ -139,7 +71,10 @@ export function createApplyCommand(): Command {
       "-b, --base <base>",
       `component library: ${formatBases()} (default: the project's base)`
     )
-    .option("-y, --yes", "skip confirmation prompt")
+    .option(
+      "-y, --yes",
+      "reapply the preset to installed components without prompting"
+    )
     .option(
       "-c, --cwd <cwd>",
       "the working directory (default: current directory)"

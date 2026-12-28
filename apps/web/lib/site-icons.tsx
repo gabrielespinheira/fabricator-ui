@@ -203,7 +203,6 @@ import {
   MergeIcon as FabricatorMergeIcon,
   MessageCircleDashedIcon as FabricatorMessageCircleDashedIcon,
   MessageCircleIcon as FabricatorMessageCircleIcon,
-  MessageCircleQuestionIcon as FabricatorMessageCircleQuestionIcon,
   MessageSquareIcon as FabricatorMessageSquareIcon,
   MicIcon as FabricatorMicIcon,
   MicOffIcon as FabricatorMicOffIcon,
@@ -1772,16 +1771,6 @@ export const MessageCircleIcon = createSiteIcon(FabricatorMessageCircleIcon, {
   phosphor: "ChatCircleIcon",
   remixicon: "RiChat1Line",
 })
-export const MessageCircleQuestionIcon = createSiteIcon(
-  FabricatorMessageCircleQuestionIcon,
-  {
-    lucide: "MessageCircleQuestionIcon",
-    tabler: "IconMessageQuestion",
-    hugeicons: "MessageQuestionIcon",
-    phosphor: "ChatCircleIcon",
-    remixicon: "RiQuestionLine",
-  }
-)
 export const MessageSquareIcon = createSiteIcon(FabricatorMessageSquareIcon, {
   lucide: "MessageSquareIcon",
   tabler: "IconMessage",
@@ -2403,10 +2392,10 @@ export const SquareFunctionIcon = createSiteIcon(FabricatorSquareFunctionIcon, {
 })
 export const SquareIcon = createSiteIcon(FabricatorSquareIcon, {
   lucide: "SquareIcon",
-  tabler: "IconSquare",
-  hugeicons: "SquareIcon",
-  phosphor: "SquareIcon",
-  remixicon: "RiStopLine",
+  tabler: "IconPlayerStopFilled",
+  hugeicons: "StopIcon",
+  phosphor: "StopIcon",
+  remixicon: "RiStopFill",
 })
 export const SquarePenIcon = createSiteIcon(FabricatorSquarePenIcon, {
   lucide: "SquarePenIcon",

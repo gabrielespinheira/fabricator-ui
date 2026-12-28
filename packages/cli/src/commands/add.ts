@@ -3,26 +3,18 @@ import { Command } from "commander"
 
 import { type BlockPage, writeBlockRoutes } from "../blocks/block-routes"
 import { writeBlock } from "../blocks/install-blocks"
+import { checkRequests } from "../registry/catalog"
+import { exitLike, type RegistryResult, runRegistry } from "../registry/run"
 import {
   getComponentPackage,
   getPackageOnlyDirectory,
   readComponentPackage,
 } from "../setup/package-install"
-import {
-  ensureRegistry,
-  getCatalogStyle,
-  hasRegistry,
-  readComponentsJson,
-  withTemporaryRegistry,
-} from "../utils/config"
+import { getCatalogStyle, readComponentsJson } from "../utils/config"
 import { detectFramework } from "../utils/frameworks"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE, rewriteNames, usesFabricator } from "../utils/names"
-import {
-  isReactNativeProject,
-  readPackageJson,
-  registryTemplateFor,
-} from "../utils/native"
+import { isReactNativeProject, readPackageJson } from "../utils/native"
 import {
   buildAddArgs,
   buildInstallArgs,
@@ -30,7 +22,6 @@ import {
 } from "../utils/package-manager"
 import { runLogged } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
-import { exitLike, runShadcn, type ShadcnResult } from "../utils/shadcn"
 import {
   DEFAULT_STYLE,
   fabricatorItemUrl,
@@ -38,7 +29,6 @@ import {
   isUrl,
 } from "../utils/urls"
 import {
-  alignWorkspaceAliases,
   findWorkspaceRoot,
   listWorkspaceApps,
   syncWorkspaceAfterAdd,
@@ -76,7 +66,7 @@ export function adaptItemForProject(item: string, isNative: boolean) {
   return url.toString()
 }
 
-/** Flags passed through to `shadcn add` (everything except the item list and `--all`). */
+/** Flags passed through to `fabcli add` (everything except the item list and `--all`). */
 export function buildAddFlags(options: AddOptions & { cwd: string }): string[] {
   const flags: string[] = []
   if (options.yes) flags.push("--yes")
@@ -100,36 +90,14 @@ export function buildAddFlags(options: AddOptions & { cwd: string }): string[] {
   return flags
 }
 
-/**
- * Runs `shadcn add` with `@fabricator` available. A missing registry is
- * written to components.json; for read-only runs (`--dry-run`, `--diff`,
- * `--view`) it is added only for the duration of the command.
- */
+/** Config changes are planned together with the source files, even for previews. */
 export async function runWithFabricatorRegistry(
   cwd: string,
   args: string[],
-  options: { readOnly?: boolean; silent?: boolean } = {}
-): Promise<ShadcnResult> {
-  const config = requireComponentsJson(cwd)
-  if (hasRegistry(config, NAMESPACE)) return runShadcn(args)
-
-  const url = registryTemplateFor(cwd, getBaseUrl())
-  if (options.readOnly) {
-    if (!options.silent) {
-      logger.note(
-        `Using the ${NAMESPACE} registry (${url}) for this run only; components.json is left unchanged.`
-      )
-    }
-    return withTemporaryRegistry(cwd, url, () => runShadcn(args))
-  }
-  ensureRegistry(cwd, url)
-  if (!options.silent) {
-    logger.info(
-      `Added the ${highlight.info(NAMESPACE)} registry to components.json:`
-    )
-    logger.log(`  ${highlight.dim(url)}`)
-  }
-  return runShadcn(args)
+  _options: { readOnly?: boolean; silent?: boolean } = {}
+): Promise<RegistryResult> {
+  requireComponentsJson(cwd)
+  return runRegistry(args)
 }
 
 /** The apps a run at a monorepo's root applies to. */
@@ -251,9 +219,21 @@ export async function add(
   rawOptions: AddOptions
 ): Promise<void> {
   const cwd = resolveCwd(rawOptions.cwd)
-  if (!rawOptions.upstream) await assertSupportedRenderer(cwd)
-  const packageApp =
-    !rawOptions.upstream && !rawOptions.app && getPackageOnlyDirectory(cwd)
+  checkRequests(
+    components,
+    [
+      "add",
+      ...components,
+      ...(rawOptions.all ? ["--all"] : []),
+      ...buildAddFlags({ ...rawOptions, cwd }),
+    ],
+    rawOptions.upstream
+  )
+  await assertSupportedRenderer(cwd)
+  const preview = Boolean(
+    rawOptions.dryRun || rawOptions.diff || rawOptions.view
+  )
+  const packageApp = !rawOptions.app && getPackageOnlyDirectory(cwd)
   if (packageApp) {
     const packageName = getComponentPackage(packageApp)
     const installed = readComponentPackage(packageApp, packageName)
@@ -263,21 +243,24 @@ export async function add(
         : installed.components
     const unknown = names.filter((name) => !installed.subpaths.has(`./${name}`))
     const blocks = unknown.length ? await findBlocks(unknown) : []
+    if (unknown.some((name) => !blocks.includes(name)))
+      throw new Error(
+        `Unknown component or block. Check ${unknown.join(", ")}.`
+      )
     if (blocks.length) {
-      await addBlocksToPackageApp(packageApp, blocks, rawOptions)
+      await addBlocksToPackageApp(packageApp, blocks, {
+        ...rawOptions,
+        dryRun: preview,
+      })
       const others = names.filter((name) => !blocks.includes(name))
       if (others.length === 0) return
       return add(others, rawOptions)
     }
-    if (unknown.length)
-      throw new Error(
-        `${packageName}@${installed.version} has no ${unknown.join(", ")}. Check the names, or update the package.`
-      )
     const peers = installed.missingPeers(
       names.map((name) => `./${name}`),
       readPackageJson(packageApp)?.dependencies
     )
-    if (peers.length) {
+    if (peers.length && !preview) {
       const packageManager = detectPackageManager(
         findWorkspaceRoot(packageApp) ?? packageApp
       )
@@ -292,11 +275,7 @@ export async function add(
     for (const name of names) logger.log(`Import from ${packageName}/${name}`)
     return
   }
-  if (
-    !rawOptions.upstream &&
-    !readComponentsJson(cwd).exists &&
-    findWorkspaceRoot(cwd) === cwd
-  ) {
+  if (!readComponentsJson(cwd).exists && findWorkspaceRoot(cwd) === cwd) {
     const apps = await resolveApps(cwd, rawOptions.app)
     if (apps) {
       for (const app of apps) {
@@ -309,17 +288,6 @@ export async function add(
   }
   const options = { ...rawOptions, cwd }
   const flags = buildAddFlags(options)
-
-  if (options.upstream) {
-    return exitLike(
-      await runShadcn([
-        "add",
-        ...components,
-        ...(options.all ? ["--all"] : []),
-        ...flags,
-      ])
-    )
-  }
 
   const config = requireComponentsJson(cwd)
   const isNative = isReactNativeProject(readPackageJson(cwd))
@@ -359,14 +327,12 @@ export async function add(
   }
   if (items.length === 0) fail("Nothing to add.")
   const args = ["add", ...items, ...flags]
-  if (!usesFabricator(items)) return exitLike(await runShadcn(args))
-  const readOnly = Boolean(options.dryRun || options.diff || options.view)
-  if (!readOnly) alignWorkspaceAliases(cwd)
+  if (!usesFabricator(items)) return exitLike(await runRegistry(args))
   const result = await runWithFabricatorRegistry(cwd, args, {
-    readOnly,
+    readOnly: preview,
     silent: options.silent,
   })
-  if (result.code === 0 && !result.signal && !readOnly) {
+  if (result.code === 0 && !result.signal && !preview) {
     await alignExpoDependencies(cwd, { silent: options.silent })
     await finishWorkspaceAdd(cwd, options.silent)
   }
@@ -394,7 +360,10 @@ export function createAddCommand(): Command {
     .option("--dry-run", "preview changes without writing files")
     .option("--diff [path]", "show diff for a file")
     .option("--view [path]", "show file contents")
-    .option("--upstream", "install from the upstream shadcn/ui registry")
+    .option(
+      "--upstream",
+      "print the external command for the upstream registry"
+    )
     .option(
       "--app <apps>",
       "at a monorepo's root: app names, comma-separated, or all"

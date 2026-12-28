@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
-import { createStyleMap, transformStyle } from "shadcn/utils"
 import { describe, expect, it } from "vitest"
+
+import { createStyleMap, transformStyle } from "@/registry/compiler"
 
 // The build swaps a `cn-*` placeholder for its Tailwind classes only inside
 // `className` and `cva(…)`. Kept in a constant or a condition it reaches an

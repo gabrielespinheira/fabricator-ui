@@ -1,24 +1,26 @@
-import { spawn } from "child_process"
 import { createHash } from "crypto"
 import { promises as fs } from "fs"
-import { createRequire } from "module"
 import { availableParallelism } from "os"
 import path from "path"
 import { fileURLToPath } from "url"
 import { parseArgs } from "util"
-import * as prettier from "prettier"
-import { rimraf } from "rimraf"
 import {
   type RegistryItem,
   registryItemSchema,
   registrySchema,
-} from "shadcn/schema"
-import { createStyleMap, transformIcons, transformStyle } from "shadcn/utils"
+} from "@fabricator-ui/setup/schema"
+import * as prettier from "prettier"
+import { rimraf } from "rimraf"
 import { Project, ScriptKind } from "ts-morph"
 
 import { BASE_COLORS } from "@/registry/base-colors"
 import { type Base, BASES } from "@/registry/bases"
 import { registry as baseRegistry } from "@/registry/bases/base/registry"
+import {
+  createStyleMap,
+  transformIcons,
+  transformStyle,
+} from "@/registry/compiler"
 import { PRESETS } from "@/registry/config"
 import {
   FABRICATOR_NAMESPACE,
@@ -77,7 +79,7 @@ import { isCommittedRegistryOutput } from "./registry-watch-model"
  * 3. Build registry/__index__.tsx for runtime lookup across the generated
  *    base-style combinations.
  * 4. Build examples/__index__.tsx from authored demos.
- * 5. Export registry JSON for every style through the shadcn CLI into
+ * 5. Export registry JSON for every style into
  *    public/r/styles.
  * 6. Copy compiled ui/* from the temporary registries into styles/<style>/ui.
  * 7. Format the generated persistent outputs.
@@ -91,8 +93,6 @@ import { isCommittedRegistryOutput } from "./registry-watch-model"
  * Running with no options performs the full build described above.
  */
 
-const UPSTREAM_ITEM_SCHEMA_URL =
-  "https://ui.shadcn.com/schema/registry-item.json"
 const FABRICATOR_ITEM_SCHEMA_URL = `${FABRICATOR_REGISTRY.homepage}/schema/registry-item.json`
 
 // Fabricator-only files that compiled components import (lib/fluid-hover…),
@@ -181,15 +181,6 @@ let prettierConfigPromise: Promise<prettier.Options | null> | null = null
 // everything. The transform cache always stores formatted content (see
 // getCachedStyledContent), so a full build never reads an unformatted entry.
 let shouldFormatOutput = true
-const resolveFromScript = createRequire(import.meta.url).resolve
-// The shadcn CLI from npm builds each style's registry.json into public/r.
-// `shadcn/package.json` is not exported, so resolve a public entry and walk up
-// from `<pkg>/dist/utils/index.js` to the package root.
-const SHADCN_CLI_PATH = path.join(
-  resolveFromScript("shadcn/utils").replace(/[\\/]dist[\\/].*$/, ""),
-  "dist/index.js"
-)
-
 const iconProject = new Project({
   compilerOptions: {},
 })
@@ -481,7 +472,10 @@ async function getTransformCacheHash() {
 async function getTransformImplementationHash() {
   const dependencyFiles = [
     fileURLToPath(import.meta.url),
-    resolveFromScript("shadcn/utils"),
+    ...(await getCacheableRegistryFiles(
+      path.resolve(process.cwd(), "registry/compiler")
+    )),
+    path.resolve(process.cwd(), "../../packages/setup/src/icons.ts"),
     path.resolve(process.cwd(), "../../bun.lock"),
   ]
   const dependencyContent = await Promise.all(
@@ -1663,12 +1657,6 @@ async function buildRegistryJsonFile(styleName: string) {
     registryJsonPath
   )
   await writeIfChanged(registryJsonPath, fixedRegistryJson)
-
-  const tempRegistryPath = path.join(
-    process.cwd(),
-    `registry-${styleName}.json`
-  )
-  await fs.writeFile(tempRegistryPath, fixedRegistryJson)
 }
 
 // Two more copies of a Fabricator style's registry, for projects on Fabricator's
@@ -1773,46 +1761,39 @@ async function getItemDependencies(
 
 async function buildRegistry(styleName: string) {
   const outputPath = getRegistryOutputPath(styleName)
-  const registryPath = `registry-${styleName}.json`
-
-  await new Promise<void>((resolve, reject) => {
-    const proc = spawn(
-      "node",
-      [SHADCN_CLI_PATH, "build", registryPath, "--output", outputPath],
-      { cwd: process.cwd(), stdio: "pipe" }
+  const registry = registrySchema.parse(
+    JSON.parse(
+      await fs.readFile(path.join(outputPath, "registry.json"), "utf8")
     )
-    let stderr = ""
-    proc.stderr?.on("data", (data) => (stderr += data))
-    proc.on("close", (code) => {
-      if (code !== 0) {
-        reject(new Error(`Process exited with code ${code}: ${stderr}`))
-      } else {
-        resolve()
-      }
-    })
-    proc.on("error", reject)
-  })
-
-  const files = (await fs.readdir(outputPath, { recursive: true })).filter(
-    (file) => file.endsWith(".json") && file !== "registry.json"
   )
-  await runWithConcurrency(files, FILE_BUILD_CONCURRENCY, async (file) => {
-    const filePath = path.join(outputPath, file)
-    const content = await fs.readFile(filePath, "utf8")
-    const item = registryItemSchema.parse(JSON.parse(content))
-    if (item.$schema === UPSTREAM_ITEM_SCHEMA_URL) {
-      item.$schema = FABRICATOR_ITEM_SCHEMA_URL
-    }
-    if (item.files) {
-      item.files = item.files.map((file) =>
-        resolveMediaUrls(
-          prepareRegistryFileForPublish(file),
-          FABRICATOR_REGISTRY.homepage
+  await runWithConcurrency(
+    registry.items,
+    FILE_BUILD_CONCURRENCY,
+    async (entry) => {
+      if (!/^[a-zA-Z0-9._-]+$/.test(entry.name))
+        throw new Error(`Invalid registry name ${entry.name}`)
+      const item = registryItemSchema.parse({
+        ...entry,
+        $schema: FABRICATOR_ITEM_SCHEMA_URL,
+      })
+      if (item.files) {
+        item.files = await Promise.all(
+          item.files.map(async (file) => {
+            const content =
+              file.content ?? (await fs.readFile(file.path, "utf8"))
+            return resolveMediaUrls(
+              prepareRegistryFileForPublish({ ...file, content }),
+              FABRICATOR_REGISTRY.homepage
+            )
+          })
         )
+      }
+      await writeIfChanged(
+        path.join(outputPath, `${entry.name}.json`),
+        `${JSON.stringify(item, null, 2)}\n`
       )
     }
-    await writeIfChanged(filePath, `${JSON.stringify(item, null, 2)}\n`)
-  })
+  )
 }
 
 async function buildBlocksIndex() {
@@ -1865,10 +1846,6 @@ async function cleanUpTemporaryFiles(styleNames: string[]) {
   const cleanupTasks: Promise<boolean>[] = []
 
   for (const styleName of styleNames) {
-    cleanupTasks.push(
-      rimraf(path.join(process.cwd(), `registry-${styleName}.json`))
-    )
-
     console.log(`   🗑️ registry/${styleName}`)
     cleanupTasks.push(rimraf(getTemporaryRegistryRoot(styleName)))
   }

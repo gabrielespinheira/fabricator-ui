@@ -3,7 +3,7 @@ title: CLI
 description: Use the fabcli CLI to create projects, add components and check your setup.
 ---
 
-Use the `fabcli` CLI to create projects, add components to them and check that they are set up correctly. It is built on the shadcn CLI, so the `@fabricator` registry also works with that CLI directly. See [Registry](/docs/registry).
+Use the `fabcli` CLI to create projects, add components to them and check that they are set up correctly. The CLI installs Fabricator source directly. The registry remains compatible with the shadcn CLI. For a third-party namespace or `--upstream`, the command exits with an error and shows the separate command to run. Split mixed requests before installing. See [Registry](/docs/registry).
 
 ```bash
 npx fabcli@latest --help
@@ -355,7 +355,7 @@ In a copy-in project, it checks that:
 - the project uses Tailwind CSS v4 and React 19.
 - `components.json` is valid and its `style` is a valid style id.
 - the `@fabricator` registry is configured.
-- `shadcn/tailwind.css` is imported.
+- Fabricator’s Tailwind variants are available. Earlier projects can keep their existing stylesheet import.
 
 For every failed check, it prints the fix.
 

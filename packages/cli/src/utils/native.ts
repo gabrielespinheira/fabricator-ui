@@ -123,11 +123,15 @@ export function buildNativeComponentsJson(
 
 export type SetupChange = { file: string; action: "created" | "updated" }
 
-/** Writes what `shadcn add` needs before it can run in an Expo project. */
 /** What to do by hand when app.json can't take the fonts (a dynamic app config). */
 export const NATIVE_FONT_NOTE = `Embed Inter in the app binary with expo-font's config plugin: ios.fonts ${NATIVE_FONT_FILES.map((font) => font.path).join(", ")}, and on Android the same files as fontFamily "Inter" with their weights (400, 500, 600, 700). Then rebuild the app.`
 
-export function writeNativeEnvironment(cwd: string): {
+type Write = (file: string, contents: string) => void
+
+export function writeNativeEnvironment(
+  cwd: string,
+  write: Write = writeFileSync
+): {
   cssEntry: string
   changes: SetupChange[]
   hasCustomMetro: boolean
@@ -142,14 +146,14 @@ export function writeNativeEnvironment(cwd: string): {
   const css = hadCss ? readFileSync(resolve(cssEntry), "utf8") : ""
   const nextCss = ensureCssImports(css)
   if (!hadCss || nextCss !== css) {
-    writeFileSync(resolve(cssEntry), nextCss)
+    write(resolve(cssEntry), nextCss)
     changes.push({ file: cssEntry, action: hadCss ? "updated" : "created" })
   }
 
   const metroPath = resolve("metro.config.js")
   const hasMetro = existsSync(metroPath)
   if (!hasMetro) {
-    writeFileSync(metroPath, buildMetroConfig(cssEntry))
+    write(metroPath, buildMetroConfig(cssEntry))
     changes.push({ file: "metro.config.js", action: "created" })
   }
   const hasCustomMetro =
@@ -160,7 +164,7 @@ export function writeNativeEnvironment(cwd: string): {
     ? buildExpoTsconfig(JSON.parse(readFileSync(tsconfigPath, "utf8")))
     : null
   if (tsconfig) {
-    writeFileSync(tsconfigPath, `${JSON.stringify(tsconfig, null, 2)}\n`)
+    write(tsconfigPath, `${JSON.stringify(tsconfig, null, 2)}\n`)
     changes.push({ file: "tsconfig.json", action: "updated" })
   }
 
@@ -171,7 +175,7 @@ export function writeNativeEnvironment(cwd: string): {
     "uniwind-types.d.ts"
   )
   if (!existsSync(resolve(types))) {
-    writeFileSync(resolve(types), 'import "uniwind/types"\n')
+    write(resolve(types), 'import "uniwind/types"\n')
     changes.push({ file: types, action: "created" })
   }
 
@@ -181,7 +185,7 @@ export function writeNativeEnvironment(cwd: string): {
     ? registerNativeFonts(JSON.parse(readFileSync(appJsonPath, "utf8")))
     : ({ status: "unknown" } as const)
   if (fonts.status === "added") {
-    writeFileSync(appJsonPath, `${JSON.stringify(fonts.appJson, null, 2)}\n`)
+    write(appJsonPath, `${JSON.stringify(fonts.appJson, null, 2)}\n`)
     changes.push({ file: "app.json", action: "updated" })
   }
 
@@ -193,15 +197,29 @@ export function writeNativeEnvironment(cwd: string): {
   }
 }
 
+/** Stage Expo setup alongside registry items. Failed resolution must not alter an app. */
+export function planNativeSetup(
+  cwd: string,
+  baseUrl: string,
+  options: { themedIcons: boolean }
+) {
+  const files = new Map<string, string>()
+  const setup = writeNativeSetup(cwd, baseUrl, options, (file, contents) =>
+    files.set(file, contents)
+  )
+  return { ...setup, files }
+}
+
 export function writeNativeSetup(
   cwd: string,
   baseUrl: string,
-  { themedIcons = false } = {}
+  { themedIcons = false } = {},
+  write: Write = writeFileSync
 ) {
-  const result = writeNativeEnvironment(cwd)
+  const result = writeNativeEnvironment(cwd, write)
   const componentsPath = path.join(cwd, "components.json")
   if (!existsSync(componentsPath)) {
-    writeFileSync(
+    write(
       componentsPath,
       `${JSON.stringify(buildNativeComponentsJson(result.cssEntry, baseUrl, { themedIcons }), null, 2)}\n`
     )
@@ -228,7 +246,7 @@ export function writeNativeSetup(
         },
       },
     }
-    writeFileSync(componentsPath, `${JSON.stringify(config, null, 2)}\n`)
+    write(componentsPath, `${JSON.stringify(config, null, 2)}\n`)
     result.changes.push({ file: "components.json", action: "updated" })
   }
   return result

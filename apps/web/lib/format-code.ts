@@ -1,16 +1,16 @@
 import { promises as fsPromises } from "fs"
 import path from "path"
+import { Project, ScriptKind, type SourceFile } from "ts-morph"
+
+import { restoreIconImports } from "@/lib/site-icons-display"
+import { BASES } from "@/registry/bases"
 import {
   createStyleMap,
   transformIcons,
   transformMenu,
   transformRender,
   transformStyle,
-} from "shadcn/utils"
-import { Project, ScriptKind, type SourceFile } from "ts-morph"
-
-import { restoreIconImports } from "@/lib/site-icons-display"
-import { BASES } from "@/registry/bases"
+} from "@/registry/compiler"
 
 function getStyleFromStyleName(styleName: string) {
   const base = BASES.find(({ name }) => styleName.startsWith(`${name}-`))

@@ -2,7 +2,7 @@
 
 import { type ComponentProps, lazy, Suspense } from "react"
 import type { IconComponent } from "@fabricator-ui/icons"
-import type { IconLibraryName } from "shadcn/icons"
+import type { IconLibraryName } from "@fabricator-ui/setup/icons"
 
 import { useSiteSetting } from "@/lib/site-settings"
 import * as fabricatorIconExports from "@/registry/icons/__fabricator__"

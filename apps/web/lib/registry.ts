@@ -2,8 +2,11 @@ import { promises as fs } from "fs"
 import path from "path"
 import { getComponent as getExamplesComponent } from "@/examples/__components__"
 import { ExamplesIndex } from "@/examples/__index__"
+import {
+  type registryItemFileSchema,
+  registryItemSchema,
+} from "@fabricator-ui/setup/schema"
 import { LRUCache } from "lru-cache"
-import { type registryItemFileSchema, registryItemSchema } from "shadcn/schema"
 import { type z } from "zod"
 
 import { readFileFromRoot } from "@/lib/read-file"

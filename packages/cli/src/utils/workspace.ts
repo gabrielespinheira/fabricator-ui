@@ -1,6 +1,6 @@
 // Monorepos: finding their apps, and what a shared UI package needs.
 //
-// `shadcn add -c apps/web` writes UI files to packages/ui, and libs and hooks to
+// `fabcli add -c apps/web` writes UI files to packages/ui, and libs and hooks to
 // whatever apps/web's aliases say. Fabricator's components import their libs
 // (`@workspace/ui/lib/fluid-hover`), so those have to live beside them.
 
@@ -211,7 +211,7 @@ function referencesPackage(dir: string, modulePath: RegExp): boolean {
   return false
 }
 
-/** shadcn's monorepo scaffolds install their configured icon pack separately. */
+/** Older monorepo scaffolds install their configured icon pack separately. */
 export function removeUnusedScaffoldLucide(appDir: string) {
   const registry = readConfig(appDir)?.config.registries?.[NAMESPACE]
   if (!FABRICATOR_ICON_REGISTRY.safeParse(registry).success) return false

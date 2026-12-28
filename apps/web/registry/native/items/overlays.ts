@@ -1,4 +1,4 @@
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { docs, OVERLAY_REGISTRY_DEPENDENCIES } from "./shared"
 

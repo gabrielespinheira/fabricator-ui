@@ -1,4 +1,4 @@
-// A new monorepo's linter and formatter. shadcn's templates ship ESLint and
+// A new monorepo's linter and formatter. The source templates ship ESLint and
 // Prettier (React Router's only Prettier); Bun, Biome and Vite+ replace both and
 // run once from the root. Versions are the ones this CLI was tested with.
 

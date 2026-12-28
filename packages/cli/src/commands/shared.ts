@@ -7,6 +7,7 @@ import {
   select,
 } from "@clack/prompts"
 
+import { catalog } from "../registry/catalog"
 import {
   type ComponentsJson,
   getCatalogStyle,
@@ -17,7 +18,8 @@ import {
 } from "../utils/config"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE, rewriteNames, toAbsoluteAddresses } from "../utils/names"
-import { fabricatorCatalogUrl, getBaseUrl } from "../utils/urls"
+import { nativeRegistryTemplate } from "../utils/native"
+import { fabricatorRegistryTemplate, getBaseUrl } from "../utils/urls"
 
 export function resolveCwd(cwd: string | undefined): string {
   return path.resolve(cwd ?? process.cwd())
@@ -69,30 +71,15 @@ export async function fetchCatalog(
   baseUrl: string,
   style: string
 ): Promise<CatalogItem[]> {
-  const url = fabricatorCatalogUrl(baseUrl, style)
-  let response: Response
-  try {
-    response = await fetch(url, { headers: { accept: "application/json" } })
-  } catch (error) {
-    throw new Error(`Could not reach ${url}: ${(error as Error).message}`, {
-      cause: error,
-    })
-  }
-  if (!response.ok) {
-    throw new Error(
-      `Could not fetch the Fabricator catalog (${response.status}) from ${url}.`
-    )
-  }
-  const body = (await response.json()) as { items?: unknown }
-  if (!Array.isArray(body.items)) {
-    throw new Error(`Unexpected catalog format at ${url}: missing "items".`)
-  }
-  return body.items.filter(
-    (item): item is CatalogItem =>
-      !!item &&
-      typeof item === "object" &&
-      typeof (item as CatalogItem).name === "string"
-  )
+  return catalog({
+    style,
+    registries: {
+      [NAMESPACE]:
+        style === "native"
+          ? nativeRegistryTemplate(baseUrl)
+          : fabricatorRegistryTemplate(baseUrl),
+    },
+  })
 }
 
 function isAnswered<T>(value: T): value is Exclude<T, symbol> {

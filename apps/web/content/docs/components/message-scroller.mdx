@@ -39,10 +39,10 @@ npx fabcli@latest add message-scroller
 
 <Steps className="mb-0 pt-2">
 
-<Step>Install the following dependencies:</Step>
+<Step>Install the scrolling helpers and controls.</Step>
 
 ```bash
-npm install @shadcn/react
+npx fabcli@latest add message-scroller-controls-model badge button motion-policy
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -431,7 +431,7 @@ function VirtualizedTranscript({ messages }) {
 
 ## API Reference
 
-The behaviour comes from the [`@shadcn/react`](https://ui.shadcn.com/docs/react/message-scroller#api-reference) package, which documents every prop, data attribute and hook of the parts. Fabricator UI adds these.
+The component exports its own scrolling hooks. The provider tracks the viewport, visible messages and the reader’s position.
 
 ### MessageScrollerButton
 

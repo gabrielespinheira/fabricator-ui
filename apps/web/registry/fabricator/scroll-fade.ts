@@ -1,16 +1,8 @@
 // Fabricator scroll fades: content dissolves at a scroller's edge, or past a
 // sticky or fixed element, instead of being cut at a line.
 //
-// `scroll-fade` and its edge utilities come from shadcn/tailwind.css as a
-// two-stop linear mask that grows in as you scroll. A linear ramp shows a
-// line where it meets the solid content, and a growing one starts as a hard
-// edge. These redefine the same utilities with an eased ramp at full depth
-// that strengthens as you scroll, so the fade never shows where it starts or
-// ends. Every upstream name and variable keeps its meaning (`--scroll-fade-
-// size`, `--scroll-fade-{t,b,s,e}-size`, `--scroll-fade-reveal`,
-// `--scroll-fade-mask`, `scroll-fade-none`); Tailwind emits a redefined
-// utility after the upstream one, so these win.
-//
+// The eased ramp stays at full depth and gains strength as you scroll.
+// Public size, mask and reveal variables work on every edge.
 // Additions:
 // - `scroll-fade-edges` fades all four edges with no scroll timeline: the
 //   component sets each `--scroll-fade-{t,b,s,e}-strength` from what it knows

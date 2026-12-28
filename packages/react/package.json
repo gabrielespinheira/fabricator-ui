@@ -1303,9 +1303,45 @@
       "types": "./dist/lib/message-model.d.ts",
       "default": "./dist/lib/message-model.js"
     },
+    "./lib/message-scroller-commands": {
+      "types": "./dist/lib/message-scroller-commands.d.ts",
+      "default": "./dist/lib/message-scroller-commands.js"
+    },
+    "./lib/message-scroller-components": {
+      "types": "./dist/lib/message-scroller-components.d.ts",
+      "default": "./dist/lib/message-scroller-components.js"
+    },
+    "./lib/message-scroller-controller": {
+      "types": "./dist/lib/message-scroller-controller.d.ts",
+      "default": "./dist/lib/message-scroller-controller.js"
+    },
     "./lib/message-scroller-controls-model": {
       "types": "./dist/lib/message-scroller-controls-model.d.ts",
       "default": "./dist/lib/message-scroller-controls-model.js"
+    },
+    "./lib/message-scroller-geometry": {
+      "types": "./dist/lib/message-scroller-geometry.d.ts",
+      "default": "./dist/lib/message-scroller-geometry.js"
+    },
+    "./lib/message-scroller-refs": {
+      "types": "./dist/lib/message-scroller-refs.d.ts",
+      "default": "./dist/lib/message-scroller-refs.js"
+    },
+    "./lib/message-scroller-render": {
+      "types": "./dist/lib/message-scroller-render.d.ts",
+      "default": "./dist/lib/message-scroller-render.js"
+    },
+    "./lib/message-scroller-stores": {
+      "types": "./dist/lib/message-scroller-stores.d.ts",
+      "default": "./dist/lib/message-scroller-stores.js"
+    },
+    "./lib/message-scroller-types": {
+      "types": "./dist/lib/message-scroller-types.d.ts",
+      "default": "./dist/lib/message-scroller-types.js"
+    },
+    "./lib/message-scroller-utils": {
+      "types": "./dist/lib/message-scroller-utils.d.ts",
+      "default": "./dist/lib/message-scroller-utils.js"
     },
     "./lib/model-picker-model": {
       "types": "./dist/lib/model-picker-model.d.ts",
@@ -1908,7 +1944,6 @@
     "@fabricator-ui/icons": "workspace:*",
     "@fabricator-ui/theme": "workspace:*",
     "@fullcalendar/react": "7.2.0",
-    "@shadcn/react": "0.3.1",
     "@tanstack/react-table": "9.3.8",
     "@tanstack/react-virtual": "3.15.4",
     "@xyflow/react": "13.1.0",

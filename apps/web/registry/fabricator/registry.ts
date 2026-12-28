@@ -12,7 +12,7 @@
 // `@/registry/bases/__base__/…`; the build substitutes the base being compiled.
 // See docs/STYLES.md.
 
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 import { FABRICATOR_FOUNDATIONS } from "@/registry/fabricator/foundations"
@@ -103,8 +103,18 @@ export const fabricatorItems = [
     name: "message-scroller-controls-model",
     type: "registry:lib",
     title: "Message Scroller controls",
+    registryDependencies: ["frame-scheduler"],
     files: [
       { path: "lib/message-scroller-controls-model.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-render.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-components.tsx", type: "registry:lib" },
+      { path: "lib/message-scroller-geometry.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-stores.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-types.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-commands.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-controller.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-refs.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-utils.ts", type: "registry:lib" },
     ],
   },
   {

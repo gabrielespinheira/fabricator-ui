@@ -58,7 +58,7 @@ export function getNativePeerPins(bundled: Record<string, unknown>) {
   )
 }
 
-/** The root of a monorepo with no web app, which shadcn's template can't make. */
+/** The root of a monorepo with no web app, for desktop and mobile projects. */
 export function buildWorkspaceRoot(name: string): RootPackage {
   return { name, private: true, workspaces: ["apps/*"] }
 }

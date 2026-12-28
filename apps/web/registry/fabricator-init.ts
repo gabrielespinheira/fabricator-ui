@@ -6,8 +6,6 @@
 // base-nova): bare names like `button` resolve against ui.shadcn.com, and a
 // custom style id would 404 there (AGENTS.md, contract item 2).
 
-import { isPresetCode } from "shadcn/preset"
-
 import {
   DEFAULT_CONFIG,
   type DesignSystemConfig,
@@ -40,6 +38,7 @@ import {
   TYPEFACE_INSTALL_FONT,
   typefaceCssVars,
 } from "@/registry/fabricator/typeface"
+import { isPresetCode } from "@/registry/preset"
 
 // Named presets accepted by `?preset=<name>`. Values fill any design-system
 // param the request leaves out; explicit params always win.

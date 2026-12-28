@@ -1,14 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
+
 import {
-  MessageScroller as MessageScrollerPrimitive,
+  MessageScrollerPrimitive,
   useMessageScroller,
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
-} from "@shadcn/react/message-scroller"
-import { cn } from "cn"
-
+} from "@/registry/bases/__base__/lib/message-scroller-components"
 import {
   countUnreadMessages,
   formatUnreadCount,

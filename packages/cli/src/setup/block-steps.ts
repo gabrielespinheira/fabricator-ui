@@ -44,7 +44,7 @@ import {
 } from "./auth-backend"
 import { hasAuthServer } from "./backend"
 import { getWebDevUrl } from "./desktop"
-import { type SetupContext, shadcn } from "./steps"
+import { type SetupContext, sourceStep } from "./steps"
 
 /**
  * The registry items the blocks import, for a copy-in app. A new project installs
@@ -221,7 +221,7 @@ export async function addBlocks(context: SetupContext) {
     const restore = keepSources([app.dir, getUiPackageDir(app.dir)])
     // Without --overwrite it asks about each file that differs, and with no one
     // to answer it stops there and calls that a success.
-    await shadcn(context, [
+    await sourceStep(context, [
       "add",
       ...items,
       "--yes",

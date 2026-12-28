@@ -1,4 +1,4 @@
-import { registryItemSchema } from "shadcn/schema"
+import { registryItemSchema } from "@fabricator-ui/setup/schema"
 import { describe, expect, it } from "vitest"
 
 import { DEFAULT_NATIVE_LOOK } from "@/registry/fabricator/native-theme"

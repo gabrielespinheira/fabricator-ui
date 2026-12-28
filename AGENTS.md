@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Fabricator UI is an open-source component library for React web, React Native and desktop. By default people install it as a package (`@fab-js/react`, `@fab-js/react-native`) themed by one `fabricator.theme.ts`; copy-in source through the shadcn CLI engine and registry format stays available, and `eject` copies one component's source into a package app. This repo holds the registry, the `fabricator-ui` CLI, the packages, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
+Fabricator UI is an open-source component library for React web, React Native and desktop. By default people install it as a package (`@fab-js/react`, `@fab-js/react-native`) themed by one `fabricator.theme.ts`; the CLI also installs editable source from the compatible registry, and `eject` copies one component's source into a package app. This repo holds the registry, the `fabricator-ui` CLI, the packages, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
 
 ## Read before you work
 
@@ -65,8 +65,8 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 A change that breaks one of these is a bug, even if everything builds. Code comments cite them by number.
 
 1. **One API.** Preserve item names, target paths, exports, props, variant names and public `data-slot` values. Renaming or removing one requires a breaking change and changelog entry. Additions are optional.
-2. **Valid shadcn style ids only.** A `components.json` we write has `"style": "<base>-<shadcn style>"` (`base-nova`), because the shadcn CLI engine accepts only its own ids. The Fabricator look comes from the `/r/fabricator/` registry URL. A custom id would 404 every bare name.
-3. **Namespaced dependencies.** `registryDependencies` name our items `@fabricator/<name>`. A bare name installs upstream's item, on purpose only.
+2. **Valid shadcn style ids only.** A `components.json` we write has `"style": "<base>-<shadcn style>"` (`base-nova`), so external registry clients can resolve it. The Fabricator look comes from the `/r/fabricator/` registry URL. A custom id would 404 every bare name.
+3. **Namespaced dependencies.** `registryDependencies` name our items `@fabricator/<name>`. The CLI resolves bare names locally. External requests return a command for the caller to run separately.
 4. **Token contract.** Every shadcn CSS variable keeps its name and meaning (`background`, `primary`, `border`, `ring`, `radius`, `chart-*`, `sidebar-*`, `font-*`, …). Fabricator tokens get new names and ship in the `cssVars` of the items that use them.
 5. **One web foundation.** Use Base UI for web primitives. Previews and installed components use the same implementation.
 6. **Generated output is rebuilt, never hand-edited.** [`docs/REGISTRY.md`](docs/REGISTRY.md) lists what is generated.
@@ -78,7 +78,7 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 
 ## Brand
 
-Write "Fabricator UI", "the CLI" (`npx fabcli@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabcli` and `@fab-js/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (`shadcn/tailwind.css`, `@shadcn/react`, `shadcn migrate`) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
+Write "Fabricator UI", "the CLI" (`npx fabcli@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabcli` and `@fab-js/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (legacy stylesheet detection, external CLI examples) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
 
 ## Definition of done
 

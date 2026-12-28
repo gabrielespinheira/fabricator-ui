@@ -1,7 +1,6 @@
+import { existsSync } from "node:fs"
 // The compiled stylesheet of the npm distributions: @fabricator-ui/react and
 // @fabricator-ui/html. Same tokens, foundations and utilities as the registry.
-
-import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import path from "node:path"
@@ -26,6 +25,7 @@ import {
   TYPEFACE_CSS,
   TYPEFACE_FAMILIES,
 } from "@/registry/fabricator/package-fonts"
+import { TAILWIND_CSS } from "@/registry/fabricator/tailwind"
 import { TYPEFACE_FIT } from "@/registry/fabricator/typeface"
 
 import { fastChildSelectors } from "../lib/fast-child-selectors.mjs"
@@ -53,6 +53,7 @@ function variables(values: Record<string, string>) {
 
 function getFoundations() {
   const { "@layer base": base, ...foundations } = FABRICATOR_FOUNDATIONS.css
+  for (const name of Object.keys(TAILWIND_CSS)) delete foundations[name]
   const rules = Object.fromEntries(
     Object.entries(foundations).filter(([key]) => !key.startsWith("@utility"))
   )
@@ -88,7 +89,7 @@ export function getThemeCss() {
 
 /** Fabricator's own utilities (`bg-surface-2`, `motion-press`, text roles), for any Tailwind compiler. */
 export function getUtilitiesCss() {
-  return renderCss(getFoundations().utilities)
+  return renderCss({ ...TAILWIND_CSS, ...getFoundations().utilities })
 }
 
 /** Tailwind's prefixed theme, utilities and variants: the part every package stylesheet compiles. */
@@ -97,7 +98,6 @@ function utilityImports() {
     `@import "tailwindcss/theme.css" layer(theme) prefix(${PACKAGE_CLASS_PREFIX});`,
     `@import "tailwindcss/utilities.css" layer(components) prefix(${PACKAGE_CLASS_PREFIX}) source(none);`,
     '@import "tw-animate-css";',
-    '@import "shadcn/tailwind.css";',
     "@custom-variant dark (&:where(.dark, .dark *));",
     getThemeCss(),
     // `data-font` and the app's own theme set --font-mono.
@@ -453,8 +453,6 @@ export async function buildPackageStylesheets(
  */
 export async function buildPackageTailwindTheme() {
   const require = createRequire(path.join(web, "package.json"))
-  const read = (specifier: string) =>
-    readFile(require.resolve(specifier), "utf8")
   // tw-animate-css exports its CSS under the `style` condition only.
   const animate = (require.resolve.paths("tw-animate-css") ?? [])
     .map((directory) =>
@@ -465,7 +463,6 @@ export async function buildPackageTailwindTheme() {
   return [
     '/* Fabricator UI for your app\'s Tailwind: @import "tailwindcss"; then this file. */',
     "@custom-variant dark (&:where(.dark, .dark *));",
-    await read("shadcn/tailwind.css"),
     await readFile(animate, "utf8"),
     getThemeCss(),
     // The default face for the app's own `font-sans`; data-font switches it.
