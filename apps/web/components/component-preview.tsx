@@ -32,8 +32,8 @@ export function ComponentPreview({
   previewClassName?: string
   /** Breaks out of the prose into the docs column, for big components. */
   wide?: boolean
-  /** A frame as tall as its demo, unscaled (type="frame"). */
-  fit?: boolean
+  /** A frame as tall as its demo, unscaled; a number is the height it opens at (type="frame"). */
+  fit?: boolean | number
   caption?: string
 }) {
   if (type === "block") {
@@ -140,8 +140,15 @@ export function ComponentPreview({
   // A page's first example, `<item>-demo`, opens on the item's playground
   // when it has one: the component with its props to change.
   const slug = name.endsWith("-demo") ? name.slice(0, -"-demo".length) : null
-  if (slug && !hideCode && !caption && PLAYGROUND_SLUGS.has(slug)) {
-    return <DocsPlayground slug={slug} fallback={content} />
+  const controlCount = slug ? PLAYGROUND_SLUGS.get(slug) : undefined
+  if (slug && !hideCode && !caption && controlCount !== undefined) {
+    return (
+      <DocsPlayground
+        slug={slug}
+        controlCount={controlCount}
+        fallback={content}
+      />
+    )
   }
 
   if (caption) {

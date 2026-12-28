@@ -3,9 +3,11 @@ title: "Canvas nodes"
 description: "Build node components from the node parts, with status, colour, problems, notes, groups and placeholders."
 ---
 
-<ComponentPreview name="canvas-schema" type="frame" fit wide />
+<ComponentPreview name="canvas-schema" type="frame" fit={440} wide />
 
-A node component receives `CanvasNodeProps`: the node's `id`, `type`, `data`, `selected`, `dragging`, `isConnectable`, `status` and `invalid`. Draw it with `CanvasNode` and its parts, so it takes the Fabricator look, the focus and selection rings and the run states without any classes of your own.
+Most kinds of node need no component. [`defineCanvasNode`](/docs/advanced/canvas/kits) gives one a card with its icon, name, ports and problem, or a shape from an outline. Write a component when a node shows something of its own.
+
+It receives `CanvasNodeProps`: the node's `id`, `type`, `data`, `selected`, `dragging`, `isConnectable`, `status`, `invalid`, `width` and `height`. Draw it with `CanvasNode` and its parts, so it takes the Fabricator look, the focus and selection rings and the run states without any classes of your own.
 
 ```tsx
 function StepNode({ data }: CanvasNodeProps<StepData>) {
@@ -34,12 +36,25 @@ function StepNode({ data }: CanvasNodeProps<StepData>) {
 }
 ```
 
-- `CanvasNodeContent` drops away below half zoom, where it's too small to read; the header stays.
+- `CanvasNodeContent` keeps its room below half zoom but isn't drawn, where it's too small to read; the header stays.
 - `CanvasNodeFooter` shows the node's `invalid` message when it has no children.
 - `CanvasNodeToolbar` floats over the selected node. `CanvasNodeResizer` adds grips to resize it.
+- `CanvasPorts` draws a list of ports, spread along their sides. A kind that declares `ports` gets them without it.
+- `CanvasNodeText` is text a double click edits in place, for a kind that names its `text` field.
+- `CanvasNodePart` makes something inside a node selectable by itself, such as a table's row, for a kind with `parts`.
 - `color` on the node tints its icon tile from the palette (`blue`, `purple`, `green`… or a role).
-- `status` is the run state; `running` shows a spinner and colours the ring with the info role, `error`, `warning` and `success` their roles, and `skipped` dims the node.
+- `status` is the run state; `running` shows a spinner and colours the ring with the info role, `error`, `warning` and `success` their roles, and `skipped` dims the node. Give a node that will run `idle` from the start: it shows nothing and holds the mark's room, so the node doesn't widen when the run reaches it.
 
-The built-in types are `default` (title, description, icon), `note` (text on a warm tint), `group` (a frame other nodes sit in; give children `parentId` and `extent: "parent"`) and `placeholder` (a dashed slot for a step not chosen yet). Your `nodeTypes` merge over them.
+`useCanvasNode()` gives any component inside a node the rest of its state: `name`, `isSelected`, `isLocked`, `isCollapsed`, `result`, `invalid` and `connectedPorts`.
 
-Define `nodeTypes` outside your component: a new object remounts every node.
+A control inside a node takes its own presses and keys. On the web, give a scrolling area the class `nowheel`, and one that drags `nodrag`, as in React Flow.
+
+## Built-in kinds
+
+`default` is a card with a title, a description and an icon. `note` is text on paper in its colour, and grows with its words. `group` is a frame other nodes sit in: give them `parentId`. Drop a node on a group and it goes in; drag it out and it leaves. `placeholder` is a dashed slot for a step not chosen yet.
+
+Your `nodeTypes` merge over the kits' kinds and these. Define them outside your component: a new object builds every kind again.
+
+## Dense graphs
+
+`size="sm"` on the canvas compacts every node. Past 300 nodes, the ones out of view aren't drawn. A node draws again only when its own state changes, so keep what changes often in its `data` or `status`, and read the rest of the graph with `useCanvasValue` rather than `useCanvas().nodes`.

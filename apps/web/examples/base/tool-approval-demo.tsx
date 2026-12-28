@@ -7,7 +7,6 @@ import {
   ToolApproval,
   ToolApprovalCode,
   type ToolApprovalDecision,
-  ToolApprovalDescription,
   ToolApprovalDetails,
   ToolApprovalParameter,
   type ToolApprovalStatus,
@@ -26,9 +25,10 @@ export function ToolApprovalDemo() {
   }
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-12)">
       <ToolApproval
         status={status}
+        title="Run this command?"
         tool="terminal.run"
         decision={decision}
         onApprove={() => decide({ kind: "once" })}
@@ -36,14 +36,8 @@ export function ToolApprovalDemo() {
         onDeny={() => setStatus("denied")}
         onUndo={() => setStatus("pending")}
       >
-        <ToolApprovalDescription>
-          Runs the project test suite in fabricator-ui. It can read files and
-          start processes.
-        </ToolApprovalDescription>
+        <ToolApprovalCode code="bun test tests/a11y.test.tsx --reporter=dot" />
         <ToolApprovalDetails>
-          <ToolApprovalParameter label="Command">
-            <ToolApprovalCode code="bun test tests/a11y.test.tsx --reporter=dot" />
-          </ToolApprovalParameter>
           <ToolApprovalParameter label="Directory">
             ~/dev/fabricator-ui
           </ToolApprovalParameter>

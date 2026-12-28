@@ -47,7 +47,7 @@ function ProfilePhoto() {
         : describeFileRules(rules)
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-(--density-gap-16)">
       <Avatar
         size="lg"
         src={url ?? undefined}
@@ -55,8 +55,8 @@ function ProfilePhoto() {
         className="size-16 transition-opacity data-[uploading]:opacity-60"
         data-uploading={upload?.status === "uploading" ? "" : undefined}
       />
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex gap-2">
+      <div className="flex min-w-0 flex-col gap-(--density-gap-8)">
+        <div className="flex gap-(--density-gap-8)">
           <FileUploadTrigger size="sm">
             {file ? "Change photo" : "Upload photo"}
           </FileUploadTrigger>

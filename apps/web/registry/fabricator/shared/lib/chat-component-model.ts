@@ -40,7 +40,7 @@ type ChatDataStep = ChatStep & { type: "data"; name: string; data: unknown }
 /** A question in the composer: Chain of Thought's `ChainQuestion`. */
 type ChatQuestion = {
   prompt: string
-  options?: readonly { id: string; label: string }[]
+  options?: readonly { id: string; label: string; description?: string }[]
 }
 
 const isCall = (step: ChatStep): step is ChatCallStep => step.type === "tool"
@@ -842,7 +842,7 @@ function getArtifactView(
 
 type AskUserInput = {
   question: string
-  options?: readonly { id?: string; label: string }[]
+  options?: readonly { id?: string; label: string; description?: string }[]
 }
 
 /**
@@ -882,9 +882,7 @@ const askUser = defineChatComponent({
         : output !== undefined
           ? JSON.stringify(output)
           : undefined
-    return answer !== undefined
-      ? `Asked: ${question} · ${answer}`
-      : `Asked: ${question}`
+    return answer !== undefined ? `${question} ${answer}` : question
   },
 })
 
@@ -902,6 +900,7 @@ function getChainQuestion(step: ChatCallStep): ChatQuestion | undefined {
           options: input.options.map((option, index) => ({
             id: option.id ?? String(index),
             label: option.label,
+            ...(option.description ? { description: option.description } : {}),
           })),
         }
       : {}),

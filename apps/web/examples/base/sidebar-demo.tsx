@@ -199,7 +199,7 @@ export default function SidebarDemo() {
           />
         </AppShellHeader>
         <AppShellContent size="md">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-(--density-gap-12)">
             <AppShellPageTitle>{page}</AppShellPageTitle>
             <p className="text-muted-foreground">
               Drag the sidebar&apos;s edge to resize it, click the edge or press

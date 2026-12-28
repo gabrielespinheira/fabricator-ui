@@ -2,7 +2,7 @@ import { Badge } from "@/styles/base-fabricator/ui/badge"
 
 export function BadgeCustomColors() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-(--density-gap-8)">
       <Badge className="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
         Blue
       </Badge>

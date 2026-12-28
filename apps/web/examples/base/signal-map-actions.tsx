@@ -22,8 +22,8 @@ export function SignalMapActionsExample() {
   const actions = React.useRef<SignalMapActions>(null)
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-3">
-      <div className="flex flex-wrap gap-1">
+    <div className="flex w-full max-w-3xl flex-col gap-(--density-gap-12)">
+      <div className="flex flex-wrap gap-(--density-gap-4)">
         <Button
           size="sm"
           variant="secondary"

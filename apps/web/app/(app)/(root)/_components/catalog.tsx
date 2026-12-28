@@ -75,11 +75,23 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/stepper-demo"),
   },
   {
+    slug: "sweep",
+    title: "Sweep",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/sweep-demo"),
+  },
+  {
     slug: "theme-toggle",
     title: "Theme Toggle",
     height: "md",
     load: () =>
       import("@/examples/__styles__/base-fabricator/theme-toggle-demo"),
+  },
+  {
+    slug: "agent-chat",
+    title: "Agent Chat",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/agent-chat-demo"),
   },
   {
     slug: "alert",
@@ -173,6 +185,62 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/canvas-static"),
   },
   {
+    slug: "canvas-agent",
+    title: "Canvas Agent",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-agent-proposal"),
+  },
+  {
+    slug: "canvas-automation",
+    title: "Canvas Automation",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-automation-run"),
+  },
+  {
+    slug: "canvas-diagram",
+    title: "Canvas Diagram",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-diagram-static"),
+  },
+  {
+    slug: "canvas-export",
+    title: "Canvas Export",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-export-media"),
+  },
+  {
+    slug: "canvas-inspector",
+    title: "Canvas Inspector",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-inspector-rows"),
+  },
+  {
+    slug: "canvas-live",
+    title: "Canvas Live",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-live-comments"),
+  },
+  {
+    slug: "canvas-whiteboard",
+    title: "Canvas Whiteboard",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-whiteboard-static"),
+  },
+  {
+    slug: "canvas-wireframe",
+    title: "Canvas Wireframe",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-wireframe-prototype"),
+  },
+  {
     slug: "card",
     title: "Card",
     height: "lg",
@@ -211,6 +279,13 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/citation-demo"),
   },
   {
+    slug: "code-editor",
+    title: "Code Editor",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/code-editor-save"),
+  },
+  {
     slug: "collapsible",
     title: "Collapsible",
     height: "sm",
@@ -244,6 +319,12 @@ const SOURCES: CatalogSource[] = [
     height: "md",
     load: () =>
       import("@/examples/__styles__/base-fabricator/context-window-demo"),
+  },
+  {
+    slug: "controls",
+    title: "Controls",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/controls-mixed"),
   },
   {
     slug: "date-picker",

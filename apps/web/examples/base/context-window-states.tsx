@@ -28,7 +28,7 @@ function Panel({ children }: { children: React.ReactNode }) {
 
 export function ContextWindowStates() {
   return (
-    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+    <div className="grid w-full max-w-2xl gap-(--density-gap-16) sm:grid-cols-2">
       <Panel>
         <ContextWindow
           model="claude-opus-5-5"
@@ -53,6 +53,8 @@ export function ContextWindowStates() {
           limit={200_000}
           categories={FULL}
           compacting
+          onClear={() => {}}
+          onCompact={() => {}}
           onCancelCompact={() => {}}
         />
       </Panel>

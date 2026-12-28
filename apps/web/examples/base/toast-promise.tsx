@@ -40,7 +40,7 @@ export function ToastPromise() {
   }
 
   return (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="flex flex-wrap justify-center gap-(--density-gap-8)">
       <Button variant="outline" onClick={createEvent}>
         Create Event
       </Button>

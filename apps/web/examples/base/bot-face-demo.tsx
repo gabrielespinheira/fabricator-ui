@@ -55,7 +55,7 @@ export function BotFaceDemo() {
   const isThemeColor = themeColors.some((value) => value === color)
   const colors = isThemeColor ? themeColors : paletteColors
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-6 p-4">
+    <div className="flex w-full max-w-md flex-col items-center gap-(--density-gap-24) p-4">
       <BotFace
         shape={shape}
         color={color}
@@ -67,7 +67,7 @@ export function BotFaceDemo() {
       <div
         role="group"
         aria-label="Face shape"
-        className="grid w-full grid-cols-5 justify-items-center gap-2"
+        className="grid w-full grid-cols-5 justify-items-center gap-(--density-gap-8)"
       >
         {shapes.map((value) => (
           <Button
@@ -88,8 +88,12 @@ export function BotFaceDemo() {
           </Button>
         ))}
       </div>
-      <div className="flex w-full flex-col items-center gap-3">
-        <div role="group" aria-label="Color source" className="flex gap-2">
+      <div className="flex w-full flex-col items-center gap-(--density-gap-12)">
+        <div
+          role="group"
+          aria-label="Color source"
+          className="flex gap-(--density-gap-8)"
+        >
           <Button
             variant={isThemeColor ? "ghost" : "secondary"}
             aria-label="Use palette colors"
@@ -110,13 +114,13 @@ export function BotFaceDemo() {
         <div
           role="group"
           aria-label="Face color"
-          className="flex flex-wrap justify-center gap-2"
+          className="flex flex-wrap justify-center gap-(--density-gap-8)"
         >
           {colors.map((value) => (
             <Button
               key={value}
               variant={color === value ? "secondary" : "ghost"}
-              className={isThemeColor ? "gap-2" : "size-10 p-2"}
+              className={isThemeColor ? "gap-(--density-gap-8)" : "size-10 p-2"}
               aria-label={`Use ${value} color`}
               aria-pressed={color === value}
               onClick={() => setColor(value)}
@@ -140,22 +144,20 @@ export function BotFaceDemo() {
       <div
         role="group"
         aria-label="Eye style"
-        className="flex flex-wrap justify-center gap-2"
+        className="flex flex-wrap justify-center gap-(--density-gap-8)"
       >
-        {(["slant", "dots", "square"] as const).map((value) => (
-          <Button
-            key={value}
-            variant={eyes === value ? "secondary" : "outline"}
-            aria-pressed={eyes === value}
-            onClick={() => setEyes(value)}
-          >
-            {value === "slant"
-              ? "Slanted"
-              : value === "dots"
-                ? "Dots"
-                : "Squares"}
-          </Button>
-        ))}
+        {(["slant", "dots", "square", "pill", "round"] as const).map(
+          (value) => (
+            <Button
+              key={value}
+              variant={eyes === value ? "secondary" : "outline"}
+              aria-pressed={eyes === value}
+              onClick={() => setEyes(value)}
+            >
+              {value.charAt(0).toUpperCase() + value.slice(1)}
+            </Button>
+          )
+        )}
         <Button
           variant="outline"
           aria-pressed={!animated}

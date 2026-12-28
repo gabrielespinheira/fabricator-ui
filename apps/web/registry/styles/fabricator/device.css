@@ -226,7 +226,7 @@
 
 /* The profile picture's place: a circle tinted with the primary colour. */
 .cn-device-profile {
-  @apply size-[calc(22*var(--device-px))] shrink-0 rounded-full bg-primary/20 ring-1 ring-primary/30 ring-inset;
+  @apply size-[calc(22*var(--device-px))] shrink-0 rounded-full bg-primary/20 ring-1 ring-primary-mark/30 ring-inset;
 }
 
 /* MARK: Device title bar */
@@ -236,7 +236,7 @@
      bar, each 46px wide. Their glyphs are 10px hairlines that stay one
      pixel at any size. */
 .cn-device-title-bar {
-  @apply h-[calc(32*var(--device-px))] gap-[calc(10*var(--device-px))] ps-[calc(12*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground [&>svg]:size-[calc(16*var(--device-px))] [&>svg]:shrink-0 [&>svg]:text-primary;
+  @apply h-[calc(32*var(--device-px))] gap-[calc(10*var(--device-px))] ps-[calc(12*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground [&>svg]:size-[calc(16*var(--device-px))] [&>svg]:shrink-0 [&>svg]:text-primary-mark;
 }
 
 .cn-device-window-controls {

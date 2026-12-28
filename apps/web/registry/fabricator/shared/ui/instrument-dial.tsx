@@ -6,6 +6,7 @@ import { cn } from "cn"
 import {
   type DialPart,
   type DialShape,
+  getAwaitedDialParts,
   getDialFraction,
   getDialLayout,
   getDialNeedle,
@@ -17,16 +18,18 @@ import {
   getDialValueText,
   getLiveDialValue,
   getSteppedDialFraction,
+  TRAIL_STEPS,
 } from "@/registry/bases/__base__/lib/chart-dial-model"
 import {
   type ChartConfig,
   type ChartDatum,
   parseCssDuration,
 } from "@/registry/bases/__base__/lib/chart-model"
+import { startFrames } from "@/registry/bases/__base__/lib/frame-scheduler"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   isSpringAtRest,
   resolveSpring,
-  type SpringConfig,
   stepSpring,
 } from "@/registry/bases/__base__/lib/spring-model"
 import {
@@ -87,15 +90,11 @@ const NO_CONFIG: ChartConfig = {}
 /** A dial's spring runs in hundredths of its scale. */
 const SCALE_UNITS = 100
 
-function getIsStill() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
-
 function readNeedleTiming(element: HTMLElement) {
   const style = getComputedStyle(element)
   const scale = style.getPropertyValue("--motion-scale")
   return {
-    spring: getIsStill()
+    spring: isMotionReduced()
       ? null
       : resolveSpring(style.getPropertyValue("--motion-spring-trail"), scale),
     stagger:
@@ -105,11 +104,13 @@ function readNeedleTiming(element: HTMLElement) {
 }
 
 /**
- * The needle's place on the scale, in scale units, as a spring pulls it to
- * the reading: from the start the first time the dial is on screen, after
- * its place in the row's stagger, and on from wherever it is when the
- * reading changes. Live readings keep retargeting while the dial is on
- * screen. Without motion the needle rests on the reading.
+ * Swings the needle to the reading on a spring and hands each place on the
+ * scale to `draw`: from the start the first time the dial is on screen, after
+ * its place in the row's stagger, and on from wherever it is when the reading
+ * changes. Live readings keep retargeting. Nothing runs while the dial is off
+ * screen or the page is in the background. Without motion the needle rests on
+ * the reading. `origin` is where it set off for this reading, so the readout
+ * can stop at the reading while the needle overshoots it.
  */
 function useNeedle({
   ref,
@@ -117,88 +118,82 @@ function useNeedle({
   order,
   live,
   enabled,
+  draw,
 }: {
   ref: React.RefObject<HTMLElement | null>
   part: DialPart
   order: number
   live: boolean
   enabled: boolean
+  draw: (needle: number, origin: number) => void
 }) {
+  const { min, max, value } = part
   const target =
-    part.value === null
-      ? 0
-      : getDialFraction(part.value, part.min, part.max) * SCALE_UNITS
-  const [needle, setNeedle] = React.useState(enabled ? 0 : target)
-  // Where the needle set off for this reading, so the readout can stop at
-  // the reading while the needle overshoots it.
-  const [origin, setOrigin] = React.useState(needle)
-  const [isVisible, setIsVisible] = React.useState(false)
-  const hasStarted = React.useRef(!enabled)
+    value === null ? 0 : getDialFraction(value, min, max) * SCALE_UNITS
   const state = React.useRef({ value: enabled ? 0 : target, velocity: 0 })
+  const origin = React.useRef(state.current.value)
+  const hasStarted = React.useRef(!enabled)
+  const [hasShown, setHasShown] = React.useState(false)
+  const show = React.useEffectEvent(() =>
+    draw(state.current.value, origin.current)
+  )
+
+  // A new size, format or reading redraws the needle where it is.
+  React.useLayoutEffect(() => draw(state.current.value, origin.current), [draw])
 
   React.useEffect(() => {
     const element = ref.current
-    if (!element) return
+    if (!element || hasShown) return
     const observer = new IntersectionObserver(
-      (entries) => setIsVisible(entries.some((entry) => entry.isIntersecting)),
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setHasShown(true)
+      },
       { threshold: 0.25 }
     )
     observer.observe(element)
     return () => observer.disconnect()
-  }, [ref])
+  }, [ref, hasShown])
 
-  const { min, max, value } = part
   React.useEffect(() => {
     const element = ref.current
-    if (!element || !isVisible) return
+    if (!element || !hasShown) return
     const { spring, stagger } = readNeedleTiming(element)
     if (!enabled || !spring || value === null) {
       state.current = { value: target, velocity: 0 }
       hasStarted.current = true
-      setNeedle(target)
+      show()
       return
     }
-    const isLive = live && !getIsStill()
-    setOrigin(state.current.value)
-    let frame = 0
-    let last = 0
-    let startedAt = 0
-    const run = (config: SpringConfig) => (now: number) => {
-      if (!startedAt) startedAt = now
-      const elapsed = last ? (now - last) / 1000 : 0
-      last = now
-      const goal = isLive
-        ? getDialFraction(
-            getLiveDialValue({
-              value,
-              min,
-              max,
-              seconds: (now - startedAt) / 1000,
-              seed: order,
-            }),
-            min,
-            max
-          ) * SCALE_UNITS
-        : target
-      state.current = stepSpring(state.current, goal, config, elapsed)
-      const isResting = !isLive && isSpringAtRest(state.current, goal)
-      if (isResting) state.current = { value: goal, velocity: 0 }
-      setNeedle(state.current.value)
-      if (!isResting && !document.hidden)
-        frame = requestAnimationFrame(run(config))
-    }
+    origin.current = state.current.value
     const delay = hasStarted.current ? 0 : order * stagger
     hasStarted.current = true
-    const timer = window.setTimeout(() => {
-      frame = requestAnimationFrame(run(spring))
-    }, delay)
-    return () => {
-      window.clearTimeout(timer)
-      cancelAnimationFrame(frame)
-    }
-  }, [ref, isVisible, enabled, live, target, value, min, max, order])
-
-  return { needle, origin }
+    return startFrames(
+      {
+        write: ({ delta, elapsed }) => {
+          if (elapsed < delay) return
+          const goal = live
+            ? getDialFraction(
+                getLiveDialValue({
+                  value,
+                  min,
+                  max,
+                  seconds: (elapsed - delay) / 1000,
+                  seed: order,
+                }),
+                min,
+                max
+              ) * SCALE_UNITS
+            : target
+          state.current = stepSpring(state.current, goal, spring, delta / 1000)
+          const isResting = !live && isSpringAtRest(state.current, goal)
+          if (isResting) state.current = { value: goal, velocity: 0 }
+          show()
+          return !isResting
+        },
+      },
+      element
+    )
+  }, [ref, hasShown, enabled, live, target, value, min, max, order])
 }
 
 function InstrumentDialItem({
@@ -214,6 +209,7 @@ function InstrumentDialItem({
   live,
   formatValue,
   animate,
+  isAwaiting,
 }: {
   part: DialPart
   order: number
@@ -227,15 +223,10 @@ function InstrumentDialItem({
   live: boolean
   formatValue?: (value: number, key: string) => string
   animate: boolean
+  /** Stands in for a dial on its way: a blank scale, without a reading. */
+  isAwaiting: boolean
 }) {
   const { ref, size, fontSize } = useChartSize<HTMLDivElement>()
-  const { needle, origin } = useNeedle({
-    ref,
-    part,
-    order,
-    live,
-    enabled: animate,
-  })
   const layout = React.useMemo(
     () =>
       size
@@ -244,34 +235,73 @@ function InstrumentDialItem({
     [size, shape, ticks, majorEvery, numerals, fontSize]
   )
   const tickCount = ticks ?? getDialShapeDefaults(shape).ticks
-  const swept = Math.min(1, Math.max(0, needle / SCALE_UNITS))
-  const fraction =
-    part.value === null
-      ? 0
-      : stepped
-        ? getSteppedDialFraction(swept, tickCount, shape)
-        : swept
-  const paths = layout ? getDialTickPaths(layout, fraction, trail) : null
-  const pointer = layout ? getDialNeedle(layout, fraction) : null
   const color = getChartColor(part.paint)
+  const trackRef = React.useRef<SVGPathElement>(null)
+  const litRef = React.useRef<SVGGElement>(null)
+  const pointerRef = React.useRef<SVGLineElement>(null)
+  const readoutRef = React.useRef<HTMLDivElement>(null)
+  const lit = React.useRef<string | null>(null)
 
-  const reading = getDialReading({
-    part,
-    needle: needle / SCALE_UNITS,
-    origin: origin / SCALE_UNITS,
-    live,
-  })
-  const readout = getDialReadout(part, reading, formatValue)
+  // Written straight to the DOM: a live dial draws sixty times a second.
+  const draw = React.useCallback(
+    (needle: number, origin: number) => {
+      if (!layout) return
+      const swept = Math.min(1, Math.max(0, needle / SCALE_UNITS))
+      const fraction =
+        part.value === null
+          ? 0
+          : stepped
+            ? getSteppedDialFraction(swept, tickCount, shape)
+            : swept
+      const paths = getDialTickPaths(layout, fraction, trail)
+      const drawn = JSON.stringify(paths)
+      if (drawn !== lit.current) {
+        lit.current = drawn
+        trackRef.current?.setAttribute("d", paths.track)
+        Array.from(litRef.current?.children ?? []).forEach((path, index) => {
+          const layer = paths.lit[index]
+          path.setAttribute("d", layer?.d ?? "")
+          path.setAttribute("stroke-opacity", String(layer?.opacity ?? 0))
+        })
+      }
+      const pointer = pointerRef.current
+      if (pointer) {
+        const { tail, tip } = getDialNeedle(layout, fraction)
+        pointer.setAttribute("x1", String(tail.x))
+        pointer.setAttribute("y1", String(tail.y))
+        pointer.setAttribute("x2", String(tip.x))
+        pointer.setAttribute("y2", String(tip.y))
+      }
+      const readout = getDialReadout(
+        part,
+        getDialReading({
+          part,
+          needle: needle / SCALE_UNITS,
+          origin: origin / SCALE_UNITS,
+          live,
+        }),
+        formatValue
+      )
+      const text = readoutRef.current
+      if (text && text.textContent !== readout) text.textContent = readout
+    },
+    [layout, part, stepped, tickCount, shape, trail, live, formatValue]
+  )
+  useNeedle({ ref, part, order, live, enabled: animate, draw })
   const scaleSpan = part.max - part.min
 
   return (
     <div
-      role="meter"
-      aria-label={part.label}
-      aria-valuemin={part.min}
-      aria-valuemax={part.max}
-      aria-valuenow={part.value ?? undefined}
-      aria-valuetext={getDialValueText(part, formatValue)}
+      {...(isAwaiting
+        ? { "aria-hidden": true }
+        : {
+            role: "meter",
+            "aria-label": part.label,
+            "aria-valuemin": part.min,
+            "aria-valuemax": part.max,
+            "aria-valuenow": part.value ?? undefined,
+            "aria-valuetext": getDialValueText(part, formatValue),
+          })}
       data-slot="instrument-dial-item"
       className="cn-instrument-dial-item flex min-w-0 flex-col items-center"
     >
@@ -279,9 +309,10 @@ function InstrumentDialItem({
         ref={ref}
         data-slot="chart-plot"
         data-shape={shape}
+        data-awaiting={isAwaiting || undefined}
         className="cn-chart-plot cn-instrument-dial-plot relative"
       >
-        {layout && paths && (
+        {layout && (
           <svg
             aria-hidden
             width={layout.center.x * 2}
@@ -289,20 +320,19 @@ function InstrumentDialItem({
             className="absolute inset-0 overflow-visible"
           >
             <path
+              ref={trackRef}
               data-slot="instrument-dial-track"
               className="cn-instrument-dial-track"
-              d={paths.track}
             />
-            {paths.lit.map((layer) => (
-              <path
-                key={layer.opacity}
-                data-slot="instrument-dial-tick"
-                className="cn-instrument-dial-tick"
-                d={layer.d}
-                stroke={color}
-                strokeOpacity={layer.opacity}
-              />
-            ))}
+            <g ref={litRef} stroke={color}>
+              {Array.from({ length: TRAIL_STEPS }, (_, step) => (
+                <path
+                  key={step}
+                  data-slot="instrument-dial-tick"
+                  className="cn-instrument-dial-tick"
+                />
+              ))}
+            </g>
             {layout.numerals.map((numeral) => (
               <text
                 key={numeral.fraction}
@@ -320,17 +350,12 @@ function InstrumentDialItem({
                 )}
               </text>
             ))}
-            {hasNeedle && pointer && part.value !== null && (
+            {hasNeedle && part.value !== null && (
               <g
                 data-slot="instrument-dial-needle"
                 className="cn-instrument-dial-needle"
               >
-                <line
-                  x1={pointer.tail.x}
-                  y1={pointer.tail.y}
-                  x2={pointer.tip.x}
-                  y2={pointer.tip.y}
-                />
+                <line ref={pointerRef} />
                 {layout.hubRadius > 0 && (
                   <circle
                     cx={layout.center.x}
@@ -342,8 +367,9 @@ function InstrumentDialItem({
             )}
           </svg>
         )}
-        {layout && (
+        {layout && !isAwaiting && (
           <div
+            ref={readoutRef}
             aria-hidden
             data-slot="instrument-dial-value"
             className="cn-instrument-dial-value pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-center whitespace-nowrap"
@@ -352,9 +378,7 @@ function InstrumentDialItem({
               top: layout.readout.position.y,
               fontSize: layout.readout.fontSize,
             }}
-          >
-            {readout}
-          </div>
+          />
         )}
       </div>
       <div
@@ -409,6 +433,10 @@ function InstrumentDial<TDatum extends ChartDatum>({
     [data, nameKey, valueKey, min, max, minKey, maxKey, config]
   )
   const isEmpty = parts.length === 0
+  const isAwaiting = isEmpty && loading
+  const dials = isAwaiting
+    ? getAwaitedDialParts({ valueKey, min, max, config })
+    : parts
 
   return (
     <div
@@ -421,7 +449,7 @@ function InstrumentDial<TDatum extends ChartDatum>({
       className={cn("cn-instrument-dial relative", className)}
       {...props}
     >
-      {parts.map((part, order) => (
+      {dials.map((part, order) => (
         <InstrumentDialItem
           key={part.id}
           part={part}
@@ -436,9 +464,10 @@ function InstrumentDial<TDatum extends ChartDatum>({
           live={live}
           formatValue={formatValue}
           animate={animate}
+          isAwaiting={isAwaiting}
         />
       ))}
-      {isEmpty && !loading && (
+      {isEmpty && !isAwaiting && (
         <div className="cn-instrument-dial-empty relative">
           <ChartEmpty>{empty}</ChartEmpty>
         </div>

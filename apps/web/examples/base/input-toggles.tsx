@@ -25,7 +25,7 @@ export function InputToggles() {
 
   return (
     <form
-      className="flex w-full max-w-xs flex-col gap-6"
+      className="flex w-full max-w-xs flex-col gap-(--density-gap-24)"
       onSubmit={(event) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
@@ -63,7 +63,7 @@ export function InputToggles() {
         </Field>
         <FieldSet>
           <FieldLegend variant="label">Plan</FieldLegend>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-(--density-gap-12)">
             {plans.map((plan) => (
               <Field key={plan.value} orientation="horizontal">
                 <Input
@@ -96,7 +96,7 @@ export function InputToggles() {
           </FieldLabel>
         </Field>
       </FieldGroup>
-      <div className="flex gap-2">
+      <div className="flex gap-(--density-gap-8)">
         <Button type="submit">Save</Button>
         <Button type="reset" variant="outline">
           Reset

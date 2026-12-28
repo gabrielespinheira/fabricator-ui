@@ -1,10 +1,11 @@
 {
   "name": "@fabricator-ui/icons",
-  "version": "0.13.1",
-  "description": "Fabricator UI's rounded icon library for React, with Outline, Fill, Duotone and Animated icons, brand marks and file icons.",
+  "version": "0.14.0",
+  "description": "Fabricator UI's rounded icon library for React, with Outline, Fill, Duotone and Animated icons, brand marks, file icons and emoji.",
   "keywords": [
     "brand-icons",
     "duotone",
+    "emoji",
     "fabricator-ui",
     "icons",
     "react",
@@ -174,12 +175,52 @@
     },
     "./animated/preview": {
       "import": {
-        "types": "./dist/esm/create-animated-icon.d.ts",
-        "default": "./dist/esm/create-animated-icon.js"
+        "types": "./dist/esm/animated-preview.d.ts",
+        "default": "./dist/esm/animated-preview.js"
       },
       "require": {
-        "types": "./dist/cjs/create-animated-icon.d.ts",
-        "default": "./dist/cjs/create-animated-icon.js"
+        "types": "./dist/cjs/animated-preview.d.ts",
+        "default": "./dist/cjs/animated-preview.js"
+      }
+    },
+    "./emoji": {
+      "import": {
+        "types": "./dist/esm/emoji.d.ts",
+        "default": "./dist/esm/emoji.js"
+      },
+      "require": {
+        "types": "./dist/cjs/emoji.d.ts",
+        "default": "./dist/cjs/emoji.js"
+      }
+    },
+    "./emoji/*": {
+      "import": {
+        "types": "./dist/esm/generated/emoji/*.d.ts",
+        "default": "./dist/esm/generated/emoji/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/emoji/*.d.ts",
+        "default": "./dist/cjs/generated/emoji/*.js"
+      }
+    },
+    "./themed": {
+      "import": {
+        "types": "./dist/esm/themed.d.ts",
+        "default": "./dist/esm/themed.js"
+      },
+      "require": {
+        "types": "./dist/cjs/themed.d.ts",
+        "default": "./dist/cjs/themed.js"
+      }
+    },
+    "./themed/*": {
+      "import": {
+        "types": "./dist/esm/generated/themed/*.d.ts",
+        "default": "./dist/esm/generated/themed/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/themed/*.d.ts",
+        "default": "./dist/cjs/generated/themed/*.js"
       }
     }
   },
@@ -196,16 +237,16 @@
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
     "@lucide/icons": "1.73.0",
-    "@types/node": "22.20.7",
-    "@types/react": "19.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "lucide-react-parity": "npm:lucide-react@1.73.0",
-    "motion": "15.0.1",
-    "puppeteer-core": "25.19.0",
+    "motion": "15.0.3",
+    "puppeteer-core": "26.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "motion": ">=13.0.0",

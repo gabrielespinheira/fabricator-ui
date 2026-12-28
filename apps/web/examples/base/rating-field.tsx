@@ -16,7 +16,7 @@ export function RatingField() {
   const [isInvalid, setIsInvalid] = React.useState(false)
   return (
     <form
-      className="flex w-full max-w-xs flex-col gap-4"
+      className="flex w-full max-w-xs flex-col gap-(--density-gap-16)"
       onSubmit={(event) => {
         event.preventDefault()
         setIsInvalid(value === 0)

@@ -28,7 +28,7 @@ export function AvatarShowcase() {
         ))}
         <Avatar size="lg">
           <AvatarFallback>AC</AvatarFallback>
-          <AvatarBadge className="bg-success" />
+          <AvatarBadge className="bg-success-mark" />
         </Avatar>
       </div>
       <AvatarGroup>

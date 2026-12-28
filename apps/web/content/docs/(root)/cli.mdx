@@ -3,7 +3,7 @@ title: CLI
 description: Use the fabcli CLI to create projects, add components and check your setup.
 ---
 
-Use the `fabcli` CLI to create projects, add components to them and check that they are set up correctly. It is built on the shadcn CLI, so the `@fabricator` registry also works with that CLI directly. See [Registry](/docs/registry).
+Use the `fabcli` CLI to create projects, add components to them and check that they are set up correctly. The CLI installs Fabricator source directly. The registry remains compatible with the shadcn CLI. For a third-party namespace or `--upstream`, the command exits with an error and shows the separate command to run. Split mixed requests before installing. See [Registry](/docs/registry).
 
 ```bash
 npx fabcli@latest --help
@@ -21,11 +21,11 @@ Use the `create` command to start a project or a monorepo. One command does the 
 npx fabcli@latest create my-app
 ```
 
-On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it uses the defaults instead: Next.js, Base UI, Bun, the Squircle shape, the App Shell without its right panel and status bar, and interface sounds.
+On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it uses the defaults instead: Next.js, Base UI, Bun, the Medium radius, the App Shell without its right panel and status bar, and interface sounds.
 
 It starts a **monorepo** unless you say otherwise, with a web app in `apps/web`. `--mobile` adds a React Native app with Expo, and `--desktop` adds an Electron or Tauri window around the web app. `--no-monorepo` makes one app in one folder instead.
 
-**Package or copied in.** Components install as a package: each app depends on `@fab-js/react` or `@fab-js/react-native`, imports from it, and reads your look from one `fabricator.theme.ts`. `--distribution source` copies their code into the project instead, with the web components in `packages/ui`. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons` or `--spinner`, copies the components in and says why; with `--distribution package` it stops instead. See [Install methods](/docs/installation/install-methods).
+**Package or copied in.** Components install as a package: each app depends on `@fab-js/react` or `@fab-js/react-native`, imports from it, and reads your look from one `fabricator.theme.ts`. `--distribution source` copies their code into the project instead, with the web components in `packages/ui`. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons`, copies the components in and says why; with `--distribution package` it stops instead. See [Install methods](/docs/installation/install-methods).
 
 ```bash
 npx fabcli@latest create my-app --mobile --desktop tauri --agents claude,codex --yes
@@ -51,6 +51,26 @@ npx fabcli@latest create my-app --desktop electron --no-web --yes
 ```bash
 npx fabcli@latest create my-app --mobile --backend convex --yes
 ```
+
+**Sign-in.** `--auth` adds sign-in pages that work: sign up, confirm the address, sign in, reset the password and sign out. It uses the backend's own auth, [Convex Auth](https://docs.convex.dev/auth/convex-auth) with Convex or [Supabase Auth](https://supabase.com/docs/guides/auth) with Supabase. Everyone signed out goes to `/auth`, and the App Shell's user menu shows who is signed in.
+
+```bash
+npx fabcli@latest create my-app --backend convex --auth --yes
+npx fabcli@latest create my-app --mobile --auth supabase --yes
+```
+
+- **Convex Auth** emails a link. Until you add a [Resend](https://resend.com) key, the emails print in the terminal, so copy the link from there.
+- **Supabase Auth** emails a six-digit code. On your computer the emails land in the local inbox, at the address `dev` prints.
+
+It works in Next.js, Vite, TanStack Start, React Router and Expo apps. With a desktop app, Convex's links open in the browser, so people create their account on your website and then sign in on the desktop.
+
+**Pages.** `--blocks` starts the web app with [blocks](/blocks), each at its own address, such as `/dashboard` or `/settings`:
+
+```bash
+npx fabcli@latest create my-app --blocks finance-01,settings-01,members-01 --yes
+```
+
+They come with sample data in `blocks/<name>/lib`: replace it with your own.
 
 `create` only writes the files and installs them: it starts no containers and signs in nowhere. Each backend's README in `packages/backend` explains how to deploy it.
 
@@ -81,10 +101,11 @@ Options:
   --tooling <toolchain>       linting and formatting: bun, vite-plus, eslint-prettier, biome (default: bun)
   --runner <runner>           what runs the monorepo's tasks: bun, vite-plus, turborepo (default: bun)
   --backend <backend>         add packages/backend: convex, supabase or hono
+  --auth [provider]           sign-in pages that work: convex or supabase (default: the backend's own)
+  --blocks <names>            pages to start from, comma-separated: finance-01,settings-01
   --shell [options]           the App Shell, with key=value options
   --no-shell                  skip the App Shell
   --icons <library>           an icon library other than Fabricator's
-  --spinner <variant>         default loading animation (see Spinner for all twenty-two variants)
   --no-sounds                 skip the interface sounds
   --all                       add every component
   --agents <assistants>       claude, cursor, vscode, codex, opencode
@@ -104,22 +125,24 @@ Theme:
   --success <colour>          a green: lime, green, emerald, or a hex
   --warning <colour>          an orange to yellow: orange, amber, yellow, or a hex
   --destructive <colour>      a red: rose, red, orange, or a hex
-  --shape <shape>             rounded, squircle (default) or pill
+  --radius <size>             small, medium (default), large or xlarge
   --motion <speed>            smooth, default, snappy, instant or off
   --density <density>         compact, default or spacious
   --loader <loader>           skeleton (default) or blueprint
+  --spinner <pattern>         the pattern every Spinner draws: orbit (default), ripple, … (twenty-two, on the Spinner page)
+  --icon-style <style>        Fabricator's icons: outline (default), fill or duotone
   --font <typeface>           inter (default), geist, sf-pro or noto-sans
   --font-heading <typeface>   headings in another typeface
-  --look <values>             the whole theme in one value, as key=value pairs: primary=violet,shape=pill
+  --look <values>             the whole theme in one value, as key=value pairs: primary=violet,radius=large
 ```
 
 Each theme flag sets one value of your [theme](/docs/foundations/theme):
 
 ```bash
-npx fabcli@latest create my-app --surface slate --primary violet --shape pill
+npx fabcli@latest create my-app --surface slate --primary violet --radius large
 ```
 
-A colour is a name, the ones [Get started](/create) offers, or any hex: your brand colour works as it is. Fabricator UI keeps its hue and strength and sets the lightness itself, so text on it stays readable in light and dark. Quote a hex, since the shell reads `#` as the start of a comment.
+A colour is a name, the ones [Get started](/create) offers, or any hex: buttons use exactly your brand colour in light and dark, with a label that stays readable on it. Quote a hex, since the shell reads `#` as the start of a comment.
 
 If a step fails, the CLI prints the end of its log. Run the same command again and it picks up where it stopped.
 
@@ -133,11 +156,11 @@ Use the `init` command to set up Fabricator UI in an existing project. It change
 npx fabcli@latest init --shell --sounds --agents claude,codex --yes
 ```
 
-In a React or Expo app, it installs the package: `@fab-js/react` or `@fab-js/react-native`, a `fabricator.theme.ts` and the `FabricatorRoot` around your app. It copies the components in instead when the project already has a `components.json`, when you name components, when you pass `--distribution source`, or when an option needs their code, such as `--spinner`, `--icons` or `--rtl`. It says which one applied.
+In a React or Expo app, it installs the package: `@fab-js/react` or `@fab-js/react-native`, a `fabricator.theme.ts` and the `FabricatorRoot` around your app. It copies the components in instead when the project already has a `components.json`, when you name components, when you pass `--distribution source`, or when an option needs their code, such as `--icons` or `--rtl`. It says which one applied.
 
 - `--shell` writes the App Shell and adds it to your root layout, when it recognises the file. When it doesn't, it leaves the file alone and tells you what to add.
-- `--spinner <variant>` installs [Spinner](/docs/components/spinner) and saves the default pattern for your project. `orbit` is the default. All twenty-two patterns on the Spinner page work with this flag.
-- The theme flags (`--primary violet`, `--shape pill`, …) apply a look. In a package app they write `fabricator.theme.ts`; in a copy-in project they reinstall your components, and stop on uncommitted work unless you pass `--force`.
+- `--auth <provider>` adds sign-in, as [`auth add`](#auth) does, and `--blocks <names>` adds pages, each at its own address.
+- The theme flags (`--primary violet`, `--radius large`, `--spinner ripple`, …) apply a look. In a package app they write `fabricator.theme.ts`; in a copy-in project they reinstall your components, and stop on uncommitted work unless you pass `--force`.
 - In a monorepo, run it at the root: it sets up each app, with the React Native components in an Expo app.
 
 In a project that already has a `components.json`, `init` with no flags asks what you want to do:
@@ -165,7 +188,27 @@ npx fabcli@latest add button card @acme/auth
 
 `add` also accepts `--overwrite`, `--all`, `--path`, `--dry-run`, `--diff` and `--view`.
 
-In a package app, the package already has every component, so `add` prints the import to use and installs any native modules a React Native component needs. Blocks are not in the package: `add <block>` points you to the block's page, where you copy its code into your app.
+In a package app, the package already has every component, so `add` prints the import to use and installs any native modules a React Native component needs. Blocks are not in the package: `add <block>` copies the block into `blocks/<name>`, with its components imported from the package, installs what else it needs, and gives it a page at its own address when that address is free.
+
+```bash
+npx fabcli@latest add settings-01
+```
+
+---
+
+## auth
+
+Use the `auth add` command to add sign-in to an app you already have: the [`auth-01`](/blocks/auth-01) pages at `/auth`, connected to Convex Auth or Supabase Auth.
+
+```bash
+npx fabcli@latest auth add
+npx fabcli@latest auth add convex
+npx fabcli@latest auth add supabase --dry-run
+```
+
+Without a name it uses the backend your project has. In a monorepo, run it from the root to set up every app. It adds to your Convex schema or Supabase settings, puts a session around your root layout and sends anyone signed out to `/auth`. It never replaces a sign-in you have: when it finds one it stops, and when it doesn't recognise a file it leaves it alone and tells you what to add.
+
+The sign-in page keeps people out of pages, not out of data. Check who is asking in each Convex function, with `getAuthUserId(ctx)`, or in Supabase's row level security policies, with `auth.uid()`.
 
 ---
 
@@ -312,7 +355,7 @@ In a copy-in project, it checks that:
 - the project uses Tailwind CSS v4 and React 19.
 - `components.json` is valid and its `style` is a valid style id.
 - the `@fabricator` registry is configured.
-- `shadcn/tailwind.css` is imported.
+- Fabricator’s Tailwind variants are available. Earlier projects can keep their existing stylesheet import.
 
 For every failed check, it prints the fix.
 

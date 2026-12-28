@@ -9,9 +9,11 @@ import {
 import {
   createThreadState,
   getReplySources,
+  getThreadActivity,
   getThreadMessageText,
   getThreadPath,
   getThreadPresence,
+  getThreadRequestParameters,
   getThreadStatus,
   getThreadUsage,
   isThreadBusy,
@@ -350,14 +352,22 @@ describe("requests", () => {
       type: "respond",
       replyId: "a1",
       stepId: "push",
-      response: { type: "approval", approved: false },
+      response: {
+        type: "approval",
+        approved: false,
+        reason: "Push after the tests pass.",
+      },
     })
     const deniedReply = getThreadPath(denied.tree)[1]
     expect(
       deniedReply?.role === "assistant"
         ? deniedReply.run.steps.find((s) => s.id === "push")
         : undefined
-    ).toMatchObject({ approval: "denied", status: "cancelled" })
+    ).toMatchObject({
+      approval: "denied",
+      status: "cancelled",
+      approvalReason: "Push after the tests pass.",
+    })
   })
 
   it("settles an answered question with the answer as its output", () => {
@@ -788,5 +798,97 @@ describe("artifacts", () => {
     expect(
       getChatArtifacts(getThreadPath(turns().tree), undefined).byKey.size
     ).toBe(0)
+  })
+})
+
+describe("getThreadActivity", () => {
+  const withPlan = (
+    entries: NonNullable<
+      Extract<ChainRun["steps"][number], { type: "plan" }>["entries"]
+    >,
+    status: ChainRun["status"] = "running"
+  ) =>
+    getThreadPath(
+      createThreadState({
+        messages: [
+          { role: "user", id: "u1", text: "Fix it", status: "sent" },
+          {
+            role: "assistant",
+            id: "a1",
+            run: {
+              status,
+              steps: [{ id: "p", type: "plan", status: "running", entries }],
+            },
+          },
+        ],
+      }).tree
+    )
+
+  it("names the task under way and counts the ones done", () => {
+    expect(
+      getThreadActivity(
+        withPlan([
+          { content: "Find the bug", status: "completed" },
+          {
+            content: "Fix it",
+            activeForm: "Fixing it",
+            status: "in_progress",
+          },
+          { content: "Test it", status: "pending" },
+        ])
+      )
+    ).toMatchObject({
+      isLive: true,
+      label: "Fixing it",
+      completed: 1,
+      total: 3,
+    })
+  })
+
+  it("names the next task between two, and says when the plan is done", () => {
+    expect(
+      getThreadActivity(
+        withPlan([
+          { content: "Find the bug", status: "completed" },
+          { content: "Fix it", status: "pending" },
+        ])
+      ).label
+    ).toBe("Fix it")
+    expect(
+      getThreadActivity(
+        withPlan([{ content: "Find the bug", status: "completed" }], "success")
+      )
+    ).toMatchObject({ isLive: false, label: "Plan done" })
+  })
+
+  it("has nothing to say without a reply or a plan", () => {
+    expect(getThreadActivity([])).toEqual({
+      isLive: false,
+      completed: 0,
+      total: 0,
+    })
+  })
+})
+
+describe("getThreadRequestParameters", () => {
+  it("names the first plain arguments in words", () => {
+    expect(
+      getThreadRequestParameters({
+        input: {
+          place: "Taberna da Rua",
+          party_size: 2,
+          startsAt: "20:00",
+          guests: [{ name: "Ada" }],
+          terrace: true,
+          note: "Window seat",
+        },
+      })
+    ).toEqual([
+      { name: "place", label: "Place", value: "Taberna da Rua" },
+      { name: "party_size", label: "Party size", value: "2" },
+      { name: "startsAt", label: "Starts at", value: "20:00" },
+      { name: "terrace", label: "Terrace", value: "true" },
+    ])
+    expect(getThreadRequestParameters({ input: "ls" })).toEqual([])
   })
 })

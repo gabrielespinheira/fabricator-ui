@@ -19,7 +19,10 @@ import {
 } from "@/registry/bases/__base__/blocks/members-01/components/members-dialogs"
 import { MembersInviteDialog } from "@/registry/bases/__base__/blocks/members-01/components/members-invite-dialog"
 import { MembersSidebar } from "@/registry/bases/__base__/blocks/members-01/components/members-sidebar"
-import { MembersTable } from "@/registry/bases/__base__/blocks/members-01/components/members-table"
+import {
+  MembersTable,
+  MembersTableSkeleton,
+} from "@/registry/bases/__base__/blocks/members-01/components/members-table"
 import {
   MembersSelectionBar,
   MembersToolbar,
@@ -78,7 +81,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/registry/bases/__base__/ui/empty"
-import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // An admin sees who is in, changes a role, and invites people without typing
@@ -435,7 +437,7 @@ function MembersScreen() {
           size="lg"
           className="in-data-[size=phone]:scroll-pb-24"
         >
-          <div className="@container/members flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">
+          <div className="@container/members flex flex-col gap-(--density-gap-24) in-data-[size=phone]:pb-20">
             <div className="flex flex-col gap-(--density-4)">
               <AppShellPageTitle>Members</AppShellPageTitle>
               <p className="text-[15px] text-pretty text-muted-foreground tabular-nums">
@@ -478,7 +480,7 @@ function MembersScreen() {
               ) : null}
               <MembersViewPanel value={filter.view}>
                 {status === "loading" ? (
-                  <MembersSkeleton />
+                  <MembersTableSkeleton rows={SKELETON_ROWS} />
                 ) : status === "error" ? (
                   <Alert variant="error">
                     <IconPlaceholder
@@ -626,21 +628,6 @@ function FixAddress({
       domains={SIGN_IN_DOMAINS}
       {...props}
     />
-  )
-}
-
-function MembersSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-busy
-      aria-label="Loading members"
-      className="flex flex-col gap-(--density-8)"
-    >
-      {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <Skeleton key={index} className="h-(--density-48)" />
-      ))}
-    </div>
   )
 }
 

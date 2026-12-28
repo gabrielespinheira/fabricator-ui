@@ -127,7 +127,7 @@ export default function Page() {
         </SidebarContent>
       </Sidebar>
       <AppShellMain>
-        <div className="flex items-center gap-1 px-2">
+        <div className="flex items-center gap-(--density-gap-4) px-(--density-gap-8)">
           <SidebarTrigger />
           <TabStrip
             {...tabs.stripProps}
@@ -180,7 +180,11 @@ export default function Page() {
             />
           </AppShellPanelTrigger>
         </div>
-        <AppShellContent id="workbench-content" role="tabpanel" className="p-6">
+        <AppShellContent
+          id="workbench-content"
+          role="tabpanel"
+          className="p-(--density-gap-24)"
+        >
           <h1>
             {tabs.activeId ? documents[tabs.activeId] : "No open documents"}
           </h1>
@@ -201,10 +205,10 @@ export default function Page() {
           <AppShellPanelTabs />
           <AppShellPanelClose />
         </AppShellPanelHeader>
-        <AppShellPanelView value="files" className="p-3">
+        <AppShellPanelView value="files" className="p-(--density-gap-12)">
           Your files.
         </AppShellPanelView>
-        <AppShellPanelView value="search" className="p-3">
+        <AppShellPanelView value="search" className="p-(--density-gap-12)">
           Search the project.
         </AppShellPanelView>
       </AppShellPanel>

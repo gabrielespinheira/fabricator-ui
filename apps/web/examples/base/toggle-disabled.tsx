@@ -2,7 +2,7 @@ import { Toggle } from "@/styles/base-fabricator/ui/toggle"
 
 export function ToggleDisabled() {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-(--density-gap-8)">
       <Toggle aria-label="Toggle disabled" disabled>
         Disabled
       </Toggle>

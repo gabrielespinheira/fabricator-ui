@@ -109,7 +109,14 @@ function SliderThumb({
       accessibilityLabel={
         label && count > 1 ? `${label}, ${index + 1} of ${count}` : label
       }
-      accessibilityValue={{ min, max, now }}
+      // React Native keeps whole numbers only, and iOS reads them as a percentage
+      // of the range: 1.2 would be read as 1. The text is the value itself.
+      accessibilityValue={{
+        min,
+        max,
+        now,
+        text: now === undefined ? undefined : String(now),
+      }}
       accessibilityActions={ACCESSIBILITY_ACTIONS}
       accessibilityState={{ disabled: isDisabled }}
       onAccessibilityAction={onAccessibilityAction}

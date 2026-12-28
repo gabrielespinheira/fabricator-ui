@@ -14,7 +14,7 @@ export function SwitchWithInput() {
         <FieldLabel htmlFor="switch-input-forward">
           Forward replies to
         </FieldLabel>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-(--density-gap-12)">
           <Input
             id="switch-input-forward"
             type="email"
@@ -32,7 +32,7 @@ export function SwitchWithInput() {
       </Field>
       <Field>
         <FieldLabel htmlFor="switch-input-digest">Daily digest at</FieldLabel>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-(--density-gap-12)">
           <Input id="switch-input-digest" type="time" defaultValue="09:00" />
           <Input
             type="switch"

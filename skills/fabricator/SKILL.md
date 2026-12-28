@@ -1,6 +1,6 @@
 ---
 name: fabricator
-description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for drawing a product's own icons when the set lacks one; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
+description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for AI chats and coding-agent chats (Claude Code, Codex) on the AI SDK; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for drawing a product's own icons when the set lacks one; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
 ---
 
 # Fabricator UI
@@ -118,16 +118,17 @@ Design references (the first six carry most of the quality):
 
 Recipes are working code, checked in a running app at phone and desktop widths in both themes. Change the content; keep the layout classes.
 
-| Building                                                 | Start from                                   |
-| -------------------------------------------------------- | -------------------------------------------- |
-| The app's frame, its navigation, or a page's place in it | [recipes/app-shell.md](recipes/app-shell.md) |
-| A dashboard, overview or page of cards                   | [recipes/dashboard.md](recipes/dashboard.md) |
-| A meter, object, connection or plan card                 | [recipes/cards.md](recipes/cards.md)         |
-| A list of records with filters, selection, detail        | [recipes/list.md](recipes/list.md)           |
-| Something with many settings before it goes live         | [recipes/setup.md](recipes/setup.md)         |
-| A settings page                                          | [recipes/settings.md](recipes/settings.md)   |
-| A small create or edit overlay                           | [recipes/create.md](recipes/create.md)       |
-| Card states, limits, offline, jobs, partial success      | [recipes/states.md](recipes/states.md)       |
+| Building                                                       | Start from                                               |
+| -------------------------------------------------------------- | -------------------------------------------------------- |
+| The app's frame, its navigation, or a page's place in it       | [recipes/app-shell.md](recipes/app-shell.md)             |
+| A sidebar of threads or files, a right panel, tabs people open | [recipes/app-shell-parts.md](recipes/app-shell-parts.md) |
+| A dashboard, overview or page of cards                         | [recipes/dashboard.md](recipes/dashboard.md)             |
+| A meter, object, connection or plan card                       | [recipes/cards.md](recipes/cards.md)                     |
+| A list of records with filters, selection, detail              | [recipes/list.md](recipes/list.md)                       |
+| Something with many settings before it goes live               | [recipes/setup.md](recipes/setup.md)                     |
+| A settings page                                                | [recipes/settings.md](recipes/settings.md)               |
+| A small create or edit overlay                                 | [recipes/create.md](recipes/create.md)                   |
+| Card states, limits, offline, jobs, partial success            | [recipes/states.md](recipes/states.md)                   |
 
 API rules settle how code is written. Installed source and the docs page (`docs <name>`, or the page's `.md` URL) settle any difference.
 
@@ -139,7 +140,7 @@ API rules settle how code is written. Installed source and the docs page (`docs 
 | Classes, variants, cursors, hover, scroll fades | [rules/styling.md](rules/styling.md)           |
 | Icons                                           | [rules/icons.md](rules/icons.md)               |
 | Skeletons, refreshes, pending actions           | [rules/loading.md](rules/loading.md)           |
-| Conversations                                   | [rules/chat.md](rules/chat.md)                 |
+| Conversations, AI chats and coding agents       | [rules/chat.md](rules/chat.md)                 |
 | Expo and React Native                           | [rules/react-native.md](rules/react-native.md) |
 
 Setup is a separate concern, read only for that work:

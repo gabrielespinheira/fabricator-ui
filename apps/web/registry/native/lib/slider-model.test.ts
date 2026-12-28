@@ -207,7 +207,7 @@ describe("getNotchPitch", () => {
 
 describe("getThumbSize", () => {
   it("sits inside the track at the compact density", () => {
-    expect(getThumbSize({ space20: 16, space36: 28, icon14: 12 })).toBe(12)
+    expect(getThumbSize({ space20: 16, space36: 32, icon14: 14 })).toBe(14)
   })
 
   it("sits inside the track at size sm, which a phone keeps a step up", () => {

@@ -27,10 +27,12 @@ const COMPONENTS = [
   "tabs",
   // Input Group carries InputSearch, which replaced the Search component.
   "input-group",
-  // Fabricator-only items: sounds (lib + component) and the shape themes.
+  // Fabricator-only items: sounds (lib + component) and the radius themes.
   "sounds",
-  "radius-pill",
-  "radius-squircle",
+  "radius-small",
+  "radius-medium",
+  "radius-large",
+  "radius-xlarge",
 ]
 
 // Fabricator-only components (no upstream item of the same name).
@@ -66,11 +68,11 @@ const env = {
   ...process.env,
   FABRICATOR_REGISTRY_URL: REGISTRY_URL,
   BUN_INSTALL_CACHE_DIR: BUN_CACHE,
-  // Installs the icons and editor-native this checkout builds: see local-npm.ts.
+  // Installs the icons and native modules this checkout builds: see local-npm.ts.
   BUN_CONFIG_REGISTRY: LOCAL_NPM,
   npm_config_registry: LOCAL_NPM,
   pnpm_config_registry: LOCAL_NPM,
-  // Scaffold and install with Bun (the shadcn CLI reads the user agent).
+  // Scaffold and install with Bun unless a scenario selects another manager.
   npm_config_user_agent: "bun/1.4.0",
   CI: "1",
 }
@@ -116,6 +118,22 @@ const USER_AGENTS = {
   npm: "npm/11.0.0",
   pnpm: "pnpm/11.25.0",
 } as const
+
+// Either Bun default overrides the package manager that ran create.
+function toolingArgs(manager: keyof typeof USER_AGENTS) {
+  return manager === "bun"
+    ? []
+    : ["--tooling", "biome", "--runner", "turborepo"]
+}
+
+function assertPackageManager(root: string, manager: keyof typeof USER_AGENTS) {
+  const lockfile = {
+    bun: "bun.lock",
+    npm: "package-lock.json",
+    pnpm: "pnpm-lock.yaml",
+  }[manager]
+  assert(fs.existsSync(path.join(root, lockfile)), `Missing ${lockfile}`)
+}
 
 type WebFramework = "next" | "vite" | "start" | "react-router" | "astro"
 
@@ -173,6 +191,7 @@ function monorepoScenario(
           desktop,
           "--agents",
           "claude,codex",
+          ...toolingArgs(packageManager),
           "--yes",
           "-c",
           dir,
@@ -181,6 +200,7 @@ function monorepoScenario(
         userAgent
       )
       const root = path.join(dir, "app")
+      assertPackageManager(root, packageManager)
       const web = path.join(root, "apps/web")
       const mobile = path.join(root, "apps/mobile")
       const desktopDir = path.join(root, "apps/desktop")
@@ -527,17 +547,15 @@ export default function App() {
 
 // A plain shadcn project created from ui.shadcn.com, untouched by Fabricator.
 function scaffoldShadcnApp(dir: string) {
-  const shadcnBin = path.join(
-    path.dirname(CLI),
-    "..",
-    "node_modules",
-    "shadcn",
-    "dist",
-    "index.js"
+  // The compatibility client lives outside the workspace and the app.
+  const client = path.join(dir, "client")
+  fs.mkdirSync(client)
+  fs.writeFileSync(
+    path.join(client, "package.json"),
+    JSON.stringify({ private: true, dependencies: { shadcn: "4.24.1" } })
   )
-  const bin = fs.existsSync(shadcnBin)
-    ? shadcnBin
-    : path.join(ROOT, "node_modules/shadcn/dist/index.js")
+  run("bun", ["install"], client)
+  const bin = path.join(client, "node_modules/shadcn/dist/index.js")
   run(
     "node",
     [bin, "init", "-t", "vite", "-n", "app", "--defaults", "-y", "-c", dir],
@@ -813,6 +831,7 @@ function backendScenario(
           "source",
           "--backend",
           backend,
+          ...toolingArgs(packageManager),
           ...createArgs,
           "--yes",
           "-c",
@@ -822,6 +841,7 @@ function backendScenario(
         { npm_config_user_agent: USER_AGENTS[packageManager] }
       )
       const root = path.join(dir, "app")
+      assertPackageManager(root, packageManager)
       assertBackendProject(root, backend, packageManager)
       await assertBackendRuns(root, backend, packageManager)
     },
@@ -1044,7 +1064,7 @@ const scenarios: Scenario[] = [
       delete pkg.dependencies["@fab-js/react"]
       fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`)
       // An app without components.json gets the package by default.
-      cli(["init", "--look", "shape=pill", "--yes", "--cwd", web], root)
+      cli(["init", "--look", "radius=xlarge", "--yes", "--cwd", web], root)
       const before = fs.readFileSync(stylesheet, "utf8")
       assert(
         before.includes(
@@ -1057,8 +1077,8 @@ const scenarios: Scenario[] = [
           "init",
           "--distribution",
           "package",
-          "--shape",
-          "pill",
+          "--radius",
+          "xlarge",
           "--yes",
           "--cwd",
           web,
@@ -1181,8 +1201,8 @@ const scenarios: Scenario[] = [
           "slate",
           "--primary",
           "#2559b0",
-          "--shape",
-          "pill",
+          "--radius",
+          "xlarge",
           "--yes",
           "-c",
           dir,
@@ -1221,6 +1241,50 @@ const scenarios: Scenario[] = [
         "`agents add` wrote no skill"
       )
       cli(["doctor"], root)
+    },
+  },
+  {
+    // Copy-in source, so the blocks run on this checkout's components and not on
+    // the published packages'.
+    name: "sign-in-and-pages",
+    run(dir: string) {
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--auth",
+          "supabase",
+          "--blocks",
+          "settings-01",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
+      const root = path.join(dir, "app")
+      const web = path.join(root, "apps/web")
+      for (const file of [
+        "apps/web/app/auth/page.tsx",
+        "apps/web/app/settings/page.tsx",
+        "apps/web/lib/auth.ts",
+        "packages/backend/supabase/templates/confirmation.html",
+      ]) {
+        assert(fs.existsSync(path.join(root, file)), `No ${file}`)
+      }
+      run("bun", ["run", "typecheck"], root)
+      run("bun", ["run", "build"], web)
+
+      // The same two, asked for by an app that already exists.
+      cli(["add", "finance-01", "-y"], web)
+      cli(["auth", "add", "supabase", "--yes"], root)
+      assert(
+        fs.existsSync(path.join(web, "app/dashboard/page.tsx")),
+        "`add finance-01` wrote no page"
+      )
+      run("bun", ["run", "typecheck"], root)
     },
   },
   {
@@ -1866,6 +1930,7 @@ const packedPackages = [
   "packages/icons",
   "packages/icons-react-native",
   "packages/editor-native",
+  "packages/sweep-native",
   // Copy-in fabricator-root imports the theme package too, so every scenario
   // needs it until it is on npm.
   "packages/theme",

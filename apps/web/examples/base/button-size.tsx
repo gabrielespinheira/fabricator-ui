@@ -4,8 +4,8 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 
 export default function ButtonSize() {
   return (
-    <div className="flex flex-col items-start gap-8 sm:flex-row">
-      <div className="flex items-start gap-2">
+    <div className="flex flex-col items-start gap-(--density-gap-32) sm:flex-row">
+      <div className="flex items-start gap-(--density-gap-8)">
         <Button size="xs" variant="outline">
           <PlusIcon data-icon="inline-start" />
           Extra Small
@@ -14,7 +14,7 @@ export default function ButtonSize() {
           <ArrowUpRightIcon />
         </Button>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-(--density-gap-8)">
         <Button size="sm" variant="outline">
           <PlusIcon data-icon="inline-start" />
           Small
@@ -23,7 +23,7 @@ export default function ButtonSize() {
           <ArrowUpRightIcon />
         </Button>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-(--density-gap-8)">
         <Button variant="outline">
           <PlusIcon data-icon="inline-start" />
           Default
@@ -32,7 +32,7 @@ export default function ButtonSize() {
           <ArrowUpRightIcon />
         </Button>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-(--density-gap-8)">
         <Button variant="outline" size="lg">
           <PlusIcon data-icon="inline-start" />
           Large

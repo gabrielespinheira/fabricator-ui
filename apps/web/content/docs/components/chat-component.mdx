@@ -189,11 +189,11 @@ Outside a Thread, wrap any chain in `ChatComponents`, or pass `components` to [C
 
 ## Where a component sits
 
-| `placement`        | Where                                                                                                                            | For                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `pinned` (default) | Under the chain and above the answer, from the moment the call starts. The rail keeps its line ("Made 4 posters · shown below"). | What the person came for: images, films, proposals    |
-| `step`             | On the chain's rail, as the body of its line. It folds with the chain.                                                           | What the story needs and the answer doesn't: a lookup |
-| `composer`         | In Chat Input's place while the run waits. Only for `mode: "ask"`.                                                               | Small answers: pick a date, choose a plan             |
+| `placement`        | Where                                                                                                                           | For                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `pinned` (default) | Under the work and above the answer, from the moment the call starts. The work keeps its line ("Made 4 posters · shown below"). | What the person came for: images, films, proposals    |
+| `step`             | Among the steps, as the body of its line. It folds with the work.                                                               | What the story needs and the answer doesn't: a lookup |
+| `composer`         | A small card at the end of the reply while the run waits. Only for `mode: "ask"`.                                               | Small answers: pick a date, choose a plan             |
 
 | `display`    | Where                                                                             |
 | ------------ | --------------------------------------------------------------------------------- |
@@ -238,13 +238,13 @@ Each is undefined where the host can't do it, so its button isn't drawn. A refer
 
 ### In a thread
 
-Posters that ask their shape in the composer, a brand lookup on the rail, takes with Choose and Continue, and a film with versions, notes at a time, the panel, the dock and full screen.
+Posters that ask their shape first, a brand lookup among the steps, takes with Choose and Continue, and a film with versions, notes at a time, the panel, the dock and full screen.
 
 <ComponentPreview name="thread-chat-components" previewClassName="h-auto" />
 
 ## askUser
 
-A built-in `ask` component placed in the composer. The agent calls `askUser({ question, options })`, the composer becomes the question, and the person's choice is the result. Add `askUser` to the tools and `askUser.render(null)` to `components`; Thread's own question renders it.
+A built-in `ask` component. The agent calls `askUser({ question, options })`, the question waits at the end of the reply, and the person's choice, or what they type in the composer, is the result. Its line then reads the question and the answer in full. Add `askUser` to the tools and `askUser.render(null)` to `components`; Thread's own question renders it.
 
 ## API Reference
 

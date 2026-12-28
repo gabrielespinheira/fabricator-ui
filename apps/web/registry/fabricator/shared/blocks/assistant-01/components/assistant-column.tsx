@@ -14,7 +14,7 @@ export function AssistantColumn({
     <div className="@container flex min-h-0 flex-1 flex-col">
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col [--assistant-column:calc(45rem+2*var(--assistant-gutter))] [--assistant-gutter:var(--density-16)] @2xl:[--assistant-gutter:var(--density-24)]",
+          "flex min-h-0 flex-1 flex-col [--assistant-column:calc(45rem+2*var(--assistant-gutter))] [--assistant-gutter:var(--density-16)] @2xl:[--assistant-gutter:var(--density-gap-24)]",
           className
         )}
         {...props}

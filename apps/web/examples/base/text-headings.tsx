@@ -2,7 +2,7 @@ import { Text } from "@/styles/base-fabricator/ui/text"
 
 export default function TextHeadings() {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-(--density-gap-12)">
       <Text variant="h1">Heading 1</Text>
       <Text variant="h2">Heading 2</Text>
       <Text variant="h3">Heading 3</Text>

@@ -47,10 +47,10 @@
   @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! text-muted-foreground transition-colors duration-feedback;
 }
 
-/* Chips field: the input recipe (1px ring-border frame, light fill on
+/* Chips field: the input recipe (1px ring-input frame, light fill on
      hover, card fill while focused). */
 .cn-combobox-chips {
-  @apply flex min-h-(--density-36) cursor-text flex-wrap items-center gap-1 rounded-(--radius-control) bg-transparent px-(--density-10) py-1 text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ring-inset focus-within:bg-card hover:bg-muted/50 has-aria-invalid:ring-destructive/50 has-aria-invalid:hover:bg-destructive/5 has-data-[slot=combobox-chip]:px-1;
+  @apply flex min-h-(--density-36) cursor-text flex-wrap items-center gap-1 rounded-(--radius-control) bg-transparent px-(--density-10) py-1 text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-input transition-[color,background-color,box-shadow] duration-feedback ring-inset focus-within:bg-card hover:bg-muted/50 has-aria-invalid:ring-destructive-mark has-aria-invalid:hover:bg-destructive/5 has-data-[slot=combobox-chip]:px-1;
 }
 
 .cn-combobox-chip {

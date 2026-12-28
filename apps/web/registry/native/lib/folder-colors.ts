@@ -51,6 +51,11 @@ const SHARES = {
   dark: { back: 0.24, front: 0.36, frontTop: 0.44 },
 }
 
+// The website's --folder-paper-ink: dark themes keep the paper light, and the
+// mark is as light as it, so lines there are a share of a deep shade of it.
+const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 }
+const PAPER_INK_SHADE = 0.55
+
 // Without a blur behind it, native glass is denser than the website's, so the
 // files read as behind a frosted pane rather than a clear one.
 const GLASS = { top: 0.8, bottom: 0.95 }
@@ -101,7 +106,10 @@ function getFolderColors({
         ? mix(readColor(surface3), readColor(foreground), 0.76)
         : readColor(surface5)
     ),
-    line: formatHex({ ...tint, a: 0.3 }),
+    line: formatHex({
+      ...(isDark ? mix(tint, BLACK, PAPER_INK_SHADE) : tint),
+      a: 0.3,
+    }),
     edge: formatHex(
       isDark ? { ...readColor(foreground), a: 0.12 } : { ...tint, a: 0.24 }
     ),

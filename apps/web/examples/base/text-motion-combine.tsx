@@ -20,10 +20,10 @@ const COMBINATIONS: { effect: TextMotionEffect; label: string }[] = [
 export function TextMotionCombine() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex w-full max-w-md flex-col gap-4">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-16)">
       <dl
         key={run}
-        className="grid grid-cols-[8rem_1fr] items-baseline gap-x-4 gap-y-3"
+        className="grid grid-cols-[8rem_1fr] items-baseline gap-x-(--density-gap-16) gap-y-(--density-gap-12)"
       >
         {COMBINATIONS.map(({ effect, label }) => (
           <React.Fragment key={label}>

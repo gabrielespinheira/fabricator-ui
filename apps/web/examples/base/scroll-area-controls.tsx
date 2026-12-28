@@ -27,7 +27,7 @@ export function ScrollAreaControls() {
   const [scrollbar, setScrollbar] = React.useState(true)
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-(--density-gap-20)">
       <Scroll
         aria-label="Ink colors"
         fade={fade}
@@ -37,7 +37,10 @@ export function ScrollAreaControls() {
       >
         <ul className="p-2">
           {inks.map(([name, hex]) => (
-            <li key={hex} className="flex items-center gap-3 px-3 py-2 type-sm">
+            <li
+              key={hex}
+              className="flex items-center gap-(--density-gap-12) px-3 py-2 type-sm"
+            >
               <span
                 className="h-7 w-12 rounded-lg ring-1 ring-foreground/10 ring-inset"
                 style={{ backgroundColor: hex }}
@@ -50,8 +53,11 @@ export function ScrollAreaControls() {
           ))}
         </ul>
       </Scroll>
-      <div className="flex flex-wrap justify-center gap-x-5 gap-y-3 type-sm">
-        <label className="flex items-center gap-2" htmlFor={`${id}-fade`}>
+      <div className="flex flex-wrap justify-center gap-x-(--density-gap-20) gap-y-(--density-gap-12) type-sm">
+        <label
+          className="flex items-center gap-(--density-gap-8)"
+          htmlFor={`${id}-fade`}
+        >
           <Switch
             id={`${id}-fade`}
             size="sm"
@@ -60,7 +66,10 @@ export function ScrollAreaControls() {
           />
           Fade
         </label>
-        <label className="flex items-center gap-2" htmlFor={`${id}-smooth`}>
+        <label
+          className="flex items-center gap-(--density-gap-8)"
+          htmlFor={`${id}-smooth`}
+        >
           <Switch
             id={`${id}-smooth`}
             size="sm"
@@ -69,7 +78,10 @@ export function ScrollAreaControls() {
           />
           Smooth
         </label>
-        <label className="flex items-center gap-2" htmlFor={`${id}-scrollbar`}>
+        <label
+          className="flex items-center gap-(--density-gap-8)"
+          htmlFor={`${id}-scrollbar`}
+        >
           <Switch
             id={`${id}-scrollbar`}
             size="sm"

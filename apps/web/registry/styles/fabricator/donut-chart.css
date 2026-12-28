@@ -72,5 +72,5 @@
      with the ring on the reveal role, then moves on the move role when the
      data changes. Reduced motion drops the travel. */
 .cn-donut-chart-list-bar-fill {
-  @apply rounded-full transition-[clip-path] duration-reveal ease-enter data-settled:duration-move data-settled:ease-move motion-reduce:transition-none;
+  @apply rounded-full transition-[clip-path] duration-reveal ease-enter data-settled:duration-move data-settled:ease-move;
 }

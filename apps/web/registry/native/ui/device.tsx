@@ -625,7 +625,8 @@ function DeviceWindow({
     <View
       data-slot="device-body"
       data-variant={variant}
-      className="cn-device-body overflow-hidden"
+      // In a device given a height, the window and its page fill it.
+      className="cn-device-body shrink grow overflow-hidden"
       // The system's own corner, scaled with the chrome: macOS draws 10px,
       // Windows 11 8px, in every shape.
       style={{ borderRadius: px(variant === "windows" ? 8 : 10) }}
@@ -667,7 +668,7 @@ function DeviceWindow({
       <View
         data-slot="device-screen"
         data-variant={variant}
-        className="cn-device-screen relative overflow-hidden"
+        className="cn-device-screen relative shrink grow overflow-hidden"
       >
         {children}
       </View>

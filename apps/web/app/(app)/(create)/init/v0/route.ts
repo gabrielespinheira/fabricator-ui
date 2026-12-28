@@ -1,8 +1,8 @@
 import { after, type NextRequest, NextResponse } from "next/server"
 import { track } from "@vercel/analytics/server"
-import { isPresetCode } from "shadcn/preset"
 
 import { resolveFabricatorSearchParams } from "@/registry/fabricator-init"
+import { isPresetCode } from "@/registry/preset"
 import { parseDesignSystemConfig } from "@/app/(app)/(create)/lib/parse-config"
 import { getPresetCode } from "@/app/(app)/(create)/lib/preset-code"
 import { buildV0Payload } from "@/app/(app)/(create)/lib/v0"

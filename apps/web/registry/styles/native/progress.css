@@ -11,7 +11,7 @@
 }
 
 .cn-progress-indicator {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 .cn-progress-label {

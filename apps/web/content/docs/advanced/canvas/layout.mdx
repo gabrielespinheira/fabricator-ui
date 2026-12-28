@@ -1,23 +1,93 @@
 ---
 title: "Canvas layout"
-description: "Arrange a graph automatically with dagre, or any layout engine of your own."
+description: "Arrange a graph automatically with dagre, as a tree, with ELK in a worker, or with an engine of your own."
 ---
 
-<ComponentPreview name="canvas-flowchart" type="frame" fit wide />
+<ComponentPreview name="canvas-flowchart" type="frame" fit={520} wide />
 
-Canvas Layout is a separate item: dagre lays a graph out in layers, for flows, trees and org charts.
+Canvas Layout is a separate item: dagre lays a graph out in layers, for flows, and a tree layout fits org charts and mind maps.
 
 ```bash
 npx fabcli@latest add canvas-layout
 ```
 
-Pass the engine as `layout` and the canvas offers Tidy up in its menu. Or arrange from code:
+Pass the engine as `layout` and the canvas offers Tidy up in its menu, on ⇧A. Or arrange from code:
 
 ```tsx
-const canvas = useCanvas()
-canvas.layout(layoutWithDagre, { direction: "right", nodeGap: 48, rankGap: 96 })
+;<Canvas
+  layout={layoutWithDagre}
+  layoutOptions={{ direction: "right", nodeGap: 48, rankGap: 96 }}
+/>
+
+await canvas.layout(layoutWithDagre, { direction: "down" })
 ```
 
-Only top-level nodes move; children keep their place in their group, and a connection to a node inside a group counts as one to the group, so the group takes its place in the flow. A layout is one step in the history, so ⌘Z undoes it.
+`layoutTree` keeps every parent over the middle of its children. `createTreeLayout({ sides: "both" })` grows it from the centre, as a mind map does.
 
-A layout engine is any function with the `CanvasLayoutEngine` signature: it receives node sizes and edges and returns each node's top start corner. ELK, or a layout computed on a server, fits the same way.
+Only top-level nodes move; children keep their place in their group, and a connection to a node inside a group counts as one to the group, so the group takes its place in the flow. Nodes glide to their new places, and the whole layout is one step in the history.
+
+Kits bring their own: the automation kit keeps a workflow's main path straight, and a mind map arranges itself after each change.
+
+## An engine of your own
+
+A layout engine is a function that gets the size of each node and the lines between them, and returns each node's top start corner, now or later:
+
+```ts
+const layoutInRows: CanvasLayoutEngine = ({ nodes }, { nodeGap, rankGap }) => {
+  const positions = new Map<string, { x: number; y: number }>()
+  nodes.forEach(({ id, width, height }, index) =>
+    positions.set(id, {
+      x: (index % 4) * (width + nodeGap),
+      y: Math.floor(index / 4) * (height + rankGap),
+    })
+  )
+  return positions
+}
+```
+
+Return `{ positions, sizes, routes }` to also size groups round their children and say where a line bends. `children` and `childEdges` in the graph are for an engine that arranges what's inside groups.
+
+## ELK, in a worker
+
+[ELK](https://github.com/kieler/elkjs) keeps lines from crossing and knows about ports. It's large and takes its time, so run it off the main thread:
+
+```bash
+npm install elkjs
+```
+
+```ts
+import ELK from "elkjs/lib/elk-api"
+
+const elk = new ELK({
+  workerFactory: () =>
+    new Worker(new URL("elkjs/lib/elk-worker.min.js", import.meta.url)),
+})
+
+const SIDES = { down: "DOWN", right: "RIGHT", up: "UP", left: "LEFT" }
+
+export const layoutWithElk: CanvasLayoutEngine = async (
+  { nodes, edges },
+  { direction, nodeGap, rankGap }
+) => {
+  const graph = await elk.layout({
+    id: "root",
+    layoutOptions: {
+      "elk.algorithm": "layered",
+      "elk.direction": SIDES[direction],
+      "elk.spacing.nodeNode": String(nodeGap),
+      "elk.layered.spacing.nodeNodeBetweenLayers": String(rankGap),
+    },
+    children: nodes.map(({ id, width, height }) => ({ id, width, height })),
+    edges: edges.map(({ source, target }, index) => ({
+      id: String(index),
+      sources: [source],
+      targets: [target],
+    })),
+  })
+  return new Map(
+    (graph.children ?? []).map(({ id, x = 0, y = 0 }) => [id, { x, y }])
+  )
+}
+```
+
+While an engine works, the canvas says so with a way to cancel, and stays usable. If someone moves or changes a node meanwhile, the late answer is dropped rather than put over their work. One that fails says why, with Retry. `options.signal` aborts when it's cancelled or a newer layout starts.

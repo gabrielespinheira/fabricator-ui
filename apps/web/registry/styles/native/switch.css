@@ -9,7 +9,12 @@
      tint: React Native has no color-mix() for the web's deeper tint. Invalid
      draws a ring outside the track, so the knob stays put. */
 .cn-switch {
-  @apply h-(--density-24) w-[calc(var(--density-24)+var(--density-20))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive/50 data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-30))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))];
+  @apply h-(--density-24) w-[calc(var(--density-24)+var(--density-20))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive-mark data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-30))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))];
+}
+
+/* The off edge, the line a field has; the fill covers it when on. */
+.cn-switch-edge {
+  @apply rounded-full border border-input;
 }
 
 /* On is the primary role's fill, fading over the tint on the feedback timing:

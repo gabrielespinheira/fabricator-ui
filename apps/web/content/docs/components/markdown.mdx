@@ -107,6 +107,8 @@ Pass `streaming` while a model's reply is still arriving. Half-written syntax st
 
 `components.a` replaces the link element, for a router's link or to open external links in a new tab. `components.img` does the same for images.
 
+Until an image loads, its place is held at 16:9. Markdown carries no sizes, so a picture of another shape still moves what follows it: give `components.img` the real width and height when you have them.
+
 <ComponentPreview name="markdown-components" />
 
 ### Citations

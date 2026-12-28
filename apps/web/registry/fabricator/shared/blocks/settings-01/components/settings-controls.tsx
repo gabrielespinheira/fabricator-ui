@@ -51,7 +51,6 @@ import {
   SelectValue,
 } from "@/registry/bases/__base__/ui/select"
 import { Slider } from "@/registry/bases/__base__/ui/slider"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { Switch } from "@/registry/bases/__base__/ui/switch"
 import { toast } from "@/registry/bases/__base__/ui/toast"
 import {
@@ -80,8 +79,7 @@ export function SettingsButton({
   isPending?: boolean
 }) {
   return (
-    <Button disabled={isDisabled || isPending} {...props}>
-      {isPending && <Spinner data-icon="inline-start" />}
+    <Button disabled={isDisabled} loading={isPending} {...props}>
       {children}
     </Button>
   )

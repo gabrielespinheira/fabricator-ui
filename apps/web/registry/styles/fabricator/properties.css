@@ -56,7 +56,7 @@
      wider for a finger, and runs the list's height. It steps aside while
      rows reorder. */
 .cn-properties-resize {
-  @apply -ms-(--density-8) w-(--density-8) cursor-col-resize after:pointer-events-none after:absolute after:inset-y-(--density-4) after:start-1/2 after:w-0.75 after:-translate-x-1/2 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback hover:after:opacity-40 focus-visible:after:opacity-100 in-data-reordering:hidden pointer-coarse:-ms-[calc(var(--density-8)/2+var(--density-16)/2)] pointer-coarse:w-(--density-16) data-active:after:opacity-100;
+  @apply -ms-(--density-8) w-(--density-8) cursor-col-resize after:pointer-events-none after:absolute after:inset-y-(--density-4) after:start-1/2 after:w-0.75 after:-translate-x-1/2 after:rounded-full after:bg-primary-mark after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback hover:after:opacity-40 focus-visible:after:opacity-100 in-data-reordering:hidden pointer-coarse:-ms-[calc(var(--density-8)/2+var(--density-16)/2)] pointer-coarse:w-(--density-16) data-active:after:opacity-100;
 }
 
 /* A value that can't be pressed keeps a pressable one's height and inset.
@@ -76,7 +76,7 @@
      room at the end for its open button, so the text never runs under it,
      and text longer than the column ends in an ellipsis until it is edited. */
 .cn-properties-input {
-  @apply h-(--density-32) bg-transparent px-[calc(var(--density-8)+1px)] text-ellipsis ring-transparent hover:bg-hover focus-visible:bg-hover aria-invalid:ring-destructive/50 data-link:pe-(--density-32);
+  @apply h-(--density-32) bg-transparent px-[calc(var(--density-8)+1px)] text-ellipsis ring-transparent hover:bg-hover focus-visible:bg-hover aria-invalid:ring-destructive-mark data-link:pe-(--density-32);
 }
 
 /* A phone number is one field: the country's flag and dial code lead it,
@@ -110,7 +110,7 @@
 }
 
 .cn-properties-date-picker {
-  @apply [&_[data-slot=date-picker-field]]:h-(--density-32) [&_[data-slot=date-picker-field]]:gap-(--density-6) [&_[data-slot=date-picker-field]]:px-[calc(var(--density-8)+1px)] [&_[data-slot=date-picker-field]]:text-[length:inherit] [&_[data-slot=date-picker-field]]:ring-transparent [&_[data-slot=date-picker-field]]:hover:bg-hover [&_[data-slot=date-picker-field]]:aria-expanded:bg-hover [&_[data-slot=date-picker-field]]:aria-invalid:ring-destructive/50 data-overdue:[&_[data-slot=date-picker-field]]:text-warning-text [&_[data-slot=date-picker-field]_svg]:text-foreground data-overdue:[&_[data-slot=date-picker-field]_svg]:text-current [&_[data-slot=date-picker]]:min-w-0;
+  @apply [&_[data-slot=date-picker-field]]:h-(--density-32) [&_[data-slot=date-picker-field]]:gap-(--density-6) [&_[data-slot=date-picker-field]]:px-[calc(var(--density-8)+1px)] [&_[data-slot=date-picker-field]]:text-[length:inherit] [&_[data-slot=date-picker-field]]:ring-transparent [&_[data-slot=date-picker-field]]:hover:bg-hover [&_[data-slot=date-picker-field]]:aria-expanded:bg-hover [&_[data-slot=date-picker-field]]:aria-invalid:ring-destructive-mark data-overdue:[&_[data-slot=date-picker-field]]:text-warning-text [&_[data-slot=date-picker-field]_svg]:text-foreground data-overdue:[&_[data-slot=date-picker-field]_svg]:text-current [&_[data-slot=date-picker]]:min-w-0;
 }
 
 /* One line sits in the row's height on the trimmed text beside it: a
@@ -197,7 +197,7 @@
 
 /* A switch drawn at size sm and still, for a value that isn't edited here. */
 .cn-properties-switch {
-  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))] rounded-full bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] p-0.5 shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-checked:bg-primary data-checked:shadow-none;
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))] rounded-full bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] p-0.5 shadow-[inset_0_0_0_1px_var(--input)] data-checked:bg-primary data-checked:shadow-none;
 }
 
 .cn-properties-switch-thumb {
@@ -209,7 +209,7 @@
 }
 
 .cn-properties-bar-fill {
-  @apply rounded-full bg-foreground/70 transition-[width] duration-move ease-move;
+  @apply meter-fill rounded-full bg-foreground/70 transition-[translate] duration-move ease-move;
 }
 
 .cn-properties-swatch {
@@ -269,7 +269,7 @@
 
 /* A play mark over a video's frame, so it isn't read as a picture. */
 .cn-properties-file-play {
-  @apply size-(--density-20) rounded-full bg-black/55 text-white backdrop-blur-sm [&_svg]:size-2.5;
+  @apply size-(--density-20) rounded-full bg-black/55 text-white backdrop-blur-sm [&_svg]:size-2.5 [@media(prefers-reduced-transparency:reduce)]:bg-black/80;
 }
 
 .cn-properties-file-tile {
@@ -306,7 +306,7 @@
 }
 
 .cn-properties-upload {
-  @apply aspect-[4/3] data-failed:ring-1 data-failed:ring-destructive/50 data-failed:ring-inset;
+  @apply aspect-[4/3] data-failed:ring-1 data-failed:ring-destructive-mark data-failed:ring-inset;
 }
 
 .cn-properties-upload-image {
@@ -535,7 +535,7 @@
      frame, its text ending where theirs do, the wash on hover and the
      field's focus ring while typing. */
 .cn-properties-setting-input {
-  @apply -me-(--density-4) h-(--density-28) w-24 rounded-(--radius-inner) bg-transparent px-(--density-4) text-end text-muted-foreground ring-transparent hover:bg-hover focus-visible:bg-hover focus-visible:text-foreground focus-visible:ring-foreground/25;
+  @apply -me-(--density-4) h-(--density-28) w-24 rounded-(--radius-inner) bg-transparent px-(--density-4) text-end text-muted-foreground ring-transparent hover:bg-hover focus-visible:bg-hover focus-visible:text-foreground focus-visible:ring-foreground/50;
 }
 
 .cn-properties-panel-header {

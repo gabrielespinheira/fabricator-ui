@@ -17,7 +17,10 @@ export function FinanceCardLink({
   return (
     <a
       href={href}
-      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-me-3")}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "-me-3 whitespace-nowrap"
+      )}
     >
       {children}
     </a>

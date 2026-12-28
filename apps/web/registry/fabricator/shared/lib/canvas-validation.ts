@@ -3,6 +3,7 @@
 // lists its targets, so the answer is the same however a person connects.
 // Reasons are codes: the component turns them into the project's words.
 
+import { type CanvasSide } from "./canvas-geometry"
 import {
   type CanvasConnection,
   type CanvasEdge,
@@ -41,6 +42,8 @@ type CanvasValidationOptions = {
   allowSelfLoops?: boolean
   allowCycles?: boolean
   rule?: CanvasConnectionRule
+  /** The edge an end is being moved of: it doesn't count against its own move. */
+  movingEdgeId?: string
 }
 
 function getHandleKey(
@@ -49,6 +52,25 @@ function getHandleKey(
   handleId: string | null | undefined
 ) {
   return `${nodeId}:${kind}:${handleId ?? ""}`
+}
+
+/** Whether a handle's id is a side of a shape, which a line can be pinned to. */
+function isSideId(id: string | null | undefined): id is CanvasSide {
+  return id === "top" || id === "right" || id === "bottom" || id === "left"
+}
+
+/** A handle by its id. A line pinned to a side of a shape is the shape's own. */
+function findHandle(
+  handles: ReadonlyMap<string, CanvasHandleSpec> | undefined,
+  nodeId: string,
+  kind: CanvasHandleKind,
+  id: string | null | undefined
+) {
+  const found = handles?.get(getHandleKey(nodeId, kind, id))
+  return (
+    found ??
+    (isSideId(id) ? handles?.get(getHandleKey(nodeId, kind, null)) : undefined)
+  )
 }
 
 /** Whether `to` can be reached from `from` by following edges forwards. */
@@ -114,13 +136,18 @@ function validateCanvasConnection(
   connection: CanvasConnection,
   {
     nodes,
-    edges,
+    edges: allEdges,
     handles,
     allowSelfLoops = false,
     allowCycles = true,
     rule,
+    movingEdgeId,
   }: CanvasValidationOptions
 ): CanvasConnectionResult {
+  const edges =
+    movingEdgeId === undefined
+      ? allEdges
+      : allEdges.filter((edge) => edge.id !== movingEdgeId)
   if (!allowSelfLoops && connection.source === connection.target) {
     return { isValid: false, issue: "self-loop" }
   }
@@ -138,11 +165,17 @@ function validateCanvasConnection(
   if (hasConnection(edges, connection)) {
     return { isValid: false, issue: "duplicate" }
   }
-  const sourceHandle = handles?.get(
-    getHandleKey(connection.source, "source", connection.sourceHandle)
+  const sourceHandle = findHandle(
+    handles,
+    connection.source,
+    "source",
+    connection.sourceHandle
   )
-  const targetHandle = handles?.get(
-    getHandleKey(connection.target, "target", connection.targetHandle)
+  const targetHandle = findHandle(
+    handles,
+    connection.target,
+    "target",
+    connection.targetHandle
   )
   if (!isTypeCompatible(sourceHandle, targetHandle)) {
     return { isValid: false, issue: "type-mismatch" }
@@ -168,6 +201,56 @@ function validateCanvasConnection(
   return { isValid: true }
 }
 
+type CanvasConnectionOption = {
+  handle: CanvasHandleSpec
+  result: CanvasConnectionResult
+}
+
+/**
+ * Every handle on the other side of a connection from one handle, with
+ * whether it would take it and why not: what fits first, nearest first.
+ */
+function getConnectionOptions(
+  from: CanvasHandleSpec,
+  options: CanvasValidationOptions & {
+    handles: ReadonlyMap<string, CanvasHandleSpec>
+  }
+): CanvasConnectionOption[] {
+  const nodesById = indexNodes(options.nodes)
+  const fromNode = nodesById.get(from.nodeId)
+  if (!fromNode) return []
+  const origin = getNodeRect(fromNode, nodesById)
+  const found: (CanvasConnectionOption & { distance: number })[] = []
+  for (const handle of options.handles.values()) {
+    if (handle.kind === from.kind) continue
+    const node = nodesById.get(handle.nodeId)
+    if (!node || node.hidden) continue
+    const [source, target] =
+      from.kind === "source" ? [from, handle] : [handle, from]
+    const rect = getNodeRect(node, nodesById)
+    found.push({
+      handle,
+      result: validateCanvasConnection(
+        {
+          source: source.nodeId,
+          sourceHandle: source.id,
+          target: target.nodeId,
+          targetHandle: target.id,
+        },
+        options
+      ),
+      distance: Math.hypot(rect.x - origin.x, rect.y - origin.y),
+    })
+  }
+  return found
+    .sort(
+      (a, b) =>
+        Number(b.result.isValid) - Number(a.result.isValid) ||
+        a.distance - b.distance
+    )
+    .map(({ handle, result }) => ({ handle, result }))
+}
+
 /**
  * Every target handle a source handle could connect to, nearest first. This
  * is the list keyboard and menu connect step through.
@@ -178,42 +261,21 @@ function getConnectableTargets(
     handles: ReadonlyMap<string, CanvasHandleSpec>
   }
 ): CanvasHandleSpec[] {
-  const nodesById = indexNodes(options.nodes)
-  const sourceNode = nodesById.get(source.nodeId)
-  if (!sourceNode) return []
-  const origin = getNodeRect(sourceNode, nodesById)
-  const targets: { handle: CanvasHandleSpec; distance: number }[] = []
-  for (const handle of options.handles.values()) {
-    if (handle.kind !== "target") continue
-    const result = validateCanvasConnection(
-      {
-        source: source.nodeId,
-        sourceHandle: source.id,
-        target: handle.nodeId,
-        targetHandle: handle.id,
-      },
-      options
-    )
-    if (!result.isValid) continue
-    const node = nodesById.get(handle.nodeId)
-    if (!node) continue
-    const rect = getNodeRect(node, nodesById)
-    targets.push({
-      handle,
-      distance: Math.hypot(rect.x - origin.x, rect.y - origin.y),
-    })
-  }
-  return targets
-    .sort((a, b) => a.distance - b.distance)
+  return getConnectionOptions(source, options)
+    .filter(({ result }) => result.isValid)
     .map(({ handle }) => handle)
 }
 
 export {
+  findHandle,
   getConnectableTargets,
+  getConnectionOptions,
   getHandleKey,
   isReachable,
+  isSideId,
   validateCanvasConnection,
   type CanvasConnectionIssue,
+  type CanvasConnectionOption,
   type CanvasConnectionResult,
   type CanvasConnectionRule,
   type CanvasValidationOptions,

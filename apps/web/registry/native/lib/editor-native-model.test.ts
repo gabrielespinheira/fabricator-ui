@@ -98,13 +98,15 @@ describe("getEditorTheme", () => {
       "sm",
       getEditorFonts("Inter", "Menlo"),
       { keyword: "#FF0000FF" },
-      colors
+      colors,
+      { size: 15, leading: 22 }
     )
     const scaled = getEditorTheme(
       "sm",
       getEditorFonts("Inter", "Menlo"),
       {},
       colors,
+      { size: 15, leading: 22 },
       1.5
     )
     expect(scaled.fontSize).toBe(21)
@@ -112,6 +114,12 @@ describe("getEditorTheme", () => {
       theme.headingSizes.map((value) => value * 1.5)
     )
     expect(scaled.lineHeight).toBe(theme.lineHeight)
+    // A code block takes Syntax Highlight's points, not a share of the body,
+    // and its line grows with the text size.
+    expect(theme.codeFontSize).toBe(15)
+    expect(theme.codeFontSize * theme.codeLineHeight).toBeCloseTo(22)
+    expect(scaled.codeFontSize).toBe(22.5)
+    expect(scaled.codeFontSize * scaled.codeLineHeight).toBeCloseTo(33)
     expect(theme.fontSize).toBe(14)
     expect(theme.lineHeight).toBe(1.6)
     expect(theme.headingSizes).toHaveLength(6)

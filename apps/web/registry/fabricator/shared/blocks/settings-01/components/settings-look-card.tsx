@@ -76,8 +76,8 @@ export function SettingsLookCard({
       title="Look"
       description="Sign-in, invitations and the portal your customers see."
     >
-      <div className="grid gap-(--density-24) @md/field-group:grid-cols-[1fr_1.25fr]">
-        <div className="flex flex-col gap-(--density-20)">
+      <div className="grid gap-(--density-gap-24) @md/field-group:grid-cols-[1fr_1.25fr]">
+        <div className="flex flex-col gap-(--density-gap-20)">
           <SettingsRow
             title="Brand color"
             description="On buttons and links."
@@ -142,12 +142,12 @@ function LookPreview({
     <div
       role="img"
       aria-label={`An invitation to ${name} in ${color}`}
-      className="flex min-h-72 items-center justify-center rounded-(--radius-control) bg-hover p-(--density-20)"
+      className="flex min-h-72 items-center justify-center rounded-(--radius-control) bg-hover p-(--density-gap-20)"
     >
       <DensityProvider density={density}>
         <div
           inert
-          className="flex w-full max-w-72 flex-col items-start gap-(--density-16) rounded-(--radius-surface) bg-surface-3 p-(--density-20) shadow-surface-3"
+          className="flex w-full max-w-72 flex-col items-start gap-(--density-16) rounded-(--radius-surface) bg-surface-3 p-(--density-gap-20) shadow-surface-3"
           style={brand}
         >
           <span className="size-(--density-36) rounded-(--radius-control) text-(length:--type-lg-size) leading-(--type-lg-leading)">
@@ -190,7 +190,7 @@ function ContrastNote({ color }: { color: string }) {
         hugeicons="CheckmarkCircle01Icon"
         phosphor="CheckCircleIcon"
         remixicon="RiCheckboxCircleFill"
-        className="text-success"
+        className="text-success-mark"
       />
       <span>
         {textOn === "#ffffff" ? "White" : "Black"} text on it reads at{" "}

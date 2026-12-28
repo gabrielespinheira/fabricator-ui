@@ -1,5 +1,7 @@
 # File icons pack: plan
 
+> The artwork and palette below were replaced in December 2026 by Fabricator's own drawings. See [file-icons-redraw.md](file-icons-redraw.md). The exports and filename lookup still follow this plan.
+
 A third data shape for Fabricator Icons, after icons and brands (I5 in `icon-pack.md`): colour icons for files and folders, picked by name, the set Relay's explorer draws. File Tree uses it for its default icons.
 
 ## Source

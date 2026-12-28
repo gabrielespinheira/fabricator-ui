@@ -7,14 +7,14 @@
 }
 
 /* A component as one line: no renderer, invalid input, a crash, an older
-     version, or shown elsewhere. It reads as a Trace line, with its action
-     at the end. */
+     version, or shown elsewhere. It reads as any line of the work, with its
+     action after the words. */
 .cn-chat-component-line {
   @apply gap-(--density-8);
 }
 
-.cn-chat-component-line-row {
-  @apply mx-0;
+.cn-chat-component-line-description {
+  @apply text-muted-foreground;
 }
 
 .cn-chat-component-line-action {
@@ -24,7 +24,7 @@
 /* While a lazy renderer loads: a quiet block at the size the call asked
      for, so nothing moves when it arrives. */
 .cn-chat-component-loading {
-  @apply min-h-(--density-48) w-full animate-pulse rounded-(--radius-card) bg-muted motion-reduce:animate-none;
+  @apply min-h-(--density-48) w-full animate-pulse rounded-(--radius-card) bg-muted;
 }
 
 /* Where a component moved, its card keeps its height and says where. */
@@ -32,7 +32,7 @@
   @apply w-full rounded-(--radius-card) border border-dashed border-border px-(--density-12);
 }
 
-/* A step component's body on the rail. */
+/* A step component's body, under its line. */
 .cn-chat-component-rail-body {
   @apply py-(--density-4);
 }

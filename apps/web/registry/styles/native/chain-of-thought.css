@@ -1,81 +1,56 @@
 /* MARK: Chain of Thought */
 
-/* A Trace collapsible in the reply: no surface of its own. */
+/* The work reads as part of the reply: no surface, no rail. */
 .cn-chain-of-thought {
   @apply w-full min-w-0;
 }
 
+/* The turn's own line. The 4pt under it is there from the first moment, so
+     the work never moves when the run ends. */
 .cn-chain-of-thought-header {
-  @apply min-w-0;
+  @apply mb-(--density-4) gap-(--density-4);
 }
 
-/* The story's line fills its row. */
-.cn-chain-of-thought-line {
-  @apply min-w-0 flex-1;
+.cn-chain-of-thought-icon {
+  @apply text-muted-foreground;
 }
 
-/* A stopped run's title isn't struck through like a cancelled step's:
-     "Stopped after 42s" says it. */
+/* A ticking clock keeps its width. */
 .cn-chain-of-thought-title {
-  @apply data-[status=cancelled]:no-underline;
+  @apply tabular-nums;
 }
 
-/* Counts beside the title. A failure or a wait colours the words, never
-     alone: the title says it too. */
 .cn-chain-of-thought-description {
-  @apply data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
-/* The counts as figures after Tool Call's icons, a gap apart and in
-     tabular figures, in the caption's tone. A wait colours them as it does
-     the words; failures take the destructive text colour. */
-.cn-chain-of-thought-counts {
-  @apply shrink gap-(--density-10) overflow-hidden;
-}
-
-.cn-chain-of-thought-count {
-  @apply gap-(--density-4);
-}
-
-.cn-chain-of-thought-count-text {
-  @apply text-muted-foreground data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
-}
-
-.cn-chain-of-thought-count-figure {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) tabular-nums;
-}
-
-/* Before the first step the line stands alone. It keeps the chevron's room,
-     so its clock doesn't jump when the rail arrives. */
-.cn-chain-of-thought-bare {
-  @apply pe-[calc(var(--density-icon-12)+var(--density-8))];
-}
-
+/* Stop sits after the words. */
 .cn-chain-of-thought-stop {
-  @apply shrink-0;
+  @apply shrink-0 opacity-80;
 }
 
+/* Lines stack with no gap: a line's row is its spacing. */
 .cn-chain-of-thought-content {
   @apply min-w-0;
 }
 
-/* "3 earlier": a quiet row with a hairline running out, for the steps a
-     running chain keeps behind its live edge. */
+.cn-chain-of-thought-line {
+  @apply min-w-0;
+}
+
 .cn-chain-of-thought-earlier {
-  @apply min-h-(--density-28) gap-(--density-8);
+  @apply active:opacity-70;
 }
 
-/* The 16pt icon column, holding the 12pt chevrons centred. */
-.cn-chain-of-thought-earlier-icon {
-  @apply size-(--density-icon-16);
+/* A component of the reply's own among the lines, such as a picture or an
+     artifact: room on both sides. */
+.cn-chain-of-thought-kept {
+  @apply min-w-0 py-(--density-8);
 }
 
-.cn-chain-of-thought-earlier-text {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
-}
-
-.cn-chain-of-thought-earlier-rule {
-  @apply h-px bg-border;
+/* What the run waits on, said where the next line would be. */
+.cn-chain-of-thought-waiting {
+  @apply text-warning-text;
 }
 
 /* Pinned steps under the chain, a step apart. */
@@ -83,51 +58,59 @@
   @apply w-full min-w-0 gap-(--density-8);
 }
 
-.cn-chain-of-thought-plan {
-  @apply my-(--density-4);
-}
-
-/* Narration: a caption step quieter than the answer. */
+/* What the agent says between its steps, as normal text with 8pt either
+     side. Said first, it starts where the reply does. In a sub-agent's list
+     it's a note, closer to the rows around it. */
 .cn-chain-of-thought-message {
-  @apply min-w-0 py-(--density-4);
+  @apply min-w-0 py-(--density-8) data-[lead=true]:pt-0 data-[note=true]:py-(--density-4);
 }
 
+/* A note is quiet like the rows around it. */
 .cn-chain-of-thought-markdown {
   @apply opacity-80;
 }
 
-/* A sub-agent's steps on its own rail. */
-.cn-chain-of-thought-nested {
-  @apply min-w-0 gap-(--density-4);
+/* "+6 −2" after the words. */
+.cn-chain-of-thought-stats {
+  @apply shrink-0;
 }
 
+/* A diff under its line, on Syntax Highlight's well: the line is its header. */
+.cn-chain-of-thought-diff {
+  @apply gap-(--density-4);
+}
+
+.cn-chain-of-thought-diff-content {
+  @apply rounded-(--radius-surface) border-t-0 bg-muted py-(--density-6);
+}
+
+.cn-chain-of-thought-diff-path {
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* A failed call's message, in the destructive text colour. */
 .cn-chain-of-thought-error {
-  @apply text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-destructive-text;
 }
 
-.cn-chain-of-thought-sources {
+.cn-chain-of-thought-source-list {
   @apply min-w-0;
 }
 
-/* The chips sit under the search's title. */
-.cn-chain-of-thought-source-list {
-  @apply ms-[calc(var(--density-icon-16)+var(--density-8))] gap-(--density-6) pb-(--density-4);
-}
-
-/* A source: favicon and host in a quiet pill, like a citation chip. */
+/* A source: its favicon, its title and its host, a row like any other. */
 .cn-chain-of-thought-source {
-  @apply h-(--density-24) max-w-64 gap-(--density-6) rounded-full bg-muted px-(--density-8) active:bg-active;
+  @apply gap-(--density-8) active:opacity-70;
 }
 
 .cn-chain-of-thought-source-icon {
-  @apply size-(--density-icon-12);
+  @apply size-(--density-icon-16);
 }
 
-.cn-chain-of-thought-source-text {
-  @apply shrink text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+.cn-chain-of-thought-source-host {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
-/* An image on the rail, rounded like a card. */
+/* An image where it was made, rounded like a card. */
 .cn-chain-of-thought-image {
   @apply my-(--density-4) w-full max-w-80 gap-(--density-6);
 }
@@ -144,20 +127,60 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
-/* A notice: a line, with Retry after it once the run has failed. */
+/* A notice is a line like any other. An error reads in red; its words carry
+     the meaning. */
 .cn-chain-of-thought-notice {
-  @apply min-w-0 gap-(--density-8);
+  @apply min-w-0 gap-(--density-4);
 }
 
 .cn-chain-of-thought-notice-line {
   @apply min-w-0;
 }
 
-/* A notice reads as the line's words: muted unless it warns or fails. */
 .cn-chain-of-thought-notice-title {
-  @apply font-normal data-[severity=info]:text-muted-foreground;
+  @apply data-[severity=error]:text-destructive-text;
+}
+
+.cn-chain-of-thought-countdown {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-chain-of-thought-retry {
   @apply shrink-0;
+}
+
+/* The request the run waits on, at the end of the work. */
+.cn-chain-of-thought-request {
+  @apply my-(--density-8);
+}
+
+.cn-chain-of-thought-request-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
+}
+
+.cn-chain-of-thought-request-target {
+  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+}
+
+/* Why the run ended: the one failure that needs the person, so the one with
+     a card. Icon, message and a way on share a row. */
+.cn-chain-of-thought-failure {
+  @apply corner-curve mt-(--density-8) min-h-(--density-40) gap-(--density-8) rounded-(--radius-card) bg-card py-(--density-6) ps-(--density-14) pe-(--density-6) shadow-surface-2;
+}
+
+.cn-chain-of-thought-failure-icon {
+  @apply text-destructive-mark;
+}
+
+.cn-chain-of-thought-failure-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground;
+}
+
+/* Nothing failed: the model said no, in the reply's own voice. */
+.cn-chain-of-thought-refusal {
+  @apply py-(--density-8) text-[16px] leading-[26px] text-foreground;
+}
+
+.cn-chain-of-thought-link {
+  @apply font-medium text-foreground underline;
 }

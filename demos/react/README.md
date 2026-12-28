@@ -8,7 +8,7 @@ navigation and the controls come from the library.
 The shared generated contract supplies the component families and guides in eight
 groups, plus the blocks. The app lazy-loads the existing web scenarios, alongside
 eight explicit browser mappings. The full Fabricator Icons catalog is searchable.
-Theme, density, shape, motion, surface, sounds and the selected scenario persist
+Theme, density, radius, motion, surface, sounds and the selected scenario persist
 between visits. Auto density uses spacious controls on phones and the default
 web scale at desktop widths.
 

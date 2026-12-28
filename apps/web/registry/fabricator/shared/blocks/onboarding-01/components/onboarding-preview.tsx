@@ -148,7 +148,7 @@ export function OnboardingPreview({
           </span>
         </span>
         <div className="flex min-h-0 flex-1">
-          <div className="hidden w-56 shrink-0 flex-col gap-(--density-20) px-(--density-10) pb-(--density-12) @md/preview:flex">
+          <div className="hidden w-56 shrink-0 flex-col gap-(--density-gap-20) px-(--density-10) pb-(--density-12) @md/preview:flex">
             <span className="flex items-center gap-(--density-8) px-(--density-4)">
               <OnboardingMark name={preview.name} color={preview.color} />
               <span className="truncate font-medium">{preview.name}</span>
@@ -204,7 +204,7 @@ export function OnboardingPreview({
               <span className="truncate">{ONBOARDING_OWNER.name}</span>
             </span>
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-(--density-16) rounded-tl-(--radius-surface) bg-background p-(--density-24) shadow-surface-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-(--density-16) rounded-tl-(--radius-surface) bg-background p-(--density-gap-24) shadow-surface-2">
             {preview.view && answers.use ? (
               <>
                 <span className="flex items-center gap-(--density-12)">

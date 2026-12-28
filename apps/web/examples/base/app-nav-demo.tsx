@@ -196,7 +196,7 @@ export function AppNavDemo() {
         <AppShellHeader>
           <span className="type-sm font-medium">{path}</span>
         </AppShellHeader>
-        <AppShellContent className="flex flex-col gap-3 p-6 type-sm text-muted-foreground">
+        <AppShellContent className="flex flex-col gap-(--density-gap-12) p-6 type-sm text-muted-foreground">
           <p>
             Rows nest to any depth. Hover a row with children for its chevron,
             or focus it and press → to open it and ← to close it or go back to

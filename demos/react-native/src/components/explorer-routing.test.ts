@@ -13,7 +13,7 @@ describe("native explorer routes", () => {
       "/blocks/finance-01"
     )
     // Not a Fabricator screen block, or not one at all: the menu.
-    expect(getPathFromUrl("fabricator-ui://blocks/login-01")).toBe("/blocks")
+    expect(getPathFromUrl("fabricator-ui://blocks/sidebar-01")).toBe("/blocks")
     expect(getPathFromUrl("fabricator-ui://blocks/nope")).toBe("/blocks")
     expect(getPathFromUrl("fabricator-ui://blocks/finance-01/extra")).toBe(
       "/blocks"

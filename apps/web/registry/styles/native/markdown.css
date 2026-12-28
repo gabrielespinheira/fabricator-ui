@@ -60,7 +60,7 @@
      keeps headings close to the body, since it sits in comments and panels.
      Level 5 takes the body's size and level 6 a step under it. */
 .cn-markdown-heading {
-  @apply font-heading font-semibold tracking-normal data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.025em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.02em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.015em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.01em] data-[level=5]:leading-[1.3125] data-[level=6]:leading-[1.357];
+  @apply font-heading font-semibold tracking-normal data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.05em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.04em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.03em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.02em] data-[level=5]:leading-[1.3125] data-[level=6]:leading-[1.357];
 }
 
 .cn-markdown-heading-size-sm {
@@ -170,7 +170,7 @@
      column where the bullet would be and centred on the first line. Checked
      fills with the primary role, the check in its foreground. */
 .cn-markdown-task-checkbox {
-  @apply corner-curve mt-[3px] size-[18px] rounded-(--radius-mark) border-[1.5px] border-foreground/25 data-[checked=true]:border-primary data-[checked=true]:bg-primary data-[size=lg]:mt-[5.2px] data-[size=lg]:size-[20.25px] data-[size=lg]:rounded-[6.75px] data-[size=sm]:mt-[3.3px] data-[size=sm]:size-[15.75px] data-[size=sm]:rounded-[5.25px];
+  @apply corner-curve mt-[3px] size-[18px] rounded-(--radius-mark) border-[1.5px] border-foreground/50 data-[checked=true]:border-primary data-[checked=true]:bg-primary data-[size=lg]:mt-[5.2px] data-[size=lg]:size-[20.25px] data-[size=lg]:rounded-[6.75px] data-[size=sm]:mt-[3.3px] data-[size=sm]:size-[15.75px] data-[size=sm]:rounded-[5.25px];
 }
 
 /* The check: 0.75em, a heavy stroke, in the primary role's foreground. */
@@ -246,7 +246,7 @@
 }
 
 .cn-markdown-raw-block-text {
-  @apply font-mono text-muted-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
 }
 
 /* MARK: Streaming */

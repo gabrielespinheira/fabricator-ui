@@ -26,6 +26,12 @@ export const FABRICATOR_ICONS_PACKAGE = "@fabricator-ui/icons"
 export const LUCIDE_ICONS_PACKAGE = "lucide-react"
 export const FABRICATOR_ICONS_PARAMS = { icons: FABRICATOR_ICON_LIBRARY }
 
+// A project whose look picks another icon style (icon-style.ts) gets the copy
+// whose icons follow it. Outline projects keep the smaller, plain icons.
+export const FABRICATOR_THEMED_ICONS = "fabricator-themed"
+export const FABRICATOR_THEMED_ICONS_PACKAGE = `${FABRICATOR_ICONS_PACKAGE}/themed`
+export const FABRICATOR_THEMED_ICONS_PARAMS = { icons: FABRICATOR_THEMED_ICONS }
+
 export const FABRICATOR_REGISTRY = {
   name: "fabricator",
   homepage: "https://fabricator.sharphaw.com",

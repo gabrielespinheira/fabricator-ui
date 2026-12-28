@@ -53,8 +53,8 @@ export function HeatCalendarInteractive() {
   const total = DATA.reduce((sum, datum) => sum + datum[metric], 0)
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
-      <div className="flex flex-wrap gap-1">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-12)">
+      <div className="flex flex-wrap gap-(--density-gap-4)">
         {(Object.keys(METRICS) as (keyof typeof METRICS)[]).map((key) => (
           <Button
             key={key}

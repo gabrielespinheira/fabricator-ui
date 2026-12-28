@@ -8,6 +8,7 @@ const look = (index, name) =>
 
 export const css = `
   :root { ${look(10, "flip")} }
+  :root[data-themed] { ${look(4, "pulse")} --spinner-flip: none; --spinner-flip-animation: none; }
   [data-look-region] { ${look(6, "ring")} --spinner-flip: none; --spinner-flip-animation: none; }
 `
 
@@ -41,6 +42,13 @@ export async function run({ page, measure, results }) {
   )
   results["the look changes"].shown = await shown(page)
   await measure("unmount", () => page.evaluate(() => window.__perf.show(null)))
+  // The root's own styles above would win over the theme's.
+  await page.evaluate(() => document.documentElement.removeAttribute("style"))
+  await measure("a root that writes its theme on mount", () =>
+    page.evaluate(() => window.__perf.show("themed"))
+  )
+  results["a root that writes its theme on mount"].shown = await shown(page)
+  await page.evaluate(() => window.__perf.show(null))
   await measure("mount 200 with a named pattern", () =>
     page.evaluate(() => window.__perf.show("named"))
   )
@@ -73,6 +81,8 @@ export function check(results) {
     failures.push("a default spinner doesn't show the page's look (flip)")
   if (!isAll(results["the look changes"].shown, "wave"))
     failures.push("spinners didn't follow a look change on <html> (wave)")
+  if (!isAll(results["a root that writes its theme on mount"].shown, "pulse"))
+    failures.push("a spinner missed the theme its root wrote on mount")
   if (!isAll(results["a region with its own look"].shown, "ring"))
     failures.push("a spinner in a region with its own look doesn't show it")
   return failures

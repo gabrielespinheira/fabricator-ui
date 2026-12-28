@@ -13,6 +13,9 @@ type ReasoningVisibility = "full" | "summary" | "hidden"
 
 const REASONING_HIDDEN_TEXT = "Reasoning hidden by the provider"
 
+/** The same after "Thought for 8s", where the line already says what it is. */
+const REASONING_HIDDEN_NOTE = "Hidden by the provider"
+
 const SECOND = 1000
 
 /**
@@ -95,6 +98,7 @@ export {
   getReasoningLabel,
   getReasoningSummaryTitle,
   hasReasoningBody,
+  REASONING_HIDDEN_NOTE,
   REASONING_HIDDEN_TEXT,
   type ReasoningVisibility,
 }

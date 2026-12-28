@@ -1,4 +1,4 @@
-import { type Registry, registryItemSchema } from "shadcn/schema"
+import { type Registry, registryItemSchema } from "@fabricator-ui/setup/schema"
 import { z } from "zod"
 
 import { fonts } from "@/registry/fonts"
@@ -20,11 +20,10 @@ const BASE_STYLE = {
     "lucide-react",
     "@base-ui/react",
   ],
-  devDependencies: ["tw-animate-css", "shadcn"],
+  devDependencies: ["tw-animate-css"],
   registryDependencies: ["utils"],
   css: {
     '@import "tw-animate-css"': {},
-    '@import "shadcn/tailwind.css"': {},
     "@layer base": {
       "*": {
         "@apply border-border outline-ring/50": {},

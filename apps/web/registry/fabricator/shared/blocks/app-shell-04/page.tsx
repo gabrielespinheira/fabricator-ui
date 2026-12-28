@@ -97,7 +97,7 @@ export default function Page() {
     >
       <Sidebar variant="inset" collapsible="offcanvas">
         <SidebarHeader>
-          <header className="flex h-8 items-center px-2 text-lg font-semibold tracking-tight">
+          <header className="flex h-8 items-center px-(--density-gap-8) text-lg font-semibold tracking-tight">
             Library
           </header>
         </SidebarHeader>
@@ -123,7 +123,7 @@ export default function Page() {
             <TabStripNew />
           </TabStrip>
         </AppShellHeader>
-        <AppShellContent className="p-6">
+        <AppShellContent className="p-(--density-gap-24)">
           <h1 className="inline">
             {tabs.activeId ? pages[tabs.activeId] : "No open pages"}
           </h1>

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { DENSITIES } from "@/registry/fabricator/density"
+import {
+  CONTROL_SIZES,
+  DENSITY_NAMES,
+  TOUCH_DENSITY,
+} from "@/registry/fabricator/density"
+import type { RadiusSize } from "@/registry/fabricator/radius"
 import { SHELL_BREAKPOINTS } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   getDensityName,
@@ -22,6 +27,7 @@ const ALL_DENSITIES: SizeDensity[] = [
   "compact",
   "default",
   "spacious",
+  "phone",
   "large",
   "tablet",
   "tablet-sm",
@@ -32,62 +38,58 @@ describe("getDeviceDensity", () => {
   const PHONE = 390
   const TABLET = 1032
 
-  it("sizes Default for the device: a phone's 44pt controls, a tablet's 40pt", () => {
-    expect(getDeviceDensity("default", PHONE)).toBe("spacious")
-    expect(getDeviceDensity("default", 767)).toBe("spacious")
-    expect(getDeviceDensity("default", 768)).toBe("tablet")
-    expect(getDeviceDensity("default", TABLET)).toBe("tablet")
-    expect(DENSITIES.spacious.space[36]).toBe(44)
-    expect(TABLET_DENSITY.space[36]).toBe(40)
-  })
+  it.each([
+    [PHONE, "compact", 36, 15, 16, 20, 16, 24, 48],
+    [PHONE, "default", 40, 16, 16, 20, 16, 26, 52],
+    [PHONE, "spacious", 44, 17, 18, 22, 20, 30, 56],
+    [TABLET, "compact", 34, 14, 16, 18, 14, 22, 46],
+    [TABLET, "default", 38, 15, 16, 20, 16, 24, 48],
+    [TABLET, "spacious", 42, 16, 18, 22, 18, 27, 52],
+  ] as const)(
+    "sizes a %ipt window at %s",
+    (width, density, height, body, icon, sidebar, inset, gap, header) => {
+      const vars = getDeviceVariables(density, "medium", width)
+      expect(vars).toMatchObject({
+        "--density-36": height,
+        "--type-base-size": body,
+        "--density-icon-16": icon,
+        "--density-icon-20": sidebar,
+        "--density-16": inset,
+        "--density-gap-24": gap,
+        "--density-48": header,
+        "--radius-control": height / 4,
+      })
+      expect(vars!["--density-28"] + 2 * vars!["--density-4"]).toBe(height)
+    }
+  )
 
-  it("makes Compact a step down from Default on each device", () => {
-    expect(getDeviceDensity("compact", PHONE)).toBe("tablet")
-    expect(getDeviceDensity("compact", TABLET)).toBe("tablet-sm")
-  })
-
-  it("makes Spacious a step up from Default on each device", () => {
-    expect(getDeviceDensity("spacious", PHONE)).toBe("large")
-    expect(getDeviceDensity("spacious", TABLET)).toBeUndefined()
-  })
-
-  it("keeps every step for a finger: 34pt controls at the least", () => {
+  it("keeps a smaller and a larger control at every device density", () => {
     for (const width of [PHONE, TABLET]) {
-      for (const density of ["compact", "default", "spacious"] as const) {
-        const rung = getDeviceDensity(density, width) ?? density
-        expect(getDensityTokens(rung).space[36]).toBeGreaterThanOrEqual(34)
+      for (const name of DENSITY_NAMES) {
+        const base = getDeviceDensity(name, width) ?? name
+        const height = getDensityTokens(base).space[36]
+        const small = getDensityTokens(getSizeDensity("sm", base)!).space[36]
+        const large = getDensityTokens(getSizeDensity("lg", base)!).space[36]
+        expect(getXsSize(base).height).toBeLessThan(small)
+        expect(small).toBeLessThan(height)
+        expect(large).toBeGreaterThan(height)
+        for (const h of [small, height, large]) {
+          expect(h + 2 * getTouchSlop(h)).toBeGreaterThanOrEqual(44)
+        }
       }
     }
   })
 
   it("changes rung where the App Shell changes layout", () => {
     expect(TABLET_MIN_WIDTH).toBe(SHELL_BREAKPOINTS.tablet)
+    expect(getDeviceDensity("default", 767)).toBe("phone")
+    expect(getDeviceDensity("default", 768)).toBe("tablet")
   })
 })
 
 describe("the tablet rungs", () => {
-  it("sits between the website's controls and the phone's", () => {
-    expect(TABLET_DENSITY.space[36]).toBe(40)
-    expect(TABLET_DENSITY.space[36]).toBeGreaterThan(
-      DENSITIES.default.space[36]
-    )
-    expect(TABLET_DENSITY.space[36]).toBeLessThan(DENSITIES.spacious.space[36])
-  })
-
-  it("keeps the phone's text and icons: only the chrome gets lighter", () => {
-    expect(TABLET_DENSITY.text).toEqual(DENSITIES.spacious.text)
-    expect(TABLET_DENSITY.icon).toEqual(DENSITIES.spacious.icon)
-  })
-
   it("makes a tablet's sidebar rows as tall as its controls", () => {
     expect(TABLET_DENSITY.space[30]).toBe(TABLET_DENSITY.space[36])
-  })
-
-  it("gives `sm` 34pt and 14pt text, and `lg` 48pt and 16pt text", () => {
-    expect(TABLET_SMALL_DENSITY.space[36]).toBe(34)
-    expect(TABLET_SMALL_DENSITY.text[13]).toBe(14)
-    expect(TABLET_LARGE_DENSITY.space[36]).toBe(48)
-    expect(TABLET_LARGE_DENSITY.text[13]).toBe(16)
   })
 
   it("never drops text below what a tablet's distance can read", () => {
@@ -122,9 +124,9 @@ describe("the tablet rungs", () => {
   })
 
   it("reaches a full touch target from every size", () => {
-    expect(getTouchSlop(TABLET_DENSITY.space[36])).toBe(2)
+    expect(getTouchSlop(TABLET_DENSITY.space[36])).toBe(3)
     expect(getTouchSlop(TABLET_SMALL_DENSITY.space[36])).toBe(5)
-    expect(getTouchSlop(TABLET_LARGE_DENSITY.space[36])).toBe(0)
+    expect(getTouchSlop(TABLET_LARGE_DENSITY.space[36])).toBe(1)
   })
 })
 
@@ -132,13 +134,6 @@ describe("getSizeDensity on a tablet", () => {
   it("steps either side of the tablet's base", () => {
     expect(getSizeDensity("sm", "tablet")).toBe("tablet-sm")
     expect(getSizeDensity("lg", "tablet")).toBe("tablet-lg")
-  })
-
-  it("stays on the tablet's ladder inside a sized region", () => {
-    expect(getSizeDensity("sm", "tablet-sm")).toBe("tablet-sm")
-    expect(getSizeDensity("lg", "tablet-sm")).toBe("tablet-lg")
-    expect(getSizeDensity("sm", "tablet-lg")).toBe("tablet-sm")
-    expect(getSizeDensity("lg", "tablet-lg")).toBe("tablet-lg")
   })
 
   it("leaves the default size to the density around it", () => {
@@ -199,21 +194,9 @@ describe("every density", () => {
 })
 
 describe("getSizeDensity", () => {
-  it("gives the phone's base a step either side", () => {
-    expect(getSizeDensity("sm", "spacious")).toBe("default")
-    expect(getSizeDensity("lg", "spacious")).toBe("large")
-  })
-
-  it("pins compact and spacious elsewhere, as the website does", () => {
-    expect(getSizeDensity("sm", "default")).toBe("compact")
-    expect(getSizeDensity("lg", "default")).toBe("spacious")
-    expect(getSizeDensity("sm", "compact")).toBe("compact")
-    expect(getSizeDensity("lg", "compact")).toBe("spacious")
-  })
-
-  it("keeps a step down inside a large region", () => {
-    expect(getSizeDensity("sm", "large")).toBe("default")
-    expect(getSizeDensity("lg", "large")).toBe("large")
+  it("steps up or down from the phone default", () => {
+    expect(getSizeDensity("sm", "phone")).toBe("default")
+    expect(getSizeDensity("lg", "phone")).toBe("spacious")
   })
 
   it("leaves the default size to the density around it", () => {
@@ -224,10 +207,10 @@ describe("getSizeDensity", () => {
 
 describe("getDensityName", () => {
   it("reads a density from its control height", () => {
-    expect(getDensityName(28)).toBe("compact")
+    expect(getDensityName(32)).toBe("compact")
     expect(getDensityName(36)).toBe("default")
     expect(getDensityName(44)).toBe("spacious")
-    expect(getDensityName(52)).toBe("large")
+    expect(getDensityName(48)).toBe("large")
   })
 
   it("takes the default for what it doesn't know", () => {
@@ -237,7 +220,7 @@ describe("getDensityName", () => {
 
 describe("LARGE_DENSITY", () => {
   it("is a step above spacious on every token", () => {
-    const { space, text, icon } = DENSITIES.spacious
+    const { space, text, icon } = TOUCH_DENSITY
     for (const step of Object.keys(space).map(Number)) {
       const key = step as keyof typeof space
       expect(LARGE_DENSITY.space[key]).toBeGreaterThanOrEqual(space[key])
@@ -252,15 +235,16 @@ describe("LARGE_DENSITY", () => {
     }
   })
 
-  it("makes a 52pt control with 17pt text", () => {
-    expect(LARGE_DENSITY.space[36]).toBe(52)
-    expect(LARGE_DENSITY.text[13]).toBe(17)
+  it("makes a 48pt control with 16pt text", () => {
+    expect(LARGE_DENSITY.space[36]).toBe(48)
+    expect(LARGE_DENSITY.text[13]).toBe(16)
   })
 })
 
 describe("getDensityTokens", () => {
-  it("finds the library's densities and the large one", () => {
-    expect(getDensityTokens("spacious")).toBe(DENSITIES.spacious)
+  it("reads spacious as the touch scale, not the website's", () => {
+    expect(getDensityTokens("compact")).toBe(CONTROL_SIZES.sm)
+    expect(getDensityTokens("spacious")).toBe(TOUCH_DENSITY)
     expect(getDensityTokens("large")).toBe(LARGE_DENSITY)
   })
 })
@@ -283,22 +267,20 @@ describe("getTouchSlop", () => {
 })
 
 describe("getDeviceVariables", () => {
-  it("draws Pill controls as capsules at a phone's 44pt", () => {
-    const variables = getDeviceVariables("default", "pill", 390)
-    expect(variables?.["--density-36"]).toBe(44)
-    expect(variables?.["--radius-control"]).toBe(22)
-  })
-
-  it("keeps each shape's corners in step with the device's controls", () => {
-    expect(
-      getDeviceVariables("default", "rounded", 390)?.["--radius-control"]
-    ).toBeCloseTo((44 * 2) / 9)
-    expect(
-      getDeviceVariables("default", "squircle", 390)?.["--radius-control"]
-    ).toBe(11)
+  it("keeps each radius in step with the device's 40pt controls", () => {
+    const control = (radius: RadiusSize) =>
+      getDeviceVariables("default", radius, 390)?.["--radius-control"]
+    expect(getDeviceVariables("default", "medium", 390)?.["--density-36"]).toBe(
+      40
+    )
+    expect(control("small")).toBeCloseTo(40 / 12)
+    expect(control("medium")).toBe(10)
+    expect(control("xlarge")).toBeCloseTo(40 * 0.37)
   })
 
   it("scopes nothing where the device keeps the look's density", () => {
-    expect(getDeviceVariables("phone-unknown" as never, "pill", 390)).toBeNull()
+    expect(
+      getDeviceVariables("phone-unknown" as never, "xlarge", 390)
+    ).toBeNull()
   })
 })

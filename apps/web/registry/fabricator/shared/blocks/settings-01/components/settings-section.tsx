@@ -34,7 +34,7 @@ export function SettingsSection({
   children: React.ReactNode
 }) {
   return (
-    <section id={id} className="scroll-mt-(--density-24)">
+    <section id={id} className="scroll-mt-(--density-gap-24)">
       <Card>
         <CardHeader>
           <CardTitle>{title}</CardTitle>
@@ -69,7 +69,7 @@ export function SettingsSaveMark({ status }: { status?: SaveStatus }) {
             hugeicons="Tick02Icon"
             phosphor="CheckIcon"
             remixicon="RiCheckLine"
-            className="text-success"
+            className="text-success-mark"
           />
           Saved
         </>

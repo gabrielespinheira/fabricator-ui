@@ -30,7 +30,7 @@ export function BlueprintLoading() {
   }, [run])
 
   return (
-    <div className="flex w-full flex-col items-center gap-8 py-8">
+    <div className="flex w-full flex-col items-center gap-(--density-gap-32) py-8">
       <Blueprint key={run} loading={isLoading} className="w-full max-w-sm">
         <Card>
           <CardHeader>
@@ -42,11 +42,11 @@ export function BlueprintLoading() {
             {isLoading ? (
               <Skeleton className="size-full" />
             ) : (
-              <div className="grid h-full grid-cols-3 gap-3">
+              <div className="grid h-full grid-cols-3 gap-(--density-gap-12)">
                 {STATS.map(({ label, value }) => (
                   <div
                     key={label}
-                    className="flex flex-col justify-center gap-1 rounded-lg bg-muted px-3"
+                    className="flex flex-col justify-center gap-(--density-gap-4) rounded-lg bg-muted px-3"
                   >
                     <span className="type-xs text-muted-foreground">
                       {label}

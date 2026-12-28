@@ -55,9 +55,13 @@ const poster = defineChatComponent({
   }),
   displays: ["inline", "panel", "fullscreen"],
   artifact: ({ input }) => input.prompt && `poster:${input.prompt}`,
-  size: ({ input }) => ({
-    aspectRatio: (input.aspect ?? "3:4").replace(":", " / "),
-  }),
+  // The takes side by side, so the box is their size before they're made.
+  size: ({ input }) => {
+    const [width = 3, height = 4] = (input.aspect ?? "3:4")
+      .split(":")
+      .map(Number)
+    return { aspectRatio: `${width * (input.count ?? 4)} / ${height}` }
+  },
   text: ({ input, output }) =>
     output
       ? `Made ${output.takes.length} posters`
@@ -96,7 +100,7 @@ const palette = defineChatComponent({
 // ── Renderers: the app's own UI ─────────────────────────────────────────────
 
 function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
-  const { input, output, artifact, draft, send, display } = props
+  const { output, artifact, draft, send } = props
   const reference = (take: number) =>
     artifact
       ? [
@@ -110,76 +114,60 @@ function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
           },
         ]
       : []
-  const count = input.count ?? 4
+  const [chosen, setChosen] = React.useState(1)
   return (
     <Artifact {...props}>
       <ArtifactHeader>
-        <ArtifactIcon>
-          <ImageIcon />
-        </ArtifactIcon>
         <ArtifactTitle />
-        <ArtifactDescription>
-          {output ? input.prompt : undefined}
-        </ArtifactDescription>
         <ArtifactVersions />
         <ArtifactActions />
       </ArtifactHeader>
-      <div
-        className={
-          display === "inline"
-            ? "grid grid-cols-2 gap-2 sm:grid-cols-4"
-            : "grid grid-cols-2 gap-3"
-        }
-      >
-        {Array.from({ length: count }, (_, index) => {
-          const take = output?.takes[index]
-          return (
-            <ArtifactContent key={index} className="group/take">
-              {take ? (
-                <div
-                  className="flex size-full items-end p-3"
-                  style={{
-                    background: `linear-gradient(160deg, oklch(0.78 0.12 ${take.hue}), oklch(0.42 0.16 ${take.hue + 40}))`,
-                  }}
-                >
-                  <span className="rounded-full bg-black/40 px-2 py-0.5 type-xs font-medium text-white">
-                    Take {index + 1}
-                  </span>
-                  {draft ? (
-                    <Button
-                      size="xs"
-                      variant="secondary"
-                      className="ml-auto opacity-0 group-hover/take:opacity-100 focus-visible:opacity-100"
-                      onClick={() =>
-                        draft("", { references: reference(index + 1) })
-                      }
-                    >
-                      Choose
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-            </ArtifactContent>
-          )
-        })}
-      </div>
+      <ArtifactContent>
+        {output ? (
+          <div
+            role="group"
+            aria-label="Takes"
+            className="flex size-full gap-(--density-8)"
+          >
+            {output.takes.map((take, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Take ${index + 1}`}
+                aria-pressed={chosen === index + 1}
+                onClick={() => setChosen(index + 1)}
+                className="group/take relative min-w-0 flex-1 cursor-pointer rounded-(--radius-card) outline-none"
+                style={{
+                  background: `linear-gradient(160deg, oklch(0.78 0.12 ${take.hue}), oklch(0.42 0.16 ${take.hue + 40}))`,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-[inherit] ring-0 ring-foreground ring-inset group-focus-visible/take:ring-2 group-focus-visible/take:ring-ring group-aria-pressed/take:shadow-[inset_0_0_0_4px_var(--color-background)] group-aria-pressed/take:ring-2"
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </ArtifactContent>
       {output && send ? (
         <ArtifactFooter>
           <Button
             size="sm"
-            variant="outline"
             onClick={() =>
-              send("Continue with this one", { references: reference(2) })
+              send("Use this one", { references: reference(chosen) })
             }
           >
-            Continue with take 2
+            Use take {chosen}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => draft?.("Make them ")}
+            onClick={() =>
+              draft?.("More like this, ", { references: reference(chosen) })
+            }
           >
-            Ask for changes
+            More like this
           </Button>
         </ArtifactFooter>
       ) : null}
@@ -251,7 +239,7 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
             >
               {input.title ?? "Fabricator"}
             </span>
-            <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 type-xs text-white">
+            <div className="absolute inset-x-3 bottom-3 flex items-center gap-(--density-gap-8) type-xs text-white">
               <Button
                 size="icon-xs"
                 variant="secondary"
@@ -311,7 +299,7 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
 function PaletteTable({ output }: ChatComponentPropsOf<typeof palette>) {
   if (!output) return null
   return (
-    <ul className="flex flex-wrap gap-2 py-1 type-sm">
+    <ul className="flex flex-wrap gap-(--density-gap-8) py-1 type-sm">
       {output.colors.map((color) => (
         <li key={color.name} className="flex items-center gap-1.5">
           <span
@@ -420,7 +408,7 @@ export function ThreadChatComponents() {
           update,
           signal,
           id("answer"),
-          "Good choice. I'll build the launch page around take 2: its colours lead, and the headline sits in its empty corner."
+          "Good choice. I'll build the launch page around it: its colours lead, and the headline sits in its empty corner."
         )
         return
       }
@@ -548,7 +536,7 @@ export function ThreadChatComponents() {
         update,
         signal,
         id("answer"),
-        "Four takes. Choose one, or tell me what to change."
+        "Four takes. Pick one to use, or tell me what to change."
       )
     },
   })

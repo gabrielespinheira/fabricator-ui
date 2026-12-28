@@ -1,0 +1,173 @@
+---
+title: Code Editor
+description: An editor for code, on the browser's own text area.
+component: true
+---
+
+<ComponentPreview name="code-editor-demo" previewClassName="h-auto" />
+
+Code Editor puts [Syntax Highlight](/docs/components/syntax-highlight)'s colours under a plain `<textarea>`. The browser keeps the caret, the selection, undo, input methods and screen readers; the component adds what code needs: indenting, comments, find, line numbers, marks on changed lines and a minimap. It has no dependencies of its own.
+
+Use it for the files, configs, queries and snippets in your app. For formatted writing, use the [Rich Text Editor](/docs/components/editor). It has no multiple cursors, folding or language server; a full IDE needs CodeMirror or Monaco.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add code-editor
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Add the [Button](/docs/components/button), [Toggle](/docs/components/toggle)
+  and [Syntax Highlight](/docs/components/syntax-highlight) components.
+</Step>
+
+<Step>
+  Copy `components/ui/code-editor.tsx` and `lib/code-editor-model.ts` into your
+  project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/code-editor.tsx"
+  title="components/ui/code-editor.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  CodeEditor,
+  CodeEditorContent,
+  CodeEditorFind,
+  CodeEditorMinimap,
+  CodeEditorStatus,
+} from "@/components/ui/code-editor"
+```
+
+```tsx
+const [code, setCode] = React.useState(file.content)
+
+<CodeEditor
+  value={code}
+  onValueChange={setCode}
+  original={file.content}
+  filename={file.name}
+  onSave={save}
+  className="h-96"
+>
+  <CodeEditorContent aria-label={file.name}>
+    <CodeEditorFind />
+    <CodeEditorMinimap />
+  </CodeEditorContent>
+  <CodeEditorStatus />
+</CodeEditor>
+```
+
+With no children it renders just the code. Give it a height, or it grows with the file.
+
+## Composition
+
+```text
+CodeEditor                the code, its language and the caret
+├── CodeEditorContent     line numbers, the coloured lines and the text area
+│   ├── CodeEditorFind    the bar ⌘F opens over the code
+│   └── CodeEditorMinimap the file in miniature, to scroll by
+└── CodeEditorStatus      line and column, indent and language
+```
+
+## Examples
+
+### Saving
+
+`original` is the saved file. Lines that differ from it take a mark beside their number: green for added, blue for changed, red where lines went. `onSave` runs on ⌘S or Ctrl+S; what saving means is up to your app.
+
+<ComponentPreview name="code-editor-save" />
+
+### Read only
+
+`readOnly` keeps the caret, selection and copying, and turns off editing.
+
+<ComponentPreview name="code-editor-read-only" />
+
+## Keyboard
+
+| Action                      | Keys                        |
+| --------------------------- | --------------------------- |
+| Indent, outdent             | Tab, Shift+Tab              |
+| Leave the editor            | Escape, then Tab            |
+| New line at the same indent | Enter                       |
+| Comment lines               | Mod+/                       |
+| Find, next, previous        | Mod+F, Enter, Shift+Enter   |
+| Save                        | Mod+S, when `onSave` is set |
+| Undo, redo                  | Mod+Z and Mod+Shift+Z       |
+
+Mod is ⌘ on Apple platforms and Ctrl elsewhere. Enter steps in after `{`, `(` or `[`, and spreads a pair onto three lines. One indent is what the file already uses, tabs or spaces, and `tabSize` spaces in a file with none.
+
+## Long files
+
+Only the lines on screen are drawn. Past 20,000 characters the edited lines are coloured as you type and the rest once you pause, and past 5,000 lines the code shows without colours.
+
+## API Reference
+
+### CodeEditor
+
+All other props go to the root `<div>`.
+
+| Prop            | Type                         | Default                 |
+| --------------- | ---------------------------- | ----------------------- |
+| `value`         | `string`                     | -                       |
+| `defaultValue`  | `string`                     | `""`                    |
+| `onValueChange` | `(value: string) => void`    | -                       |
+| `language`      | `string`                     | read from `filename`    |
+| `filename`      | `string`                     | -                       |
+| `original`      | `string`                     | -                       |
+| `tabSize`       | `number`                     | `2`                     |
+| `readOnly`      | `boolean`                    | `false`                 |
+| `disabled`      | `boolean`                    | `false`                 |
+| `onSave`        | `(value: string) => void`    | -                       |
+| `onCaretChange` | `(caret: CodeCaret) => void` | -                       |
+| `children`      | `ReactNode`                  | `<CodeEditorContent />` |
+
+`CodeCaret` is `{ line, column, selected }`, with lines and columns from 1.
+
+### CodeEditorContent
+
+Children go beside or over the code. All other props go to its `<div>`.
+
+| Prop              | Type      | Default  |
+| ----------------- | --------- | -------- |
+| `aria-label`      | `string`  | `"Code"` |
+| `showLineNumbers` | `boolean` | `true`   |
+| `placeholder`     | `string`  | -        |
+
+### CodeEditorStatus
+
+Children go before the caret's position: a save state, a branch, a problem count.
+
+## Accessibility
+
+- The code is a native `<textarea>`, labelled by `aria-label`, so screen readers, dictation, zoom and spelling tools work as in any text field. The coloured lines, their numbers and the minimap are hidden from them.
+- Tab indents, so the editor says how to leave: Escape, then Tab.
+- Find is a `search` region that announces the number of matches; Escape closes it with the match selected in the code.
+- In forced colours the text area's own text shows instead of the coloured lines.

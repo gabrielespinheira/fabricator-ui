@@ -30,6 +30,8 @@ import {
   CssFigure,
   GradientSlider,
   hueTrack,
+  pageTrack,
+  roleLightnessTrack,
   roleStrengthTrack,
   SliderRow,
   surfaceStrengthTrack,
@@ -40,7 +42,9 @@ import {
   type ColorRole,
   normalizeRoleColor,
   ROLE_HUE_RANGES,
+  ROLE_LIGHTNESS_RANGE,
   type RoleColor,
+  roleLightness,
   roleLiterals,
   roleMaxChroma,
   roleStrength,
@@ -48,18 +52,16 @@ import {
   sameRoleColor,
 } from "@/registry/fabricator/color-roles"
 import { contrast, layer } from "@/registry/fabricator/contrast"
+import { PALETTE_LINKS } from "@/registry/fabricator/foundations"
 import {
-  FABRICATOR_PALETTE,
-  PALETTE_LINKS,
-} from "@/registry/fabricator/foundations"
-import {
-  MUTED_FOREGROUND_STEP,
+  mutedForegroundLiteral,
   normalizeTint,
   sameTint,
-  SURFACE_MAX_CHROMA,
+  SURFACE_LIGHTNESS_RANGE,
   surfaceLadder,
+  surfaceLightness,
+  surfaceMaxChroma,
   type SurfaceTint,
-  tintedLiteral,
 } from "@/registry/fabricator/surface-tint"
 import {
   Alert,
@@ -218,7 +220,7 @@ function AppScene() {
           </Button>
         </div>
         <div className="flex items-center gap-2 rounded-lg bg-surface-5 py-1.5 ps-3 pe-1.5 text-[12px] shadow-surface-5">
-          <CircleCheckIcon className="size-4 shrink-0 text-success" />
+          <CircleCheckIcon className="size-4 shrink-0 text-success-mark" />
           <span className="min-w-0 flex-1 truncate">
             api is live on production
           </span>
@@ -264,10 +266,10 @@ function Scene({
 
 // --- The selected role's tokens, with their contrast on the page -------------
 
-function paint(role: ColorRole, opacity: number) {
+function paint(token: string, opacity: number) {
   return opacity === 1
-    ? `var(--${role})`
-    : `color-mix(in oklab, var(--${role}) ${opacity * 100}%, transparent)`
+    ? `var(--${token})`
+    : `color-mix(in oklab, var(--${token}) ${opacity * 100}%, transparent)`
 }
 
 function Ratio({ value, minimum }: { value: number; minimum: number }) {
@@ -290,9 +292,14 @@ type Chip = {
   border?: string
   shadow?: string
   ratio: number
-  /** The contrast it must keep; pressed shows only while the pointer is down. */
+  /** The contrast it must keep. */
   minimum: number
+  /** Drawn as a dot: a mark never carries words. */
+  isMark?: boolean
 }
+
+/** Text and marks keep their contrast from the page up to here. */
+const DIALOG_LEVEL = 5
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
@@ -302,31 +309,38 @@ function roleChips(
   mode: Mode,
   surface: SurfaceTint
 ): Chip[] {
-  const tokens = roleLiterals(role, mode, color)
-  const [page] = surfaceLadder(mode, surface)
+  const tokens = roleLiterals(role, mode, color, surface)
+  const levels = surfaceLadder(mode, surface)
+  const [page] = levels
   const fill = tokens[role]
   const foreground = tokens[`${role}-foreground`]
   const text = tokens[`${role}-text`]
   const isSecondary = role === "secondary"
   // Secondary is already a tint: hover is 80% of it, press its full strength.
+  // Text and marks count on the worst of the levels up to dialogs.
+  const onSurfaces = (token: string) =>
+    Math.min(
+      ...levels
+        .slice(0, DIALOG_LEVEL)
+        .map((level) => contrast(tokens[token], level))
+    )
   const states = isSecondary
     ? [
-        { label: "Fill", opacity: 1, minimum: 4.5 },
-        { label: "Hover", opacity: 0.8, minimum: 4.5 },
-        { label: "Press", opacity: 1, minimum: 4.5 },
+        { label: "Fill", token: role, opacity: 1 },
+        { label: "Hover", token: role, opacity: 0.8 },
       ]
     : [
-        { label: "Fill", opacity: 1, minimum: 4.5 },
-        { label: "Hover", opacity: 0.9, minimum: 4.5 },
-        { label: "Press", opacity: 0.8, minimum: 3 },
+        { label: "Fill", token: role, opacity: 1 },
+        { label: "Hover", token: `${role}-hover`, opacity: 1 },
+        { label: "Press", token: `${role}-press`, opacity: 1 },
       ]
   return [
-    ...states.map(({ label, opacity, minimum }) => ({
+    ...states.map(({ label, token, opacity }) => ({
       label,
-      background: paint(role, opacity),
+      background: paint(token, opacity),
       color: `var(--${role}-foreground)`,
-      ratio: contrast(foreground, layer(fill, page, opacity)),
-      minimum,
+      ratio: contrast(foreground, layer(tokens[token], page, opacity)),
+      minimum: 4.5,
     })),
     ...(isSecondary
       ? []
@@ -344,8 +358,16 @@ function roleChips(
       background: "transparent",
       color: `var(--${role}-text)`,
       border: `var(--${role}-border)`,
-      ratio: contrast(text, page),
-      minimum: 4.5,
+      ratio: onSurfaces(`${role}-text`),
+      minimum: 7,
+    },
+    {
+      label: "Mark",
+      background: "transparent",
+      color: `var(--${role}-mark)`,
+      ratio: onSurfaces(`${role}-mark`),
+      minimum: 3,
+      isMark: true,
     },
     {
       label: "Surfaces",
@@ -364,28 +386,24 @@ function roleChips(
 
 /**
  * The eight surface levels with muted text, the weakest text that sits on
- * them. It is AA on every level in light, and up to dialogs (level 5) in dark,
- * where the top levels keep 3:1.
+ * them: AAA (7:1) up to dialogs (level 5), and AA above.
  */
 function surfaceChips(mode: Mode, surface: SurfaceTint): Chip[] {
-  const muted =
-    mode === "light"
-      ? tintedLiteral(MUTED_FOREGROUND_STEP, surface)
-      : FABRICATOR_PALETTE.dark["muted-foreground"]
+  const muted = mutedForegroundLiteral(mode, surface)
   return surfaceLadder(mode, surface).map((level, index) => ({
     label: String(index + 1),
     background: `var(--surface-${index + 1})`,
     color: "var(--muted-foreground)",
     shadow: `var(--shadow-${index + 1})`,
     ratio: contrast(muted, level),
-    minimum: mode === "dark" && index >= 5 ? 3 : 4.5,
+    minimum: index < DIALOG_LEVEL ? 7 : 4.5,
   }))
 }
 
 /**
  * The selected tab's tokens in the preview's theme, each with its WCAG
  * contrast: a role's fill at rest, on hover and pressed, its soft wash, text,
- * and text on its tinted surfaces; or the surface levels with muted text.
+ * mark and text on its tinted surfaces; or the surface levels with muted text.
  */
 function TokenRow({
   title,
@@ -420,7 +438,11 @@ function TokenRow({
                   boxShadow: chip.shadow,
                 }}
               >
-                Aa
+                {chip.isMark ? (
+                  <span className="size-2.5 rounded-full bg-current" />
+                ) : (
+                  "Aa"
+                )}
               </span>
               <span className="truncate text-[11px] text-muted-foreground">
                 {chip.label} <Ratio value={chip.ratio} minimum={chip.minimum} />
@@ -443,9 +465,22 @@ const TAB_LABELS: Record<Tab, string> = { surface: "Surface", ...ROLE_LABELS }
 
 type Preset = { value: string; label: string; swatch: React.ReactNode }
 
+type LightnessControl = {
+  label: string
+  /** From 0 to 1, like the range. */
+  value: number
+  range: readonly [number, number]
+  track: string
+  onChange: (value: number) => void
+}
+
+const single = (value: number | readonly number[]) =>
+  typeof value === "number" ? value : value[0]
+
 /**
- * Presets, then hue and strength (0 to 1), for whichever tab is selected. The
- * hue slider covers the tab's range: the wheel, or a status's family.
+ * Presets, then hue, strength (0 to 1) and lightness, for whichever tab is
+ * selected. The hue slider covers the tab's range: the wheel, or a status's
+ * family. A role has one lightness; the surface has one for each theme's page.
  */
 function ColourControls({
   label,
@@ -458,6 +493,7 @@ function ColourControls({
   strength,
   strengthTrack,
   onStrengthChange,
+  lightness,
 }: {
   label: string
   presets: Preset[]
@@ -469,6 +505,7 @@ function ColourControls({
   strength: number
   strengthTrack: string
   onStrengthChange: (strength: number) => void
+  lightness: LightnessControl[]
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -501,9 +538,7 @@ function ColourControls({
             min={hueFrom}
             max={hueTo === 360 ? 359 : hueTo}
             step={1}
-            onValueChange={(value) =>
-              onHueChange(Array.isArray(value) ? value[0] : value)
-            }
+            onValueChange={(value) => onHueChange(single(value))}
             track={hueTrack(hueFrom, hueTo)}
           />
         )}
@@ -516,13 +551,30 @@ function ColourControls({
             min={0}
             max={100}
             step={1}
-            onValueChange={(value) =>
-              onStrengthChange((Array.isArray(value) ? value[0] : value) / 100)
-            }
+            onValueChange={(value) => onStrengthChange(single(value) / 100)}
             track={strengthTrack}
           />
         )}
       </SliderRow>
+      {lightness.map((control) => (
+        <SliderRow
+          key={control.label}
+          label={control.label}
+          value={`${Math.round(control.value * 1000) / 10}%`}
+        >
+          {(labelId) => (
+            <GradientSlider
+              aria-labelledby={labelId}
+              value={[Math.round(control.value * 1000) / 10]}
+              min={control.range[0] * 100}
+              max={control.range[1] * 100}
+              step={0.5}
+              onValueChange={(value) => control.onChange(single(value) / 100)}
+              track={control.track}
+            />
+          )}
+        </SliderRow>
+      ))}
     </div>
   )
 }
@@ -532,6 +584,8 @@ function cssFor(surface: SurfaceTint, colors: Record<ColorRole, RoleColor>) {
     cssBlock(":root", {
       "surface-hue": String(surface.hue),
       "surface-chroma": String(surface.chroma),
+      "surface-light": String(surfaceLightness("light", surface)),
+      "surface-dark": String(surfaceLightness("dark", surface)),
       ...roleVariables(colors),
     }),
     "/* Let the theme tokens follow the surfaces and the roles. */",
@@ -550,7 +604,8 @@ const SURFACE_OPTIONS: Preset[] = SURFACE_PRESETS.map(
 
 /**
  * Sets the surface tint and the colour roles for the whole site: pick a tab,
- * then a preset or a hue (statuses keep to their family) and a strength.
+ * then a preset or a hue (statuses keep to their family), a strength and a
+ * lightness.
  * Every tab shares one preview, an app with its own theme switch, followed by
  * the tab's tokens with their contrast; then the CSS that applies it all in a
  * project.
@@ -585,7 +640,7 @@ export function ColorRolePicker() {
     <>
       <DemoFrame
         className="flex-col flex-nowrap items-stretch gap-5 sm:p-6"
-        caption="Pick the surface or a role, then a preset or your own colour: hue sets --surface-hue or --<role>-hue, and strength sets the matching chroma (100% is 0.04 for surfaces, and for roles the most the hue can hold with every token inside sRGB). Primary and secondary take any hue; info stays blue, success green, warning orange to yellow and destructive red to orange. Every tab shares the preview, so you see the whole interface change; switch its theme above it. The numbers are WCAG contrast on the page. The choice applies to the whole site and is saved in this browser."
+        caption="Pick the surface or a role, then a preset or your own colour: hue, strength and lightness set --<role>-hue, --<role>-chroma and --<role>-lightness (100% strength is the most the screen can show). The surface has a lightness for each theme's page. A role's fill is exactly the colour you pick, and its label turns white or black to stay readable. Primary and secondary take any hue; info stays blue, success green, warning orange to yellow and destructive red to orange. Every tab shares the preview, so you see the whole interface change; switch its theme above it. The numbers are WCAG contrast: 4.5:1 for labels, 7:1 for text and 3:1 for marks, on every surface up to dialogs. The choice applies to the whole site and is saved in this browser."
       >
         <Tabs
           value={tab}
@@ -647,11 +702,12 @@ export function ColorRolePicker() {
   )
 }
 
-/** The surface tab: the tint's presets, any hue, strength up to 0.04. */
+/** The surface tab: its presets, any hue, a strength and each page's lightness. */
 function surfaceControls(
   surface: SurfaceTint,
   setSurface: (next: SurfaceTint) => void
 ) {
+  const strength = surface.chroma / surfaceMaxChroma(surface.hue)
   return {
     presets: SURFACE_OPTIONS,
     preset: SURFACE_PRESETS.find(({ tint }) => sameTint(tint, surface))?.value,
@@ -661,17 +717,28 @@ function surfaceControls(
     },
     hue: surface.hue,
     hueRange: [0, 360] as const,
-    onHueChange: (hue: number) => setSurface({ ...surface, hue }),
-    strength: surface.chroma / SURFACE_MAX_CHROMA,
+    onHueChange: (hue: number) =>
+      setSurface({ ...surface, hue, chroma: strength * surfaceMaxChroma(hue) }),
+    strength,
     strengthTrack: surfaceStrengthTrack(surface.hue),
-    onStrengthChange: (strength: number) =>
-      setSurface({ ...surface, chroma: strength * SURFACE_MAX_CHROMA }),
+    onStrengthChange: (share: number) =>
+      setSurface({
+        ...surface,
+        chroma: share * surfaceMaxChroma(surface.hue),
+      }),
+    lightness: (["light", "dark"] as const).map((mode) => ({
+      label: mode === "light" ? "Light page" : "Dark page",
+      value: surfaceLightness(mode, surface),
+      range: SURFACE_LIGHTNESS_RANGE[mode],
+      track: pageTrack(mode, surface),
+      onChange: (value: number) => setSurface({ ...surface, [mode]: value }),
+    })),
   }
 }
 
 /**
- * A role's tab: its presets, its hue range, and strength as a share of the
- * hue's maximum chroma, kept when the hue moves.
+ * A role's tab: its presets, its hue range, strength as a share of the most
+ * chroma its hue and lightness hold (kept when either moves), and lightness.
  */
 function roleControls(
   role: ColorRole,
@@ -679,6 +746,9 @@ function roleControls(
   setColor: (next: RoleColor) => void
 ) {
   const strength = roleStrength(color)
+  const lightness = roleLightness(color)
+  const at = (hue: number, l: number, share = strength) =>
+    setColor({ hue, chroma: share * roleMaxChroma(hue, l), lightness: l })
   return {
     presets: ROLE_PRESETS[role].map(({ value, label, color: swatch }) => ({
       value,
@@ -696,11 +766,18 @@ function roleControls(
     },
     hue: color.hue,
     hueRange: ROLE_HUE_RANGES[role],
-    onHueChange: (hue: number) =>
-      setColor({ hue, chroma: strength * roleMaxChroma(hue) }),
+    onHueChange: (hue: number) => at(hue, lightness),
     strength,
-    strengthTrack: roleStrengthTrack(color.hue),
-    onStrengthChange: (share: number) =>
-      setColor({ hue: color.hue, chroma: share * roleMaxChroma(color.hue) }),
+    strengthTrack: roleStrengthTrack(color),
+    onStrengthChange: (share: number) => at(color.hue, lightness, share),
+    lightness: [
+      {
+        label: "Lightness",
+        value: lightness,
+        range: ROLE_LIGHTNESS_RANGE,
+        track: roleLightnessTrack(color),
+        onChange: (value: number) => at(color.hue, value),
+      },
+    ],
   }
 }

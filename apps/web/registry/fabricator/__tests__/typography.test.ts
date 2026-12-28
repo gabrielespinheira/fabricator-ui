@@ -6,16 +6,22 @@ import {
   FABRICATOR_FOUNDATIONS,
   FABRICATOR_PALETTE,
 } from "@/registry/fabricator/foundations"
+import { TYPEFACE_CSS } from "@/registry/fabricator/package-fonts"
 import {
+  CODE_SCALE,
   LEGACY_TYPE_ROLES,
   TYPE_SCALE,
   TYPE_STYLES,
 } from "@/registry/fabricator/type-scale"
-import { getDensityTokens } from "@/registry/native/lib/density-scale"
+import {
+  CAP_HEIGHT_FIT,
+  getTypefaceFitVars,
+} from "@/registry/fabricator/typeface"
+import { getDeviceVariables } from "@/registry/native/lib/density-scale"
 
 describe("text styles", () => {
   it("keeps each heading distinct from the text and the heading below it", () => {
-    for (let rung = 0; rung < 5; rung += 1) {
+    for (let rung = 0; rung < 6; rung += 1) {
       const size = (style: keyof typeof TYPE_SCALE) =>
         TYPE_SCALE[style][rung][0]
       expect(size("h4") - size("base")).toBeGreaterThanOrEqual(2)
@@ -53,9 +59,9 @@ describe("text styles", () => {
   })
 
   it.each([
-    ["compact", 13, 18],
+    ["compact", 15, 22],
     ["default", 15, 22],
-    ["spacious", 17, 24],
+    ["spacious", 15, 22],
   ] as const)("sets the base text in %s density", (name, size, line) => {
     expect(toDensityVars(DENSITIES[name])).toMatchObject({
       "type-base-size": `${size / 16}rem`,
@@ -66,6 +72,16 @@ describe("text styles", () => {
       "--type-base-size": size,
       "--type-base-leading": line,
     })
+  })
+
+  // `size="sm"` and `size="lg"` take the rungs either side of the default.
+  it("moves a sized control's text by a pixel, never under 12px", () => {
+    for (const style of ["base", "sm", "xs"] as const) {
+      const [compact, base, spacious] = TYPE_SCALE[style].map(([size]) => size)
+      expect(base - compact).toBeLessThanOrEqual(1)
+      expect(spacious - base).toBeLessThanOrEqual(1)
+      expect(compact).toBeGreaterThanOrEqual(12)
+    }
   })
 
   it("keeps the twelve old roles as aliases of the styles", () => {
@@ -90,24 +106,68 @@ describe("text styles", () => {
     expect(vars["type-lg-tracking"]).toBe(
       "calc(var(--font-tracking, 1) * -0.01em)"
     )
-    // Points at the style's own size on React Native.
+    // Points at the style's own size on React Native, twice the web's: its
+    // Inter has no optical sizes.
     expect(getDensityVariables(DENSITIES.default)["--type-h1-tracking"]).toBe(
-      -0.6
+      -1.2
     )
   })
 
-  it("gives phones iOS's text styles on iOS and Android, and tablets the same text", () => {
-    const phone = getDensityVariables(getDensityTokens("spacious"))
-    const tablet = getDensityVariables(getDensityTokens("tablet"))
-    expect(phone["--density-36"]).toBe(44)
-    expect(tablet["--density-36"]).toBe(40)
-    expect(phone["--type-base-size"]).toBe(17)
-    expect(phone["--type-sm-size"]).toBe(15)
-    expect(phone["--type-h5-size"]).toBe(17)
-    expect(phone["--type-h3-size"]).toBe(22)
-    expect(phone["--type-h2-size"]).toBe(28)
-    expect(phone["--type-h1-size"]).toBe(34)
-    expect(tablet["--type-base-size"]).toBe(17)
-    expect(tablet["--type-base-leading"]).toBe(phone["--type-base-leading"])
+  it("draws code under the body text at every rung, on whole pixels", () => {
+    CODE_SCALE.forEach(([size, line], rung) => {
+      expect(size).toBeLessThan(TYPE_SCALE.base[rung]![0])
+      expect(size / TYPE_SCALE.base[rung]![0]).toBeGreaterThan(0.85)
+      expect(Number.isInteger(line)).toBe(true)
+    })
+    expect(toDensityVars(DENSITIES.default)).toMatchObject({
+      "type-code-size": "0.8125rem",
+      "type-code-leading": String(20 / 13),
+    })
+  })
+
+  it("resolves tracking again wherever a face is switched", () => {
+    const scope = TYPEFACE_CSS["[data-font], [data-font-heading]"]
+    expect(scope).toMatchObject({
+      "--type-h1-tracking": expect.stringContaining("--font-heading-tracking"),
+      "--type-lg-tracking": expect.stringContaining("--font-tracking"),
+    })
+    // A nested face replaces an outer pairing's heading factor too.
+    expect(
+      TYPEFACE_CSS[':root[data-font="geist"], [data-font="geist"]']
+    ).toMatchObject({
+      "--font-tracking": "2",
+      "--font-heading-tracking": "2",
+      "font-size-adjust": "var(--font-fit)",
+    })
+  })
+
+  it("fits both faces of a pairing when either needs it", () => {
+    expect(getTypefaceFitVars("inter")["--font-fit"]).toBe("none")
+    expect(getTypefaceFitVars("inter", "geist")["--font-fit"]).toBe(
+      CAP_HEIGHT_FIT
+    )
+    expect(getTypefaceFitVars("geist", "inter")["--font-fit"]).toBe(
+      CAP_HEIGHT_FIT
+    )
+  })
+
+  it("sizes default text and headings for the native window", () => {
+    expect(getDeviceVariables("default", "medium", 390)).toMatchObject({
+      "--density-36": 40,
+      "--type-base-size": 16,
+      "--type-base-leading": 24,
+      "--type-sm-size": 14,
+      "--type-h5-size": 16,
+      "--type-h3-size": 22,
+      "--type-h2-size": 26,
+      "--type-h1-size": 32,
+    })
+    expect(getDeviceVariables("default", "medium", 1032)).toMatchObject({
+      "--density-36": 38,
+      "--type-base-size": 15,
+      "--type-base-leading": 22,
+      "--type-sm-size": 13,
+      "--type-h1-size": 30,
+    })
   })
 })

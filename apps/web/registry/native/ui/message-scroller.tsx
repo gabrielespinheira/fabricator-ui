@@ -23,6 +23,7 @@ import {
 } from "@/registry/fabricator/shared/lib/message-scroller-controls-model"
 import {
   createScrollerStore,
+  getHeldOffset,
   getMessageIndex,
   getScrollableEdges,
   getVisibility,
@@ -40,7 +41,6 @@ import {
 import { useSurfaceColor } from "@/registry/native/lib/surface-color"
 import { Badge } from "@/registry/native/ui/badge"
 import { Button } from "@/registry/native/ui/button"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // The website's parts on an inverted FlatList: the newest message is offset 0,
@@ -74,6 +74,8 @@ const VIEW_POSITIONS: Record<MessageScrollerScrollAlign, number> = {
   nearest: 0.5,
 }
 
+// How long a press's body may take to reach its size.
+const HOLD_MS = 600
 const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 1 }
 const NOT_SCROLLABLE = { start: false, end: false }
 const NO_ITEMS: readonly MessageElement[] = []
@@ -99,6 +101,14 @@ function createScrollerState({
     // older messages as it nears them, so it goes again as each batch lays out,
     // until the person scrolls or a new message arrives.
     startSettle: { current: null as number | null },
+    // The list as it was when a row was pressed to open or fold.
+    hold: {
+      current: null as {
+        offset: number
+        contentSize: number
+        until: number
+      } | null,
+    },
     items: NO_ITEMS,
     metrics: { offset: 0, contentSize: 0, viewportSize: 0 },
     // How far each edge is from the content's own: the fades grow with it.
@@ -174,6 +184,37 @@ function scrollToStartIn(state: ScrollerState, animated = false) {
   return true
 }
 
+/**
+ * Moves the list by what a held row's body added, in the commit that added it:
+ * the size event comes a frame late, which would show as a jump.
+ */
+function holdPlaceIn(state: ScrollerState) {
+  const responder = state.listRef.current?.getScrollResponder() as
+    | { getInnerViewRef?: () => React.ComponentRef<typeof View> | null }
+    | null
+    | undefined
+  responder?.getInnerViewRef?.()?.measure((_x, _y, _width, height) => {
+    keepHeldPlace(state, height)
+  })
+}
+
+function keepHeldPlace(state: ScrollerState, nextContentSize: number) {
+  const hold = state.hold.current
+  if (!hold) return
+  if (Date.now() > hold.until) {
+    state.hold.current = null
+    return
+  }
+  state.listRef.current?.scrollToOffset({
+    offset: getHeldOffset({
+      ...hold,
+      nextContentSize,
+      viewportSize: state.metrics.viewportSize,
+    }),
+    animated: false,
+  })
+}
+
 function scrollToMessageIn(
   state: ScrollerState,
   messageId: string,
@@ -221,6 +262,21 @@ function useMessageScroller() {
         options?: MessageScrollerScrollOptions
       ) {
         return scrollToMessageIn(state, messageId, options)
+      },
+      /**
+       * Keeps what's on screen where it is while a press opens or folds a
+       * row's body: call it right before the body changes, and what it returns
+       * from a layout effect once it has. At the end, the list would otherwise
+       * push the pressed row up and out of view.
+       */
+      holdPlace() {
+        const { offset, contentSize } = state.metrics
+        state.hold.current = {
+          offset,
+          contentSize,
+          until: Date.now() + HOLD_MS,
+        }
+        return () => holdPlaceIn(state)
       },
     }),
     [state]
@@ -561,11 +617,13 @@ function MessageScrollerContent({
       }}
       onScrollBeginDrag={(event) => {
         state.startSettle.current = null
+        state.hold.current = null
         onScrollBeginDrag?.(event)
       }}
       onContentSizeChange={(width, height) => {
         state.metrics.contentSize = height
         updateEdges()
+        keepHeldPlace(state, height)
         settleAtStart()
         applyDefaultPosition()
         onContentSizeChange?.(width, height)
@@ -657,20 +715,16 @@ function MessageScrollerHistoryRow({
           <Button
             variant="ghost"
             size="sm"
+            loading={loading}
             className="cn-message-scroller-history-button"
-            aria-busy={loading}
             accessibilityLabel={
               loading ? "Loading earlier messages" : "Load earlier messages"
             }
             accessibilityLiveRegion="polite"
-            onPress={() => {
-              if (!loading) onLoad?.()
-            }}
+            onPress={() => onLoad?.()}
           >
-            {loading ? <Spinner aria-hidden /> : <ArrowUpIcon aria-hidden />}
-            <Text>
-              {loading ? "Loading earlier messages" : "Load earlier messages"}
-            </Text>
+            <ArrowUpIcon aria-hidden />
+            <Text>Load earlier messages</Text>
           </Button>
         </TextStyle>
       )}

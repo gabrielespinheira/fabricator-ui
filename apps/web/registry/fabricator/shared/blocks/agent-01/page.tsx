@@ -3,6 +3,10 @@
 import * as React from "react"
 
 import {
+  getGoalSection,
+  getTasksSection,
+} from "@/registry/bases/__base__/blocks/agent-01/components/agent-activity"
+import {
   AgentComposer,
   type AgentModelSettings,
 } from "@/registry/bases/__base__/blocks/agent-01/components/agent-composer"
@@ -13,17 +17,10 @@ import {
 } from "@/registry/bases/__base__/blocks/agent-01/components/agent-sidebar"
 import { AgentThread } from "@/registry/bases/__base__/blocks/agent-01/components/agent-thread"
 import {
-  AgentGoalTray,
-  AgentTasksTray,
-} from "@/registry/bases/__base__/blocks/agent-01/components/agent-trays"
-import {
   DEFAULT_AGENT_EFFORT,
   DEFAULT_AGENT_MODEL,
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-models"
-import {
-  runAgentReply,
-  TEST_RESULTS_STEP,
-} from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
+import { runAgentReply } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
 import {
   type AgentGoal,
   getAgentTasks,
@@ -50,11 +47,11 @@ import {
 } from "@/registry/bases/__base__/ui/app-shell"
 
 // A coding agent: sessions in the sidebar, the open one's conversation in the
-// main area. Each reply's work reads as a chain (the plan, the files it read,
-// the diff, terminal output, test results, a sub-agent's review), approvals
-// wait in the composer's place, and the trays above the composer hold the
-// goal and the commands left running. runAgentReply stands in for your agent;
-// the first session plays it as soon as it opens.
+// main area. Each reply says what it does as it goes, a line per piece of work
+// that opens onto its output, and asks for approvals in place. One line over
+// the composer holds what is happening now: the plan, the goal, the commands
+// left running and the queue. runAgentReply stands in for your agent; the
+// first session plays it as soon as it opens.
 
 const NEW_SESSION = {
   title: "New session",
@@ -248,7 +245,7 @@ function AgentSessionView({
   // Once the work settles with every test passing, the goal holds: the agent
   // stops working toward it. A real agent reports this from its own check.
   const isSettled = thread.status === "ready" && !thread.queue?.length
-  const isMet = isSettled && hasPassingTests(thread.messages, TEST_RESULTS_STEP)
+  const isMet = isSettled && hasPassingTests(thread.messages)
   const markMet = React.useEffectEvent(() => {
     if (goal && !goal.isPaused && goal.metAt === undefined) {
       onGoalChange({ ...goal, metAt: Date.now() })
@@ -261,18 +258,20 @@ function AgentSessionView({
   const tasks = getAgentTasks(thread.messages, stoppedTasks)
   const usage = getThreadUsage(thread.messages)
 
-  const trays = (
-    <>
-      {goal && (
-        <AgentGoalTray
-          goal={goal}
-          onPauseChange={(isPaused) => onGoalChange({ ...goal, isPaused })}
-          onClear={() => onGoalChange(undefined)}
-        />
-      )}
-      {tasks.length > 0 && <AgentTasksTray tasks={tasks} onStop={onStopTask} />}
-    </>
-  )
+  const activity = [
+    ...(goal
+      ? [
+          getGoalSection({
+            goal,
+            onPauseChange: (isPaused) => onGoalChange({ ...goal, isPaused }),
+            onClear: () => onGoalChange(undefined),
+          }),
+        ]
+      : []),
+    ...(tasks.length > 0
+      ? [getTasksSection({ tasks, onStop: onStopTask })]
+      : []),
+  ]
 
   return (
     <AppShellMain>
@@ -284,11 +283,12 @@ function AgentSessionView({
       />
       <AppShellContent className="flex flex-col overflow-hidden">
         <div className="@container flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col [--agent-column:calc(48rem+2*var(--agent-gutter))] [--agent-gutter:var(--density-16)] @2xl:[--agent-gutter:var(--density-24)]">
+          <div className="flex min-h-0 flex-1 flex-col [--agent-column:calc(48rem+2*var(--agent-gutter))] [--agent-gutter:var(--density-16)] @2xl:[--agent-gutter:var(--density-gap-24)]">
             <AgentThread
               controller={thread}
               repository={session.repository}
-              trays={trays}
+              isOpening={opening !== undefined && !hasMessages}
+              activity={activity}
               composer={(composer) => (
                 <AgentComposer
                   {...composer}

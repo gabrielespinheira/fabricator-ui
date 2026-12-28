@@ -2,8 +2,11 @@ import {
   iconLibraries,
   type IconLibrary,
   type IconLibraryName,
-} from "shadcn/icons"
-import { type RegistryItem, registryItemSchema } from "shadcn/schema"
+} from "@fabricator-ui/setup/icons"
+import {
+  type RegistryItem,
+  registryItemSchema,
+} from "@fabricator-ui/setup/schema"
 import { z } from "zod"
 
 import { BASE_COLORS, type BaseColor } from "@/registry/base-colors"
@@ -12,7 +15,6 @@ import { bodyFonts, fonts, headingFonts } from "@/registry/fonts"
 import { type Style, STYLES } from "@/registry/styles"
 import { type Theme, THEMES } from "@/registry/themes"
 
-const SHADCN_VERSION = "latest"
 const DEFAULT_RADIUS_VALUE = "0.625rem"
 
 export { BASES, type Base }
@@ -507,7 +509,6 @@ export function buildRegistryBase(config: DesignSystemConfig) {
 
   // Build dependencies.
   const dependencies = [
-    `shadcn@${SHADCN_VERSION}`,
     "class-variance-authority",
     "cn",
     "tw-animate-css",
@@ -553,7 +554,6 @@ export function buildRegistryBase(config: DesignSystemConfig) {
     },
     css: {
       '@import "tw-animate-css"': {},
-      '@import "shadcn/tailwind.css"': {},
       "@layer base": {
         "*": { "@apply border-border outline-ring/50": {} },
         body: { "@apply bg-background text-foreground": {} },

@@ -740,7 +740,7 @@ function SessionSettings() {
                       width: `${(part.tokens / CONTEXT.window) * 100}%`,
                       opacity: 1 - index * 0.25,
                     }}
-                    className="h-full bg-info"
+                    className="h-full bg-info-mark"
                   />
                 ))}
               </View>

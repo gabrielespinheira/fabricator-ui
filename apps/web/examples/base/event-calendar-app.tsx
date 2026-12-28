@@ -87,11 +87,11 @@ export function EventCalendarApp() {
   })
 
   return (
-    <div className="flex h-[52rem] w-full gap-6">
-      <aside className="hidden w-64 shrink-0 flex-col gap-6 md:flex">
+    <div className="flex h-[52rem] w-full gap-(--density-gap-24)">
+      <aside className="hidden w-64 shrink-0 flex-col gap-(--density-gap-24) md:flex">
         <EventCalendarCreateButton calendar={calendar} className="self-start" />
         <EventCalendarMiniMonth calendar={calendar} />
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-(--density-gap-8)">
           <h3 className="type-xs font-medium text-muted-foreground">
             My calendars
           </h3>
@@ -100,12 +100,12 @@ export function EventCalendarApp() {
       </aside>
       <EventCalendar calendar={calendar} className="h-full min-w-0 flex-1">
         <EventCalendarHeader>
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-(--density-gap-8)">
             <EventCalendarToday />
             <EventCalendarNavigation />
             <EventCalendarTitle />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-(--density-gap-8)">
             <EventCalendarViewSelect />
             <EventCalendarSettings />
           </div>

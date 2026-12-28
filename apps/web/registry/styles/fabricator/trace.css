@@ -18,7 +18,7 @@
 /* The leading slot. A new mark (an icon, a spinner, a cross) pops in on the
      move timing as the state changes. */
 .cn-trace-icon {
-  @apply size-(--density-icon-16) animate-in items-center justify-center duration-move ease-move fade-in-0 zoom-in-75 motion-reduce:zoom-in-100 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--density-icon-16) animate-in items-center justify-center duration-move ease-move fade-in-0 zoom-in-75 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* The work in words. Live, it is muted with the foreground sweeping through

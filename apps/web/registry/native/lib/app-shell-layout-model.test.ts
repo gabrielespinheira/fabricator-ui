@@ -7,6 +7,7 @@ import {
   getContentBottomInset,
   getContentColumn,
   getContentViewport,
+  getExpandedPanelWidth,
   getOtherPanelsWidth,
   getPanelFrame,
   getPanelHeaderEnd,
@@ -552,5 +553,28 @@ describe("isTitleScrolledAway", () => {
 
   it("isn't away before it has been measured", () => {
     expect(isTitleScrolledAway({ titleBottom: null, scrollY: 900 })).toBe(false)
+  })
+})
+
+describe("an expanded panel's width", () => {
+  const input = {
+    shellWidth: 1200,
+    sidebarWidth: 256,
+    otherPanelsWidth: 0,
+    gutter: 8,
+    isCard: true,
+  }
+
+  it("takes the main column's room beside the sidebar", () => {
+    expect(getExpandedPanelWidth(input)).toBe(936)
+    expect(getExpandedPanelWidth({ ...input, isCard: false })).toBe(944)
+  })
+
+  it("keeps a gutter on both sides without a sidebar", () => {
+    expect(getExpandedPanelWidth({ ...input, sidebarWidth: 0 })).toBe(1184)
+  })
+
+  it("leaves another docked panel its width", () => {
+    expect(getExpandedPanelWidth({ ...input, otherPanelsWidth: 300 })).toBe(636)
   })
 })

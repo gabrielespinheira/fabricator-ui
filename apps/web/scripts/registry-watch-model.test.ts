@@ -118,7 +118,7 @@ describe("what a change rebuilds", () => {
   })
 
   it.each([
-    "registry/bases/base/blocks/login-01/page.tsx",
+    "registry/bases/base/blocks/sidebar-01/page.tsx",
     "registry/fabricator/shared/blocks/finance-01/page.tsx",
     "registry/fabricator/blocks.ts",
   ])("republishes the registry the demos read blocks from for %s", (file) => {

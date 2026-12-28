@@ -36,9 +36,9 @@ export function CollapsibleSettings() {
         <Collapsible
           open={isOpen}
           onOpenChange={setIsOpen}
-          className="flex items-start gap-2"
+          className="flex items-start gap-(--density-gap-8)"
         >
-          <FieldGroup className="grid w-full grid-cols-2 gap-2">
+          <FieldGroup className="grid w-full grid-cols-2 gap-(--density-gap-8)">
             <Field>
               <FieldLabel htmlFor="radius-x" className="sr-only">
                 Radius X
@@ -51,7 +51,7 @@ export function CollapsibleSettings() {
               </FieldLabel>
               <Input id="radius" placeholder="0" defaultValue={0} />
             </Field>
-            <CollapsibleContent className="col-span-full grid grid-cols-subgrid gap-2">
+            <CollapsibleContent className="col-span-full grid grid-cols-subgrid gap-(--density-gap-8)">
               <Field>
                 <FieldLabel htmlFor="radius-x" className="sr-only">
                   Radius X

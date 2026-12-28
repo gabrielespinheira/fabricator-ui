@@ -45,7 +45,7 @@ export function ThemeToggleDemo() {
   const [start, setStart] = React.useState<ThemeToggleStart>("trigger")
   const blurId = React.useId()
   return (
-    <div className="flex w-full flex-col items-center gap-8 py-8 text-foreground">
+    <div className="flex w-full flex-col items-center gap-(--density-gap-32) py-8 text-foreground">
       <ThemeToggle
         theme={theme}
         onThemeChange={setTheme}
@@ -55,7 +55,7 @@ export function ThemeToggleDemo() {
         size="icon-lg"
         buttonVariant="outline"
       />
-      <div className="flex w-full max-w-lg flex-col items-center gap-4">
+      <div className="flex w-full max-w-lg flex-col items-center gap-(--density-gap-16)">
         <ToggleGroup
           aria-label="Transition"
           size="sm"
@@ -74,8 +74,8 @@ export function ThemeToggleDemo() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-(--density-gap-24) gap-y-(--density-gap-12)">
+          <div className="flex items-center gap-(--density-gap-8)">
             <Switch
               id={blurId}
               checked={blur}

@@ -1,166 +1,167 @@
-# fabricator-ui
+# Fabricator UI CLI
 
-The command-line tool for [Fabricator UI](https://fabricator.sharphaw.com), an open-source React component library. It installs the components as one package, themed by one `fabricator.theme.ts`, or copies their source into your project.
-
-## Usage
-
-Run it with the package manager you already use:
+Create an app with [Fabricator UI](https://fabricator.sharphaw.com), or add it to one you have. Fabricator UI is an open-source component library for React, React Native and desktop.
 
 ```bash
-npx fabcli@latest create my-app
-pnpm dlx fabcli@latest create my-app
-yarn dlx fabcli@latest create my-app
-bunx --bun fabcli@latest create my-app
+npx fabcli@latest create my-app   # a new project
+npx fabcli@latest init            # an existing React or Expo app
 ```
 
-Requires Node.js 22.12 or later (or Bun). Projects need React 19 and Tailwind CSS v4.
+`pnpm dlx`, `yarn dlx` and `bunx --bun` work too. The CLI needs Node.js 22.12 or later. It is published as `fabcli` and `fabricator-ui`: the same release and the same commands.
+
+[Get started](https://fabricator.sharphaw.com/create) · [CLI reference](https://fabricator.sharphaw.com/docs/cli) · [Components](https://fabricator.sharphaw.com/docs/components) · [Changelog](https://fabricator.sharphaw.com/docs/changelog)
 
 ## Commands
 
-### `create`
+| Command                            | What it does                                                           |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| [`create [name]`](#create)         | Create a project or a monorepo                                         |
+| [`init [components…]`](#init)      | Set up an existing project                                             |
+| [`add [items…]`](#add)             | Add components and blocks                                              |
+| [`eject <components…>`](#eject)    | Copy a component's source into a package app, to change it             |
+| [`update [items…]`](#update)       | Update packages, icons and copied-in components (alias `upgrade`)      |
+| [`auth add [provider]`](#auth-add) | Add sign-in with Convex Auth or Supabase Auth                          |
+| `apps add <app> [runtime]`         | Add a mobile or desktop app to a monorepo                              |
+| `agents add <assistants…>`         | Install skills for `claude`, `cursor`, `vscode`, `codex` or `opencode` |
+| `mcp`, `mcp init`                  | Run the MCP server, or add it to your editor or agent                  |
+| `html new <file>`                  | Start a wireframe page in plain HTML                                   |
+| `apply [preset]`                   | Apply a preset to a copy-in project (`--only theme,font` for parts)    |
+| `search [query]`                   | Search the registry (alias `list`)                                     |
+| `view <items…>`                    | Print an item's files before you install it                            |
+| `docs <components…>`               | Get a component's docs and examples (`--html` for wireframes)          |
+| `diff <item>`                      | Compare your copy of an item with the registry's                       |
+| `doctor`                           | Check the project and print a fix for each problem                     |
+| `info`                             | Print the project's framework, versions and components                 |
 
-One command for a project or a monorepo: it creates the app, installs your look and components, wires the App Shell and sounds into your root layout, and sets up your AI assistants.
+`npx fabcli@latest <command> --help` lists every option.
+
+## `create`
+
+Creates the apps, installs your theme and components, adds the App Shell and sounds to the root layout, and writes a `README.md`, `DESIGN.md` and `AGENTS.md`. In a terminal it asks about what your flags leave open; `--yes` takes the defaults.
 
 ```bash
-# A monorepo with a Next.js app, and every default
+# Next.js in a monorepo, with every default
 npx fabcli@latest create my-app --yes
 
-# Web, mobile and desktop, one look, two assistants
-npx fabcli@latest create my-app -t vite --mobile --desktop tauri --agents claude,codex --yes
+# Web, mobile and desktop from one theme
+npx fabcli@latest create my-app -t vite --mobile --desktop tauri \
+  --primary violet --radius large --yes
 
-# Bun by default; Vite+, Biome or ESLint and Prettier, and Turborepo, on request
-npx fabcli@latest create my-app --tooling biome --runner turborepo --yes
+# With a backend, sign-in and two ready-made pages
+npx fabcli@latest create my-app --backend convex --auth --blocks finance-01,settings-01 --yes
 
-# A backend in packages/backend that every app calls: convex, supabase or hono
-npx fabcli@latest create my-app --mobile --backend convex --yes
-
-# One app in one folder
-npx fabcli@latest create my-app --no-monorepo --yes
-
-# Only a React Native app, in apps/mobile
-npx fabcli@latest create my-app --mobile --no-web --yes
-
-# A plain Expo project, with no monorepo
+# Only a React Native app, as a plain Expo project
 npx fabcli@latest create my-app -t expo --yes
 
-# See what it would do
+# Print the plan and write nothing
 npx fabcli@latest create my-app --mobile --dry-run
 ```
 
-The setup page at https://fabricator.sharphaw.com/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
+| Option                      | Values                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `-t, --template`            | `next` (default), `vite`, `start`, `react-router`, `astro`, `laravel`, `expo` |
+| `--mobile`                  | Adds `apps/mobile`, with Expo                                                 |
+| `--desktop`                 | `electron` or `tauri`                                                         |
+| `--no-web`, `--no-monorepo` | Leave out the website, or make one app in one folder                          |
+| `--backend`                 | `convex`, `supabase` or `hono`                                                |
+| `--auth [provider]`         | `convex` or `supabase`; the backend's own by default                          |
+| `--blocks`, `--all`         | Pages to start from, or every component                                       |
+| `--agents`                  | `claude`, `cursor`, `vscode`, `codex`, `opencode`, comma-separated            |
+| `--distribution`            | `package` (default where it fits) or `source`                                 |
+| `--tooling`                 | `bun` (default), `vite-plus`, `biome`, `eslint-prettier`                      |
+| `--runner`                  | `bun` (default), `vite-plus`, `turborepo`                                     |
+| `--no-shell`, `--no-sounds` | Leave out the App Shell or the interface sounds                               |
+| `--dry-run`, `--json`       | Print the plan, or machine-readable output for agents                         |
 
-Each app depends on `@fabricator-ui/react` or `@fabricator-ui/react-native` and reads your look from `fabricator.theme.ts`. `--distribution source` copies the components' code into the project instead. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons` or `--spinner`, copies the components in and says why.
+Bun's tooling and runner need Bun 1.5 or later, and the project then installs with Bun. To keep npm, pnpm or Yarn, use `--tooling biome --runner turborepo`.
 
-### `apps add`, `agents add`, `update`
+If a step fails, run the same command again. It picks up where it stopped.
+
+### Package or source
+
+By default each app depends on `@fab-js/react` or `@fab-js/react-native` and reads its theme from `fabricator.theme.ts`. That covers Next.js and Vite monorepos, and Expo. Other setups, and the `--icons` option, copy the components' source into your project instead, and the CLI says why. `--distribution source` always copies. See [Package or copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods).
+
+### Theme flags
+
+`create` and `init` take one flag per theme key: `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive`, `--radius`, `--density`, `--motion`, `--loader`, `--spinner`, `--icon-style`, `--font` and `--font-heading`. `--look` takes them all in one value.
 
 ```bash
-npx fabcli@latest apps add mobile          # add an app to a monorepo
-npx fabcli@latest apps add desktop tauri
-npx fabcli@latest agents add claude codex  # Fabricator UI's skill and your stack's
-npx fabcli@latest update                   # packages, icons and components to latest
+npx fabcli@latest create my-app --surface slate --primary "#7c3aed" --radius large
+npx fabcli@latest create my-app --look primary=violet,radius=large
 ```
 
-### `init`
+Quote a hex: the shell reads `#` as the start of a comment. The values are in [Theme](https://fabricator.sharphaw.com/docs/foundations/theme).
 
-Set up an existing project. It changes only what its flags name.
+## `init`
+
+Sets up an existing project and changes only what your flags name:
 
 ```bash
-npx fabcli@latest init --shell --sounds --agents claude --yes
 npx fabcli@latest init
+npx fabcli@latest init --shell --sounds --agents claude --yes
 ```
 
-In a React or Expo app, `init` installs the package, writes `fabricator.theme.ts` and wraps the app in `FabricatorRoot`. It copies the components in instead when the project has a `components.json`, when you name components, with `--distribution source`, or when an option needs their code (`--spinner`, `--icons`, `--rtl`, …), and says which applied.
+- **In a Next.js App Router, Vite React or Expo app,** it installs the package, writes `fabricator.theme.ts` and wraps the app in `FabricatorRoot`.
+- **It copies source instead** when the project has a `components.json`, when you name components, or when an option needs their code, such as `--rtl` or `--icons`.
+- **With a `components.json` already there,** it asks whether to add the `@fabricator` registry only, which leaves your theme alone and is what `--yes` picks, or to apply the Fabricator theme and reinstall your components.
+- **When it doesn't recognise a root layout,** it leaves the file alone and prints what to add.
 
-Copying in, `init` configures your theme and adds the `@fabricator` registry to `components.json`. With `--template`, it creates the project in `<cwd>/<name>` (default name `<template>-app`, or `apps/web` for monorepos) with a starter button.
-
-If the directory already has a `components.json`, you are asked whether to:
-
-1. **Add the `@fabricator` registry only** and keep your current theme. Fabricator components use your theme's colours. `--yes` picks this option.
-2. **Apply the Fabricator theme** and reinstall your components.
-
-| Option                                                        | Description                                                                       |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `-t, --template <template>`                                   | Create a new project: `next`, `start`, `vite`, `react-router`, `laravel`, `astro` |
-| `-b, --base <base>`                                           | Component library: `base` (Base UI, default)                                      |
-| `--distribution <mode>`                                       | `package` (default where it fits) or `source`, to copy components in              |
-| `-p, --preset <preset>`                                       | Preset name (default `fabricator`), preset code, or a full init URL               |
-| `--monorepo`, `--no-monorepo`                                 | Scaffold a monorepo, or skip the prompt                                           |
-| `--rtl`, `--no-rtl`                                           | Enable or disable RTL support                                                     |
-| `--pointer`                                                   | Use a pointer cursor for buttons                                                  |
-| `--css-variables`, `--no-css-variables`                       | Theme with CSS variables (default) or not                                         |
-| `-n, --name <name>`                                           | Name of the new project                                                           |
-| `-y, --yes`, `-f, --force`, `-s, --silent`, `-c, --cwd <cwd>` | Skip prompts, overwrite config, mute output, set the working directory            |
-| `--dry-run`                                                   | Print the underlying commands instead of running them                             |
-
-In an Expo or React Native project, `init` sets up the React Native components instead: Uniwind, the theme and a `@fabricator` registry for native. `--platform web|native` overrides the detection.
-
-### `add`
+## `add`
 
 ```bash
 npx fabcli@latest add button dialog
+npx fabcli@latest add settings-01
 ```
 
-Bare names resolve to the Fabricator registry (`button` becomes `@fabricator/button`). Namespaced items (`@acme/card`), GitHub addresses (`owner/repo/item`), URLs and local `.json` files pass through unchanged. If `components.json` has no `@fabricator` registry, it is added first.
+In a package app the components are already installed, so `add` prints the import to use, and installs any native modules a React Native component needs. Blocks are always copied in, to `blocks/<name>`, with a page at their own address when it's free.
 
-- `--all` installs every Fabricator UI component.
-- `--upstream` installs bare names from the upstream registry instead.
-- `-y`, `-o/--overwrite`, `-p/--path`, `-s`, `-c`, `--dry-run`, `--diff [path]` and `--view [path]` work as you'd expect. Read-only runs (`--dry-run`, `--diff`, `--view`) leave `components.json` unchanged.
+In a copy-in project `add` writes the source. Bare names come from the Fabricator registry (`button` is `@fabricator/button`). Other registries (`@acme/card`), GitHub addresses, URLs and local `.json` files work too. Use `--dry-run`, `--diff` or `--view` to look first, `--all` for every component, and `--app web,mobile` at a monorepo's root to choose the apps.
 
-In a package app, `add` prints the import to use and installs any native modules a React Native component needs. Blocks aren't in the package; `add <block>` points to the block's page to copy its code.
-
-### `eject <components…>`
+## `eject`
 
 ```bash
 npx fabcli@latest eject button
 ```
 
-Copies a component's source into a package app, for the package version installed, installs the packages it imports that the app doesn't declare, and records it under `fabricator.ejected` in `package.json`. It stops when the registry serves another version (`update` first, or `--force`), and when a web app lacks Tailwind CSS 4. It prints each import to point at the new file and edits none. `update` and `doctor` list ejected components. `--force` replaces an earlier eject; `--dry-run` writes nothing.
+Copies the component's source into `components/ui`, at the package version you have installed, and adds the dependencies it needs. It then lists each import to change, with file and line, and leaves those edits to you. If the registry has moved on from your version, it stops: run `update` first. A web app needs Tailwind CSS 4. `update` and `doctor` list what you ejected, and `--dry-run` shows what would happen.
 
-### `apply [preset]`
-
-Apply a Fabricator preset to an existing project. Use `--only theme,font` to apply parts of it.
-
-### `search [query]` (alias `list`), `view <items…>`, `docs <components…>`
-
-Browse the Fabricator registry:
+## `update`
 
 ```bash
-npx fabcli@latest search date
-npx fabcli@latest view button
-npx fabcli@latest docs dialog
+npx fabcli@latest update --dry-run
+npx fabcli@latest update
 ```
 
-### `diff <item>`
+Updates the Fabricator UI packages in every app of the project, then reinstalls copied-in components, so your own edits show up as a git diff. It stops on uncommitted work unless you pass `--force`. Ejected components are listed and left alone.
 
-Compare your copy of an item with the registry version.
+## `auth add`
 
-### `doctor`
+```bash
+npx fabcli@latest auth add convex
+```
 
-In a package app, checks that the package resolves, React matches it and its stylesheet is loaded, and lists ejected components. In a copy-in project, checks that your project is ready for Fabricator UI and prints a fix for each problem: `components.json` is valid, `style` is a valid style id, the `@fabricator` registry is configured, Tailwind CSS v4, React 19, your CSS imports `shadcn/tailwind.css`, and `cn` is installed. Exits with code 1 when a check fails.
+Adds sign-up, sign-in, email confirmation and password reset at `/auth`, connected to Convex Auth or Supabase Auth. Without a provider it uses the project's backend. It never replaces a sign-in you already have.
 
-### `mcp`
+The sign-in page keeps people out of pages, not out of data: check who is asking in your Convex functions or Supabase row level security policies.
 
-`mcp` runs the Fabricator MCP server over stdio, so AI assistants can browse, search and install `@fabricator` items. `mcp init --client <claude|cursor|vscode|codex|opencode>` adds a `fabricator` server to your editor's MCP configuration and makes sure `@fabricator` is configured.
+## AI assistants
 
-### `info`
+```bash
+npx fabcli@latest agents add claude codex
+npx fabcli@latest mcp init --client claude
+```
 
-Prints information about your project.
+`agents add` installs the [Fabricator UI skill](https://fabricator.sharphaw.com/docs/skills) and the official skills for your stack. `mcp init` connects an assistant to the [MCP server](https://fabricator.sharphaw.com/docs/mcp), to browse, search and install components.
 
-## Options
+## Environment
 
-| Option / variable         | Description                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `--verbose`               | Print the underlying commands as they run                                                               |
-| `FABRICATOR_REGISTRY_URL` | Registry host to use instead of `https://fabricator.sharphaw.com` (for example `http://localhost:4000`) |
+| Option or variable        | Use                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `--verbose`               | Print the underlying commands as they run                                                            |
+| `FABRICATOR_REGISTRY_URL` | Another registry host, such as `http://localhost:4000`; `https://fabricator.sharphaw.com` by default |
 
-## How it works
-
-The CLI is built on the official shadcn CLI, pinned to a tested version. It builds the Fabricator init URL and registry addresses, and delegates resolution and installation. Your `components.json` stays compatible with the shadcn toolchain; see [Registry](https://fabricator.sharphaw.com/docs/registry) for using it directly.
-
-## Acknowledgements
-
-Fabricator UI is built on [shadcn/ui](https://github.com/shadcn-ui/ui), released under the MIT license.
+The CLI installs Fabricator packages or source directly. Existing `components.json` files and the [registry](https://fabricator.sharphaw.com/docs/registry) remain compatible with the shadcn CLI. For other registries, the CLI prints a command to run separately and exits without installing anything.
 
 ## License
 
-MIT
+[MIT](https://github.com/gabrielespinheira/fabricator-ui/blob/main/LICENSE.md). Fabricator UI is built on [shadcn/ui](https://github.com/shadcn-ui/ui); see [`NOTICE.md`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/NOTICE.md).

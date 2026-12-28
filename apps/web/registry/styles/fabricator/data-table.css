@@ -81,11 +81,11 @@
 }
 
 .cn-data-table-sort-type {
-  @apply transition-[opacity,scale] duration-move ease-move in-data-direction:scale-50 in-data-direction:opacity-0 motion-reduce:transition-none;
+  @apply transition-[opacity,scale] duration-move ease-move in-data-direction:scale-50 in-data-direction:opacity-0;
 }
 
 .cn-data-table-sort-arrow {
-  @apply scale-50 text-foreground opacity-0 transition-[opacity,scale,rotate] duration-move ease-move in-data-direction:scale-100 in-data-direction:opacity-100 in-data-[direction=desc]:rotate-180 motion-reduce:transition-none;
+  @apply scale-50 text-foreground opacity-0 transition-[opacity,scale,rotate] duration-move ease-move in-data-direction:scale-100 in-data-direction:opacity-100 in-data-[direction=desc]:rotate-180;
 }
 
 .cn-data-table-sort-index {
@@ -95,18 +95,18 @@
 /* The column's options: shown while the head is lit or focused, and
      always while it filters (with a dot) or is open. */
 .cn-data-table-column-trigger {
-  @apply relative shrink-0 text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[th:hover]:opacity-100 aria-expanded:opacity-100 data-filtered:text-foreground data-filtered:opacity-100 data-filtered:after:absolute data-filtered:after:end-0.5 data-filtered:after:top-0.5 data-filtered:after:size-1.5 data-filtered:after:rounded-full data-filtered:after:bg-primary data-popup-open:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100;
+  @apply relative shrink-0 text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[th:hover]:opacity-100 aria-expanded:opacity-100 data-filtered:text-foreground data-filtered:opacity-100 data-filtered:after:absolute data-filtered:after:end-0.5 data-filtered:after:top-0.5 data-filtered:after:size-1.5 data-filtered:after:rounded-full data-filtered:after:bg-primary-mark data-popup-open:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100;
 }
 
 /* Resize: an 8px strip on the head's end edge. Its 2px bar shows while
      the head is lit, turns primary and tall under the pointer or focus, and
      spans the head while dragged, with a guide line down the table. */
 .cn-data-table-resize {
-  @apply w-2 cursor-col-resize after:absolute after:inset-y-(--density-10) after:end-[3px] after:w-0.5 after:rounded-full after:bg-transparent after:transition-[background-color,top,bottom] after:duration-feedback after:ease-feedback hover:after:inset-y-(--density-4) hover:after:bg-primary focus-visible:after:inset-y-(--density-4) focus-visible:after:bg-ring in-[th:hover]:after:bg-foreground/25 data-resizing:after:inset-y-0 data-resizing:after:bg-primary pointer-coarse:after:bg-foreground/25;
+  @apply w-2 cursor-col-resize after:absolute after:inset-y-(--density-10) after:end-[3px] after:w-0.5 after:rounded-full after:bg-transparent after:transition-[background-color,top,bottom] after:duration-feedback after:ease-feedback hover:after:inset-y-(--density-4) hover:after:bg-primary-mark focus-visible:after:inset-y-(--density-4) focus-visible:after:bg-ring in-[th:hover]:after:bg-foreground/25 data-resizing:after:inset-y-0 data-resizing:after:bg-primary-mark pointer-coarse:after:bg-foreground/25;
 }
 
 .cn-data-table-resize-guide {
-  @apply w-0.5 -translate-x-1/2 bg-primary;
+  @apply w-0.5 -translate-x-1/2 bg-primary-mark;
 }
 
 /* Rows: the hover, stripe and selection tint is a gradient image, so the
@@ -216,7 +216,7 @@
      border in dark. It rises over the table's bottom edge, above the
      footer, on the move timing. */
 .cn-data-table-selection-bar {
-  @apply bottom-(--density-12) gap-(--density-8) rounded-(--radius-surface) bg-(--data-table-ink) p-(--density-4) ps-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-(--data-table-paper) shadow-surface-6 transition-[opacity,translate,scale] duration-move ease-enter [--active:color-mix(in_oklab,var(--data-table-paper)_18%,transparent)] [--border:color-mix(in_oklab,var(--data-table-paper)_20%,transparent)] [--foreground:var(--data-table-paper)] [--hover:color-mix(in_oklab,var(--data-table-paper)_12%,transparent)] [--muted-foreground:color-mix(in_oklab,var(--data-table-paper)_72%,transparent)] in-data-footer:bottom-[calc(var(--density-36)+var(--density-12))] data-[state=closed]:pointer-events-none data-[state=closed]:translate-y-2 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit motion-reduce:transition-none dark:border dark:border-border dark:bg-surface-6 dark:text-foreground dark:[--active:inherit] dark:[--border:inherit] dark:[--foreground:inherit] dark:[--hover:inherit] dark:[--muted-foreground:inherit];
+  @apply bottom-(--density-12) gap-(--density-8) rounded-(--radius-surface) bg-(--data-table-ink) p-(--density-4) ps-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-(--data-table-paper) shadow-surface-6 transition-[opacity,translate,scale] duration-move ease-enter [--active:color-mix(in_oklab,var(--data-table-paper)_18%,transparent)] [--border:color-mix(in_oklab,var(--data-table-paper)_20%,transparent)] [--foreground:var(--data-table-paper)] [--hover:color-mix(in_oklab,var(--data-table-paper)_12%,transparent)] [--muted-foreground:color-mix(in_oklab,var(--data-table-paper)_72%,transparent)] in-data-footer:bottom-[calc(var(--density-36)+var(--density-12))] data-[state=closed]:pointer-events-none data-[state=closed]:translate-y-2 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit dark:border dark:border-border dark:bg-surface-6 dark:text-foreground dark:[--active:inherit] dark:[--border:inherit] dark:[--foreground:inherit] dark:[--hover:inherit] dark:[--muted-foreground:inherit];
 }
 
 .cn-data-table-selection-count {
@@ -318,7 +318,7 @@
 }
 
 .cn-data-table-loading-bar {
-  @apply top-(--data-table-head-height) h-0.5 shimmer bg-primary/15 [background-clip:border-box]! transition-opacity delay-move duration-move ease-feedback [--shimmer-image:linear-gradient(90deg,transparent_25%,var(--color-primary)_50%,transparent_75%)] [--shimmer-spread:0px] [-webkit-background-clip:border-box]! [-webkit-text-fill-color:currentColor]! starting:opacity-0;
+  @apply top-(--data-table-head-height) h-0.5 shimmer bg-primary/15 [background-clip:border-box]! transition-opacity delay-move duration-move ease-feedback [--shimmer-image:linear-gradient(90deg,transparent_25%,var(--color-primary-mark)_50%,transparent_75%)] [--shimmer-spread:0px] [-webkit-background-clip:border-box]! [-webkit-text-fill-color:currentColor]! starting:opacity-0;
 }
 
 /* Panels and menus: two levels over the card (surface 5), so they stand
@@ -410,7 +410,7 @@
 }
 
 .cn-data-table-drop-marker {
-  @apply -ml-px w-0.5 rounded-full bg-primary;
+  @apply -ml-px w-0.5 rounded-full bg-primary-mark;
 }
 
 /* Filters: "Filter" and the condition on one line, then its value. */

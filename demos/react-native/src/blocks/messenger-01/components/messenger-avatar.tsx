@@ -111,7 +111,7 @@ export function MessengerAvatar({
         <AvatarBadge
           role="img"
           aria-label="Online"
-          className="border-app-shell-panel bg-success"
+          className="border-app-shell-panel bg-success-mark"
         />
       ) : null}
     </Avatar>

@@ -6,6 +6,9 @@ export const PREVIEW_DEVICES = [
   { id: "iphone", label: "iPhone", variant: "iphone", viewport: 402 },
 ] as const
 
+// The hero's screen: an App Shell block, so each device shows its own layout.
+export const HERO_SCREEN = { name: "saas-01", label: "Workspace" }
+
 export type PreviewDevice = (typeof PREVIEW_DEVICES)[number]
 export type PreviewDeviceId = PreviewDevice["id"]
 

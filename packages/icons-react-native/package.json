@@ -1,10 +1,11 @@
 {
   "name": "@fabricator-ui/icons-react-native",
-  "version": "0.13.1",
-  "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks and file icons for React Native and Expo.",
+  "version": "0.14.0",
+  "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks, file icons and emoji for React Native and Expo.",
   "keywords": [
     "brand-icons",
     "duotone",
+    "emoji",
     "expo",
     "fabricator-ui",
     "icons",
@@ -132,6 +133,46 @@
         "types": "./dist/cjs/generated/duotone/*.d.ts",
         "default": "./dist/cjs/generated/duotone/*.js"
       }
+    },
+    "./emoji": {
+      "import": {
+        "types": "./dist/esm/emoji.d.ts",
+        "default": "./dist/esm/emoji.js"
+      },
+      "require": {
+        "types": "./dist/cjs/emoji.d.ts",
+        "default": "./dist/cjs/emoji.js"
+      }
+    },
+    "./emoji/*": {
+      "import": {
+        "types": "./dist/esm/generated/emoji/*.d.ts",
+        "default": "./dist/esm/generated/emoji/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/emoji/*.d.ts",
+        "default": "./dist/cjs/generated/emoji/*.js"
+      }
+    },
+    "./themed": {
+      "import": {
+        "types": "./dist/esm/themed.d.ts",
+        "default": "./dist/esm/themed.js"
+      },
+      "require": {
+        "types": "./dist/cjs/themed.d.ts",
+        "default": "./dist/cjs/themed.js"
+      }
+    },
+    "./themed/*": {
+      "import": {
+        "types": "./dist/esm/generated/themed/*.d.ts",
+        "default": "./dist/esm/generated/themed/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/themed/*.d.ts",
+        "default": "./dist/cjs/generated/themed/*.js"
+      }
     }
   },
   "publishConfig": {
@@ -145,15 +186,15 @@
   },
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
-    "@types/node": "22.20.7",
-    "@types/react": "19.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-native": "0.88.2",
     "react-native-reanimated": "4.8.1",
     "react-native-svg": "15.16.2",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

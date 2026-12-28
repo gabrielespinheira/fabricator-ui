@@ -104,15 +104,22 @@ function SlideToConfirmSpinner({ isSpinning }: { isSpinning: boolean }) {
         reduceMotion: ReduceMotion.Never,
       })
     )
-    if (!isSpinning || motion.isReduced) {
+    if (!isSpinning || motion.isLoaderOff) {
       cancelAnimation(turn)
       return
     }
     turn.set(0)
     turn.set(
       withRepeat(
-        withTiming(1, { duration: SPIN_MS, easing: Easing.linear }),
-        -1
+        withTiming(1, {
+          duration: SPIN_MS,
+          easing: Easing.linear,
+          reduceMotion: ReduceMotion.Never,
+        }),
+        -1,
+        false,
+        undefined,
+        ReduceMotion.Never
       )
     )
   }, [isSpinning, motion, shown, turn])

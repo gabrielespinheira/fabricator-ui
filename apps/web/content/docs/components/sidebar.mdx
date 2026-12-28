@@ -8,6 +8,24 @@ component: true
 
 The sidebar is the frame of an app: a header, scrolling sections of rows, a footer, and the main area beside it. The demo is the sidebar of the [App Shell](/docs/components/app-shell): a [Workspace Switcher](/docs/components/workspace-switcher) and the toggle in the header, [App Nav](/docs/components/app-nav) rows in the content and a [User Menu](/docs/components/user-menu) in the footer. Drag its edge to resize it, and click the edge or press <Kbd>⌘B</Kbd> to collapse it. With [`peek`](#peek) set, the collapsed edge floats it back out. Below 768px it slides in from its side, with the page still in view.
 
+## Pick a sidebar
+
+| People come to                            | Fill it with                                                                            | See                                                 |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Move between the app's places             | [App Nav](/docs/components/app-nav): groups of rows from data, with children and badges | [App Nav](/docs/components/app-nav)                 |
+| Pick up one of many conversations or runs | A search field and an App Nav group with descriptions, statuses and a `limit`           | [Threads](#threads)                                 |
+| Work through a project's files            | A [File Tree](/docs/components/file-tree) in `SidebarContent`                           | [Views](#views)                                     |
+| Do several of these in one app            | [Tabs](/docs/components/tabs) in the header and a `SidebarContent` per view             | [Views](#views)                                     |
+| Work through one page's own list          | A `SubSidebar`, written in that page: its mail, its cases, its sections                 | [Sub sidebar](#sub-sidebar)                         |
+| Use an app with a few places, all day     | `collapsible="icon"`, with a `tooltip` on every row                                     | [Collapse to icons](#collapse-to-icons)             |
+| Shape the list themselves                 | App Nav with `reorderable` and `customizable`                                           | [Customizing](/docs/components/app-nav#customizing) |
+
+Whatever fills it, the same three areas keep it easy to use. The header holds what applies to the whole list: the workspace, search, and the one thing people create. The content scrolls. The footer holds the account, or an action on the view that's open.
+
+Use App Nav when the rows are data, and the parts below when a row needs markup of its own. Both can share one sidebar.
+
+## Behaviour
+
 Rows share one hover highlight that glides from row to row, and the current row's background slides when the selection moves. Sections collapse like an accordion, rows take status dots, badges and actions, and the toggle's panel glyph animates between its two states.
 
 ## Installation
@@ -141,17 +159,97 @@ SidebarProvider
 │   ├── SidebarFooter
 │   └── SidebarRail
 └── SidebarInset
+    ├── SubSidebar
+    │   ├── SubSidebarHeader
+    │   └── SidebarContent
     └── SidebarTrigger
 ```
 
 - **SidebarProvider** holds the state: open or collapsed, the phone's open state, the live width, the shortcut and peek.
 - **Sidebar** is the panel. `SidebarInset` is the main area next to it.
-- **SidebarHeader** and **SidebarFooter** stay put; **SidebarContent** scrolls between them, fading its rows out at the edges.
+- **SidebarHeader** and **SidebarFooter** stay put, and take any content: a search field (`SidebarInput`), a create button, tabs; **SidebarContent** scrolls between them, fading its rows out at the edges.
 - **SidebarGroup** is a section: a label, optional actions, and its rows.
 - **SidebarMenu** is a list of rows. Each **SidebarMenuItem** holds a **SidebarMenuButton** and, optionally, actions, a badge and a sub-menu.
 - **SidebarRail** is the handle on the sidebar's edge. **SidebarTrigger** toggles the sidebar from anywhere inside the provider.
 
 ## Examples
+
+### Sub sidebar
+
+Some pages have a list of their own: the mail in Mail, the cases in Support, the sections in Settings. `SubSidebar` puts that list in the sidebar, in place of the app's rows, so the open record keeps the whole main column. The header and the footer stay.
+
+<ComponentPreview name="sidebar-sub-sidebar" type="frame" />
+
+Write it in the page, before the page's header. The layout doesn't need to know what is in it, and it can mount at any time: with a route, a feature, or once data arrives. It comes and goes with the page.
+
+```tsx showLineNumbers title="app/support/page.tsx"
+<SubSidebar label="Support" mobile={openCase ? "sidebar" : "page"}>
+  <SubSidebarHeader>{/* One or two small actions */}</SubSidebarHeader>
+  <SidebarContent>
+    <AppNav groups={cases} activeId={openCase?.id} />
+  </SidebarContent>
+</SubSidebar>
+<AppShellHeader>…</AppShellHeader>
+<AppShellContent>…</AppShellContent>
+```
+
+`SubSidebarHeader` has the way back to the app's rows. Pressing the open page's row there brings the list back. A sidebar collapsed to icons has no room for a list, so picking a page that brings one expands it, and leaving that page collapses it again.
+
+**On phones,** `mobile` decides where the list is:
+
+| `mobile`              | The list is                                                                                                                   | Use it                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `"page"`              | The page itself, at full width, with the sidebar's toggle and the label as its header. The page's own header and content wait | While nothing is open, so people land on the list           |
+| `"sidebar"` (default) | In the sidebar, behind its toggle                                                                                             | Once a record is open, or for sections beside a page's text |
+
+Switch between the two as in the example, and give the record's header a button back to the list. In a React Native app, a swipe from the edge also brings the list in beside the record. The list keeps its scroll as it moves. App Nav closes the phone's sidebar when a row is picked; for rows of your own, call `setOpenMobile(false)` from `useSidebar`.
+
+**Hold its place.** The page mounts after the layout, so the app's rows would show for a moment first. Work out `hasSubSidebar` from the route and pass it to `AppShell` or `SidebarProvider`: placeholder rows wait there instead.
+
+**Control it from anywhere** inside the provider with [`useSubSidebar`](#usesubsidebar), for example from a "Show cases" button in the page's header.
+
+Pick the shape by what the page needs:
+
+- A few fixed children, seen beside the other places: [nested rows](#nested-rows).
+- A list the open record belongs to, on a page that needs its width: `SubSidebar`.
+- A list people compare with the record all day, on wide screens: a start [panel](/docs/app-shell/panel) next to the sidebar, as in the `mail-01` block.
+
+### Threads
+
+A list of conversations or runs: search and the create row in the header, two-line rows with a status and an age, a spinner while one runs, and Show more past the fourth. Typing in the search says so when nothing matches.
+
+<ComponentPreview name="sidebar-threads" type="frame" />
+
+The rows are App Nav items. `description` adds the second line, `renderBadge` draws the row's end, and `limit` and `empty` belong to the [group](/docs/components/app-nav#long-and-empty-groups).
+
+### Views
+
+Files, search and changes in one sidebar. `Tabs` wraps the whole sidebar, so the strip stays in the header while each view brings its own `SidebarContent`, and a `SidebarFooter` if it needs one.
+
+<ComponentPreview name="sidebar-views" type="frame" />
+
+```tsx
+<Sidebar>
+  <Tabs
+    defaultValue="files"
+    render={<aside aria-label="Project" />}
+    className="min-h-0 flex-1 gap-0"
+  >
+    <SidebarHeader>
+      <TabsList className="w-full">{/* a TabsTrigger per view */}</TabsList>
+    </SidebarHeader>
+    <TabsContent value="files" className="flex min-h-0 flex-col">
+      <SidebarContent>{tree}</SidebarContent>
+    </TabsContent>
+    <TabsContent value="changes" className="flex min-h-0 flex-col">
+      <SidebarContent>{changes}</SidebarContent>
+      <SidebarFooter>{commit}</SidebarFooter>
+    </TabsContent>
+  </Tabs>
+</Sidebar>
+```
+
+Two to four views fit. For more, or for views that deserve width, use a [Right Panel](/docs/app-shell/panel#views).
 
 ### Floating
 
@@ -263,8 +361,9 @@ turns it off. With providers nested, the innermost one around the focus answers.
 | `widthMobile`   | `string`                       | `"18rem"` |
 | `mobileSidebar` | `"sheet" \| "reveal"`          | `"sheet"` |
 | `onWidthChange` | `(width: string) => void`      | -         |
+| `hasSubSidebar` | `boolean`                      | `false`   |
 
-`persist` saves the desktop state to the `sidebar_state` cookie for 7 days; the phone's open state isn't saved. Peek works with `collapsible="offcanvas"`. The width is also published as `--sidebar-width`; a `--sidebar-width` set in `style` is used as the starting width.
+`persist` saves the desktop state to the `sidebar_state` cookie for 7 days; the phone's open state isn't saved. Peek works with `collapsible="offcanvas"`. The width is also published as `--sidebar-width`; a `--sidebar-width` set in `style` is used as the starting width. `hasSubSidebar` holds the place of a [sub sidebar](#sub-sidebar) until its page mounts.
 
 ### Sidebar
 
@@ -291,6 +390,35 @@ turns it off. With providers nested, the innermost one around the focus answers.
 | `shortcut`                          | `string \| null`                                  |
 | `peek`, `isPeeking`, `setIsPeeking` | `"none" \| "hover" \| "click"`, `boolean`, setter |
 | `isResizing`                        | `boolean`                                         |
+
+### SubSidebar
+
+| Prop     | Type                  | Default     | Description                                               |
+| -------- | --------------------- | ----------- | --------------------------------------------------------- |
+| `label`  | `string`              | -           | Names the list, and is `SubSidebarHeader`'s title         |
+| `mobile` | `"sidebar" \| "page"` | `"sidebar"` | Where it is on phones: in the sidebar, or the page itself |
+
+It takes `<section>` props. Its children keep the page's state and context. If two are mounted at once, the newest shows.
+
+### SubSidebarHeader
+
+| Prop     | Type         | Default | Description                                                          |
+| -------- | ------------ | ------- | -------------------------------------------------------------------- |
+| `onBack` | `() => void` | -       | Goes back somewhere else, such as out of a folder to the page's list |
+
+Its children are the actions at the end of the row.
+
+### useSubSidebar
+
+```tsx
+const { label, isOpen, setOpen } = useSubSidebar()
+```
+
+| Property  | Type                      | Description                                                             |
+| --------- | ------------------------- | ----------------------------------------------------------------------- |
+| `label`   | `string \| null`          | The list's label. `null` while the page has none in the sidebar         |
+| `isOpen`  | `boolean`                 | The sidebar shows the list, and not the app's rows                      |
+| `setOpen` | `(open: boolean) => void` | Shows the list, opening the sidebar if needed, or goes back to the rows |
 
 ### SidebarTrigger
 
@@ -350,7 +478,7 @@ To render a link, use the `render` prop (`render={<Link href="/inbox" />}`):
 | `SidebarMenuSubButton` | `size`     | `"sm" \| "md"`        | `"md"`  |
 | `SidebarMenuSubButton` | `icon`     | `React.ComponentType` | -       |
 
-Without `open` the sub-menu is always shown. Sub-row icons show at 14px.
+Without `open` the sub-menu is always shown. Sub-row icons are the same 20px as the rows above them.
 
 ### SidebarMenuBadge, SidebarMenuSkeleton
 
@@ -377,6 +505,7 @@ The panel uses the `sidebar` color tokens (`--sidebar`, `--sidebar-foreground`, 
 
 - The trigger is a button named "Toggle Sidebar"; its tooltip says whether it will expand or collapse and shows the shortcut.
 - The active row has `aria-current="page"`. Arrow Up and Down move between rows (sub-rows included, closed ones skipped), Home and End jump to the first and last, and Tab still visits each row. A row that opens a menu keeps the menu's own arrow keys.
+- A sub sidebar is a labelled region, and its label a heading: the page's `h1` where it is a phone's page, an `h2` in the sidebar. The rows behind it are `inert`. Focus moves to the back button when it takes the rows' place, and to the open page's row on the way back.
 - A collapsible section's label is a button with `aria-expanded` and `aria-controls`. A closed section or sub-tree is `inert`, so its rows leave the tab order.
 - Status dots are visual; `status="unread"` adds "Unread" for screen readers.
 - The rail is pointer-only (`tabIndex=-1`); the peek edge is a button named "Show sidebar" with `aria-expanded`.

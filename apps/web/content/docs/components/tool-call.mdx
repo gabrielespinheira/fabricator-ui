@@ -1,14 +1,14 @@
 ---
 title: Tool Call
-description: A tool an agent ran, with its status, live duration, streaming output, approval and nested calls.
+description: A tool an agent ran, as one sentence that opens on its details, output and nested calls.
 component: true
 ---
 
 <ComponentPreview name="tool-call-demo" previewClassName="h-auto" />
 
-A tool call is a line in the assistant's reply, not a card. Its header is one row: the tool's icon, the work in words, the tool's own name, then the result and a duration that ticks. While the call works its words shimmer and a spinner takes the icon's place. The body holds what the tool was given and what it printed, calls it made on a rail, or a question for the person. When the call succeeds the body folds away, and a person can open it again from the header. A failure stays open with Retry.
+A tool call is a sentence in the assistant's reply: "Running `bun test`", then "Ran `bun test` 6 passed". It shimmers while it works, and a failure adds one red word. Everything else waits behind it: the tool's own name and time, what it was given and what it printed, the calls it made, and Retry. The line stays one line until someone opens it, so a run never grows and shrinks under the reader. Only a call that asks for permission opens by itself.
 
-The demo plays one call: it asks to run the tests, streams their output once allowed, then folds to its result. A whole agent turn, with reasoning, reads, edits and sub-agents, belongs to [Chain of Thought](/docs/components/chain-of-thought).
+The demo plays one call: it asks to run the tests, then streams their output once allowed. A whole agent turn, with reasoning, reads, edits and sub-agents, belongs to [Chain of Thought](/docs/components/chain-of-thought).
 
 Tool Call is part of the Fabricator style. It's built on HTML and Syntax Highlight, so the same component ships for every base.
 
@@ -110,18 +110,17 @@ Pass `title` for the ready-made header. Leave it out to build the header from th
 ToolCall                 data-slot="tool-call"
 ├── ToolCallHeader       data-slot="tool-call-header"
 │   ├── button           aria-expanded (a div when there's no body)
-│   │   ├── ToolCallIcon        the kind's icon, or the state while it matters
+│   │   ├── ToolCallIcon        only in a header you compose, or in a group's list
 │   │   ├── ToolCallTitle       data-slot="tool-call-title", or ToolCallPhrase
 │   │   │                       (a verb, then a ToolCallTarget)
-│   │   ├── ToolCallTool        data-slot="tool-call-tool"
-│   │   ├── ToolCallServer      data-slot="tool-call-server"
 │   │   ├── ToolCallProgress    data-slot="tool-call-progress"
 │   │   └── ToolCallStatus      data-slot="tool-call-status" (ToolCallResult)
 │   └── button           data-slot="tool-call-stop"
 └── ToolCallContent      role="region", data-slot="tool-call-body"
+    ├── ToolCallTool, ToolCallServer, the time   the call's particulars
     ├── ToolCallInput | ToolCallArguments | ToolCallSection | ToolCallText
     ├── ToolCallOutput | ToolCallRequest
-    ├── ToolCallChildren  nested calls on a rail
+    ├── ToolCallChildren  nested calls, an icon each
     ├── ToolCallApproval  data-slot="tool-call-approval"
     └── button            data-slot="tool-call-retry"
 ToolCallGroup            data-slot="tool-call-group"
@@ -131,7 +130,7 @@ ToolCallGroup            data-slot="tool-call-group"
 
 ### States
 
-Waiting, running with progress and Stop, done, failed, cancelled and denied. Running work shows a spinner in the icon's place and settles back to the tool's icon. A call without a body is a single row. `maxLines` keeps the last lines of a long output, where a failure says why, with a button that shows the rest.
+Waiting, running with progress and Stop, done, failed, cancelled and denied, each said in words after the sentence. An output that hasn't printed yet holds its first line. A call without a body has nothing to open. `maxLines` keeps the last lines of a long output, where a failure says why, with a button that shows the rest.
 
 <ComponentPreview name="tool-call-states" previewClassName="h-auto" />
 
@@ -143,15 +142,15 @@ The arguments print as they arrive with a caret at their end, then the output st
 
 ### Approval
 
-A call that waits on the person shows a shield in the icon's place and "Needs approval" at its end, and its body asks with Allow once, Always allow and Deny. When the question is answered elsewhere, such as a [Tool Approval](/docs/components/tool-approval) in the composer's place, `onReview` points there instead.
+A call that waits on the person reads "Needs approval" at its end, and its body asks with Allow once, Always allow and Deny. When the question is answered elsewhere, such as a [Tool Approval](/docs/components/tool-approval) at the end of the reply, `onReview` points there instead.
 
 <ComponentPreview name="tool-call-approval" previewClassName="h-auto" />
 
 ### Kinds
 
-`kind` picks the icon and the words a group uses for the call: `terminal`, `request`, `read`, `edit`, `search`, `web`, `agent`, `mcp`, `thinking` or `custom`. `ToolCallPhrase` writes the work as a sentence, a quiet verb then a `ToolCallTarget` set the way it reads best: a file by its name then its folder, a command by its program then its arguments, a URL by its host then its path, or a quote. An MCP call takes its server's monogram and name, and `ToolCallArguments` lists what it was sent. A model's own thinking reads better as [Reasoning](/docs/components/reasoning); keep `thinking` for a tool that thinks, such as a planning step.
+`kind` picks the words a group uses for the call, and its icon in a list: `terminal`, `request`, `read`, `edit`, `search`, `web`, `agent`, `mcp`, `thinking` or `custom`. `ToolCallPhrase` writes the work as a sentence, a quiet verb then a `ToolCallTarget` set the way it reads best: a file by its name then its folder, a command by its program then its arguments, a URL by its host then its path, or a quote. An MCP call takes its server's monogram and name, and `ToolCallArguments` lists what it was sent. A model's own thinking reads better as [Reasoning](/docs/components/reasoning); keep `thinking` for a tool that thinks, such as a planning step.
 
-Each kind has one icon, and every AI component that names work uses the same one: a terminal for `terminal`, a document for `read`, a document with a pen for `edit`, a text search for `search`, a globe for `web`, two arrows for `request`, a bot for `agent`, a plug for `mcp`, Reasoning's brain for `thinking` and a wrench for `custom`. Chain of Thought's counts use them too. `ToolCallKindIcon` draws a kind's icon alone, for your own counts and lists:
+Each kind has one icon, and every AI component that names work uses the same one: a terminal for `terminal`, a document for `read`, a document with a pen for `edit`, a text search for `search`, a globe for `web`, two arrows for `request`, a bot for `agent`, a plug for `mcp`, Reasoning's brain for `thinking` and a wrench for `custom`. They show where calls are listed together, and never on a sentence in a reply. `ToolCallKindIcon` draws a kind's icon alone, for your own counts and lists:
 
 ```tsx
 <ToolCallKindIcon kind="edit" />
@@ -161,13 +160,13 @@ Each kind has one icon, and every AI component that names work uses the same one
 
 ### Sub-agents
 
-A sub-agent is a call whose body holds its brief, the calls it made in `ToolCallChildren` and its reply. The nested calls hang from a rail under the parent's icon, so their icons line up with its title, and they nest as deep as the agents do.
+A sub-agent is a call whose body holds its brief, the calls it made in `ToolCallChildren` and its reply. The nested calls are a list with an icon each, which scrolls inside itself once it's long, and they nest as deep as the agents do.
 
 <ComponentPreview name="tool-call-agent" previewClassName="h-auto" />
 
 ### Group
 
-Consecutive calls fold under one line that says what they did, "Read 2 files, ran 1 command, ran 1 search", with the icon of the kind most of them share, how many failed and the time they took. While a group runs, `liveEdge` keeps only its newest calls in view under an "N earlier" row, so a long run holds the reply's height steady.
+Consecutive calls share one line that says what they did, "Read 2 files, ran 1 command, ran 1 search", and how many failed. Pressed, it lists them with their icons. In an open group, `liveEdge` keeps only the newest calls in view under an "N earlier" row while it runs.
 
 <ComponentPreview name="tool-call-group" previewClassName="h-auto" />
 
@@ -180,12 +179,10 @@ Leave out `title` and compose the header from its parts. Here the status holds t
 ## Motion
 
 - The words of a working call shimmer: muted text with the foreground sweeping through it, so the light reads in both themes. Only a phrase's verb shimmers, so the file or command stays legible.
-- A new mark in the icon's place (a spinner, a cross, the shield, the tool's icon again) pops in on the move timing.
 - The output well follows its lines to their new height on the follow spring, which picks up again when another line arrives mid-move. Its caret pulses where the next line lands.
-- Stop's column folds to nothing on the move timing once the call settles, so the duration glides to the end instead of jumping.
-- The body opens and folds on the disclosure timing by its height, and the chevron turns on the move timing.
+- Pressing the line shows its body at once and fades it in, and the chevron turns on the move timing.
 
-Reduce Motion stills the shimmer, the caret and the pop, and opens, folds and grows at once.
+Reduce Motion stills the shimmer, the caret and the fade, and grows at once.
 
 ## API Reference
 
@@ -209,10 +206,10 @@ Reduce Motion stills the shimmer, the caret and the pop, and opens, folds and gr
 | `onRetry`            | `() => void`                                                                              |            |
 | `collapseOnComplete` | `boolean`                                                                                 | `true`     |
 | `open`               | `boolean`                                                                                 |            |
-| `defaultOpen`        | `boolean`                                                                                 | `true`     |
+| `defaultOpen`        | `boolean`                                                                                 | asking     |
 | `onOpenChange`       | `(open: boolean) => void`                                                                 |            |
 
-Folding on completion only follows a clean finish: a failure or warning stays open, a call that asks stays open until it's answered, and a body the person opened stays open. Without `title`, the children are the parts: a `ToolCallHeader` and an optional `ToolCallContent`.
+A call starts closed, unless it asks for permission. With `defaultOpen`, it folds on a clean finish (`collapseOnComplete`): a failure or warning stays open, a call that asks stays open until it's answered, and a body the person opened stays open. `tool`, `server`, `meta` and the time show in the body. Without `title`, the children are the parts: a `ToolCallHeader` and an optional `ToolCallContent`.
 
 ### ToolCallHeader
 
@@ -220,7 +217,7 @@ Folding on completion only follows a clean finish: a failure or warning stays op
 | --------- | ----------- | ------- |
 | `actions` | `ReactNode` |         |
 
-The 32px row. With a `ToolCallContent` it is the fold's button and ends in the chevron. `actions` sit after it, outside the button.
+The line, as wide as its words. With a `ToolCallContent` it is the fold's button and ends in the chevron. `actions` sit after it, outside the button.
 
 ### ToolCallIcon, ToolCallTitle, ToolCallTool, ToolCallServer, ToolCallProgress
 
@@ -247,7 +244,7 @@ Spans for the header. `ToolCallIcon` draws the kind's icon (or its children) and
 | -------- | ----------- | ------- |
 | `result` | `ReactNode` |         |
 
-The end of the row: the approval, its children, the result and the duration, a dot between each.
+What came of the call, after its words: the approval it waits on, its children, the result, and "failed" in red when there is none. In a header you compose it shows the live duration too.
 
 ### ToolCallResult
 
@@ -257,7 +254,7 @@ The end of the row: the approval, its children, the result and the duration, a d
 
 ### ToolCallContent, ToolCallChildren
 
-Divs for the body and for nested calls on the rail.
+Divs for the body and for the list of nested calls.
 
 ### ToolCallOutput
 
@@ -339,4 +336,4 @@ Each answer shows when its handler is set. The children say what it asks.
 
 ## Accessibility
 
-The header is a button with `aria-expanded` that controls the body, a region named by the header. Every state has its own mark and a name ("Running", "Failed", "Needs approval"), and a settled call says its outcome in the header's name, so colour never carries it alone. The outcome is announced once when the call settles, not for each chunk of output. The output is a `log` that doesn't announce itself, and it takes focus so it can be scrolled from the keyboard. The approval is a group named by its question, with a real button per answer. When the body folds with focus inside, focus moves to the header.
+The header is a button with `aria-expanded` that controls the body, a region named by the header. Every state is in words ("Running", "failed", "Needs approval"), so colour never carries it alone. The outcome is announced once when the call settles, not for each chunk of output. The output is a `log` that doesn't announce itself, and it takes focus so it can be scrolled from the keyboard. The approval is a group named by its question, with a real button per answer. When the body folds with focus inside, focus moves to the header.

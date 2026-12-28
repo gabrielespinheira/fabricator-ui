@@ -9,7 +9,7 @@ import {
 
 export function FolderSizes() {
   return (
-    <div className="flex max-w-full scroll-fade-x scrollbar-none items-end gap-2 overflow-x-auto p-1">
+    <div className="flex max-w-full scroll-fade-x scrollbar-none items-end gap-(--density-gap-8) overflow-x-auto p-1">
       {(["sm", "default", "lg"] as const).map((size) => (
         <Folder key={size} size={size} color="blue" className="shrink-0">
           <FolderPreview>

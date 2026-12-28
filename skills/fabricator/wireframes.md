@@ -8,7 +8,7 @@ Every element, its attributes and an example are in [wireframes/elements.md](wir
 
 ```bash
 npx fabcli@latest html new members.html               # sidebar, header, dialog, load check
-npx fabcli@latest html new login.html --block login-01  # a block as the start
+npx fabcli@latest html new auth.html --block auth-01  # a block as the start
 ```
 
 Or put this in any page's `<head>`:
@@ -24,7 +24,7 @@ Or put this in any page's `<head>`:
 
 One page per screen of the flow, linked with plain `<a href="next.html">`.
 
-Give the page the project's look with the keys of `fabricator.theme.ts`: `<html data-look="primary=violet,shape=pill,density=compact">`, or `?look=` in the URL to try one. `data-density` and the other switches also work alone, on `<html>` or a region.
+Give the page the project's look with the keys of `fabricator.theme.ts`: `<html data-look="primary=violet,radius=large,density=compact">`, or `?look=` in the URL to try one. `data-density` and the other switches also work alone, on `<html>` or a region.
 
 Done when the page opens and `<html>` has `data-fab-ready`.
 

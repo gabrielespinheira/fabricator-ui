@@ -29,7 +29,7 @@ export function MessageBubbleCollapsible() {
   const preview = `${text.slice(0, previewLength)}...`
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
       <MessageBubble variant="muted">
         <MessageBubbleContent>How can I help you today?</MessageBubbleContent>
       </MessageBubble>
@@ -43,7 +43,7 @@ export function MessageBubbleCollapsible() {
                 render={
                   <Button
                     variant="link"
-                    className="gap-1 p-0 text-muted-foreground"
+                    className="gap-(--density-gap-4) p-0 text-muted-foreground"
                   />
                 }
               >

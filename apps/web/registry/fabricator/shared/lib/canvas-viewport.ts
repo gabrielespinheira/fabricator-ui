@@ -39,7 +39,10 @@ type CanvasPadding =
     }
 
 type CanvasFitOptions = {
-  /** Space kept around the content; per side to clear panels. */
+  /**
+   * Space kept around the content, per side if needed. Without it the content
+   * clears the canvas's panels by itself.
+   */
   padding?: CanvasPadding
   minZoom?: number
   maxZoom?: number
@@ -144,6 +147,220 @@ function resolvePadding(padding: CanvasPadding | undefined, size: CanvasSize) {
   }
 }
 
+type CanvasPanelPosition =
+  | "top-start"
+  | "top-center"
+  | "top-end"
+  | "bottom-start"
+  | "bottom-center"
+  | "bottom-end"
+  | "center-start"
+  | "center-end"
+
+/** A panel over the canvas: where it's docked, and its box in the frame. */
+type CanvasPanelBox = {
+  position: CanvasPanelPosition
+  rect: CanvasRect
+  /** The minimap: the content keeps clear of it only when it would lie under it. */
+  isMap?: boolean
+}
+
+type CanvasInsets = { top: number; right: number; bottom: number; left: number }
+
+const NO_INSETS: CanvasInsets = { top: 0, right: 0, bottom: 0, left: 0 }
+
+/** Least room, in screen pixels, that panels leave the content. */
+const LEAST_FREE = { width: 200, height: 160 }
+
+/**
+ * How far panels reach in from each side. A panel in the middle of a side
+ * takes that side; one in a corner takes whichever of its two sides costs the
+ * content less, so a tall library takes the side and a row of buttons the
+ * top. Where that would leave the content almost nothing, as a library does
+ * on a phone, the content goes under the panels of that axis instead.
+ */
+function getPanelInsets(
+  size: CanvasSize,
+  panels: readonly CanvasPanelBox[]
+): CanvasInsets {
+  const insets = { ...NO_INSETS }
+  const reach = ({ position, rect }: CanvasPanelBox) => ({
+    top: position.startsWith("top") ? rect.y + rect.height : 0,
+    bottom: position.startsWith("bottom") ? size.height - rect.y : 0,
+    left: rect.x + rect.width / 2 < size.width / 2 ? rect.x + rect.width : 0,
+    right: rect.x + rect.width / 2 >= size.width / 2 ? size.width - rect.x : 0,
+  })
+  const shown = panels.filter(({ rect }) => rect.width > 0 && rect.height > 0)
+  const isCorner = ({ position }: CanvasPanelBox) =>
+    !position.includes("center")
+  for (const panel of shown.filter((item) => !isCorner(item))) {
+    const { position } = panel
+    const { top, right, bottom, left } = reach(panel)
+    if (position === "top-center") insets.top = Math.max(insets.top, top)
+    else if (position === "bottom-center")
+      insets.bottom = Math.max(insets.bottom, bottom)
+    else if (left > 0) insets.left = Math.max(insets.left, left)
+    else insets.right = Math.max(insets.right, right)
+  }
+  for (const panel of shown.filter(isCorner)) {
+    const { top, right, bottom, left } = reach(panel)
+    const free = {
+      width: size.width - insets.left - insets.right,
+      height: size.height - insets.top - insets.bottom,
+    }
+    const extraY = Math.max(0, top - insets.top, bottom - insets.bottom)
+    const extraX = Math.max(0, left - insets.left, right - insets.right)
+    // A panel already inside what others took costs nothing either way.
+    if (extraX === 0 || extraY === 0) continue
+    if (extraY * free.width <= extraX * free.height) {
+      insets.top = Math.max(insets.top, top)
+      insets.bottom = Math.max(insets.bottom, bottom)
+    } else {
+      insets.left = Math.max(insets.left, left)
+      insets.right = Math.max(insets.right, right)
+    }
+  }
+  // Too little left between two: the one that reaches furthest, such as a sheet
+  // from the bottom, still counts, and then neither.
+  const leave = (a: "left" | "top", b: "right" | "bottom", most: number) => {
+    if (insets[a] + insets[b] <= most) return
+    const less = insets[a] < insets[b] ? a : b
+    insets[less] = 0
+    if (insets[a] + insets[b] > most) insets[less === a ? b : a] = 0
+  }
+  leave("left", "right", size.width - LEAST_FREE.width)
+  leave("top", "bottom", size.height - LEAST_FREE.height)
+  return insets
+}
+
+/** Whether a box on the canvas lies under one of these panels. */
+function isUnderPanel(
+  box: CanvasRect,
+  { x, y, zoom }: CanvasViewport,
+  panels: readonly CanvasPanelBox[]
+): boolean {
+  const left = box.x * zoom + x
+  const top = box.y * zoom + y
+  return panels.some(
+    ({ rect }) =>
+      rect.width > 0 &&
+      left < rect.x + rect.width &&
+      left + box.width * zoom > rect.x &&
+      top < rect.y + rect.height &&
+      top + box.height * zoom > rect.y
+  )
+}
+
+/** Whether a box on the canvas is wholly in the frame with no panel over it. */
+function isInPlainSight(
+  box: CanvasRect,
+  viewport: CanvasViewport,
+  size: CanvasSize,
+  panels: readonly CanvasPanelBox[]
+): boolean {
+  const { x, y, zoom } = viewport
+  const left = box.x * zoom + x
+  const top = box.y * zoom + y
+  return (
+    left >= 0 &&
+    top >= 0 &&
+    left + box.width * zoom <= size.width &&
+    top + box.height * zoom <= size.height &&
+    !isUnderPanel(box, viewport, panels)
+  )
+}
+
+/** How far each panel rises off its edge, in screen pixels, by position. */
+type CanvasPanelLifts = Readonly<Partial<Record<CanvasPanelPosition, number>>>
+
+/** Least room, in screen pixels, between two panels side by side. */
+const PANEL_ROOM = 8
+
+/**
+ * How far the panels in the bottom corners rise to clear a bar between them,
+ * which a narrow canvas has no room for beside them. Only their sides are
+ * compared, so a panel that rose stays up until there's room again.
+ */
+function getPanelLifts(panels: readonly CanvasPanelBox[]): CanvasPanelLifts {
+  const shown = panels.filter(({ rect }) => rect.width > 0 && rect.height > 0)
+  const bars = shown.filter(({ position }) => position === "bottom-center")
+  const lifts: Partial<Record<CanvasPanelPosition, number>> = {}
+  for (const { position, rect } of shown) {
+    if (position !== "bottom-start" && position !== "bottom-end") continue
+    for (const { rect: bar } of bars) {
+      const isClear =
+        rect.x + rect.width + PANEL_ROOM <= bar.x ||
+        bar.x + bar.width + PANEL_ROOM <= rect.x
+      if (isClear) continue
+      const lift = bar.height + PANEL_ROOM
+      lifts[position] = Math.max(lifts[position] ?? 0, lift)
+    }
+  }
+  return lifts
+}
+
+/** Room, in screen pixels, between the content and a panel. */
+const PANEL_GAP = 12
+
+/** Room between a selection and the bar over it, which clears its handles. */
+const BAR_GAP = 14
+/** Room between a bar and the frame, or a panel. */
+const BAR_MARGIN = 8
+
+/**
+ * Where a bar for what's selected goes, everything in screen pixels from the
+ * frame's corner: over it, under it when a panel or the frame is in the way,
+ * else as low as it fits. Null while the selection is out of view.
+ */
+function getBarPosition(
+  target: CanvasRect,
+  bar: CanvasSize,
+  frame: CanvasSize,
+  insets: CanvasInsets = NO_INSETS
+): CanvasPosition | null {
+  "worklet"
+  const right = target.x + target.width
+  const bottom = target.y + target.height
+  if (
+    right < 0 ||
+    bottom < 0 ||
+    target.x > frame.width ||
+    target.y > frame.height
+  )
+    return null
+  const top = insets.top + BAR_MARGIN
+  const lowest = frame.height - insets.bottom - BAR_MARGIN - bar.height
+  const above = target.y - BAR_GAP - bar.height
+  const under = bottom + BAR_GAP
+  const middle = target.x + target.width / 2 - bar.width / 2
+  const farthest = frame.width - BAR_MARGIN - bar.width
+  return {
+    x: Math.max(BAR_MARGIN, Math.min(middle, farthest)),
+    y:
+      above >= top
+        ? Math.min(above, lowest)
+        : Math.max(top, Math.min(under, lowest)),
+  }
+}
+
+/** The space a fit keeps on each side: the padding given, else past the panels. */
+function getFitPadding(
+  padding: CanvasPadding | undefined,
+  size: CanvasSize,
+  insets: CanvasInsets = NO_INSETS
+): CanvasInsets {
+  const space = resolvePadding(padding, size)
+  if (padding !== undefined) return space
+  const clear = (inset: number, own: number) =>
+    inset > 0 ? Math.max(inset + PANEL_GAP, own) : own
+  return {
+    top: clear(insets.top, space.top),
+    right: clear(insets.right, space.right),
+    bottom: clear(insets.bottom, space.bottom),
+    left: clear(insets.left, space.left),
+  }
+}
+
 /** The viewport that shows `bounds` whole and centred in a frame of `size`. */
 function getViewportForBounds(
   bounds: CanvasRect,
@@ -152,9 +369,10 @@ function getViewportForBounds(
     padding,
     minZoom = DEFAULT_MIN_ZOOM,
     maxZoom = DEFAULT_MAX_ZOOM,
-  }: CanvasFitOptions = {}
+  }: CanvasFitOptions = {},
+  insets: CanvasInsets = NO_INSETS
 ): CanvasViewport {
-  const space = resolvePadding(padding, size)
+  const space = getFitPadding(padding, size, insets)
   const width = Math.max(1, size.width - space.left - space.right)
   const height = Math.max(1, size.height - space.top - space.bottom)
   const zoom = clamp(
@@ -172,6 +390,51 @@ function getViewportForBounds(
     x: Math.round(centerX - (bounds.x + bounds.width / 2) * zoom),
     y: Math.round(centerY - (bounds.y + bounds.height / 2) * zoom),
     zoom,
+  }
+}
+
+/** A canvas narrower than this opens at a size people can read. */
+const NARROW_WIDTH = 640
+/** The least zoom a narrow canvas opens at. */
+const READABLE_ZOOM = 0.6
+
+/**
+ * Where a canvas opens. It shows everything, unless that would be too small
+ * to read on a phone: then it opens at a readable size, from the top start of
+ * the content. A `minZoom` of the app's own sets another floor.
+ */
+function getOpeningViewport(
+  bounds: CanvasRect,
+  size: CanvasSize,
+  options: CanvasFitOptions = {},
+  insets: CanvasInsets = NO_INSETS
+): CanvasViewport {
+  if (size.width >= NARROW_WIDTH)
+    return getViewportForBounds(bounds, size, options, insets)
+  const floor =
+    options.minZoom ??
+    Math.min(READABLE_ZOOM, options.maxZoom ?? DEFAULT_MAX_ZOOM)
+  const fitted = getViewportForBounds(
+    bounds,
+    size,
+    { ...options, minZoom: 0 },
+    insets
+  )
+  if (fitted.zoom >= floor) return fitted
+  const space = getFitPadding(options.padding, size, insets)
+  const free = {
+    width: size.width - space.left - space.right,
+    height: size.height - space.top - space.bottom,
+  }
+  // Centred along an axis it fits on, else from its start.
+  const place = (start: number, length: number, room: number, from: number) => {
+    const spare = room - length * floor
+    return Math.round(from + Math.max(0, spare / 2) - start * floor)
+  }
+  return {
+    x: place(bounds.x, bounds.width, free.width, space.left),
+    y: place(bounds.y, bounds.height, free.height, space.top),
+    zoom: floor,
   }
 }
 
@@ -257,8 +520,15 @@ function getViewportToReveal(
   rect: CanvasRect,
   viewport: CanvasViewport,
   size: CanvasSize,
-  margin = 48
+  margin = 48,
+  insets: CanvasInsets = NO_INSETS
 ): CanvasViewport {
+  const near = {
+    left: Math.max(margin, insets.left + PANEL_GAP),
+    top: Math.max(margin, insets.top + PANEL_GAP),
+    right: size.width - Math.max(margin, insets.right + PANEL_GAP),
+    bottom: size.height - Math.max(margin, insets.bottom + PANEL_GAP),
+  }
   const screen = {
     ...canvasToScreen(rect, viewport),
     width: rect.width * viewport.zoom,
@@ -266,18 +536,12 @@ function getViewportToReveal(
   }
   let dx = 0
   let dy = 0
-  if (screen.x < margin) dx = margin - screen.x
-  else if (screen.x + screen.width > size.width - margin)
-    dx = Math.max(
-      size.width - margin - (screen.x + screen.width),
-      margin - screen.x
-    )
-  if (screen.y < margin) dy = margin - screen.y
-  else if (screen.y + screen.height > size.height - margin)
-    dy = Math.max(
-      size.height - margin - (screen.y + screen.height),
-      margin - screen.y
-    )
+  if (screen.x < near.left) dx = near.left - screen.x
+  else if (screen.x + screen.width > near.right)
+    dx = Math.max(near.right - (screen.x + screen.width), near.left - screen.x)
+  if (screen.y < near.top) dy = near.top - screen.y
+  else if (screen.y + screen.height > near.bottom)
+    dy = Math.max(near.bottom - (screen.y + screen.height), near.top - screen.y)
   if (dx === 0 && dy === 0) return viewport
   return { x: viewport.x + dx, y: viewport.y + dy, zoom: viewport.zoom }
 }
@@ -322,21 +586,35 @@ export {
   DEFAULT_MAX_ZOOM,
   DEFAULT_MIN_ZOOM,
   getAutoPanVelocity,
+  getBarPosition,
+  getFitPadding,
   getLevelOfDetail,
   getMotionDuration,
   getNextZoom,
+  getOpeningViewport,
+  getPanelInsets,
+  isInPlainSight,
+  isUnderPanel,
+  getPanelLifts,
   getViewportForBounds,
   getViewportToReveal,
   getVisibleNodeIds,
   getVisibleRect,
   isOverlapping,
+  NARROW_WIDTH,
+  NO_INSETS,
   OUTLINE_ZOOM,
+  READABLE_ZOOM,
   screenToCanvas,
   ZOOM_STOPS,
   pinchViewport,
   zoomAt,
   type CanvasFitOptions,
+  type CanvasInsets,
   type CanvasLevelOfDetail,
   type CanvasPadding,
   type CanvasPaddingValue,
+  type CanvasPanelBox,
+  type CanvasPanelLifts,
+  type CanvasPanelPosition,
 }

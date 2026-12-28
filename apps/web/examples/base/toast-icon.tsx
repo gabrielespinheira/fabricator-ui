@@ -8,7 +8,7 @@ import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastIcon() {
   return (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="flex flex-wrap justify-center gap-(--density-gap-8)">
       <Button
         variant="outline"
         onClick={() => toast.add({ title: "Link copied" })}

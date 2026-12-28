@@ -20,7 +20,7 @@ export function CardSmall() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="grid gap-2 py-2 type-sm">
+        <ul className="grid gap-(--density-gap-8) py-2 type-sm">
           <li>
             <span>Choose a schedule (daily, or weekly).</span>
           </li>
@@ -32,7 +32,7 @@ export function CardSmall() {
           </li>
         </ul>
       </CardContent>
-      <CardFooter className="flex-col gap-2">
+      <CardFooter className="flex-col gap-(--density-gap-8)">
         <Button size="sm" className="w-full">
           Set up scheduled reports
         </Button>

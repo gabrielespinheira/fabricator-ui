@@ -32,6 +32,7 @@ const MARK_STROKE = 3
 
 // Resolved for each stroke's colour: an SVG path takes no class.
 const checkboxCheckVariants = cva("cn-checkbox-check")
+const checkboxInvalidVariants = cva("cn-checkbox-stroke-invalid")
 const checkboxMinusVariants = cva("cn-checkbox-minus")
 
 /** A path that draws itself from its start as `progress` goes 0 → 1. */
@@ -117,7 +118,11 @@ function Checkbox({
   const visible = useSharedValue(isOn ? 1 : 0)
   const checkDraw = useSharedValue(isChecked && !indeterminate ? 1 : 0)
   const minusDraw = useSharedValue(indeterminate ? 1 : 0)
+  // The mark mounts as it stands, so only a change animates.
+  const drawnState = React.useRef(state)
   React.useEffect(() => {
+    if (drawnState.current === state) return
+    drawnState.current = state
     const exit = {
       duration: feedbackMotion.exitMs,
       easing: feedbackMotion.exitEasing,
@@ -155,6 +160,7 @@ function Checkbox({
     isChecked,
     isOn,
     minusDraw,
+    state,
     visible,
   ])
   const indicatorStyle = useAnimatedStyle(() => ({
@@ -213,12 +219,20 @@ function Checkbox({
             <MarkPath
               {...CHECK}
               progress={checkDraw}
-              className={checkboxCheckVariants()}
+              className={
+                isFieldInvalid
+                  ? checkboxInvalidVariants()
+                  : checkboxCheckVariants()
+              }
             />
             <MarkPath
               {...MINUS}
               progress={minusDraw}
-              className={checkboxMinusVariants()}
+              className={
+                isFieldInvalid
+                  ? checkboxInvalidVariants()
+                  : checkboxMinusVariants()
+              }
             />
           </Svg>
         </Animated.View>

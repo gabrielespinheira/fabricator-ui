@@ -1,22 +1,28 @@
 import { LOOK_KEYS } from "@fabricator-ui/setup"
 import { describe, expect, it } from "vitest"
 
+import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 import { ROLE_DEFAULTS } from "@/registry/fabricator/color-roles"
 import { DEFAULT_LOOK, LOOK_PARAM_NAMES } from "@/registry/fabricator/look"
 import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 import { DEFAULT_PLAYGROUND_OPTIONS } from "@/app/(view)/app-shell/_lib/options"
 
 import {
+  BLOCKS,
   buildSetupCommand,
   DEFAULT_SETUP,
+  getCommandLines,
   getCommandParts,
   getSetupPlan,
   getShellProject,
+  getSignIns,
   isPackageSetup,
   parseSetupParams,
   type Setup,
   setupToParams,
   toProjectSetup,
+  withOfferedSignIn,
+  withSignIn,
 } from "./setup"
 
 const setup = (changes: Partial<Setup> = {}): Setup => ({
@@ -38,15 +44,13 @@ describe("the defaults", () => {
 })
 
 describe("buildSetupCommand", () => {
-  it("shares package mode, keeps the App Shell and sounds, and omits settings that require copied source", () => {
+  it("shares package mode, keeps the App Shell and sounds, and leaves out every component", () => {
     // In an existing project `init` picks the package itself, and keeps a
     // project that already copies components in as it is.
     const selected = setup({
       distribution: "package",
       project: "existing",
       components: "all",
-      iconLibrary: "lucide",
-      spinner: "ripple",
     })
     expect(parseSetupParams(setupToParams(selected)).distribution).toBe(
       "package"
@@ -73,10 +77,10 @@ describe("buildSetupCommand", () => {
     )
   })
 
-  it("gives the look one flag per value: presets by name, others as hex", () => {
+  it("gives the look one flag per value: presets by name, other colours as hex", () => {
     const look = {
       ...DEFAULT_LOOK,
-      surface: { hue: 260, chroma: 0.02 },
+      surface: { hue: 258, chroma: 0.017, light: 0.975, dark: 0.203 },
       colors: {
         ...ROLE_DEFAULTS,
         primary: ROLE_PRESETS.primary.find(({ value }) => value === "violet")!
@@ -104,13 +108,13 @@ describe("buildSetupCommand", () => {
           mobile: true,
           desktop: "tauri",
           assistants: ["claude", "codex"],
-          look: { ...DEFAULT_LOOK, radius: "pill" },
+          look: { ...DEFAULT_LOOK, radius: "xlarge" },
           shell: { ...DEFAULT_PLAYGROUND_OPTIONS, switcher: "command" },
         }),
         "npm"
       )
     ).toBe(
-      'bunx --bun fabcli@latest create acme -t vite --mobile --desktop tauri --shape pill --shell "switcher=command" --agents "claude,codex" --yes'
+      'bunx --bun fabcli@latest create acme -t vite --mobile --desktop tauri --radius xlarge --shell "switcher=command" --agents "claude,codex" --yes'
     )
   })
 
@@ -231,6 +235,24 @@ describe("getCommandParts", () => {
   })
 })
 
+describe("getCommandLines", () => {
+  it("carries every line but the last on to the next", () => {
+    expect(
+      getCommandLines('npx fabcli@latest create my-app --info "#16648f" --yes')
+    ).toEqual([
+      "npx fabcli@latest create my-app \\",
+      '  --info "#16648f" \\',
+      "  --yes",
+    ])
+  })
+
+  it("leaves a command without flags alone", () => {
+    expect(getCommandLines("npx fabcli@latest init")).toEqual([
+      "npx fabcli@latest init",
+    ])
+  })
+})
+
 describe("getSetupPlan", () => {
   it("says what the command does", () => {
     expect(getSetupPlan(DEFAULT_SETUP).map((step) => step.id)).toEqual([
@@ -269,6 +291,43 @@ describe("toProjectSetup", () => {
       "source"
     )
     expect(isPackageSetup(setup({ framework: "astro" }))).toBe(false)
+  })
+
+  it("copies components in for icons the package doesn't have", () => {
+    const selected = setup({ distribution: "package", iconLibrary: "tabler" })
+    expect(isPackageSetup(selected)).toBe(false)
+    expect(toProjectSetup(selected)).toMatchObject({
+      distribution: "source",
+      iconLibrary: "tabler",
+    })
+    expect(buildSetupCommand(selected, "npm")).toContain(
+      "--distribution source --icons tabler"
+    )
+  })
+
+  it("keeps the package for any spinner, which the theme holds", () => {
+    const selected = setup({
+      distribution: "package",
+      look: { ...DEFAULT_LOOK, spinner: "quad-fold" },
+    })
+    expect(isPackageSetup(selected)).toBe(true)
+    expect(toProjectSetup(selected).look).toEqual({ spinner: "quad-fold" })
+    const command = buildSetupCommand(selected, "npm")
+    expect(command).toContain("--spinner quad-fold")
+    expect(command).not.toContain("--distribution")
+  })
+
+  it("writes the icon style, which only Fabricator's icons have", () => {
+    const look = { ...DEFAULT_LOOK, iconStyle: "duotone" as const }
+    const selected = setup({ distribution: "package", look })
+    expect(isPackageSetup(selected)).toBe(true)
+    expect(buildSetupCommand(selected, "npm")).toContain("--icon-style duotone")
+    expect(parseSetupParams(setupToParams(selected)).look.iconStyle).toBe(
+      "duotone"
+    )
+    expect(
+      buildSetupCommand(setup({ iconLibrary: "tabler", look }), "npm")
+    ).not.toContain("--icon-style")
   })
 
   it("writes only what differs from the defaults", () => {
@@ -350,6 +409,68 @@ describe("the backend", () => {
   })
 })
 
+describe("sign-in and pages", () => {
+  const choose = (choices: Partial<Setup>, patch: Partial<Setup>) =>
+    withSignIn({ ...DEFAULT_SETUP, ...choices }, patch)
+
+  const offered = (choices: Partial<Setup>) =>
+    getSignIns({ ...DEFAULT_SETUP, ...choices }).map(({ value }) => value)
+
+  it("offers the chosen backend's sign-in, and none without one", () => {
+    expect(offered({ backend: "convex" })).toEqual(["convex"])
+    expect(offered({ backend: "supabase" })).toEqual(["supabase"])
+    expect(offered({ backend: "hono" })).toEqual([])
+    expect(offered({ backend: "none" })).toEqual([])
+    expect(offered({ project: "existing" })).toEqual(["convex", "supabase"])
+  })
+
+  it("drops a sign-in from a link whose backend has none", () => {
+    const read = (choices: Partial<Setup>) =>
+      withOfferedSignIn({ ...DEFAULT_SETUP, ...choices }).auth
+    expect(read({ auth: "convex" })).toBe("none")
+    expect(read({ auth: "convex", backend: "supabase" })).toBe("none")
+    expect(read({ auth: "convex", backend: "convex" })).toBe("convex")
+    expect(read({ auth: "convex", project: "existing" })).toBe("convex")
+  })
+
+  it("follows the backend, and goes with it", () => {
+    const signedIn = { auth: "convex", backend: "convex" } as const
+    expect(choose(signedIn, { backend: "supabase" }).auth).toBe("supabase")
+    expect(choose(signedIn, { backend: "none" }).auth).toBe("none")
+    expect(choose(signedIn, { name: "acme" })).toEqual({ name: "acme" })
+    expect(choose({}, { backend: "convex" }).auth).toBeUndefined()
+  })
+
+  it("leaves an existing project's behind when it has no backend here", () => {
+    const existing = { project: "existing", auth: "convex" } as const
+    expect(choose(existing, { name: "acme" })).toEqual({ name: "acme" })
+    expect(choose(existing, { project: "monorepo" }).auth).toBe("none")
+  })
+
+  it("goes into the command", () => {
+    const command = buildSetupCommand(
+      {
+        ...DEFAULT_SETUP,
+        auth: "convex",
+        backend: "convex",
+        blocks: ["finance-01", "mail-01"],
+      },
+      "npm"
+    )
+    expect(command).toContain("--backend convex")
+    expect(command).toContain('--auth --blocks "finance-01,mail-01"')
+  })
+
+  it("offers pages that exist, at the routes they install to", () => {
+    for (const { value, route } of BLOCKS) {
+      const block = fabricatorBlocks.find(({ name }) => name === value)
+      expect(
+        block?.files.flatMap((file) => ("target" in file ? file.target : []))
+      ).toContain(`app${route}/page.tsx`)
+    }
+  })
+})
+
 describe("setup params", () => {
   it("writes nothing for the default setup", () => {
     expect(setupToParams(DEFAULT_SETUP).toString()).toBe("")
@@ -366,12 +487,17 @@ describe("setup params", () => {
       mobileRuntime: "expo",
       desktop: "tauri",
       backend: "supabase",
+      auth: "supabase",
+      blocks: ["finance-01", "mail-01"],
       tooling: "biome",
       runner: "vite-plus",
       base: "base",
       iconLibrary: "phosphor",
-      spinner: "ripple",
-      look: { ...DEFAULT_LOOK, surface: { hue: 145, chroma: 0.022 } },
+      look: {
+        ...DEFAULT_LOOK,
+        surface: { hue: 145, chroma: 0.022 },
+        spinner: "ripple",
+      },
       sound: false,
       components: "all",
       assistants: ["claude", "codex"],
@@ -400,7 +526,7 @@ describe("setup params", () => {
 
   it("ignores values it doesn't know", () => {
     expect(
-      parseSetupParams(new URLSearchParams("framework=rails&shape=square"))
+      parseSetupParams(new URLSearchParams("framework=rails&radius=square"))
     ).toEqual(DEFAULT_SETUP)
   })
 })
@@ -457,7 +583,10 @@ describe("the default icon pack", () => {
 })
 
 it("shares a spinner and installs the same selection", () => {
-  const selected = setup({ distribution: "source", spinner: "braid" })
-  expect(parseSetupParams(setupToParams(selected)).spinner).toBe("braid")
+  const selected = setup({
+    distribution: "source",
+    look: { ...DEFAULT_LOOK, spinner: "braid" },
+  })
+  expect(parseSetupParams(setupToParams(selected)).look.spinner).toBe("braid")
   expect(buildSetupCommand(selected, "bun")).toContain("--spinner braid")
 })

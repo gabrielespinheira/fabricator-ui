@@ -134,7 +134,7 @@ export function SoundPreview({
         strokeLinecap="round"
       >
         <path d={path} />
-        <path ref={sweep} d={path} className="text-primary opacity-0" />
+        <path ref={sweep} d={path} className="text-primary-mark opacity-0" />
       </svg>
     </Button>
   )

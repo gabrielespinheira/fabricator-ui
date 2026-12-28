@@ -60,6 +60,10 @@ describe("getFolderColors", () => {
     )
   })
 
+  it("deepens the lines in dark, where the mark is as light as the paper", () => {
+    expect(getFolderColors(DARK).line).toBe("#3a3a3a4d")
+  })
+
   it("throws on a colour it can't read", () => {
     expect(() => getFolderColors({ ...LIGHT, mark: "rebeccapurple" })).toThrow(
       FolderColorError

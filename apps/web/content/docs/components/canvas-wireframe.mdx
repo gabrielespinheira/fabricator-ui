@@ -1,0 +1,263 @@
+---
+title: Canvas Wireframe
+description: Phones, tablets and browser windows holding real components, joined by lines, played as a prototype and exported as code.
+component: true
+---
+
+<ComponentPreview name="canvas-wireframe-demo" type="frame" fit={560} wide />
+
+Drag a button from the library into a screen, or select something there and press an element to add it after. Double-click a screen to go into it: the arrows walk its elements, ⌥↑ and ⌥↓ move one, and Delete removes it. Draw a line from a button to another screen, and that's where it goes when you play it.
+
+Canvas Wireframe is a kit for the [Canvas](/docs/components/canvas) that sketches apps with the components they'll be built from. A screen is a [Device](/docs/components/device) holding real Fabricator components in your theme, so a wireframe looks like the product, plays like it, and comes out as code that starts it.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-wireframe
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Add Canvas, Canvas Diagram, Canvas Export, Alert, Avatar, Badge, Bottom Nav,
+  Button, Card, Checkbox, Controls, Device, Field, Input, Item, Progress,
+  Select, Separator, Switch, Table, Tabs, Text and Textarea.
+</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-wireframe.tsx"
+  title="components/ui/canvas-wireframe.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-wireframe-icons.tsx"
+  title="components/ui/canvas-wireframe-icons.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-markup.tsx"
+  title="components/ui/canvas-markup.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-wireframe-model.ts"
+  title="lib/canvas-wireframe-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-wireframe-elements.ts"
+  title="lib/canvas-wireframe-elements.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-wireframe-tree.ts"
+  title="lib/canvas-wireframe-tree.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-wireframe-layout.ts"
+  title="lib/canvas-wireframe-layout.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-wireframe-svg.ts"
+  title="lib/canvas-wireframe-svg.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-markup-model.ts"
+  title="lib/canvas-markup-model.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { wireframeKit } from "@/components/ui/canvas-wireframe"
+```
+
+```tsx
+const kits = [wireframeKit]
+
+const nodes = [
+  {
+    id: "home",
+    type: "screen",
+    position: { x: 0, y: 0 },
+    data: {
+      title: "Class",
+      path: "/class",
+      device: "iphone",
+      content: [
+        { id: "title", type: "heading", data: { text: "Morning yoga" } },
+        { id: "book", type: "button", data: { text: "Book a place" } },
+      ],
+    },
+  },
+  {
+    id: "done",
+    type: "screen",
+    position: { x: 520, y: 0 },
+    data: { title: "Booked", path: "/class/booked", content: [] },
+  },
+]
+
+// From the button named `book` to the screen it opens.
+const edges = [
+  { id: "1", source: "home", sourceHandle: "book", target: "done" },
+]
+
+<Canvas kits={kits} defaultNodes={nodes} defaultEdges={edges} />
+```
+
+Add [Canvas Inspector](/docs/components/canvas-inspector) to change an element's words and look, and [Canvas Export](/docs/components/canvas-export) for the menu that saves React and HTML. Greyscale, in the canvas's menu, takes the colour out of every screen while you settle what goes where.
+
+## Elements
+
+An element is `{ id, type, data?, children? }`. `data` holds only what differs from a new one.
+
+| Group      | `type`                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| Layout     | `stack`, `row`, `card`, `separator`, `spacer`                                            |
+| Words      | `heading`, `text`                                                                        |
+| Content    | `item`, `total`, `person`, `badge`, `image`, `alert`, `table`, `progress`, `placeholder` |
+| Inputs     | `button`, `input`, `select`, `checkbox`, `switch`                                        |
+| Navigation | `tabs`, `top-bar`, `bottom-nav`                                                          |
+
+`stack`, `row` and `card` hold others. A `top-bar` stays at the top and a `bottom-nav` at the bottom. Screens come as `iphone`, `android`, `ipad`, `safari`, `chrome` and `windows`.
+
+## Your own elements
+
+Give the kit a component of your app's and it's on the shelf with the rest, with its own rows in the inspector and its own import in the exported code:
+
+```tsx
+const seatMap = defineCanvasElement({
+  type: "seat-map",
+  label: "Seat map",
+  group: "Studio",
+  data: { rows: 4 },
+  fields: [{ type: "number", name: "rows", label: "Rows", min: 1, max: 12 }],
+  component: ({ data }) => <SeatMap rows={data.rows} />,
+  code: ["SeatMap", "@/components/seat-map"],
+})
+
+const kits = [createWireframeKit({ elements: [seatMap] })]
+```
+
+An element with no component describes itself with `markup` instead: the components it's made of, by name, which draws it on every platform and exports it as well.
+
+## Playing it
+
+`CanvasPrototype` plays the screens a controller holds. It fills the room it's given, such as a dialog's, and scales the device to fit. Pressing what a line leaves opens the screen it goes to, and Back goes back.
+
+```tsx
+<Dialog open={isPlaying} onOpenChange={setPlaying}>
+  <DialogContent className="h-dvh max-w-none">
+    <CanvasPrototype controller={canvas} />
+  </DialogContent>
+</Dialog>
+```
+
+<ComponentPreview name="canvas-wireframe-prototype" previewClassName="h-auto" />
+
+## Exporting code
+
+`exportCanvas(canvas, { format: "jsx" })` writes a React component a screen, with your package's imports and a link for each line. `format: "html"` writes one page with every screen, in [Fabricator HTML](/docs/html), that opens in a browser with no build.
+
+For copy-in projects, say where your components are:
+
+```tsx
+createWireframeKit({
+  code: {
+    getImport: (item) => `@/components/ui/${item}`,
+    icons: "@fabricator-ui/icons",
+  },
+})
+```
+
+## Composition
+
+```text
+Canvas
+└── (a screen)              data-slot="canvas-screen"
+    ├── (its name)          data-slot="canvas-screen-title"
+    └── Device
+        └── (its elements)  data-slot="canvas-screen-content"
+
+CanvasPrototype             data-slot="canvas-prototype"
+└── Device
+    └── (the open screen)   data-slot="canvas-prototype-screen"
+```
+
+## Wireframe editor
+
+The [`wireframe-01`](/blocks/wireframe-01) block is a whole editor: the library, the inspector, a prototype to play and the code in a dialog.
+
+```bash
+npx fabcli@latest add wireframe-01
+```
+
+## API Reference
+
+### createWireframeKit
+
+| Option     | Type                        | Default                | Description                                               |
+| ---------- | --------------------------- | ---------------------- | --------------------------------------------------------- |
+| `elements` | `CanvasElementDefinition[]` | -                      | Elements of your own; one with a known `type` replaces it |
+| `exclude`  | `string[]`                  | -                      | Kinds, elements and tools to leave out                    |
+| `devices`  | `DeviceVariant[]`           | all six                | The devices a screen can be; the first is the usual one   |
+| `code`     | `{ getImport, icons }`      | the `@fab-js` packages | Where exported code imports from                          |
+| `labels`   | `Partial<WireframeLabels>`  | -                      | Every word it shows                                       |
+
+`wireframeKit` is `createWireframeKit()`.
+
+### defineCanvasElement
+
+| Field                            | Type                                    | Description                                                    |
+| -------------------------------- | --------------------------------------- | -------------------------------------------------------------- |
+| `type`, `label`, `icon`, `group` |                                         | What it's called and where it's listed                         |
+| `data`, `fields`                 |                                         | As a [kind of node](/docs/advanced/canvas/kits#a-kind-of-node) |
+| `component`                      | `({ id, data, children }) => ReactNode` | Draws it                                                       |
+| `code`                           | `[name, module]`                        | How exported code imports that component                       |
+| `markup`                         | `(data, children, context) => markup`   | What it's made of, for one with no component                   |
+| `accepts`                        | `true \| string[]`                      | It holds other elements                                        |
+| `direction`                      | `"row" \| "column"`                     | How it lays them out                                           |
+| `links`                          | `true \| (data) => { id, label }[]`     | It opens other screens: itself, or each of the things it names |
+| `pinned`                         | `"top" \| "bottom"`                     | It stays at that end of its screen                             |
+
+### CanvasPrototype
+
+| Prop             | Type               | Default                               | Description                    |
+| ---------------- | ------------------ | ------------------------------------- | ------------------------------ |
+| `controller`     | `CanvasController` | the canvas around it                  | It needs no canvas on the page |
+| `startId`        | `string`           | the one selected, or the first across | The screen it opens on         |
+| `onScreenChange` | `(id) => void`     | -                                     |                                |
+
+## Accessibility
+
+- A screen is named by its title. Enter goes into it, the arrows walk its elements in the order they read, and Escape comes back out.
+- On the canvas the components are a picture: they take no focus and do nothing when pressed. In the prototype they're the real thing, with their own keyboard and names.
+- The prototype moves focus to each screen as it opens and says its name.
+- Connect to… lists a screen's buttons and links by name, so a link can be made without drawing a line.

@@ -2,6 +2,7 @@
 
 import { getSkillDirectories } from "./agent-files"
 import { getSkillSets, getStackSkills } from "./agent-skills"
+import { AUTH_BLOCK } from "./blocks"
 import { REACT_NATIVE_PACKAGE, REACT_PACKAGE } from "./react-package"
 import {
   EXPO_SDK,
@@ -174,6 +175,32 @@ function webAppComponents(setup: ProjectSetup): Draft[] {
   ])
 }
 
+/** Each block's folder, and what connects sign-in to the backend. */
+function blockFiles(
+  setup: ProjectSetup,
+  sourceRoot: string,
+  blocks: readonly string[]
+): Draft[] {
+  const at = (folder: string) =>
+    sourceRoot ? `${sourceRoot}/${folder}` : folder
+  const hasAuth = setup.auth !== "none"
+  return [
+    ...folderPath(
+      at("blocks"),
+      [...(hasAuth ? [AUTH_BLOCK] : []), ...blocks].map((name) => ({
+        name,
+        children: [],
+      }))
+    ),
+    ...(hasAuth
+      ? [
+          ...folderPath(at("components"), [file("auth-root.tsx")]),
+          ...folderPath(at("lib"), [file("auth.ts")]),
+        ]
+      : []),
+  ]
+}
+
 /** A React Native app's components, libs and layout, under its `src`. */
 function nativeFiles(setup: ProjectSetup): Draft[] {
   return [
@@ -235,6 +262,7 @@ function webApp(setup: ProjectSetup, note: string): Draft {
       ...eslintFiles(setup),
       { name: "package.json", ...(isPackage && { note: REACT_PACKAGE }) },
       ...webAppComponents(setup),
+      ...blockFiles(setup, WEB_SOURCE_ROOTS[setup.framework], setup.blocks),
       ...backendAppFiles(setup, WEB_SOURCE_ROOTS[setup.framework]),
     ],
   }
@@ -289,6 +317,7 @@ function mobileApp(setup: ProjectSetup): Draft {
             file("package.json"),
             ...nativeFiles(setup),
           ]),
+      ...blockFiles(setup, "src", []),
       ...backendAppFiles(setup, "src"),
     ],
   }
@@ -337,6 +366,31 @@ const BACKEND_NOTES = {
   hono: "Hono API",
 } as const
 
+/** What sign-in adds to the backend. */
+const AUTH_FILES = {
+  convex: [
+    {
+      name: "convex",
+      children: [
+        file("auth.config.ts"),
+        file("auth.ts"),
+        file("convex.config.ts"),
+      ],
+    },
+  ],
+  supabase: [
+    {
+      name: "supabase",
+      children: [
+        {
+          name: "templates",
+          children: [file("confirmation.html"), file("recovery.html")],
+        },
+      ],
+    },
+  ],
+} satisfies Record<string, Draft[]>
+
 const BACKEND_FILES = {
   convex: [
     { name: "convex", children: [file("health.ts"), file("schema.ts")] },
@@ -368,6 +422,7 @@ function backendPackage(setup: ProjectSetup): Draft[] {
       note: BACKEND_NOTES[setup.backend],
       children: [
         ...BACKEND_FILES[setup.backend],
+        ...(setup.auth === "none" ? [] : AUTH_FILES[setup.auth]),
         file("package.json"),
         file("README.md"),
       ],

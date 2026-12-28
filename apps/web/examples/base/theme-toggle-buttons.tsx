@@ -11,8 +11,8 @@ export function ThemeToggleButtons() {
       ? resolvedTheme
       : undefined
   return (
-    <div className="flex flex-col items-center gap-6 py-6">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col items-center gap-(--density-gap-24) py-6">
+      <div className="flex items-center gap-(--density-gap-16)">
         {(
           [
             "default",
@@ -32,7 +32,7 @@ export function ThemeToggleButtons() {
           />
         ))}
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-(--density-gap-16)">
         {(["icon-xs", "icon-sm", "icon", "icon-lg"] as const).map((size) => (
           <ThemeToggle
             key={size}

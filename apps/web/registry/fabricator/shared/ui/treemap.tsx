@@ -7,6 +7,7 @@ import {
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getAwaitedSeries,
   getStaggeredProgress,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
@@ -94,9 +95,15 @@ function Treemap<TDatum extends ChartDatum>({
   const valueField: string = valueKey ?? "value"
   const childrenField: string = childrenKey ?? "children"
   const { ref: plotRef, size, fontSize } = useChartSize<HTMLDivElement>()
+  // Before the first data the legend takes its room from the groups the
+  // config names.
+  const isAwaiting = loading && data.length === 0
   const groups = React.useMemo(
-    () => getTreemapGroups(data, config, nameField),
-    [data, config, nameField]
+    () =>
+      isAwaiting
+        ? getAwaitedSeries(config ?? {})
+        : getTreemapGroups(data, config, nameField),
+    [isAwaiting, data, config, nameField]
   )
   const groupConfig = React.useMemo<ChartConfig>(
     () =>
@@ -176,7 +183,8 @@ function Treemap<TDatum extends ChartDatum>({
   }
 
   const isEmpty = model.cells.length === 0
-  const showLegend = legend ?? groups.length > 1
+  const showLegend =
+    legend ?? (groups.length > 1 || (isAwaiting && groups.length === 0))
   const drawnActive = shownCell
     ? (cells.find((cell) => cell.id === shownCell.id) ?? shownCell)
     : null
@@ -277,7 +285,7 @@ function Treemap<TDatum extends ChartDatum>({
             })}
           </svg>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}

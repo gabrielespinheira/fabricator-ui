@@ -25,21 +25,21 @@
      otherwise. Confirming and done it fills the track; done, it turns the
      success colour. */
 .cn-slide-to-confirm-ink {
-  @apply rounded-full bg-foreground text-background opacity-[calc(var(--slide-progress)*12)] transition-[clip-path,background-color,color] duration-settle-spring ease-settle-spring [clip-path:inset(0_calc(100%-var(--slide-centre)-var(--slide-thumb)/2-var(--spacing))_0_0_round_9999px)] group-data-[state=confirmed]/slide-to-confirm:bg-success group-data-[state=confirmed]/slide-to-confirm:text-success-foreground group-data-[state=confirmed]/slide-to-confirm:[clip-path:inset(0_round_9999px)] group-data-[state=confirming]/slide-to-confirm:[clip-path:inset(0_round_9999px)] group-data-[state=dragging]/slide-to-confirm:transition-[background-color,color] motion-reduce:transition-[background-color,color];
+  @apply rounded-full bg-foreground text-background opacity-[calc(var(--slide-progress)*12)] transition-[clip-path,background-color,color] duration-settle-spring ease-settle-spring [clip-path:inset(0_calc(100%-var(--slide-centre)-var(--slide-thumb)/2-var(--spacing))_0_0_round_9999px)] group-data-[state=confirmed]/slide-to-confirm:bg-success group-data-[state=confirmed]/slide-to-confirm:text-success-foreground group-data-[state=confirmed]/slide-to-confirm:[clip-path:inset(0_round_9999px)] group-data-[state=confirming]/slide-to-confirm:[clip-path:inset(0_round_9999px)] group-data-[state=dragging]/slide-to-confirm:transition-[background-color,color];
 }
 
 /* While idle or dragged the ink's label lines up with the track's; once
      confirming it centres in the room beside the thumb at the end. A new
      label rises in out of a small blur. */
 .cn-slide-to-confirm-ink-label {
-  @apply animate-in ps-[calc(var(--slide-thumb)/2)] duration-move ease-enter fade-in-0 blur-in-[2px] slide-in-from-bottom-2 group-data-[state=confirmed]/slide-to-confirm:ps-0 group-data-[state=confirmed]/slide-to-confirm:pe-[calc(var(--slide-thumb)/2)] group-data-[state=confirming]/slide-to-confirm:ps-0 group-data-[state=confirming]/slide-to-confirm:pe-[calc(var(--slide-thumb)/2)] motion-reduce:slide-in-from-bottom-0 motion-reduce:blur-in-0;
+  @apply animate-in ps-[calc(var(--slide-thumb)/2)] duration-move ease-enter fade-in-0 blur-in-[2px] slide-in-from-bottom-2 group-data-[state=confirmed]/slide-to-confirm:ps-0 group-data-[state=confirmed]/slide-to-confirm:pe-[calc(var(--slide-thumb)/2)] group-data-[state=confirming]/slide-to-confirm:ps-0 group-data-[state=confirming]/slide-to-confirm:pe-[calc(var(--slide-thumb)/2)];
 }
 
 /* The thumb: a raised round knob, concentric with the track. It travels by
      --slide-progress, following the finger with no transition and springing
      back, or on to the end, on the settle spring. */
 .cn-slide-to-confirm-thumb {
-  @apply size-(--slide-thumb) translate-x-[calc(var(--slide-progress)*(100cqw-var(--slide-thumb)))] cursor-grab rounded-full bg-surface-4 text-foreground shadow-surface-4 transition-[translate] duration-settle-spring ease-settle-spring group-data-[state=dragging]/slide-to-confirm:cursor-grabbing group-data-[state=dragging]/slide-to-confirm:transition-none motion-reduce:transition-none [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply size-(--slide-thumb) translate-x-[calc(var(--slide-progress)*(100cqw-var(--slide-thumb)))] cursor-grab rounded-full bg-surface-4 text-foreground shadow-surface-4 transition-[translate] duration-settle-spring ease-settle-spring group-data-[state=dragging]/slide-to-confirm:cursor-grabbing group-data-[state=dragging]/slide-to-confirm:transition-none [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* The arrow nudges forward once letting go would confirm, and slips away
@@ -51,7 +51,7 @@
 /* A ring that spins while onConfirm's promise runs: a faint track and a
      short arc in the foreground. */
 .cn-slide-to-confirm-spinner {
-  @apply size-(--density-icon-16) animate-spin opacity-0 transition-opacity duration-feedback group-data-[state=confirming]/slide-to-confirm:opacity-100 motion-reduce:animate-none [&_circle:first-child]:stroke-foreground/15 [&_circle:last-child]:stroke-current;
+  @apply size-(--density-icon-16) animate-spin opacity-0 transition-opacity duration-feedback group-data-[state=confirming]/slide-to-confirm:opacity-100 [&_circle:first-child]:stroke-foreground/15 [&_circle:last-child]:stroke-current;
 }
 
 /* Done, a check in the success colour pops in on the pop spring. */

@@ -8,7 +8,7 @@ import {
 
 export function MarkerBorderDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-12) py-12">
       <Marker variant="border">
         <MarkerIcon>
           <GitBranchIcon />

@@ -181,6 +181,12 @@ function findToolPart(message: AiSdkMessage | undefined, toolCallId: string) {
   )
 }
 
+/** The id `addToolApprovalResponse` takes: the approval's, or the call's. */
+function getApprovalId(part: AiSdkPart, fallback: string) {
+  const approval = part.approval as { id?: unknown } | undefined
+  return typeof approval?.id === "string" ? approval.id : fallback
+}
+
 function isBusy(status: AiSdkChatStatus) {
   return status === "submitted" || status === "streaming"
 }
@@ -218,6 +224,8 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
   const runs = new Map<string, ChainRun>()
   let lastStatus: AiSdkChatStatus | undefined
   let pendingAfterStop: ThreadInput | undefined
+  // Tools the person allowed for the rest of this chat.
+  const alwaysAllowed = new Set<string>()
 
   const now = () => options.now?.() ?? Date.now()
   const createId = () =>
@@ -413,11 +421,13 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         const part = findToolPart(message, stepId)
         if (!part) return
         if (response.type === "approval") {
-          const approval = part.approval as { id?: unknown } | undefined
-          const id = typeof approval?.id === "string" ? approval.id : stepId
+          if (response.approved && response.always) {
+            alwaysAllowed.add(getToolName(part))
+          }
           void chat.addToolApprovalResponse?.({
-            id,
+            id: getApprovalId(part, stepId),
             approved: response.approved,
+            ...(response.reason ? { reason: response.reason } : {}),
           })
           return
         }
@@ -482,8 +492,28 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
       void chat.sendMessage(toMessage(input))
       return
     }
-    // A reply that waits for the person holds the queue.
+    // A reply that waits for the person holds the queue, unless every call
+    // it asks about was allowed for the rest of the chat.
     const last = chat.messages.at(-1)
+    if (last?.role === "assistant" && alwaysAllowed.size > 0) {
+      const asking = last.parts.filter(
+        (part) =>
+          part.state === "approval-requested" &&
+          (part.type === "dynamic-tool" || part.type.startsWith("tool-"))
+      )
+      if (
+        asking.length > 0 &&
+        asking.every((part) => alwaysAllowed.has(getToolName(part)))
+      ) {
+        for (const part of asking) {
+          void chat.addToolApprovalResponse?.({
+            id: getApprovalId(part, String(part.toolCallId)),
+            approved: true,
+          })
+        }
+        return
+      }
+    }
     if (last?.role === "assistant") {
       const run = fromAiSdkMessage(last, {
         kinds: options.kinds,

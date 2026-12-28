@@ -26,6 +26,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/registry/bases/__base__/ui/popover"
+import { useThreadPlaceholder } from "@/registry/bases/__base__/ui/thread"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // Chat Input for a coding agent: / opens the commands (a goal, the project's
@@ -79,9 +80,7 @@ const COMMANDS: ChatInputCommand[] = [
 
 const COMMAND_NAMES = new Set(COMMANDS.map((command) => `/${command.value}`))
 
-const PLACEHOLDER = ["Ask, or / for commands", "/goal sets an objective"]
-// Only while a reply runs does sending queue, so only then can ↑ recall one.
-const PLACEHOLDER_QUEUE = [...PLACEHOLDER, "↑ edits the last queued message"]
+const PLACEHOLDER = "Ask, or / for commands"
 
 export function AgentComposer({
   status,
@@ -108,6 +107,8 @@ export function AgentComposer({
   settings: AgentModelSettings
   onSettingsChange: (settings: AgentModelSettings) => void
 }) {
+  // While the agent waits for an answer, what the person types answers it.
+  const placeholder = useThreadPlaceholder(PLACEHOLDER)
   return (
     <ChatInput
       status={status}
@@ -123,7 +124,7 @@ export function AgentComposer({
     >
       <ChatInputTextarea
         aria-label="Message"
-        placeholder={queue ? PLACEHOLDER_QUEUE : PLACEHOLDER}
+        placeholder={placeholder}
         mentions={["/"]}
         isKnownMention={(mention) => COMMAND_NAMES.has(mention)}
       />

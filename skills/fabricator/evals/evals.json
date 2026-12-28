@@ -535,6 +535,34 @@
         "Leaves the sidebar, the bottom bar and the Sidebar variant as installed",
         "Checks 1440 and 390: on a phone the breadcrumb shows the current page with its parents in a menu and New project joins the bottom bar as a tinted button"
       ]
+    },
+    {
+      "id": 41,
+      "prompt": "Our coding agent app uses the Fabricator App Shell. Add a right panel that shows the files the agent changed; pressing one should show its diff, and people want more room for long diffs. There are also checks to look at.",
+      "expected_output": "One AppShellPanel after AppShellMain with views for files and checks, a file view with a parent, AppShellPanelBack beside AppShellPanelTabs, AppShellPanelExpand and AppShellPanelClose last, and a trigger last in the top row.",
+      "files": [],
+      "expectations": [
+        "Declares the file's view with parent set to the files view, instead of swapping the list for a hand-made back button",
+        "Opens the file with useShellPanel(id).reveal(view) from a button row",
+        "Uses AppShellPanelExpand for the extra room, not a dialog or a second panel",
+        "Keeps the picked file in state above the panel's views",
+        "Puts AppShellPanel after AppShellMain as a sibling, and AppShellPanelTrigger last in the top row",
+        "Puts an action about the whole review in AppShellPanelFooter"
+      ]
+    },
+    {
+      "id": 42,
+      "prompt": "Build the sidebar of an AI agents app with Fabricator UI: people have hundreds of threads, some are running, some wait for an answer. They search, start new ones and want to see what each is doing.",
+      "expected_output": "Search and New thread in SidebarHeader, one AppNav group with description, status, limit, empty and loading, and renderBadge for the running spinner.",
+      "files": [],
+      "expectations": [
+        "Uses AppNav with description, status and badge from data instead of custom two-line rows",
+        "Sets limit on the group, and empty text for no threads and for no results",
+        "Draws the running state with renderBadge and a Spinner that has an aria-label",
+        "Puts search and the create row in SidebarHeader, outside the scrolling content",
+        "Passes renderLink",
+        "Uses mobileNav=\"sidebar\", with no bottom bar of threads"
+      ]
     }
   ]
 }

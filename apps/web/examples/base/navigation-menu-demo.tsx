@@ -79,7 +79,7 @@ export default function NavigationMenuDemo() {
         <NavigationMenuItem className="hidden md:flex">
           <NavigationMenuTrigger>Components</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+            <ul className="grid w-[400px] gap-(--density-gap-8) md:w-[500px] md:grid-cols-2 lg:w-[600px]">
               {components.map((component) => (
                 <ListItem
                   key={component.title}
@@ -99,7 +99,10 @@ export default function NavigationMenuDemo() {
               <li>
                 <NavigationMenuLink
                   render={
-                    <Link href="#" className="flex-row items-center gap-2" />
+                    <Link
+                      href="#"
+                      className="flex-row items-center gap-(--density-gap-8)"
+                    />
                   }
                 >
                   <CircleAlertIcon />
@@ -107,7 +110,10 @@ export default function NavigationMenuDemo() {
                 </NavigationMenuLink>
                 <NavigationMenuLink
                   render={
-                    <Link href="#" className="flex-row items-center gap-2" />
+                    <Link
+                      href="#"
+                      className="flex-row items-center gap-(--density-gap-8)"
+                    />
                   }
                 >
                   <CircleDashedIcon />
@@ -115,7 +121,10 @@ export default function NavigationMenuDemo() {
                 </NavigationMenuLink>
                 <NavigationMenuLink
                   render={
-                    <Link href="#" className="flex-row items-center gap-2" />
+                    <Link
+                      href="#"
+                      className="flex-row items-center gap-(--density-gap-8)"
+                    />
                   }
                 >
                   <CircleCheckIcon />
@@ -147,7 +156,7 @@ function ListItem({
   return (
     <li {...props}>
       <NavigationMenuLink render={<Link href={href} />}>
-        <div className="flex flex-col gap-1 type-sm">
+        <div className="flex flex-col gap-(--density-gap-4) type-sm">
           <div className="leading-none font-medium">{title}</div>
           <div className="line-clamp-2 text-muted-foreground">{children}</div>
         </div>

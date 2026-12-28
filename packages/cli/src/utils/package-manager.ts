@@ -24,7 +24,7 @@ export function getRunningPackageManager(
 
 /**
  * The user agent for tools the CLI runs, when the project installs with another
- * package manager than the one that ran it. The shadcn engine reads it to pick
+ * package manager than the one that ran it. A scaffold tool can read it to pick
  * its installer, so a Bun project run from npx would otherwise get npm.
  */
 export function getUserAgentEnv(

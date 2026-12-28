@@ -22,15 +22,15 @@ Review the *editor* with **design** on Friday.
 export function EditorMarkdown() {
   const [value, setValue] = React.useState(initial)
   return (
-    <div className="grid w-full max-w-4xl gap-4 md:grid-cols-2">
+    <div className="grid w-full max-w-4xl gap-(--density-gap-16) md:grid-cols-2">
       <Editor value={value} onValueChange={setValue}>
         <EditorToolbar />
         <EditorContent size="sm" />
         <EditorBubbleMenu />
         <EditorLinkPopover />
       </Editor>
-      <div className="flex min-w-0 flex-col gap-4">
-        <pre className="overflow-x-auto rounded-xl bg-muted p-4 font-mono type-xs leading-relaxed text-muted-foreground">
+      <div className="flex min-w-0 flex-col gap-(--density-gap-16)">
+        <pre className="overflow-x-auto rounded-xl bg-muted p-4 font-mono type-code text-muted-foreground">
           {value}
         </pre>
         <Markdown size="sm">{value}</Markdown>

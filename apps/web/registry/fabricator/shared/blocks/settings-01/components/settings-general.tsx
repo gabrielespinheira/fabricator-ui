@@ -51,7 +51,7 @@ export function SettingsGeneral({
   const [isDeleting, setDeleting] = React.useState(false)
 
   return (
-    <div className="relative flex flex-col gap-(--density-24)">
+    <div className="relative flex flex-col gap-(--density-gap-24)">
       <div className="flex flex-col gap-(--density-4)">
         <AppShellPageTitle>General</AppShellPageTitle>
         <p
@@ -144,7 +144,7 @@ export function SettingsGeneral({
         />
       </div>
       {/* Beside the column once the page has the room for both. */}
-      <div className="absolute inset-y-0 start-full hidden ps-(--density-40) @6xl/settings:block">
+      <div className="absolute inset-y-0 start-full hidden ps-(--density-gap-40) @6xl/settings:block">
         <SettingsIndex items={SECTIONS} className="sticky top-0 w-36" />
       </div>
     </div>

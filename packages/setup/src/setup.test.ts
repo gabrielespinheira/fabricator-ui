@@ -123,9 +123,9 @@ describe("projectName", () => {
 
 describe("key values", () => {
   it("reads and writes the flag format", () => {
-    const values = { primary: "260_0.2", shape: "pill" }
-    expect(writeKeyValues(values)).toBe("primary=260_0.2,shape=pill")
-    expect(parseKeyValues("primary=260_0.2,shape=pill")).toEqual(values)
+    const values = { primary: "260_0.2", radius: "xlarge" }
+    expect(writeKeyValues(values)).toBe("primary=260_0.2,radius=xlarge")
+    expect(parseKeyValues("primary=260_0.2,radius=xlarge")).toEqual(values)
   })
 
   it("reads nothing from nothing", () => {

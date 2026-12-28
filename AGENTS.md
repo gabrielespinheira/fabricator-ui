@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Fabricator UI is an open-source component library for React web, React Native and desktop. By default people install it as a package (`@fab-js/react`, `@fab-js/react-native`) themed by one `fabricator.theme.ts`; copy-in source through the shadcn CLI engine and registry format stays available, and `eject` copies one component's source into a package app. This repo holds the registry, the `fabricator-ui` CLI, the packages, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
+Fabricator UI is an open-source component library for React web, React Native and desktop. By default people install it as a package (`@fab-js/react`, `@fab-js/react-native`) themed by one `fabricator.theme.ts`; the CLI also installs editable source from the compatible registry, and `eject` copies one component's source into a package app. This repo holds the registry, the `fabricator-ui` CLI, the packages, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
 
 ## Read before you work
 
@@ -41,6 +41,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 | `packages/setup`         | Private, pure: one project setup, its command, plan and agent prompt                  |
 | `packages/icons*`        | Fabricator Icons: `icons-core` sources, `icons`, `icons-react-native`, `icons-static` |
 | `packages/editor-native` | The Expo module the native `editor` draws with                                        |
+| `packages/sweep-native`  | The Expo module the native `sweep` plays with                                         |
 | `packages/tests`         | CLI end-to-end tests against real templates                                           |
 | `skills/fabricator`      | Agent skill for projects that use the library                                         |
 | `skills/showcase`        | Internal agent skill: motion films of components, recorded in headless Chrome         |
@@ -54,7 +55,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 - **Placeholder:** a `cn-*` class in source (`cn-button-variant-outline`) that the build replaces with the Tailwind classes in the **style map** (`registry/styles/fabricator/`).
 - **Native tree:** `apps/web/registry/native/`, the React Native version of every item under the same names. Not a base.
 - **Parity:** The same public API across platforms, with documented native exceptions.
-- **Look:** a project's visual settings (`registry/fabricator/look.ts`): surface, colour roles, shape, motion, density, loader and fonts. Its text form is `primary=260_0.15,shape=pill`.
+- **Look:** a project's visual settings (`registry/fabricator/look.ts`): surface, colour roles, radius, motion, density, loader, spinner, icon style and fonts. Its text form is `primary=260_0.15,radius=large`.
 - **Theme:** a look as an app holds it: `defineTheme({...})` in `fabricator.theme.ts`, applied by `FabricatorRoot` as `data-*` attributes and colour seeds ([`docs/THEME.md`](docs/THEME.md)).
 - **Short names:** `fabcli` and `@fab-js/*`, the same releases as `fabricator-ui` and `@fabricator-ui/*` under shorter npm names, published from one build ([`docs/CLI.md`](docs/CLI.md#react-package-setup)). New projects install them.
 - **Eject:** `fabricator-ui eject <component>` copies one component's source into a package app, which then imports it instead of the package's.
@@ -64,8 +65,8 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 A change that breaks one of these is a bug, even if everything builds. Code comments cite them by number.
 
 1. **One API.** Preserve item names, target paths, exports, props, variant names and public `data-slot` values. Renaming or removing one requires a breaking change and changelog entry. Additions are optional.
-2. **Valid shadcn style ids only.** A `components.json` we write has `"style": "<base>-<shadcn style>"` (`base-nova`), because the shadcn CLI engine accepts only its own ids. The Fabricator look comes from the `/r/fabricator/` registry URL. A custom id would 404 every bare name.
-3. **Namespaced dependencies.** `registryDependencies` name our items `@fabricator/<name>`. A bare name installs upstream's item, on purpose only.
+2. **Valid shadcn style ids only.** A `components.json` we write has `"style": "<base>-<shadcn style>"` (`base-nova`), so external registry clients can resolve it. The Fabricator look comes from the `/r/fabricator/` registry URL. A custom id would 404 every bare name.
+3. **Namespaced dependencies.** `registryDependencies` name our items `@fabricator/<name>`. The CLI resolves bare names locally. External requests return a command for the caller to run separately.
 4. **Token contract.** Every shadcn CSS variable keeps its name and meaning (`background`, `primary`, `border`, `ring`, `radius`, `chart-*`, `sidebar-*`, `font-*`, …). Fabricator tokens get new names and ship in the `cssVars` of the items that use them.
 5. **One web foundation.** Use Base UI for web primitives. Previews and installed components use the same implementation.
 6. **Generated output is rebuilt, never hand-edited.** [`docs/REGISTRY.md`](docs/REGISTRY.md) lists what is generated.
@@ -73,11 +74,11 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 8. **Attribution.** Upstream-derived files stay MIT, with shadcn's copyright in `LICENSE.md` and `NOTICE.md`.
 9. **Platform parity.** A web change to a component's API, variants or look lands in the native tree in the same change, or adds a dated entry to `registry/native/parity-exceptions.json`. Native registry source never imports from `demos/react-native`.
 10. **Docs follow components.** Every published component has one page, at `/docs/components/<item name>`, with no base or platform in the path. The page documents the React web component; React Native installs the same item, and its differences live in the React Native differences guide. An item that belongs to a foundation is documented on that foundation's page instead (Blueprint on `/docs/foundations/loader`, Density on its own). `apps/web/lib/component-page-set.test.ts` compares the page set with both registries.
-11. **One theme contract.** Every surface reads a theme with the same functions (`registry/fabricator/theme.ts`, published as `@fabricator-ui/theme`: `parseTheme`, `getThemeAttributes`, `getThemeStyle`) and applies it as `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font`, `data-font-heading` and the `--<role>-hue`/`--<role>-chroma` seeds. A package app's theme never writes resolved tokens; copy-in projects keep `/init`'s cssVars (contracts 2 and 4). A new look field lands on web, native and HTML in the same change ([`docs/THEME.md`](docs/THEME.md)).
+11. **One theme contract.** Every surface reads a theme with the same functions (`registry/fabricator/theme.ts`, published as `@fabricator-ui/theme`: `parseTheme`, `getThemeAttributes`, `getThemeStyle`) and applies it as `data-radius`, `data-density`, `data-motion`, `data-loader`, `data-spinner`, `data-icon-style`, `data-font`, `data-font-heading` and the `--<role>-hue`/`--<role>-chroma` seeds. A package app's theme never writes resolved tokens; copy-in projects keep `/init`'s cssVars (contracts 2 and 4). A new look field lands on web, native and HTML in the same change ([`docs/THEME.md`](docs/THEME.md)).
 
 ## Brand
 
-Write "Fabricator UI", "the CLI" (`npx fabcli@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabcli` and `@fab-js/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (`shadcn/tailwind.css`, `@shadcn/react`, `shadcn migrate`) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
+Write "Fabricator UI", "the CLI" (`npx fabcli@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabcli` and `@fab-js/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (legacy stylesheet detection, external CLI examples) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
 
 ## Definition of done
 

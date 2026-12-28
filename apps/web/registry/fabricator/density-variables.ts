@@ -1,8 +1,10 @@
 import {
   type Density,
+  DENSITY_GAP_STEPS,
   DENSITY_ICON_STEPS,
   DENSITY_SPACE_STEPS,
   DENSITY_TEXT_STEPS,
+  getDensityGap,
   getIconStroke,
 } from "@/registry/fabricator/density"
 import { getNativeTypeVariables } from "@/registry/fabricator/type-scale"
@@ -15,6 +17,12 @@ export function getDensityVariables(density: Density) {
       DENSITY_SPACE_STEPS.map((step) => [
         `--density-${step}`,
         density.space[step],
+      ])
+    ),
+    ...Object.fromEntries(
+      DENSITY_GAP_STEPS.map((step) => [
+        `--density-gap-${step}`,
+        getDensityGap(density, step),
       ])
     ),
     ...Object.fromEntries(

@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/react",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Fabricator UI components for React web, with compiled styles.",
   "license": "MIT",
   "files": [
@@ -14,6 +14,10 @@
     "./accordion": {
       "types": "./dist/ui/accordion.d.ts",
       "default": "./dist/ui/accordion.js"
+    },
+    "./agent-chat": {
+      "types": "./dist/ui/agent-chat.d.ts",
+      "default": "./dist/ui/agent-chat.js"
     },
     "./agent-status": {
       "types": "./dist/ui/agent-status.d.ts",
@@ -107,6 +111,14 @@
       "types": "./dist/ui/canvas.d.ts",
       "default": "./dist/ui/canvas.js"
     },
+    "./canvas-agent": {
+      "types": "./dist/ui/canvas-agent.d.ts",
+      "default": "./dist/ui/canvas-agent.js"
+    },
+    "./canvas-automation": {
+      "types": "./dist/ui/canvas-automation.d.ts",
+      "default": "./dist/ui/canvas-automation.js"
+    },
     "./canvas-commands": {
       "types": "./dist/ui/canvas-commands.d.ts",
       "default": "./dist/ui/canvas-commands.js"
@@ -114,6 +126,10 @@
     "./canvas-context": {
       "types": "./dist/ui/canvas-context.d.ts",
       "default": "./dist/ui/canvas-context.js"
+    },
+    "./canvas-diagram": {
+      "types": "./dist/ui/canvas-diagram.d.ts",
+      "default": "./dist/ui/canvas-diagram.js"
     },
     "./canvas-edge": {
       "types": "./dist/ui/canvas-edge.d.ts",
@@ -123,9 +139,69 @@
       "types": "./dist/ui/canvas-engine.d.ts",
       "default": "./dist/ui/canvas-engine.js"
     },
+    "./canvas-export": {
+      "types": "./dist/ui/canvas-export.d.ts",
+      "default": "./dist/ui/canvas-export.js"
+    },
+    "./canvas-gestures": {
+      "types": "./dist/ui/canvas-gestures.d.ts",
+      "default": "./dist/ui/canvas-gestures.js"
+    },
+    "./canvas-icons": {
+      "types": "./dist/ui/canvas-icons.d.ts",
+      "default": "./dist/ui/canvas-icons.js"
+    },
+    "./canvas-inspector": {
+      "types": "./dist/ui/canvas-inspector.d.ts",
+      "default": "./dist/ui/canvas-inspector.js"
+    },
+    "./canvas-live": {
+      "types": "./dist/ui/canvas-live.d.ts",
+      "default": "./dist/ui/canvas-live.js"
+    },
+    "./canvas-markup": {
+      "types": "./dist/ui/canvas-markup.d.ts",
+      "default": "./dist/ui/canvas-markup.js"
+    },
+    "./canvas-menus": {
+      "types": "./dist/ui/canvas-menus.d.ts",
+      "default": "./dist/ui/canvas-menus.js"
+    },
     "./canvas-node": {
       "types": "./dist/ui/canvas-node.d.ts",
       "default": "./dist/ui/canvas-node.js"
+    },
+    "./canvas-node-view": {
+      "types": "./dist/ui/canvas-node-view.d.ts",
+      "default": "./dist/ui/canvas-node-view.js"
+    },
+    "./canvas-panels": {
+      "types": "./dist/ui/canvas-panels.d.ts",
+      "default": "./dist/ui/canvas-panels.js"
+    },
+    "./canvas-popup-triggers": {
+      "types": "./dist/ui/canvas-popup-triggers.d.ts",
+      "default": "./dist/ui/canvas-popup-triggers.js"
+    },
+    "./canvas-popups": {
+      "types": "./dist/ui/canvas-popups.d.ts",
+      "default": "./dist/ui/canvas-popups.js"
+    },
+    "./canvas-tools": {
+      "types": "./dist/ui/canvas-tools.d.ts",
+      "default": "./dist/ui/canvas-tools.js"
+    },
+    "./canvas-whiteboard": {
+      "types": "./dist/ui/canvas-whiteboard.d.ts",
+      "default": "./dist/ui/canvas-whiteboard.js"
+    },
+    "./canvas-wireframe": {
+      "types": "./dist/ui/canvas-wireframe.d.ts",
+      "default": "./dist/ui/canvas-wireframe.js"
+    },
+    "./canvas-wireframe-icons": {
+      "types": "./dist/ui/canvas-wireframe-icons.d.ts",
+      "default": "./dist/ui/canvas-wireframe-icons.js"
     },
     "./card": {
       "types": "./dist/ui/card.d.ts",
@@ -175,6 +251,10 @@
       "types": "./dist/ui/citation-hover-card.d.ts",
       "default": "./dist/ui/citation-hover-card.js"
     },
+    "./code-editor": {
+      "types": "./dist/ui/code-editor.d.ts",
+      "default": "./dist/ui/code-editor.js"
+    },
     "./collapsible": {
       "types": "./dist/ui/collapsible.d.ts",
       "default": "./dist/ui/collapsible.js"
@@ -202,6 +282,50 @@
     "./context-window": {
       "types": "./dist/ui/context-window.d.ts",
       "default": "./dist/ui/context-window.js"
+    },
+    "./control": {
+      "types": "./dist/ui/control.d.ts",
+      "default": "./dist/ui/control.js"
+    },
+    "./control-choice": {
+      "types": "./dist/ui/control-choice.d.ts",
+      "default": "./dist/ui/control-choice.js"
+    },
+    "./control-color": {
+      "types": "./dist/ui/control-color.d.ts",
+      "default": "./dist/ui/control-color.js"
+    },
+    "./control-file": {
+      "types": "./dist/ui/control-file.d.ts",
+      "default": "./dist/ui/control-file.js"
+    },
+    "./control-layout": {
+      "types": "./dist/ui/control-layout.d.ts",
+      "default": "./dist/ui/control-layout.js"
+    },
+    "./control-list": {
+      "types": "./dist/ui/control-list.d.ts",
+      "default": "./dist/ui/control-list.js"
+    },
+    "./control-motion": {
+      "types": "./dist/ui/control-motion.d.ts",
+      "default": "./dist/ui/control-motion.js"
+    },
+    "./control-number": {
+      "types": "./dist/ui/control-number.d.ts",
+      "default": "./dist/ui/control-number.js"
+    },
+    "./control-text": {
+      "types": "./dist/ui/control-text.d.ts",
+      "default": "./dist/ui/control-text.js"
+    },
+    "./controls": {
+      "types": "./dist/ui/controls.d.ts",
+      "default": "./dist/ui/controls.js"
+    },
+    "./controls-fields": {
+      "types": "./dist/ui/controls-fields.d.ts",
+      "default": "./dist/ui/controls-fields.js"
     },
     "./data-table": {
       "types": "./dist/ui/data-table.d.ts",
@@ -271,6 +395,10 @@
       "types": "./dist/ui/event-calendar-event.d.ts",
       "default": "./dist/ui/event-calendar-event.js"
     },
+    "./event-calendar-panels": {
+      "types": "./dist/ui/event-calendar-panels.d.ts",
+      "default": "./dist/ui/event-calendar-panels.js"
+    },
     "./fabricator-root": {
       "types": "./dist/ui/fabricator-root.d.ts",
       "default": "./dist/ui/fabricator-root.js"
@@ -311,6 +439,10 @@
       "types": "./dist/hooks/use-accordion-shape.d.ts",
       "default": "./dist/hooks/use-accordion-shape.js"
     },
+    "./hooks/use-agent-chat": {
+      "types": "./dist/hooks/use-agent-chat.d.ts",
+      "default": "./dist/hooks/use-agent-chat.js"
+    },
     "./hooks/use-ai-sdk-thread": {
       "types": "./dist/hooks/use-ai-sdk-thread.d.ts",
       "default": "./dist/hooks/use-ai-sdk-thread.js"
@@ -327,6 +459,10 @@
       "types": "./dist/hooks/use-chip-presence.d.ts",
       "default": "./dist/hooks/use-chip-presence.js"
     },
+    "./hooks/use-controls": {
+      "types": "./dist/hooks/use-controls.d.ts",
+      "default": "./dist/hooks/use-controls.js"
+    },
     "./hooks/use-data-table": {
       "types": "./dist/hooks/use-data-table.d.ts",
       "default": "./dist/hooks/use-data-table.js"
@@ -339,6 +475,10 @@
       "types": "./dist/hooks/use-desktop-window.d.ts",
       "default": "./dist/hooks/use-desktop-window.js"
     },
+    "./hooks/use-editor-block-drag": {
+      "types": "./dist/hooks/use-editor-block-drag.d.ts",
+      "default": "./dist/hooks/use-editor-block-drag.js"
+    },
     "./hooks/use-editor-floating": {
       "types": "./dist/hooks/use-editor-floating.d.ts",
       "default": "./dist/hooks/use-editor-floating.js"
@@ -350,6 +490,10 @@
     "./hooks/use-event-calendar": {
       "types": "./dist/hooks/use-event-calendar.d.ts",
       "default": "./dist/hooks/use-event-calendar.js"
+    },
+    "./hooks/use-event-store": {
+      "types": "./dist/hooks/use-event-store.d.ts",
+      "default": "./dist/hooks/use-event-store.js"
     },
     "./hooks/use-kanban": {
       "types": "./dist/hooks/use-kanban.d.ts",
@@ -391,9 +535,17 @@
       "types": "./dist/hooks/use-radio-glide.d.ts",
       "default": "./dist/hooks/use-radio-glide.js"
     },
+    "./hooks/use-resource-timeline": {
+      "types": "./dist/hooks/use-resource-timeline.d.ts",
+      "default": "./dist/hooks/use-resource-timeline.js"
+    },
     "./hooks/use-scroll-region": {
       "types": "./dist/hooks/use-scroll-region.d.ts",
       "default": "./dist/hooks/use-scroll-region.js"
+    },
+    "./hooks/use-scrub": {
+      "types": "./dist/hooks/use-scrub.d.ts",
+      "default": "./dist/hooks/use-scrub.js"
     },
     "./hooks/use-slider-drag": {
       "types": "./dist/hooks/use-slider-drag.d.ts",
@@ -407,9 +559,17 @@
       "types": "./dist/hooks/use-theme-preference.d.ts",
       "default": "./dist/hooks/use-theme-preference.js"
     },
+    "./hooks/use-timeline-keys": {
+      "types": "./dist/hooks/use-timeline-keys.d.ts",
+      "default": "./dist/hooks/use-timeline-keys.js"
+    },
     "./hooks/use-toast-stack": {
       "types": "./dist/hooks/use-toast-stack.d.ts",
       "default": "./dist/hooks/use-toast-stack.js"
+    },
+    "./hooks/use-tooltip-scroll": {
+      "types": "./dist/hooks/use-tooltip-scroll.d.ts",
+      "default": "./dist/hooks/use-tooltip-scroll.js"
     },
     "./hooks/use-tooltip-travel": {
       "types": "./dist/hooks/use-tooltip-travel.d.ts",
@@ -491,9 +651,17 @@
       "types": "./dist/lib/accordion-model.d.ts",
       "default": "./dist/lib/accordion-model.js"
     },
+    "./lib/agent-client": {
+      "types": "./dist/lib/agent-client.d.ts",
+      "default": "./dist/lib/agent-client.js"
+    },
     "./lib/agent-status-model": {
       "types": "./dist/lib/agent-status-model.d.ts",
       "default": "./dist/lib/agent-status-model.js"
+    },
+    "./lib/agent-ui-message": {
+      "types": "./dist/lib/agent-ui-message.d.ts",
+      "default": "./dist/lib/agent-ui-message.js"
     },
     "./lib/app-shell-model": {
       "types": "./dist/lib/app-shell-model.d.ts",
@@ -519,9 +687,25 @@
       "types": "./dist/lib/blueprint-model.d.ts",
       "default": "./dist/lib/blueprint-model.js"
     },
+    "./lib/bot-face-acting": {
+      "types": "./dist/lib/bot-face-acting.d.ts",
+      "default": "./dist/lib/bot-face-acting.js"
+    },
+    "./lib/bot-face-body": {
+      "types": "./dist/lib/bot-face-body.d.ts",
+      "default": "./dist/lib/bot-face-body.js"
+    },
+    "./lib/bot-face-contour": {
+      "types": "./dist/lib/bot-face-contour.d.ts",
+      "default": "./dist/lib/bot-face-contour.js"
+    },
     "./lib/bot-face-eye-morph": {
       "types": "./dist/lib/bot-face-eye-morph.d.ts",
       "default": "./dist/lib/bot-face-eye-morph.js"
+    },
+    "./lib/bot-face-marks": {
+      "types": "./dist/lib/bot-face-marks.d.ts",
+      "default": "./dist/lib/bot-face-marks.js"
     },
     "./lib/bot-face-model": {
       "types": "./dist/lib/bot-face-model.d.ts",
@@ -539,13 +723,89 @@
       "types": "./dist/lib/bottom-nav-model.d.ts",
       "default": "./dist/lib/bottom-nav-model.js"
     },
+    "./lib/canvas-agent-model": {
+      "types": "./dist/lib/canvas-agent-model.d.ts",
+      "default": "./dist/lib/canvas-agent-model.js"
+    },
+    "./lib/canvas-agent-schema": {
+      "types": "./dist/lib/canvas-agent-schema.d.ts",
+      "default": "./dist/lib/canvas-agent-schema.js"
+    },
+    "./lib/canvas-anchors": {
+      "types": "./dist/lib/canvas-anchors.d.ts",
+      "default": "./dist/lib/canvas-anchors.js"
+    },
+    "./lib/canvas-arrange": {
+      "types": "./dist/lib/canvas-arrange.d.ts",
+      "default": "./dist/lib/canvas-arrange.js"
+    },
+    "./lib/canvas-automation-model": {
+      "types": "./dist/lib/canvas-automation-model.d.ts",
+      "default": "./dist/lib/canvas-automation-model.js"
+    },
+    "./lib/canvas-automation-svg": {
+      "types": "./dist/lib/canvas-automation-svg.d.ts",
+      "default": "./dist/lib/canvas-automation-svg.js"
+    },
+    "./lib/canvas-base-kinds": {
+      "types": "./dist/lib/canvas-base-kinds.d.ts",
+      "default": "./dist/lib/canvas-base-kinds.js"
+    },
     "./lib/canvas-clipboard": {
       "types": "./dist/lib/canvas-clipboard.d.ts",
       "default": "./dist/lib/canvas-clipboard.js"
     },
+    "./lib/canvas-command-model": {
+      "types": "./dist/lib/canvas-command-model.d.ts",
+      "default": "./dist/lib/canvas-command-model.js"
+    },
+    "./lib/canvas-controller": {
+      "types": "./dist/lib/canvas-controller.d.ts",
+      "default": "./dist/lib/canvas-controller.js"
+    },
+    "./lib/canvas-diagram-model": {
+      "types": "./dist/lib/canvas-diagram-model.d.ts",
+      "default": "./dist/lib/canvas-diagram-model.js"
+    },
+    "./lib/canvas-diagram-svg": {
+      "types": "./dist/lib/canvas-diagram-svg.d.ts",
+      "default": "./dist/lib/canvas-diagram-svg.js"
+    },
+    "./lib/canvas-diff": {
+      "types": "./dist/lib/canvas-diff.d.ts",
+      "default": "./dist/lib/canvas-diff.js"
+    },
+    "./lib/canvas-document": {
+      "types": "./dist/lib/canvas-document.d.ts",
+      "default": "./dist/lib/canvas-document.js"
+    },
+    "./lib/canvas-drag": {
+      "types": "./dist/lib/canvas-drag.d.ts",
+      "default": "./dist/lib/canvas-drag.js"
+    },
+    "./lib/canvas-edge-bends": {
+      "types": "./dist/lib/canvas-edge-bends.d.ts",
+      "default": "./dist/lib/canvas-edge-bends.js"
+    },
+    "./lib/canvas-edge-model": {
+      "types": "./dist/lib/canvas-edge-model.d.ts",
+      "default": "./dist/lib/canvas-edge-model.js"
+    },
+    "./lib/canvas-export-model": {
+      "types": "./dist/lib/canvas-export-model.d.ts",
+      "default": "./dist/lib/canvas-export-model.js"
+    },
+    "./lib/canvas-format": {
+      "types": "./dist/lib/canvas-format.d.ts",
+      "default": "./dist/lib/canvas-format.js"
+    },
     "./lib/canvas-geometry": {
       "types": "./dist/lib/canvas-geometry.d.ts",
       "default": "./dist/lib/canvas-geometry.js"
+    },
+    "./lib/canvas-glide": {
+      "types": "./dist/lib/canvas-glide.d.ts",
+      "default": "./dist/lib/canvas-glide.js"
     },
     "./lib/canvas-guides": {
       "types": "./dist/lib/canvas-guides.d.ts",
@@ -555,9 +815,29 @@
       "types": "./dist/lib/canvas-history.d.ts",
       "default": "./dist/lib/canvas-history.js"
     },
+    "./lib/canvas-insert": {
+      "types": "./dist/lib/canvas-insert.d.ts",
+      "default": "./dist/lib/canvas-insert.js"
+    },
+    "./lib/canvas-inspector-model": {
+      "types": "./dist/lib/canvas-inspector-model.d.ts",
+      "default": "./dist/lib/canvas-inspector-model.js"
+    },
+    "./lib/canvas-json-canvas": {
+      "types": "./dist/lib/canvas-json-canvas.d.ts",
+      "default": "./dist/lib/canvas-json-canvas.js"
+    },
     "./lib/canvas-keyboard": {
       "types": "./dist/lib/canvas-keyboard.d.ts",
       "default": "./dist/lib/canvas-keyboard.js"
+    },
+    "./lib/canvas-kit-model": {
+      "types": "./dist/lib/canvas-kit-model.d.ts",
+      "default": "./dist/lib/canvas-kit-model.js"
+    },
+    "./lib/canvas-labels": {
+      "types": "./dist/lib/canvas-labels.d.ts",
+      "default": "./dist/lib/canvas-labels.js"
     },
     "./lib/canvas-layout": {
       "types": "./dist/lib/canvas-layout.d.ts",
@@ -567,9 +847,93 @@
       "types": "./dist/lib/canvas-layout-dagre.d.ts",
       "default": "./dist/lib/canvas-layout-dagre.js"
     },
+    "./lib/canvas-layout-flow": {
+      "types": "./dist/lib/canvas-layout-flow.d.ts",
+      "default": "./dist/lib/canvas-layout-flow.js"
+    },
+    "./lib/canvas-layout-tree": {
+      "types": "./dist/lib/canvas-layout-tree.d.ts",
+      "default": "./dist/lib/canvas-layout-tree.js"
+    },
+    "./lib/canvas-live-doc": {
+      "types": "./dist/lib/canvas-live-doc.d.ts",
+      "default": "./dist/lib/canvas-live-doc.js"
+    },
+    "./lib/canvas-live-kit": {
+      "types": "./dist/lib/canvas-live-kit.d.ts",
+      "default": "./dist/lib/canvas-live-kit.js"
+    },
+    "./lib/canvas-live-model": {
+      "types": "./dist/lib/canvas-live-model.d.ts",
+      "default": "./dist/lib/canvas-live-model.js"
+    },
+    "./lib/canvas-markup-model": {
+      "types": "./dist/lib/canvas-markup-model.d.ts",
+      "default": "./dist/lib/canvas-markup-model.js"
+    },
+    "./lib/canvas-marquee": {
+      "types": "./dist/lib/canvas-marquee.d.ts",
+      "default": "./dist/lib/canvas-marquee.js"
+    },
+    "./lib/canvas-mermaid": {
+      "types": "./dist/lib/canvas-mermaid.d.ts",
+      "default": "./dist/lib/canvas-mermaid.js"
+    },
     "./lib/canvas-model": {
       "types": "./dist/lib/canvas-model.d.ts",
       "default": "./dist/lib/canvas-model.js"
+    },
+    "./lib/canvas-node-meta": {
+      "types": "./dist/lib/canvas-node-meta.d.ts",
+      "default": "./dist/lib/canvas-node-meta.js"
+    },
+    "./lib/canvas-outline": {
+      "types": "./dist/lib/canvas-outline.d.ts",
+      "default": "./dist/lib/canvas-outline.js"
+    },
+    "./lib/canvas-picker-model": {
+      "types": "./dist/lib/canvas-picker-model.d.ts",
+      "default": "./dist/lib/canvas-picker-model.js"
+    },
+    "./lib/canvas-route-index": {
+      "types": "./dist/lib/canvas-route-index.d.ts",
+      "default": "./dist/lib/canvas-route-index.js"
+    },
+    "./lib/canvas-routing": {
+      "types": "./dist/lib/canvas-routing.d.ts",
+      "default": "./dist/lib/canvas-routing.js"
+    },
+    "./lib/canvas-rules": {
+      "types": "./dist/lib/canvas-rules.d.ts",
+      "default": "./dist/lib/canvas-rules.js"
+    },
+    "./lib/canvas-safety": {
+      "types": "./dist/lib/canvas-safety.d.ts",
+      "default": "./dist/lib/canvas-safety.js"
+    },
+    "./lib/canvas-shades": {
+      "types": "./dist/lib/canvas-shades.d.ts",
+      "default": "./dist/lib/canvas-shades.js"
+    },
+    "./lib/canvas-space": {
+      "types": "./dist/lib/canvas-space.d.ts",
+      "default": "./dist/lib/canvas-space.js"
+    },
+    "./lib/canvas-stroke": {
+      "types": "./dist/lib/canvas-stroke.d.ts",
+      "default": "./dist/lib/canvas-stroke.js"
+    },
+    "./lib/canvas-structure": {
+      "types": "./dist/lib/canvas-structure.d.ts",
+      "default": "./dist/lib/canvas-structure.js"
+    },
+    "./lib/canvas-svg": {
+      "types": "./dist/lib/canvas-svg.d.ts",
+      "default": "./dist/lib/canvas-svg.js"
+    },
+    "./lib/canvas-tool-model": {
+      "types": "./dist/lib/canvas-tool-model.d.ts",
+      "default": "./dist/lib/canvas-tool-model.js"
     },
     "./lib/canvas-validation": {
       "types": "./dist/lib/canvas-validation.d.ts",
@@ -578,6 +942,30 @@
     "./lib/canvas-viewport": {
       "types": "./dist/lib/canvas-viewport.d.ts",
       "default": "./dist/lib/canvas-viewport.js"
+    },
+    "./lib/canvas-whiteboard-model": {
+      "types": "./dist/lib/canvas-whiteboard-model.d.ts",
+      "default": "./dist/lib/canvas-whiteboard-model.js"
+    },
+    "./lib/canvas-wireframe-elements": {
+      "types": "./dist/lib/canvas-wireframe-elements.d.ts",
+      "default": "./dist/lib/canvas-wireframe-elements.js"
+    },
+    "./lib/canvas-wireframe-layout": {
+      "types": "./dist/lib/canvas-wireframe-layout.d.ts",
+      "default": "./dist/lib/canvas-wireframe-layout.js"
+    },
+    "./lib/canvas-wireframe-model": {
+      "types": "./dist/lib/canvas-wireframe-model.d.ts",
+      "default": "./dist/lib/canvas-wireframe-model.js"
+    },
+    "./lib/canvas-wireframe-svg": {
+      "types": "./dist/lib/canvas-wireframe-svg.d.ts",
+      "default": "./dist/lib/canvas-wireframe-svg.js"
+    },
+    "./lib/canvas-wireframe-tree": {
+      "types": "./dist/lib/canvas-wireframe-tree.d.ts",
+      "default": "./dist/lib/canvas-wireframe-tree.js"
     },
     "./lib/carousel-model": {
       "types": "./dist/lib/carousel-model.d.ts",
@@ -699,6 +1087,10 @@
       "types": "./dist/lib/citation-model.d.ts",
       "default": "./dist/lib/citation-model.js"
     },
+    "./lib/code-editor-model": {
+      "types": "./dist/lib/code-editor-model.d.ts",
+      "default": "./dist/lib/code-editor-model.js"
+    },
     "./lib/color-model": {
       "types": "./dist/lib/color-model.d.ts",
       "default": "./dist/lib/color-model.js"
@@ -714,6 +1106,18 @@
     "./lib/context-window-model": {
       "types": "./dist/lib/context-window-model.d.ts",
       "default": "./dist/lib/context-window-model.js"
+    },
+    "./lib/control-gradient-model": {
+      "types": "./dist/lib/control-gradient-model.d.ts",
+      "default": "./dist/lib/control-gradient-model.js"
+    },
+    "./lib/control-motion-model": {
+      "types": "./dist/lib/control-motion-model.d.ts",
+      "default": "./dist/lib/control-motion-model.js"
+    },
+    "./lib/controls-model": {
+      "types": "./dist/lib/controls-model.d.ts",
+      "default": "./dist/lib/controls-model.js"
     },
     "./lib/data-table-model": {
       "types": "./dist/lib/data-table-model.d.ts",
@@ -734,6 +1138,10 @@
     "./lib/device-model": {
       "types": "./dist/lib/device-model.d.ts",
       "default": "./dist/lib/device-model.js"
+    },
+    "./lib/editor-blocks": {
+      "types": "./dist/lib/editor-blocks.d.ts",
+      "default": "./dist/lib/editor-blocks.js"
     },
     "./lib/editor-commands": {
       "types": "./dist/lib/editor-commands.d.ts",
@@ -810,6 +1218,10 @@
     "./lib/folder-model": {
       "types": "./dist/lib/folder-model.d.ts",
       "default": "./dist/lib/folder-model.js"
+    },
+    "./lib/frame-scheduler": {
+      "types": "./dist/lib/frame-scheduler.d.ts",
+      "default": "./dist/lib/frame-scheduler.js"
     },
     "./lib/hold-button-model": {
       "types": "./dist/lib/hold-button-model.d.ts",
@@ -891,9 +1303,45 @@
       "types": "./dist/lib/message-model.d.ts",
       "default": "./dist/lib/message-model.js"
     },
+    "./lib/message-scroller-commands": {
+      "types": "./dist/lib/message-scroller-commands.d.ts",
+      "default": "./dist/lib/message-scroller-commands.js"
+    },
+    "./lib/message-scroller-components": {
+      "types": "./dist/lib/message-scroller-components.d.ts",
+      "default": "./dist/lib/message-scroller-components.js"
+    },
+    "./lib/message-scroller-controller": {
+      "types": "./dist/lib/message-scroller-controller.d.ts",
+      "default": "./dist/lib/message-scroller-controller.js"
+    },
     "./lib/message-scroller-controls-model": {
       "types": "./dist/lib/message-scroller-controls-model.d.ts",
       "default": "./dist/lib/message-scroller-controls-model.js"
+    },
+    "./lib/message-scroller-geometry": {
+      "types": "./dist/lib/message-scroller-geometry.d.ts",
+      "default": "./dist/lib/message-scroller-geometry.js"
+    },
+    "./lib/message-scroller-refs": {
+      "types": "./dist/lib/message-scroller-refs.d.ts",
+      "default": "./dist/lib/message-scroller-refs.js"
+    },
+    "./lib/message-scroller-render": {
+      "types": "./dist/lib/message-scroller-render.d.ts",
+      "default": "./dist/lib/message-scroller-render.js"
+    },
+    "./lib/message-scroller-stores": {
+      "types": "./dist/lib/message-scroller-stores.d.ts",
+      "default": "./dist/lib/message-scroller-stores.js"
+    },
+    "./lib/message-scroller-types": {
+      "types": "./dist/lib/message-scroller-types.d.ts",
+      "default": "./dist/lib/message-scroller-types.js"
+    },
+    "./lib/message-scroller-utils": {
+      "types": "./dist/lib/message-scroller-utils.d.ts",
+      "default": "./dist/lib/message-scroller-utils.js"
     },
     "./lib/model-picker-model": {
       "types": "./dist/lib/model-picker-model.d.ts",
@@ -903,9 +1351,17 @@
       "types": "./dist/lib/morph-island-model.d.ts",
       "default": "./dist/lib/morph-island-model.js"
     },
+    "./lib/motion-policy": {
+      "types": "./dist/lib/motion-policy.d.ts",
+      "default": "./dist/lib/motion-policy.js"
+    },
     "./lib/multi-select-model": {
       "types": "./dist/lib/multi-select-model.d.ts",
       "default": "./dist/lib/multi-select-model.js"
+    },
+    "./lib/network": {
+      "types": "./dist/lib/network.d.ts",
+      "default": "./dist/lib/network.js"
     },
     "./lib/number-roll-model": {
       "types": "./dist/lib/number-roll-model.d.ts",
@@ -958,6 +1414,10 @@
     "./lib/record-view-model": {
       "types": "./dist/lib/record-view-model.d.ts",
       "default": "./dist/lib/record-view-model.js"
+    },
+    "./lib/resource-timeline-model": {
+      "types": "./dist/lib/resource-timeline-model.d.ts",
+      "default": "./dist/lib/resource-timeline-model.js"
     },
     "./lib/scroll-model": {
       "types": "./dist/lib/scroll-model.d.ts",
@@ -1023,6 +1483,18 @@
       "types": "./dist/lib/submenu-aim-model.d.ts",
       "default": "./dist/lib/submenu-aim-model.js"
     },
+    "./lib/sweep-layers": {
+      "types": "./dist/lib/sweep-layers.d.ts",
+      "default": "./dist/lib/sweep-layers.js"
+    },
+    "./lib/sweep-light": {
+      "types": "./dist/lib/sweep-light.d.ts",
+      "default": "./dist/lib/sweep-light.js"
+    },
+    "./lib/sweep-model": {
+      "types": "./dist/lib/sweep-model.d.ts",
+      "default": "./dist/lib/sweep-model.js"
+    },
     "./lib/syntax-highlight-model": {
       "types": "./dist/lib/syntax-highlight-model.d.ts",
       "default": "./dist/lib/syntax-highlight-model.js"
@@ -1058,6 +1530,10 @@
     "./lib/time-wheel-model": {
       "types": "./dist/lib/time-wheel-model.d.ts",
       "default": "./dist/lib/time-wheel-model.js"
+    },
+    "./lib/timeline-axis-model": {
+      "types": "./dist/lib/timeline-axis-model.d.ts",
+      "default": "./dist/lib/timeline-axis-model.js"
     },
     "./lib/toast-stack-model": {
       "types": "./dist/lib/toast-stack-model.d.ts",
@@ -1106,6 +1582,10 @@
     "./markdown": {
       "types": "./dist/ui/markdown.d.ts",
       "default": "./dist/ui/markdown.js"
+    },
+    "./markdown-image": {
+      "types": "./dist/ui/markdown-image.d.ts",
+      "default": "./dist/ui/markdown-image.js"
     },
     "./marker": {
       "types": "./dist/ui/marker.d.ts",
@@ -1247,6 +1727,30 @@
       "types": "./dist/ui/resizable.d.ts",
       "default": "./dist/ui/resizable.js"
     },
+    "./resource-timeline": {
+      "types": "./dist/ui/resource-timeline.d.ts",
+      "default": "./dist/ui/resource-timeline.js"
+    },
+    "./resource-timeline-drag": {
+      "types": "./dist/ui/resource-timeline-drag.d.ts",
+      "default": "./dist/ui/resource-timeline-drag.js"
+    },
+    "./resource-timeline-event": {
+      "types": "./dist/ui/resource-timeline-event.d.ts",
+      "default": "./dist/ui/resource-timeline-event.js"
+    },
+    "./resource-timeline-grid": {
+      "types": "./dist/ui/resource-timeline-grid.d.ts",
+      "default": "./dist/ui/resource-timeline-grid.js"
+    },
+    "./resource-timeline-header": {
+      "types": "./dist/ui/resource-timeline-header.d.ts",
+      "default": "./dist/ui/resource-timeline-header.js"
+    },
+    "./resource-timeline-row": {
+      "types": "./dist/ui/resource-timeline-row.d.ts",
+      "default": "./dist/ui/resource-timeline-row.js"
+    },
     "./sankey-chart": {
       "types": "./dist/ui/sankey-chart.d.ts",
       "default": "./dist/ui/sankey-chart.js"
@@ -1310,6 +1814,10 @@
     "./stepper": {
       "types": "./dist/ui/stepper.d.ts",
       "default": "./dist/ui/stepper.js"
+    },
+    "./sweep": {
+      "types": "./dist/ui/sweep.d.ts",
+      "default": "./dist/ui/sweep.js"
     },
     "./switch": {
       "types": "./dist/ui/switch.d.ts",
@@ -1428,18 +1936,17 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@dagrejs/dagre": "3.1.4",
+    "@dagrejs/dagre": "3.1.5",
     "@date-fns/tz": "1.5.0",
-    "@dnd-kit/abstract": "0.5.3",
-    "@dnd-kit/dom": "0.5.3",
-    "@dnd-kit/react": "0.5.3",
+    "@dnd-kit/abstract": "0.5.4",
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/react": "0.5.4",
     "@fabricator-ui/icons": "workspace:*",
     "@fabricator-ui/theme": "workspace:*",
-    "@fullcalendar/react": "7.1.5",
-    "@shadcn/react": "0.3.1",
-    "@tanstack/react-table": "9.3.1",
-    "@tanstack/react-virtual": "3.14.32",
-    "@xyflow/react": "13.0.3",
+    "@fullcalendar/react": "7.2.0",
+    "@tanstack/react-table": "9.3.8",
+    "@tanstack/react-virtual": "3.15.4",
+    "@xyflow/react": "13.1.0",
     "class-variance-authority": "0.7.1",
     "cmdk": "1.1.1",
     "cn": "0.5.2",
@@ -1450,14 +1957,24 @@
     "embla-carousel-react": "8.6.0",
     "input-otp": "1.5.0",
     "next-themes": "0.4.6",
-    "react-day-picker": "10.0.2",
-    "react-resizable-panels": "4.27.1",
+    "react-day-picker": "10.0.3",
+    "react-resizable-panels": "4.28.1",
     "refractor": "5.0.0",
     "sonner": "2.0.8",
     "voice-glow": "0.5.0"
   },
   "peerDependencies": {
     "react": ">=19.0.0",
-    "react-dom": ">=19.0.0"
+    "react-dom": ">=19.0.0",
+    "@ai-sdk/react": "^4.0.217",
+    "ai": "^7.1.21"
+  },
+  "peerDependenciesMeta": {
+    "@ai-sdk/react": {
+      "optional": true
+    },
+    "ai": {
+      "optional": true
+    }
   }
 }

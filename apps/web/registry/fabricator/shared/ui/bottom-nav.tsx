@@ -30,6 +30,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/__base__/lib/fluid-hover"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
@@ -131,7 +132,7 @@ function measureAccessoryEnd(nav: HTMLElement, row: HTMLElement) {
 }
 
 function readMoveTiming(element: HTMLElement) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (isMotionReduced()) {
     return null
   }
   const style = getComputedStyle(element)
@@ -409,6 +410,24 @@ function BottomNav({
     }
   })
 
+  // Clusters grow in as they arrive, but the ones the bar mounts with are
+  // simply there: the bar renders holding still (data-instant), so not even a
+  // server-rendered page plays their entrance, and lets go two frames after
+  // it mounts.
+  React.useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    // No write when the markup holds it; back on after a StrictMode remount.
+    nav.toggleAttribute("data-instant", true)
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => nav.removeAttribute("data-instant"))
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      nav.removeAttribute("data-instant")
+    }
+  }, [])
+
   // Measured again once a cluster at the end settles, and when the row or a
   // cluster changes size without a render: a window resize, new content.
   const hasAccessory = accessories.length > 0
@@ -463,6 +482,7 @@ function BottomNav({
         data-labels={labels}
         data-mode={mode}
         data-unfolding={isUnfolding ? "" : undefined}
+        data-instant=""
         className={cn(
           "cn-bottom-nav group/bottom-nav relative isolate flex max-w-full flex-col",
           className
@@ -528,10 +548,9 @@ function BottomNavCluster({
 }) {
   React.useEffect(() => {
     if (!isLeaving) return
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     const timer = window.setTimeout(
       () => onExited(clusterKey),
-      reduced.matches ? 0 : EXIT_FALLBACK_MS
+      isMotionReduced() ? 0 : EXIT_FALLBACK_MS
     )
     return () => window.clearTimeout(timer)
   }, [isLeaving, clusterKey, onExited])
@@ -797,7 +816,8 @@ BottomNavGroup.bottomNavPart = "group" as const
 /**
  * A command in the bar. Icon only by default, named by `label`; `showLabel`
  * makes it a text button. `prominent` tints it as the page's primary
- * action: one per bar. `pending` holds a spinner in the icon's place.
+ * action: one per bar. `pending` holds a spinner in the icon's place, or the
+ * label's without one, at the same size.
  * Compose a menu trigger or a link with `render`.
  */
 function BottomNavAction({
@@ -824,6 +844,9 @@ function BottomNavAction({
   // holds what the badge shows.
   const count = getBottomNavBadge(badge)
   const name = count?.kind === "count" ? `${label} ${count.text}` : label
+  // With no icon to stand in for, the spinner takes the label's place, and
+  // the label keeps its room.
+  const isLabelHidden = pending && !icon
   return useRender({
     defaultTagName: "button",
     render,
@@ -839,7 +862,7 @@ function BottomNavAction({
         ),
         children: (
           <>
-            {(icon || pending) && (
+            {icon && (
               <span
                 data-slot="bottom-nav-action-icon"
                 aria-hidden
@@ -849,7 +872,12 @@ function BottomNavAction({
                 <BottomNavBadgeMark badge={badge} />
               </span>
             )}
-            {showLabel && <span>{label}</span>}
+            {showLabel && (
+              <span className={cn(isLabelHidden && "opacity-0")}>{label}</span>
+            )}
+            {isLabelHidden && (
+              <Spinner aria-hidden className="absolute inset-0 m-auto" />
+            )}
             <BottomNavBadgeText badge={badge} />
           </>
         ),

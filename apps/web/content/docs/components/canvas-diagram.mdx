@@ -1,0 +1,228 @@
+---
+title: Canvas Diagram
+description: Shapes, tables, mind maps, swimlanes and system icons for the Canvas, with the tools and lines that draw diagrams.
+component: true
+---
+
+<ComponentPreview name="canvas-diagram-flowchart" type="frame" fit={560} wide />
+
+Press R and drag to draw a box, then type its words. Press L and drag from one shape to another to join them: the line finds its way round what's in between, and slides along a shape's edge as either one moves. Double-click a shape to change its words, or press its colour in the bar over it.
+
+Canvas Diagram is a kit for the [Canvas](/docs/components/canvas). It brings fourteen shapes, text and notes, tables with rows that connect, topics that arrange themselves, frames, lanes and twelve system icons. That's enough for a flowchart, an entity diagram, a state machine, an org chart, a mind map or a map of a system.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-diagram
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Add Canvas.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-diagram.tsx"
+  title="components/ui/canvas-diagram.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-diagram-model.ts"
+  title="lib/canvas-diagram-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-diagram-svg.ts"
+  title="lib/canvas-diagram-svg.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-layout-tree.ts"
+  title="lib/canvas-layout-tree.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { diagramKit } from "@/components/ui/canvas-diagram"
+```
+
+```tsx
+const kits = [diagramKit]
+
+const nodes = [
+  { id: "idea", type: "pill", position: { x: 0, y: 0 }, data: { text: "Idea" } },
+  {
+    id: "useful",
+    type: "diamond",
+    position: { x: 200, y: 0 },
+    color: "orange",
+    data: { text: "Worth a try?" },
+  },
+]
+const edges = [
+  { id: "1", source: "idea", target: "useful", markers: { end: "arrow" } },
+]
+
+<Canvas
+  kits={kits}
+  defaultNodes={nodes}
+  defaultEdges={edges}
+  className="h-[560px]"
+/>
+```
+
+A kit with tools puts them in a toolbar at the bottom of the canvas. Add [Canvas Export](/docs/components/canvas-export) to save a diagram as SVG, PNG or Mermaid, and to paste a Mermaid diagram in.
+
+## What it brings
+
+| `type`                                                                                                                                                        | `data`            | Description                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------- |
+| `rectangle`, `square`, `pill`, `diamond`, `ellipse`, `parallelogram`, `hexagon`, `cylinder`, `document`, `trapezoid`, `triangle`, `cloud`, `actor`, `bracket` | `{ text }`        | A shape as big as its words until someone sizes it                   |
+| `text`                                                                                                                                                        | `{ text, size }`  | Words with nothing round them; `size` is `sm`, `md`, `lg` or `xl`    |
+| `note`                                                                                                                                                        | `{ text }`        | A note on paper in its colour                                        |
+| `table`                                                                                                                                                       | `{ title, rows }` | An entity: each row is `{ id, name, type?, key? }` with its own port |
+| `topic`                                                                                                                                                       | `{ text }`        | A part of a mind map, which arranges itself                          |
+| `icon`                                                                                                                                                        | `{ icon, label }` | A part of a system, such as `server`, `database` or `queue`          |
+| `group`, `lane`                                                                                                                                               | `{ label }`       | A frame or a swimlane other shapes sit in and move with              |
+
+A line between two shapes is `orthogonal` with an arrow at its end. `relation` joins tables with crow's feet, and `branch` joins topics. Set how any line looks on the edge itself:
+
+```tsx
+{
+  id: "orders-customers",
+  type: "relation",
+  source: "orders",
+  sourceHandle: "customer_id", // the row's id
+  target: "customers",
+  targetHandle: "id",
+  markers: { start: "many", end: "one" },
+}
+```
+
+`line` takes a `dash`, a `width` and a `color`, `markers` what each end shows, and `labels` words for the start, the middle and the end. See [Connections](/docs/advanced/canvas/connections).
+
+## Examples
+
+### Entity diagram
+
+Each relation joins the exact rows. Enter goes into a table, the arrows walk its rows, and ⌥↑ and ⌥↓ move one.
+
+<ComponentPreview name="canvas-diagram-entities" type="frame" fit={520} wide />
+
+### Mind map
+
+With a topic selected, Tab adds one under it and Enter one beside it. The tree makes room each time.
+
+<ComponentPreview name="canvas-diagram-mind-map" type="frame" fit={520} wide />
+
+### State machine
+
+A line can leave a state and come back to it.
+
+<ComponentPreview name="canvas-diagram-states" type="frame" fit={520} wide />
+
+### Org chart
+
+<ComponentPreview name="canvas-diagram-org-chart" type="frame" fit={520} wide />
+
+### System map
+
+Icons in frames, with dashed lines for what happens later.
+
+<ComponentPreview name="canvas-diagram-system" type="frame" fit={520} wide />
+
+### In a page
+
+The same shapes with `mode="static"`, the way a diagram sits in docs.
+
+<ComponentPreview name="canvas-diagram-static" previewClassName="h-auto" />
+
+## Your own words and shapes
+
+`createDiagramKit` leaves out what an app has no use for and takes other words:
+
+```tsx
+const kits = [
+  createDiagramKit({
+    exclude: ["topic", "table", "lane"],
+    labels: { note: "Sticky note" },
+  }),
+]
+```
+
+`exclude` takes kinds, tools and commands by id. To add a shape, put a kit of your own after it, with a kind that has an `outline`: a path in the node's own size. The canvas draws it, clips it, attaches lines to it and exports it. See [Build a kit](/docs/advanced/canvas/kits).
+
+```tsx
+const flag = defineCanvasNode({
+  type: "flag",
+  label: "Flag",
+  data: { text: "" },
+  text: "text",
+  size: { width: 160, height: 96 },
+  anchors: "outline",
+  isColorable: true,
+  resize: true,
+  outline: ({ width, height }) => ({
+    path: `M0 0H${width}L${width - 24} ${height / 2}L${width} ${height}H0Z`,
+  }),
+  inset: { right: 0.2 },
+})
+```
+
+## API Reference
+
+### createDiagramKit
+
+| Option    | Type                     | Description                                   |
+| --------- | ------------------------ | --------------------------------------------- |
+| `exclude` | `string[]`               | Kinds, tools and commands to leave out, by id |
+| `labels`  | `Partial<DiagramLabels>` | Every word it shows, for another language     |
+
+`diagramKit` is `createDiagramKit()`.
+
+### Tools
+
+| Tool         | Key | A press                       | A drag                              |
+| ------------ | --- | ----------------------------- | ----------------------------------- |
+| Rectangle    | R   | A shape of the usual size     | A shape that size                   |
+| Other shapes |     | The same, from the shape menu | The same                            |
+| Text         | T   | Words, ready to type          |                                     |
+| Note         | N   | A note, ready to type         |                                     |
+| Line         | L   |                               | A line from one shape to another    |
+| Frame        | F   | An empty frame                | A frame round what's inside the box |
+
+Enter places any of them in free space without a pointer. A tool goes back to Select after one use; press its key twice to keep it.
+
+### Commands
+
+`change-shape`, `line-style`, `line-ends`, `add-row`, `add-topic` (Tab), `add-topic-beside` (Enter) and `delete-branch`, in the menus and the bar over the selection.
+
+## Accessibility
+
+- A shape is named by its words, a table by its title, and a line's label is read with the connection it's on.
+- Every shape can be placed, named, connected, moved and aligned from the keyboard. In a mind map Tab adds a topic; press Escape first and Tab leaves the canvas.
+- The rows of a table are reached with Enter and the arrow keys, and each says its name, type and key.
+- Colours come from the palette, with words that keep 4.5:1 on every one of them in light and dark.

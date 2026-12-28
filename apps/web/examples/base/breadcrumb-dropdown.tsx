@@ -30,7 +30,9 @@ export function BreadcrumbDropdown() {
         <BreadcrumbItem>
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<button className="flex items-center gap-1" />}
+              render={
+                <button className="flex items-center gap-(--density-gap-4)" />
+              }
             >
               Components
               <ChevronDownIcon

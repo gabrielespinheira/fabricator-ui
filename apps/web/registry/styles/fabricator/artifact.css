@@ -1,16 +1,16 @@
 /* MARK: Artifact */
 
 /* The frame a chat component draws in: a quiet surface card like Tool
-     Approval's, so the app's media reads as part of the reply. Compact cards
-     tighten for lists. */
+     Approval's, or nothing at all around a picture, which is its own surface.
+     Compact cards tighten for lists. */
 .cn-artifact {
-  @apply gap-(--density-8) rounded-(--radius-surface) bg-surface-2 p-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 data-[display=fullscreen]:h-full data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=fullscreen]:ring-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[display=panel]:ring-0 data-[display=pip]:gap-0 data-[display=pip]:rounded-none data-[display=pip]:bg-transparent data-[display=pip]:p-0 data-[display=pip]:ring-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4);
+  @apply gap-(--density-8) rounded-(--radius-surface) bg-surface-2 p-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 data-[display=fullscreen]:h-full data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=fullscreen]:ring-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[display=panel]:ring-0 data-[display=pip]:gap-0 data-[display=pip]:rounded-none data-[display=pip]:bg-transparent data-[display=pip]:p-0 data-[display=pip]:ring-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4) data-[status=skipped]:rounded-none data-[status=skipped]:bg-transparent data-[status=skipped]:p-0 data-[status=skipped]:ring-0 data-[variant=plain]:gap-(--density-4) data-[variant=plain]:rounded-none data-[variant=plain]:bg-transparent data-[variant=plain]:p-0 data-[variant=plain]:ring-0;
 }
 
 /* Title row: icon, words, then the pager and the moves. In the dock the
      card is only its content. */
 .cn-artifact-header {
-  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden in-data-[status=skipped]:px-0 in-data-[variant=plain]:px-0;
 }
 
 .cn-artifact-icon {
@@ -18,7 +18,11 @@
 }
 
 .cn-artifact-title {
-  @apply font-medium text-foreground data-live:text-muted-foreground data-live:[--shimmer-color:var(--foreground)];
+  @apply font-medium text-foreground in-data-[status=skipped]:font-normal in-data-[status=skipped]:text-muted-foreground data-live:text-muted-foreground data-live:[--shimmer-color:var(--foreground)];
+}
+
+.cn-artifact-title-note {
+  @apply font-normal text-muted-foreground;
 }
 
 .cn-artifact-description {
@@ -44,21 +48,31 @@
   @apply rounded-(--radius-card) in-data-[display=fullscreen]:min-h-0 in-data-[display=fullscreen]:flex-1 in-data-[display=pip]:rounded-(--radius-card) data-pending:bg-muted;
 }
 
+/* What it waits on or what went wrong, in the middle of the box, so every
+     state is the picture's size. */
+.cn-artifact-state {
+  @apply gap-(--density-12) p-(--density-16) text-muted-foreground;
+}
+
+.cn-artifact-state-text {
+  @apply max-w-60 text-balance [--shimmer-color:var(--foreground)] in-[[role=alert]]:text-foreground;
+}
+
 .cn-artifact-progress {
-  @apply h-(--density-2) bg-foreground/10;
+  @apply h-(--density-2) overflow-hidden bg-foreground/10;
 }
 
 .cn-artifact-progress-bar {
-  @apply bg-primary transition-[width] duration-move ease-move motion-reduce:transition-none;
+  @apply meter-fill bg-primary-mark transition-[translate] duration-move ease-move;
 }
 
 .cn-artifact-footer {
-  @apply gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden;
+  @apply gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden in-data-[variant=plain]:px-0 in-data-[variant=plain]:pt-(--density-8);
 }
 
 /* Failed, stopped, denied, or waiting: a line under the body. */
 .cn-artifact-notice {
-  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive data-[tone=waiting]:text-foreground;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive-text data-[tone=waiting]:text-foreground;
 }
 
 /* The run's mark before the words, the size of a row's icon. */

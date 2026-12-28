@@ -8,7 +8,7 @@ import { HoldButton } from "@/styles/base-fabricator/ui/hold-button"
 export function HoldButtonDemo() {
   const [deleted, setDeleted] = React.useState(0)
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-(--density-gap-12)">
       <HoldButton
         variant="destructive"
         onHoldComplete={() => setDeleted((count) => count + 1)}

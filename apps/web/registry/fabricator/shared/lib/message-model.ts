@@ -104,10 +104,31 @@ function getMessageTextSegments({
   return segments
 }
 
+/**
+ * Whether the text's own line breaks already pass the limit. A pasted log then
+ * folds from its first drawing; text that only wraps has to be measured.
+ */
+function hasMoreLines(
+  segments: readonly MessageTextSegment[],
+  maxLines: number
+) {
+  const text = segments
+    .map((segment) =>
+      segment.type === "text" ? segment.text : segment.mention.label
+    )
+    .join("")
+  return text.trimEnd().split("\n").length > maxLines
+}
+
 /** Whether text clamped to a height holds more than it shows. */
 function isMessageTextClipped(scrollHeight: number, clientHeight: number) {
   return scrollHeight - clientHeight > 1
 }
 
-export { getMessageTextSegments, isMessageTextClipped, MESSAGE_TEXT_MAX_LINES }
+export {
+  getMessageTextSegments,
+  hasMoreLines,
+  isMessageTextClipped,
+  MESSAGE_TEXT_MAX_LINES,
+}
 export type { MessageMentionData, MessageTextPart, MessageTextSegment }

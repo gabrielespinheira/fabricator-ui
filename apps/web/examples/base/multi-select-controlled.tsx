@@ -20,7 +20,7 @@ export function MultiSelectControlled() {
   const [value, setValue] = React.useState<string[]>(["Bug", "Performance"])
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-12)">
       <MultiSelect items={labels} value={value} onValueChange={setValue}>
         <MultiSelectTrigger>
           <MultiSelectValue />
@@ -37,7 +37,7 @@ export function MultiSelectControlled() {
           </MultiSelectList>
         </MultiSelectContent>
       </MultiSelect>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-(--density-gap-12)">
         <p className="type-sm text-muted-foreground" aria-live="polite">
           {value.length} selected
         </p>

@@ -3,12 +3,16 @@
 // have no meaning here, so it's a file of its own; the options and the sample
 // navigation are the web file's.
 
+import {
+  NATIVE_ICONS_PACKAGE,
+  toThemedNativeIconsImports,
+} from "@/registry/fabricator/fabricator-icons"
+
 import { NATIVE_APP_SHELL_ROOT } from "./app-shell-root-source"
 import { normalizeInstallOptions } from "./app-shell-source"
 import type { PlaygroundOptions } from "./options"
 
 const REGISTRY = "@/registry/native"
-const ICONS_PACKAGE = "@fabricator-ui/icons-react-native"
 
 const blank = (line: string) => line.trim() === ""
 
@@ -35,7 +39,14 @@ export function getNativeAppShellDependencies(options: PlaygroundOptions) {
   ].map((name) => `@fabricator/${name}`)
 }
 
-const ICONS = ["BoxIcon", "HomeIcon", "InboxIcon", "SettingsIcon", "UsersIcon"]
+/** Each icon and the module its themed version comes from. */
+const ICON_MODULES = new Map([
+  ["BoxIcon", "box"],
+  ["HomeIcon", "house"],
+  ["InboxIcon", "inbox"],
+  ["SettingsIcon", "settings"],
+  ["UsersIcon", "users"],
+])
 
 function usesText(options: PlaygroundOptions) {
   return (
@@ -67,7 +78,7 @@ function buildImports(options: PlaygroundOptions) {
     ...(options.collapse === "none" ? [] : ["SidebarTrigger"]),
   ]
   return [
-    ...importLines(ICONS, ICONS_PACKAGE),
+    ...importLines([...ICON_MODULES.keys()], NATIVE_ICONS_PACKAGE),
     "",
     ...importLines(nav, `${REGISTRY}/ui/app-nav`),
     ...importLines(shell, `${REGISTRY}/ui/app-shell`),
@@ -336,8 +347,12 @@ export function buildNativeAppShellSource(rawOptions: PlaygroundOptions) {
   ].join("\n")
 }
 
-export function buildNativeAppShellItem(rawOptions: PlaygroundOptions) {
+export function buildNativeAppShellItem(
+  rawOptions: PlaygroundOptions,
+  { themedIcons = false } = {}
+) {
   const options = normalizeInstallOptions(rawOptions)
+  const source = buildNativeAppShellSource(options)
   return {
     $schema: "https://fabricator.sharphaw.com/schema/registry-item.json",
     name: "app-shell-layout",
@@ -345,13 +360,15 @@ export function buildNativeAppShellItem(rawOptions: PlaygroundOptions) {
     title: "App Shell layout",
     description:
       "An App Shell written out from your settings, for React Native.",
-    dependencies: [ICONS_PACKAGE],
+    dependencies: [NATIVE_ICONS_PACKAGE],
     registryDependencies: getNativeAppShellDependencies(options),
     files: [
       {
         path: "registry/native/blocks/app-shell-layout/app-shell-layout.tsx",
         type: "registry:component" as const,
-        content: buildNativeAppShellSource(options),
+        content: themedIcons
+          ? toThemedNativeIconsImports(source, ICON_MODULES)
+          : source,
       },
       {
         path: "registry/native/blocks/app-shell-layout/app-shell-root.tsx",

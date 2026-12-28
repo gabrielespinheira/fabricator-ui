@@ -1,20 +1,24 @@
 ---
 title: "Canvas connections"
-description: "Typed handles, connection rules with reasons, keyboard and menu connect, and connections that wait on a server."
+description: "Typed handles, connection rules with reasons, how a line looks, keyboard and menu connect, and connections that wait on a server."
 ---
 
-<ComponentPreview name="canvas-validation" type="frame" fit wide />
+<ComponentPreview name="canvas-validation" type="frame" fit={384} wide />
 
-A handle's `produces` and `accepts` are value types. A connection lands only where they match (`accepts={["*"]}` takes anything), and `max` caps how many connections a handle takes. While a connection is dragged every handle shows; the one under the pointer fills with the primary colour, or turns red with the line dashed when it can't take it.
+A handle's `produces` and `accepts` are value types. A connection lands only where they match (`accepts={["*"]}` takes anything), and `max` caps how many connections a handle takes. While a connection is dragged every handle shows; the one under the pointer fills with the primary colour, or turns red with the line dashed when it can't take it, and the reason shows beside it.
 
 ```tsx
 <CanvasHandle kind="source" side="right" produces="image" />
 <CanvasHandle kind="target" side="left" accepts={["text", "image"]} max={1} />
 ```
 
-A connection runs from port to port: it starts and ends on the node's edge, and a port with a connection stays filled so the two read as plugged together. An empty port shows when you point at its node or select it. Set `marker: "arrow"` on an edge, or in `edgeDefaults`, for an arrowhead at its target, as process diagrams draw them.
+A kind made with `defineCanvasNode` lists the same as `ports`. A shape has none: with `anchors: "outline"` a line meets it anywhere on its edge.
 
-The canvas also refuses a node connecting to itself (`allowSelfLoops` allows it), a connection that already exists, and, with `allowCycles={false}`, one that would close a loop. Add your own rule with `validateConnection`: return `true`, or the reason as a string.
+A connection runs from port to port: it starts and ends on the node's edge, and a port with a connection stays filled so the two read as plugged together. An empty port shows when you point at its node or select it.
+
+## Rules
+
+The canvas refuses a node connecting to itself (`allowSelfLoops` allows it), a connection that already exists, and, with `allowCycles={false}`, one that would close a loop. Add your own rule with `validateConnection`: return `true`, or the reason as a string.
 
 ```tsx
 <Canvas
@@ -27,8 +31,38 @@ The canvas also refuses a node connecting to itself (`allowSelfLoops` allows it)
 />
 ```
 
-Dropping a connection on a node's body connects to its first handle that takes it. Dropping it on empty canvas calls `onConnectToPane` with the point and the handle it came from, so you can open the library there and create the next step already connected.
+A rule that travels with your kinds, and also sees moves, edits and pastes, goes in a [kit](/docs/advanced/canvas/kits#a-rule).
 
-From the keyboard, focus a node and press C, or choose Connect to… in its menu: a list of every handle that can take the connection, grouped by the node's outputs, nearest first. This is also the way to connect on a phone.
+## Making one
+
+Dropping a connection on a node's body connects to its first handle that takes it. Dropping it on empty canvas opens the kinds that fit, and the one you pick arrives connected. `onConnectToPane` takes over from that picker, with the point and the handle it came from.
+
+Point at a line for a + that puts a step on it. `onEdgeInsert` takes over from that one. Drag an end of a line to another handle to move it, and drag its middle to bend it; Remove bends in its menu lets it find its own way again.
+
+From the keyboard, focus a node and press C, or choose Connect to… in its menu: a list of every handle on the other side, what fits first and nearest first. One that can't take the connection is off, with the reason. This is also the way to connect on a phone.
+
+## How a line looks
+
+```tsx
+{
+  id: "invoice-paid",
+  source: "invoice",
+  target: "paid",
+  type: "orthogonal",
+  label: "Paid",
+  line: { dash: "dashed", width: "thin", color: "green" },
+  markers: { start: "circle", end: "arrow" },
+}
+```
+
+- **`type`:** `bezier`, `smoothstep`, `step` and `straight` go directly. `orthogonal` goes round the nodes in between and finds its way again as they move.
+- **`line`:** `dash`, `width` and a `color` from the palette, which follows the theme.
+- **`markers`:** `arrow`, `triangle`, `diamond`, `circle`, `bar`, and `one`, `many`, `zero-or-one` and `zero-or-many` for entity diagrams. `marker: "arrow"` is short for one at the target.
+- **`label`:** words in the middle. `labels` adds a word at each end.
+- **`state`:** `flowing`, `taken` or `skipped`, for a run.
+
+`edgeDefaults` sets any of these for every new line, and a kit's `defineCanvasEdge` names a type of line with its own.
+
+## Waiting on a server
 
 `onConnect` can return a promise. The edge shows at once, faded, until it settles; a rejection removes it and raises a toast with Retry.

@@ -17,6 +17,7 @@ import {
 } from "@/registry/fabricator/shared/lib/mention-model"
 import {
   getMessageTextSegments,
+  hasMoreLines,
   MESSAGE_TEXT_MAX_LINES,
   type MessageMentionData,
   type MessageTextPart,
@@ -307,6 +308,7 @@ function MessageFooter({
         data-align={align}
         data-ghost={hasGhost}
         data-reveal={reveal}
+        data-revealed={isShown}
         pointerEvents={isShown ? "auto" : "none"}
         className={cn(
           "cn-message-footer max-w-full min-w-0 flex-row items-center",
@@ -610,7 +612,6 @@ function MessageText({
   /** Lines shown before the text folds; `false` never folds. */
   maxLines?: number | false
 }) {
-  const [isClipped, setClipped] = React.useState(false)
   const [isExpanded, setExpanded] = React.useState(false)
   const lineLimit = maxLines === false ? 0 : maxLines
   const canFold = lineLimit > 0
@@ -624,6 +625,9 @@ function MessageText({
         isKnownMention,
       }),
     [children, parts, sigilKey, isKnownMention]
+  )
+  const [isClipped, setClipped] = React.useState(() =>
+    hasMoreLines(segments, lineLimit || Infinity)
   )
   const content = segments.map((segment, index) =>
     segment.type === "text" ? (

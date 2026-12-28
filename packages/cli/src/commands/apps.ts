@@ -11,6 +11,7 @@ import {
 } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
+import { runRegistry } from "../registry/run"
 import { addLookOptions, hasLookFlags, lookFromFlags } from "../setup/flags"
 import { addDesktopWindowToLayout } from "../setup/layout-window"
 import { getPackageOnlyDirectory } from "../setup/package-install"
@@ -20,7 +21,6 @@ import { detectFramework } from "../utils/frameworks"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE } from "../utils/names"
 import { detectPackageManager } from "../utils/package-manager"
-import { runShadcn } from "../utils/shadcn"
 import { getBaseUrl } from "../utils/urls"
 import { findWorkspaceRoot } from "../utils/workspace"
 import { fail, resolveCwd } from "./shared"
@@ -162,7 +162,7 @@ async function addDesktop(root: string, runtime: DesktopRuntime) {
   }
   const webDir = path.join(root, "apps/web")
   if (setup.distribution === "package") return context.notes
-  await runShadcn([
+  await runRegistry([
     "add",
     "@fabricator/desktop-window",
     "--yes",

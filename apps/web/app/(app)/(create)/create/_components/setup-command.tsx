@@ -1,11 +1,8 @@
-"use client"
-
-import * as React from "react"
 import { cn } from "cn"
 
-import { getCommandParts } from "@/app/(app)/(create)/lib/setup"
+import { getCommandLines } from "@/app/(app)/(create)/lib/setup"
 
-/** A long command wraps between flags, so each one stays with its value. */
+/** A command with a flag to a line, as it's copied. */
 export function CommandText({
   command,
   className,
@@ -13,23 +10,21 @@ export function CommandText({
   command: string
   className?: string
 }) {
-  const [head, ...flags] = getCommandParts(command)
+  const [head, ...flags] = getCommandLines(command)
 
   return (
     <code
       className={cn(
-        "block ps-4 -indent-4 font-mono text-foreground",
+        "block font-mono wrap-anywhere whitespace-pre-wrap text-foreground",
         className
       )}
     >
       {head}
       {flags.map((flag) => (
-        <React.Fragment key={flag}>
-          {" "}
-          <span className="inline-block max-w-full indent-0 [overflow-wrap:anywhere] text-foreground/70">
-            {flag}
-          </span>
-        </React.Fragment>
+        <span key={flag} className="text-foreground/70">
+          {"\n"}
+          {flag}
+        </span>
       ))}
     </code>
   )

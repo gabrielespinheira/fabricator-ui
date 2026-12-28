@@ -10,7 +10,7 @@ import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export default function InputGroupSpinner() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className="grid w-full max-w-sm gap-(--density-gap-16)">
       <InputGroup>
         <InputGroupInput placeholder="Searching..." />
         <InputGroupAddon align="inline-end">

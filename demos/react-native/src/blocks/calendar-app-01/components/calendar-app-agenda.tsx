@@ -86,7 +86,7 @@ export function CalendarAppAgenda({
       onLayout={box.onLayout}
       className="min-h-0 flex-1"
       contentContainerClassName={cn(
-        "gap-(--density-24) px-(--density-12) py-(--density-8)",
+        "gap-(--density-gap-24) px-(--density-12) py-(--density-8)",
         // The phone's Create button floats over the list's end.
         size === "phone" && "pb-20"
       )}

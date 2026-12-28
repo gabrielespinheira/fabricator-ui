@@ -1,18 +1,18 @@
 import { Input } from "@/styles/base-fabricator/ui/input"
 
 const densities = [
-  { name: "Compact", className: "density-compact", value: 1 },
+  { name: "Compact", className: "control-sm", value: 1 },
   { name: "Default", className: undefined, value: 2 },
-  { name: "Spacious", className: "density-spacious", value: 3 },
+  { name: "Spacious", className: "control-lg", value: 3 },
 ]
 
 export function InputNumberSizes() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-4">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-16)">
       {densities.map((density) => (
         <div
           key={density.name}
-          className={`grid grid-cols-3 gap-2 ${density.className ?? ""}`}
+          className={`grid grid-cols-3 gap-(--density-gap-8) ${density.className ?? ""}`}
         >
           <Input
             type="number"

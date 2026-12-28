@@ -281,7 +281,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
       <View
         ref={plotRef}
         data-slot="chart-plot"
-        data-loading={loading}
+        data-loading={loading && !isEmpty}
         onLayout={onLayout}
         className={cn("cn-chart-plot relative min-h-0 flex-1", plotClassName)}
       >
@@ -372,7 +372,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
             color={getChartColor(item.paint, colors)}
           />
         ))}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}
@@ -398,7 +398,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
           />
         )}
       </View>
-      {minimal && data.length > 0 && <ChartEnds labels={model.labels} />}
+      {minimal && (!isEmpty || loading) && <ChartEnds labels={model.labels} />}
       {showLegend && (
         <ChartLegend
           series={allSeries}

@@ -82,7 +82,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   label: "Forms",
   "multi-select": "Forms",
   "password-strength": "Forms",
-  properties: "Forms",
   "radio-group": "Forms",
   rating: "Forms",
   select: "Forms",
@@ -114,6 +113,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "status-bar": "Charts",
   treemap: "Charts",
   // AI
+  "agent-chat": "AI",
   attachment: "AI",
   "bot-face": "AI",
   "chat-input": "AI",
@@ -142,6 +142,16 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "audio-player": "Advanced",
   "bottom-nav": "Advanced",
   canvas: "Advanced",
+  "canvas-agent": "Advanced",
+  "canvas-automation": "Advanced",
+  "canvas-diagram": "Advanced",
+  "canvas-export": "Advanced",
+  "canvas-inspector": "Advanced",
+  "canvas-live": "Advanced",
+  "canvas-whiteboard": "Advanced",
+  "canvas-wireframe": "Advanced",
+  "code-editor": "Advanced",
+  controls: "Advanced",
   "data-table": "Advanced",
   device: "Advanced",
   editor: "Advanced",
@@ -152,9 +162,12 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   kanban: "Advanced",
   markdown: "Advanced",
   "morph-island": "Advanced",
+  properties: "Advanced",
   "record-view": "Advanced",
+  sweep: "Advanced",
   "syntax-highlight": "Advanced",
   "text-motion": "Advanced",
+  "resource-timeline": "Advanced",
   "video-player": "Advanced",
   // Compatibility and native helpers without standalone component pages.
   // Blueprint is documented with its foundation, on the Loader page; the
@@ -179,16 +192,68 @@ export function getComponentGroup(slug: string): ComponentGroup {
   return group
 }
 
+/**
+ * App Shell's group reads as the shell does: its regions, with the sidebar, the
+ * right panel and the tab strip first because they change most between apps,
+ * then what fills the sidebar. `panel`, `header`, `main`, `bottom-nav` and
+ * `titlebar` are pages under /docs/app-shell, the rest components.
+ */
+const APP_SHELL_ORDER = [
+  "sidebar",
+  "panel",
+  "tab-strip",
+  "header",
+  "main",
+  "bottom-nav",
+  "titlebar",
+  "app-nav",
+  "workspace-switcher",
+  "user-menu",
+  "theme-toggle",
+]
+
+/** Sorts App Shell's pages into the shell's order; other pages keep theirs. */
+export function orderAppShellPages<T>(pages: T[], slug: (page: T) => string) {
+  const rank = (page: T) => {
+    const index = APP_SHELL_ORDER.indexOf(slug(page))
+    return index === -1 ? APP_SHELL_ORDER.length : index
+  }
+  return pages.toSorted((a, b) => rank(a) - rank(b))
+}
+
+/** Pages that sit under the component they only work with, in this order. */
+const COMPANIONS: Record<string, readonly string[]> = {
+  kanban: ["record-view"],
+  // What a product builds first, then what works with any of them.
+  canvas: [
+    "canvas-automation",
+    "canvas-diagram",
+    "canvas-whiteboard",
+    "canvas-wireframe",
+    "canvas-inspector",
+    "canvas-export",
+    "canvas-agent",
+    "canvas-live",
+  ],
+}
+
 /** A filtered directory can include a companion without its parent. */
 export function getComponentHierarchy<T>(
   pages: T[],
   slug: (page: T) => string
 ) {
-  const overview = pages.find((page) => slug(page) === "app-shell")
-  const kanban = pages.find((page) => slug(page) === "kanban")
-  const record = kanban && pages.find((page) => slug(page) === "record-view")
-  const peers = pages.filter((page) => page !== overview && page !== record)
-  const childrenOf = (page: T) => (page === kanban && record ? [record] : [])
+  const bySlug = new Map(pages.map((page) => [slug(page), page]))
+  const overview = bySlug.get("app-shell")
+  const childrenOf = (page: T) =>
+    (COMPANIONS[slug(page)] ?? []).flatMap((child): T[] => {
+      const found = bySlug.get(child)
+      return found === undefined ? [] : [found]
+    })
+  const nested = new Set(pages.flatMap(childrenOf))
+  const peers = orderAppShellPages(
+    pages.filter((page) => page !== overview && !nested.has(page)),
+    slug
+  )
   return { overview, peers, childrenOf }
 }
 

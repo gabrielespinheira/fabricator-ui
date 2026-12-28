@@ -196,14 +196,13 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   })),
 ]
 
-const HEIGHTS = {
-  sm: "md:h-[300px]",
-  md: "md:h-[360px]",
-  lg: "md:h-[420px]",
-}
-
 const HEIGHT_PX = { sm: 300, md: 360, lg: 420 }
 
+/**
+ * A card of the homepage's field. Its height is fixed, so the field's loop
+ * never moves as demos arrive, and the browser skips a card's layout, paint
+ * and animations while it is out of the field's view.
+ */
 export function GalleryCard({ item }: { item: GalleryItem }) {
   const href =
     item.slug === "scroll-area"
@@ -212,13 +211,7 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
 
   return (
     <article
-      className={cn(
-        "group/card relative mb-3 flex min-h-[280px] break-inside-avoid items-center-safe justify-center overflow-hidden rounded-[28px] bg-surface-3 px-6 pt-16 pb-12 shadow-surface-1 md:py-12 xl:mb-0 dark:bg-surface-2 dark:shadow-surface-2",
-        HEIGHTS[item.height],
-        // In the three-column layout, cards in shorter columns share the
-        // spare height (a few pixels each), so all columns end level.
-        "xl:h-auto xl:min-h-(--card-height) xl:grow"
-      )}
+      className="group/card relative flex h-(--card-height) shrink-0 items-center-safe justify-center overflow-hidden rounded-[28px] bg-surface-3 px-6 pt-16 pb-12 shadow-surface-1 [content-visibility:auto] md:py-12 dark:bg-surface-2 dark:shadow-surface-2"
       style={
         {
           "--card-height": `${HEIGHT_PX[item.height]}px`,
@@ -231,7 +224,7 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
         render={<Link href={href} />}
       >
         {item.isNew && (
-          <span aria-hidden className="size-1.5 rounded-full bg-info" />
+          <span aria-hidden className="size-1.5 rounded-full bg-info-mark" />
         )}
         {item.title}
         {item.isNew && <span className="sr-only">(new)</span>}
@@ -296,7 +289,6 @@ function LazyDemo({ slug, entry }: { slug: string; entry: CatalogEntry }) {
 
   const { Demo } = entry
   const placeholder = <DemoPlaceholder />
-
   return (
     <div
       ref={ref}
@@ -311,7 +303,7 @@ function LazyDemo({ slug, entry }: { slug: string; entry: CatalogEntry }) {
           </React.Suspense>
         </DemoBoundary>
       ) : (
-        placeholder
+        <DemoPlaceholder isResting />
       )}
     </div>
   )
@@ -320,13 +312,22 @@ function LazyDemo({ slug, entry }: { slug: string; entry: CatalogEntry }) {
 /**
  * A card's box while its demo loads: one quiet block filling the card under
  * its title, shown only once the wait passes 300ms (DESIGN.md, Loading). It
- * takes no height, so the card keeps the size it was given.
+ * takes no height, so the card keeps the size it was given. `isResting` holds
+ * its pulse, for a card too far from the view to be loading yet.
  */
-export function DemoPlaceholder() {
+export function DemoPlaceholder({
+  isResting = false,
+}: {
+  isResting?: boolean
+}) {
   return (
     <Skeleton
       aria-hidden
-      className="pointer-events-none absolute inset-3 top-14 animate-in rounded-[20px] delay-300 duration-300 fade-in-0 fill-mode-both"
+      className={cn(
+        "pointer-events-none absolute inset-3 top-14 animate-in rounded-[20px] delay-300 duration-300 fade-in-0 fill-mode-both",
+        isResting &&
+          "[--loader-animation:none] [--loader-control-animation:none] [--loader-trace:none]"
+      )}
     />
   )
 }

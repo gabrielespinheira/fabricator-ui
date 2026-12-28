@@ -47,15 +47,18 @@ export async function buildPackage(root: string) {
   const previous = path.join(root, `.dist-previous-${process.pid}`)
   const esm = ["-p", "tsconfig.build.json", "--outDir", `${next}/esm`]
   const cjs = ["-p", "tsconfig.cjs.json", "--outDir", `${next}/cjs`]
+  // The declaration runs check the same files. Checking in all four took over
+  // 1 GB more in each, which starved the CI runner.
+  const javascript = ["--removeComments", "--declaration", "false", "--noCheck"]
 
   removeAbandonedBuilds(root)
   try {
     // Settled, not Promise.all: a failed run must not delete the folder while
     // the other three still write to it.
     const results = await Promise.allSettled([
-      tsc(root, [...esm, "--removeComments", "--declaration", "false"]),
+      tsc(root, [...esm, ...javascript]),
       tsc(root, [...esm, "--emitDeclarationOnly"]),
-      tsc(root, [...cjs, "--removeComments", "--declaration", "false"]),
+      tsc(root, [...cjs, ...javascript]),
       tsc(root, [...cjs, "--emitDeclarationOnly"]),
     ])
     for (const result of results) {

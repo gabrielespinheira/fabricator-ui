@@ -70,12 +70,12 @@ export function DrawerDialogDemo() {
 
 function ProfileForm({ className }: React.ComponentProps<"form">) {
   return (
-    <form className={cn("grid items-start gap-6", className)}>
-      <div className="grid gap-3">
+    <form className={cn("grid items-start gap-(--density-gap-24)", className)}>
+      <div className="grid gap-(--density-gap-12)">
         <Label htmlFor="email">Email</Label>
         <Input type="email" id="email" defaultValue="gabriel@example.com" />
       </div>
-      <div className="grid gap-3">
+      <div className="grid gap-(--density-gap-12)">
         <Label htmlFor="username">Username</Label>
         <Input id="username" defaultValue="@gabrielespinheira" />
       </div>

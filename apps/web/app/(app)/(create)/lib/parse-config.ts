@@ -1,9 +1,8 @@
-import { decodePreset, isPresetCode } from "shadcn/preset"
-
 import {
   type DesignSystemConfig,
   designSystemConfigSchema,
 } from "@/registry/config"
+import { decodePreset, isPresetCode } from "@/registry/preset"
 import { resolvePresetOverrides } from "@/app/(app)/(create)/lib/preset-query"
 
 // Parses design system config from URL search params.

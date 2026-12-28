@@ -1,14 +1,23 @@
 import { promises as fs } from "fs"
 import path from "path"
 import { pathToFileURL } from "url"
-import { type RegistryItem, registryItemSchema } from "shadcn/schema"
-import { createStyleMap, transformStyle } from "shadcn/utils"
+import {
+  type Registry,
+  type RegistryItem,
+  registryItemSchema,
+} from "@fabricator-ui/setup/schema"
 
 import { getNewIconKeys } from "@/lib/release-badges"
+import { createStyleMap, transformStyle } from "@/registry/compiler"
 import { FABRICATOR_REGISTRY } from "@/registry/fabricator"
+import {
+  mapDocumentSources,
+  toThemedNativeIconsImports,
+} from "@/registry/fabricator/fabricator-icons"
 import { toNativeStylesheet } from "@/registry/fabricator/native-theme"
 import { nativeItems } from "@/registry/native/_registry"
 
+import { readIconModules } from "./icon-modules.mts"
 import {
   collectNativeExplorerInputs,
   getNativeExplorerEntries,
@@ -34,7 +43,8 @@ import { withRegistryLock } from "./registry-lock"
  * - registry/native/ and registry/styles/native/ are authored.
  * - registry/styles/style-native.css is generated and committed.
  * - styles/native/ (compiled components the example app runs) and public/r/native/
- *   (what `add` installs) are generated and gitignored.
+ *   (what `add` installs) are generated and gitignored, and so is
+ *   public/r/native-themed/, the same items with icons in the theme's style.
  *
  * Fails when a compiled file still has a placeholder: it has no rule, or it
  * sits where the compiler can't reach (a ternary, a variable).
@@ -43,6 +53,7 @@ import { withRegistryLock } from "./registry-lock"
 const ROOT = process.cwd()
 const COMPILED_DIR = path.join(ROOT, "styles/native")
 const PUBLISHED_DIR = path.join(ROOT, "public/r/native")
+const THEMED_DIR = path.join(ROOT, "public/r/native-themed")
 const ITEM_SCHEMA = `${FABRICATOR_REGISTRY.homepage}/schema/registry-item.json`
 
 // Metro watches the compiled folder: deleting it mid-session breaks its map, and
@@ -155,6 +166,7 @@ async function buildExamplesIndex() {
 export async function buildNativeRegistry() {
   const styleMap = await buildStyleMap()
   await fs.mkdir(PUBLISHED_DIR, { recursive: true })
+  await fs.mkdir(THEMED_DIR, { recursive: true })
   await fs.mkdir(COMPILED_DIR, { recursive: true })
 
   const compiled = new Map<string, string>()
@@ -168,6 +180,22 @@ export async function buildNativeRegistry() {
 
   const theme = toNativeStylesheet()
   await writeIfChanged(path.join(COMPILED_DIR, "fabricator.css"), theme)
+
+  const iconModules = readIconModules()
+  /** Writes a file of the registry, and its copy with themed icons. */
+  const publish = async (file: string, document: RegistryItem | Registry) => {
+    const themed = mapDocumentSources(document, (code) =>
+      toThemedNativeIconsImports(code, iconModules)
+    )
+    await writeIfChanged(
+      path.join(PUBLISHED_DIR, file),
+      `${JSON.stringify(document, null, 2)}\n`
+    )
+    await writeIfChanged(
+      path.join(THEMED_DIR, file),
+      `${JSON.stringify(themed, null, 2)}\n`
+    )
+  }
 
   const items = [...nativeItems, getThemeItem(theme)] as RegistryItem[]
   const published: RegistryItem[] = []
@@ -189,39 +217,28 @@ export async function buildNativeRegistry() {
       files: files.map(prepareRegistryFileForPublish),
     })
     published.push(document)
-    await writeIfChanged(
-      path.join(PUBLISHED_DIR, `${item.name}.json`),
-      `${JSON.stringify(document, null, 2)}\n`
-    )
+    await publish(`${item.name}.json`, document)
   }
 
-  await writeIfChanged(
-    path.join(PUBLISHED_DIR, "registry.json"),
-    `${JSON.stringify(
-      {
-        name: FABRICATOR_REGISTRY.name,
-        homepage: FABRICATOR_REGISTRY.homepage,
-        items: published.map(({ files, ...item }) => ({
-          ...item,
-          files: files?.map(({ content: _content, ...file }) => file),
-        })),
-      },
-      null,
-      2
-    )}\n`
-  )
+  await publish("registry.json", {
+    name: FABRICATOR_REGISTRY.name,
+    homepage: FABRICATOR_REGISTRY.homepage,
+    items: published.map(({ files, ...item }) => ({
+      ...item,
+      files: files?.map(({ content: _content, ...file }) => file),
+    })),
+  })
   await removeStaleFiles(
     COMPILED_DIR,
     new Set(["fabricator.css", ...compiled.keys()])
   )
-  await removeStaleFiles(
-    PUBLISHED_DIR,
-    new Set([
-      "registry.json",
-      "parity.json",
-      ...published.map((item) => `${item.name}.json`),
-    ])
-  )
+  const kept = new Set([
+    "registry.json",
+    "parity.json",
+    ...published.map((item) => `${item.name}.json`),
+  ])
+  await removeStaleFiles(PUBLISHED_DIR, kept)
+  await removeStaleFiles(THEMED_DIR, kept)
   await buildExamplesIndex()
   return { items: published.length, files: compiled.size }
 }
@@ -232,9 +249,7 @@ export async function buildNativeRegistry() {
  */
 async function checkItems(names: string[]) {
   const styleMap = await buildStyleMap()
-  const items = (nativeItems as RegistryItem[]).filter((item) =>
-    names.includes(item.name)
-  )
+  const items = nativeItems.filter((item) => names.includes(item.name))
   const unknown = names.filter(
     (name) => !items.some((item) => item.name === name)
   )

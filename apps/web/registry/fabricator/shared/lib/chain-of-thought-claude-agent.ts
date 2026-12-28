@@ -554,6 +554,7 @@ function addNotice(
     message: string
     code: string
     retryAt?: number
+    detail?: string
   },
   now: number,
   options: { replaceLast?: boolean } = {}
@@ -781,10 +782,11 @@ function applySystemMessage(
           id: `retry-${run.steps.length}`,
           severity: "warning",
           code: "retry",
-          message:
+          message: "The API didn't answer",
+          detail:
             attempt !== undefined && max !== undefined
-              ? `The API didn't answer; retry ${attempt} of ${max}`
-              : "The API didn't answer; retrying",
+              ? `${attempt} of ${max}`
+              : undefined,
           retryAt: now + delay,
         },
         now,
@@ -802,7 +804,7 @@ function applySystemMessage(
           id: `compaction-${run.steps.length}`,
           severity: "info",
           code: "compaction",
-          message: "Compacted context",
+          message: "Compacted the conversation",
         },
         now
       )

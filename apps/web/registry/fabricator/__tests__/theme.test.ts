@@ -14,26 +14,39 @@ import {
 describe("defineTheme", () => {
   it("fills every field from the default", () => {
     expect(defineTheme()).toEqual(DEFAULT_THEME)
-    expect(defineTheme({ shape: "pill" })).toEqual({
+    expect(defineTheme({ radius: "xlarge" })).toEqual({
       ...DEFAULT_THEME,
-      radius: "pill",
+      radius: "xlarge",
     })
+  })
+
+  it("reads a theme written for the shapes the sizes replaced", () => {
+    expect(defineTheme({ shape: "rounded" }).radius).toBe("medium")
+    expect(defineTheme({ shape: "squircle" }).radius).toBe("medium")
+    expect(defineTheme({ shape: "pill" }).radius).toBe("xlarge")
+    expect(themeToInput(defineTheme({ shape: "pill" }))).toEqual({
+      radius: "xlarge",
+    })
+    // The new key wins, and Object's own names aren't sizes.
+    expect(defineTheme({ radius: "small", shape: "pill" }).radius).toBe("small")
+    expect(parseTheme("radius=constructor").success).toBe(false)
   })
 
   it("throws on a value the look doesn't know", () => {
     expect(() => defineTheme({ primary: "purpel" })).toThrow(/primary/)
-    expect(() => defineTheme({ shape: "square" as never })).toThrow(/shape/)
+    expect(() => defineTheme({ radius: "square" as never })).toThrow(/radius/)
   })
 })
 
 describe("parseTheme", () => {
   it("reads the comma form and a query string alike", () => {
-    const comma = parseTheme("primary=260_0.15,shape=pill,density=compact")
-    const query = parseTheme("?primary=260_0.15&shape=pill&density=compact")
+    const comma = parseTheme("primary=260_0.15,radius=xlarge,density=compact")
+    const query = parseTheme("?primary=260_0.15&radius=xlarge&density=compact")
     expect(comma).toEqual(query)
     expect(comma.success && comma.theme.colors.primary).toEqual({
       hue: 260,
       chroma: 0.15,
+      lightness: 0.48,
     })
   })
 
@@ -48,10 +61,12 @@ describe("parseTheme", () => {
     const theme = defineTheme({
       primary: "violet",
       surface: "sand",
-      shape: "pill",
+      radius: "xlarge",
       motion: "snappy",
       density: "spacious",
       loader: "blueprint",
+      spinner: "quad-fold",
+      iconStyle: "fill",
       font: "geist",
     })
     const parsed = parseTheme(themeToString(theme))
@@ -62,13 +77,13 @@ describe("parseTheme", () => {
 
 describe("mergeTheme", () => {
   it("keeps what the patch leaves out", () => {
-    const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
+    const theme = defineTheme({ primary: "260_0.15", radius: "xlarge" })
     const merged = mergeTheme(theme, { density: "compact" })
     // Exact: a custom colour doesn't pass through its hex.
     expect(merged).toEqual({ ...theme, density: "compact" })
     expect(themeToInput(merged)).toEqual({
       primary: "#2559b0",
-      shape: "pill",
+      radius: "xlarge",
       density: "compact",
     })
   })
@@ -76,27 +91,27 @@ describe("mergeTheme", () => {
 
 describe("getThemeAttributes", () => {
   it("writes only what differs from the stylesheet", () => {
-    // The stylesheet draws Rounded; the default theme is Squircle.
-    expect(getThemeAttributes(DEFAULT_THEME)).toEqual({
-      "data-shape": "squircle",
-    })
-    expect(getThemeAttributes(defineTheme({ shape: "rounded" }))).toEqual({})
+    expect(getThemeAttributes(DEFAULT_THEME)).toEqual({})
     expect(
       getThemeAttributes(
         defineTheme({
-          shape: "pill",
+          radius: "xlarge",
           density: "compact",
           motion: "off",
           loader: "blueprint",
+          spinner: "quad-fold",
+          iconStyle: "fill",
           font: "geist",
           fontHeading: "noto-sans",
         })
       )
     ).toEqual({
-      "data-shape": "pill",
+      "data-radius": "xlarge",
       "data-density": "compact",
       "data-motion": "off",
       "data-loader": "blueprint",
+      "data-spinner": "quad-fold",
+      "data-icon-style": "fill",
       "data-font": "geist",
       "data-font-heading": "noto-sans",
     })
@@ -111,6 +126,7 @@ describe("getThemeStyle", () => {
     ).toEqual({
       "--primary-hue": "260",
       "--primary-chroma": "0.15",
+      "--primary-lightness": "0.48",
       "--surface-hue": "80",
       "--surface-chroma": "0.01",
     })

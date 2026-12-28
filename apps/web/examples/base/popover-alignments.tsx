@@ -8,7 +8,7 @@ import {
 export function PopoverAlignments() {
   return (
     <>
-      <div className="flex gap-6">
+      <div className="flex gap-(--density-gap-24)">
         <Popover>
           <PopoverTrigger render={<Button variant="outline" size="sm" />}>
             Start

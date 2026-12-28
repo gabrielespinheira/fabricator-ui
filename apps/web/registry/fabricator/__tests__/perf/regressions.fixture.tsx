@@ -6,7 +6,12 @@ import {
   getFlatOffsetFromDom,
 } from "@/registry/bases/__base__/lib/editor-dom"
 import { createBlock } from "@/registry/bases/__base__/lib/editor-model"
-import { AppShell, useAppShell } from "@/registry/bases/__base__/ui/app-shell"
+import {
+  AppShell,
+  AppShellMain,
+  AppShellPanel,
+  useAppShell,
+} from "@/registry/bases/__base__/ui/app-shell"
 import { Calendar } from "@/registry/bases/__base__/ui/calendar"
 import { FileTree } from "@/registry/bases/__base__/ui/file-tree"
 
@@ -56,6 +61,40 @@ function checkEditorOffsets() {
   root.remove()
 }
 checkEditorOffsets()
+// An update to the shell that waits (a page still loading in a transition, or
+// StrictMode's second mount of a page React hydrates late), and then its panel
+// starts to float.
+const never = new Promise<never>(() => {})
+function WaitingUpdate() {
+  const { setFloating } = useAppShell()
+  const [isWaiting, setWaiting] = React.useState(false)
+  if (isWaiting) React.use(never)
+  return (
+    <button
+      id="wait"
+      onClick={() =>
+        React.startTransition(() => {
+          setFloating("other", true)
+          setWaiting(true)
+        })
+      }
+    >
+      Page
+    </button>
+  )
+}
+function WaitingShell() {
+  return (
+    <div id="waiting-shell" style={{ width: 1200 }}>
+      <AppShell storage={null} shortcut={null}>
+        <AppShellMain>
+          <WaitingUpdate />
+        </AppShellMain>
+        <AppShellPanel id="details" label="Details" defaultWidth={300} />
+      </AppShell>
+    </div>
+  )
+}
 function Probe() {
   const [selected, setSelected] = React.useState<Date>()
   return (
@@ -78,3 +117,7 @@ function Probe() {
 }
 const root = document.getElementById("root")
 if (root) createRoot(root).render(<Probe />)
+// A root of its own, so a crash here leaves the other checks standing.
+const waitingRoot = document.createElement("div")
+document.body.append(waitingRoot)
+createRoot(waitingRoot).render(<WaitingShell />)

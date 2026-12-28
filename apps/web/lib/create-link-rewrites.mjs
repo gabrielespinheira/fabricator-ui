@@ -16,6 +16,8 @@ export const CREATE_URL_KEYS = [
   "mobileRuntime",
   "desktop",
   "backend",
+  "auth",
+  "blocks",
   "tooling",
   "runner",
   "base",

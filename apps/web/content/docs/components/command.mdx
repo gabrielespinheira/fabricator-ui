@@ -160,6 +160,8 @@ Declare every page next to the root's groups, inside `CommandList`. Groups, rows
 
 Pass `loading` to `Command` while results are on their way: the search shows a spinner, `CommandLoading` draws skeleton rows and `CommandEmpty` waits until the results land. Set `shouldFilter={false}` when the server filters.
 
+Pass a boolean, `false` included, on a search that loads: the field then keeps the spinner's room, and the text in it has one width.
+
 <ComponentPreview name="command-async" />
 
 ## Actions with shortcuts
@@ -194,7 +196,7 @@ Scrollable command menu with multiple items.
 
 ## Sizes
 
-`size="sm"` pins the compact density, for a picker in a popover, where a row's icon stays bare and the empty state drops its tile. `size="lg"` pins the spacious density. The default follows the region.
+`size="sm"` is smaller, for a picker in a popover, where a row's icon stays bare and the empty state drops its tile. `size="lg"` is larger. The default follows the region.
 
 ## API Reference
 

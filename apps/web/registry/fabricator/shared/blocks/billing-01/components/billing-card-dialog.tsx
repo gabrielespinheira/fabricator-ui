@@ -162,16 +162,9 @@ export function BillingCardDialog({
             <Button variant="outline" onClick={close}>
               Cancel
             </Button>
-            <fieldset disabled={isSaving} className="contents">
-              <Button type="submit" form={`${id}-form`}>
-                {isSaving && <Spinner data-icon="inline-start" />}
-                {isSaving
-                  ? "Checking…"
-                  : amountDue
-                    ? `Pay ${amountDue}`
-                    : "Save card"}
-              </Button>
-            </fieldset>
+            <Button type="submit" form={`${id}-form`} loading={isSaving}>
+              {amountDue ? `Pay ${amountDue}` : "Save card"}
+            </Button>
           </>
         )
       }

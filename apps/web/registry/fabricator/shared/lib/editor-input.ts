@@ -829,6 +829,7 @@ function handleSplit(state: EditorState, context: EditorContext) {
     text === "" &&
     (isListBlock(block) ||
       block.type === "quote" ||
+      block.type === "callout" ||
       (block.type === "paragraph" && block.indent > 0))
   if (range.isCollapsed && isEmptyItem) {
     if (block.indent > 0) {

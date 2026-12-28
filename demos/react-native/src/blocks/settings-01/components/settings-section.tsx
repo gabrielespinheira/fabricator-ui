@@ -113,7 +113,7 @@ export function SettingsSaveMark({ status }: { status?: SaveStatus }) {
       ) : null}
       {status === "saved" ? (
         <>
-          <TextStyle className="text-success">
+          <TextStyle className="text-success-mark">
             <CheckIcon size={iconSize} aria-hidden />
           </TextStyle>
           <Text variant="sm" tone="muted">

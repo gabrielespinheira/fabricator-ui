@@ -1,10 +1,12 @@
 "use client"
 
-// Artifact: the frame a chat component draws in. A card named by its title,
-// with a header that reads the call's state ("Queued · 2nd in line",
-// "Rendering · 40%"), a pager across versions, the moves a host offers
-// (panel, full screen, the dock), a content box that holds its size while
-// the work runs, follow-ups, and a notice for failure, denial or a stop.
+// Artifact: the frame a chat component draws in, named by its title, with a
+// pager across versions and the moves a host offers (panel, full screen, the
+// dock). Its content box keeps one size from the first moment to the last:
+// while there is nothing to draw, the box says why in its middle ("2nd in
+// line", "Generating 40%", or what failed, with Try again). A picture or a
+// film is its own surface; anything else sits on a card. A denied call is
+// one line, since there is nothing to show.
 //
 // Spread `useChatComponent()` onto Artifact and every part wires itself; or
 // pass the props by hand, outside a chat.
@@ -42,6 +44,10 @@ type ArtifactContextValue = {
   open?: (display: Exclude<ChatComponentDisplay, "inline">) => void
   close?: () => void
   retry?: () => void
+  /** The content box says the call's state, so nothing else repeats it. */
+  isStateShown: boolean
+  /** Called by the box that says it; returns the undo. */
+  showState: () => () => void
 }
 
 const ArtifactContext = React.createContext<ArtifactContextValue | null>(null)
@@ -67,6 +73,11 @@ type ArtifactProps = Omit<React.ComponentProps<"div">, "title" | "id"> & {
   size?: "compact" | "default" | ChatComponentSize
   /** Reserves the content box while the work runs, so nothing shifts. */
   aspectRatio?: string
+  /**
+   * `plain` when the content is its own surface, a picture or a film: the
+   * default with an aspect ratio. `card` for the rest.
+   */
+  variant?: "card" | "plain"
   display?: ChatComponentDisplay
   displays?: readonly ChatComponentDisplay[]
   progress?: ChatComponentProgress
@@ -94,11 +105,12 @@ type ArtifactProps = Omit<React.ComponentProps<"div">, "title" | "id"> & {
   setPlaying?: unknown
 }
 
-/** The card: a group named by its title. */
+/** A group named by its title. */
 function Artifact({
   status,
   size = "default",
   aspectRatio: aspectRatioProp,
+  variant: variantProp,
   display = "inline",
   displays = ["inline"],
   progress,
@@ -130,7 +142,14 @@ function Artifact({
 }: ArtifactProps) {
   const titleId = React.useId()
   const sizeObject = typeof size === "object" ? size : undefined
-  const variant = typeof size === "string" ? size : "default"
+  const sizeName = typeof size === "string" ? size : "default"
+  const aspectRatio = aspectRatioProp ?? sizeObject?.aspectRatio
+  const [stateBoxes, setStateBoxes] = React.useState(0)
+  const showState = React.useCallback(() => {
+    setStateBoxes((count) => count + 1)
+    return () => setStateBoxes((count) => count - 1)
+  }, [])
+  const isStateShown = stateBoxes > 0
   const value = React.useMemo<ArtifactContextValue>(
     () => ({
       titleId,
@@ -139,7 +158,7 @@ function Artifact({
       error,
       approval,
       waiting: respond !== undefined && definition?.mode === "ask",
-      aspectRatio: aspectRatioProp ?? sizeObject?.aspectRatio,
+      aspectRatio,
       height: sizeObject?.height,
       title: title ?? definition?.title,
       display,
@@ -148,6 +167,8 @@ function Artifact({
       open,
       close,
       retry,
+      isStateShown,
+      showState,
     }),
     [
       titleId,
@@ -157,8 +178,7 @@ function Artifact({
       approval,
       respond,
       definition,
-      aspectRatioProp,
-      sizeObject?.aspectRatio,
+      aspectRatio,
       sizeObject?.height,
       title,
       display,
@@ -167,6 +187,8 @@ function Artifact({
       open,
       close,
       retry,
+      isStateShown,
+      showState,
     ]
   )
   return (
@@ -175,7 +197,11 @@ function Artifact({
         role="group"
         aria-labelledby={titleId}
         data-slot="artifact"
-        data-size={variant}
+        data-size={sizeName}
+        data-variant={
+          variantProp ??
+          (aspectRatio && sizeName !== "compact" ? "plain" : "card")
+        }
         data-status={status}
         data-display={display}
         data-live={isLive(status) ? "" : undefined}
@@ -201,57 +227,55 @@ function ArtifactHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** The 16px slot; the state's mark takes its place while the state matters. */
+/** The 16px slot before the title. */
 function ArtifactIcon({
   className,
   children,
   ...props
 }: React.ComponentProps<"span">) {
-  const { status } = useArtifact("ArtifactIcon")
-  const showsMark =
-    status === "pending" ||
-    status === "running" ||
-    status === "error" ||
-    status === "warning"
   return (
     <span
       aria-hidden
       data-slot="artifact-icon"
-      data-mark={showsMark ? "status" : "icon"}
       className={cn(
         "cn-artifact-icon flex shrink-0 items-center justify-center",
         className
       )}
       {...props}
     >
-      {showsMark && status ? (
-        <AgentStatusIcon status={status} label="" />
-      ) : (
-        children
-      )}
+      {children}
     </span>
   )
 }
 
+/** The name. Work that was denied says so here: there is no box to say it. */
 function ArtifactTitle({
   className,
   children,
   ...props
 }: React.ComponentProps<"span">) {
-  const { titleId, title, status } = useArtifact("ArtifactTitle")
+  const { titleId, title, status, approval, waiting, isStateShown } =
+    useArtifact("ArtifactTitle")
+  // The box shimmers when it says the state, and nothing does while the card
+  // waits for the person: shimmer means the agent is at work.
+  const isShimmering =
+    isLive(status) && !isStateShown && !waiting && approval !== "requested"
   return (
     <span
       id={titleId}
       data-slot="artifact-title"
-      data-live={isLive(status) ? "" : undefined}
+      data-live={isShimmering ? "" : undefined}
       className={cn(
         "cn-artifact-title min-w-0 truncate",
-        isLive(status) && "motion-shimmer",
+        isShimmering && "motion-shimmer",
         className
       )}
       {...props}
     >
       {children ?? title}
+      {status === "skipped" ? (
+        <span className="cn-artifact-title-note"> denied</span>
+      ) : null}
     </span>
   )
 }
@@ -262,18 +286,18 @@ const ordinal = (value: number) => {
   return `${value}${["th", "st", "nd", "rd"][value % 10] ?? "th"}`
 }
 
-/** The call's progress in words: "Queued · 2nd in line", "Rendering · 40%". */
+/** The call's progress in words: "2nd in line", "Rendering 40%". */
 function getArtifactProgressText(
   progress: ChatComponentProgress | undefined,
   status?: AgentStatus
 ) {
   if (!progress || isAgentStatusSettled(status ?? "running")) return undefined
   if (progress.position !== undefined && progress.position > 0) {
-    return `Queued · ${ordinal(progress.position)} in line`
+    return `${ordinal(progress.position)} in line`
   }
   const label = progress.label ?? "Working"
   if (progress.value !== undefined)
-    return `${label} · ${Math.round(progress.value * 100)}%`
+    return `${label} ${Math.round(progress.value * 100)}%`
   return progress.label
 }
 
@@ -283,8 +307,10 @@ function ArtifactDescription({
   children,
   ...props
 }: React.ComponentProps<"span">) {
-  const { progress, status } = useArtifact("ArtifactDescription")
-  const text = children ?? getArtifactProgressText(progress, status)
+  const { progress, status, isStateShown } = useArtifact("ArtifactDescription")
+  const text =
+    children ??
+    (isStateShown ? undefined : getArtifactProgressText(progress, status))
   if (!text) return null
   return (
     <span
@@ -419,9 +445,9 @@ function ArtifactActions({
               <IconPlaceholder
                 lucide="MaximizeIcon"
                 tabler="IconMaximize"
-                hugeicons="PlusSignIcon"
-                phosphor="PlusIcon"
-                remixicon="RiAddLine"
+                hugeicons="ArrowExpandIcon"
+                phosphor="CornersOutIcon"
+                remixicon="RiFullscreenLine"
               />
             </ArtifactAction>
           ) : null}
@@ -457,8 +483,9 @@ function ArtifactAction({ label, className, ...props }: ArtifactActionProps) {
 // ── Body ────────────────────────────────────────────────────────────────────
 
 /**
- * The body. It keeps the call's aspect ratio from the first moment, with a
- * quiet fill while the work runs and a bar along its bottom edge for progress.
+ * The body. It keeps the call's aspect ratio or height in every state, so
+ * trying again moves nothing. While it has nothing to draw it says why in its
+ * middle; a bar along its bottom edge follows the progress.
  */
 function ArtifactContent({
   className,
@@ -466,18 +493,22 @@ function ArtifactContent({
   children,
   ...props
 }: React.ComponentProps<"div">) {
-  const { aspectRatio, height, status, progress } =
+  const { aspectRatio, height, status, progress, showState } =
     useArtifact("ArtifactContent")
   const live = isLive(status)
-  // A call that failed, stopped or was denied has nothing to hold room for.
-  const empty =
-    status === "error" || status === "cancelled" || status === "skipped"
-  // With nothing to draw either, it takes no room at all.
-  if (
-    empty &&
-    (children === undefined || children === null || children === false)
+  const isSized = aspectRatio !== undefined || height !== undefined
+  const isBlank =
+    children === undefined || children === null || children === false
+  const isOver = status === "error" || status === "cancelled"
+  const saysState = isSized && isBlank && (live || isOver)
+  React.useLayoutEffect(
+    () => (saysState ? showState() : undefined),
+    [saysState, showState]
   )
-    return null
+  // Nothing was made and there is no size to keep: it takes no room.
+  if (status === "skipped" || (isOver && !isSized)) {
+    if (isBlank) return null
+  }
   const value =
     live && progress?.value !== undefined
       ? Math.max(0, Math.min(1, progress.value))
@@ -485,15 +516,15 @@ function ArtifactContent({
   return (
     <div
       data-slot="artifact-content"
-      data-pending={live ? "" : undefined}
+      data-pending={live || saysState ? "" : undefined}
       className={cn(
         "cn-artifact-content relative min-w-0 overflow-hidden",
         className
       )}
-      style={empty ? style : { aspectRatio, height, ...style }}
+      style={{ aspectRatio, height, ...style }}
       {...props}
     >
-      {children}
+      {saysState ? <ArtifactState /> : children}
       {value !== undefined ? (
         <div
           role="progressbar"
@@ -506,9 +537,48 @@ function ArtifactContent({
         >
           <div
             className="cn-artifact-progress-bar h-full"
-            style={{ width: `${value * 100}%` }}
+            style={{ "--meter-fill": `${value * 100}%` } as React.CSSProperties}
           />
         </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** Why the box has nothing to draw yet, or at all, in its middle. */
+function ArtifactState() {
+  const { status, progress, error, approval, waiting, retry } =
+    useArtifact("ArtifactContent")
+  const live = isLive(status)
+  const words =
+    approval === "requested"
+      ? "Waiting for your approval"
+      : waiting && live
+        ? "Waiting for you"
+        : live
+          ? (getArtifactProgressText(progress, status) ??
+            (status === "pending" ? "Queued" : "Working"))
+          : status === "error"
+            ? (error?.message ?? "It didn't work")
+            : "Stopped"
+  return (
+    <div
+      data-slot="artifact-state"
+      role={status === "error" ? "alert" : undefined}
+      className="cn-artifact-state absolute inset-0 flex flex-col items-center justify-center text-center"
+    >
+      <span
+        className={cn(
+          "cn-artifact-state-text tabular-nums",
+          status === "running" && "motion-shimmer"
+        )}
+      >
+        {words}
+      </span>
+      {!live && retry ? (
+        <Button variant="secondary" size="sm" onClick={retry}>
+          Try again
+        </Button>
       ) : null}
     </div>
   )
@@ -531,13 +601,13 @@ function ArtifactFooter({ className, ...props }: React.ComponentProps<"div">) {
 const NOTICE_WORDS: Partial<Record<AgentStatus, string>> = {
   error: "Failed",
   cancelled: "Stopped",
-  skipped: "Denied",
 }
 
 /**
- * Why the card can't show its result, or what it waits on: failed with
- * Retry, stopped, denied, waiting for approval or for the person. Children
- * replace the words, such as "Files expired" with a Restore action.
+ * Why a card with no content box can't show its result, or what it waits on:
+ * failed with Try again, stopped, waiting for approval or for the person.
+ * Nothing shows while the content box says it. Children replace the words,
+ * such as "Files expired" with a Restore action.
  */
 function ArtifactNotice({
   className,
@@ -548,7 +618,7 @@ function ArtifactNotice({
   /** A button after the words, such as Restore. */
   action?: React.ReactNode
 }) {
-  const { status, error, approval, waiting, retry } =
+  const { status, error, approval, waiting, retry, isStateShown } =
     useArtifact("ArtifactNotice")
   const words =
     approval === "requested"
@@ -558,7 +628,7 @@ function ArtifactNotice({
         : status && NOTICE_WORDS[status]
           ? `${NOTICE_WORDS[status]}${status === "error" && error?.message ? `: ${error.message}` : ""}`
           : undefined
-  if (!children && !words) return null
+  if (!children && (!words || isStateShown)) return null
   const tone =
     status === "error"
       ? "error"
@@ -601,7 +671,7 @@ function ArtifactNotice({
             )}
             onClick={retry}
           >
-            Retry
+            Try again
           </button>
         ) : null)}
     </div>

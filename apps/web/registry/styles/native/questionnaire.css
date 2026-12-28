@@ -4,16 +4,21 @@
      questionnaire, drawn after Relay's agent questions: rows with a keycap
      at the start and a radio or checkbox mark at the end, and a single pick
      that can move on. Among the choices the free-text answer is the next
-     row. Header, question and actions sit 16 apart. */
+     row. Header, question and actions sit 16 apart.
+
+     Compact is for a chat, the same small card as an approval: the question
+     and "1 of 3" on one row, then a line per choice with its key. A single
+     choice is one press, so it draws no radio and no buttons; several keep
+     their boxes. */
 
 .cn-questionnaire {
-  @apply gap-(--density-16);
+  @apply data-[variant=compact]:corner-curve gap-(--density-16) data-[variant=compact]:gap-(--density-8) data-[variant=compact]:rounded-(--radius-card) data-[variant=compact]:bg-card data-[variant=compact]:p-(--density-14) data-[variant=compact]:pb-(--density-8) data-[variant=compact]:shadow-surface-2;
 }
 
 /* The progress at the start, actions such as Stop at the end, pulled in so a
      ghost button's padding doesn't grow the row. */
 .cn-questionnaire-header {
-  @apply -my-(--density-4) gap-(--density-8);
+  @apply -my-(--density-4) gap-(--density-8) data-[variant=compact]:absolute data-[variant=compact]:end-(--density-14) data-[variant=compact]:top-(--density-14) data-[variant=compact]:z-10 data-[variant=compact]:my-0;
 }
 
 /* "Question 1 of 3" as a quiet 12pt caption, after one short bar per step. */
@@ -42,7 +47,7 @@
 }
 
 .cn-questionnaire-title {
-  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground data-[variant=compact]:font-sans data-[variant=compact]:text-(length:--type-base-size) data-[variant=compact]:leading-(--type-base-leading) data-[variant=compact]:font-semibold data-[variant=compact]:tracking-normal data-[counted=true]:data-[variant=compact]:pe-(--density-48);
 }
 
 /* Tucked under the title, as on the website. */
@@ -52,18 +57,18 @@
 
 /* Choices bleed 8pt each side so the keycaps line up with the title. */
 .cn-questionnaire-choices {
-  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2);
+  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2) data-[variant=compact]:mt-0 data-[variant=compact]:gap-0;
 }
 
 /* A row: keycap, label and mark, the website's coarse-pointer 48pt (40pt
      from the density's step up). A chosen row holds the active fill. */
 .cn-questionnaire-choice {
-  @apply corner-curve min-h-(--density-48) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) data-[checked=true]:bg-active;
+  @apply corner-curve min-h-(--density-48) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) data-[checked=true]:bg-active data-[variant=compact]:gap-(--density-10) data-[variant=compact]:py-(--density-6);
 }
 
-/* 14pt medium, as the website's row. */
+/* 14pt medium, as the website's row; normal in a compact card. */
 .cn-questionnaire-choice-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[variant=compact]:font-normal;
 }
 
 /* Pressed is a tint, easing in and out under the row's content. */
@@ -96,7 +101,7 @@
      and the box fills primary with its check. The row's press gives it the
      control's scale. */
 .cn-questionnaire-choice-indicator {
-  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/25 data-[checked=true]:border-primary data-[invalid=true]:border-destructive data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:data-[checked=true]:bg-primary;
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 data-[checked=true]:border-primary data-[invalid=true]:border-destructive data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:data-[checked=true]:bg-primary;
 }
 
 /* The mark sits in its row as an input does on the website. */
@@ -105,7 +110,7 @@
 }
 
 .cn-questionnaire-choice-indicator-dot {
-  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary;
+  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary-mark;
 }
 
 /* The checkbox's 12pt check, in the primary's foreground. */
@@ -122,7 +127,8 @@
   @apply flex-1;
 }
 
-/* A second line is a caption. */
+/* A second line is a caption. A phone has no room for it beside the label,
+     so a compact card stacks it too instead of wrapping some rows only. */
 .cn-questionnaire-choice-content {
   @apply gap-0.5;
 }

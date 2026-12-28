@@ -1,3 +1,4 @@
+import { NATIVE_RELEASES } from "@/examples/native/__index__"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -10,19 +11,22 @@ import {
 
 describe("the Components directory", () => {
   it("lists BotFace by its component name in AI", () => {
-    expect(getExplorerComponents(["bot-face"])).toEqual([
+    // Its badge comes and goes with the changelog.
+    expect(getExplorerComponents(["bot-face"])).toMatchObject([
       { slug: "bot-face", title: "BotFace", group: "AI" },
     ])
   })
   it("badges the components the changelog marks new or updated", () => {
-    const releases = new Set(
-      getExplorerComponents(getExplorerDemoNames()).map(
-        (component) => component.release
-      )
+    // A release of fixes marks none, so this follows the generated list.
+    const badged = getExplorerComponents(getExplorerDemoNames()).flatMap(
+      ({ slug, release }) => (release ? [[slug, release]] : [])
     )
-    expect(releases).toEqual(new Set([undefined, "new", "updated"]))
+    const listed = getExplorerDemoNames().flatMap((name) =>
+      NATIVE_RELEASES[name] ? [[name, NATIVE_RELEASES[name]]] : []
+    )
+    expect(badged.sort()).toEqual(listed.sort())
   })
-  it("groups every component in docs order and sorts each group by title", () => {
+  it("groups every component in docs order and sorts each group as the docs do", () => {
     const components = getExplorerComponents([
       "tabs",
       "switch",
@@ -46,8 +50,8 @@ describe("the Components directory", () => {
     ])
     expect(sections[1]?.data.map((component) => component.slug)).toEqual([
       "app-shell",
-      "app-nav",
       "sidebar",
+      "app-nav",
     ])
     expect(sections[2]?.data.map((item) => item.slug)).toEqual(["switch"])
     expect(sections.flatMap((section) => section.data)).toHaveLength(

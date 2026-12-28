@@ -149,9 +149,9 @@ export default function Page() {
             items={[{ label: "Platform", href: "/" }, { label: "Dashboard" }]}
           />
         </AppShellHeader>
-        <AppShellContent className="flex flex-col gap-4 p-4">
+        <AppShellContent className="flex flex-col gap-(--density-gap-16) p-(--density-gap-16)">
           <h1 className="sr-only">Dashboard</h1>
-          <div className="grid auto-rows-min gap-4 md:grid-cols-3">
+          <div className="grid auto-rows-min gap-(--density-gap-16) md:grid-cols-3">
             <div className="aspect-video rounded-(--radius-surface) bg-muted/50" />
             <div className="aspect-video rounded-(--radius-surface) bg-muted/50" />
             <div className="aspect-video rounded-(--radius-surface) bg-muted/50" />

@@ -11,6 +11,8 @@ typealias EditorFontResolver = @Sendable (EditorFontRequest) -> UIFont
 
 struct EditorCodeStyle {
   var fontSize: CGFloat
+  /// A multiple of the font size.
+  var lineHeight: CGFloat = EditorTheme.codeBlockLineHeight
   var labelSize: CGFloat
   var headerHeight: CGFloat
   var paddingX: CGFloat
@@ -58,9 +60,10 @@ struct EditorTheme {
   /// Each syntax token kind's colour; a kind without one draws in the foreground.
   let syntax: [String: UIColor]
 
-  // The website's Markdown rules, in em of the body size (markdown.css).
+  // The website's Markdown rules, in em of the body size (markdown.css). The
+  // app's Inter has no optical sizes, so headings take twice the web's tracking.
   private static let headingMetrics: [(leading: CGFloat, tracking: CGFloat)] = [
-    (1.267, -0.025), (1.25, -0.02), (1.25, -0.015), (1.28, -0.01), (1.3125, 0), (1.357, 0),
+    (1.267, -0.05), (1.25, -0.04), (1.25, -0.03), (1.28, -0.02), (1.3125, 0), (1.357, 0),
   ]
 
   static func headingMetrics(level: Int) -> (leading: CGFloat, tracking: CGFloat) {
@@ -118,7 +121,9 @@ struct EditorTheme {
       ?? foreground.editorScalingAlpha(0.25)
     let scale = CGFloat(record.fontScale)
     self.codeStyle = codeStyle ?? EditorCodeStyle(
-      fontSize: 14 * scale, labelSize: 12 * scale, headerHeight: max(36, 16 * scale + 12), paddingX: 16, paddingY: 12,
+      fontSize: record.codeFontSize.map { CGFloat($0) } ?? 14 * scale,
+      lineHeight: record.codeLineHeight.map { CGFloat($0) } ?? EditorTheme.codeBlockLineHeight,
+      labelSize: 12 * scale, headerHeight: max(36, 16 * scale + 12), paddingX: 16, paddingY: 12,
       headerInset: 12, iconSize: 14, chevronGap: 4, radius: 12)
   }
 

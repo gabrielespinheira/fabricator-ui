@@ -173,4 +173,4 @@ All other props go to the root `<div>`.
 - Every leaf is also in a table hidden from sight, with its group, value and share.
 - With two or more groups the legend shows, so no group is told apart by colour alone. Its items are toggle buttons with `aria-pressed`.
 - Text never takes a group's colour: names and values stay in the text colours over a light wash.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend takes its room from `config`, so nothing moves when it lands.

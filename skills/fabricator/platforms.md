@@ -41,7 +41,7 @@ A monorepo usually has several. Ask which ones the feature ships on only when th
 - **Phone first.** Write the single column, then widen: `grid-cols-1 @4xl:grid-cols-12`.
 - **Fold, don't scroll.** `hidden @2xl:table-cell` on a column, and the same fact under the name with `@2xl:hidden`. Sideways scrolling is for tables whose columns are the point.
 - **Change a component only when the interaction changes** (dialog to drawer, table to list), with `useIsMobile()` from `@/hooks/use-mobile`, and keep one set of contents and one state for both.
-- **Touch targets** are 44px, or 36px with 8px of space around. On a screen that is mainly touched, wrap the region in `<DensityProvider density={isMobile ? "spacious" : "default"}>`.
+- **Touch targets** are 44px, or 36px with 8px of space around. On a screen that is mainly touched, wrap the region in `<DensityProvider density={isMobile ? "spacious" : undefined}>`.
 - **Hover reveals are extras.** Row actions fade in with `opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100`. Tooltips name things that also have a label or an accessible name.
 - **Keyboards cover half a phone:** submit stays reachable, the focused field scrolls into view, and `inputMode`, `enterKeyHint` and `autoComplete` are set. Inputs already use 16px text on phones, so iOS doesn't zoom.
 - **Safe areas:** anything fixed to the bottom pads by `env(safe-area-inset-bottom)`. The shell's own parts already do.
@@ -70,10 +70,10 @@ Same components, one layout for browser and window: `const { shellWindow } = use
 
 Components keep their names, parts and variants, so the screen's component map carries over; the markup does not. Read [rules/react-native.md](rules/react-native.md) before writing.
 
-- **Missing:** `data-table` and its cells (use `Table` or a virtualized list of `Item`s), `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`. The screen blocks (`sign-in-01`, `finance-01`, `settings-01`, `board-01`, `automation-01` and the rest) have no native port yet, so compose the screen; the App Shell, sidebar and login blocks have one.
+- **Missing:** `data-table` and its cells (use `Table` or a virtualized list of `Item`s), `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`. Apart from `auth-01`, the screen blocks (`finance-01`, `settings-01`, `board-01`, `automation-01` and the rest) have no native port yet, so compose the screen; the App Shell and sidebar blocks have one too.
 - **Adapts itself:** `Select`, `UserMenu` and `WorkspaceSwitcher` open as sheets on phones; the App Shell slides its sidebar in from the left from the header's toggle and opens panels as sheets; default density is 44pt on phones and 40pt on tablets.
 - **Touch stands in for pointers:** a long press opens `ContextMenu`, `Tooltip` and `HoverCard`; toasts sit at the top; `Sheet` and `Drawer` follow the finger and avoid the keyboard.
-- **Differs:** `DatePicker` has no time yet, so pair it with `TimeInput`; `ChatInput` has no drag and drop; `Combobox` and `MultiSelect` type inside a dialog.
+- **Differs:** `DatePicker` has no time yet, so pair it with `TimeInput`; `ChatInput` has no drag and drop; `Combobox` and `MultiSelect` type inside a dialog; `Canvas` keeps its library, tools and inspector in sheets on a phone, and holding a node starts selecting several.
 - **Lists are virtualized** with a fixed row height, pull to refresh, and a sticky toolbar. Frequent row actions stay visible; the rest sit in the row's menu.
 - **One primary at thumb reach:** the header's primary joins the bottom bar as a tinted button; a flow's primary sits above the keyboard.
 - **Feedback you feel:** `SoundEffects` gives the same sounds with a haptic for each.

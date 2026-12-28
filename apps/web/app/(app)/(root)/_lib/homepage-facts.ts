@@ -3,6 +3,7 @@
 import {
   brandCatalog,
   duotoneCatalog,
+  emojiCatalog,
   fileCatalog,
   fillCatalog,
   outlineCatalog,
@@ -18,6 +19,7 @@ export const HOMEPAGE_FACTS = {
   duotoneIcons: duotoneCatalog.length,
   brandIcons: brandCatalog.length,
   fileIcons: fileCatalog.length,
+  emoji: emojiCatalog.length,
   sounds: 32,
   surfaceLevels: 8,
   bases: 3,

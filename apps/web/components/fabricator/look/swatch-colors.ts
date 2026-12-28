@@ -4,6 +4,7 @@ import { type RoleColor, roleLiterals } from "@/registry/fabricator/color-roles"
 import {
   surfaceLadder,
   type SurfaceTint,
+  tintToGradient,
 } from "@/registry/fabricator/surface-tint"
 
 /**
@@ -31,9 +32,10 @@ function themedSwatch(light: string, dark: string): ThemedSwatch {
   }
 }
 
-/** One colour in both themes, such as a tint's mid-tone dot. */
-export function solidSwatch(color: string) {
-  return themedSwatch(color, color)
+/** A surface as a small dot: its light page beside its dark one. */
+export function tintDot(tint: SurfaceTint) {
+  const pages = tintToGradient(tint)
+  return themedSwatch(pages, pages)
 }
 
 /** The primary role's fill: what a primary button is painted. */

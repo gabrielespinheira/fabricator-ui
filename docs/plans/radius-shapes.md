@@ -1,5 +1,7 @@
 # Radius shapes: Rounded, Squircle, Pill
 
+> Superseded on 2026-12-26: the shapes became four squircle sizes (`small`, `medium`, `large`, `xlarge`). See [STYLES.md](../STYLES.md#radius).
+
 Status: built, uncommitted (2026-11-27). Card: "Improve the Radius settings".
 
 ## As built (differs from the plan below)

@@ -121,8 +121,8 @@ export function AssistantNewChat({
       className="min-h-0 flex-1"
       contentContainerClassName={
         isPhone
-          ? "grow pt-(--density-24) pb-(--density-16)"
-          : "grow pt-(--density-40) pb-(--density-16)"
+          ? "grow pt-(--density-gap-24) pb-(--density-16)"
+          : "grow pt-(--density-gap-40) pb-(--density-16)"
       }
       keyboardShouldPersistTaps="handled"
     >
@@ -130,7 +130,7 @@ export function AssistantNewChat({
       <View className="flex-2" />
       {greeting}
       {composer === null ? null : (
-        <AssistantComposerSlot box={box} className="pt-(--density-24)">
+        <AssistantComposerSlot box={box} className="pt-(--density-gap-24)">
           {composer}
         </AssistantComposerSlot>
       )}

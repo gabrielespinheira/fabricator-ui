@@ -52,7 +52,7 @@ function Inbox() {
 
 export function DevicePhones() {
   return (
-    <div className="grid w-full max-w-xl grid-cols-2 gap-6 sm:gap-10">
+    <div className="grid w-full max-w-xl grid-cols-2 gap-(--density-gap-24) sm:gap-(--density-gap-40)">
       <Device variant="iphone">
         <Inbox />
       </Device>

@@ -32,7 +32,7 @@ export function MessageActionsDemo() {
   return (
     <div className="flex w-full max-w-md flex-col py-6">
       <Message>
-        <MessageContent className="gap-2">
+        <MessageContent className="gap-(--density-gap-8)">
           <Markdown size="sm">{reply}</Markdown>
           <MessageActions>
             <MessageBranch

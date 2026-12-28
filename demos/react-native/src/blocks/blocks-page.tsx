@@ -10,6 +10,7 @@ import {
   MessagesSquareIcon,
   RocketIcon,
   SettingsIcon,
+  ShapesIcon,
   WorkflowIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
@@ -50,6 +51,7 @@ const CATEGORY_ICONS: Record<BlockCategoryId, IconComponent> = {
   calendar: CalendarIcon,
   projects: KanbanIcon,
   automation: WorkflowIcon,
+  canvas: ShapesIcon,
   settings: SettingsIcon,
   onboarding: RocketIcon,
   authentication: KeyRoundIcon,

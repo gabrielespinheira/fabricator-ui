@@ -44,7 +44,7 @@ describe("askForDistribution", () => {
     ).resolves.toBe("source")
     await expect(
       askForDistribution(setup({ distribution: "source" }), {
-        spinner: "ripple",
+        icons: "lucide",
       })
     ).resolves.toBe("source")
   })

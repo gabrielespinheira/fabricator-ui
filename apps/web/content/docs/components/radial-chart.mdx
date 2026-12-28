@@ -172,4 +172,4 @@ All other props go to the root `<div>`.
 - Every row is also in a table hidden from sight, with its value, target and share.
 - With two or more rings the legend shows, so no ring is told apart by colour alone. Its items are toggle buttons with `aria-pressed`.
 - Text never takes a ring's colour: the centre and the tooltip stay in the text colours.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend takes its room from `config`, so nothing moves when it lands.

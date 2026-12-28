@@ -1,4 +1,4 @@
-import type { DensityName } from "@/registry/fabricator/density"
+import { DENSITIES, type DensityName } from "@/registry/fabricator/density"
 import {
   HEADING_FACE_STYLES,
   TYPE_SCALE,
@@ -25,8 +25,6 @@ const SAMPLES: { style: TypeStyle; text: string }[] = [
   { style: "sm", text: "Updated 2 minutes ago by Maya Chen" },
   { style: "xs", text: "EUR · excl. VAT" },
 ]
-
-const RUNGS = { compact: 0, default: 1, spacious: 2 } as const
 
 const CHARACTERS = [
   "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
@@ -86,7 +84,7 @@ export function TypesetSpecimen({
   pairing: Pairing
   density: DensityName
 }) {
-  const rung = RUNGS[density]
+  const rung = DENSITIES[density].typeRung
 
   return (
     <div className="flex flex-col gap-12">

@@ -21,5 +21,8 @@ const packageRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   ".."
 )
-writeGeneratedFile(path.join(packageRoot, "LICENSE.md"), licenseText())
+writeGeneratedFile(
+  path.join(packageRoot, "LICENSE.md"),
+  licenseText({ emoji: true })
+)
 writeGeneratedFile(path.join(packageRoot, "BRANDS.md"), brandsText())

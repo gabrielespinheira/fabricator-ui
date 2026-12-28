@@ -4,7 +4,7 @@
 // format's). `/release` writes all of them in its version commit; this check fails a pull request
 // that leaves one behind, and a `release/v*` branch whose version was never bumped.
 //
-//   bun scripts/check-versions.ts     (CI passes the pull request's branch in RELEASE_BRANCH)
+//   bun scripts/check-versions.ts     (GitHub sets RELEASE_BRANCH, Relay sets RELAY_CI_BRANCH)
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 
@@ -161,7 +161,7 @@ if (import.meta.main) {
   const problems = getVersionProblems({
     read,
     paths,
-    branch: process.env.RELEASE_BRANCH || undefined,
+    branch: process.env.RELEASE_BRANCH || process.env.RELAY_CI_BRANCH,
   })
   if (problems.length > 0) {
     console.error(

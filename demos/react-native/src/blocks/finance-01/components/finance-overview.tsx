@@ -154,7 +154,7 @@ export function FinanceOverview({ isComparing }: { isComparing: boolean }) {
   }
 
   return (
-    <View className="gap-(--density-24)" onLayout={onLayout}>
+    <View className="gap-(--density-gap-24)" onLayout={onLayout}>
       <View className="gap-(--density-4)">
         <AppShellPageTitle>Overview</AppShellPageTitle>
         <Text tone="muted">{getApprovalsLead(waiting)}</Text>

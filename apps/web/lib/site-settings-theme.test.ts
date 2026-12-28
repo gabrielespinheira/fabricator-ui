@@ -4,12 +4,15 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import type { SiteSettings } from "@/lib/site-settings"
 import { ROLE_DEFAULTS } from "@/registry/fabricator/color-roles"
 import { DENSITY_NAMES } from "@/registry/fabricator/density"
+import { ICON_STYLES } from "@/registry/fabricator/icon-style"
 import { LOADER_NAMES } from "@/registry/fabricator/loader"
 import {
   MOTION_OPTIONS,
   RADIUS_OPTIONS,
+  ROLE_PRESETS,
   SURFACE_PRESETS,
 } from "@/registry/fabricator/look-presets"
+import { SPINNER_NAMES } from "@/registry/fabricator/spinner"
 import { getThemeAttributes, getThemeStyle } from "@/registry/fabricator/theme"
 import { TYPEFACES } from "@/registry/fabricator/typeface"
 
@@ -63,17 +66,24 @@ describe("the site's theme", () => {
       ...MOTION_OPTIONS.map(({ value }) => ({ motion: value })),
       ...DENSITY_NAMES.map((density) => ({ density })),
       ...LOADER_NAMES.map((loader) => ({ loader })),
+      ...SPINNER_NAMES.map((spinner) => ({ spinner })),
+      ...ICON_STYLES.map((iconStyle) => ({ iconStyle })),
+      // Another pack has no styles, whichever was chosen before it.
+      { iconLibrary: "tabler", iconStyle: "fill" },
       ...TYPEFACES.map((font) => ({ font })),
       ...SURFACE_PRESETS.map(({ tint }) => ({ surface: tint })),
+      ...ROLE_PRESETS.primary.map(({ color }) => ({
+        colors: { ...ROLE_DEFAULTS, primary: color },
+      })),
       {
         colors: {
           ...ROLE_DEFAULTS,
           primary: { hue: 260, chroma: 0.2 },
-          success: { hue: 150, chroma: 0.1 },
+          success: { hue: 150, chroma: 0.1, lightness: 0.7 },
         },
       },
       {
-        radius: "pill",
+        radius: "xlarge",
         density: "compact",
         motion: "snappy",
         loader: "blueprint",

@@ -18,7 +18,7 @@
 /* The destructive role in the status recipe below; error is another name
      for it. */
 .cn-alert-variant-destructive {
-  @apply bg-hover text-foreground data-[contrast=high]:bg-destructive-surface-1 data-[contrast=high]:ring-destructive-border data-[contrast=high]:*:data-[slot=alert-description]:text-destructive-text dark:data-[contrast=high]:bg-destructive-surface-3 *:[svg]:text-destructive;
+  @apply bg-hover text-foreground data-[contrast=high]:bg-destructive-surface-1 data-[contrast=high]:ring-destructive-border data-[contrast=high]:*:data-[slot=alert-description]:text-destructive-text dark:data-[contrast=high]:bg-destructive-surface-3 *:[svg]:text-destructive-mark;
 }
 
 /* Statuses (FF's banner): low contrast keeps the neutral panel and colours
@@ -27,19 +27,19 @@
      and moves the description to the status text colour. The title stays
      foreground. Every pair is AA (color-roles.test.ts). */
 .cn-alert-variant-info {
-  @apply bg-hover text-foreground data-[contrast=high]:bg-info-surface-1 data-[contrast=high]:ring-info-border data-[contrast=high]:*:data-[slot=alert-description]:text-info-text dark:data-[contrast=high]:bg-info-surface-3 *:[svg]:text-info;
+  @apply bg-hover text-foreground data-[contrast=high]:bg-info-surface-1 data-[contrast=high]:ring-info-border data-[contrast=high]:*:data-[slot=alert-description]:text-info-text dark:data-[contrast=high]:bg-info-surface-3 *:[svg]:text-info-mark;
 }
 
 .cn-alert-variant-success {
-  @apply bg-hover text-foreground data-[contrast=high]:bg-success-surface-1 data-[contrast=high]:ring-success-border data-[contrast=high]:*:data-[slot=alert-description]:text-success-text dark:data-[contrast=high]:bg-success-surface-3 *:[svg]:text-success;
+  @apply bg-hover text-foreground data-[contrast=high]:bg-success-surface-1 data-[contrast=high]:ring-success-border data-[contrast=high]:*:data-[slot=alert-description]:text-success-text dark:data-[contrast=high]:bg-success-surface-3 *:[svg]:text-success-mark;
 }
 
 .cn-alert-variant-warning {
-  @apply bg-hover text-foreground data-[contrast=high]:bg-warning-surface-1 data-[contrast=high]:ring-warning-border data-[contrast=high]:*:data-[slot=alert-description]:text-warning-text dark:data-[contrast=high]:bg-warning-surface-3 *:[svg]:text-warning;
+  @apply bg-hover text-foreground data-[contrast=high]:bg-warning-surface-1 data-[contrast=high]:ring-warning-border data-[contrast=high]:*:data-[slot=alert-description]:text-warning-text dark:data-[contrast=high]:bg-warning-surface-3 *:[svg]:text-warning-mark;
 }
 
 .cn-alert-variant-error {
-  @apply bg-hover text-foreground data-[contrast=high]:bg-destructive-surface-1 data-[contrast=high]:ring-destructive-border data-[contrast=high]:*:data-[slot=alert-description]:text-destructive-text dark:data-[contrast=high]:bg-destructive-surface-3 *:[svg]:text-destructive;
+  @apply bg-hover text-foreground data-[contrast=high]:bg-destructive-surface-1 data-[contrast=high]:ring-destructive-border data-[contrast=high]:*:data-[slot=alert-description]:text-destructive-text dark:data-[contrast=high]:bg-destructive-surface-3 *:[svg]:text-destructive-mark;
 }
 
 /* Contrast: high draws a hairline (each variant colours it); low has none. */

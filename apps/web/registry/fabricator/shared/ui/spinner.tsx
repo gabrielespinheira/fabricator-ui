@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { pauseUnseen } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getSpinnerAnimationName,
   getSpinnerDots,
@@ -28,13 +29,13 @@ function getDotStyle(
   pattern: SpinnerVariant,
   dot: SpinnerDot,
   duration: number,
-  isExplicit: boolean
+  isKnown: boolean
 ): SpinnerDotStyle {
   const name = getSpinnerAnimationName(pattern)
   return {
     "--spinner-travel-x": `${dot.travelX}px`,
     "--spinner-travel-y": `${dot.travelY}px`,
-    animationName: isExplicit
+    animationName: isKnown
       ? name
       : `var(--spinner-${pattern}-animation, ${pattern === "orbit" ? name : "none"})`,
     animationDuration: `${duration}ms`,
@@ -69,6 +70,9 @@ function getServerLook() {
 function subscribeToPageLook(listener: () => void) {
   lookListeners.add(listener)
   if (!lookObserver) {
+    // Nothing watched <html> since the first render read it, and an app's
+    // FabricatorRoot writes its theme there in between.
+    pageLook = null
     lookObserver = new MutationObserver(() => {
       pageLook = null
       for (const notify of lookListeners) notify()
@@ -168,6 +172,12 @@ function Spinner({
   )
   const compact = useCompactSpinner(element)
   const look = useSpinnerLook(element, variant !== undefined)
+  // Once the pattern is known it's the only one mounted, so it shows itself.
+  // Before that (on the server) the look's variables pick it.
+  const isKnown = variant !== undefined || look !== null
+  React.useEffect(() => {
+    if (animated && element.current) return pauseUnseen(element.current)
+  }, [animated])
   return (
     <>
       <style href="fabricator-spinner" precedence="components">
@@ -193,7 +203,7 @@ function Spinner({
             data-variant={pattern}
             focusable="false"
             style={{
-              display: variant
+              display: isKnown
                 ? "inline"
                 : `var(--spinner-${pattern}, ${pattern === "orbit" ? "inline" : "none"})`,
             }}
@@ -203,7 +213,7 @@ function Spinner({
                 data-spinner-motion=""
                 style={{
                   transformOrigin: "12px 12px",
-                  animationName: variant
+                  animationName: isKnown
                     ? "fabricator-spinner-ring"
                     : "var(--spinner-ring-animation, none)",
                   animationDuration: `${duration}ms`,
@@ -249,12 +259,7 @@ function Spinner({
                         dot.height
                       )}
                       opacity={getSpinnerOpacity(dot)}
-                      style={getDotStyle(
-                        pattern,
-                        dot,
-                        duration,
-                        variant !== undefined
-                      )}
+                      style={getDotStyle(pattern, dot, duration, isKnown)}
                     />
                   ) : (
                     <rect
@@ -270,12 +275,7 @@ function Spinner({
                           : 0.8
                       }
                       opacity={getSpinnerOpacity(dot)}
-                      style={getDotStyle(
-                        pattern,
-                        dot,
-                        duration,
-                        variant !== undefined
-                      )}
+                      style={getDotStyle(pattern, dot, duration, isKnown)}
                     />
                   )}
                 </g>

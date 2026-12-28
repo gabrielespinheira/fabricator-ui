@@ -18,6 +18,8 @@ const TOKEN_MODULES: Record<string, string> = {
   "density-variables": "density-variables",
   motion: "motion-speeds",
   loader: "loaders",
+  spinner: "spinners",
+  "icon-style": "icon-styles",
   typeface: "typeface",
   radius: "radius",
   "foundation-tokens": "foundation-tokens",
@@ -48,7 +50,11 @@ const SHARED_LIB_FILES = [
   "delta-model",
   "bot-face-model",
   "bot-face-motion",
+  "bot-face-acting",
+  "bot-face-body",
+  "bot-face-contour",
   "bot-face-eye-morph",
+  "bot-face-marks",
   "bot-face-session",
   "color-model",
   "file-tree-model",
@@ -73,6 +79,8 @@ const SHARED_LIB_FILES = [
   "image-compare-model",
   "image-generation-model",
   "spring-model",
+  "sweep-light",
+  "sweep-model",
   "preview-rail-model",
   "rating-model",
   "folder-model",
@@ -91,6 +99,8 @@ const SHARED_LIB_FILES = [
   "thread-model",
   "local-thread",
   "thread-ai-sdk",
+  "agent-ui-message",
+  "agent-client",
   "todo-list-model",
   "file-diff-model",
   "test-results-model",
@@ -121,16 +131,67 @@ const SHARED_LIB_FILES = [
   "model-picker-model",
   "event-calendar-model",
   "palette-model",
-  "canvas-model",
-  "canvas-geometry",
-  "canvas-validation",
-  "canvas-history",
-  "canvas-viewport",
-  "canvas-guides",
-  "canvas-keyboard",
+  "canvas-agent-model",
+  "canvas-agent-schema",
+  "canvas-anchors",
+  "canvas-arrange",
+  "canvas-automation-model",
+  "canvas-automation-svg",
+  "canvas-base-kinds",
   "canvas-clipboard",
+  "canvas-command-model",
+  "canvas-controller",
+  "canvas-diagram-model",
+  "canvas-diagram-svg",
+  "canvas-diff",
+  "canvas-document",
+  "canvas-drag",
+  "canvas-edge-bends",
+  "canvas-edge-model",
+  "canvas-export-model",
+  "canvas-format",
+  "canvas-geometry",
+  "canvas-glide",
+  "canvas-guides",
+  "canvas-history",
+  "canvas-insert",
+  "canvas-inspector-model",
+  "canvas-json-canvas",
+  "canvas-keyboard",
+  "canvas-kit-model",
+  "canvas-labels",
   "canvas-layout",
   "canvas-layout-dagre",
+  "canvas-layout-flow",
+  "canvas-layout-tree",
+  "canvas-live-doc",
+  "canvas-live-kit",
+  "canvas-live-model",
+  "canvas-markup-model",
+  "canvas-marquee",
+  "canvas-mermaid",
+  "canvas-model",
+  "canvas-node-meta",
+  "canvas-outline",
+  "canvas-picker-model",
+  "canvas-route-index",
+  "canvas-routing",
+  "canvas-rules",
+  "canvas-safety",
+  "canvas-shades",
+  "canvas-space",
+  "canvas-stroke",
+  "canvas-structure",
+  "canvas-svg",
+  "canvas-tool-model",
+  "canvas-validation",
+  "canvas-viewport",
+  "canvas-whiteboard-model",
+  "canvas-wireframe-elements",
+  "canvas-wireframe-model",
+  "canvas-wireframe-svg",
+  "canvas-wireframe-tree",
+  "canvas-wireframe-layout",
   "data-table-model",
   "kanban-model",
   "property-model",
@@ -139,6 +200,8 @@ const SHARED_LIB_FILES = [
   "record-view-model",
   "event-calendar-recurrence",
   "event-calendar-loader",
+  "timeline-axis-model",
+  "resource-timeline-model",
   "chart-model",
   "chart-cartesian-model",
   "chart-line-model",
@@ -163,13 +226,20 @@ const SHARED_LIB_FILES = [
   "text-motion-model",
   "blueprint-model",
   "carousel-nav-model",
+  "tracked-store",
+  "controls-model",
+  "control-gradient-model",
+  "control-motion-model",
 ] as const
 
 // React-only hooks the website and native share, from shared/hooks.
 const SHARED_HOOK_FILES = [
   "use-data-table",
   "use-canvas",
+  "use-controls",
   "use-event-calendar",
+  "use-event-store",
+  "use-resource-timeline",
   "use-bot-face-state",
   "use-kanban",
   "use-kanban-pages",
@@ -177,14 +247,23 @@ const SHARED_HOOK_FILES = [
   "use-delayed-save",
   "use-local-thread",
   "use-ai-sdk-thread",
+  "use-agent-chat",
 ] as const
+
+// What a web block and its native version share: the block each file is in.
+const SHARED_BLOCK_FILES: Record<string, string> = {
+  "hooks/use-auth-flow.ts": "auth-01",
+  "hooks/use-auth-resend.ts": "auth-01",
+  "lib/auth-model.ts": "auth-01",
+  "lib/auth-sample.ts": "auth-01",
+}
 
 const SHARED_LIB_NAMES: ReadonlySet<string> = new Set(SHARED_LIB_FILES)
 
 /**
  * Where a native item's file comes from. Most live in registry/native; the
- * token modules, the shared models and the shared hooks are the same files
- * the website compiles from, installed under lib/ and hooks/.
+ * token modules, the shared models, the shared hooks and a shared block's own
+ * are the same files the website compiles from, installed under lib/ and hooks/.
  */
 export function getNativeSourcePath(filePath: string) {
   const tokenMatch = /^lib\/fabricator\/(.+)\.ts$/.exec(filePath)
@@ -203,6 +282,8 @@ export function getNativeSourcePath(filePath: string) {
     (name) => filePath === `hooks/${name}.ts`
   )
   if (sharedHook) return `registry/fabricator/shared/hooks/${sharedHook}.ts`
+  const block = SHARED_BLOCK_FILES[filePath]
+  if (block) return `registry/fabricator/shared/blocks/${block}/${filePath}`
   return `registry/native/${filePath}`
 }
 
@@ -225,6 +306,11 @@ export function rewriteSharedImports(source: string) {
     .replace(
       /@\/registry\/fabricator\/shared\/hooks\//g,
       "@/registry/native/hooks/"
+    )
+    .replace(
+      // A block's own models and hooks install beside every other one.
+      /@\/registry\/bases\/__base__\/blocks\/[a-z0-9-]+\/(lib|hooks)\//g,
+      "@/registry/native/$1/"
     )
     .replace(
       // A shared hook imports the libs as each website base installs them.

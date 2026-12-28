@@ -62,7 +62,7 @@ const UPDATES: AcpUpdate[] = [
         path: "src/button.tsx",
         oldText: "<button {...props} />",
         newText:
-          "<button aria-busy={pending} {...props}>\n  {pending ? <Spinner /> : children}\n</button>",
+          "<Button loading={pending} {...props}>\n  {children}\n</Button>",
       },
     ],
   },
@@ -110,7 +110,7 @@ export function ChainOfThoughtAcp() {
   const { pinned, answer, answering } = splitChainTurn(run)
   const isDone = run.status === "success"
   return (
-    <div className="flex w-full max-w-lg flex-col items-start gap-3">
+    <div className="flex w-full max-w-lg flex-col items-start gap-(--density-gap-12)">
       <ChainOfThought className="w-full" run={run} />
       <ChainOfThoughtSteps className="w-full" steps={pinned} />
       {answering ? (

@@ -6,7 +6,7 @@ import { Device } from "@/styles/base-fabricator/ui/device"
 // device.
 export function DeviceStatusBar() {
   return (
-    <div className="grid w-full max-w-xl grid-cols-2 gap-6 sm:gap-10">
+    <div className="grid w-full max-w-xl grid-cols-2 gap-(--density-gap-24) sm:gap-(--density-gap-40)">
       <Device variant="iphone" time="10:24" className="dark">
         <img
           src="/media/sintel-trailer-cover.jpg"

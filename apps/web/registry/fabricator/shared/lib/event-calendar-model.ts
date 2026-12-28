@@ -72,6 +72,8 @@ type CalendarEvent<TData = unknown> = {
   allDay?: boolean
   /** The calendar it belongs to; its colour and editability come from there. */
   calendarId?: string
+  /** The rows it takes in a Resource Timeline: a room, a person, or several. */
+  resourceIds?: string[]
   color?: EventCalendarColor
   /** RRULE, RDATE and EXDATE lines; `start` is the first occurrence. */
   recurrence?: string
@@ -642,10 +644,13 @@ function formatRange(format: Intl.DateTimeFormat, start: Date, end: Date) {
 function formatViewTitle(
   view: EventCalendarView,
   range: EventCalendarRange,
-  options: FormatOptions
+  options: FormatOptions & { isCompact?: boolean }
 ): string {
   if (view === "day") {
-    return formatter(options, { dateStyle: "long" }).format(range.start)
+    // A phone's header keeps Today and the arrows on the title's line.
+    return formatter(options, {
+      dateStyle: options.isCompact ? "medium" : "long",
+    }).format(range.start)
   }
   const last = addDays(toZoned(range.end, options.timeZone), -1)
   // A month view's grid starts and ends in the neighbouring months; the
@@ -1006,13 +1011,14 @@ function applyEventChange<TData>(
 ): CalendarEvent<TData>[] {
   const deleted = new Set(change.deleted.map((event) => event.id))
   const updated = new Map(change.updated.map((event) => [event.id, event]))
-  const next = events
-    .filter((event) => !deleted.has(event.id))
-    .map((event) => updated.get(event.id) ?? event)
-  const known = new Set(next.map((event) => event.id))
-  for (const event of change.created) {
-    if (!known.has(event.id)) next.push(event)
+  const created = new Map(change.created.map((event) => [event.id, event]))
+  const next: CalendarEvent<TData>[] = []
+  for (const event of events) {
+    if (deleted.has(event.id)) continue
+    next.push(updated.get(event.id) ?? event)
+    created.delete(event.id)
   }
+  next.push(...created.values())
   return next
 }
 
@@ -1092,9 +1098,9 @@ const EVENT_CHIP_WASH = {
 type EventColorVariables = Record<`--event-calendar-${string}`, string>
 
 /**
- * The CSS variables an event's chip sets: fill, text and foreground for light
- * and dark. The style map picks the mode's pair, so a chip stays one element
- * with two inline variables per mode.
+ * The CSS variables an event's chip sets: fill, mark (its bar and dot), text
+ * and foreground for light and dark. The style map picks the mode's set, so a
+ * chip stays one element with inline variables.
  */
 function getEventColorVariables(
   color: EventCalendarColor
@@ -1103,6 +1109,8 @@ function getEventColorVariables(
     return {
       "--event-calendar-fill-light": `var(--${color})`,
       "--event-calendar-fill-dark": `var(--${color})`,
+      "--event-calendar-mark-light": `var(--${color}-mark)`,
+      "--event-calendar-mark-dark": `var(--${color}-mark)`,
       "--event-calendar-text-light": `var(--${color}-text)`,
       "--event-calendar-text-dark": `var(--${color}-text)`,
       "--event-calendar-foreground-light": `var(--${color}-foreground)`,
@@ -1113,6 +1121,8 @@ function getEventColorVariables(
   return {
     "--event-calendar-fill-light": getPaletteLiteral("fill", "light", hue),
     "--event-calendar-fill-dark": getPaletteLiteral("fill", "dark", hue),
+    "--event-calendar-mark-light": getPaletteLiteral("fill", "light", hue),
+    "--event-calendar-mark-dark": getPaletteLiteral("fill", "dark", hue),
     "--event-calendar-text-light": getPaletteLiteral("text", "light", hue),
     "--event-calendar-text-dark": getPaletteLiteral("text", "dark", hue),
     "--event-calendar-foreground-light": getPaletteLiteral(

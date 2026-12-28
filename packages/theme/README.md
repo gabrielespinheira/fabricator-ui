@@ -1,6 +1,12 @@
-# @fabricator-ui/theme
+# Fabricator UI Theme
 
-The [Fabricator UI](https://fabricator.sharphaw.com) theme contract: define a theme once, and the React package, the React Native package and HTML wireframes apply it the same way.
+Define your look once, and [Fabricator UI](https://fabricator.sharphaw.com) applies it the same way on the web, in React Native and in HTML wireframes.
+
+`npx fabcli@latest create` and `init` install this package and write the file below for you. By hand:
+
+```sh
+npm install @fabricator-ui/theme
+```
 
 ```ts
 // fabricator.theme.ts
@@ -9,23 +15,71 @@ import { defineTheme } from "@fabricator-ui/theme"
 export const theme = defineTheme({
   surface: "slate",
   primary: "#7c3aed",
-  shape: "pill",
+  radius: "large",
   density: "compact",
   font: "geist",
 })
 ```
 
-Pass it to `FabricatorRoot` from `@fabricator-ui/react` or `@fabricator-ui/react-native`. The keys are the ones [Get started](https://fabricator.sharphaw.com/create) and the CLI's theme flags use: `surface` and the colour roles, `shape`, `motion`, `density`, `loader`, `font` and `fontHeading`. A colour is a preset name (`violet`, `slate`) or any hex; the theme keeps its hue and strength and sets the lightness, so text on it stays readable. Anything left out keeps the default.
+Pass it to `FabricatorRoot`, from `@fabricator-ui/react/fabricator-root` or `@fabricator-ui/react-native/fabricator-root`:
 
-| Export                        | What                                                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `defineTheme(input)`          | A theme from the keys above; throws on a bad value                                                           |
-| `parseTheme(text)`            | Reads `primary=violet,shape=pill` or URL params; returns `{ success, theme }` or `{ success: false, error }` |
-| `themeToString(theme)`        | The comma form, holding only what differs from the default                                                   |
-| `mergeTheme(theme, patch)`    | The theme with the patch's keys changed                                                                      |
-| `getThemeAttributes(theme)`   | The `data-*` attributes for `<html>`, for server rendering                                                   |
-| `getThemeStyle(theme)`        | The colour seeds (`--primary-hue`, …) that differ from the default                                           |
-| `@fabricator-ui/theme/native` | The React Native theme the native package draws with                                                         |
-| `@fabricator-ui/theme/fonts`  | Each typeface's family stack and Fontsource stylesheet                                                       |
+```tsx
+<FabricatorRoot theme={theme}>{children}</FabricatorRoot>
+```
 
-A theme never writes resolved tokens into your app: the package stylesheets hold them, and the theme picks among them, so an update reaches every app. Generated from the Fabricator UI registry; see `docs/THEME.md` in the repository.
+## Keys
+
+Every key is optional.
+
+| Key                    | Values                                                          | Default     |
+| ---------------------- | --------------------------------------------------------------- | ----------- |
+| `surface`              | A tint for the page and its cards: `slate`, `sepia`, … or a hex | `neutral`   |
+| `primary`, `secondary` | `violet`, `blue`, `lime`, … or a hex                            | `neutral`   |
+| `info`                 | `sky`, `blue`, `indigo` or a hex                                | A blue      |
+| `success`              | `lime`, `green`, `emerald` or a hex                             | A green     |
+| `warning`              | `orange`, `amber`, `yellow` or a hex                            | A yellow    |
+| `destructive`          | `rose`, `red`, `orange` or a hex                                | A red       |
+| `radius`               | `small`, `medium`, `large`, `xlarge`                            | `medium`    |
+| `density`              | `compact`, `default`, `spacious`                                | `default`   |
+| `motion`               | `smooth`, `default`, `snappy`, `instant`, `off`                 | `default`   |
+| `loader`               | `skeleton`, `blueprint`                                         | `skeleton`  |
+| `spinner`              | `orbit`, `ripple`, `quad-fold`, … (every Spinner pattern)       | `orbit`     |
+| `iconStyle`            | `outline`, `fill`, `duotone` (Fabricator Icons only)            | `outline`   |
+| `font`                 | `inter`, `geist`, `sf-pro`, `noto-sans` (web only)              | `inter`     |
+| `fontHeading`          | The same, for headings                                          | Your `font` |
+
+Buttons use exactly the colour you give, in light and dark. The theme picks a white or black label for it and works out the hover, text and icon colours. [Theme](https://fabricator.sharphaw.com/docs/foundations/theme) describes each key, and [Get started](https://fabricator.sharphaw.com/create) previews them.
+
+## Functions
+
+| Export                       | What it does                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `defineTheme(input)`         | Returns a theme with the defaults filled in. Throws on a value it doesn't know                          |
+| `mergeTheme(theme, patch)`   | Changes only the keys in the patch                                                                      |
+| `parseTheme(text)`           | Reads `primary=violet,radius=large` or URL params. Returns `{ success, theme }` or `{ success, error }` |
+| `themeToString(theme)`       | Writes that text form, with only what differs from the default                                          |
+| `themeToSearchParams(theme)` | The same, as `URLSearchParams`                                                                          |
+| `themeToInput(theme)`        | The object that defines the theme, to save as code or JSON                                              |
+| `getThemeAttributes(theme)`  | The `data-*` attributes for `<html>`, to render on the server                                           |
+| `getThemeStyle(theme)`       | The colour seeds that differ from the default, as CSS custom properties                                 |
+| `DEFAULT_THEME`              | The theme you get with no keys                                                                          |
+
+Two more entries serve renderers and tools: `@fabricator-ui/theme/native` holds the React Native tokens, and `@fabricator-ui/theme/fonts` each typeface's font stack and Fontsource stylesheet.
+
+When you render on the server, put the theme's attributes and style on `<html>`, so the first paint has it:
+
+```tsx
+<html {...getThemeAttributes(theme)} style={getThemeStyle(theme)}>
+  <body>{children}</body>
+</html>
+```
+
+## How it works
+
+A theme becomes a few attributes and colour seeds on the page, such as `data-radius="large"` and `--primary-hue`. The component package's stylesheet holds the tokens and follows them, so updating the package updates your look too. The attributes also work on any element: `<section data-density="compact">` makes one region compact.
+
+This package has no dependencies. It is generated from `apps/web/registry/fabricator` in the [repository](https://github.com/gabrielespinheira/fabricator-ui); [`docs/THEME.md`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/docs/THEME.md) explains how.
+
+## License
+
+[MIT](https://github.com/gabrielespinheira/fabricator-ui/blob/main/LICENSE.md)

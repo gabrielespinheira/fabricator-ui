@@ -8,14 +8,14 @@ import {
 } from "./reference-model"
 
 describe("the docs' reference pages in the demo", () => {
-  it("nests App Shell's parts under App Shell in the docs' order", () => {
+  it("nests App Shell's pages under App Shell in the docs' order", () => {
     const parts = getExplorerReferences().get("app-shell") ?? []
     expect(parts.slice(0, 3).map((item) => item.label)).toEqual([
-      "AppShellMain",
-      "AppShellHeader",
-      "AppShellBreadcrumb",
+      "Right Panel",
+      "Header",
+      "Main Column",
     ])
-    expect(parts[0]?.href).toBe("/components/app-shell/main")
+    expect(parts[0]?.href).toBe("/components/app-shell/panel")
   })
 
   it("nests the Advanced references under their component", () => {
@@ -29,7 +29,7 @@ describe("the docs' reference pages in the demo", () => {
   it("opens a reference at its component's path, not as a demo", () => {
     expect(getReference("/components/app-shell/main")).toMatchObject({
       component: "app-shell",
-      title: "AppShellMain",
+      title: "Main Column",
       url: "/docs/app-shell/main",
     })
     expect(getDemoName("/components/app-shell/main")).toBeNull()

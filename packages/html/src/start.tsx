@@ -45,15 +45,15 @@ export type RuntimeConfig = {
   loadAuthorStyles(): Promise<() => Promise<void>>
   stylesheetHref: string
   /** The default font, Inter. Pages offline fall back to the system font. */
-  fontHref: string
+  fontHrefs: readonly string[]
   /**
-   * Reads a theme in its text form (`primary=260_0.15,shape=pill`, the theme
+   * Reads a theme in its text form (`primary=260_0.15,radius=large`, the theme
    * contract): the attributes and colour seeds to set on <html>, and the
    * stylesheets of the typefaces it names. Loaded only by a page with a look.
    */
   loadTheme(): Promise<ReadTheme>
   /**
-   * The default theme's attributes (`data-shape="squircle"`), set at build
+   * The default theme's attributes (none while it matches the stylesheet), set at build
    * time: a page without a look gets them, as an app's `<FabricatorRoot>`
    * without a theme does.
    */
@@ -110,7 +110,7 @@ export function start(config: RuntimeConfig) {
           error: `The theme couldn't load: ${String(error)}`,
         }))
     : Promise.resolve(null)
-  addStyles(config.stylesheetHref, config.fontHref)
+  addStyles(config.stylesheetHref, ...config.fontHrefs)
   let resolveReady: () => void = () => {}
   const ready = new Promise<void>((resolve) => (resolveReady = resolve))
   window.fabricator = {

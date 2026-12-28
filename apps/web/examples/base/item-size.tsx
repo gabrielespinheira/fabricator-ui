@@ -10,7 +10,7 @@ import {
 
 export function ItemSizeDemo() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-6">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-24)">
       <Item variant="outline">
         <ItemMedia variant="icon">
           <InboxIcon />

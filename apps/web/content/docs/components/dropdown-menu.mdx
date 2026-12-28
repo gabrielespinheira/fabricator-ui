@@ -120,6 +120,8 @@ DropdownMenu
 
 As the menu opens, its rows, labels and separators come in from top to bottom as one sequence across every group, and a submenu plays its own as it opens. A long menu fills in as quickly as a short one. With Reduce Motion on, the rows appear at once.
 
+A row never breaks onto a second line. The menu is as wide as its widest row and at least as wide as its trigger. Use `min-w-*` on `DropdownMenuContent` for a wider menu. A fixed `w-*` cuts off a longer label, so wrap names people type in `<span className="truncate">` there.
+
 ## Basic
 
 A basic dropdown menu with labels and separators.

@@ -180,7 +180,7 @@ export function AppShellDemo() {
           </span>
         </AppShellHeader>
         <AppShellContent size="md">
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-(--density-gap-24)">
             <AppShellPageTitle>{pageTitle}</AppShellPageTitle>
             <p className="text-muted-foreground">
               Narrow the frame to a phone: the bottom bar holds the main places,

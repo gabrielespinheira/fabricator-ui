@@ -27,7 +27,7 @@ Depth is a ladder of levels. Each pairs a background with a shadow whose first l
 
 Neutral until it has a reason. Until a project picks a brand hue, primary is the text colour itself.
 
-**Text.** `text-foreground` for headings, values and what people act on. `text-muted-foreground` for descriptions, metadata, placeholders, resting navigation and the icon beside a label; it holds AA on every surface level, but not on a wash. On a well, an accordion item, a muted `Item` or a chosen card, secondary text is `text-foreground/70`, as `AlertDescription` does.
+**Text.** `text-foreground` for headings, values and what people act on. `text-muted-foreground` for descriptions, metadata, placeholders, resting navigation and the icon beside a label; it holds 7:1 from the page up to dialogs, but not on a wash. On a well, an accordion item, a muted `Item` or a chosen card, secondary text is `text-foreground/70`, as `AlertDescription` does.
 
 **Washes.** Interaction is translucent, so it works on any surface: `bg-hover` under the pointer, `bg-active` pressed or selected. Use components' own; write one only on markup you make interactive.
 
@@ -44,11 +44,14 @@ Neutral until it has a reason. Until a project picks a brand hue, primary is the
 
 | Token                         | Use                                                              |
 | ----------------------------- | ---------------------------------------------------------------- |
-| `bg-<role>`, `text-<role>`    | Fills, icons and dots, 3:1 on every surface                      |
-| `text-<role>-foreground`      | Text on that fill                                                |
-| `text-<role>-text`            | Coloured text on any surface, AA                                 |
+| `bg-<role>`                   | A fill, only behind its label: the project's exact colour        |
+| `text-<role>-foreground`      | The label on that fill, white or black                           |
+| `bg-<role>-hover`, `-press`   | The fill's states                                                |
+| `bg-<role>-mark`, `text-…`    | Icons, dots, bars and edges, 3:1 up to dialogs                   |
+| `text-<role>-text`            | Coloured text on any surface, 7:1 up to dialogs                  |
 | `bg-<role>-surface-1` to `-8` | A tinted ladder, with `shadow-surface-N`; prefer `Alert`/`Badge` |
 
+- **Fields have a firmer edge than cards:** `border-input` for a field, `border` for dividers and outline buttons.
 - **Colour never works alone:** pair it with an icon, a sign or a word.
 - **Destructive rests soft** (a red tint with red text) and is loud only inside its confirmation.
 - **Life comes from content:** coloured avatars, `AvatarGroup`s, brand marks (`@fabricator-ui/icons/brands`), file icons, chart series, a colour the person picked. A screen that feels grey usually needs real content, not more colour.
@@ -74,7 +77,7 @@ Use the project's sans family (Inter by default; Geist, SF Pro or Noto Sans) for
 | Badge-size mark, fine print     | `variant="xs"`              | `type-xs`                                                                 |
 | Hero                            |                             | `text-5xl md:text-6xl tracking-tight font-medium text-balance`            |
 
-Each `type-<style>` sets size, line height and tracking, and follows density: body text is 13px compact, 15px default and 17px spacious and on phones.
+Each `type-<style>` sets size, line height and tracking, and is the same at every density: body text is 15px, and 17pt on a React Native phone.
 
 - Use regular for reading, medium for actions and labels, semibold for titles. Hover changes colour.
 - Text is foreground. Muted is for what supports it (a description, a timestamp), never a whole block of copy.
@@ -87,34 +90,34 @@ Each `type-<style>` sets size, line height and tracking, and follows density: bo
 
 Space does the grouping. Tighter binds, wider separates, and each relationship has one step that tightens and loosens with density:
 
-| Relationship                               | App                  | Website      |
-| ------------------------------------------ | -------------------- | ------------ |
-| A heading and its lead                     | `gap-(--density-4)`  | 12px         |
-| Controls in one row                        | `gap-(--density-8)`  | 12px         |
-| Cards in a grid; a heading and its content | `gap-(--density-16)` | 24 to 40px   |
-| Fields of a form                           | `FieldGroup`         | `FieldGroup` |
-| The bands of a page (title, toolbar, body) | `gap-(--density-24)` | 40px         |
-| Sections of a page                         | `gap-(--density-40)` | 64 to 96px   |
+| Relationship                               | App                      | Website      |
+| ------------------------------------------ | ------------------------ | ------------ |
+| A heading and its lead                     | `gap-(--density-gap-4)`  | 12px         |
+| Controls in one row                        | `gap-(--density-gap-8)`  | 12px         |
+| Cards in a grid; a heading and its content | `gap-(--density-gap-16)` | 24 to 40px   |
+| Fields of a form                           | `FieldGroup`             | `FieldGroup` |
+| The bands of a page (title, toolbar, body) | `gap-(--density-gap-24)` | 40px         |
+| Sections of a page                         | `gap-(--density-gap-40)` | 64 to 96px   |
 
 Page padding comes from `AppShellContent`. Use `gap`, and let siblings own no margins.
 
 ## Density
 
-One setting sizes every control, row, icon, text and gap:
+One setting sizes every control, row and gap. Text and icons stay the same:
 
 | Density    | For                                   | Controls | Text | Card inset |
 | ---------- | ------------------------------------- | -------- | ---- | ---------- |
-| `compact`  | Toolbars, dense tables, editors, ops  | 28px     | 13px | 12px       |
-| `default`  | Apps                                  | 36px     | 14px | 16px       |
-| `spacious` | Websites, kiosks, touch-first screens | 44px     | 15px | 20px       |
+| `compact`  | Toolbars, dense tables, editors, ops  | 34px     | 15px | 14px       |
+| `default`  | Apps                                  | 36px     | 15px | 16px       |
+| `spacious` | Websites, kiosks, touch-first screens | 38px     | 15px | 18px       |
 
-Set it on the widest region it is true for with `DensityProvider`, which also reaches the menus and dialogs opened inside. `data-density` or `density-*` classes do the same without the portals, and take breakpoints. `size="sm"` and `size="lg"` pin one control apart from its neighbours. If a region feels too big, its density is wrong.
+Spacious controls grow to 44px on a touch screen. Set it on the widest region it is true for with `DensityProvider`, which also reaches the menus and dialogs opened inside. `data-density` or `density-*` classes do the same without the portals, and take breakpoints. `size="sm"` (32px, 14px text) and `size="lg"` (40px, 16px) set one control apart from its neighbours, and the `control-sm` and `control-lg` classes do it for a component without `size`. If a region feels too big, its density is wrong.
 
 Your own parts follow it with tokens named after their default value: `h-(--density-36)`, `px-(--density-12)`, `gap-(--density-8)`, `size-(--density-icon-16)` for icons that name something, `size-(--density-icon-14)` or `-12` for auxiliary ones ([rules/icons.md](rules/icons.md)).
 
 ## Shape
 
-Corners come from roles: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-card)` for card-like tiles (`Card` has it already), `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another takes the outer corner minus the gap between them, so the corners share a centre: `rounded-(--radius-nested)` for rows in a `p-1` popup, or `rounded-[max(var(--radius-mark),calc(var(--radius-surface)-<gap>))]`. Media takes the corner of its place. Avatars, switches and status dots are round. The shape (Rounded, Squircle, Pill) is a project setting, so write the roles and never `rounded-lg` or pixels.
+Corners come from roles: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-card)` for card-like tiles (`Card` has it already), `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another takes the outer corner minus the gap between them, so the corners share a centre: `rounded-(--radius-nested)` for rows in a `p-1` popup, or `rounded-[max(var(--radius-mark),calc(var(--radius-surface)-<gap>))]`. Media takes the corner of its place. Avatars, switches and status dots are round. Every corner is a squircle, and the radius (Small, Medium, Large, Extra large) is a project setting, so write the roles and never `rounded-lg` or pixels.
 
 ## Motion
 
@@ -124,7 +127,7 @@ App content appears in place. Something you animate uses a role: `duration-feedb
 
 ### Text that plays in
 
-`TextMotion` plays words in once, on the reveal role: the region's speed retimes it, `instant` and `off` show the text at once, reduced motion keeps only the fade, and screen readers hear the text whole. It is a website's **moment**: one per view, where the words are the point.
+`TextMotion` plays words in once, on the reveal role: the region's speed retimes it, `instant`, `off` and reduced motion show the text at once, and screen readers hear the text whole. It is a website's **moment**: one per view, where the words are the point.
 
 | Moment                                                      | Write                                                                                                                                                                                |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

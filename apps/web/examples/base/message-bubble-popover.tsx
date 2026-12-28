@@ -17,7 +17,7 @@ import {
 
 export function MessageBubblePopoverDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-16) py-12">
       <MessageBubble align="end">
         <MessageBubbleContent>Run the build script.</MessageBubbleContent>
       </MessageBubble>
@@ -31,7 +31,7 @@ export function MessageBubblePopoverDemo() {
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Show error details"
-                  className="aria-expanded:text-destructive"
+                  className="aria-expanded:text-destructive-mark"
                 />
               }
             >

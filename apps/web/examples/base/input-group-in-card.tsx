@@ -74,7 +74,7 @@ export function InputGroupInCard() {
           </Field>
         </FieldGroup>
       </CardContent>
-      <CardFooter className="justify-end gap-2">
+      <CardFooter className="justify-end gap-(--density-gap-8)">
         <Button variant="outline">Cancel</Button>
         <Button>Submit</Button>
       </CardFooter>

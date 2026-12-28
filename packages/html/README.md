@@ -1,57 +1,92 @@
-# @fabricator-ui/html
+# Fabricator UI for HTML
 
-[Fabricator UI](https://fabricator.sharphaw.com) components as HTML elements, for wireframes and prototypes in a static page. No build step and no React code: add one script tag and write `<fab-button>`.
+[Fabricator UI](https://fabricator.sharphaw.com) components as HTML elements, for wireframes and prototypes. Add one script tag, write `<fab-button>`, and open the file: you get the real component, with no build step and no React code.
 
-```html
-<style>
-  :not(:defined) {
-    visibility: hidden;
-  }
-</style>
-<script type="module" src="https://fabricator.sharphaw.com/html.js"></script>
+[Guide](https://fabricator.sharphaw.com/docs/html) · [Components](https://fabricator.sharphaw.com/docs/components) · [Icons](https://fabricator.sharphaw.com/icons)
 
-<fab-card class="max-w-sm">
-  <fab-card-header>
-    <fab-card-title>Invite people</fab-card-title>
-  </fab-card-header>
-  <fab-card-content class="grid gap-3">
-    <fab-input placeholder="name@company.com" aria-label="Email"></fab-input>
-    <fab-button wf-toast="Invite sent">Send invite</fab-button>
-  </fab-card-content>
-</fab-card>
-```
-
-Or start a page with the CLI:
+## Start a page
 
 ```bash
 npx fabcli@latest html new home.html
+npx fabcli@latest html new sign-in.html --block auth-01   # from a ready-made screen
 ```
 
-Read the [HTML Wireframes guide](https://fabricator.sharphaw.com/docs/html) for attributes, actions (`wf-open`, `wf-toast`), the wireframe kit (`wf-states`, `wf-frames`, `wf-note`, `wf-placeholder`) and page settings (`?theme=dark`, `?fidelity=low`, `?frames=390,1280`).
+Or add the script to any page:
 
-Theme a page with the same keys as [Get started](https://fabricator.sharphaw.com/create): `<html data-look="primary=260_0.15,shape=pill,density=compact,font=geist">`, or `?look=` in the URL, which wins. Without a look, a page draws the default theme, with Squircle corners. `data-density`, `data-shape` and the other switches also work on their own, on `<html>` or any element.
+```html
+<!doctype html>
+<html lang="en" data-look="primary=violet,radius=large">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+    <script
+      type="module"
+      src="https://fabricator.sharphaw.com/html.js"
+    ></script>
+  </head>
+  <body class="p-6">
+    <fab-card class="max-w-sm">
+      <fab-card-header>
+        <fab-card-title>Invite people</fab-card-title>
+      </fab-card-header>
+      <fab-card-content class="grid gap-3">
+        <fab-input
+          placeholder="name@company.com"
+          aria-label="Email"
+        ></fab-input>
+        <fab-button wf-toast="Invite sent">Send invite</fab-button>
+      </fab-card-content>
+    </fab-card>
+  </body>
+</html>
+```
+
+That address always serves the latest release. To keep a page as it is, pin a version: `https://cdn.jsdelivr.net/npm/@fabricator-ui/html@<version>/dist/fabricator.js`.
+
+## Write a page
+
+- **Elements** are the React names in kebab case: `DialogTrigger` is `<fab-dialog-trigger>`. Always write the closing tag.
+- **Attributes** are the props in kebab case: `variant="outline"`, `default-open`. Data takes JSON: `items='[{"label":"Admin","value":"admin"}]'`.
+- **`class`** takes Tailwind classes and Fabricator's tokens, on components and plain HTML.
+- **Icons and blocks** are `<fab-icon name="user-plus"></fab-icon>` and `<fab-block name="settings-01"></fab-block>`.
+- **Actions** stand in for code: `wf-open="invite"`, `wf-close`, `wf-toggle` and `wf-toast`.
+
+`npx fabcli@latest docs button --html` prints a component's examples as HTML.
+
+For reviews, `<wf-states>` shows several states side by side, `<wf-frames>` several widths, `<wf-note>` a comment, and `<wf-placeholder>` a box for what isn't designed yet. Page settings go in the URL: `?theme=dark`, `?fidelity=low`, `?frames=390,1280`, `?notes=off`.
+
+## Theme
+
+`data-look` on `<html>` takes the keys of [`fabricator.theme.ts`](https://fabricator.sharphaw.com/docs/foundations/theme), so a wireframe and the app you build from it look the same. `?look=` in the URL overrides it. Without either, the page uses the default theme.
 
 ## Files
 
 | File                            | Use                                                                  |
 | ------------------------------- | -------------------------------------------------------------------- |
-| `dist/fabricator.js`            | The ES module entry; components load on first use                    |
+| `dist/fabricator.js`            | The ES module; each component loads on first use                     |
 | `dist/fabricator.standalone.js` | One classic script with everything inside, for `file://` and offline |
-| `dist/fabricator.css`           | Styles; both entries load it from beside themselves                  |
+| `dist/fabricator.css`           | The styles; both scripts load it from their own folder               |
 | `dist/manifest.json`            | Every element, its React export and its typed attributes             |
-| `dist/snippets/`                | Every docs example converted to HTML, with `index.json` by item      |
+| `dist/snippets/`                | The docs examples as HTML, indexed by component in `index.json`      |
 
 ## Development
 
-The package is generated from the registry: nothing in `dist/` is written by hand. From the repository root:
+`dist/` is generated from the registry, so nothing in it is edited by hand. From the repository's root:
 
 ```bash
-bun run registry:build                  # registry build
-bun run --cwd apps/web html:build       # package
-bun run --cwd apps/web html:smoke       # render every snippet in Chrome
-bun run --cwd packages/html test        # runtime unit tests
+bun run registry:build              # compile the registry
+bun run --cwd apps/web html:build   # build this package
+bun run --cwd apps/web html:smoke   # render every snippet in Chrome
+bun run --cwd packages/html test    # unit tests for the runtime
 ```
 
-See [`docs/REGISTRY.md`](../../docs/REGISTRY.md) for the build and [`exceptions.json`](exceptions.json) for items left out.
+[`docs/REGISTRY.md`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/docs/REGISTRY.md) covers the build, and [`exceptions.json`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/packages/html/exceptions.json) lists the components left out, with reasons.
 
-MIT licensed. Parts derive from shadcn/ui; see `LICENSE.md` and `NOTICE.md`.
+## License
+
+[MIT](https://github.com/gabrielespinheira/fabricator-ui/blob/main/LICENSE.md). Parts derive from [shadcn/ui](https://github.com/shadcn-ui/ui); see [`NOTICE.md`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/NOTICE.md).

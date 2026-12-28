@@ -1,0 +1,140 @@
+/* MARK: Canvas live */
+
+/* Over every node and line, which go up to 1000 while they're selected. What's
+     on it is drawn at the canvas's scale undone, so it keeps its size. */
+.cn-canvas-live-layer {
+  @apply z-2000 [--canvas-live-scale:1];
+}
+
+/* Messages come some twenty times a second; the way between two of them is
+     drawn here. */
+.cn-canvas-cursor {
+  @apply transition-[translate] duration-feedback ease-feedback motion-reduce:transition-none;
+}
+
+.cn-canvas-cursor-mark {
+  @apply origin-top-left scale-(--canvas-live-scale);
+}
+
+/* The arrow has a light rim, so it shows on anything. */
+.cn-canvas-cursor-arrow {
+  @apply size-(--density-24) overflow-visible fill-(--palette-light) stroke-background [stroke-width:1.5] [stroke-linejoin:round] dark:fill-(--palette-dark);
+}
+
+/* Dark enough in light mode for white text, and the other way round. */
+.cn-canvas-cursor-name {
+  @apply -ms-(--density-6) mt-(--density-16) max-w-[calc(var(--density-36)*4)] rounded-(--radius-inner) bg-[oklch(from_var(--palette-light)_0.48_c_h)] px-(--density-6) py-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white dark:bg-(--palette-dark) dark:text-black;
+}
+
+/* MARK: Canvas people */
+
+.cn-canvas-people {
+  @apply min-h-(--density-32);
+}
+
+/* A rim in the colour of their pointer says which one is whose. */
+.cn-canvas-person {
+  @apply outline-none after:border-[1.5px] after:border-(--palette-light) after:mix-blend-normal dark:after:border-(--palette-dark) dark:after:mix-blend-normal [button&]:cursor-pointer;
+}
+
+/* Drawn, not written: the button around them has a name of its own. */
+.cn-canvas-initials {
+  @apply before:content-[attr(data-initials)];
+}
+
+.cn-canvas-people-offline {
+  @apply text-muted-foreground;
+}
+
+.cn-canvas-people-popover {
+  @apply max-h-(--available-height) w-[calc(var(--density-36)*6)] overflow-y-auto p-(--density-4);
+}
+
+.cn-canvas-people-row {
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-inner) px-(--density-8) py-(--density-6) outline-none hover:bg-hover focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid pointer-coarse:py-(--density-10);
+}
+
+/* MARK: Canvas comments */
+
+/* A pin stands on its spot: the square corner is the one that points. */
+.cn-canvas-pin {
+  @apply origin-bottom-left scale-(--canvas-live-scale) cursor-pointer rounded-full rounded-bl-(--radius-mark) bg-surface-3 p-(--density-4) shadow-surface-4 outline-none [--corner-shape:round] before:absolute before:-inset-(--density-6) focus-visible:ring-2 focus-visible:ring-ring data-resolved:opacity-60 data-unread:after:absolute data-unread:after:-end-0.5 data-unread:after:-top-0.5 data-unread:after:size-(--density-10) data-unread:after:rounded-full data-unread:after:bg-primary-mark data-unread:after:ring-2 data-unread:after:ring-background data-open:ring-2 data-open:ring-primary-mark;
+}
+
+.cn-canvas-thread-popover {
+  @apply max-h-[min(var(--available-height),calc(var(--density-36)*12))] w-[calc(var(--density-36)*9)] gap-(--density-8) p-(--density-8);
+}
+
+/* The canvas stays bright over it: the comment is about something there. */
+.cn-canvas-thread-sheet {
+  @apply max-h-[80dvh] gap-(--density-12) p-(--density-16) pb-[max(var(--density-16),env(safe-area-inset-bottom))] [[data-slot=sheet-overlay]:has(~&)]:bg-transparent! [[data-slot=sheet-overlay]:has(~&)]:backdrop-blur-none;
+}
+
+.cn-canvas-thread-head {
+  @apply gap-(--density-4);
+}
+
+.cn-canvas-thread-title {
+  @apply ps-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+}
+
+.cn-canvas-thread-messages {
+  @apply gap-(--density-12) px-(--density-4) py-(--density-4);
+}
+
+.cn-canvas-comment-message {
+  @apply gap-(--density-8);
+}
+
+/* One height with and without the menu, so a hover moves nothing. */
+.cn-canvas-comment-head {
+  @apply min-h-(--density-24) gap-(--density-6);
+}
+
+.cn-canvas-comment-name {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+}
+
+.cn-canvas-comment-time {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-canvas-comment-more {
+  @apply ms-auto data-hidden:invisible;
+}
+
+.cn-canvas-comment-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-pretty [overflow-wrap:anywhere] whitespace-pre-wrap text-foreground;
+}
+
+.cn-canvas-comment-note {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
+}
+
+.cn-canvas-comment-field {
+  @apply shrink-0 [&_textarea]:max-h-[calc(var(--density-36)*4)] [&_textarea]:min-h-0;
+}
+
+.cn-canvas-comment-edit {
+  @apply gap-(--density-6) pt-(--density-2) [&_textarea]:min-h-0;
+}
+
+.cn-canvas-comment-edit-actions {
+  @apply gap-(--density-6);
+}
+
+.cn-canvas-comment-list {
+  @apply gap-px;
+}
+
+.cn-canvas-comment-row {
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-inner) px-(--density-8) py-(--density-8) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid aria-current:bg-active data-resolved:text-muted-foreground;
+}
+
+.cn-canvas-comment-unread {
+  @apply size-(--density-8) rounded-full bg-primary-mark;
+}
+
+.cn-canvas-comment-empty {
+  @apply px-(--density-8) py-(--density-8);
+}

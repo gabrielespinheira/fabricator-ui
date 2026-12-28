@@ -9,7 +9,7 @@
      --color-picker-checker paints the squares behind translucent colors:
      the foreground at 14% over the surface, so it follows the theme. */
 .cn-color-picker {
-  @apply w-[calc(204px+var(--density-36)*8/3)] gap-(--density-10) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:density-spacious data-[size=sm]:density-compact;
+  @apply w-[calc(204px+var(--density-36)*8/3)] gap-(--density-10) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:control-lg data-[size=sm]:control-sm;
 }
 
 /* The HSV plane at the current hue: black rising over white to the pure
@@ -32,9 +32,11 @@
 }
 
 /* The eyedropper and the two sliders: the eyedropper picks a whole color,
-     so it leads the row as a quiet icon, the sliders fill the rest. */
+     so it leads the row as a quiet icon, the sliders fill the rest. Not every
+     browser has one, and none has on the server, so the row keeps its height
+     and nothing under it moves when it turns up. */
 .cn-color-picker-tools {
-  @apply gap-(--density-8);
+  @apply gap-(--density-8) data-eyedropper:min-h-(--density-36);
 }
 
 .cn-color-picker-sliders {
@@ -87,7 +89,7 @@
      below its fields' own widths (the component sets their characters and
      count), so it wraps whole instead. */
 .cn-color-picker-fields {
-  @apply shrink-0 grow basis-[calc(var(--color-picker-fields-chars)*1ch+var(--color-picker-fields-count)*(1ch+var(--density-6)+var(--density-4)*2+2px)+(var(--color-picker-fields-count)-1)*var(--density-4))] gap-(--density-4) font-mono text-base md:text-(length:--type-sm-size);
+  @apply shrink-0 grow basis-[calc(var(--color-picker-fields-chars)*1ch+var(--color-picker-fields-count)*(1ch+var(--density-6)+var(--density-4)*2+2px)+(var(--color-picker-fields-count)-1)*var(--density-4))] gap-(--density-4) font-mono text-base code-fit md:text-(length:--type-sm-size);
 }
 
 /* An Input Group 32px tall, so it frames, hovers and focuses like every
@@ -96,7 +98,7 @@
      shared out, so "0.40" never clips while "#" and six digits get their
      room. While its letter is dragged, it holds the hover tint. */
 .cn-color-picker-field {
-  @apply h-(--density-32) min-w-0 shrink grow basis-[calc((var(--color-picker-field-chars)+1)*1ch+var(--density-6)+var(--density-4)*2+2px)] font-mono text-base data-scrubbing:bg-muted/50 md:text-(length:--type-sm-size);
+  @apply h-(--density-32) min-w-0 shrink grow basis-[calc((var(--color-picker-field-chars)+1)*1ch+var(--density-6)+var(--density-4)*2+2px)] font-mono text-base code-fit data-scrubbing:bg-muted/50 md:text-(length:--type-sm-size);
 }
 
 /* The letter names the channel and scrubs it sideways; muted, in the sans
@@ -109,7 +111,7 @@
 /* Mono and tabular, so a value doesn't shift as it changes. At least 4px
      after the letter, so compact never sets the two side by side. */
 .cn-color-picker-field-input {
-  @apply h-full min-w-0 py-0! ps-[max(var(--density-4),--spacing(1))]! pe-(--density-4)! font-mono text-base leading-(--density-32) tabular-nums md:text-(length:--type-sm-size);
+  @apply h-full min-w-0 py-0! ps-[max(var(--density-4),--spacing(1))]! pe-(--density-4)! font-mono text-base leading-(--density-32) tabular-nums code-fit md:text-(length:--type-sm-size);
 }
 
 /* One row that never wraps: past the panel's width it scrolls sideways,
@@ -142,11 +144,11 @@
 /* The popover's trigger: an outline button with the tile, the hex value
      with its "#" and an optional label. */
 .cn-color-picker-trigger {
-  @apply font-normal;
+  @apply border-input font-normal;
 }
 
 .cn-color-picker-trigger-value {
-  @apply font-mono;
+  @apply font-mono code-fit;
 }
 
 .cn-color-picker-trigger-label {

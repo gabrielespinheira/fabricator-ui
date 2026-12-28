@@ -9,13 +9,14 @@
 #   ./scripts/deploy.sh            production deploy; only from a clean, pushed `main`
 #   ./scripts/deploy.sh --preview  preview deploy of the current checkout
 #
-# A production deploy first publishes the icon packages and editor-native
-# (scripts/publish-icons.sh), since `/init` installs @fabricator-ui/icons by
-# default, the native `editor` item installs @fabricator-ui/editor-native, and
-# the site must not go live ahead of them. After the site it releases the CLI (scripts/publish.sh): it
-# publishes the version in packages/cli/package.json to npm if it is new, and
-# tags it with a GitHub release. The site ships first there, so a new CLI never
-# points at registry items the site does not serve yet.
+# A production deploy first publishes the icon packages, editor-native and
+# sweep-native (scripts/publish-icons.sh), since `/init` installs
+# @fabricator-ui/icons by default, the native `editor` and `sweep` items install
+# @fabricator-ui/editor-native and @fabricator-ui/sweep-native, and the site must
+# not go live ahead of them. After the site it releases the CLI
+# (scripts/publish.sh): it publishes the version in packages/cli/package.json to
+# npm if it is new, and tags it with a GitHub release. The site ships first
+# there, so a new CLI never points at registry items the site does not serve yet.
 #
 # Needs the Vercel CLI, logged in to the `sharphaw` team (`vercel login`), and
 # for production also `npm login` and `gh auth login`.

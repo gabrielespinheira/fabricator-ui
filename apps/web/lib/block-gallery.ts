@@ -11,17 +11,27 @@ export type BlockSummary = {
   categories: readonly string[]
 }
 
-// The gallery's filters, in order. A block sits in its first category.
-export const BLOCK_CATEGORIES = [
+// What a block is about, in the gallery's order. A block sits in its first one.
+export const BLOCK_TOPICS = [
   { id: "dashboard", title: "Dashboards" },
   { id: "chat", title: "Chat" },
   { id: "mail", title: "Email" },
   { id: "calendar", title: "Calendar" },
   { id: "projects", title: "Projects" },
   { id: "automation", title: "Automation" },
+  { id: "canvas", title: "Canvas" },
   { id: "settings", title: "Settings and team" },
   { id: "onboarding", title: "Onboarding" },
   { id: "authentication", title: "Authentication" },
+  { id: "marketing", title: "Marketing" },
+] as const
+
+type BlockTopic = (typeof BLOCK_TOPICS)[number]["id"]
+
+// The gallery's filters: the screens of a product, and the pages that sell it.
+export const BLOCK_CATEGORIES = [
+  { id: "application", title: "Application" },
+  { id: "marketing", title: "Marketing" },
 ] as const
 
 export const ALL_BLOCKS = "all"
@@ -40,16 +50,25 @@ export function isBlockFilter(value: unknown): value is BlockFilter {
 
 type Categorized = { categories: readonly string[] }
 
+function isBlockTopic(value: string | undefined): value is BlockTopic {
+  return BLOCK_TOPICS.some(({ id }) => id === value)
+}
+
 export function getBlockCategory({ categories }: Categorized) {
-  return BLOCK_CATEGORIES.find(({ id }) => id === categories[0])
+  const [topic] = categories
+  if (!isBlockTopic(topic)) return undefined
+  const categoryId = topic === "marketing" ? "marketing" : "application"
+  return BLOCK_CATEGORIES.find(({ id }) => id === categoryId)
 }
 
 /**
  * The screen blocks in the gallery's order. The App Shell starters have no
- * category here: they are documented with App Shell.
+ * topic here: they are documented with App Shell.
  */
 export function orderBlocks<T extends Categorized>(blocks: readonly T[]) {
-  return BLOCK_CATEGORIES.flatMap(({ id }) => filterBlocks(blocks, id))
+  return BLOCK_TOPICS.flatMap(({ id }) =>
+    blocks.filter((block) => block.categories[0] === id)
+  )
 }
 
 export function filterBlocks<T extends Categorized>(
@@ -57,12 +76,13 @@ export function filterBlocks<T extends Categorized>(
   filter: BlockFilter
 ) {
   if (filter === ALL_BLOCKS) return [...blocks]
-  return blocks.filter((block) => block.categories[0] === filter)
+  return blocks.filter((block) => getBlockCategory(block)?.id === filter)
 }
 
 // What each screen is for. A block's own description lists what is on it, in
 // two or three lines: too long for a card.
 const SUMMARIES: Record<string, string> = {
+  "saas-01": "Thirteen apps over the same records, from chat to charts.",
   "finance-01": "Cash, runway and the payments waiting for approval.",
   "assistant-01": "An AI chat that shows its work, from steps to sources.",
   "agent-01": "A coding agent at work, from the plan to the tests and review.",
@@ -72,15 +92,23 @@ const SUMMARIES: Record<string, string> = {
   "messenger-01": "Conversations with photos, files and voice messages.",
   "mail-01": "An inbox to work through, with the open thread beside it.",
   "calendar-app-01": "A week to plan, and the next event ready to join.",
+  "resource-timeline-01":
+    "Every room's day at a glance, and the next free one.",
   "board-01": "Tickets on a board, with each one open beside it.",
   "automation-01": "A workflow of AI and app steps, with a test run to watch.",
+  "diagram-01":
+    "Shapes, tables and the lines between them, drawn and exported.",
+  "whiteboard-01": "A board for sketches, notes and pictures, drawn by hand.",
+  "wireframe-01":
+    "Screens of real components, linked, played and copied as code.",
   "settings-01": "Workspace settings that save as you change them.",
   "members-01": "Roles, invitations and seats for a team.",
   "billing-01": "The plan, usage against each limit, and invoices.",
   "onboarding-01": "A first run in a few choices, previewed as you go.",
-  "sign-in-01": "Company providers, or an email and password.",
-  "sign-up-01": "An account in one form, then a check-your-email screen.",
-  "forgot-password-01": "An email, a six-digit code and a new password.",
+  "auth-01": "Sign in, sign up, email codes and password resets.",
+  "landing-01": "A CRM that sells itself by letting people use it.",
+  "landing-02": "A bank with a card to freeze and fees to check yourself.",
+  "landing-03": "A trip planner whose day changes when the weather does.",
 }
 
 export function getBlockSummary(name: string, description: string) {

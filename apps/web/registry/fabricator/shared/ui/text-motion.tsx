@@ -11,6 +11,12 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { startFrames } from "@/registry/bases/__base__/lib/frame-scheduler"
+import {
+  isMotionReduced,
+  isMotionStill,
+  subscribeToMotionScopes,
+} from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getTextMotionDuration,
   getTextMotionEffects,
@@ -207,42 +213,20 @@ const LOOP_ANIMATIONS: Record<TextMotionLoop, string> = {
   wave: "fabricator-text-motion-wave",
 }
 
-function isMotionReduced() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
-
 /** Motion can be disabled on a nested Look or by the operating system. */
 function useStaticText(ref: React.RefObject<HTMLElement | null>) {
   const [isStatic, setStatic] = React.useState(false)
   React.useLayoutEffect(() => {
     const node = ref.current
     if (!node) return
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const update = () => {
-      const style = getComputedStyle(node)
+    const update = () =>
       setStatic(
-        media.matches ||
-          style.getPropertyValue("--motion-scale").trim() === "0" ||
-          style.getPropertyValue("--motion-reveal").trim() === "0ms"
+        isMotionStill(node) ||
+          getComputedStyle(node).getPropertyValue("--motion-reveal").trim() ===
+            "0ms"
       )
-    }
-    const observer = new MutationObserver(update)
-    for (
-      let parent: HTMLElement | null = node;
-      parent;
-      parent = parent.parentElement
-    ) {
-      observer.observe(parent, {
-        attributes: true,
-        attributeFilter: ["style", "class", "data-motion"],
-      })
-    }
     update()
-    media.addEventListener("change", update)
-    return () => {
-      media.removeEventListener("change", update)
-      observer.disconnect()
-    }
+    return subscribeToMotionScopes(update)
   }, [ref])
   return isStatic
 }
@@ -301,32 +285,29 @@ function useScramble(
       (element) => ({
         element,
         text: element.textContent ?? "",
+        shown: element.textContent ?? "",
         start: (start + Number(element.dataset.step) * stagger) * duration,
       })
     )
     // New glyphs about every 50ms at the default speed, scaled with it.
     const frameLength = Math.max(16, duration / 14)
-    const began = performance.now()
-    let frame = 0
-    const draw = (now: number) => {
-      const elapsed = now - began
+    const draw = (elapsed: number) => {
       const step = Math.floor(elapsed / frameLength)
-      const progresses = pieces.map((piece) => {
+      let isDone = true
+      for (const piece of pieces) {
         const progress = getTextMotionProgress(elapsed, piece.start, duration)
-        piece.element.textContent = getTextMotionScramble(
-          piece.text,
-          progress,
-          step
-        )
-        return progress
-      })
-      if (progresses.some((progress) => progress < 1)) {
-        frame = requestAnimationFrame(draw)
+        const text = getTextMotionScramble(piece.text, progress, step)
+        // Glyphs hold for a few frames; the DOM is touched when they change.
+        if (text !== piece.shown) piece.element.textContent = text
+        piece.shown = text
+        if (progress < 1) isDone = false
       }
+      return !isDone
     }
-    draw(began)
+    draw(0)
+    const stop = startFrames({ write: ({ elapsed }) => draw(elapsed) })
     return () => {
-      cancelAnimationFrame(frame)
+      stop()
       for (const piece of pieces) piece.element.textContent = piece.text
     }
   }, [ref, isActive])

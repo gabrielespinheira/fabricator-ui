@@ -3,20 +3,20 @@ import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
 import { Input } from "@/styles/base-fabricator/ui/input"
 
 const densities = [
-  { name: "compact", label: "Compact", className: "density-compact" },
+  { name: "small", label: "Small", className: "control-sm" },
   { name: "default", label: "Default", className: undefined },
-  { name: "spacious", label: "Spacious", className: "density-spacious" },
+  { name: "large", label: "Large", className: "control-lg" },
 ] as const
 
 export function InputSizes() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-24)">
       {densities.map((density) => (
         <Field key={density.name} className={density.className}>
           <FieldLabel htmlFor={`input-size-${density.name}`}>
             {density.label}
           </FieldLabel>
-          <div className="flex gap-2">
+          <div className="flex gap-(--density-gap-8)">
             <Input
               id={`input-size-${density.name}`}
               placeholder="jordan@fabricator.dev"

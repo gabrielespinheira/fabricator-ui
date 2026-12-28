@@ -83,7 +83,7 @@
      while its list is open. Invalid turns the frame red. Inside the popup it sits
      in a margin with no frame of its own. */
 .cn-combobox-input {
-  @apply corner-curve h-(--density-36) gap-(--density-6) rounded-(--radius-control) border border-border bg-transparent px-(--density-10) data-[invalid=true]:border-destructive/50 data-[open=true]:border-foreground/25 data-[open=true]:bg-card data-[popup=true]:m-1 data-[popup=true]:mb-0;
+  @apply corner-curve h-(--density-36) gap-(--density-6) rounded-(--radius-control) border border-input bg-transparent px-(--density-10) data-[invalid=true]:border-destructive-mark data-[open=true]:border-foreground/50 data-[open=true]:bg-card data-[popup=true]:m-1 data-[popup=true]:mb-0;
 }
 
 .cn-combobox-input-text {
@@ -96,7 +96,7 @@
 
 /* Chips field: the input recipe, growing with its chips. */
 .cn-combobox-chips {
-  @apply corner-curve min-h-(--density-36) gap-1 rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-1 data-[has-chips=true]:px-1 data-[invalid=true]:border-destructive/50 data-[open=true]:border-foreground/25 data-[open=true]:bg-card;
+  @apply corner-curve min-h-(--density-36) gap-1 rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-1 data-[has-chips=true]:px-1 data-[invalid=true]:border-destructive-mark data-[open=true]:border-foreground/50 data-[open=true]:bg-card;
 }
 
 .cn-combobox-chip {

@@ -40,7 +40,6 @@ import { useIsMobile } from "@/registry/bases/__base__/hooks/use-mobile"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { FieldError } from "@/registry/bases/__base__/ui/field"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 
 // A new owner goes from sign-up to a useful workspace in under two minutes,
 // mostly by choosing. The signature is the workspace itself, beside the
@@ -55,16 +54,13 @@ const OPTIONAL_STEPS: OnboardingStep[] = ["connect", "invite"]
 
 function getContinueLabel({
   isReview,
-  isCreating,
   editing,
 }: {
   isReview: boolean
-  isCreating: boolean
   editing: OnboardingQuestion | null
 }) {
   if (!isReview) return "Continue"
-  if (editing) return "Done"
-  return isCreating ? "Creating…" : "Create workspace"
+  return editing ? "Done" : "Create workspace"
 }
 
 function getCopy(step: OnboardingStep, answers: OnboardingAnswers) {
@@ -246,7 +242,7 @@ export default function OnboardingPage() {
             <div
               key={step}
               className={cn(
-                "flex flex-col gap-(--density-32) px-(--density-16) pt-(--density-24) pb-(--density-24) md:px-(--density-40) md:pt-[clamp(1.5rem,10svh,6rem)]",
+                "flex flex-col gap-(--density-gap-32) px-(--density-16) pt-(--density-gap-24) pb-(--density-gap-24) md:px-(--density-gap-40) md:pt-[clamp(1.5rem,10svh,6rem)]",
                 shownStepClass(isBackward)
               )}
             >
@@ -290,7 +286,7 @@ export default function OnboardingPage() {
               />
             )}
             {!isReady && (
-              <div className="sticky bottom-0 mt-auto flex items-center gap-(--density-8) bg-surface-0 px-(--density-16) pt-(--density-12) pb-[max(var(--density-16),env(safe-area-inset-bottom))] md:mt-0 md:px-(--density-40) md:pb-(--density-40)">
+              <div className="sticky bottom-0 mt-auto flex items-center gap-(--density-8) bg-surface-0 px-(--density-16) pt-(--density-12) pb-[max(var(--density-16),env(safe-area-inset-bottom))] md:mt-0 md:px-(--density-gap-40) md:pb-(--density-gap-40)">
                 {!isFirst && (
                   <Button variant="ghost" className="-ms-4" onClick={goBack}>
                     Back
@@ -302,17 +298,12 @@ export default function OnboardingPage() {
                       Skip for now
                     </Button>
                   )}
-                  <fieldset disabled={isCreating} className="contents">
-                    <Button type="submit">
-                      {isCreating && <Spinner data-icon="inline-start" />}
-                      {getContinueLabel({ isReview, isCreating, editing })}
-                      {!isCreating && (
-                        <Kbd className="bg-primary-foreground/15 text-primary-foreground pointer-coarse:hidden">
-                          ↵
-                        </Kbd>
-                      )}
-                    </Button>
-                  </fieldset>
+                  <Button type="submit" loading={isCreating}>
+                    {getContinueLabel({ isReview, editing })}
+                    <Kbd className="bg-primary-foreground/15 text-primary-foreground pointer-coarse:hidden">
+                      ↵
+                    </Kbd>
+                  </Button>
                 </span>
               </div>
             )}

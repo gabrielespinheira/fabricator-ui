@@ -16,11 +16,12 @@ export function getBlockPageRoute(
   return getBlockRoute(page?.target ?? "app/page.tsx")
 }
 
-export type BlockLayout = "app" | "auth" | "onboarding"
+export type BlockLayout = "app" | "auth" | "onboarding" | "page"
 
 /** The shape a block's loading skeleton takes. */
 export function getBlockLayout(categories: readonly string[]): BlockLayout {
   if (categories.includes("authentication")) return "auth"
   if (categories.includes("onboarding")) return "onboarding"
+  if (categories.includes("marketing")) return "page"
   return "app"
 }

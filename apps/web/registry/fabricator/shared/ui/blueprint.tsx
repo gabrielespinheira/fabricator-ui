@@ -61,6 +61,7 @@ import {
   sampleBlueprintSegments,
   selectBlueprintParts,
 } from "@/registry/bases/__base__/lib/blueprint-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 
 type BlueprintTrigger = "mount" | "view"
 
@@ -137,10 +138,6 @@ type Ink = {
 
 function toViewportRect(rect: DOMRect): BlueprintRect {
   return { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
-}
-
-function isMotionReduced() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
 function isHiddenStyle(style: CSSStyleDeclaration) {

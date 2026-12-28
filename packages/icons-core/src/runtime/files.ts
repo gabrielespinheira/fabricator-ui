@@ -9,11 +9,6 @@ export type FileIconData = {
   name: string
   node: IconElement[]
   opticalScale?: number
-  masks?: {
-    id: string
-    attributes: Record<string, string>
-    node: IconElement[]
-  }[]
 }
 export type FileAssociations = {
   fileNames: Record<string, string>

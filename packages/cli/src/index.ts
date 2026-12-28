@@ -7,6 +7,7 @@ import { createAddCommand } from "./commands/add"
 import { createAgentsCommand } from "./commands/agents"
 import { createApplyCommand } from "./commands/apply"
 import { createAppsCommand } from "./commands/apps"
+import { createAuthCommand } from "./commands/auth"
 import { createCreateCommand } from "./commands/create"
 import { createDiffCommand } from "./commands/diff"
 import { createDocsCommand } from "./commands/docs"
@@ -48,6 +49,7 @@ export function createProgram(): Command {
     .addCommand(createAddCommand())
     .addCommand(createEjectCommand())
     .addCommand(createAppsCommand())
+    .addCommand(createAuthCommand())
     .addCommand(createAgentsCommand())
     .addCommand(createUpdateCommand())
     .addCommand(createApplyCommand())

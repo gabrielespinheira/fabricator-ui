@@ -3,23 +3,28 @@
 /* The page itself is the canvas: surface 1, so nodes rise off it as cards
      do off a page. React Flow keeps its structure (in the base layer) and
      takes every colour from these variables, so none of its own look shows:
-     no node borders, a transparent pane, selection and resize in the primary
-     colour, a minimap on the raised surface. Small pins compact density for
-     dense graphs. Disabled dims the whole canvas and takes no pointer. */
+     no node borders, a transparent pane, resize grips in the primary colour,
+     a minimap on the raised surface. A click between nodes gives the canvas
+     the keyboard; reached with a key, a line inside its edge says so, over
+     whatever sits there. Small pins compact density for dense graphs.
+     Disabled dims the whole canvas and takes no pointer. */
 .cn-canvas {
-  @apply @container/canvas bg-background text-(length:--type-base-size) leading-(--type-base-leading) text-foreground [--xy-background-color:transparent] [--xy-handle-background-color:transparent] [--xy-minimap-background-color:var(--surface-3)] [--xy-minimap-mask-background-color:color-mix(in_oklab,var(--background)_70%,transparent)] [--xy-minimap-mask-stroke-color:color-mix(in_oklab,var(--primary)_40%,transparent)] [--xy-minimap-node-background-color:color-mix(in_oklab,var(--foreground)_16%,transparent)] [--xy-node-border-selected:none] [--xy-node-border:none] [--xy-node-color:inherit] [--xy-resize-background-color:var(--primary)] [--xy-selection-background-color:color-mix(in_oklab,var(--primary)_8%,transparent)] [--xy-selection-border:1px_solid_color-mix(in_oklab,var(--primary)_40%,transparent)] data-[size=sm]:density-compact data-disabled:pointer-events-none data-disabled:opacity-50;
+  @apply @container/canvas bg-background text-(length:--type-base-size) leading-(--type-base-leading) text-foreground outline-hidden [--xy-background-color:transparent] [--xy-handle-background-color:transparent] [--xy-minimap-background-color:var(--surface-3)] [--xy-minimap-mask-background-color:color-mix(in_oklab,var(--background)_70%,transparent)] [--xy-minimap-mask-stroke-color:color-mix(in_oklab,var(--primary-mark)_40%,transparent)] [--xy-minimap-node-background-color:color-mix(in_oklab,var(--foreground)_16%,transparent)] [--xy-node-border-selected:none] [--xy-node-border:none] [--xy-node-color:inherit] [--xy-resize-background-color:var(--primary-mark)] after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset data-[size=sm]:control-sm data-disabled:pointer-events-none data-disabled:opacity-50;
 }
 
-/* React Flow's frame fills the canvas. */
+/* React Flow's frame fills the canvas. It follows the computer's light or
+     dark by itself, so the app's own is said here. A finger that rests opens
+     our menu, not the phone's. With a tool that draws, the pointer is a
+     crosshair. */
 .cn-canvas-engine {
-  @apply size-full min-h-0 flex-1;
+  @apply size-full min-h-0 flex-1 scheme-light select-none [-webkit-touch-callout:none] data-[gesture=line]:cursor-crosshair data-[gesture=place]:cursor-crosshair data-[gesture=rect]:cursor-crosshair data-[gesture=stroke]:cursor-crosshair dark:scheme-dark;
 }
 
 /* A grid of 1px dots a step above the page, fading away when zoomed far
      out, where it would turn the canvas grey. Lines and crosses use the same
      colour. */
 .cn-canvas-background {
-  @apply transition-opacity duration-move ease-move in-data-[lod=outline]:opacity-0;
+  @apply transition-opacity duration-move ease-move group-data-opening/canvas-engine:opacity-0 in-data-[lod=outline]:opacity-0;
 }
 
 .cn-canvas-background-pattern {
@@ -34,9 +39,18 @@
      outline just outside, so focus and selection read at once. A drag lifts
      it to the dialog level and grows it a hair on the settle timing. Run
      states colour the ring with their role and carry an icon in the header;
-     skipped dims. A change waiting on the server fades and shows progress. */
+     skipped dims. A change waiting on the server fades and shows progress.
+     A group folded into one step has a second edge below it, like a stack.
+     One that would take what's being dragged fills faintly. What a proposal
+     adds is dashed in the success colour, what it changes ringed in the info
+     one, what it removes dashed and faded; the change being looked at has a
+     second ring around it. A kind nobody knows is an outline.
+     A shape is drawn by its path, so its frame has no look of its own; it
+     starts at a comfortable size and grows with its words until someone gives
+     it a width, and a height it's given is the least it takes. Words on their
+     own have no surface at all. */
 .cn-canvas-node {
-  @apply max-w-[calc(var(--density-36)*9)] min-w-[calc(var(--density-36)*5)] gap-(--density-8) rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-start shadow-surface-3 outline-hidden transition-[box-shadow,scale,opacity] duration-feedback ease-feedback hover:shadow-surface-4 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-dragging:scale-[1.01] data-dragging:shadow-surface-5 data-dragging:duration-settle-spring data-dragging:ease-settle-spring data-invalid:ring-1 data-invalid:ring-destructive/50 data-pending:cursor-progress data-pending:opacity-60 data-[status=error]:ring-1 data-[status=error]:ring-destructive-border data-[status=running]:ring-1 data-[status=running]:ring-info-border data-[status=skipped]:opacity-50 data-[status=success]:ring-1 data-[status=success]:ring-success-border data-[status=warning]:ring-1 data-[status=warning]:ring-warning-border data-[variant=group]:size-full data-[variant=group]:max-w-none data-[variant=group]:min-w-0 data-[variant=group]:bg-hover data-[variant=group]:p-0 data-[variant=group]:shadow-none data-[variant=note]:size-full data-[variant=note]:max-w-none data-[variant=note]:min-w-0 data-[variant=note]:bg-warning-surface-1 data-[variant=note]:shadow-surface-2 data-[variant=placeholder]:flex-row data-[variant=placeholder]:items-center data-[variant=placeholder]:justify-center data-[variant=placeholder]:bg-transparent data-[variant=placeholder]:text-muted-foreground data-[variant=placeholder]:shadow-none data-[variant=placeholder]:outline-1 data-[variant=placeholder]:outline-foreground/20 data-[variant=placeholder]:outline-dashed dark:data-[variant=note]:bg-warning-surface-3 data-selected:shadow-surface-4 data-selected:ring-[1.5px] data-selected:ring-primary data-selected:data-[status]:ring-primary data-[variant=placeholder]:[&_svg]:size-(--density-icon-16);
+  @apply max-w-[calc(var(--density-36)*9)] min-w-[calc(var(--density-36)*5)] gap-(--density-8) rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-start shadow-surface-3 outline-hidden transition-[box-shadow,scale,opacity] duration-feedback ease-feedback group-data-opening/canvas-engine:invisible hover:shadow-surface-4 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-collapsed:before:absolute data-collapsed:before:inset-x-(--density-8) data-collapsed:before:top-full data-collapsed:before:-z-10 data-collapsed:before:-mt-(--density-12) data-collapsed:before:h-(--density-16) data-collapsed:before:rounded-b-(--radius-surface) data-collapsed:before:bg-surface-2 data-collapsed:before:shadow-surface-2 data-current:after:pointer-events-none data-current:after:absolute data-current:after:-inset-(--density-6) data-current:after:rounded-[calc(var(--radius-surface)+var(--density-6))] data-current:after:ring-[1.5px] data-current:after:ring-foreground data-dragging:scale-[1.01] data-dragging:shadow-surface-5 data-dragging:duration-settle-spring data-dragging:ease-settle-spring data-invalid:ring-1 data-invalid:ring-destructive-mark data-mark:pointer-events-auto data-mark:cursor-pointer data-pending:cursor-progress data-pending:opacity-60 data-receiving:bg-primary/8 data-receiving:ring-[1.5px] data-receiving:ring-primary-mark data-[mark=added]:bg-success-surface-1 data-[mark=added]:shadow-none data-[mark=added]:outline-[1.5px] data-[mark=added]:-outline-offset-1 data-[mark=added]:outline-success-mark data-[mark=added]:outline-dashed data-[mark=changed]:ring-[1.5px] data-[mark=changed]:ring-info-mark data-[mark=removed]:opacity-50 data-[mark=removed]:shadow-none data-[mark=removed]:outline-[1.5px] data-[mark=removed]:-outline-offset-1 data-[mark=removed]:outline-destructive-mark data-[mark=removed]:outline-dashed data-[status=error]:ring-1 data-[status=error]:ring-destructive-border data-[status=running]:ring-1 data-[status=running]:ring-info-border data-[status=skipped]:opacity-50 data-[status=success]:ring-1 data-[status=success]:ring-success-border data-[status=warning]:ring-1 data-[status=warning]:ring-warning-border data-[variant=group]:size-full data-[variant=group]:max-w-none data-[variant=group]:min-w-0 data-[variant=group]:bg-hover data-[variant=group]:p-0 data-[variant=group]:shadow-none data-[variant=note]:size-full data-[variant=note]:min-h-[inherit] data-[variant=note]:max-w-none data-[variant=note]:min-w-0 data-[variant=note]:bg-warning-surface-1 data-[variant=note]:shadow-surface-2 data-colored:data-[variant=note]:bg-[oklch(from_var(--palette-light)_0.94_calc(c*0.42)_h)] data-[variant=placeholder]:flex-row data-[variant=placeholder]:items-center data-[variant=placeholder]:justify-center data-[variant=placeholder]:bg-transparent data-[variant=placeholder]:text-muted-foreground data-[variant=placeholder]:shadow-none data-[variant=placeholder]:outline-1 data-[variant=placeholder]:outline-foreground/20 data-[variant=placeholder]:outline-dashed data-[variant=shape]:min-h-[calc(var(--density-30)*2)] data-[variant=shape]:max-w-none data-[variant=shape]:min-w-[calc(var(--density-36)*4)] data-[variant=shape]:gap-0 data-[variant=shape]:rounded-(--radius-mark) data-[variant=shape]:bg-transparent data-[variant=shape]:p-0 data-[variant=shape]:shadow-none data-[variant=shape]:data-dragging:scale-100 data-[variant=shape]:data-dragging:shadow-none data-[variant=shape]:data-mark:bg-transparent data-[variant=shape]:data-mark:ring-0 data-[variant=shape]:data-mark:outline-0 data-[variant=shape]:data-receiving:bg-transparent data-[variant=shape]:data-receiving:ring-0 data-[variant=shape]:data-sized:min-h-[inherit] data-[variant=shape]:data-sized:w-full data-[variant=shape]:data-sized:min-w-0 data-[variant=text]:max-w-none data-[variant=text]:min-w-0 data-[variant=text]:bg-transparent data-[variant=text]:p-(--density-4) data-[variant=text]:shadow-none data-[variant=text]:data-sized:min-h-[inherit] data-[variant=text]:data-sized:w-full data-[variant=unknown]:bg-transparent data-[variant=unknown]:text-muted-foreground data-[variant=unknown]:shadow-none data-[variant=unknown]:outline-1 data-[variant=unknown]:outline-foreground/20 data-[variant=unknown]:outline-dashed dark:data-[variant=note]:bg-warning-surface-3 dark:data-colored:data-[variant=note]:bg-[oklch(from_var(--palette-dark)_0.36_calc(c*0.5)_h)] data-selected:shadow-surface-4 data-selected:ring-[1.5px] data-selected:ring-primary-mark data-selected:data-[status]:ring-primary-mark data-[variant=shape]:data-selected:shadow-none data-[variant=shape]:data-selected:ring-0 data-[variant=text]:data-selected:shadow-none data-[variant=placeholder]:[&_svg]:size-(--density-icon-16);
 }
 
 /* The header is one control row: icon tile, title, status. */
@@ -59,9 +73,10 @@
   @apply line-clamp-3 text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
 }
 
-/* Zoomed out, content is too small to read; the header stays. */
+/* Zoomed out, content is too small to read; the header stays, and so does
+     the room, or a card's size and its lines would change with the zoom. */
 .cn-canvas-node-content {
-  @apply in-data-[lod=compact]:hidden in-data-[lod=outline]:hidden;
+  @apply in-data-[lod=compact]:invisible in-data-[lod=outline]:invisible;
 }
 
 /* Caption size, muted; an invalid node's message reads in the error text. */
@@ -72,12 +87,85 @@
 /* Each run state is its role's icon; running is the ring spinner in the
      info colour, matching the running ring on the node. */
 .cn-canvas-node-status {
-  @apply size-(--density-20) text-muted-foreground data-[status=error]:text-destructive data-[status=running]:text-info data-[status=success]:text-success data-[status=warning]:text-warning [&_svg]:size-(--density-icon-16);
+  @apply size-(--density-20) text-muted-foreground data-[status=error]:text-destructive-mark data-[status=running]:text-info-mark data-[status=success]:text-success-mark data-[status=warning]:text-warning-mark [&_svg]:size-(--density-icon-16);
+}
+
+/* A folded group's way back in: a small ghost button that ends the header. */
+.cn-canvas-node-expand {
+  @apply -my-(--density-4) size-(--density-28) cursor-pointer rounded-(--radius-control) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring pointer-coarse:size-(--density-36) [&_svg]:size-(--density-icon-16);
+}
+
+/* MARK: Canvas text editing */
+
+/* Text typed in place keeps the node's own type and takes no box of its own:
+     a hairline around the words says they're being edited. A copy of them
+     holds the room, so the node grows with them. */
+.cn-canvas-node-field-text {
+  @apply min-w-(--density-24) [overflow-wrap:anywhere];
+}
+
+.cn-canvas-node-input {
+  @apply pointer-events-auto cursor-text rounded-(--radius-mark) bg-transparent p-0 [text-align:inherit] text-inherit outline-1 outline-offset-2 outline-ring/60 select-text pointer-coarse:text-base;
+}
+
+/* Renames a node whose own look shows no name, on a raised strip under it. */
+.cn-canvas-node-rename {
+  @apply pointer-events-auto top-full z-3 mx-auto mt-(--density-8) w-max max-w-[calc(var(--density-36)*8)] min-w-[calc(var(--density-36)*3)] rounded-(--radius-control) bg-surface-3 px-(--density-8) py-(--density-6) text-center text-(length:--type-base-size) leading-(--type-base-leading) shadow-surface-3;
+}
+
+/* What a colleague has selected, a step outside the ring of one's own. Their
+     name stands on it, dark enough in light mode for white text. */
+.cn-canvas-node-highlight {
+  @apply -inset-(--density-4) z-2 rounded-[calc(var(--radius-surface)+var(--density-4))] ring-2 ring-(--palette-light) dark:ring-(--palette-dark);
+}
+
+.cn-canvas-node-highlight-label {
+  @apply end-0 bottom-full mb-(--density-4) rounded-(--radius-mark) bg-[oklch(from_var(--palette-light)_0.48_c_h)] px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white dark:bg-(--palette-dark) dark:text-black;
+}
+
+/* MARK: Canvas shape */
+
+/* A shape is one path on the raised surface with a 1.5px line, in its
+     palette colour when it has one: a tint a tenth strong, so the text on it
+     stays the foreground. Selected, the line is the primary colour; the
+     resize grips and side dots show the rest. A proposal marks the line too,
+     and not a box around it. Only the path takes the
+     pointer, and with a tool that draws it lets the pointer through. */
+.cn-canvas-shape {
+  @apply text-foreground/50 group-data-[mark=added]/canvas-node:text-success-mark group-data-[mark=changed]/canvas-node:text-info-mark group-data-[mark=removed]/canvas-node:text-destructive-mark group-data-selected/canvas-node:text-primary-mark in-data-colored:text-(--palette-light) in-data-colored:group-data-selected/canvas-node:text-primary-mark dark:text-foreground/40 dark:group-data-[mark=added]/canvas-node:text-success-mark dark:group-data-[mark=changed]/canvas-node:text-info-mark dark:group-data-[mark=removed]/canvas-node:text-destructive-mark dark:group-data-selected/canvas-node:text-primary-mark dark:in-data-colored:text-(--palette-dark) dark:in-data-colored:group-data-selected/canvas-node:text-primary-mark;
+}
+
+.cn-canvas-shape-path {
+  @apply pointer-events-auto fill-surface-3 stroke-current [stroke-width:1.5] transition-[fill,stroke] duration-feedback ease-feedback [stroke-linejoin:round] group-data-gesture/canvas-engine:pointer-events-none group-data-[mark=added]/canvas-node:fill-success-surface-1 group-data-[mark=added]/canvas-node:[stroke-dasharray:5_4] group-data-[mark=removed]/canvas-node:[stroke-dasharray:5_4] in-data-colored:fill-[color-mix(in_oklab,var(--palette-light)_10%,var(--surface-3))] dark:in-data-colored:fill-[color-mix(in_oklab,var(--palette-dark)_16%,var(--surface-3))];
+}
+
+.cn-canvas-shape-hit {
+  @apply pointer-events-auto fill-transparent stroke-none group-data-gesture/canvas-engine:pointer-events-none;
+}
+
+/* Lines inside a shape, such as a cylinder's lid. */
+.cn-canvas-shape-detail {
+  @apply fill-none stroke-current [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round];
+}
+
+/* Words sit in the middle at body size and wrap to the shape. One nobody has
+     sized wraps them at a comfortable measure. */
+.cn-canvas-shape-words {
+  @apply min-w-0;
+}
+
+.cn-canvas-shape-text {
+  @apply col-start-2 row-start-2 min-w-0 self-center px-(--density-12) py-(--density-8) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-pretty [overflow-wrap:anywhere] whitespace-pre-wrap group-not-data-sized/canvas-node:max-w-[calc(var(--density-36)*6)] group-not-data-sized/canvas-node:justify-self-center;
 }
 
 /* The note's text, at body size, keeping its line breaks. */
 .cn-canvas-note-text {
   @apply text-(length:--type-base-size) leading-(--type-base-leading) whitespace-pre-wrap text-foreground;
+}
+
+/* A colour a menu offers: its dot, or a ring for none. */
+.cn-canvas-swatch {
+  @apply size-(--density-14) rounded-full bg-(--palette-light) data-none:bg-transparent data-none:ring-[1.5px] data-none:ring-foreground/30 data-none:ring-inset dark:bg-(--palette-dark) dark:data-none:bg-transparent;
 }
 
 /* A group names itself with a caption in its top corner. */
@@ -98,16 +186,47 @@
      when it can't take it. View and static canvases show only connected
      ports. */
 .cn-canvas-handle {
-  @apply flex size-(--density-16) cursor-crosshair items-center justify-center rounded-full pointer-coarse:size-(--density-48);
+  @apply z-2 flex size-(--density-16) cursor-crosshair items-center justify-center rounded-full pointer-coarse:size-(--density-48);
 }
 
 .cn-canvas-handle-dot {
-  @apply size-(--density-8) rounded-full bg-surface-3 ring-1 ring-foreground/30 transition-[background-color,scale,opacity,box-shadow] duration-feedback ease-feedback in-data-connected:bg-foreground/50 in-data-connected:opacity-100 in-data-connected:ring-2 in-data-connected:ring-surface-3 group-data-selected/canvas-node:in-data-connected:bg-foreground in-data-[mode=static]:not-in-data-connected:hidden in-data-[mode=view]:not-in-data-connected:hidden in-data-[state=connecting]:opacity-100 in-data-[state=invalid]:scale-150 in-data-[state=invalid]:bg-destructive in-data-[state=invalid]:ring-destructive in-data-[state=source]:bg-primary in-data-[state=source]:ring-primary in-data-[state=valid]:scale-150 in-data-[state=valid]:bg-primary in-data-[state=valid]:ring-primary dark:in-data-connected:bg-foreground/40 pointer-fine:not-in-data-connected:opacity-0 pointer-fine:group-hover/canvas-node:opacity-100 pointer-fine:group-focus-visible/canvas-node:opacity-100 pointer-fine:group-data-selected/canvas-node:opacity-100;
+  @apply size-(--density-8) rounded-full bg-surface-3 ring-1 ring-foreground/30 transition-[background-color,scale,opacity,box-shadow] duration-feedback ease-feedback in-data-connected:bg-[color-mix(in_oklab,var(--foreground)_50%,var(--surface-3))] in-data-connected:opacity-100 in-data-connected:ring-2 in-data-connected:ring-surface-3 group-data-selected/canvas-node:in-data-connected:bg-foreground in-data-[mode=static]:not-in-data-connected:hidden in-data-[mode=view]:not-in-data-connected:hidden in-data-[state=connecting]:opacity-100 in-data-[state=invalid]:scale-150 in-data-[state=invalid]:bg-destructive-mark in-data-[state=invalid]:ring-destructive-mark in-data-[state=source]:bg-primary-mark in-data-[state=source]:ring-primary-mark in-data-[state=valid]:scale-150 in-data-[state=valid]:bg-primary-mark in-data-[state=valid]:ring-primary-mark dark:in-data-connected:bg-[color-mix(in_oklab,var(--foreground)_40%,var(--surface-3))] pointer-fine:not-in-data-connected:opacity-0 pointer-fine:group-hover/canvas-node:opacity-100 pointer-fine:group-focus-visible/canvas-node:opacity-100 pointer-fine:group-data-selected/canvas-node:opacity-100;
 }
 
 /* A handle's name sits beside it on the node, a step smaller than captions. */
 .cn-canvas-handle-label {
   @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground data-[side=bottom]:bottom-full data-[side=bottom]:mb-(--density-4) data-[side=left]:start-full data-[side=left]:ms-(--density-6) data-[side=right]:end-full data-[side=right]:me-(--density-6) data-[side=top]:top-full data-[side=top]:mt-(--density-4);
+}
+
+/* While a line is dragged the whole node takes it, joined to the port that
+     fits, and says so with the ring a port turns. Its ports lie above. */
+.cn-canvas-drop-zone {
+  @apply pointer-events-auto absolute inset-0 z-1 size-auto rounded-(--radius-surface) transition-[background-color,box-shadow] duration-feedback ease-feedback not-data-outlined:data-[state=invalid]:bg-destructive/8 not-data-outlined:data-[state=invalid]:ring-[1.5px] not-data-outlined:data-[state=invalid]:ring-destructive-mark not-data-outlined:data-[state=valid]:bg-primary/8 not-data-outlined:data-[state=valid]:ring-[1.5px] not-data-outlined:data-[state=valid]:ring-primary-mark;
+}
+
+/* A shape says it on its own edge. */
+.cn-canvas-drop-outline {
+  @apply fill-transparent stroke-transparent [stroke-width:1.5] transition-[fill,stroke] duration-feedback ease-feedback group-data-[state=invalid]/canvas-drop-zone:fill-destructive/8 group-data-[state=invalid]/canvas-drop-zone:stroke-destructive-mark group-data-[state=valid]/canvas-drop-zone:fill-primary/8 group-data-[state=valid]/canvas-drop-zone:stroke-primary-mark;
+}
+
+/* With a connector in hand a line starts anywhere on a node. */
+.cn-canvas-line-start {
+  @apply pointer-events-auto inset-0 z-1 size-auto transform-none cursor-crosshair rounded-(--radius-surface);
+}
+
+/* A shape has a dot on each side, for a line that should keep to it. They
+     wait until the shape is pointed at or selected; by touch, only selected,
+     and larger. */
+.cn-canvas-side {
+  @apply z-2 flex size-(--density-20) items-center justify-center rounded-full pointer-coarse:size-(--density-40) pointer-coarse:not-data-selected:hidden;
+}
+
+.cn-canvas-side-dot {
+  @apply size-(--density-8) rounded-full bg-surface-3 opacity-0 ring-1 ring-foreground/40 transition-[background-color,opacity,box-shadow] duration-feedback ease-feedback group-not-data-connectable/canvas-side:hidden group-hover/canvas-item:opacity-100 group-data-[state=source]/canvas-side:bg-primary-mark group-data-[state=source]/canvas-side:opacity-100 group-data-[state=source]/canvas-side:ring-primary-mark group-data-selected/canvas-side:opacity-100 group-data-selected/canvas-side:ring-primary-mark;
+}
+
+.cn-canvas-side-target {
+  @apply z-2 size-(--density-24) rounded-full;
 }
 
 /* MARK: Canvas node toolbar */
@@ -119,66 +238,167 @@
 
 /* Resize: a hairline in the primary colour and square grips on the page. */
 .cn-canvas-node-resizer-line {
-  @apply border-primary/50;
+  @apply pointer-events-auto border-primary-mark/50;
 }
 
 .cn-canvas-node-resizer-handle {
-  @apply size-(--density-8) rounded-(--radius-mark) border-0 bg-background ring-1 ring-primary;
+  @apply pointer-events-auto size-(--density-8) rounded-(--radius-mark) border-0 bg-background ring-1 ring-primary-mark;
 }
 
 /* MARK: Canvas edge */
 
 /* A 1.5px line in half the foreground (40% in dark): the least that still
-     meets 3:1 on the page, so the graph reads while nodes stay the subject. Selected is the full
-     foreground. A run draws dashes flowing toward the target on a multiple
-     of the move timing; reduced motion keeps them still. A connection
-     waiting on the server fades. */
-.cn-canvas-edge {
-  @apply fill-none stroke-foreground/50 [stroke-width:1.5] transition-[stroke,opacity] duration-feedback ease-feedback data-animated:[stroke-dasharray:6_4] data-pending:opacity-60 motion-safe:data-animated:animate-[dashdraw_calc(var(--motion-move)*var(--motion-scale,1)*3)_linear_infinite] motion-reduce:data-animated:animate-none dark:stroke-foreground/40 data-selected:stroke-foreground;
+     meets 3:1 on the page, so the graph reads while nodes stay the subject.
+     Selected is the full foreground. A colour of its own replaces both. A run
+     lights its way: dashes that flow toward the target in the info colour,
+     the success colour once taken, and a third of the strength for a path it
+     passed by. A proposal's lines are dashed like its nodes, and thicker for
+     the change being looked at. One waiting on the server fades. Everything on the line is drawn in this colour. React
+     Flow's own reconnect grips sit at the handles; ours are on the line. */
+.cn-canvas-edge-line {
+  @apply text-foreground/50 transition-[color,opacity] duration-feedback ease-feedback group-data-opening/canvas-engine:invisible data-colored:text-(--palette-light) data-pending:opacity-60 data-[mark=added]:text-success-mark data-[mark=removed]:text-destructive-mark data-[mark=removed]:opacity-60 data-[state=flowing]:text-info-mark data-[state=skipped]:opacity-35 data-[state=taken]:text-success-mark dark:text-foreground/40 dark:data-colored:text-(--palette-dark) dark:data-[mark=added]:text-success-mark dark:data-[mark=removed]:text-destructive-mark dark:data-[state=flowing]:text-info-mark dark:data-[state=taken]:text-success-mark data-selected:text-foreground data-colored:data-selected:text-(--palette-light) dark:data-selected:text-foreground dark:data-colored:data-selected:text-(--palette-dark) [&~[class*=edgeupdater]]:pointer-events-none;
 }
 
-/* An open arrowhead in the line's colour. */
+/* A colleague's selection, as a wide line of their colour under the line. */
+.cn-canvas-edge-highlight {
+  @apply fill-none stroke-(--palette-light) [stroke-width:7] opacity-50 [stroke-linecap:round] [stroke-linejoin:round] dark:stroke-(--palette-dark);
+}
+
+/* Moving dashes run on a multiple of the move timing; reduced motion keeps
+     them still. */
+.cn-canvas-edge {
+  @apply fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] data-animated:[stroke-dasharray:6_4] data-current:stroke-[2.5] data-[mark=added]:[stroke-dasharray:5_4] data-[mark=removed]:[stroke-dasharray:3_5] data-[state=flowing]:[stroke-dasharray:6_4] motion-safe:data-animated:animate-[dashdraw_calc(var(--motion-move)*var(--motion-scale,1)*3)_linear_infinite] motion-safe:data-[state=flowing]:animate-[dashdraw_calc(var(--motion-move)*var(--motion-scale,1)*3)_linear_infinite];
+}
+
+/* What an end carries, drawn with the line's own pen: open ones stay open,
+     a closed one is solid, and a hollow one shows the page through. */
 .cn-canvas-edge-marker {
-  @apply fill-none stroke-foreground/50 [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round] data-[state=selected]:stroke-foreground dark:stroke-foreground/40;
+  @apply stroke-current [stroke-linecap:round] [stroke-linejoin:round] data-[fill=line]:fill-current data-[fill=none]:fill-none data-[fill=surface]:fill-background;
+}
+
+/* What a pointer can hit: the same width on screen at every zoom. */
+.cn-canvas-edge-hit {
+  @apply stroke-transparent [stroke-width:16] [vector-effect:non-scaling-stroke] pointer-coarse:[stroke-width:32];
+}
+
+/* A line can be picked up near either end and joined somewhere else. The
+     grips keep a step back from the node, further by touch, where a finger
+     would cover it, and show once the line is selected. */
+.cn-canvas-edge-grip {
+  @apply cursor-move touch-none [--canvas-grip-reach:var(--density-14)] pointer-coarse:[--canvas-grip-reach:var(--density-36)];
+}
+
+.cn-canvas-grip-hit {
+  @apply [pointer-events:all] fill-transparent stroke-transparent [stroke-width:14] pointer-coarse:[stroke-width:32];
+}
+
+.cn-canvas-grip-dot {
+  @apply pointer-events-none fill-surface-3 stroke-primary-mark [stroke-width:1.5] opacity-0 transition-opacity duration-feedback ease-feedback group-data-selected/canvas-edge:opacity-100 in-data-set:fill-primary-mark;
+}
+
+/* A selected line bends where it's dragged: a hollow dot on each run, a solid
+     one on each bend someone has made. */
+.cn-canvas-edge-bends {
+  @apply touch-none;
+}
+
+.cn-canvas-edge-bend {
+  @apply cursor-move data-[axis=x]:cursor-ew-resize data-[axis=y]:cursor-ns-resize;
+}
+
+/* Words by one end of a line, such as a relation's count, on the page's own
+     colour so the line doesn't run through them. */
+.cn-canvas-edge-end-label {
+  @apply rounded-(--radius-mark) bg-background px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground group-data-opening/canvas-engine:invisible data-selected:text-foreground;
 }
 
 /* A label is a small badge on the raised surface, caption size, muted until
      its edge is selected. */
 .cn-canvas-edge-label {
-  @apply h-(--density-20) rounded-(--radius-inner) bg-surface-3 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground shadow-surface-3 group-data-selected/canvas-edge-label:text-foreground;
+  @apply h-(--density-20) rounded-(--radius-inner) bg-surface-3 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground shadow-surface-3 group-data-opening/canvas-engine:invisible group-data-selected/canvas-edge-label:text-foreground;
 }
 
-/* The insert button appears on the selected edge, its label hovered or
-     focused, and always on touch. */
+/* The insert button shows while its line is pointed at or selected, when
+     it's reached by keyboard, and always on touch. */
 .cn-canvas-edge-insert {
-  @apply ms-(--density-4) size-(--density-20) cursor-pointer rounded-full bg-surface-3 text-muted-foreground opacity-0 shadow-surface-3 transition-[opacity,color] duration-feedback ease-feedback outline-none group-hover/canvas-edge-label:opacity-100 group-data-selected/canvas-edge-label:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-14);
+  @apply ms-(--density-4) size-(--density-20) cursor-pointer rounded-full bg-surface-3 text-muted-foreground opacity-0 shadow-surface-3 transition-[opacity,color] duration-feedback ease-feedback outline-none group-hover/canvas-edge-label:opacity-100 group-data-near/canvas-edge-label:opacity-100 group-data-selected/canvas-edge-label:opacity-100 first:ms-0 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring pointer-coarse:size-(--density-28) pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-14);
 }
 
 /* The line being dragged: neutral, primary over a valid target, dashed in
      the destructive colour over one it can't take. */
+.cn-canvas-connection {
+  @apply text-foreground/50 data-[status=invalid]:text-destructive-mark data-[status=valid]:text-primary-mark dark:text-foreground/40 dark:data-[status=invalid]:text-destructive-mark dark:data-[status=valid]:text-primary-mark;
+}
+
 .cn-canvas-connection-line {
-  @apply stroke-foreground/50 [stroke-width:1.5] in-data-[status=invalid]:stroke-destructive in-data-[status=invalid]:[stroke-dasharray:4_4] in-data-[status=valid]:stroke-primary;
+  @apply stroke-current [stroke-linecap:round] [stroke-linejoin:round] in-data-[status=invalid]:[stroke-dasharray:4_4];
 }
 
 .cn-canvas-connection-end {
-  @apply fill-surface-3 stroke-foreground/50 [stroke-width:1.5] in-data-[status=invalid]:stroke-destructive in-data-[status=valid]:fill-primary in-data-[status=valid]:stroke-primary;
+  @apply fill-surface-3 stroke-current [stroke-width:1.5] in-data-[status=valid]:fill-current;
+}
+
+/* Why a line can't land there, beside the pointer, in a tooltip's look. */
+.cn-canvas-reason {
+  @apply z-10 mt-(--density-20) ml-(--density-14) max-w-[calc(var(--density-36)*7)] rounded-(--radius-control) bg-foreground px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-pretty text-background shadow-surface-3;
 }
 
 /* Alignment guides: hairlines in the primary colour. */
 .cn-canvas-guide {
-  @apply bg-primary/60 data-[orientation=horizontal]:h-px data-[orientation=vertical]:w-px;
+  @apply bg-primary-mark/60 data-[orientation=horizontal]:h-px data-[orientation=vertical]:w-px;
+}
+
+/* What lies over the others like a highlighter: darker on a light page and
+     lighter on a dark one, so the words under it keep their contrast. */
+.cn-canvas-highlight {
+  @apply mix-blend-multiply dark:mix-blend-screen;
+}
+
+/* MARK: Canvas drawing */
+
+/* What a tool has drawn so far, in its own colour, over the nodes and under
+     the panels. The box that picks several and the frame a shape will fill
+     are a faint wash of the primary colour with a hairline. A highlighter's
+     ink is bright and lets what's under it read through: darker on a light
+     page, lighter on a dark one. */
+.cn-canvas-sketch {
+  @apply z-5 text-foreground data-colored:text-(--palette-light) data-marker:mix-blend-multiply data-colored:data-marker:text-[oklch(from_var(--palette-light)_0.86_min(c*1.5,0.14)_h)] dark:data-colored:text-(--palette-dark) dark:data-marker:mix-blend-screen dark:data-colored:data-marker:text-[oklch(from_var(--palette-dark)_0.6_min(c*1.5,0.12)_h)];
+}
+
+.cn-canvas-sketch-box {
+  @apply fill-primary/8 stroke-primary-mark/50 [stroke-width:1];
+}
+
+.cn-canvas-sketch-line {
+  @apply stroke-current [stroke-linecap:round];
+}
+
+.cn-canvas-sketch-stroke {
+  @apply fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] data-filled:fill-current data-filled:stroke-none;
 }
 
 /* MARK: Canvas panels */
 
-/* Panels sit in the corners with a control's padding from the edge. */
+/* Panels sit in the corners with a control's padding from the edge. The graph
+     keeps its coordinates in a right-to-left app; the panels mirror. */
 .cn-canvas-panel {
-  @apply gap-(--density-8) p-(--density-12) data-[position=bottom-center]:bottom-0 data-[position=bottom-center]:left-1/2 data-[position=bottom-center]:-translate-x-1/2 data-[position=bottom-end]:end-0 data-[position=bottom-end]:bottom-0 data-[position=bottom-start]:start-0 data-[position=bottom-start]:bottom-0 data-[position=center-end]:end-0 data-[position=center-end]:top-1/2 data-[position=center-end]:-translate-y-1/2 data-[position=center-start]:start-0 data-[position=center-start]:top-1/2 data-[position=center-start]:-translate-y-1/2 data-[position=top-center]:top-0 data-[position=top-center]:left-1/2 data-[position=top-center]:-translate-x-1/2 data-[position=top-end]:end-0 data-[position=top-end]:top-0 data-[position=top-start]:start-0 data-[position=top-start]:top-0;
+  @apply cursor-default gap-(--density-8) p-(--density-12) select-text data-[position=bottom-center]:bottom-0 data-[position=bottom-center]:left-1/2 data-[position=bottom-center]:-translate-x-1/2 data-[position=bottom-end]:end-0 data-[position=bottom-end]:bottom-(--canvas-panel-lift,0px) data-[position=bottom-start]:start-0 data-[position=bottom-start]:bottom-(--canvas-panel-lift,0px) data-[position=center-end]:end-0 data-[position=center-end]:top-1/2 data-[position=center-end]:-translate-y-1/2 data-[position=center-start]:start-0 data-[position=center-start]:top-1/2 data-[position=center-start]:-translate-y-1/2 data-[position=top-center]:top-0 data-[position=top-center]:left-1/2 data-[position=top-center]:-translate-x-1/2 data-[position=top-end]:end-0 data-[position=top-end]:top-0 data-[position=top-start]:start-0 data-[position=top-start]:top-0 rtl:[direction:rtl];
 }
 
 /* The controls are one raised bar of ghost buttons, grouped by hairlines. */
 .cn-canvas-controls {
-  @apply gap-px rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply gap-px rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-3 pointer-coarse:[&_button]:h-(--density-48) pointer-coarse:[&_button]:min-w-(--density-48);
+}
+
+/* Two fingers zoom, and the percentage has zoom and fit in its menu: on a
+     phone the buttons would run into what sits in the corners. */
+.cn-canvas-controls-step {
+  @apply @max-[40rem]/canvas:pointer-coarse:hidden;
+}
+
+/* On a phone the toolbar carries zoom to fit, and two fingers do the rest. */
+.cn-canvas-controls-zoom {
+  @apply gap-px @max-[40rem]/canvas:group-data-tools/canvas-controls:hidden;
 }
 
 .cn-canvas-controls-separator {
@@ -190,10 +410,15 @@
   @apply min-w-[calc(var(--density-36)*1.6)] justify-center font-normal text-muted-foreground tabular-nums;
 }
 
+/* Why nothing here can be changed, quiet, under the controls. */
+.cn-canvas-view-reason {
+  @apply max-w-[calc(var(--density-36)*9)] rounded-(--radius-control) bg-surface-2 px-(--density-10) py-(--density-4) text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground shadow-surface-2;
+}
+
 /* Below a phone's width the controls take the top centre, so search
      keeps only its icon beside them. */
 .cn-canvas-search {
-  @apply text-muted-foreground @max-lg/canvas:[&>kbd]:hidden @max-lg/canvas:[&>span]:sr-only;
+  @apply text-muted-foreground pointer-coarse:h-(--density-48) pointer-coarse:min-w-(--density-48) @max-lg/canvas:[&>kbd]:hidden @max-lg/canvas:[&>span]:sr-only;
 }
 
 /* The minimap is a raised card in the corner; a narrow canvas leaves it out. */
@@ -205,16 +430,89 @@
   @apply fill-foreground/16;
 }
 
+/* MARK: Canvas tools */
+
+/* A tool that stays after a use, when it wouldn't by itself, has a dot under
+     its icon. */
+.cn-canvas-tool {
+  @apply relative after:absolute after:bottom-(--density-4) after:size-1 after:rounded-full after:bg-current after:opacity-0 data-kept:after:opacity-100;
+}
+
+/* The rest of a group of tools is behind a narrow chevron beside its first,
+     and opens as a grid of icons. */
+.cn-canvas-tool-more {
+  @apply -ms-(--density-4) w-(--density-20) min-w-0 px-0 [&_svg]:size-(--density-icon-14)! [&_svg]:[stroke-width:var(--density-icon-stroke-14)]!;
+}
+
+.cn-canvas-tool-group {
+  @apply w-auto p-(--density-4);
+}
+
+.cn-canvas-tool-group-item {
+  @apply size-(--density-40) min-w-0 p-0 [&_svg]:size-(--density-icon-20) [&_svg]:[stroke-width:var(--density-icon-stroke-20)];
+}
+
+/* What the tool in use can be set to, on a small bar of its own. */
+.cn-canvas-tool-options {
+  @apply gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
+}
+
+/* The bar over a selection comes in with a fade once the pointer lifts, and
+     hides while what it belongs to is out of view. */
+.cn-canvas-selection-bar {
+  @apply transition-opacity duration-feedback ease-feedback will-change-transform data-away:invisible data-away:opacity-0 rtl:[direction:rtl] starting:opacity-0;
+}
+
+/* What the canvas is in the middle of, with the way out, at the top. */
+.cn-canvas-pill {
+  @apply gap-(--density-10) rounded-(--radius-surface) bg-surface-3 py-(--density-6) ps-(--density-14) pe-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) shadow-surface-3;
+}
+
+/* MARK: Canvas pickers */
+
+/* What fits here, what this can connect to, everything there is to add: one
+     searchable list, in a popup where someone pointed, a sheet on a phone. */
+.cn-canvas-picker-popup {
+  @apply w-[calc(var(--density-36)*8)] gap-0 overflow-hidden p-0;
+}
+
+.cn-canvas-picker-title {
+  @apply px-(--density-16) pt-(--density-12) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+.cn-canvas-picker-sheet {
+  @apply gap-0 pb-[env(safe-area-inset-bottom)];
+}
+
+/* A row says why it can't be picked, so it stays as easy to read as one that
+     can, without the pointer's hand. */
+.cn-canvas-picker-item {
+  @apply data-[disabled=true]:cursor-default data-[disabled=true]:text-muted-foreground data-[disabled=true]:opacity-100;
+}
+
+.cn-canvas-picker-detail {
+  @apply font-normal text-muted-foreground;
+}
+
+.cn-canvas-picker-refusal {
+  @apply ms-auto max-w-[60%] text-end text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-pretty text-muted-foreground;
+}
+
 /* MARK: Canvas library */
 
 /* A raised panel of node kinds: a search field and rows like a menu's. Rows
      drag onto the canvas, so they show the grab cursor. */
 .cn-canvas-library {
-  @apply max-h-full w-[calc(var(--density-36)*7)] gap-(--density-4) rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply max-h-full w-[calc(var(--density-36)*7)] gap-(--density-4) rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-3 @max-[40rem]/canvas:hidden;
+}
+
+/* What's left of the panel on a phone: a button that opens it as a sheet. */
+.cn-canvas-library-open {
+  @apply hidden rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-3 @max-[40rem]/canvas:block pointer-coarse:[&_button]:size-(--density-48);
 }
 
 .cn-canvas-library-search {
-  @apply h-(--density-32) rounded-(--radius-control) bg-transparent px-(--density-8) text-base outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/25 md:text-(length:--type-base-size) md:leading-(--type-base-leading);
+  @apply h-(--density-32) rounded-(--radius-control) bg-transparent px-(--density-8) text-base outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/50 md:text-(length:--type-base-size) md:leading-(--type-base-leading);
 }
 
 .cn-canvas-library-list {
@@ -229,12 +527,17 @@
   @apply min-h-(--density-36) cursor-grab gap-(--density-8) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50;
 }
 
+/* The tile a node of that kind wears, in its colour. */
 .cn-canvas-library-icon {
-  @apply size-(--density-28) rounded-(--radius-control) bg-muted text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--density-28) rounded-(--radius-control) bg-muted text-muted-foreground data-colored:bg-[color-mix(in_oklab,var(--palette-light)_16%,transparent)] data-colored:text-(--palette-light) dark:data-colored:bg-[color-mix(in_oklab,var(--palette-dark)_22%,transparent)] dark:data-colored:text-(--palette-dark) [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-canvas-library-description {
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-canvas-library-empty {
+  @apply px-(--density-8) py-(--density-16) text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
 }
 
 /* MARK: Canvas outline */
@@ -269,7 +572,7 @@
 
 /* A raised list of nodes with a problem, each leading with the error icon. */
 .cn-canvas-issues {
-  @apply max-w-[calc(var(--density-36)*8)] gap-(--density-4) rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply max-w-[calc(var(--density-36)*8)] gap-(--density-4) rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-3 in-data-[slot=canvas-inspector]:max-w-none in-data-[slot=canvas-inspector]:bg-transparent in-data-[slot=canvas-inspector]:shadow-none;
 }
 
 .cn-canvas-issues-title {
@@ -277,7 +580,7 @@
 }
 
 .cn-canvas-issue {
-  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive;
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive-mark;
 }
 
 .cn-canvas-issue-message {
@@ -289,12 +592,12 @@
 /* Empty, loading and error sit over the canvas with a dialog's padding. A
      failure over a graph that loaded stays at the top, out of its way. */
 .cn-canvas-overlay {
-  @apply p-(--density-24) data-[placement=center]:items-center data-[placement=top]:items-start;
+  @apply p-(--density-gap-24) data-[placement=center]:items-center data-[placement=top]:items-start;
 }
 
 /* Ghost nodes in a loose flow while the first load runs. */
 .cn-canvas-loading {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 .cn-canvas-loading-node {

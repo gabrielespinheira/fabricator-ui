@@ -167,9 +167,8 @@ Text has its own card and its own footer, enabled once something changed. The re
 </CardContent>
 <CardFooter className="justify-end">
   <Button variant="outline" disabled={!isChanged} onClick={reset}>Cancel</Button>
-  <Button disabled={!isChanged || isTaken || isSaving} onClick={save}>
-    {isSaving && <Spinner data-icon="inline-start" />}
-    {isSaving ? "Saving…" : "Save address"}
+  <Button disabled={!isChanged || isTaken} loading={isSaving} onClick={save}>
+    Save address
   </Button>
 </CardFooter>
 ```

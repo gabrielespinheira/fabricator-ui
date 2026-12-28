@@ -55,7 +55,7 @@
 }
 
 .cn-command-input-spinner {
-  @apply text-muted-foreground;
+  @apply size-(--density-icon-16) items-center justify-center text-muted-foreground;
 }
 
 /* The list is divided from the search row. Its height follows its rows on
@@ -67,7 +67,7 @@
 /* No results: a tile with the search icon, the message in foreground and a
      suggestion under it. */
 .cn-command-empty {
-  @apply gap-(--density-4) px-(--density-16) py-(--density-32);
+  @apply gap-(--density-4) px-(--density-16) py-(--density-gap-32);
 }
 
 .cn-command-empty-icon {

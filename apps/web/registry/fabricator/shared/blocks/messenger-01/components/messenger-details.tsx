@@ -138,7 +138,7 @@ export function MessengerDetails({
         <AppShellPanelTitle>Details</AppShellPanelTitle>
         <AppShellPanelClose />
       </AppShellPanelHeader>
-      <AppShellPanelContent className="flex flex-col gap-(--density-24) px-(--density-16) pt-(--density-8) pb-[max(var(--density-24),env(safe-area-inset-bottom))]">
+      <AppShellPanelContent className="flex flex-col gap-(--density-gap-24) px-(--density-16) pt-(--density-8) pb-[max(var(--density-gap-24),env(safe-area-inset-bottom))]">
         {contact ? (
           <Section title="Contact">
             <ContactFacts contact={contact} now={now} timeFormat={timeFormat} />

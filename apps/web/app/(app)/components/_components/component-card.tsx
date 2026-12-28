@@ -124,7 +124,7 @@ export const ComponentCard = React.memo(function ComponentCard({
     >
       <Badge variant="secondary" className="absolute top-4 left-4 z-10">
         {item.isNew && (
-          <span aria-hidden className="size-1.5 rounded-full bg-info" />
+          <span aria-hidden className="size-1.5 rounded-full bg-info-mark" />
         )}
         {item.title}
         {item.isNew && <span className="sr-only">(new)</span>}

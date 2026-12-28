@@ -105,7 +105,7 @@ export function OnboardingStepReview({
             {isOpen && (
               <div
                 id={`${id}-${row.step}-panel`}
-                className="animate-in pt-(--density-8) pb-(--density-20) duration-disclosure ease-enter fade-in-0"
+                className="animate-in pt-(--density-8) pb-(--density-gap-20) duration-disclosure ease-enter fade-in-0"
               >
                 {renderQuestion(row.step, `${id}-${row.step}`)}
               </div>

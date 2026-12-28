@@ -12,14 +12,20 @@
 // `@/registry/bases/__base__/…`; the build substitutes the base being compiled.
 // See docs/STYLES.md.
 
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 import { FABRICATOR_FOUNDATIONS } from "@/registry/fabricator/foundations"
 import {
-  SHAPE_ROOT_RADIUS,
-  toChangedShapeVars,
+  type RadiusSize,
+  ROOT_RADIUS,
+  toRadiusVars,
 } from "@/registry/fabricator/radius"
+
+/** A radius size for a copy-in project, whole so it also replaces another. */
+function radiusCssVars(size: RadiusSize) {
+  return { light: { ...toRadiusVars(size), radius: ROOT_RADIUS[size] } }
+}
 
 export const fabricatorItems = [
   {
@@ -29,7 +35,7 @@ export const fabricatorItems = [
     description:
       "A theme button with a morphing sun and moon, four page reveals that start at the pressed button.",
     dependencies: ["cn"],
-    registryDependencies: ["@fabricator/button"],
+    registryDependencies: ["@fabricator/button", "@fabricator/motion-policy"],
     files: [
       { path: "ui/theme-toggle.tsx", type: "registry:ui" },
       { path: "lib/theme-toggle-model.ts", type: "registry:lib" },
@@ -44,14 +50,19 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "BotFace",
     description:
-      "An assistant face with ten fluid expressions, agent session mapping, fourteen silhouettes and subtle gaze tracking.",
+      "An assistant's face that acts out what it is doing and feeling: twenty-six states, fourteen silhouettes, gestures, and eyes that follow the pointer.",
     dependencies: ["cn", "class-variance-authority"],
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/bot-face.tsx", type: "registry:ui" },
       { path: "lib/bot-face-model.ts", type: "registry:lib" },
       { path: "lib/color-model.ts", type: "registry:lib" },
       { path: "lib/bot-face-motion.ts", type: "registry:lib" },
+      { path: "lib/bot-face-acting.ts", type: "registry:lib" },
+      { path: "lib/bot-face-body.ts", type: "registry:lib" },
+      { path: "lib/bot-face-contour.ts", type: "registry:lib" },
       { path: "lib/bot-face-eye-morph.ts", type: "registry:lib" },
+      { path: "lib/bot-face-marks.ts", type: "registry:lib" },
       { path: "lib/bot-face-session.ts", type: "registry:lib" },
       { path: "hooks/use-bot-face-state.ts", type: "registry:hook" },
     ],
@@ -92,8 +103,18 @@ export const fabricatorItems = [
     name: "message-scroller-controls-model",
     type: "registry:lib",
     title: "Message Scroller controls",
+    registryDependencies: ["frame-scheduler"],
     files: [
       { path: "lib/message-scroller-controls-model.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-render.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-components.tsx", type: "registry:lib" },
+      { path: "lib/message-scroller-geometry.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-stores.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-types.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-commands.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-controller.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-refs.ts", type: "registry:lib" },
+      { path: "lib/message-scroller-utils.ts", type: "registry:lib" },
     ],
   },
   {
@@ -124,7 +145,7 @@ export const fabricatorItems = [
     description:
       "Wraps the app once: the theme on the page (shape, density, motion, loader, typeface and colours), light and dark, and the providers the components share.",
     dependencies: ["@fabricator-ui/theme"],
-    registryDependencies: ["@fabricator/tooltip"],
+    registryDependencies: ["@fabricator/tooltip", "@fabricator/network"],
     files: [{ path: "ui/fabricator-root.tsx", type: "registry:ui" }],
     meta: {
       fabricator: true,
@@ -172,7 +193,7 @@ export const fabricatorItems = [
     title: "Fluid Hover",
     description:
       "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
-    registryDependencies: ["spring-model"],
+    registryDependencies: ["spring-model", "motion-policy"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
   {
@@ -181,7 +202,7 @@ export const fabricatorItems = [
     title: "Combobox Window",
     description:
       "Renders only the options in view when a Combobox or Multi Select is given more than 100 options as data, through Base UI's virtualized mode.",
-    dependencies: ["@tanstack/react-virtual@^3.14.32"],
+    dependencies: ["@tanstack/react-virtual@^3.15.4"],
     files: [{ path: "lib/combobox-window.tsx", type: "registry:lib" }],
     meta: { fabricator: true },
   },
@@ -232,7 +253,7 @@ export const fabricatorItems = [
     title: "File Tree",
     description:
       "A desktop file explorer with folder guides, file-type icons, keyboard navigation, single and range selection, and open and delete callbacks.",
-    dependencies: ["@fabricator-ui/icons", "@tanstack/react-virtual@3.14.32"],
+    dependencies: ["@fabricator-ui/icons", "@tanstack/react-virtual@3.15.4"],
     registryDependencies: ["fluid-hover", "pointer-focus", "keyboard"],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },
@@ -254,7 +275,7 @@ export const fabricatorItems = [
     title: "File Upload",
     description:
       "A file picker with a drop zone: type, size and count checks with reasons, and the picked files as Attachment rows.",
-    registryDependencies: ["attachment", "button"],
+    registryDependencies: ["attachment", "button", "motion-policy"],
     files: [
       { path: "ui/file-upload.tsx", type: "registry:ui" },
       { path: "lib/file-upload-model.ts", type: "registry:lib" },
@@ -284,6 +305,7 @@ export const fabricatorItems = [
       "spinner",
       "density",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
@@ -319,7 +341,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Call",
     description:
-      "A tool an agent ran, as a line in the reply: its work in words that shimmer while it runs, the tool's name, its status and a live duration, then its arguments, streamed output, nested calls or a question for the person in a body that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
+      "A tool an agent ran, as a sentence in the reply: its work in words that shimmer while it runs, then what came of it. The tool's name, its time, its arguments, streamed output, nested calls or a question for the person wait behind the line, and a failure is one red word. Consecutive calls share one line that opens onto a list.",
     registryDependencies: ["agent-status", "button", "syntax-highlight"],
     files: [
       { path: "ui/tool-call.tsx", type: "registry:ui" },
@@ -356,8 +378,8 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Reasoning",
     description:
-      'A model\'s thinking as one Trace line: "Thinking", or the newest summary\'s title, shimmering and ticking while it streams through Markdown, then "Thought for 8s" folded away. Hidden thinking keeps its line and says so. The person\'s open or close choice wins.',
-    registryDependencies: ["agent-status", "trace", "markdown"],
+      'A model\'s thinking as one line in the reply: "Thinking", or the newest summary\'s title, shimmering while it streams, then "Thought for 8s" in the same place. The thinking waits behind the line, through Markdown, and only the person opens it. Hidden thinking keeps its line and has nothing to open.',
+    registryDependencies: ["agent-status", "markdown"],
     files: [
       { path: "ui/reasoning.tsx", type: "registry:ui" },
       { path: "lib/reasoning-model.ts", type: "registry:lib" },
@@ -376,7 +398,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Artifact",
     description:
-      'The frame a chat component draws in: a card named by its title whose header reads the call\'s state ("Queued · 2nd in line", "Rendering · 40%"), a "v2 / 3" pager across versions, the moves its host offers (open in a panel, dock the player, full screen), a content box that keeps the call\'s aspect ratio while the work runs with a progress bar on its edge, follow-ups, and a notice for failure, denial, a stop or a wait. Spread useChatComponent() onto it and every part wires itself.',
+      "The frame a chat component draws in, named by its title: a pager across versions, the moves its host offers (open in a panel, dock the player, full screen), follow-ups, and a content box that keeps one size from the first moment to the last. While there is nothing to draw, the box says why in its middle: its place in line, how far it is, or what failed, with Try again. A picture is its own surface; the rest sits on a card. Spread useChatComponent() onto it and every part wires itself.",
     registryDependencies: ["agent-status", "button", "chat-component"],
     files: [{ path: "ui/artifact.tsx", type: "registry:ui" }],
     meta: {
@@ -393,8 +415,8 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Chat Component",
     description:
-      "The app's own UI inside an AI chat, from one definition the server and the client share: defineChatComponent gives the agent a tool (toAiSdkTools, toMcpTools) and gives Thread and Chain of Thought a renderer with every state of the call: the input as it streams, progress, approval, the person's answer, failure. Components pin under the chain, sit on its rail or ask in the composer, keep versions, open in a panel, full screen or a docked player without restarting, send and draft messages with reference chips, and fall back to a line of text wherever they can't render. Includes askUser.",
-    registryDependencies: ["agent-status", "button", "dialog", "trace"],
+      "The app's own UI inside an AI chat, from one definition the server and the client share: defineChatComponent gives the agent a tool (toAiSdkTools, toMcpTools) and gives Thread and Chain of Thought a renderer with every state of the call: the input as it streams, progress, approval, the person's answer, failure. Components pin under the work, sit among its steps or ask at the end of the reply, keep versions, open in a panel, full screen or a docked player without restarting, send and draft messages with reference chips, and fall back to a line of text wherever they can't render. Includes askUser.",
+    registryDependencies: ["agent-status", "button", "dialog"],
     files: [
       { path: "ui/chat-component.tsx", type: "registry:ui" },
       { path: "lib/chat-component-model.ts", type: "registry:lib" },
@@ -439,19 +461,19 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Chain of Thought",
     description:
-      'One reply\'s work as a Trace that opens onto a rail: the header narrates while the agent works ("Reading chat-input.tsx", "Waiting for your approval", "Retrying in 12s") and sums it up after ("Worked for 2m 14s" and an icon and count per kind of work). The rail holds Reasoning, Tool Calls, File Diffs, plans, sources, narration, notices, sub-agents and the app\'s own steps. It keeps the live edge in view, folds when the answer starts and stays open for an error. Pure adapters for the AI SDK, ACP, the Claude Agent SDK and the Codex SDK.',
+      'One reply\'s work as lines in the reply. The turn\'s own line reads "Working for 7s", then "Worked for 7s" in the same place, and folds what\'s under it: a line per kind of work ("Explored 2 files, 1 search", "Edited composer.tsx +6 −2") with what the agent says between them as normal text. The list only grows at its end, so nothing already written moves; each line opens onto its files, diffs, output or sources. Pure adapters for the AI SDK, ACP, the Claude Agent SDK and the Codex SDK.',
+    dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "agent-status",
       "button",
       "chat-component",
-      "trace",
       "reasoning",
       "tool-call",
       "file-diff",
       "todo-list",
       "citation",
       "markdown",
-      "spring-model",
+      "syntax-highlight",
     ],
     files: [
       { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
@@ -471,7 +493,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Thread",
     description:
-      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager, messages typed while a reply runs queue, approvals and questions take the composer's place, and the reader's place holds while chains fold. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
+      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager. Approvals and questions wait at the end of the reply, or are answered in words in the composer. One line over the composer says what is happening now and opens onto the plan and the queue. Nothing already written moves while a reply runs. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
     registryDependencies: [
       "button",
       "chain-of-thought",
@@ -479,11 +501,15 @@ export const fabricatorItems = [
       "chat-input",
       "citation",
       "message",
+      "file-diff",
       "message-actions",
+      "motion-policy",
       "message-response",
       "message-scroller",
+      "popover",
       "questionnaire",
       "sheet",
+      "todo-list",
       "tool-approval",
     ],
     files: [
@@ -498,6 +524,32 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/thread",
         examples:
           "https://fabricator.sharphaw.com/docs/components/thread#examples",
+      },
+    },
+  },
+  {
+    name: "agent-chat",
+    type: "registry:ui",
+    title: "Agent Chat",
+    description:
+      "A coding agent's chat on the agent runtime: Claude Code, Codex, Antigravity, Grok Build or Cursor, each on the login made in its own CLI. Thread shows the agent's work, asks for approvals at the end of the reply and queues what's sent meanwhile; Chat Input holds the agent's commands, the context meter, and the agent and its permissions, chosen before the first message. Stop cancels the turn on the runtime.",
+    dependencies: ["@fabricator-ui/icons"],
+    registryDependencies: [
+      "agent-client",
+      "button",
+      "chat-input",
+      "context-window",
+      "model-picker",
+      "popover",
+      "thread",
+    ],
+    files: [{ path: "ui/agent-chat.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/agent-chat",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/agent-chat#examples",
       },
     },
   },
@@ -521,6 +573,58 @@ export const fabricatorItems = [
       "fromAiSdkMessage: an AI SDK UIMessage as a chain run, for Claude, GPT, Gemini and Grok through useChat.",
     registryDependencies: ["chain-of-thought"],
     files: [{ path: "lib/chain-of-thought-ai-sdk.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-ui-message",
+    type: "registry:lib",
+    title: "Agent UI Message",
+    description:
+      "AgentUIMessage's metadata and data parts, shared by the agent runtime and its clients: usage and the context window, the plan, notices such as an agent that isn't signed in, and the session's state, modes, models and commands. Types and one merge function, no dependencies.",
+    files: [{ path: "lib/agent-ui-message.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-client",
+    type: "registry:lib",
+    title: "Agent Client",
+    description:
+      "useAgentChat: a coding agent on the agent runtime as a Thread controller, with the agent's session for the Model Picker and Chat Input, approvals that continue the turn, and Stop that cancels it on the runtime. createReplayTransport plays recorded turns through the real useChat, for previews and tests.",
+    dependencies: ["ai@^7.1.21", "@ai-sdk/react@^4.0.217"],
+    registryDependencies: ["thread-ai-sdk", "agent-ui-message"],
+    files: [
+      { path: "lib/agent-client.ts", type: "registry:lib" },
+      { path: "hooks/use-agent-chat.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "agent-stream",
+    type: "registry:lib",
+    title: "Agent Stream",
+    description:
+      "toAgentUIMessageStream: an AI SDK harness turn as an AgentUIMessage stream, with the agent, model, mode and usage as metadata, ACP plan and session updates as data parts, and a notice naming the sign-in command when the agent isn't signed in. Server code.",
+    dependencies: ["ai@7.1.21"],
+    registryDependencies: ["agent-ui-message"],
+    files: [{ path: "lib/agent-stream.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-runtime",
+    type: "registry:lib",
+    title: "Agent Runtime",
+    description:
+      "createAgentRuntime and startAgentRuntime: Claude Code, Codex, Antigravity, Grok Build and Cursor through the AI SDK's ACP harness, each on the login made in its own CLI, served on loopback to a page, a desktop window or a phone. Chats, stop, resume and the installed agents, on web Request and Response. Server code.",
+    dependencies: [
+      "ai@7.1.21",
+      "@ai-sdk/harness@2.0.15",
+      "@ai-sdk/harness-acp@1.0.167",
+      "ai-sdk-sandbox-local@0.1.2",
+      "zod@^4.1.8",
+    ],
+    registryDependencies: ["agent-stream"],
+    files: [
+      { path: "lib/agent-runtime.ts", type: "registry:lib" },
+      { path: "lib/agent-presets.ts", type: "registry:lib" },
+      { path: "lib/agent-sources.ts", type: "registry:lib" },
+      { path: "lib/agent-runtime-serve.ts", type: "registry:lib" },
+    ],
   },
   {
     name: "chain-of-thought-acp",
@@ -581,7 +685,7 @@ export const fabricatorItems = [
     description:
       'Where a reply\'s claims come from: small numbered marks in the line that preview their source on hover or focus and light its row in the list when pressed. Three or more marks in a row fold into "2 +2". Under the reply, a favicon stack and "4 sources" open the numbered list. Markdown turns [^1], [1] and 【1】 into marks.',
     dependencies: ["@fabricator-ui/icons", "class-variance-authority"],
-    registryDependencies: ["button", "hover-card", "skeleton"],
+    registryDependencies: ["button", "hover-card", "motion-policy", "skeleton"],
     files: [
       { path: "ui/citation.tsx", type: "registry:ui" },
       { path: "ui/citation-hover-card.tsx", type: "registry:ui" },
@@ -647,6 +751,7 @@ export const fabricatorItems = [
       "button",
       "spring-model",
       "syntax-highlight",
+      "motion-policy",
     ],
     files: [
       { path: "ui/file-diff.tsx", type: "registry:ui" },
@@ -687,7 +792,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Test Results",
     description:
-      "A test run an agent started: passed, failed and skipped counts with a word beside each dot, a bar in status colours, a filter that opens on failures, and suites that open failures first with each message, stack and Open at line. A crashed run offers Run again; a run that passes folds to one line. Reads JUnit XML and Vitest JSON.",
+      "A test run an agent started. In a chat it is one line that opens onto what failed, with Fix both and Run again. On its own it is a card: passed, failed and skipped counts, a bar in status colours, a filter that opens on failures, and suites with each message, stack and Open at line. Reads JUnit XML and Vitest JSON.",
     registryDependencies: ["agent-status", "button", "syntax-highlight"],
     files: [
       { path: "ui/test-results.tsx", type: "registry:ui" },
@@ -707,15 +812,14 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Approval",
     description:
-      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
+      "An agent asks before it runs a tool: a small card with the question and what would run, then Allow once, with the ways to always allow in its menu, and Deny, with a reason when asked. Risky tools hold to allow. Once answered it is one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
     registryDependencies: [
       "agent-status",
-      "badge",
       "button",
       "dropdown-menu",
       "hold-button",
+      "input",
       "kbd",
-      "spinner",
       "syntax-highlight",
     ],
     files: [
@@ -758,7 +862,7 @@ export const fabricatorItems = [
     title: "Video Player",
     description:
       "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen.",
-    registryDependencies: ["spinner", "pointer-focus"],
+    registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
@@ -779,7 +883,7 @@ export const fabricatorItems = [
     title: "Audio Player",
     description:
       "An audio file on a card: the artwork, title and artist, a seek bar drawn as the file's waveform, the time played and left, skip back and forward, speed and volume. A cover variant shows a large artwork that breathes with the music, and a compact variant fits play, the waveform, the time and the speed on one row.",
-    registryDependencies: ["spinner", "pointer-focus"],
+    registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/audio-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
@@ -801,6 +905,7 @@ export const fabricatorItems = [
     title: "Image Compare",
     description:
       "Two pictures of one scene in a single frame, split by a line you drag. The line bends like jelly and the picture is cut along it; a click or a key glides it there and a flick sends it to the edge.",
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/image-compare.tsx", type: "registry:ui" },
       { path: "lib/image-compare-model.ts", type: "registry:lib" },
@@ -886,7 +991,7 @@ export const fabricatorItems = [
       { path: "ui/hold-button.tsx", type: "registry:ui" },
       { path: "lib/hold-button-model.ts", type: "registry:lib" },
     ],
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     categories: ["forms"],
     meta: {
       fabricator: true,
@@ -947,7 +1052,7 @@ export const fabricatorItems = [
       { path: "ui/morph-island.tsx", type: "registry:ui" },
       { path: "lib/morph-island-model.ts", type: "registry:lib" },
     ],
-    registryDependencies: ["spring-model"],
+    registryDependencies: ["spring-model", "motion-policy"],
     categories: ["basics"],
     meta: {
       fabricator: true,
@@ -1034,6 +1139,7 @@ export const fabricatorItems = [
       "spring-model",
       "spinner",
       "use-render",
+      "motion-policy",
     ],
     categories: ["navigation"],
     meta: {
@@ -1051,6 +1157,7 @@ export const fabricatorItems = [
     title: "Text Motion",
     description:
       "Text that plays in by character, word or line. Effects are layers that combine (fade, blur, rise, mask, flip, scramble, typing), with shimmer and wave loops, a group that plays lines in sequence and a rotating word. Timed by the motion roles.",
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/text-motion.tsx", type: "registry:ui" },
       { path: "lib/text-motion-model.ts", type: "registry:lib" },
@@ -1066,11 +1173,35 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "sweep",
+    type: "registry:ui",
+    title: "Sweep",
+    description:
+      "Changes the whole page behind a light that crosses the screen, from an edge or from the control that was pressed. For the one step that changes everything: signing in, paying, opening the product.",
+    registryDependencies: ["motion-policy", "palette-model"],
+    files: [
+      { path: "ui/sweep.tsx", type: "registry:ui" },
+      { path: "lib/sweep-layers.ts", type: "registry:lib" },
+      { path: "lib/sweep-light.ts", type: "registry:lib" },
+      { path: "lib/sweep-model.ts", type: "registry:lib" },
+    ],
+    categories: ["overlay"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/sweep",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/sweep#examples",
+      },
+    },
+  },
+  {
     name: "blueprint",
     type: "registry:ui",
     title: "Blueprint",
     description:
       "Sketches a component into place: a dot field ripples out, guides and a dotted outline draw the frame with its size and a clock, each box, line of text and icon is traced under a reticle, then the content fades in as the drawing clears. Timed by the reveal motion role.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/blueprint.tsx", type: "registry:ui" },
       { path: "lib/blueprint-model.ts", type: "registry:lib" },
@@ -1111,6 +1242,7 @@ export const fabricatorItems = [
     title: "Model Picker",
     description:
       "The model switcher's panel: a reasoning effort slider that warms from blue to violet, routing tiles such as Auto, and the models grouped by provider. It goes in a popover of your own.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/model-picker.tsx", type: "registry:ui" },
       { path: "lib/model-picker-model.ts", type: "registry:lib" },
@@ -1208,8 +1340,8 @@ export const fabricatorItems = [
     // @internationalized/date is for the React Aria date filter's
     // RangeCalendar, as with Date Picker.
     dependencies: [
-      "@tanstack/react-table@^9.3.1",
-      "@tanstack/react-virtual@^3.14.32",
+      "@tanstack/react-table@^9.3.8",
+      "@tanstack/react-virtual@^3.15.4",
       "@internationalized/date",
     ],
     registryDependencies: [
@@ -1246,6 +1378,64 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/data-table",
         examples:
           "https://fabricator.sharphaw.com/docs/components/data-table#examples",
+      },
+    },
+  },
+  {
+    name: "controls",
+    type: "registry:ui",
+    title: "Controls",
+    description:
+      "The settings panel of a design tool, an editor or a playground: over twenty-five controls on one grid, from scrubbed numbers, segments and colors to gradients, easing curves, objects and lists, with search, groups, reset, mixed selections, variables and a store where a change draws one row.",
+    registryDependencies: [
+      "button",
+      "checkbox",
+      "collapsible",
+      "color-picker",
+      "combobox",
+      "dropdown-menu",
+      "frame-scheduler",
+      "input",
+      "input-group",
+      "input-number-model",
+      "keyboard",
+      "network",
+      "popover",
+      "select",
+      "skeleton",
+      "slider",
+      "sortable",
+      "spinner",
+      "spring-model",
+      "switch",
+      "tabs",
+      "tracked-store",
+    ],
+    files: [
+      { path: "ui/controls.tsx", type: "registry:ui" },
+      { path: "ui/control.tsx", type: "registry:ui" },
+      { path: "ui/control-number.tsx", type: "registry:ui" },
+      { path: "ui/control-layout.tsx", type: "registry:ui" },
+      { path: "ui/control-choice.tsx", type: "registry:ui" },
+      { path: "ui/control-text.tsx", type: "registry:ui" },
+      { path: "ui/control-color.tsx", type: "registry:ui" },
+      { path: "ui/control-file.tsx", type: "registry:ui" },
+      { path: "ui/control-motion.tsx", type: "registry:ui" },
+      { path: "ui/control-list.tsx", type: "registry:ui" },
+      { path: "ui/controls-fields.tsx", type: "registry:ui" },
+      { path: "hooks/use-controls.ts", type: "registry:hook" },
+      { path: "hooks/use-scrub.ts", type: "registry:hook" },
+      { path: "lib/controls-model.ts", type: "registry:lib" },
+      { path: "lib/control-gradient-model.ts", type: "registry:lib" },
+      { path: "lib/control-motion-model.ts", type: "registry:lib" },
+    ],
+    categories: ["advanced"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/controls",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/controls#examples",
       },
     },
   },
@@ -1344,7 +1534,7 @@ export const fabricatorItems = [
     title: "Kanban",
     description:
       "A board of columns and cards: drag and drop, keyboard moves, swimlanes, typed properties, filters, grouping, selection, quick create, limits and cursor pagination.",
-    dependencies: ["@tanstack/react-virtual@^3.14.32"],
+    dependencies: ["@tanstack/react-virtual@^3.15.4"],
     registryDependencies: [
       "palette-model",
       "record-properties-model",
@@ -1357,6 +1547,7 @@ export const fabricatorItems = [
       "skeleton",
       "textarea",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/kanban.tsx", type: "registry:ui" },
@@ -1374,34 +1565,39 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
-    name: "event-calendar",
-    type: "registry:ui",
-    title: "Event Calendar",
+    name: "event-calendar-model",
+    type: "registry:lib",
+    title: "Event Calendar model and event store",
     description:
-      "A Google Calendar-class scheduler on FullCalendar: day, N-day, week, month and agenda views, drag to create, move and resize, recurring events with scoped edits, time zones, a month-by-month loader, optimistic changes with undo, keyboard moves and shortcuts, settings, a mini month and a calendar list.",
-    // FullCalendar 7 needs temporal-polyfill beside it. @internationalized/date
-    // is for the React Aria date and time fields in the event form, and
-    // @tanstack/react-virtual draws the agenda's days in view.
-    dependencies: [
-      "@fullcalendar/react@^7.1.5",
-      "temporal-polyfill@^1.0.9",
-      "@date-fns/tz@^1.5.0",
-      "date-fns",
-      "@internationalized/date",
-      "@tanstack/react-virtual@^3.14.32",
+      "Events, recurrence, the month loader and the store that saves changes with undo, shared by the Event Calendar and the Resource Timeline.",
+    dependencies: ["@date-fns/tz@^1.5.0", "date-fns"],
+    registryDependencies: ["palette-model"],
+    files: [
+      { path: "lib/event-calendar-model.ts", type: "registry:lib" },
+      { path: "lib/event-calendar-recurrence.ts", type: "registry:lib" },
+      { path: "lib/event-calendar-loader.ts", type: "registry:lib" },
+      { path: "hooks/use-event-store.ts", type: "registry:hook" },
     ],
+    meta: { fabricator: true },
+  },
+  {
+    // The parts around either grid: neither installs the other's.
+    name: "event-calendar-panels",
+    type: "registry:lib",
+    title: "Event Calendar panels",
+    description:
+      "The header's parts, event details, form, menu and dialogs the Event Calendar and the Resource Timeline share.",
     registryDependencies: [
-      "palette-model",
+      "event-calendar-model",
       "toast",
       "button",
       "calendar",
       "checkbox",
+      "combobox",
       "context-menu",
       "date-picker",
-      "density",
       "dialog",
       "drawer",
-      "empty",
       "field",
       "input",
       "kbd",
@@ -1413,14 +1609,38 @@ export const fabricatorItems = [
       "time-input",
     ],
     files: [
+      { path: "ui/event-calendar-panels.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-event.tsx", type: "registry:ui" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "event-calendar",
+    type: "registry:ui",
+    title: "Event Calendar",
+    description:
+      "A Google Calendar-class scheduler on FullCalendar: day, N-day, week, month and agenda views, drag to create, move and resize, recurring events with scoped edits, time zones, a month-by-month loader, optimistic changes with undo, keyboard moves and shortcuts, settings, a mini month and a calendar list.",
+    // FullCalendar 7 needs temporal-polyfill beside it, and
+    // @tanstack/react-virtual draws the agenda's days in view.
+    dependencies: [
+      "@fullcalendar/react@^7.2.0",
+      "temporal-polyfill@^1.0.9",
+      "@tanstack/react-virtual@^3.15.4",
+    ],
+    registryDependencies: [
+      "event-calendar-model",
+      "event-calendar-panels",
+      "button",
+      "context-menu",
+      "density",
+      "empty",
+      "motion-policy",
+    ],
+    files: [
       { path: "ui/event-calendar.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-engine.tsx", type: "registry:ui" },
-      { path: "ui/event-calendar-event.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-agenda.tsx", type: "registry:ui" },
       { path: "hooks/use-event-calendar.ts", type: "registry:hook" },
-      { path: "lib/event-calendar-model.ts", type: "registry:lib" },
-      { path: "lib/event-calendar-recurrence.ts", type: "registry:lib" },
-      { path: "lib/event-calendar-loader.ts", type: "registry:lib" },
     ],
     categories: ["data", "calendar"],
     meta: {
@@ -1433,15 +1653,55 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "resource-timeline",
+    type: "registry:ui",
+    title: "Resource Timeline",
+    description:
+      "Rooms, people or machines down the side and time across: day, week and month views, nested and grouped rows, drag between rows, resizing, overlap rules, columns, zoom, keyboard moves, and events shared with the Event Calendar. Rows and time are windowed, so thousands of resources scroll smoothly.",
+    dependencies: ["date-fns"],
+    registryDependencies: [
+      "event-calendar-model",
+      "event-calendar-panels",
+      "button",
+      "context-menu",
+      "density",
+      "empty",
+      "frame-scheduler",
+      "popover",
+      "toast",
+    ],
+    files: [
+      { path: "ui/resource-timeline.tsx", type: "registry:ui" },
+      { path: "ui/resource-timeline-grid.tsx", type: "registry:ui" },
+      { path: "ui/resource-timeline-header.tsx", type: "registry:ui" },
+      { path: "ui/resource-timeline-row.tsx", type: "registry:ui" },
+      { path: "ui/resource-timeline-event.tsx", type: "registry:ui" },
+      { path: "ui/resource-timeline-drag.tsx", type: "registry:ui" },
+      { path: "hooks/use-resource-timeline.ts", type: "registry:hook" },
+      { path: "hooks/use-timeline-keys.ts", type: "registry:hook" },
+      { path: "lib/resource-timeline-model.ts", type: "registry:lib" },
+      { path: "lib/timeline-axis-model.ts", type: "registry:lib" },
+    ],
+    categories: ["data", "calendar"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/resource-timeline",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/resource-timeline#examples",
+      },
+    },
+  },
+  {
     name: "canvas",
     type: "registry:ui",
     title: "Canvas",
     description:
-      "An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow: typed handles with connection rules, undo, copy and paste, alignment guides, groups, run status, a node library, search, keyboard navigation and connect, and every state from empty to failed.",
+      "An infinite, zoomable surface of nodes and connections for workflow editors, diagrams, wireframes and whiteboards, on React Flow. Kits add kinds of node, line, tool and command; the canvas brings undo, copy and paste, alignment guides, lines that route around nodes, groups, search, keyboard control and every state from empty to failed.",
     // React Flow 13 draws the web canvas. Its structural stylesheet goes in
     // Tailwind's base layer, under the utilities, so the style map's classes
     // and the --xy-* variables it sets win without a layer order to set up.
-    dependencies: ["@xyflow/react@^13.0.3"],
+    dependencies: ["@xyflow/react@^13.1.0"],
     registryDependencies: [
       "palette-model",
       "toast",
@@ -1450,25 +1710,69 @@ export const fabricatorItems = [
       "button",
       "command",
       "empty",
+      "fluid-hover",
+      "frame-scheduler",
       "kbd",
+      "keyboard",
+      "motion-policy",
+      "network",
+      "popover",
+      "sheet",
       "skeleton",
       "spinner",
+      "toggle-group",
+      "toolbar",
+      "tracked-store",
+      "use-mobile",
     ],
     css: { '@import "@xyflow/react/dist/base.css" layer(base)': {} },
     files: [
       { path: "ui/canvas.tsx", type: "registry:ui" },
       { path: "ui/canvas-context.tsx", type: "registry:ui" },
       { path: "ui/canvas-engine.tsx", type: "registry:ui" },
+      { path: "ui/canvas-gestures.tsx", type: "registry:ui" },
       { path: "ui/canvas-node.tsx", type: "registry:ui" },
+      { path: "ui/canvas-node-view.tsx", type: "registry:ui" },
       { path: "ui/canvas-edge.tsx", type: "registry:ui" },
+      { path: "ui/canvas-panels.tsx", type: "registry:ui" },
+      { path: "ui/canvas-popup-triggers.tsx", type: "registry:ui" },
+      { path: "ui/canvas-popups.tsx", type: "registry:ui" },
+      { path: "ui/canvas-tools.tsx", type: "registry:ui" },
+      { path: "ui/canvas-menus.tsx", type: "registry:ui" },
       { path: "ui/canvas-commands.tsx", type: "registry:ui" },
+      { path: "ui/canvas-icons.tsx", type: "registry:ui" },
       { path: "hooks/use-canvas.ts", type: "registry:hook" },
+      { path: "lib/canvas-controller.ts", type: "registry:lib" },
       { path: "lib/canvas-model.ts", type: "registry:lib" },
-      { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-kit-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-format.ts", type: "registry:lib" },
+      { path: "lib/canvas-command-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-picker-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-tool-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-base-kinds.ts", type: "registry:lib" },
+      { path: "lib/canvas-labels.ts", type: "registry:lib" },
+      { path: "lib/canvas-document.ts", type: "registry:lib" },
+      { path: "lib/canvas-structure.ts", type: "registry:lib" },
+      { path: "lib/canvas-node-meta.ts", type: "registry:lib" },
+      { path: "lib/canvas-rules.ts", type: "registry:lib" },
       { path: "lib/canvas-validation.ts", type: "registry:lib" },
+      { path: "lib/canvas-insert.ts", type: "registry:lib" },
+      { path: "lib/canvas-space.ts", type: "registry:lib" },
+      { path: "lib/canvas-arrange.ts", type: "registry:lib" },
+      { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-outline.ts", type: "registry:lib" },
+      { path: "lib/canvas-anchors.ts", type: "registry:lib" },
+      { path: "lib/canvas-edge-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-edge-bends.ts", type: "registry:lib" },
+      { path: "lib/canvas-routing.ts", type: "registry:lib" },
+      { path: "lib/canvas-route-index.ts", type: "registry:lib" },
+      { path: "lib/canvas-drag.ts", type: "registry:lib" },
+      { path: "lib/canvas-marquee.ts", type: "registry:lib" },
+      { path: "lib/canvas-stroke.ts", type: "registry:lib" },
+      { path: "lib/canvas-glide.ts", type: "registry:lib" },
+      { path: "lib/canvas-guides.ts", type: "registry:lib" },
       { path: "lib/canvas-history.ts", type: "registry:lib" },
       { path: "lib/canvas-viewport.ts", type: "registry:lib" },
-      { path: "lib/canvas-guides.ts", type: "registry:lib" },
       { path: "lib/canvas-keyboard.ts", type: "registry:lib" },
       { path: "lib/canvas-clipboard.ts", type: "registry:lib" },
       { path: "lib/canvas-layout.ts", type: "registry:lib" },
@@ -1488,12 +1792,258 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Canvas Layout",
     description:
-      "Automatic layered layout for the Canvas on dagre: flows, trees and org charts arranged down or across, through the Canvas's layout port.",
-    dependencies: ["@dagrejs/dagre@^3.1.4"],
+      "Automatic layout for the Canvas, through its layout port: flows arranged down or across on dagre, mind maps and org charts as trees.",
+    dependencies: ["@dagrejs/dagre@^3.1.5"],
     registryDependencies: ["canvas"],
-    files: [{ path: "lib/canvas-layout-dagre.ts", type: "registry:lib" }],
+    files: [
+      { path: "lib/canvas-layout-dagre.ts", type: "registry:lib" },
+      { path: "lib/canvas-layout-tree.ts", type: "registry:lib" },
+    ],
     categories: ["diagram"],
     meta: { fabricator: true },
+  },
+  {
+    name: "canvas-inspector",
+    type: "registry:ui",
+    title: "Canvas Inspector",
+    description:
+      "What's selected on a Canvas, as rows to change it: a node's fields from its kind, the ones several share, a part's own or a line's look. A panel beside the canvas, and a sheet over it on phones.",
+    registryDependencies: [
+      "canvas",
+      "controls",
+      "sheet",
+      "toggle-group",
+      "use-mobile",
+    ],
+    files: [
+      { path: "ui/canvas-inspector.tsx", type: "registry:ui" },
+      { path: "lib/canvas-inspector-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-inspector",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-inspector#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-automation",
+    type: "registry:ui",
+    title: "Canvas Automation",
+    description:
+      "The automation kit for the Canvas: steps with typed ports, branches with a line each, the models and tools an agent takes, eight ready steps and a way to define your own, a layout that follows the flow, and a run that lights up the path taken with what each step returned.",
+    registryDependencies: ["canvas", "canvas-layout"],
+    files: [
+      { path: "ui/canvas-automation.tsx", type: "registry:ui" },
+      { path: "lib/canvas-automation-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-automation-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-layout-flow.ts", type: "registry:lib" },
+    ],
+    categories: ["workflow"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-automation",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-automation#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-diagram",
+    type: "registry:ui",
+    title: "Canvas Diagram",
+    description:
+      "The diagram kit for the Canvas: 14 shapes, text, notes, frames and swimlanes, tables with a line per field, mind maps that arrange themselves and system icons, with the tools and commands that draw them. Flowcharts, entity diagrams, state machines, mind maps, org charts and system maps.",
+    registryDependencies: ["canvas"],
+    files: [
+      { path: "ui/canvas-diagram.tsx", type: "registry:ui" },
+      { path: "lib/canvas-diagram-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-diagram-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-layout-tree.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-diagram",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-diagram#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-export",
+    type: "registry:ui",
+    title: "Canvas Export",
+    description:
+      "Files for the Canvas: export to its own JSON, JSON Canvas, Mermaid, SVG and PNG, import the first three, and paste diagrams, pictures, links and text. What comes in is checked, and whatever a format can't hold is listed.",
+    registryDependencies: ["canvas", "canvas-layout", "button", "progress"],
+    files: [
+      { path: "ui/canvas-export.tsx", type: "registry:ui" },
+      { path: "lib/canvas-export-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-json-canvas.ts", type: "registry:lib" },
+      { path: "lib/canvas-mermaid.ts", type: "registry:lib" },
+      { path: "lib/canvas-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-shades.ts", type: "registry:lib" },
+      { path: "lib/canvas-safety.ts", type: "registry:lib" },
+      { path: "lib/color-model.ts", type: "registry:lib" },
+      { path: "lib/file-upload-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-export",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-export#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-whiteboard",
+    type: "registry:ui",
+    title: "Canvas Whiteboard",
+    description:
+      "The whiteboard kit for the Canvas: a pen that follows pressure, a highlighter, an eraser and loose arrows, with notes, shapes, words, frames, pictures and links.",
+    registryDependencies: [
+      "canvas",
+      "canvas-diagram",
+      "canvas-export",
+      "toggle-group",
+    ],
+    files: [
+      { path: "ui/canvas-whiteboard.tsx", type: "registry:ui" },
+      { path: "lib/canvas-whiteboard-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-whiteboard",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-whiteboard#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-wireframe",
+    type: "registry:ui",
+    title: "Canvas Wireframe",
+    description:
+      "The wireframe kit for the Canvas: phones, tablets and browser windows holding real components, joined by lines from the button that opens the next one, played as a prototype and exported as React or HTML.",
+    registryDependencies: [
+      "canvas",
+      "canvas-diagram",
+      "canvas-export",
+      "alert",
+      "avatar",
+      "badge",
+      "bottom-nav",
+      "button",
+      "card",
+      "checkbox",
+      "controls",
+      "device",
+      "field",
+      "input",
+      "item",
+      "progress",
+      "select",
+      "separator",
+      "switch",
+      "table",
+      "tabs",
+      "text",
+      "textarea",
+    ],
+    files: [
+      { path: "ui/canvas-wireframe.tsx", type: "registry:ui" },
+      { path: "ui/canvas-wireframe-icons.tsx", type: "registry:ui" },
+      { path: "ui/canvas-markup.tsx", type: "registry:ui" },
+      { path: "lib/canvas-wireframe-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-elements.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-tree.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-layout.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-markup-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-wireframe",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-wireframe#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-agent",
+    type: "registry:ui",
+    title: "Canvas Agent",
+    description:
+      "An agent's hands on a Canvas: two tools it reads and changes the graph with, checked by the same rules as a person's edits, and a bar to step through what it proposes, drawn over the canvas until you accept it.",
+    registryDependencies: [
+      "canvas",
+      "button",
+      "popover",
+      "sheet",
+      "use-mobile",
+    ],
+    files: [
+      { path: "ui/canvas-agent.tsx", type: "registry:ui" },
+      { path: "lib/canvas-agent-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-agent-schema.ts", type: "registry:lib" },
+      { path: "lib/canvas-diff.ts", type: "registry:lib" },
+    ],
+    categories: ["workflow"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-agent",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-agent#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-live",
+    type: "registry:ui",
+    title: "Canvas Live",
+    description:
+      "Several people on one Canvas: edits that merge field by field, pointers and selections as they move, who's here, and comments pinned to nodes. Your app brings the port the messages travel through, so it works over any backend.",
+    registryDependencies: [
+      "canvas",
+      "avatar",
+      "button",
+      "dropdown-menu",
+      "input-group",
+      "popover",
+      "sheet",
+      "toast",
+      "tooltip",
+      "use-mobile",
+    ],
+    files: [
+      { path: "ui/canvas-live.tsx", type: "registry:ui" },
+      { path: "lib/canvas-live-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-live-doc.ts", type: "registry:lib" },
+      { path: "lib/canvas-live-kit.ts", type: "registry:lib" },
+      { path: "lib/canvas-safety.ts", type: "registry:lib" },
+    ],
+    categories: ["workflow"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-live",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-live#examples",
+      },
+    },
   },
   {
     name: "chart-kit",
@@ -1505,6 +2055,7 @@ export const fabricatorItems = [
     // to the linear scale. Pinned: the model relies on its tick rules.
     dependencies: ["d3-scale@^4.0.3"],
     devDependencies: ["@types/d3-scale@^4.0.9"],
+    registryDependencies: ["motion-policy", "skeleton"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
@@ -1844,7 +2395,12 @@ export const fabricatorItems = [
     title: "Instrument Dial",
     description:
       "Readings on hairline dials, as a mechanical gauge draws them: a ring of ticks over a 270° arc, a full circle or a half circle, lit up to the reading and fading toward the start, with a needle that swings in on a spring and an optional live drift. Each dial is a meter.",
-    registryDependencies: ["chart-kit", "spring-model"],
+    registryDependencies: [
+      "chart-kit",
+      "spring-model",
+      "frame-scheduler",
+      "motion-policy",
+    ],
     files: [
       { path: "ui/instrument-dial.tsx", type: "registry:ui" },
       { path: "lib/chart-dial-model.ts", type: "registry:lib" },
@@ -1865,7 +2421,7 @@ export const fabricatorItems = [
     title: "Particle Chart",
     description:
       "A bar chart of sand: each bar a glass of loosely packed grains with a mounded top. Grains pour in the first time the chart is on screen and fly between piles when the data changes, the values counting with them; a pointer sloshes the sand and a press bursts a pile's top.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: ["chart-kit", "motion-policy"],
     files: [
       { path: "ui/particle-chart.tsx", type: "registry:ui" },
       { path: "lib/chart-particle-model.ts", type: "registry:lib" },
@@ -1886,7 +2442,12 @@ export const fabricatorItems = [
     title: "Signal Map",
     description:
       "A dotted world map with signals arcing between places: land as a hex or square grid of dots in a Miller, Equal Earth or plate carrée projection, markers, signals with a fading trail that ring the dots where they land, autoplay while on screen, and a press that bursts signals from a point.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: [
+      "chart-kit",
+      "frame-scheduler",
+      "motion-policy",
+      "network",
+    ],
     files: [
       { path: "ui/signal-map.tsx", type: "registry:ui" },
       { path: "lib/chart-signal-map-model.ts", type: "registry:lib" },
@@ -1935,6 +2496,7 @@ export const fabricatorItems = [
       "popover",
       "spring-model",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/time-input.tsx", type: "registry:ui" },
@@ -1986,6 +2548,7 @@ export const fabricatorItems = [
     registryDependencies: ["syntax-highlight"],
     files: [
       { path: "ui/markdown.tsx", type: "registry:ui" },
+      { path: "ui/markdown-image.tsx", type: "registry:ui" },
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
@@ -2016,8 +2579,10 @@ export const fabricatorItems = [
     ],
     files: [
       { path: "ui/editor.tsx", type: "registry:ui" },
+      { path: "hooks/use-editor-block-drag.ts", type: "registry:hook" },
       { path: "hooks/use-editor-floating.ts", type: "registry:hook" },
       { path: "hooks/use-editor-toolbar.ts", type: "registry:hook" },
+      { path: "lib/editor-blocks.ts", type: "registry:lib" },
       { path: "lib/editor-commands.ts", type: "registry:lib" },
       { path: "lib/editor-dom.ts", type: "registry:lib" },
       { path: "lib/editor-input.ts", type: "registry:lib" },
@@ -2034,6 +2599,26 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/editor",
         examples:
           "https://fabricator.sharphaw.com/docs/components/editor#examples",
+      },
+    },
+  },
+  {
+    name: "code-editor",
+    type: "registry:ui",
+    title: "Code Editor",
+    description:
+      "An editor for code on the browser's own text area: Syntax Highlight's colours, line numbers, marks on added and changed lines, find, a minimap and a status bar. Tab indents, Enter keeps the indent, and undo, input methods and screen readers are the browser's. No dependencies.",
+    registryDependencies: ["button", "keyboard", "syntax-highlight", "toggle"],
+    files: [
+      { path: "ui/code-editor.tsx", type: "registry:ui" },
+      { path: "lib/code-editor-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/code-editor",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/code-editor#examples",
       },
     },
   },
@@ -2067,6 +2652,34 @@ export const fabricatorItems = [
           "https://fabricator.sharphaw.com/docs/components/color-picker#examples",
       },
     },
+  },
+  {
+    name: "motion-policy",
+    type: "registry:lib",
+    title: "Motion policy",
+    description:
+      "How much a component may move: Reduce Motion, Reduce Transparency, the theme's motion switch and whether the page can be seen, read once for the whole page.",
+    files: [{ path: "lib/motion-policy.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "network",
+    type: "registry:lib",
+    title: "Network policy",
+    description:
+      "Whether to spare the connection: the page's `data-network`, the browser's data saver and the connection speed, read once for the whole page.",
+    files: [{ path: "lib/network.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "frame-scheduler",
+    type: "registry:lib",
+    title: "Frame scheduler",
+    description:
+      "One animation frame loop for everything scripted: every read before any write, paused while nobody can see it.",
+    registryDependencies: ["motion-policy"],
+    files: [{ path: "lib/frame-scheduler.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
   },
   {
     name: "tracked-store",
@@ -2155,11 +2768,13 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Tooltip travel",
     description:
-      "Moving between triggers, a tooltip opens at the last one's place and size and springs to its own, so one tooltip seems to travel along a toolbar.",
-    registryDependencies: ["fluid-hover", "spring-model"],
+      "Moving between triggers, a tooltip starts where the last one is drawn and springs to its own place, so one tooltip follows the pointer along a toolbar. It closes when a scroll carries its trigger away.",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     files: [
       { path: "lib/tooltip-travel-model.ts", type: "registry:lib" },
       { path: "hooks/use-tooltip-travel.ts", type: "registry:hook" },
+      { path: "hooks/use-tooltip-scroll.ts", type: "registry:hook" },
     ],
     meta: { fabricator: true },
   },
@@ -2180,6 +2795,7 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Smooth scroll",
     description: "Wheel easing for a Scroll viewport or the document.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "lib/scroll-model.ts", type: "registry:lib" },
       { path: "lib/smooth-scroll.ts", type: "registry:lib" },
@@ -2277,7 +2893,7 @@ export const fabricatorItems = [
     title: "Number roll",
     description:
       "Rolls a number input's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     files: [
       { path: "lib/number-roll-model.ts", type: "registry:lib" },
       { path: "hooks/use-number-roll.ts", type: "registry:hook" },
@@ -2305,9 +2921,9 @@ export const fabricatorItems = [
     // Pinned exactly: @dnd-kit/react is pre-1.0 and changes its API between
     // minors. This file is the only one that imports it.
     dependencies: [
-      "@dnd-kit/react@^0.5.3",
-      "@dnd-kit/dom@^0.5.3",
-      "@dnd-kit/abstract@^0.5.3",
+      "@dnd-kit/react@^0.5.4",
+      "@dnd-kit/dom@^0.5.4",
+      "@dnd-kit/abstract@^0.5.4",
     ],
     files: [{ path: "lib/sortable.tsx", type: "registry:lib" }],
   },
@@ -2324,6 +2940,7 @@ export const fabricatorItems = [
       "sidebar",
       "breadcrumb",
       "button",
+      "collapsible",
       "drawer",
       "dropdown-menu",
       "kbd",
@@ -2332,6 +2949,7 @@ export const fabricatorItems = [
       "tooltip",
       "pointer-focus",
       "use-render",
+      "motion-policy",
     ],
     files: [{ path: "ui/app-shell.tsx", type: "registry:ui" }],
     categories: ["layout"],
@@ -2513,30 +3131,34 @@ export const fabricatorItems = [
   })),
   ...fabricatorBlocks,
   {
-    name: "radius-pill",
+    name: "radius-small",
     type: "registry:theme",
-    title: "Pill radius",
-    description:
-      "The Pill shape: capsule controls and menu rows, with containers that stay moderate and concentric.",
-    cssVars: {
-      light: {
-        ...toChangedShapeVars("pill"),
-        radius: SHAPE_ROOT_RADIUS.pill,
-      },
-    },
+    title: "Small radius",
+    description: "Almost square corners: 3px controls, 6px containers.",
+    cssVars: radiusCssVars("small"),
   },
   {
-    name: "radius-squircle",
+    name: "radius-medium",
     type: "registry:theme",
-    title: "Squircle radius",
+    title: "Medium radius",
+    description: "The default corners: 9px controls, 14px containers.",
+    cssVars: radiusCssVars("medium"),
+  },
+  {
+    name: "radius-large",
+    type: "registry:theme",
+    title: "Large radius",
     description:
-      "The Squircle shape: Apple-style continuous corners where the browser draws CSS corner-shape, softer round corners elsewhere.",
-    cssVars: {
-      light: {
-        ...toChangedShapeVars("squircle"),
-        radius: SHAPE_ROOT_RADIUS.squircle,
-      },
-    },
+      "Softer corners: 11px controls, 17px containers and 26px cards.",
+    cssVars: radiusCssVars("large"),
+  },
+  {
+    name: "radius-xlarge",
+    type: "registry:theme",
+    title: "Extra large radius",
+    description:
+      "As round as a control gets before it turns into a pill: 13px controls, 20px containers and 32px cards.",
+    cssVars: radiusCssVars("xlarge"),
   },
 ] satisfies Registry["items"]
 

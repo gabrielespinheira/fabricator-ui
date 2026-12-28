@@ -9,7 +9,7 @@
 /* A dashed hairline over whatever surface it sits on, the surface corner like
      Empty. */
 .cn-file-upload-dropzone {
-  @apply corner-curve gap-(--density-6) rounded-(--radius-surface) border border-dashed border-border p-(--density-24) data-[disabled=true]:opacity-50;
+  @apply corner-curve gap-(--density-6) rounded-(--radius-surface) border border-dashed border-input p-(--density-gap-24) data-[disabled=true]:opacity-50;
 }
 
 /* Empty's raised tile: surface 4 with its shadow ring. */
@@ -34,7 +34,7 @@
      invalid) at Input's height whatever it holds. Its padding is the inset of
      a 24pt chip, so a row of chips sits centred. */
 .cn-file-upload-field {
-  @apply h-(--density-36) gap-(--density-4) rounded-(--radius-control) border border-border bg-transparent px-(--density-6) data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50;
+  @apply h-(--density-36) gap-(--density-4) rounded-(--radius-control) border border-input bg-transparent px-(--density-6) data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark;
 }
 
 /* Empty, the browse button is the whole field: icon and placeholder where
@@ -110,7 +110,7 @@
      is the dashed drop zone; holding files, the edge turns solid. A single
      file that failed or was turned away turns the edge destructive. */
 .cn-file-upload-area {
-  @apply h-56 w-full rounded-(--radius-surface) border border-dashed border-border data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50 data-[view=list]:border-solid data-[view=single]:border-solid;
+  @apply h-56 w-full rounded-(--radius-surface) border border-dashed border-input data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark data-[view=list]:border-solid data-[view=single]:border-solid;
 }
 
 .cn-file-upload-area-browse {
@@ -161,7 +161,7 @@
 }
 
 .cn-file-upload-area-progress-indicator {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 .cn-file-upload-area-success {
@@ -169,7 +169,7 @@
 }
 
 .cn-file-upload-area-success-text {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-file-upload-area-actions {

@@ -28,7 +28,8 @@
   @apply shrink-0 gap-(--density-2);
 }
 
-/* The title leads the header and opens the date picker, as on the web. */
+/* The title leads the header and opens the date picker, its text a button's,
+     as on the web. */
 .cn-event-calendar-title {
   @apply flex-row;
 }
@@ -38,7 +39,7 @@
 }
 
 .cn-event-calendar-title-text {
-  @apply font-sans text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground;
+  @apply font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground tabular-nums;
 }
 
 .cn-event-calendar-title-icon {
@@ -81,7 +82,7 @@
 
 /* Loading: the Data Table's primary line along the top edge. */
 .cn-event-calendar-loading {
-  @apply h-0.5 bg-primary/40;
+  @apply h-0.5 bg-primary-mark/40;
 }
 
 .cn-event-calendar-error {
@@ -118,7 +119,7 @@
 }
 
 .cn-event-calendar-day-header {
-  @apply flex-row flex-wrap items-center justify-center gap-x-(--density-6) gap-y-(--density-2) py-(--density-6);
+  @apply flex-row flex-wrap items-center justify-center gap-x-(--density-4) gap-y-(--density-2) py-(--density-6);
 }
 
 .cn-event-calendar-day-header-narrow {
@@ -126,7 +127,7 @@
 }
 
 .cn-event-calendar-day-header-weekday {
-  @apply text-center font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground uppercase;
+  @apply text-center font-sans text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-event-calendar-week-number-header {
@@ -162,7 +163,7 @@
 }
 
 .cn-event-calendar-now-line {
-  @apply bg-destructive;
+  @apply bg-destructive-mark;
 }
 
 .cn-event-calendar-highlight {
@@ -223,7 +224,7 @@
 }
 
 .cn-event-calendar-drawer-body {
-  @apply px-(--density-16) pt-(--density-8) pb-(--density-16);
+  @apply p-(--density-16);
 }
 
 .cn-event-calendar-event-details {
@@ -239,7 +240,7 @@
 }
 
 .cn-event-calendar-event-details-swatch {
-  @apply corner-curve mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-primary;
+  @apply corner-curve mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-primary-mark;
 }
 
 .cn-event-calendar-event-details-title {
@@ -259,7 +260,7 @@
 }
 
 .cn-event-calendar-event-details-icon {
-  @apply mt-0.5 size-3.5 text-muted-foreground;
+  @apply h-(--type-base-leading) w-3.5 text-muted-foreground;
 }
 
 .cn-event-calendar-event-form {
@@ -334,7 +335,7 @@
 }
 
 .cn-event-calendar-agenda-event-dot {
-  @apply size-2.5 rounded-full bg-primary;
+  @apply size-2.5 rounded-full bg-primary-mark;
 }
 
 .cn-event-calendar-agenda-event-time {
@@ -383,5 +384,5 @@
 
 /* The calendar's colour beside its name, as Google's list shows it. */
 .cn-event-calendar-source-swatch {
-  @apply size-2.5 rounded-full bg-primary;
+  @apply size-2.5 rounded-full bg-primary-mark;
 }

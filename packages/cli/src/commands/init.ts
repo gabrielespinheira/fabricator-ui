@@ -4,6 +4,9 @@ import path from "node:path"
 import { DEFAULT_PROJECT_SETUP } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
+import { checkRequests } from "../registry/catalog"
+import { exitLike, formatRegistryCommand, runRegistry } from "../registry/run"
+import { findAuthBackend } from "../setup/auth-backend"
 import {
   addSetupOptions,
   hasSetupFlags,
@@ -32,7 +35,6 @@ import {
 } from "../utils/package-manager"
 import { runLogged } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
-import { exitLike, formatShadcnCommand, runShadcn } from "../utils/shadcn"
 import {
   type Base,
   buildInitUrl,
@@ -42,11 +44,7 @@ import {
   getBaseUrl,
   isBase,
 } from "../utils/urls"
-import {
-  alignWorkspaceAliases,
-  removeUnusedScaffoldLucide,
-  syncWorkspaceAfterAdd,
-} from "../utils/workspace"
+import { removeUnusedScaffoldLucide } from "../utils/workspace"
 import { initNative } from "./init-native"
 import { exitIfRemovedBase, fail, promptSelect, resolveCwd } from "./shared"
 
@@ -68,7 +66,7 @@ export interface InitOptions extends SetupFlags {
   platform?: string
 }
 
-/** Arguments for `shadcn init <initUrl> [components…] [flags]`. */
+/** Arguments for `fabcli init <initUrl> [components…] [flags]`. */
 export function buildInitArgs(
   initUrl: string,
   components: string[],
@@ -93,22 +91,6 @@ export function buildInitArgs(
   return args
 }
 
-/** The follow-up that swaps the template's upstream `button` for Fabricator's. */
-export function buildStarterButtonArgs(
-  projectDir: string,
-  silent?: boolean
-): string[] {
-  return [
-    "add",
-    "@fabricator/button",
-    "--overwrite",
-    "--yes",
-    "--cwd",
-    projectDir,
-    ...(silent ? ["--silent"] : []),
-  ]
-}
-
 function listDirectories(dir: string): Set<string> {
   try {
     return new Set(
@@ -126,8 +108,8 @@ function listDirectories(dir: string): Set<string> {
 }
 
 /**
- * Where shadcn created the project:
- * - cwd already had a package.json → shadcn initialised in place;
+ * Locate the generated project to write its documentation:
+ * - cwd already had a package.json → fabcli initialised in place;
  * - `--name` given → `<cwd>/<name>`;
  * - otherwise the single new directory with a package.json, falling back to
  *   the template's default name (`<template>-app`).
@@ -198,14 +180,14 @@ async function initExistingProject(
       `${highlight.info("components.json")} found: this is an existing project.`
     )
     if (options.yes) {
-      logger.log(formatShadcnCommand(registryArgs))
+      logger.log(formatRegistryCommand(registryArgs))
     } else {
       logger.log(
         `Option 1, add the @fabricator registry only (keep your current theme):`
       )
-      logger.log(`  ${formatShadcnCommand(registryArgs)}`)
+      logger.log(`  ${formatRegistryCommand(registryArgs)}`)
       logger.log(`Option 2, apply the Fabricator theme:`)
-      logger.log(`  ${formatShadcnCommand(applyArgs)}`)
+      logger.log(`  ${formatRegistryCommand(applyArgs)}`)
     }
     return
   }
@@ -232,7 +214,7 @@ async function initExistingProject(
       )
 
   if (choice === "registry") {
-    const result = await runShadcn(registryArgs)
+    const result = await runRegistry(registryArgs)
     if (result.code === 0 && !result.signal && !options.silent) {
       logger.break()
       logger.log(`Add components with ${highlight.info("fabcli add <name>")}.`)
@@ -240,7 +222,7 @@ async function initExistingProject(
     return exitLike(result)
   }
 
-  const result = await runShadcn(applyArgs)
+  const result = await runRegistry(applyArgs)
   if (result.code === 0 && !result.signal) {
     const ensured = ensureRegistry(
       options.cwd,
@@ -296,7 +278,6 @@ export function getInitDistribution(
       [options.reinstall, "--reinstall"],
       [options.monorepo, "--monorepo"],
       [options.icons, "--icons"],
-      [options.spinner, "--spinner"],
     ] as const
   ).find(([isSet]) => isSet)
   if (sourceOnly)
@@ -323,6 +304,12 @@ export async function init(
   components: string[],
   rawOptions: InitOptions
 ): Promise<void> {
+  checkRequests(components, ["init", ...components])
+  if (rawOptions.preset && URL.canParse(rawOptions.preset))
+    checkRequests(
+      [rawOptions.preset],
+      ["init", "--preset", rawOptions.preset, ...components]
+    )
   const cwd = resolveCwd(rawOptions.cwd)
   const baseUrl = getBaseUrl()
   await assertSupportedRenderer(cwd, rawOptions.platform)
@@ -334,7 +321,9 @@ export async function init(
   const base = rawOptions.base ?? getBaseFromStyle(existingStyle) ?? "base"
   if (!isBase(base))
     fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
-  if (rawOptions.distribution !== undefined) setupFromInitFlags(rawOptions)
+  const detectAuth = () => findAuthBackend(cwd).provider
+  if (rawOptions.distribution !== undefined)
+    setupFromInitFlags(rawOptions, detectAuth)
   const chosen = getInitDistribution(
     cwd,
     components,
@@ -367,12 +356,12 @@ export async function init(
       rawOptions.monorepo
     ) {
       throw new Error(
-        "These init options require --distribution source. Use the theme flags (--primary, --shape, …) to customize the package theme."
+        "These init options require --distribution source. Use the theme flags (--primary, --radius, …) to customize the package theme."
       )
     }
   }
   if (hasSetupFlags(rawOptions) && !rawOptions.template) {
-    return runSetup(setupFromInitFlags(rawOptions), {
+    return runSetup(setupFromInitFlags(rawOptions, detectAuth), {
       cwd,
       packageManager: detectPackageManager(cwd),
       ...(rawOptions.dryRun ? { dryRun: true } : {}),
@@ -419,18 +408,7 @@ export async function init(
   const args = buildInitArgs(initUrl, components, options)
 
   if (options.dryRun) {
-    logger.log(formatShadcnCommand(args))
-    if (options.template) {
-      const root = existsSync(path.join(cwd, "package.json"))
-        ? cwd
-        : path.join(cwd, options.name ?? `${options.template}-app`)
-      const projectDir = options.monorepo
-        ? path.join(root, "apps", "web")
-        : root
-      logger.log(
-        formatShadcnCommand(buildStarterButtonArgs(projectDir, options.silent))
-      )
-    }
+    logger.log(formatRegistryCommand(args))
     return
   }
 
@@ -439,7 +417,7 @@ export async function init(
     options.name && existsSync(path.resolve(cwd, options.name))
   )
   const before = listDirectories(cwd)
-  const result = await runShadcn(args)
+  const result = await runRegistry(args)
   if (result.code !== 0 || result.signal || !options.template)
     return exitLike(result)
 
@@ -453,42 +431,14 @@ export async function init(
   if (!project) {
     logger.break()
     logger.warn(
-      "Could not find the new project's components.json to install the Fabricator button."
-    )
-    logger.log(
-      `  Run ${highlight.info("fabcli add button --overwrite -c <project-dir>")} inside the new project.`
+      "Could not find the new project's components.json to write project documentation."
     )
     return
   }
 
   const { root, appDir: projectDir } = project
 
-  ensureRegistry(projectDir, fabricatorRegistryTemplate(baseUrl))
-  alignWorkspaceAliases(projectDir)
-  if (!options.silent) {
-    logger.break()
-    logger.info(
-      "Replacing the template's starter button with the Fabricator button."
-    )
-  }
-  const followUp = await runShadcn(
-    buildStarterButtonArgs(projectDir, options.silent)
-  )
-  if (followUp.code !== 0 && !followUp.signal) {
-    logger.warn(
-      `The project was created, but installing ${highlight.info("@fabricator/button")} failed.`
-    )
-    logger.log(
-      `  Retry with ${highlight.info(`fabcli add button --overwrite -c ${projectDir}`)}.`
-    )
-  }
-  syncWorkspaceAfterAdd(projectDir)
-  if (
-    followUp.code === 0 &&
-    !followUp.signal &&
-    !hadPackageJson &&
-    !hadNamedDestination
-  ) {
+  if (!hadPackageJson && !hadNamedDestination) {
     if (root !== projectDir && removeUnusedScaffoldLucide(projectDir)) {
       const packageManager = detectPackageManager(root)
       await runLogged(packageManager, buildInstallArgs(packageManager), {
@@ -512,7 +462,7 @@ export async function init(
       )
     }
   }
-  return exitLike(followUp)
+  return exitLike(result)
 }
 
 export function createInitCommand(): Command {

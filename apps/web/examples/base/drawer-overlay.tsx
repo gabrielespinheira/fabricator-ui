@@ -33,7 +33,7 @@ const OVERLAYS = [
 
 export function DrawerOverlay() {
   return (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="flex flex-wrap justify-center gap-(--density-gap-8)">
       {OVERLAYS.map(({ overlay, label, description }) => (
         <Drawer key={overlay} overlay={overlay} showSwipeHandle>
           <DrawerTrigger render={<Button variant="outline" />}>

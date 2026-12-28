@@ -9,6 +9,7 @@ import {
   extendRootTsconfig,
   getNativePeerPins,
   isTemplateTypescriptConfig,
+  REACT_TYPES_VERSION,
   ROOT_TSCONFIG,
   withoutTypescriptConfigPackage,
   withPins,
@@ -217,6 +218,7 @@ describe("buildRootPackage", () => {
       ).toEqual({
         react: "19.3.0",
         "react-dom": "19.3.0",
+        "@types/react": REACT_TYPES_VERSION,
         "@babel/core": "^7.29.0",
       })
     }

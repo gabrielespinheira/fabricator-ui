@@ -1,3 +1,4 @@
+import type { CssObject } from "@/registry/fabricator/css-object"
 // Fabricator UI foundations: surfaces, interaction overlays, focus, motion,
 // density, scrollbars and scroll fades.
 //
@@ -11,8 +12,6 @@
 // palette for the shadcn token names lives in FABRICATOR_PALETTE below and is
 // only applied by the `fabricator` preset. The colour roles (primary,
 // secondary, info, success, warning, destructive) come from color-roles.ts.
-
-import type { CssObject } from "@/registry/fabricator/css-object"
 import { DENSITY_CSS } from "@/registry/fabricator/density"
 import {
   type CssVars,
@@ -21,18 +20,27 @@ import {
   PALETTE_LINKS,
   SURFACE_PALETTE_LINKS,
 } from "@/registry/fabricator/foundation-tokens"
+import { ICON_STYLE_SWITCH_CSS } from "@/registry/fabricator/icon-style"
 import { LOADER_CSS } from "@/registry/fabricator/loader"
 import { MOTION_CSS } from "@/registry/fabricator/motion"
 import {
   RADIUS_BASE_CSS,
   RADIUS_SUPPORTS_CSS,
-  SHAPE_CSS,
+  RADIUS_SWITCH_CSS,
 } from "@/registry/fabricator/radius"
 import { SCROLL_FADE_CSS } from "@/registry/fabricator/scroll-fade"
+import {
+  getSpinnerVariables,
+  SPINNER_VALUES,
+} from "@/registry/fabricator/shared/lib/spinner-model"
+import { strongInputEdgeCss } from "@/registry/fabricator/surface-tint"
 import {
   LEGACY_TYPE_ROLES,
   TYPE_STYLES,
 } from "@/registry/fabricator/type-scale"
+import { CAP_HEIGHT_FIT } from "@/registry/fabricator/typeface"
+
+import { TAILWIND_CSS } from "./tailwind"
 
 export type { CssObject }
 export { FABRICATOR_PALETTE, PALETTE_LINKS, SURFACE_PALETTE_LINKS }
@@ -49,6 +57,27 @@ export const TEXT_RENDERING = {
   "font-optical-sizing": "auto",
 }
 
+/**
+ * `data-spinner="<pattern>"` on <html> or any element sets the pattern every
+ * Spinner inside it draws. The first rule sets every variable to the default
+ * pattern, so regions nest and an unknown name still draws a spinner; the
+ * others change only what their pattern does.
+ */
+function getSpinnerSwitchCss(): CssObject {
+  const orbit = getSpinnerVariables("orbit")
+  return Object.fromEntries([
+    [":root[data-spinner], [data-spinner]", orbit],
+    ...SPINNER_VALUES.filter((name) => name !== "orbit").map((name) => [
+      `:root[data-spinner="${name}"], [data-spinner="${name}"]`,
+      Object.fromEntries(
+        Object.entries(getSpinnerVariables(name)).filter(
+          ([variable, value]) => orbit[variable] !== value
+        )
+      ),
+    ]),
+  ])
+}
+
 export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
   cssVars: FABRICATOR_TOKENS,
   css: {
@@ -56,8 +85,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
       html: {
         ...TEXT_RENDERING,
         "font-synthesis": "style",
+        // The typeface's size fit (typeface.ts).
+        "font-size-adjust": "var(--font-fit, none)",
         "-webkit-tap-highlight-color": "transparent",
       },
+      // Code stands as tall as the text around it, whatever mono draws it.
+      ":where(code, kbd, samp, pre)": { "font-size-adjust": CAP_HEIGHT_FIT },
       // Form controls have their own user-agent text-rendering declaration.
       ":where(button, input, select, textarea, optgroup, option), ::file-selector-button":
         {
@@ -104,16 +137,37 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "--scrollbar-track": "var(--background)",
         },
       },
+      // The system's Increase Contrast: fields draw their edge at 3:1.
+      // `!important` in the base layer beats the project's own palette.
+      "@media (prefers-contrast: more)": {
+        ":root": { "--input": `${strongInputEdgeCss("light")} !important` },
+        ".dark": { "--input": `${strongInputEdgeCss("dark")} !important` },
+      },
+      // The system's Reduce Transparency: no surface blurs what is behind
+      // it. The ones that leaned on the blur to be read turn solid in their
+      // style maps.
+      "@media (prefers-reduced-transparency: reduce)": {
+        "[data-slot], [data-slot]::before, [data-slot] > span::before": {
+          "-webkit-backdrop-filter": "none !important",
+          "backdrop-filter": "none !important",
+        },
+      },
       // Forced colours (Windows contrast themes) drop every box-shadow, so
       // shadow rings, focus rings and tinted fills vanish. Draw edges with
       // outlines in system colours instead. `!important` in the base layer
       // beats the utilities components set (`outline-none`, their fills).
       "@media (forced-colors: active)": {
-        "[data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=context-menu-content], [data-slot=context-menu-sub-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar]":
+        "[data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=context-menu-content], [data-slot=context-menu-sub-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar], [data-slot=canvas-node]:not([data-variant=shape]), [data-slot=canvas-pill], [data-slot=canvas-controls], [data-slot=canvas-edge-label], [data-slot=canvas-issues], [data-slot=canvas-library], [data-slot=canvas-library-open], [data-slot=canvas-minimap] > *, [data-slot=canvas-node-toolbar], [data-slot=canvas-outline], [data-slot=canvas-pin], [data-slot=canvas-proposal-bar], [data-slot=canvas-reason], [data-slot=canvas-tool-options]":
           { outline: "1px solid CanvasText !important" },
         "[data-slot=button], [data-slot=toggle], [data-slot=tabs-trigger]": {
           outline: "1px solid ButtonText !important",
           "outline-offset": "-1px !important",
+        },
+        // A loading button hides its label with a clear text fill, which
+        // forced colours would paint over.
+        "[data-loading]:has(> [data-slot=button-spinner])": {
+          "forced-color-adjust": "none !important",
+          "background-color": "ButtonFace !important",
         },
         // Fills that carry state keep their meaning in system colours.
         "[data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused])":
@@ -155,29 +209,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "outline-offset": "2px !important",
         },
       },
-      // Reduced motion: fewer and gentler, not none. Enter/exit animations
-      // keep their fades and drop slides, zooms, blur and the press.
-      // `!important` in the base layer beats the motion utilities and the
-      // speed switches, whatever speed is set.
-      "@media (prefers-reduced-motion: reduce)": {
-        "*, ::before, ::after": {
-          "--tw-enter-translate-x": "0 !important",
-          "--tw-enter-translate-y": "0 !important",
-          "--tw-exit-translate-x": "0 !important",
-          "--tw-exit-translate-y": "0 !important",
-          "--tw-enter-scale": "1 !important",
-          "--tw-exit-scale": "1 !important",
-          "--tw-enter-blur": "0 !important",
-          "--tw-exit-blur": "0 !important",
-          "--motion-press-scale": "1 !important",
-        },
-      },
-      // The look's corner shape for every element (radius.ts).
+      // The squircle for every element (radius.ts).
       ...RADIUS_BASE_CSS,
     },
-    // Shapes (data-shape), then the squircle scale where the browser draws
+    // Radius sizes (data-radius), then the squircle scale where the browser draws
     // `corner-shape`.
-    ...SHAPE_CSS,
+    ...RADIUS_SWITCH_CSS,
     ...RADIUS_SUPPORTS_CSS,
     // Speeds (data-motion) and the motion utilities (motion-popup, …).
     ...MOTION_CSS,
@@ -195,9 +232,29 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         },
       ])
     ),
+    // Everything code people read or write is set in (CODE_SCALE), beside
+    // `font-mono`: Syntax Highlight, Code Editor, File Diff and any other
+    // block look the same because they share this one rule. It takes nothing
+    // from the text around it, and its line is a whole number of pixels, so
+    // Code Editor's two layers stay on each other.
+    "@utility type-code": {
+      "font-size": "var(--type-code-size)",
+      "font-size-adjust": CAP_HEIGHT_FIT,
+      "font-weight": "400",
+      "letter-spacing": "0em",
+      "line-height": "round(calc(var(--type-code-leading) * 1em), 1px)",
+      "tab-size": "2",
+    },
+    // The same fit for code outside a code element, beside `font-mono`.
+    "@utility code-fit": { "font-size-adjust": CAP_HEIGHT_FIT },
     // Loaders (data-loader), the loader-* utilities and the blueprint sweep.
     ...LOADER_CSS,
+    // The spinner's pattern (data-spinner).
+    ...getSpinnerSwitchCss(),
+    // The icons' style (data-icon-style).
+    ...ICON_STYLE_SWITCH_CSS,
     // Eased scroll fades (scroll-fade-*, scroll-fade-inset-*, sticky-fade-*).
+    ...TAILWIND_CSS,
     ...SCROLL_FADE_CSS,
     // An indeterminate Progress: a segment sweeps from before the track's
     // start to past its end. The track is an inline-size container, so cqi is
@@ -205,6 +262,16 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     "@keyframes fabricator-progress-sweep": {
       from: { translate: "calc(-100% * var(--progress-sweep, 1)) 0" },
       to: { translate: "calc(100cqi * var(--progress-sweep, 1)) 0" },
+    },
+    // A meter's fill: as wide as its track, pulled back by what is missing
+    // (--meter-fill is the share, a percentage), so a new value slides on the
+    // compositor instead of laying the bar out at every frame. The track clips
+    // it, so it needs its own corners and overflow-hidden.
+    "@utility meter-fill": {
+      width: "100%",
+      translate:
+        "calc((var(--meter-fill, 0%) - 100%) * var(--meter-direction, 1)) 0",
+      '&:where([dir="rtl"], [dir="rtl"] *)': { "--meter-direction": "-1" },
     },
     "@utility scrollbar-hide": {
       "-ms-overflow-style": "none",

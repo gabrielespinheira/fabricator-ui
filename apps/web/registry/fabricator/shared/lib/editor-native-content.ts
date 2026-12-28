@@ -195,7 +195,8 @@ function getNativeEditorContent(
     const paragraph: NativeEditorParagraph = {
       start: offset,
       end: offset + length,
-      kind: block.type,
+      // The native view draws no callout of its own yet: a quote reads closest.
+      kind: block.type === "callout" ? "quote" : block.type,
     }
     if (block.type === "heading") paragraph.level = getHeadingLevel(block)
     // List items always carry their level; any other block only when it's

@@ -14,10 +14,14 @@ import {
 import { useDensity } from "@/registry/bases/base/ui/density"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-// Fabricator override of the upstream select: the popup is a fluid hover
+// Fabricator override of the upstream select: the list is a fluid hover
 // container, so one highlight glides between items (keyboard navigation from
 // the primitive moves the same highlight) and the selected item's background
 // slides when the selection changes.
+//
+// The list is also the only part that scrolls, in both of Base UI's placements
+// (over the trigger, or beside it near a screen edge). The highlight has to
+// scroll with the rows, and the arrows have to stay outside what scrolls.
 //
 // Its popups take the density of the nearest DensityProvider, which their
 // portals would otherwise lose (registry/fabricator/density.ts).
@@ -99,7 +103,7 @@ function SelectContent({
     selected: "[data-selected]",
   })
   const menuStagger = useMenuStagger<HTMLDivElement>()
-  const mergedRef = useMergedRef(fluid.attach, menuStagger, ref)
+  const mergedRef = useMergedRef(menuStagger, ref)
   const density = useDensity()
 
   return (
@@ -117,17 +121,23 @@ function SelectContent({
           data-density={density}
           data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative isolate z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none",
+            "cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative isolate z-50 flex max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden data-[align-trigger=true]:animate-none",
             className
           )}
           ref={mergedRef}
-          {...fluid.props}
           {...props}
         >
-          <FluidHoverSelection selection={fluid.selection} />
-          <FluidHoverHighlight hover={fluid.hover} />
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List
+            data-slot="select-list"
+            className="cn-select-list relative isolate min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
+            ref={fluid.attach}
+            {...fluid.props}
+          >
+            <FluidHoverSelection selection={fluid.selection} />
+            <FluidHoverHighlight hover={fluid.hover} />
+            {children}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>

@@ -12,6 +12,7 @@ import { z } from "zod"
 
 import { getFrameScale } from "@/lib/frame-preview-model"
 import {
+  countChangedOptions,
   NO_PREVIEW_PARTS,
   type PlaygroundOptions,
   playgroundParsers,
@@ -24,14 +25,17 @@ export const SHELL_PREVIEW_PATH = "/create/preview"
 
 /**
  * The options, the parts shown around them (a panel, a status bar), the runtime
- * the preview draws a window for, and whether the panel starts open (closed
- * where the page is the point).
+ * the preview draws a window for, whether the panel starts open (closed where
+ * the page is the point), and whether it's the SaaS block, with or without the
+ * App Shell, in place of the shell's demo.
  */
 export const shellPreviewParsers = {
   ...playgroundParsers,
   ...previewPartParsers,
   desktop: parseAsStringLiteral(["electron", "tauri"] as const),
   panelOpen: parseAsBoolean.withDefault(false),
+  saas: parseAsBoolean.withDefault(false),
+  appShell: parseAsBoolean.withDefault(true),
 }
 
 const serializeOptions = createSerializer(shellPreviewParsers)
@@ -44,7 +48,26 @@ export function getShellPreviewQuery(
   panelOpen = false,
   parts: ShellPreviewParts = NO_PREVIEW_PARTS
 ) {
-  return serializeOptions({ ...options, ...parts, desktop, panelOpen })
+  return serializeOptions({
+    ...options,
+    ...parts,
+    desktop,
+    panelOpen,
+  })
+}
+
+/**
+ * The Look step's app: the SaaS block. It brings its own shell, so a link that
+ * carries shell options shows the demo, which follows them.
+ */
+export function getLookPreviewQuery(
+  options: PlaygroundOptions,
+  hasShell: boolean
+) {
+  if (hasShell && countChangedOptions(options) > 0) {
+    return getShellPreviewQuery(options)
+  }
+  return serializeOptions({ saas: true, appShell: hasShell })
 }
 
 /** Reads a query; anything unknown keeps its default. */

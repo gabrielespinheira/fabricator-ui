@@ -64,20 +64,20 @@ const DENSITIES: {
   {
     density: "compact",
     label: "Compact",
-    note: "28px controls, 13px text",
-    className: "w-48",
+    note: "34px controls, 14px card inset",
+    className: "w-60",
   },
   {
     density: "default",
     label: "Default",
-    note: "36px controls, 15px text",
-    className: "w-56",
+    note: "36px controls, 16px card inset",
+    className: "w-60",
   },
   {
     density: "spacious",
     label: "Spacious",
-    note: "44px controls, 17px text",
-    className: "w-64",
+    note: "38px controls, 18px card inset",
+    className: "w-60",
   },
 ]
 
@@ -103,7 +103,7 @@ export function DensityCompare() {
         >
           <DensityProvider
             density={density}
-            className="flex flex-col gap-(--density-12)"
+            className="flex flex-col gap-(--density-gap-16)"
           >
             <Tabs defaultValue="monthly">
               <TabsList className="w-full">
@@ -153,19 +153,19 @@ export function DensityLanding() {
     <DemoFrame caption='One DensityProvider density="spacious" around the section. Nothing inside sets a size, and the team size menu opens spacious too.'>
       <DensityProvider
         density="spacious"
-        className="flex w-full max-w-lg flex-col items-center gap-6 text-center"
+        className="flex w-full max-w-lg flex-col items-center gap-(--density-gap-24) text-center"
       >
         <Badge variant="secondary">Booking projects for May</Badge>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-(--density-gap-12)">
           <h3 className="text-3xl font-semibold tracking-tight text-balance text-foreground">
             Launch your new site in two weeks
           </h3>
-          <p className="text-(length:--density-text-14) text-balance text-muted-foreground">
+          <p className="type-base text-balance text-muted-foreground">
             Design, copy and build in one fixed-price sprint. You get the code,
             and Fabricator UI underneath it.
           </p>
         </div>
-        <form className="flex w-full flex-col gap-3 sm:flex-row">
+        <form className="flex w-full flex-col gap-(--density-gap-12) sm:flex-row">
           <Input
             type="email"
             placeholder="you@company.com"
@@ -221,7 +221,7 @@ export function DensityDashboardHeader() {
       caption='Only the header is compact (DensityProvider density="compact"); the page under it stays default. Open the workspace menu: it is compact too.'
     >
       <DensityProvider density="compact">
-        <header className="flex items-center gap-2 border-b px-3 py-2">
+        <header className="flex items-center gap-(--density-gap-8) border-b px-(--density-gap-12) py-(--density-gap-8)">
           <Button variant="ghost" size="icon" aria-label="Toggle sidebar">
             <PanelLeftIcon />
           </Button>
@@ -236,7 +236,7 @@ export function DensityDashboardHeader() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-(--density-gap-8)">
             <InputGroup className="hidden w-44 md:flex">
               <InputGroupAddon>
                 <SearchIcon />
@@ -278,7 +278,7 @@ export function DensityDashboardHeader() {
           </div>
         </header>
       </DensityProvider>
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-(--density-gap-16) p-(--density-gap-16) sm:p-(--density-gap-24)">
         <div className="flex flex-col gap-0.5">
           <span className="text-[14px] font-medium text-foreground">Pages</span>
           <span className="text-[13px] text-muted-foreground">
@@ -299,26 +299,25 @@ export function DensityPinned() {
   return (
     <DemoFrame
       data-density="spacious"
-      caption='This frame is spacious. size="sm" pins a button to compact; data-density pins any component, here an input.'
+      caption='This frame is spacious. size="sm" makes one button small; the control-sm class does it for any component, here an input.'
     >
-      <div className="flex flex-col items-start gap-4">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col items-start gap-(--density-gap-16)">
+        <div className="flex flex-wrap items-center gap-(--density-gap-12)">
           <Button>Follows the frame</Button>
           <Button size="sm" variant="outline">
             size=&quot;sm&quot;
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-(--density-gap-12)">
           <Input
             className="w-56"
             placeholder="Follows the frame"
             aria-label="Follows the frame"
           />
           <Input
-            data-density="compact"
-            className="w-56"
-            placeholder='data-density="compact"'
-            aria-label="Pinned to compact"
+            className="w-56 control-sm"
+            placeholder="control-sm"
+            aria-label="Small"
           />
         </div>
       </div>

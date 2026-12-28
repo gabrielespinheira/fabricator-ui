@@ -4,15 +4,10 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { adaptItemForProject, buildAddFlags } from "./add"
-import { buildApplyArgs, buildReinstallArgs } from "./apply"
+import { buildApplyArgs } from "./apply"
 import { extractDocLinks, itemNameOf } from "./docs"
 import { collectChecks, getWorkspaceChecks, majorVersion } from "./doctor"
-import {
-  buildInitArgs,
-  buildStarterButtonArgs,
-  findScaffoldedProject,
-  resolvePlatform,
-} from "./init"
+import { buildInitArgs, findScaffoldedProject, resolvePlatform } from "./init"
 import { getNativeNextSteps } from "./init-native"
 import { buildSearchArgs } from "./search"
 import { buildComponentUpdateArgs, parseInstalledItems } from "./update"
@@ -149,17 +144,6 @@ describe("buildInitArgs", () => {
       "/w",
     ])
   })
-
-  it("builds the starter button follow-up", () => {
-    expect(buildStarterButtonArgs("/w/next-app")).toEqual([
-      "add",
-      "@fabricator/button",
-      "--overwrite",
-      "--yes",
-      "--cwd",
-      "/w/next-app",
-    ])
-  })
 })
 
 describe("findScaffoldedProject", () => {
@@ -279,19 +263,6 @@ describe("pass-through flags", () => {
       "/w",
       "--view",
       "button.tsx",
-    ])
-  })
-
-  it("re-adds installed components from @fabricator after apply", () => {
-    expect(buildReinstallArgs([], { cwd: "/w" })).toBeUndefined()
-    expect(buildReinstallArgs(["button", "dialog"], { cwd: "/w" })).toEqual([
-      "add",
-      "@fabricator/button",
-      "@fabricator/dialog",
-      "--overwrite",
-      "--yes",
-      "--cwd",
-      "/w",
     ])
   })
 
@@ -416,7 +387,7 @@ describe("doctor", () => {
       "@fabricator registry not configured",
       "Tailwind CSS v3 detected (tailwind.config is set)",
       "React 18 detected",
-      "src/index.css does not import shadcn/tailwind.css",
+      "src/index.css is missing the Tailwind variants",
     ])
   })
 

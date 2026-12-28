@@ -20,7 +20,7 @@
 
 /* 24pt between turns, as on the website, for 16pt reading text. */
 .cn-message-scroller-content {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 /* The row above the first message, one control height as on the website. */

@@ -37,6 +37,7 @@ type EditorBlockType =
   | "numbered"
   | "task"
   | "quote"
+  | "callout"
   | "code"
   | "divider"
   | "image"
@@ -48,8 +49,11 @@ type EditorBlockType =
 type EditorSource = {
   /** The block's exact source text. */
   text: string
-  /** What separated it from the block before (blank lines, a list's newline). */
-  before: string
+  /**
+   * What separated it from the block before (blank lines, a list's newline),
+   * or null once it moved, when the writer picks what its new place needs.
+   */
+  before: string | null
   /** `getBlockFingerprint` of the block as parsed. */
   fingerprint: string
 }
@@ -96,6 +100,22 @@ const MARK_ORDER = ["link", "bold", "italic", "strike", "code"]
 
 function isVoidBlock(block: Pick<EditorBlock, "type">) {
   return VOID_BLOCK_TYPES.has(block.type)
+}
+
+/** GitHub's five alerts, which a callout is written as. */
+const CALLOUT_KINDS = [
+  "note",
+  "tip",
+  "important",
+  "warning",
+  "caution",
+] as const
+
+type EditorCalloutKind = (typeof CALLOUT_KINDS)[number]
+
+/** A callout's kind from its attribute; a note when it has none we know. */
+function getCalloutKind(value: EditorJson | undefined): EditorCalloutKind {
+  return CALLOUT_KINDS.find((kind) => kind === value) ?? "note"
 }
 
 let idCounter = 0
@@ -522,6 +542,7 @@ function getBlockFingerprint(block: EditorBlock) {
 
 export {
   BLOCK_SEPARATOR,
+  CALLOUT_KINDS,
   LINE_BREAK,
   MARK_ORDER,
   OBJECT_CHARACTER,
@@ -535,6 +556,7 @@ export {
   getBlockLength,
   getBlockStarts,
   getBlockText,
+  getCalloutKind,
   getEditorWordCount,
   getFlatText,
   getIndentLimit,
@@ -557,6 +579,7 @@ export {
 export type {
   EditorBlock,
   EditorBlockType,
+  EditorCalloutKind,
   EditorDocument,
   EditorInline,
   EditorJson,

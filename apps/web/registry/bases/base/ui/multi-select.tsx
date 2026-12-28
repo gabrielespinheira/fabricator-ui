@@ -150,6 +150,8 @@ function MultiSelectChipList<Item>({
     <div
       ref={ref}
       data-slot="multi-select-value"
+      // The chips it mounts with are already there (useChipPresence).
+      data-instant=""
       className={cn("contents", className)}
       {...props}
     >

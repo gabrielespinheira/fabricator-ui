@@ -1,18 +1,26 @@
-# @fabricator-ui/editor-native
+# Fabricator UI Editor for iOS
 
-The native text view behind Fabricator UI's Markdown editor, as an Expo module. One `UITextView` (TextKit 2) holds the whole document, like Apple Notes: selection runs across paragraphs, and typing, autocorrect, predictive text, dictation and marked text are the system's own. JS owns the model; the view shows it, reports edits as ranges of the document's flat text, and reports the caret. The design is in `docs/plans/editor.md` (§2, §7.3).
+The native text view behind [Fabricator UI](https://fabricator.sharphaw.com)'s [Editor](https://fabricator.sharphaw.com/docs/components/editor) on React Native, as an Expo module. One `UITextView` holds the whole document, so selection runs across paragraphs, and typing, autocorrect, predictive text and dictation are the system's own.
 
-Install it with `npx fabcli@latest add editor` in a React Native project, which adds it with the `editor` item. Its API can still change before 1.0.
+**You probably want the Editor component, not this package.** Add it to an app that uses Fabricator UI, and the CLI installs this module with it:
 
-## Platforms
+```sh
+npx fabcli@latest add editor
+```
 
-- **iOS:** built (iOS 16.4 and later).
-- **Android:** not built yet. There is no `android/` folder, so on Android the view doesn't exist and rendering it throws. It will wrap an `AppCompatEditText` (plan §7.3).
-- **Web:** not part of this package; the web editor is a `contenteditable` root.
+Then rebuild your development client with `npx expo run:ios`. Expo Go doesn't include the module.
 
-It needs a development build (`npx expo run:ios`); Expo Go doesn't include it.
+| Platform | Support                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| iOS      | 16.4 and later                                                                                        |
+| Android  | Not yet: rendering the view throws                                                                    |
+| Web      | Not needed: the [web Editor](https://fabricator.sharphaw.com/docs/components/editor) has its own view |
+
+The rest of this page is for people working on the Editor or building another one on the same view. The API can change before 1.0.
 
 ## Usage
+
+JavaScript owns the document. The view draws it, reports edits as ranges of its flat text, and reports the caret.
 
 ```tsx
 import { EditorNativeTextView } from "@fabricator-ui/editor-native"
@@ -34,7 +42,7 @@ const editor = (
 
 `src/index.ts` documents every prop and event. The flat text joins paragraphs with `\n`, writes a line break inside a paragraph as U+2028 and each divider, image or table as U+FFFC. Offsets are UTF-16. A table paragraph carries its cells as plain text in `table` (`{ rows, align }`, row 0 the header).
 
-Rebuild the development client to enable incremental updates for large documents. The JS wrapper detects support in the installed module and sends full snapshots to older clients. A missing revision also triggers a snapshot.
+Large documents update incrementally. An older development client gets full snapshots instead, until you rebuild it, and so does a view that is missing a revision.
 
 ## How it behaves
 
@@ -48,3 +56,9 @@ Rebuild the development client to enable incremental updates for large documents
 - **Tasks:** the box is the Checkbox's look at 1.125em, at the start of its list level and centred on the first line: a 1.5pt outline in `colors.checkboxBorder` (the foreground at 25% when left out), or filled with `colors.checkbox` and a check in `colors.checkboxForeground`.
 - **Taps on blocks:** a tap on a checkbox fires `onTaskToggle`; a tap on a divider, an image or a table fires `onBlockPress` with the paragraph's start and kind, and a tap on a code block's language or Copy fires it with the kind `code-language` or `code-copy`. None of them moves the caret or focuses the view.
 - **Accessibility:** VoiceOver reads the text view as one text area, as `UITextView` does. Headings aren't exposed with the header trait yet.
+
+The design is in [`docs/plans/editor.md`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/docs/plans/editor.md).
+
+## License
+
+[MIT](https://github.com/gabrielespinheira/fabricator-ui/blob/main/LICENSE.md)

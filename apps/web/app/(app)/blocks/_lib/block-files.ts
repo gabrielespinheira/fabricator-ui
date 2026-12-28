@@ -1,5 +1,5 @@
 import "server-only"
-import { type registryItemFileSchema } from "shadcn/schema"
+import { type registryItemFileSchema } from "@fabricator-ui/setup/schema"
 import { type z } from "zod"
 
 import { formatCode } from "@/lib/format-code"

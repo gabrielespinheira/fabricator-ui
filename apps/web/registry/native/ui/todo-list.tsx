@@ -26,6 +26,7 @@ import {
   AgentDisclosureTrigger,
   AgentStatusIcon,
   useAgentCardRadius,
+  useAgentDisclosure,
   useAgentDuration,
   useIconSize,
 } from "@/registry/native/ui/agent-status"
@@ -42,6 +43,8 @@ import { Text } from "@/registry/native/ui/text"
 
 type TodoListProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   items: readonly TodoItem[]
+  /** `plain` is the list alone, for a message; `card` adds the fold. */
+  variant?: "card" | "plain"
   /** The card's name. "Plan" by default. */
   title?: string
   /** The agent is still writing the plan: skeleton rows under "Planning". */
@@ -60,6 +63,7 @@ type TodoListProps = Omit<React.ComponentProps<typeof View>, "children"> & {
 
 function TodoList({
   items,
+  variant = "card",
   title = "Plan",
   planning = false,
   stopped = false,
@@ -82,18 +86,27 @@ function TodoList({
   const duration = useAgentDuration(startedAt, endedAt)
   const focus = planning ? undefined : getTodoFocus(items, stopped)
   const titlePulse = usePulse(planning)
-  const focusPulse = usePulse(focus?.kind === "current")
-  const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
-  const offsetsRef = React.useRef(new Map<string, number>())
   useTodoAnnouncement(items)
 
-  // Past eight tasks the list scrolls; the current one stays in view.
-  React.useEffect(() => {
-    if (!progress.currentId) return
-    const offset = offsetsRef.current.get(progress.currentId)
-    if (offset === undefined) return
-    scrollRef.current?.scrollTo({ y: offset, animated: true })
-  }, [progress.currentId])
+  if (variant === "plain") {
+    return (
+      <View
+        data-slot="todo-list"
+        data-variant="plain"
+        data-status={status}
+        className={cn("cn-todo-list-plain", className)}
+        style={style}
+        {...props}
+      >
+        <TodoListItems
+          items={items}
+          planning={planning}
+          currentId={progress.currentId}
+          isPlain
+        />
+      </View>
+    )
+  }
 
   const summary = [
     stopped ? "Stopped" : undefined,
@@ -145,29 +158,7 @@ function TodoList({
                     : title}
               </Text>
             </Animated.View>
-            {focus ? (
-              <>
-                <Text aria-hidden className="cn-todo-list-separator shrink-0">
-                  ·
-                </Text>
-                <Animated.View
-                  key={focus.id}
-                  className="min-w-0 flex-1"
-                  style={focusPulse}
-                >
-                  <Text
-                    numberOfLines={1}
-                    data-slot="todo-list-focus"
-                    data-task={
-                      focus.kind === "failed" ? "failed" : "in_progress"
-                    }
-                    className="cn-todo-list-focus"
-                  >
-                    {focus.label}
-                  </Text>
-                </Animated.View>
-              </>
-            ) : null}
+            {focus ? <TodoListFocus key={focus.id} focus={focus} /> : null}
           </View>
           {planning ? null : (
             <Text className="cn-todo-list-summary shrink-0 tabular-nums">
@@ -179,44 +170,103 @@ function TodoList({
       </View>
       <AgentDisclosurePanel>
         <View className="cn-todo-list-body">
-          <ScrollView
-            ref={scrollRef}
-            data-slot="todo-list-items"
-            className="cn-todo-list-items"
-            nestedScrollEnabled
-          >
-            {planning
-              ? ["70%" as const, "52%" as const].map((width) => (
-                  <View
-                    key={width}
-                    aria-hidden
-                    className="cn-todo-list-item flex-row items-center"
-                  >
-                    <AgentStatusIcon status="pending" label="" />
-                    <Skeleton
-                      className="cn-todo-list-skeleton"
-                      style={{ width }}
-                    />
-                  </View>
-                ))
-              : items.map((item) => {
-                  const id = getTodoId(item)
-                  return (
-                    <TodoListItem
-                      key={id}
-                      item={item}
-                      isCurrent={id === progress.currentId}
-                      style={{ borderRadius: corners.row }}
-                      onLayout={(event) => {
-                        offsetsRef.current.set(id, event.nativeEvent.layout.y)
-                      }}
-                    />
-                  )
-                })}
-          </ScrollView>
+          <TodoListItems
+            items={items}
+            planning={planning}
+            currentId={progress.currentId}
+          />
         </View>
       </AgentDisclosurePanel>
     </AgentDisclosure>
+  )
+}
+
+/** The task in hand, said while the list is folded. Open, the list says it. */
+function TodoListFocus({
+  focus,
+}: {
+  focus: NonNullable<ReturnType<typeof getTodoFocus>>
+}) {
+  const { isOpen } = useAgentDisclosure()
+  const pulseStyle = usePulse(focus.kind === "current" && !isOpen)
+  if (isOpen) return null
+  return (
+    <>
+      <Text aria-hidden className="cn-todo-list-separator shrink-0">
+        ·
+      </Text>
+      <Animated.View className="min-w-0 flex-1" style={pulseStyle}>
+        <Text
+          numberOfLines={1}
+          data-slot="todo-list-focus"
+          data-task={focus.kind === "failed" ? "failed" : "in_progress"}
+          className="cn-todo-list-focus"
+        >
+          {focus.label}
+        </Text>
+      </Animated.View>
+    </>
+  )
+}
+
+/** The tasks, or skeleton rows while the plan is being written. */
+function TodoListItems({
+  items,
+  planning,
+  currentId,
+  isPlain = false,
+}: {
+  items: readonly TodoItem[]
+  planning: boolean
+  currentId?: string
+  isPlain?: boolean
+}) {
+  const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const offsetsRef = React.useRef(new Map<string, number>())
+
+  // Past eight tasks the list scrolls; the current one stays in view.
+  React.useEffect(() => {
+    if (!currentId) return
+    const offset = offsetsRef.current.get(currentId)
+    if (offset === undefined) return
+    scrollRef.current?.scrollTo({ y: offset, animated: true })
+  }, [currentId])
+
+  return (
+    <ScrollView
+      ref={scrollRef}
+      data-slot="todo-list-items"
+      data-plain={isPlain}
+      className="cn-todo-list-items"
+      nestedScrollEnabled
+    >
+      {planning
+        ? (["70%", "52%", "61%"] as const).map((width) => (
+            <View
+              key={width}
+              aria-hidden
+              data-plain={isPlain}
+              className="cn-todo-list-item flex-row items-center"
+            >
+              <AgentStatusIcon status="pending" label="" />
+              <Skeleton className="cn-todo-list-skeleton" style={{ width }} />
+            </View>
+          ))
+        : items.map((item) => {
+            const id = getTodoId(item)
+            return (
+              <TodoListItem
+                key={id}
+                item={item}
+                isCurrent={id === currentId}
+                data-plain={isPlain}
+                onLayout={(event) => {
+                  offsetsRef.current.set(id, event.nativeEvent.layout.y)
+                }}
+              />
+            )
+          })}
+    </ScrollView>
   )
 }
 
@@ -319,7 +369,7 @@ function TodoListItem({
   ...props
 }: Omit<React.ComponentProps<typeof Animated.View>, "children"> & {
   item: TodoItem
-  /** The task the agent is on; it's lit and stays in view. */
+  /** The task the agent is on; it stays in view. */
   isCurrent?: boolean
 }) {
   const status = getTodoStatus(item.status)

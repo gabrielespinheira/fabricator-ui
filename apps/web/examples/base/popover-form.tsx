@@ -28,7 +28,7 @@ export function PopoverForm() {
               Set the dimensions for the layer.
             </PopoverDescription>
           </PopoverHeader>
-          <FieldGroup className="gap-4">
+          <FieldGroup className="gap-(--density-gap-16)">
             <Field orientation="horizontal">
               <FieldLabel htmlFor="width" className="w-1/2">
                 Width

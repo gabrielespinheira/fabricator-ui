@@ -1,0 +1,98 @@
+/* MARK: Canvas screens */
+
+/* A device on the canvas is as big as its screen really is, so what's in it
+     is drawn at the size it ships at. */
+.cn-canvas-screen {
+  @apply min-h-0 min-w-0;
+}
+
+/* The frame's name sits over it and keeps its size on screen while the canvas
+     is zoomed out. */
+.cn-canvas-screen-title {
+  @apply gap-(--density-8) pb-(--density-8);
+}
+
+.cn-canvas-screen-name {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
+}
+
+.cn-canvas-screen-path {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
+}
+
+.cn-canvas-screen-content {
+  @apply bg-background;
+}
+
+/* The ring round a picked screen, which a proposal's mark outranks. */
+.cn-canvas-screen-ring {
+  @apply border-primary-mark data-[mark=added]:border-dashed data-[mark=added]:border-success-mark data-[mark=changed]:border-info-mark data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive-mark;
+}
+
+.cn-canvas-screen-part {
+  @apply border-primary-mark;
+}
+
+/* What's being moved fades where it was. */
+.cn-canvas-screen-moving {
+  @apply bg-background/70;
+}
+
+.cn-canvas-screen-drop {
+  @apply rounded-full bg-primary-mark;
+}
+
+/* What's being moved, as a small card over the finger. */
+.cn-canvas-screen-ghost {
+  @apply corner-curve h-(--density-36) max-w-48 gap-(--density-8) rounded-(--radius-control) bg-surface-5 px-(--density-10) shadow-surface-5;
+}
+
+.cn-canvas-screen-ghost-icon {
+  @apply text-muted-foreground;
+}
+
+.cn-canvas-screen-ghost-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+.cn-canvas-screen-empty {
+  @apply corner-curve mx-(--density-16) rounded-(--radius-surface) border border-dashed border-border;
+}
+
+.cn-canvas-screen-empty-text {
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+/* A screen longer than its device: a step up or down, at the edge there's
+     more past. */
+.cn-canvas-screen-more {
+  @apply data-[side=above]:top-[8%] data-[side=below]:bottom-[6%];
+}
+
+.cn-canvas-screen-more-button {
+  @apply rounded-full shadow-surface-3;
+}
+
+/* A screen has a way out for every button and row, so their dots wait until
+     it's picked. A line still starts at its own. */
+.cn-canvas-screen-handle {
+  @apply -right-(--density-20) data-[shown=false]:opacity-0;
+}
+
+/* MARK: Canvas prototype */
+
+.cn-canvas-prototype {
+  @apply bg-background;
+}
+
+.cn-canvas-prototype-bar {
+  @apply gap-(--density-4) p-(--density-8);
+}
+
+.cn-canvas-prototype-name {
+  @apply ps-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+}
+
+.cn-canvas-prototype-stage {
+  @apply p-(--density-16) pt-0;
+}

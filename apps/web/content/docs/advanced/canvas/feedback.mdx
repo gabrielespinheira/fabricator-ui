@@ -1,15 +1,36 @@
 ---
 title: "Canvas feedback"
-description: "Empty, loading and failed canvases, changes waiting on a server, run status and problems."
+description: "Empty, loading and failed canvases, changes waiting on a server, refusals, run status and problems."
 ---
 
-<ComponentPreview name="canvas-states" type="frame" fit wide />
+<ComponentPreview name="canvas-states" type="frame" fit={424} wide />
 
-- **Empty:** with a `library`, the canvas invites the first node and offers the first library item as a button; in view mode it says there's nothing yet.
+- **Empty:** the canvas invites the first node and offers its kits' first kinds, or the first in your `library`. In view mode it says there's nothing yet. Write your own with `empty`, or a kit's.
 - **Loading:** `loading` before any graph shows ghost nodes; reloading with a graph keeps it on screen.
 - **Error:** `error` shows the message with Retry (`onRetry`), centred when there's no graph and at the top when there is.
 - **Waiting:** a change whose `onConnect` or `onDelete` promise hasn't settled shows faded with the progress cursor. A rejection reverts it and raises a toast with Retry.
-- **Run status:** `status` on each node. Update one node at a time; only that node re-renders.
-- **Problems:** `invalid` on a node rings it in the destructive colour and its footer reads the message. `CanvasIssues` lists them, each a link to its node.
+- **Refused:** a change a rule turns down leaves the graph as it was and says why: at the pointer while it's dragged, in a toast after a paste or a menu.
+- **Run status:** `status` on each node. Update one node at a time; only that node renders. [Canvas Automation](/docs/components/canvas-automation#runs) does it from your backend's events.
+- **Problems:** `invalid` on a node, or what its kind's `validate` returns, rings it in the destructive colour and its footer reads the message. `CanvasIssues` lists them, each a link to its node.
 
-<ComponentPreview name="canvas-pipeline-status" type="frame" fit wide />
+Toasts need [Toast](/docs/components/toast)'s `<Toaster />` once at the root of your app.
+
+```tsx
+<Canvas
+  loading={isLoading}
+  error={error && "The workflow didn't load."}
+  onRetry={reload}
+  empty={
+    <CanvasEmpty
+      title="Start with what happens first"
+      description="A form, a schedule or a message."
+    >
+      <Button onClick={() => canvas.openLibrary()}>Add a step</Button>
+    </CanvasEmpty>
+  }
+/>
+```
+
+`CanvasOverlay` puts a message of your own over the whole canvas, such as an upgrade notice, and `canvas.announce("Saved")` says something to screen readers.
+
+<ComponentPreview name="canvas-pipeline-status" type="frame" fit={384} wide />

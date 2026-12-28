@@ -25,7 +25,7 @@ export class ScreenBoundary extends React.Component<
     if (!error) return this.props.children
     return (
       <View role="alert" className="flex-1 gap-2 p-6">
-        <Text className="text-base font-medium text-destructive">
+        <Text className="text-base font-medium text-destructive-mark">
           This screen failed to render.
         </Text>
         <Text selectable className="font-mono text-sm text-muted-foreground">

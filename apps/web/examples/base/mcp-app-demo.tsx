@@ -190,7 +190,7 @@ export default function McpAppDemo() {
   const [result] = React.useState(() => status(0))
   const [said, setSaid] = React.useState<string>()
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-12)">
       {/* The card Thread draws for an app's call. */}
       <Artifact status="success" title="Deploy status">
         <ArtifactHeader>
@@ -209,6 +209,8 @@ export default function McpAppDemo() {
             input={{ service: "web" }}
             result={result}
             status="success"
+            // The page's height, so the card opens at it.
+            initialHeight={244}
             onCallTool={async () => {
               const next = tick + 1
               setTick(next)

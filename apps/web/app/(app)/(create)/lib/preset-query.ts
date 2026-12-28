@@ -1,6 +1,5 @@
-import { type PresetConfig, V1_CHART_COLOR_MAP } from "shadcn/preset"
-
 import { type ChartColorName, type FontHeadingValue } from "@/registry/config"
+import { type PresetConfig, V1_CHART_COLOR_MAP } from "@/registry/preset"
 
 type SearchParamsLike = Pick<URLSearchParams, "get" | "has">
 

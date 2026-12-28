@@ -9,9 +9,9 @@
 // renderer that must keep its place across the move (a film's time) keeps
 // it outside the component. The web keeps one instance and never remounts.
 import * as React from "react"
-import { LayoutIcon } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { Linking, View } from "react-native"
+import Animated from "react-native-reanimated"
 
 import {
   type AgentStatus,
@@ -35,6 +35,12 @@ import {
   matchChatComponent,
 } from "@/registry/fabricator/shared/lib/chat-component-model"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
+import {
+  AgentDisclosure,
+  AgentDisclosureChevron,
+  AgentDisclosurePanel,
+  AgentDisclosureTrigger,
+} from "@/registry/native/ui/agent-status"
 import { Button } from "@/registry/native/ui/button"
 import {
   Sheet,
@@ -42,16 +48,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/registry/native/ui/sheet"
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/registry/native/ui/trace"
+import { usePulse } from "@/registry/native/ui/skeleton"
+import { Text } from "@/registry/native/ui/text"
 
 // ── Props ───────────────────────────────────────────────────────────────────
 
@@ -282,6 +280,8 @@ type ChatComponentLineProps = Omit<
 > & {
   status?: AgentStatus
   title: React.ReactNode
+  /** Wraps the title instead of cutting it, for one whose end matters. */
+  wrap?: boolean
   description?: React.ReactNode
   /** A button after the line: Show, Return, Retry. */
   action?: { label: string; onClick: () => void }
@@ -289,13 +289,34 @@ type ChatComponentLineProps = Omit<
   href?: string
 }
 
+/** The line's words. They pulse while the call works. */
+function ChatComponentLineText({
+  status,
+  wrap,
+  children,
+}: {
+  status?: AgentStatus
+  wrap?: boolean
+  children: React.ReactNode
+}) {
+  const pulseStyle = usePulse(status === "running")
+  return (
+    <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+      <Text numberOfLines={wrap ? undefined : 1} className="cn-agent-line-text">
+        {children}
+      </Text>
+    </Animated.View>
+  )
+}
+
 /**
- * A component as one line of text: where there's no renderer, the input is
- * invalid or the component threw, and where it shows elsewhere.
+ * A component as one line of the reply: where there's no renderer, the input
+ * is invalid or the component threw, and where it shows elsewhere.
  */
 function ChatComponentLine({
   status,
   title,
+  wrap,
   description,
   action,
   href,
@@ -306,23 +327,27 @@ function ChatComponentLine({
     <View
       data-slot="chat-component-line"
       className={cn(
-        "cn-chat-component-line min-w-0 flex-row items-center",
+        "cn-agent-line cn-chat-component-line min-w-0 flex-row items-center",
         className
       )}
       {...props}
     >
-      <TraceLine
-        status={status}
-        className="cn-chat-component-line-row min-w-0 flex-1"
-      >
-        <TraceIcon>
-          <LayoutIcon />
-        </TraceIcon>
-        <TraceTitle>{title}</TraceTitle>
-        {description ? (
-          <TraceDescription>{description}</TraceDescription>
-        ) : null}
-      </TraceLine>
+      <ChatComponentLineText status={status} wrap={wrap}>
+        {title}
+      </ChatComponentLineText>
+      {description ? (
+        <Text
+          numberOfLines={1}
+          className="cn-chat-component-line-description shrink-0"
+        >
+          {description}
+        </Text>
+      ) : null}
+      {status === "error" ? (
+        <Text data-status="error" className="cn-agent-line-result shrink-0">
+          failed
+        </Text>
+      ) : null}
       {href ? (
         <Button
           variant="ghost"
@@ -683,11 +708,8 @@ function ChatComponentStep({ step, where }: ChatComponentStepProps) {
       data-step={step.id}
       status={state.status}
       title={state.text}
-      description={
-        definition.placement === "pinned" && !state.invalid
-          ? "shown below"
-          : undefined
-      }
+      // A question's line ends with the person's answer.
+      wrap={definition.mode === "ask"}
     />
   )
 }
@@ -698,21 +720,19 @@ function ChatComponentRailStep({ step, entry }: ChatComponentViewProps) {
     entry.definition as AnyChatComponent
   )
   return (
-    <TraceCollapsible data-step={step.id} status={state.status} defaultOpen>
-      <TraceCollapsibleTrigger>
-        <TraceLine>
-          <TraceIcon>
-            <LayoutIcon />
-          </TraceIcon>
-          <TraceTitle>{state.text}</TraceTitle>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent>
-        <Trace className="cn-chat-component-rail-body">
+    <AgentDisclosure data-step={step.id} status={state.status}>
+      <AgentDisclosureTrigger className="cn-agent-line">
+        <ChatComponentLineText status={state.status}>
+          {state.text}
+        </ChatComponentLineText>
+        <AgentDisclosureChevron direction="end" />
+      </AgentDisclosureTrigger>
+      <AgentDisclosurePanel className="cn-agent-line-panel">
+        <View className="cn-chat-component-rail-body">
           <ChatComponentView step={step} entry={entry} />
-        </Trace>
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
+        </View>
+      </AgentDisclosurePanel>
+    </AgentDisclosure>
   )
 }
 

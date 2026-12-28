@@ -2,6 +2,13 @@
 
 Status: done (2026-12-19). Recording real adapter runs waits for approval, since they're paid.
 
+> **Redrawn on 2026-12-27.** A reply now only grows at its end, which reverses three choices below. DESIGN.md (AI and chat) and the component pages hold the current rules; the mock-up and the text here show the first version.
+>
+> - **Decision 2, live edge:** every step stays in view while the agent works, and the work folds once the next message is sent. `liveEdge` and `collapseOnComplete` still do it the old way.
+> - **Decision 4, narration:** Thread's default is `interleaved`, so what the agent says stays in the reply.
+> - **"Approvals wait in the composer":** they wait at the end of the reply and the composer stays, so typing answers them. `approvals="composer"` still puts them in its place.
+> - **The rail, step icons and header counts** are gone, and the plan, queue, goal and background tasks share one line over the composer (`ThreadActivity`).
+
 Interactive mock-up of every scenario: [ai-thread.html](ai-thread.html). Existing components are the real ones through `@fabricator-ui/html`; Trace, Reasoning, Chain of Thought and the Thread chrome are drawn by hand to this plan. Pick a scenario and a state, switch Desktop and Phone, Dark and Light; sending, queueing, Stop, Edit, Retry, the pagers, earlier steps, Allow once and Apply all work. The "Custom components" scenario plays an image generator and a film player made by an app: choosing a take, notes as chips, versions, the panel, the docked player and the fallbacks.
 
 ## Goal and scope

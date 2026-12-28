@@ -1,1 +1,4 @@
-{}
+{
+  "lib/canvas-wireframe-elements.ts": "Printed as the app's own code. ui/canvas-markup.tsx lists each class for the package's drawing, which canvas-markup-classes.test.ts checks.",
+  "lib/canvas-wireframe-model.ts": "Printed as the app's own code. ui/canvas-markup.tsx lists each class for the package's drawing, which canvas-markup-classes.test.ts checks."
+}

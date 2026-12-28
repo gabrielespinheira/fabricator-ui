@@ -82,13 +82,13 @@ describe("Chat Input corners", () => {
   const rule = (name: string) =>
     css.match(new RegExp(`\\.${name} \\{\\s*@apply ([^;]*);`))?.[1] ?? ""
 
-  it("puts the controls on the wrap corner, at most a circle", () => {
+  it("puts the controls a step past a Button, at most half their height", () => {
     const card = rule("cn-chat-input")
     expect(card).toContain(
-      "[--chat-input-control-radius:min(var(--radius-wrap),var(--density-36)/2)]"
+      "[--chat-input-control-radius:min(var(--radius-wrap),calc(var(--radius-control)*1.5),var(--density-36)/2)]"
     )
     expect(card).toContain(
-      "data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),var(--density-32)/2)]"
+      "data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),calc(var(--radius-control)*1.5),var(--density-32)/2)]"
     )
   })
 

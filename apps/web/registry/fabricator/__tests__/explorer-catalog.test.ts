@@ -14,15 +14,15 @@ it("lists a web family and block without requiring native preview ownership", ()
     webFamily,
     { name: "sonner", type: "registry:ui" },
     { name: "fabricator-root", type: "registry:ui" },
-    { name: "sign-in-01", title: "Sign in", type: "registry:block" },
+    { name: "auth-01", title: "Authentication", type: "registry:block" },
     { name: "utils", type: "registry:lib" },
   ])
 
-  expect(items.map(({ name }) => name)).toEqual(["kanban", "sign-in-01"])
-  expect(items[0]).toMatchObject({
+  expect(items.map(({ name }) => name)).toEqual(["auth-01", "kanban"])
+  expect(items[0]).toMatchObject({ group: "Blocks", title: "Authentication" })
+  expect(items[1]).toMatchObject({
     name: "kanban",
     title: "Kanban",
     type: "registry:component",
   })
-  expect(items[1]).toMatchObject({ group: "Blocks", title: "Sign in" })
 })

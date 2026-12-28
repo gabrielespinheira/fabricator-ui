@@ -32,7 +32,7 @@ Waiting is not empty: an empty state shows only after a load finished with nothi
 | Not allowed       | Never for this person: left out. Not yet: disabled, with the reason in a description or tooltip and the way to fix it           |
 | Before            | Checks that block and checks that warn, listed next to the action, each linking to its fix                                      |
 | Commit            | Reversible: act at once. Irreversible: `AlertDialog`                                                                            |
-| Pending           | The control that started it: `Spinner` in the icon's place, "-ing" label, same width. Past a few seconds, say what is happening |
+| Pending           | The control that started it, at the same size: `loading` on the `Button`, same label. Past a few seconds, say what is happening |
 | Long running      | Leaves the dialog: a `Progress` row with words and time left, "You can leave this page", Cancel, and a toast when it ends       |
 | Success           | The result itself, in place. A toast with Undo when it can be undone. A success screen only ends a flow                         |
 | Invalid           | Red ring and message at the field, focus to the first one, everything typed kept                                                |

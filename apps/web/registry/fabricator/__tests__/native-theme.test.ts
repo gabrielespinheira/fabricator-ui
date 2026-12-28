@@ -35,15 +35,15 @@ describe("getNativeTheme at the default look", () => {
   it("matches the website in light mode", () => {
     const { colors } = getNativeTheme("light", DEFAULT_LOOK)
     expect(colors).toMatchObject({
-      frame: "#ededed",
-      main: "#fafafa",
-      panel: "#fafafa",
+      frame: "#e6e6e6",
+      main: "#f3f3f3",
+      panel: "#f3f3f3",
       popover: "#ffffff",
       foreground: "#171717",
-      muted: "#666666",
-      mutedOnFrame: "#585858",
+      muted: "#4f4f4f",
+      mutedOnFrame: "#434343",
       primary: "#171717",
-      primaryForeground: "#fafafa",
+      primaryForeground: "#ffffff",
       hover: "rgba(0, 0, 0, 0.04)",
       active: "rgba(0, 0, 0, 0.07)",
       border: "rgba(23, 23, 23, 0.12)",
@@ -56,12 +56,12 @@ describe("getNativeTheme at the default look", () => {
       frame: "#0d0d0d",
       main: "#171717",
       panel: "#171717",
-      popover: "#252525",
+      popover: "#232323",
       foreground: "#f5f5f5",
-      muted: "#bababa",
-      mutedOnFrame: "#bababa",
+      muted: "#bcbcbc",
+      mutedOnFrame: "#bcbcbc",
       primary: "#f5f5f5",
-      primaryForeground: "#171717",
+      primaryForeground: "#000000",
       hover: "rgba(255, 255, 255, 0.06)",
       active: "rgba(255, 255, 255, 0.1)",
       border: "rgba(245, 245, 245, 0.12)",
@@ -80,7 +80,7 @@ describe("getNativeTheme at the default look", () => {
     expect(getNativeTheme("light", DEFAULT_LOOK).colors.scrim).toBe(
       "rgba(0, 0, 0, 0.4)"
     )
-    expect(colors.placeholder).toBe("rgba(30, 30, 30, 0.5)")
+    expect(colors.placeholder).toBe("rgba(29, 29, 29, 0.5)")
   })
 
   it("resolves shadows to values React Native can read", () => {
@@ -99,7 +99,7 @@ describe("getNativeTheme at the default look", () => {
     }
   })
 
-  it("takes the radius scale, Squircle's by default", () => {
+  it("takes the radius scale, Medium's by default", () => {
     expect(getNativeTheme("light", DEFAULT_LOOK).radius).toMatchObject({
       sm: 6,
       md: 8,
@@ -107,8 +107,8 @@ describe("getNativeTheme at the default look", () => {
       xl: 14,
     })
     expect(
-      getNativeTheme("light", { ...DEFAULT_LOOK, radius: "rounded" }).radius
-    ).toMatchObject({ sm: 4.8, md: 6.4, lg: 8, xl: 11.2 })
+      getNativeTheme("light", { ...DEFAULT_LOOK, radius: "small" }).radius
+    ).toMatchObject({ lg: 4 })
   })
 
   it("takes the default density", () => {
@@ -116,7 +116,7 @@ describe("getNativeTheme at the default look", () => {
     expect(theme.space[30]).toBe(30)
     expect(theme.text[13]).toBe(13)
     expect(theme.icon[16]).toBe(16)
-    expect(theme.compact.space[36]).toBe(28)
+    expect(theme.compact.space[36]).toBe(32)
     expect(theme.spacious.space[36]).toBe(44)
   })
 
@@ -147,12 +147,13 @@ describe("getNativeTheme with a look", () => {
     expect(getNativeTheme("light", tinted).colors).toMatchObject({
       main: "#e9f6fb",
       panel: "#e9f6fb",
-      popover: "#edf8fc",
-      frame: "#dce9ed",
-      muted: "#626262",
-      mutedOnFrame: "#545454",
+      popover: "#f0fbff",
+      // Chrome rounds this one to #dce9ee, a step away in one channel.
+      frame: "#dde9ee",
+      muted: "#4f4f4f",
+      mutedOnFrame: "#434343",
       foreground: "#171717",
-      placeholder: "rgba(229, 241, 245, 0.5)",
+      placeholder: "rgba(228, 240, 244, 0.5)",
     })
   })
 
@@ -160,24 +161,25 @@ describe("getNativeTheme with a look", () => {
     expect(getNativeTheme("dark", tinted).colors).toMatchObject({
       main: "#041a21",
       panel: "#041a21",
-      popover: "#15282e",
+      popover: "#12262c",
       frame: "#021014",
-      muted: "#bababa",
-      mutedOnFrame: "#bababa",
+      muted: "#bcbcbc",
+      mutedOnFrame: "#bcbcbc",
       foreground: "#f5f5f5",
-      placeholder: "rgba(12, 33, 40, 0.5)",
+      placeholder: "rgba(11, 32, 39, 0.5)",
     })
   })
 
   it("follows the primary colour", () => {
     expect(getNativeTheme("light", tinted).colors).toMatchObject({
       primary: "#1957bb",
-      primaryForeground: "#fafafa",
+      primaryForeground: "#ffffff",
     })
-    const dark = getNativeTheme("dark", tinted).colors
-    expect(dark.primaryForeground).toBe("#171717")
-    // Chrome rounds this one to #79abfc, a step away in one channel.
-    expect(dark.primary).toBe("#7aabfc")
+    // A fill is its seed in both modes.
+    expect(getNativeTheme("dark", tinted).colors).toMatchObject({
+      primary: "#1957bb",
+      primaryForeground: "#ffffff",
+    })
   })
 
   it("follows the density", () => {
@@ -185,13 +187,13 @@ describe("getNativeTheme with a look", () => {
     expect(theme.space[30]).toBe(38)
     expect(theme.text[13]).toBe(15)
     expect(theme.icon[16]).toBe(18)
-    expect(theme.compact.space[36]).toBe(28)
+    expect(theme.compact.space[36]).toBe(32)
   })
 
   it("follows the radius", () => {
     expect(
-      getNativeTheme("light", look({ radius: "pill" })).radius
-    ).toMatchObject({ lg: 12, control: 18, surface: 22 })
+      getNativeTheme("light", look({ radius: "xlarge" })).radius
+    ).toMatchObject({ lg: 14, surface: 20, panel: 32 })
   })
 
   it("follows the motion speed, off included", () => {
@@ -208,12 +210,12 @@ describe("getLookFromUrl", () => {
   it("reads the website's look params", () => {
     expect(
       getLookFromUrl(
-        "fabricator-ui://look?surface=220_0.035&shape=pill&motion=smooth&density=spacious"
+        "fabricator-ui://look?surface=220_0.035&radius=xlarge&motion=smooth&density=spacious"
       )
     ).toEqual({
       ...DEFAULT_LOOK,
       surface: { hue: 220, chroma: 0.035 },
-      radius: "pill",
+      radius: "xlarge",
       motion: "smooth",
       density: "spacious",
     })
@@ -240,7 +242,7 @@ describe("getLookFromUrl", () => {
         "app.fabricator-ui.mobile://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"
       )
     ).toBeNull()
-    expect(getLookFromUrl("fabricator-ui://look?shape=star")).toBeNull()
+    expect(getLookFromUrl("fabricator-ui://look?radius=star")).toBeNull()
   })
 })
 

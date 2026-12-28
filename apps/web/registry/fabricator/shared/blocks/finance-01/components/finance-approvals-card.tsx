@@ -90,7 +90,7 @@ export function FinanceApprovalsCard({
         className="@container/approvals flex flex-1 flex-col px-[calc(var(--card-spacing)-var(--density-12))] outline-none"
       >
         {approvals.length === 0 ? (
-          <Empty className="flex-1 py-(--density-24)">
+          <Empty className="flex-1 py-(--density-gap-24)">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <IconPlaceholder

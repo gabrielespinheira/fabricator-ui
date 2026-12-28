@@ -22,11 +22,15 @@ import { Text } from "@/registry/native/ui/text"
 
 type Team = { value: string; label: string; dot: string }
 
-const design: Team = { value: "design", label: "Design", dot: "bg-destructive" }
+const design: Team = {
+  value: "design",
+  label: "Design",
+  dot: "bg-destructive-mark",
+}
 const engineering: Team = {
   value: "engineering",
   label: "Engineering",
-  dot: "bg-info",
+  dot: "bg-info-mark",
 }
 
 const TEAMS = [
@@ -35,14 +39,14 @@ const TEAMS = [
     items: [
       design,
       engineering,
-      { value: "product", label: "Product", dot: "bg-warning" },
-      { value: "research", label: "Research", dot: "bg-primary" },
+      { value: "product", label: "Product", dot: "bg-warning-mark" },
+      { value: "research", label: "Research", dot: "bg-primary-mark" },
     ],
   },
   {
     value: "Business teams",
     items: [
-      { value: "marketing", label: "Marketing", dot: "bg-success" },
+      { value: "marketing", label: "Marketing", dot: "bg-success-mark" },
       { value: "operations", label: "Operations", dot: "bg-muted-foreground" },
     ],
   },

@@ -22,6 +22,7 @@ import {
 } from "@/registry/fabricator/color-roles"
 import { DENSITY_NAMES } from "@/registry/fabricator/density"
 import { MOTION_SPEED_NAMES } from "@/registry/fabricator/motion"
+import { RADIUS_SIZES } from "@/registry/fabricator/radius"
 
 function fakeStorage(stored: unknown) {
   return {
@@ -30,14 +31,14 @@ function fakeStorage(stored: unknown) {
   }
 }
 
-/** Runs the before-paint script and returns the shape it set on <html>. */
-function runBeforePaintShape(stored: unknown) {
+/** Runs the before-paint script and returns the radius it set on <html>. */
+function runBeforePaintRadius(stored: unknown) {
   const dataset: Record<string, string> = {}
   runInNewContext(SITE_SETTINGS_SCRIPT, {
     localStorage: fakeStorage(stored),
     document: { documentElement: { dataset, style: { setProperty() {} } } },
   })
-  return dataset.shape
+  return dataset.radius
 }
 
 /** Runs the before-paint script and returns the properties it set on <html>. */
@@ -75,9 +76,25 @@ describe("site settings", () => {
     ).toEqual({
       "--primary-hue": "260",
       "--primary-chroma": "0.12",
+      "--primary-lightness": "0.48",
       "--destructive-hue": "15",
       "--destructive-chroma": "0.1",
+      "--destructive-lightness": "0.48",
     })
+  })
+
+  it("moves a stored old default to the new one, before paint and after", async () => {
+    const stored = {
+      colors: {
+        info: { hue: 260, chroma: 0.18 },
+        warning: { hue: 70, chroma: 0.1 },
+      },
+    }
+    expect(runBeforePaint(stored)).toEqual({})
+    vi.stubGlobal("window", {})
+    vi.stubGlobal("localStorage", fakeStorage(stored))
+    const { getSiteSettings: read } = await import("@/lib/site-settings")
+    expect(read().colors).toEqual(ROLE_DEFAULTS)
   })
 
   it("skips invalid colours before paint", () => {
@@ -99,10 +116,10 @@ describe("site settings", () => {
       fakeStorage({ colors: { primary: { hue: 190, chroma: 1 } } })
     )
     const { getSiteSettings: read } = await import("@/lib/site-settings")
-    expect(read().colors).toEqual({
-      ...ROLE_DEFAULTS,
-      primary: { hue: 190, chroma: roleMaxChroma(190) },
-    })
+    const { primary, ...others } = read().colors
+    expect({ primary: ROLE_DEFAULTS.primary, ...others }).toEqual(ROLE_DEFAULTS)
+    expect(primary.hue).toBe(190)
+    expect(primary.chroma).toBeCloseTo(roleMaxChroma(190), 2)
   })
 
   it("offers presets each role can hold, its default among them", () => {
@@ -208,31 +225,32 @@ describe("icon pack", () => {
   })
 })
 
-describe("shape", () => {
-  it("defaults to Squircle", () => {
-    expect(DEFAULT_SITE_SETTINGS.radius).toBe("squircle")
-    expect(resolveStoredRadius({})).toBe("squircle")
+describe("radius", () => {
+  it("defaults to Medium", () => {
+    expect(DEFAULT_SITE_SETTINGS.radius).toBe("medium")
+    expect(resolveStoredRadius({})).toBe("medium")
+    expect(resolveStoredRadius({ radius: "star" })).toBe("medium")
   })
 
-  it("moves a stored Rounded to Squircle: it was the old default", () => {
-    expect(resolveStoredRadius({ radius: "rounded" })).toBe("squircle")
+  it("moves a stored shape to the size that replaced it", () => {
+    expect(resolveStoredRadius({ radius: "rounded" })).toBe("medium")
+    expect(resolveStoredRadius({ radius: "squircle" })).toBe("medium")
+    expect(resolveStoredRadius({ radius: "pill" })).toBe("xlarge")
   })
 
-  it("keeps a Rounded chosen since then, and any other choice", () => {
-    expect(resolveStoredRadius({ radius: "rounded", shapeVersion: 2 })).toBe(
-      "rounded"
-    )
-    expect(resolveStoredRadius({ radius: "pill" })).toBe("pill")
-    expect(resolveStoredRadius({ radius: "star" })).toBe("squircle")
-  })
-
-  it("sets the same shape before paint", () => {
-    expect(runBeforePaintShape({})).toBe("squircle")
-    expect(runBeforePaintShape({ radius: "rounded" })).toBe("squircle")
-    expect(
-      runBeforePaintShape({ radius: "rounded", shapeVersion: 2 })
-    ).toBeUndefined()
-    expect(runBeforePaintShape({ radius: "pill" })).toBe("pill")
-    expect(runBeforePaintShape({ radius: "star" })).toBe("squircle")
+  it("sets the same radius before paint, and nothing for the default", () => {
+    for (const radius of [
+      undefined,
+      "star",
+      "rounded",
+      "squircle",
+      "pill",
+      ...RADIUS_SIZES,
+    ]) {
+      const resolved = resolveStoredRadius({ radius })
+      expect(runBeforePaintRadius({ radius })).toBe(
+        resolved === "medium" ? undefined : resolved
+      )
+    }
   })
 })

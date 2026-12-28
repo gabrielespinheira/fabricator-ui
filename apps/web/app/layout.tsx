@@ -122,7 +122,7 @@ export default function RootLayout({
         <ThemeProvider>
           <ActiveThemeProvider>
             <NuqsAdapter>
-              <TooltipProvider delay={0}>
+              <TooltipProvider>
                 {children}
                 <Toaster position="top-center" />
                 <BaseToaster />

@@ -62,6 +62,11 @@ jobs:
           bun run html:build
           bash ../../scripts/check-generated-output.sh html:build
           bun run html:smoke
+      # Counts and sizes, never milliseconds, so a busy runner can't fail it:
+      # elements an insert restyles, elements and commits each control mounts
+      # with, and what a loading state moves (nothing).
+      - name: Rendering cost stays within its budgets
+        run: bun run --cwd apps/web perf page controls contexts spinner loading
       # The web typecheck peaks near 5.5 GB; all tasks at
       # once starved the 16 GB hosted runner until it lost contact.
       - name: Format, lint, typecheck

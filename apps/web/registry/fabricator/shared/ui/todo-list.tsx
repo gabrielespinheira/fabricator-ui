@@ -1,12 +1,13 @@
 "use client"
 
-// Todo List: the agent's plan for this run, as a lifted agent card. Folded,
-// it is one 40px row: a ring that fills as tasks finish, the title, the task
-// the agent is on, and "2 of 5". Open, each task has a mark that moves from
-// a ring to a spinner to a check; the current task is lit and shimmers by its
-// active form, done ones step back to grey, cancelled ones are struck
+// Todo List: the agent's plan for this run. In a message it's a plain list
+// (`variant="plain"`): a mark and a name per task, no card around them. On its
+// own it's a lifted agent card that folds to one 40px row: a ring that fills
+// as tasks finish, the title, the task the agent is on, and "2 of 5". Each
+// mark moves from a ring to a spinner to a check; the current task shimmers
+// by its active form, done ones step back to grey, cancelled ones are struck
 // through. The list never reorders, keeps the current task in view past
-// eight, and folds to "Plan done" once every task is finished.
+// eight, and the card folds to "Plan done" once every task is finished.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -31,6 +32,8 @@ import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 
 type TodoListProps = Omit<React.ComponentProps<"div">, "title"> & {
   items: readonly TodoItem[]
+  /** `plain` is the list alone, for a message; `card` adds the fold. */
+  variant?: "card" | "plain"
   /** The card's name. "Plan" by default. */
   title?: React.ReactNode
   /** The agent is still writing the plan: skeleton rows under "Planning". */
@@ -49,6 +52,7 @@ type TodoListProps = Omit<React.ComponentProps<"div">, "title"> & {
 
 function TodoList({
   items,
+  variant = "card",
   title = "Plan",
   planning = false,
   stopped = false,
@@ -84,6 +88,28 @@ function TodoList({
       list.scrollTop += row.bottom - bounds.bottom
     }
   }, [progress.currentId])
+
+  if (variant === "plain") {
+    return (
+      <div
+        data-slot="todo-list"
+        data-variant="plain"
+        data-status={status}
+        className={cn("cn-todo-list-plain", className)}
+        {...props}
+      >
+        <TodoListItems
+          ref={listRef}
+          items={items}
+          planning={planning}
+          currentId={progress.currentId}
+        />
+        <span className="sr-only" aria-live="polite">
+          {announcement}
+        </span>
+      </div>
+    )
+  }
 
   const focus = planning ? undefined : getTodoFocus(items, stopped)
   const summary = [
@@ -175,39 +201,58 @@ function TodoList({
       </div>
       <AgentDisclosurePanel>
         <div className="cn-todo-list-body">
-          <ol
+          <TodoListItems
             ref={listRef}
-            data-slot="todo-list-items"
-            className="cn-todo-list-items flex flex-col"
-          >
-            {planning
-              ? ["70%", "52%"].map((width) => (
-                  <li
-                    key={width}
-                    aria-hidden
-                    className="cn-todo-list-item flex items-center"
-                  >
-                    <AgentStatusIcon status="pending" label="" />
-                    <Skeleton
-                      className="cn-todo-list-skeleton"
-                      style={{ width }}
-                    />
-                  </li>
-                ))
-              : items.map((item) => (
-                  <TodoListItem
-                    key={getTodoId(item)}
-                    item={item}
-                    isCurrent={getTodoId(item) === progress.currentId}
-                  />
-                ))}
-          </ol>
+            items={items}
+            planning={planning}
+            currentId={progress.currentId}
+          />
         </div>
       </AgentDisclosurePanel>
       <span className="sr-only" aria-live="polite">
         {announcement}
       </span>
     </AgentDisclosure>
+  )
+}
+
+/** The tasks, or skeleton rows while the plan is being written. */
+function TodoListItems({
+  ref,
+  items,
+  planning,
+  currentId,
+}: {
+  ref: React.Ref<HTMLOListElement>
+  items: readonly TodoItem[]
+  planning: boolean
+  currentId?: string
+}) {
+  return (
+    <ol
+      ref={ref}
+      data-slot="todo-list-items"
+      className="cn-todo-list-items flex flex-col"
+    >
+      {planning
+        ? ["70%", "52%", "61%"].map((width) => (
+            <li
+              key={width}
+              aria-hidden
+              className="cn-todo-list-item flex items-center"
+            >
+              <AgentStatusIcon status="pending" label="" />
+              <Skeleton className="cn-todo-list-skeleton" style={{ width }} />
+            </li>
+          ))
+        : items.map((item) => (
+            <TodoListItem
+              key={getTodoId(item)}
+              item={item}
+              isCurrent={getTodoId(item) === currentId}
+            />
+          ))}
+    </ol>
   )
 }
 
@@ -284,7 +329,7 @@ function TodoListProgress({
       ) : (
         <span
           className="cn-todo-list-progress-fill block h-full"
-          style={{ width: `${share}%` }}
+          style={{ "--meter-fill": `${share}%` } as React.CSSProperties}
         />
       )}
     </div>
@@ -327,7 +372,7 @@ function TodoListItem({
   ...props
 }: Omit<React.ComponentProps<"li">, "children"> & {
   item: TodoItem
-  /** The task the agent is on; it's lit and stays in view. */
+  /** The task the agent is on; it stays in view. */
   isCurrent?: boolean
 }) {
   const status = getTodoStatus(item.status)

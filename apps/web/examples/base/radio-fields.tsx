@@ -59,7 +59,7 @@ export function RadioFields() {
           </Field>
         </RadioGroup>
       </FieldSet>
-      <RadioGroup className="gap-6">
+      <RadioGroup className="gap-(--density-gap-24)">
         <Field orientation="horizontal">
           <RadioGroupItem value="option1" id="radio-content-1" />
           <FieldContent>
@@ -82,7 +82,7 @@ export function RadioFields() {
           </FieldContent>
         </Field>
       </RadioGroup>
-      <RadioGroup className="gap-3">
+      <RadioGroup className="gap-(--density-gap-12)">
         <FieldLabel htmlFor="radio-title-1">
           <Field orientation="horizontal">
             <RadioGroupItem value="title1" id="radio-title-1" />

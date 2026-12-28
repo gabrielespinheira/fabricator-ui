@@ -281,7 +281,7 @@ function Workspace({ root }: { root: HTMLDivElement }) {
           <SidebarHeader className="flex-row items-center gap-(--density-8) ps-(--density-16)">
             <SparklesIcon
               aria-hidden
-              className="size-(--density-icon-16) text-primary"
+              className="size-(--density-icon-16) text-primary-mark"
             />
             <span className="truncate text-(length:--type-lg-size) leading-(--type-lg-leading) font-semibold">
               Fabricator AI

@@ -6,9 +6,17 @@ import {
   AlarmClockIcon as FabricatorAlarmClockIcon,
   AlertCircleIcon as FabricatorAlertCircleIcon,
   AlertTriangleIcon as FabricatorAlertTriangleIcon,
+  AlignCenterHorizontalIcon as FabricatorAlignCenterHorizontalIcon,
   AlignCenterIcon as FabricatorAlignCenterIcon,
+  AlignCenterVerticalIcon as FabricatorAlignCenterVerticalIcon,
+  AlignEndHorizontalIcon as FabricatorAlignEndHorizontalIcon,
+  AlignEndVerticalIcon as FabricatorAlignEndVerticalIcon,
+  AlignHorizontalSpaceAroundIcon as FabricatorAlignHorizontalSpaceAroundIcon,
   AlignLeftIcon as FabricatorAlignLeftIcon,
   AlignRightIcon as FabricatorAlignRightIcon,
+  AlignStartHorizontalIcon as FabricatorAlignStartHorizontalIcon,
+  AlignStartVerticalIcon as FabricatorAlignStartVerticalIcon,
+  AlignVerticalSpaceAroundIcon as FabricatorAlignVerticalSpaceAroundIcon,
   AppWindowIcon as FabricatorAppWindowIcon,
   ArchiveIcon as FabricatorArchiveIcon,
   ArrowDownIcon as FabricatorArrowDownIcon,
@@ -27,6 +35,7 @@ import {
   BanknoteIcon as FabricatorBanknoteIcon,
   BellIcon as FabricatorBellIcon,
   BellOffIcon as FabricatorBellOffIcon,
+  BetweenHorizontalStartIcon as FabricatorBetweenHorizontalStartIcon,
   BluetoothIcon as FabricatorBluetoothIcon,
   Bold as FabricatorBold,
   BoldIcon as FabricatorBoldIcon,
@@ -48,6 +57,8 @@ import {
   CalendarIcon as FabricatorCalendarIcon,
   CalendarPlusIcon as FabricatorCalendarPlusIcon,
   CaptionsIcon as FabricatorCaptionsIcon,
+  CarIcon as FabricatorCarIcon,
+  CaseSensitiveIcon as FabricatorCaseSensitiveIcon,
   ChartBarIcon as FabricatorChartBarIcon,
   ChartColumnIcon as FabricatorChartColumnIcon,
   ChartLineIcon as FabricatorChartLineIcon,
@@ -84,8 +95,11 @@ import {
   CloudRainIcon as FabricatorCloudRainIcon,
   CloudSunIcon as FabricatorCloudSunIcon,
   CodeIcon as FabricatorCodeIcon,
+  CodeXmlIcon as FabricatorCodeXmlIcon,
+  CoffeeIcon as FabricatorCoffeeIcon,
   CogIcon as FabricatorCogIcon,
   Columns3Icon as FabricatorColumns3Icon,
+  ContrastIcon as FabricatorContrastIcon,
   CopyIcon as FabricatorCopyIcon,
   CornerDownRightIcon as FabricatorCornerDownRightIcon,
   CreditCardIcon as FabricatorCreditCardIcon,
@@ -94,9 +108,11 @@ import {
   DotIcon as FabricatorDotIcon,
   DownloadIcon as FabricatorDownloadIcon,
   EllipsisIcon as FabricatorEllipsisIcon,
+  EraserIcon as FabricatorEraserIcon,
   ExternalLinkIcon as FabricatorExternalLinkIcon,
   EyeIcon as FabricatorEyeIcon,
   EyeOffIcon as FabricatorEyeOffIcon,
+  FileCode2Icon as FabricatorFileCode2Icon,
   FileCodeIcon as FabricatorFileCodeIcon,
   FileDiffIcon as FabricatorFileDiffIcon,
   FileIcon as FabricatorFileIcon,
@@ -114,14 +130,18 @@ import {
   FolderOpenIcon as FabricatorFolderOpenIcon,
   FolderPlusIcon as FabricatorFolderPlusIcon,
   FolderSearchIcon as FabricatorFolderSearchIcon,
+  FoldVerticalIcon as FabricatorFoldVerticalIcon,
   ForwardIcon as FabricatorForwardIcon,
   FrameIcon as FabricatorFrameIcon,
   GalleryVerticalEndIcon as FabricatorGalleryVerticalEndIcon,
   GaugeIcon as FabricatorGaugeIcon,
+  GiftIcon as FabricatorGiftIcon,
   GitBranchIcon as FabricatorGitBranchIcon,
   GlobeIcon as FabricatorGlobeIcon,
   GripVerticalIcon as FabricatorGripVerticalIcon,
   GroupIcon as FabricatorGroupIcon,
+  HandIcon as FabricatorHandIcon,
+  HardDriveIcon as FabricatorHardDriveIcon,
   HashIcon as FabricatorHashIcon,
   Heading1Icon as FabricatorHeading1Icon,
   Heading2Icon as FabricatorHeading2Icon,
@@ -129,8 +149,12 @@ import {
   Heading4Icon as FabricatorHeading4Icon,
   Heading5Icon as FabricatorHeading5Icon,
   Heading6Icon as FabricatorHeading6Icon,
+  HeadingIcon as FabricatorHeadingIcon,
+  HeartIcon as FabricatorHeartIcon,
   HelpCircle as FabricatorHelpCircle,
   HelpCircleIcon as FabricatorHelpCircleIcon,
+  HexagonIcon as FabricatorHexagonIcon,
+  HighlighterIcon as FabricatorHighlighterIcon,
   HistoryIcon as FabricatorHistoryIcon,
   HomeIcon as FabricatorHomeIcon,
   HourglassIcon as FabricatorHourglassIcon,
@@ -145,6 +169,7 @@ import {
   ItalicIcon as FabricatorItalicIcon,
   KeyboardIcon as FabricatorKeyboardIcon,
   KeyboardOffIcon as FabricatorKeyboardOffIcon,
+  KeyRoundIcon as FabricatorKeyRoundIcon,
   LandmarkIcon as FabricatorLandmarkIcon,
   LanguagesIcon as FabricatorLanguagesIcon,
   LayersIcon as FabricatorLayersIcon,
@@ -153,6 +178,7 @@ import {
   LayoutIcon as FabricatorLayoutIcon,
   LibraryIcon as FabricatorLibraryIcon,
   LifeBuoyIcon as FabricatorLifeBuoyIcon,
+  LightbulbIcon as FabricatorLightbulbIcon,
   Link2Icon as FabricatorLink2Icon,
   LinkIcon as FabricatorLinkIcon,
   ListChecksIcon as FabricatorListChecksIcon,
@@ -160,6 +186,7 @@ import {
   ListFilterIcon as FabricatorListFilterIcon,
   ListIcon as FabricatorListIcon,
   ListOrderedIcon as FabricatorListOrderedIcon,
+  ListPlusIcon as FabricatorListPlusIcon,
   ListTodoIcon as FabricatorListTodoIcon,
   Loader2Icon as FabricatorLoader2Icon,
   LoaderIcon as FabricatorLoaderIcon,
@@ -172,10 +199,10 @@ import {
   MapIcon as FabricatorMapIcon,
   MapPinIcon as FabricatorMapPinIcon,
   MaximizeIcon as FabricatorMaximizeIcon,
+  MegaphoneIcon as FabricatorMegaphoneIcon,
   MergeIcon as FabricatorMergeIcon,
   MessageCircleDashedIcon as FabricatorMessageCircleDashedIcon,
   MessageCircleIcon as FabricatorMessageCircleIcon,
-  MessageCircleQuestionIcon as FabricatorMessageCircleQuestionIcon,
   MessageSquareIcon as FabricatorMessageSquareIcon,
   MicIcon as FabricatorMicIcon,
   MicOffIcon as FabricatorMicOffIcon,
@@ -186,6 +213,9 @@ import {
   MoreHorizontal as FabricatorMoreHorizontal,
   MoreHorizontalIcon as FabricatorMoreHorizontalIcon,
   MousePointer2Icon as FabricatorMousePointer2Icon,
+  MousePointerClickIcon as FabricatorMousePointerClickIcon,
+  MoveRightIcon as FabricatorMoveRightIcon,
+  MoveUpRightIcon as FabricatorMoveUpRightIcon,
   MusicIcon as FabricatorMusicIcon,
   NetworkIcon as FabricatorNetworkIcon,
   NewspaperIcon as FabricatorNewspaperIcon,
@@ -194,12 +224,15 @@ import {
   OctagonXIcon as FabricatorOctagonXIcon,
   PackageIcon as FabricatorPackageIcon,
   PaletteIcon as FabricatorPaletteIcon,
+  PanelBottomIcon as FabricatorPanelBottomIcon,
   PanelLeftCloseIcon as FabricatorPanelLeftCloseIcon,
   PanelLeftIcon as FabricatorPanelLeftIcon,
   PanelLeftOpenIcon as FabricatorPanelLeftOpenIcon,
+  PanelTopIcon as FabricatorPanelTopIcon,
   PaperclipIcon as FabricatorPaperclipIcon,
   PauseIcon as FabricatorPauseIcon,
   PencilIcon as FabricatorPencilIcon,
+  PenIcon as FabricatorPenIcon,
   PercentIcon as FabricatorPercentIcon,
   PhoneIcon as FabricatorPhoneIcon,
   PictureInPicture2Icon as FabricatorPictureInPicture2Icon,
@@ -227,6 +260,7 @@ import {
   RocketIcon as FabricatorRocketIcon,
   RotateCcwIcon as FabricatorRotateCcwIcon,
   RotateCwIcon as FabricatorRotateCwIcon,
+  Rows3Icon as FabricatorRows3Icon,
   SaveIcon as FabricatorSaveIcon,
   ScanIcon as FabricatorScanIcon,
   ScissorsIcon as FabricatorScissorsIcon,
@@ -235,8 +269,10 @@ import {
   SearchXIcon as FabricatorSearchXIcon,
   SendIcon as FabricatorSendIcon,
   SendToBackIcon as FabricatorSendToBackIcon,
+  ServerIcon as FabricatorServerIcon,
   Settings2Icon as FabricatorSettings2Icon,
   SettingsIcon as FabricatorSettingsIcon,
+  ShapesIcon as FabricatorShapesIcon,
   ShareIcon as FabricatorShareIcon,
   ShieldAlertIcon as FabricatorShieldAlertIcon,
   ShieldCheckIcon as FabricatorShieldCheckIcon,
@@ -249,12 +285,17 @@ import {
   SmartphoneIcon as FabricatorSmartphoneIcon,
   SmileIcon as FabricatorSmileIcon,
   SparklesIcon as FabricatorSparklesIcon,
+  SplineIcon as FabricatorSplineIcon,
   SplitIcon as FabricatorSplitIcon,
   SquareCheckIcon as FabricatorSquareCheckIcon,
   SquareCodeIcon as FabricatorSquareCodeIcon,
+  SquareDashedIcon as FabricatorSquareDashedIcon,
+  SquareDashedMousePointerIcon as FabricatorSquareDashedMousePointerIcon,
+  SquareFunctionIcon as FabricatorSquareFunctionIcon,
   SquareIcon as FabricatorSquareIcon,
   SquarePenIcon as FabricatorSquarePenIcon,
   SquareTerminalIcon as FabricatorSquareTerminalIcon,
+  StampIcon as FabricatorStampIcon,
   StarIcon as FabricatorStarIcon,
   StickyNoteIcon as FabricatorStickyNoteIcon,
   StrikethroughIcon as FabricatorStrikethroughIcon,
@@ -266,6 +307,7 @@ import {
   TelescopeIcon as FabricatorTelescopeIcon,
   TerminalIcon as FabricatorTerminalIcon,
   TextCursorInputIcon as FabricatorTextCursorInputIcon,
+  TextIcon as FabricatorTextIcon,
   TextQuoteIcon as FabricatorTextQuoteIcon,
   TextSearchIcon as FabricatorTextSearchIcon,
   ThumbsDownIcon as FabricatorThumbsDownIcon,
@@ -282,7 +324,9 @@ import {
   Underline as FabricatorUnderline,
   UnderlineIcon as FabricatorUnderlineIcon,
   Undo2Icon as FabricatorUndo2Icon,
+  UnfoldVerticalIcon as FabricatorUnfoldVerticalIcon,
   UngroupIcon as FabricatorUngroupIcon,
+  UnlinkIcon as FabricatorUnlinkIcon,
   UploadIcon as FabricatorUploadIcon,
   UserCheckIcon as FabricatorUserCheckIcon,
   UserIcon as FabricatorUserIcon,
@@ -297,13 +341,14 @@ import {
   WalletIcon as FabricatorWalletIcon,
   WandSparklesIcon as FabricatorWandSparklesIcon,
   WebhookIcon as FabricatorWebhookIcon,
+  WifiOffIcon as FabricatorWifiOffIcon,
   WorkflowIcon as FabricatorWorkflowIcon,
   WrenchIcon as FabricatorWrenchIcon,
   XIcon as FabricatorXIcon,
   ZapIcon as FabricatorZapIcon,
   ZoomInIcon as FabricatorZoomInIcon,
   ZoomOutIcon as FabricatorZoomOutIcon,
-} from "@fabricator-ui/icons"
+} from "@fabricator-ui/icons/themed"
 
 import { createSiteIcon } from "@/lib/site-icons-runtime"
 
@@ -337,6 +382,16 @@ export const AlertTriangleIcon = createSiteIcon(FabricatorAlertTriangleIcon, {
   phosphor: "WarningIcon",
   remixicon: "RiErrorWarningLine",
 })
+export const AlignCenterHorizontalIcon = createSiteIcon(
+  FabricatorAlignCenterHorizontalIcon,
+  {
+    lucide: "AlignCenterHorizontalIcon",
+    tabler: "IconLayoutAlignMiddle",
+    hugeicons: "AlignVerticalCenterIcon",
+    phosphor: "AlignCenterVerticalIcon",
+    remixicon: "RiAlignItemVerticalCenterLine",
+  }
+)
 export const AlignCenterIcon = createSiteIcon(FabricatorAlignCenterIcon, {
   lucide: "AlignCenterIcon",
   tabler: "IconAlignCenter",
@@ -344,6 +399,46 @@ export const AlignCenterIcon = createSiteIcon(FabricatorAlignCenterIcon, {
   phosphor: "TextAlignCenterIcon",
   remixicon: "RiAlignCenter",
 })
+export const AlignCenterVerticalIcon = createSiteIcon(
+  FabricatorAlignCenterVerticalIcon,
+  {
+    lucide: "AlignCenterVerticalIcon",
+    tabler: "IconLayoutAlignCenter",
+    hugeicons: "AlignHorizontalCenterIcon",
+    phosphor: "AlignCenterHorizontalIcon",
+    remixicon: "RiAlignItemHorizontalCenterLine",
+  }
+)
+export const AlignEndHorizontalIcon = createSiteIcon(
+  FabricatorAlignEndHorizontalIcon,
+  {
+    lucide: "AlignEndHorizontalIcon",
+    tabler: "IconLayoutAlignBottom",
+    hugeicons: "AlignBottomIcon",
+    phosphor: "AlignBottomIcon",
+    remixicon: "RiAlignItemBottomLine",
+  }
+)
+export const AlignEndVerticalIcon = createSiteIcon(
+  FabricatorAlignEndVerticalIcon,
+  {
+    lucide: "AlignEndVerticalIcon",
+    tabler: "IconLayoutAlignRight",
+    hugeicons: "AlignRightIcon",
+    phosphor: "AlignRightIcon",
+    remixicon: "RiAlignItemRightLine",
+  }
+)
+export const AlignHorizontalSpaceAroundIcon = createSiteIcon(
+  FabricatorAlignHorizontalSpaceAroundIcon,
+  {
+    lucide: "AlignHorizontalSpaceAroundIcon",
+    tabler: "IconLayoutDistributeVertical",
+    hugeicons: "AlignHorizontalSpaceAroundIcon",
+    phosphor: "ColumnsIcon",
+    remixicon: "RiLayoutColumnLine",
+  }
+)
 export const AlignLeftIcon = createSiteIcon(FabricatorAlignLeftIcon, {
   lucide: "AlignLeftIcon",
   tabler: "IconAlignLeft",
@@ -358,6 +453,36 @@ export const AlignRightIcon = createSiteIcon(FabricatorAlignRightIcon, {
   phosphor: "TextAlignRightIcon",
   remixicon: "RiAlignRight",
 })
+export const AlignStartHorizontalIcon = createSiteIcon(
+  FabricatorAlignStartHorizontalIcon,
+  {
+    lucide: "AlignStartHorizontalIcon",
+    tabler: "IconLayoutAlignTop",
+    hugeicons: "AlignTopIcon",
+    phosphor: "AlignTopIcon",
+    remixicon: "RiAlignItemTopLine",
+  }
+)
+export const AlignStartVerticalIcon = createSiteIcon(
+  FabricatorAlignStartVerticalIcon,
+  {
+    lucide: "AlignStartVerticalIcon",
+    tabler: "IconLayoutAlignLeft",
+    hugeicons: "AlignLeftIcon",
+    phosphor: "AlignLeftIcon",
+    remixicon: "RiAlignItemLeftLine",
+  }
+)
+export const AlignVerticalSpaceAroundIcon = createSiteIcon(
+  FabricatorAlignVerticalSpaceAroundIcon,
+  {
+    lucide: "AlignVerticalSpaceAroundIcon",
+    tabler: "IconLayoutDistributeHorizontal",
+    hugeicons: "AlignVerticalSpaceAroundIcon",
+    phosphor: "RowsIcon",
+    remixicon: "RiLayoutRowLine",
+  }
+)
 export const AppWindowIcon = createSiteIcon(FabricatorAppWindowIcon, {
   lucide: "AppWindowIcon",
   tabler: "IconAppWindow",
@@ -480,6 +605,16 @@ export const BellOffIcon = createSiteIcon(FabricatorBellOffIcon, {
   phosphor: "BellSlashIcon",
   remixicon: "RiNotificationOffLine",
 })
+export const BetweenHorizontalStartIcon = createSiteIcon(
+  FabricatorBetweenHorizontalStartIcon,
+  {
+    lucide: "BetweenHorizontalStartIcon",
+    tabler: "IconRowInsertBottom",
+    hugeicons: "ArrowDown01Icon",
+    phosphor: "RowsPlusBottomIcon",
+    remixicon: "RiInsertRowBottom",
+  }
+)
 export const BluetoothIcon = createSiteIcon(FabricatorBluetoothIcon, {
   lucide: "BluetoothIcon",
   tabler: "IconBluetooth",
@@ -621,10 +756,24 @@ export const CalendarPlusIcon = createSiteIcon(FabricatorCalendarPlusIcon, {
 })
 export const CaptionsIcon = createSiteIcon(FabricatorCaptionsIcon, {
   lucide: "CaptionsIcon",
-  tabler: "IconTextCaption",
-  hugeicons: "TextCheckIcon",
-  phosphor: "TextTIcon",
-  remixicon: "RiTextWrap",
+  tabler: "IconBadgeCc",
+  hugeicons: "ClosedCaptionIcon",
+  phosphor: "ClosedCaptioningIcon",
+  remixicon: "RiClosedCaptioningLine",
+})
+export const CarIcon = createSiteIcon(FabricatorCarIcon, {
+  lucide: "CarIcon",
+  tabler: "IconCar",
+  hugeicons: "Car01Icon",
+  phosphor: "CarIcon",
+  remixicon: "RiCarLine",
+})
+export const CaseSensitiveIcon = createSiteIcon(FabricatorCaseSensitiveIcon, {
+  lucide: "CaseSensitiveIcon",
+  tabler: "IconLetterCase",
+  hugeicons: "TextFontIcon",
+  phosphor: "TextAaIcon",
+  remixicon: "RiFontSize",
 })
 export const ChartBarIcon = createSiteIcon(FabricatorChartBarIcon, {
   lucide: "ChartBarIcon",
@@ -798,10 +947,6 @@ export const CircleHelpIcon = createSiteIcon(FabricatorCircleHelpIcon, {
 })
 export const CircleIcon = createSiteIcon(FabricatorCircleIcon, {
   lucide: "CircleIcon",
-  tabler: "IconCircle",
-  hugeicons: "CircleIcon",
-  phosphor: "CircleIcon",
-  remixicon: "RiCheckboxBlankCircleLine",
 })
 export const CircleStopIcon = createSiteIcon(FabricatorCircleStopIcon, {
   lucide: "CircleStopIcon",
@@ -878,6 +1023,20 @@ export const CodeIcon = createSiteIcon(FabricatorCodeIcon, {
   phosphor: "CodeIcon",
   remixicon: "RiCodeLine",
 })
+export const CodeXmlIcon = createSiteIcon(FabricatorCodeXmlIcon, {
+  lucide: "CodeXmlIcon",
+  tabler: "IconCode",
+  hugeicons: "SourceCodeIcon",
+  phosphor: "CodeIcon",
+  remixicon: "RiCodeSSlashLine",
+})
+export const CoffeeIcon = createSiteIcon(FabricatorCoffeeIcon, {
+  lucide: "CoffeeIcon",
+  tabler: "IconCoffee",
+  hugeicons: "CoffeeIcon",
+  phosphor: "CoffeeIcon",
+  remixicon: "RiCupLine",
+})
 export const CogIcon = createSiteIcon(FabricatorCogIcon, { lucide: "CogIcon" })
 export const Columns3Icon = createSiteIcon(FabricatorColumns3Icon, {
   lucide: "Columns3Icon",
@@ -885,6 +1044,13 @@ export const Columns3Icon = createSiteIcon(FabricatorColumns3Icon, {
   hugeicons: "LeftToRightListBulletIcon",
   phosphor: "ColumnsIcon",
   remixicon: "RiLayoutColumnLine",
+})
+export const ContrastIcon = createSiteIcon(FabricatorContrastIcon, {
+  lucide: "ContrastIcon",
+  tabler: "IconContrast",
+  hugeicons: "ContrastIcon",
+  phosphor: "CircleHalfIcon",
+  remixicon: "RiContrastLine",
 })
 export const CopyIcon = createSiteIcon(FabricatorCopyIcon, {
   lucide: "CopyIcon",
@@ -943,6 +1109,13 @@ export const EllipsisIcon = createSiteIcon(FabricatorEllipsisIcon, {
   phosphor: "DotsThreeIcon",
   remixicon: "RiMoreLine",
 })
+export const EraserIcon = createSiteIcon(FabricatorEraserIcon, {
+  lucide: "EraserIcon",
+  tabler: "IconEraser",
+  hugeicons: "EraserIcon",
+  phosphor: "EraserIcon",
+  remixicon: "RiEraserLine",
+})
 export const ExternalLinkIcon = createSiteIcon(FabricatorExternalLinkIcon, {
   lucide: "ExternalLinkIcon",
   tabler: "IconExternalLink",
@@ -963,6 +1136,13 @@ export const EyeOffIcon = createSiteIcon(FabricatorEyeOffIcon, {
   hugeicons: "ViewOffIcon",
   phosphor: "EyeSlashIcon",
   remixicon: "RiEyeOffLine",
+})
+export const FileCode2Icon = createSiteIcon(FabricatorFileCode2Icon, {
+  lucide: "FileCode2Icon",
+  tabler: "IconFileCode",
+  hugeicons: "FileScriptIcon",
+  phosphor: "FileCodeIcon",
+  remixicon: "RiHtml5Line",
 })
 export const FileCodeIcon = createSiteIcon(FabricatorFileCodeIcon, {
   lucide: "FileCodeIcon",
@@ -1044,6 +1224,13 @@ export const FlaskConicalIcon = createSiteIcon(FabricatorFlaskConicalIcon, {
   phosphor: "FlaskIcon",
   remixicon: "RiFlaskLine",
 })
+export const FoldVerticalIcon = createSiteIcon(FabricatorFoldVerticalIcon, {
+  lucide: "FoldVerticalIcon",
+  tabler: "IconFold",
+  hugeicons: "FoldVerticalIcon",
+  phosphor: "ArrowsInLineVerticalIcon",
+  remixicon: "RiCollapseVerticalLine",
+})
 export const FolderIcon = createSiteIcon(FabricatorFolderIcon, {
   lucide: "FolderIcon",
   tabler: "IconFolder",
@@ -1106,6 +1293,13 @@ export const GaugeIcon = createSiteIcon(FabricatorGaugeIcon, {
   phosphor: "GaugeIcon",
   remixicon: "RiDashboardLine",
 })
+export const GiftIcon = createSiteIcon(FabricatorGiftIcon, {
+  lucide: "GiftIcon",
+  tabler: "IconGift",
+  hugeicons: "GiftIcon",
+  phosphor: "GiftIcon",
+  remixicon: "RiGiftLine",
+})
 export const GitBranchIcon = createSiteIcon(FabricatorGitBranchIcon, {
   lucide: "GitBranchIcon",
   tabler: "IconGitBranch",
@@ -1133,6 +1327,20 @@ export const GroupIcon = createSiteIcon(FabricatorGroupIcon, {
   hugeicons: "GroupItemsIcon",
   phosphor: "SelectionPlusIcon",
   remixicon: "RiGroupLine",
+})
+export const HandIcon = createSiteIcon(FabricatorHandIcon, {
+  lucide: "HandIcon",
+  tabler: "IconHandStop",
+  hugeicons: "HandIcon",
+  phosphor: "HandIcon",
+  remixicon: "RiHand",
+})
+export const HardDriveIcon = createSiteIcon(FabricatorHardDriveIcon, {
+  lucide: "HardDriveIcon",
+  tabler: "IconServer2",
+  hugeicons: "HardDriveIcon",
+  phosphor: "HardDriveIcon",
+  remixicon: "RiHardDrive2Line",
 })
 export const HashIcon = createSiteIcon(FabricatorHashIcon, {
   lucide: "HashIcon",
@@ -1183,6 +1391,20 @@ export const Heading6Icon = createSiteIcon(FabricatorHeading6Icon, {
   phosphor: "TextHSixIcon",
   remixicon: "RiH6",
 })
+export const HeadingIcon = createSiteIcon(FabricatorHeadingIcon, {
+  lucide: "HeadingIcon",
+  tabler: "IconHeading",
+  hugeicons: "HeadingIcon",
+  phosphor: "TextHIcon",
+  remixicon: "RiHeading",
+})
+export const HeartIcon = createSiteIcon(FabricatorHeartIcon, {
+  lucide: "HeartIcon",
+  tabler: "IconBell",
+  hugeicons: "Notification02Icon",
+  phosphor: "HeartIcon",
+  remixicon: "RiHeartLine",
+})
 export const HelpCircle = createSiteIcon(FabricatorHelpCircle, {
   lucide: "HelpCircle",
   tabler: "IconHelpCircle",
@@ -1196,6 +1418,20 @@ export const HelpCircleIcon = createSiteIcon(FabricatorHelpCircleIcon, {
   hugeicons: "HelpCircleIcon",
   phosphor: "QuestionIcon",
   remixicon: "RiQuestionLine",
+})
+export const HexagonIcon = createSiteIcon(FabricatorHexagonIcon, {
+  lucide: "HexagonIcon",
+  tabler: "IconHexagon",
+  hugeicons: "HexagonIcon",
+  phosphor: "HexagonIcon",
+  remixicon: "RiHexagonLine",
+})
+export const HighlighterIcon = createSiteIcon(FabricatorHighlighterIcon, {
+  lucide: "HighlighterIcon",
+  tabler: "IconHighlight",
+  hugeicons: "HighlighterIcon",
+  phosphor: "HighlighterIcon",
+  remixicon: "RiMarkPenLine",
 })
 export const HistoryIcon = createSiteIcon(FabricatorHistoryIcon, {
   lucide: "HistoryIcon",
@@ -1277,6 +1513,13 @@ export const ItalicIcon = createSiteIcon(FabricatorItalicIcon, {
   phosphor: "TextItalicIcon",
   remixicon: "RiItalic",
 })
+export const KeyRoundIcon = createSiteIcon(FabricatorKeyRoundIcon, {
+  lucide: "KeyRoundIcon",
+  tabler: "IconKey",
+  hugeicons: "Key01Icon",
+  phosphor: "KeyIcon",
+  remixicon: "RiKey2Line",
+})
 export const KeyboardIcon = createSiteIcon(FabricatorKeyboardIcon, {
   lucide: "KeyboardIcon",
   tabler: "IconKeyboard",
@@ -1350,6 +1593,13 @@ export const LifeBuoyIcon = createSiteIcon(FabricatorLifeBuoyIcon, {
   phosphor: "LifebuoyIcon",
   remixicon: "RiLifebuoyLine",
 })
+export const LightbulbIcon = createSiteIcon(FabricatorLightbulbIcon, {
+  lucide: "LightbulbIcon",
+  tabler: "IconBulb",
+  hugeicons: "Idea01Icon",
+  phosphor: "LightbulbIcon",
+  remixicon: "RiLightbulbLine",
+})
 export const Link2Icon = createSiteIcon(FabricatorLink2Icon, {
   lucide: "Link2Icon",
   tabler: "IconLink",
@@ -1398,6 +1648,13 @@ export const ListOrderedIcon = createSiteIcon(FabricatorListOrderedIcon, {
   hugeicons: "LeftToRightListNumberIcon",
   phosphor: "ListNumbersIcon",
   remixicon: "RiListOrdered",
+})
+export const ListPlusIcon = createSiteIcon(FabricatorListPlusIcon, {
+  lucide: "ListPlusIcon",
+  tabler: "IconRowInsertBottom",
+  hugeicons: "PlusSignIcon",
+  phosphor: "ListPlusIcon",
+  remixicon: "RiInsertRowBottom",
 })
 export const ListTodoIcon = createSiteIcon(FabricatorListTodoIcon, {
   lucide: "ListTodoIcon",
@@ -1479,9 +1736,16 @@ export const MapPinIcon = createSiteIcon(FabricatorMapPinIcon, {
 export const MaximizeIcon = createSiteIcon(FabricatorMaximizeIcon, {
   lucide: "MaximizeIcon",
   tabler: "IconMaximize",
-  hugeicons: "PlusSignIcon",
-  phosphor: "PlusIcon",
-  remixicon: "RiAddLine",
+  hugeicons: "ArrowExpandIcon",
+  phosphor: "CornersOutIcon",
+  remixicon: "RiFullscreenLine",
+})
+export const MegaphoneIcon = createSiteIcon(FabricatorMegaphoneIcon, {
+  lucide: "MegaphoneIcon",
+  tabler: "IconSpeakerphone",
+  hugeicons: "Megaphone01Icon",
+  phosphor: "MegaphoneIcon",
+  remixicon: "RiMegaphoneLine",
 })
 export const MergeIcon = createSiteIcon(FabricatorMergeIcon, {
   lucide: "MergeIcon",
@@ -1507,16 +1771,6 @@ export const MessageCircleIcon = createSiteIcon(FabricatorMessageCircleIcon, {
   phosphor: "ChatCircleIcon",
   remixicon: "RiChat1Line",
 })
-export const MessageCircleQuestionIcon = createSiteIcon(
-  FabricatorMessageCircleQuestionIcon,
-  {
-    lucide: "MessageCircleQuestionIcon",
-    tabler: "IconMessageQuestion",
-    hugeicons: "MessageQuestionIcon",
-    phosphor: "ChatCircleIcon",
-    remixicon: "RiQuestionLine",
-  }
-)
 export const MessageSquareIcon = createSiteIcon(FabricatorMessageSquareIcon, {
   lucide: "MessageSquareIcon",
   tabler: "IconMessage",
@@ -1541,9 +1795,9 @@ export const MicOffIcon = createSiteIcon(FabricatorMicOffIcon, {
 export const MinimizeIcon = createSiteIcon(FabricatorMinimizeIcon, {
   lucide: "MinimizeIcon",
   tabler: "IconMinimize",
-  hugeicons: "MinusSignIcon",
-  phosphor: "MinusIcon",
-  remixicon: "RiSubtractLine",
+  hugeicons: "ArrowShrinkIcon",
+  phosphor: "CornersInIcon",
+  remixicon: "RiFullscreenExitLine",
 })
 export const MinusIcon = createSiteIcon(FabricatorMinusIcon, {
   lucide: "MinusIcon",
@@ -1587,6 +1841,30 @@ export const MousePointer2Icon = createSiteIcon(FabricatorMousePointer2Icon, {
   phosphor: "CursorIcon",
   remixicon: "RiCursorLine",
 })
+export const MousePointerClickIcon = createSiteIcon(
+  FabricatorMousePointerClickIcon,
+  {
+    lucide: "MousePointerClickIcon",
+    tabler: "IconHandClick",
+    hugeicons: "CursorPointer02Icon",
+    phosphor: "CursorClickIcon",
+    remixicon: "RiCursorLine",
+  }
+)
+export const MoveRightIcon = createSiteIcon(FabricatorMoveRightIcon, {
+  lucide: "MoveRightIcon",
+  tabler: "IconArrowNarrowRight",
+  hugeicons: "ArrowRight02Icon",
+  phosphor: "ArrowRightIcon",
+  remixicon: "RiArrowRightLine",
+})
+export const MoveUpRightIcon = createSiteIcon(FabricatorMoveUpRightIcon, {
+  lucide: "MoveUpRightIcon",
+  tabler: "IconArrowUpRight",
+  hugeicons: "ArrowUpRight01Icon",
+  phosphor: "ArrowUpRightIcon",
+  remixicon: "RiArrowRightUpLine",
+})
 export const MusicIcon = createSiteIcon(FabricatorMusicIcon, {
   lucide: "MusicIcon",
   tabler: "IconMusic",
@@ -1596,10 +1874,10 @@ export const MusicIcon = createSiteIcon(FabricatorMusicIcon, {
 })
 export const NetworkIcon = createSiteIcon(FabricatorNetworkIcon, {
   lucide: "NetworkIcon",
-  tabler: "IconHierarchy2",
+  tabler: "IconSitemap",
   hugeicons: "HierarchyIcon",
   phosphor: "TreeStructureIcon",
-  remixicon: "RiNodeTree",
+  remixicon: "RiMindMap",
 })
 export const NewspaperIcon = createSiteIcon(FabricatorNewspaperIcon, {
   lucide: "NewspaperIcon",
@@ -1623,6 +1901,10 @@ export const OctagonXIcon = createSiteIcon(FabricatorOctagonXIcon, {
 })
 export const PackageIcon = createSiteIcon(FabricatorPackageIcon, {
   lucide: "PackageIcon",
+  tabler: "IconPackage",
+  hugeicons: "PackageIcon",
+  phosphor: "PackageIcon",
+  remixicon: "RiBox3Line",
 })
 export const PaletteIcon = createSiteIcon(FabricatorPaletteIcon, {
   lucide: "PaletteIcon",
@@ -1630,6 +1912,13 @@ export const PaletteIcon = createSiteIcon(FabricatorPaletteIcon, {
   hugeicons: "PaintBoardIcon",
   phosphor: "PaletteIcon",
   remixicon: "RiPaletteLine",
+})
+export const PanelBottomIcon = createSiteIcon(FabricatorPanelBottomIcon, {
+  lucide: "PanelBottomIcon",
+  tabler: "IconLayoutBottombar",
+  hugeicons: "LayoutBottomIcon",
+  phosphor: "SquareSplitVerticalIcon",
+  remixicon: "RiLayoutBottomLine",
 })
 export const PanelLeftCloseIcon = createSiteIcon(FabricatorPanelLeftCloseIcon, {
   lucide: "PanelLeftCloseIcon",
@@ -1652,6 +1941,13 @@ export const PanelLeftOpenIcon = createSiteIcon(FabricatorPanelLeftOpenIcon, {
   phosphor: "SidebarIcon",
   remixicon: "RiSidebarUnfoldLine",
 })
+export const PanelTopIcon = createSiteIcon(FabricatorPanelTopIcon, {
+  lucide: "PanelTopIcon",
+  tabler: "IconLayoutNavbar",
+  hugeicons: "LayoutTopIcon",
+  phosphor: "SquareSplitVerticalIcon",
+  remixicon: "RiLayoutTopLine",
+})
 export const PaperclipIcon = createSiteIcon(FabricatorPaperclipIcon, {
   lucide: "PaperclipIcon",
   tabler: "IconPaperclip",
@@ -1665,6 +1961,13 @@ export const PauseIcon = createSiteIcon(FabricatorPauseIcon, {
   hugeicons: "PauseIcon",
   phosphor: "PauseIcon",
   remixicon: "RiPauseLine",
+})
+export const PenIcon = createSiteIcon(FabricatorPenIcon, {
+  lucide: "PenIcon",
+  tabler: "IconPencil",
+  hugeicons: "PenTool03Icon",
+  phosphor: "PenIcon",
+  remixicon: "RiPenNibLine",
 })
 export const PencilIcon = createSiteIcon(FabricatorPencilIcon, {
   lucide: "PencilIcon",
@@ -1793,7 +2096,13 @@ export const ReceiptTextIcon = createSiteIcon(FabricatorReceiptTextIcon, {
 })
 export const RectangleHorizontalIcon = createSiteIcon(
   FabricatorRectangleHorizontalIcon,
-  { lucide: "RectangleHorizontalIcon" }
+  {
+    lucide: "RectangleHorizontalIcon",
+    tabler: "IconRectangle",
+    hugeicons: "RectangularIcon",
+    phosphor: "RectangleIcon",
+    remixicon: "RiRectangleLine",
+  }
 )
 export const RectangleVerticalIcon = createSiteIcon(
   FabricatorRectangleVerticalIcon,
@@ -1851,6 +2160,13 @@ export const RotateCwIcon = createSiteIcon(FabricatorRotateCwIcon, {
   phosphor: "ArrowClockwiseIcon",
   remixicon: "RiRefreshLine",
 })
+export const Rows3Icon = createSiteIcon(FabricatorRows3Icon, {
+  lucide: "Rows3Icon",
+  tabler: "IconLayoutRows",
+  hugeicons: "LayoutThreeRowIcon",
+  phosphor: "RowsIcon",
+  remixicon: "RiLayoutRowLine",
+})
 export const SaveIcon = createSiteIcon(FabricatorSaveIcon, {
   lucide: "SaveIcon",
   tabler: "IconDeviceFloppy",
@@ -1907,6 +2223,13 @@ export const SendToBackIcon = createSiteIcon(FabricatorSendToBackIcon, {
   phosphor: "StackSimpleIcon",
   remixicon: "RiSendToBack",
 })
+export const ServerIcon = createSiteIcon(FabricatorServerIcon, {
+  lucide: "ServerIcon",
+  tabler: "IconServer",
+  hugeicons: "ServerStackIcon",
+  phosphor: "HardDrivesIcon",
+  remixicon: "RiHardDriveLine",
+})
 export const Settings2Icon = createSiteIcon(FabricatorSettings2Icon, {
   lucide: "Settings2Icon",
   tabler: "IconSettings",
@@ -1920,6 +2243,13 @@ export const SettingsIcon = createSiteIcon(FabricatorSettingsIcon, {
   hugeicons: "SettingsIcon",
   phosphor: "GearIcon",
   remixicon: "RiSettingsLine",
+})
+export const ShapesIcon = createSiteIcon(FabricatorShapesIcon, {
+  lucide: "ShapesIcon",
+  tabler: "IconShape",
+  hugeicons: "GeometricShapes01Icon",
+  phosphor: "ShapesIcon",
+  remixicon: "RiShapesLine",
 })
 export const ShareIcon = createSiteIcon(FabricatorShareIcon, {
   lucide: "ShareIcon",
@@ -1972,6 +2302,10 @@ export const SkipForwardIcon = createSiteIcon(FabricatorSkipForwardIcon, {
 })
 export const SlashIcon = createSiteIcon(FabricatorSlashIcon, {
   lucide: "SlashIcon",
+  tabler: "IconSlash",
+  hugeicons: "SlashIcon",
+  phosphor: "LineSegmentIcon",
+  remixicon: "RiSubtractLine",
 })
 export const SlidersHorizontalIcon = createSiteIcon(
   FabricatorSlidersHorizontalIcon,
@@ -2004,6 +2338,13 @@ export const SparklesIcon = createSiteIcon(FabricatorSparklesIcon, {
   phosphor: "SparkleIcon",
   remixicon: "RiSparklingLine",
 })
+export const SplineIcon = createSiteIcon(FabricatorSplineIcon, {
+  lucide: "SplineIcon",
+  tabler: "IconRoute",
+  hugeicons: "PathIcon",
+  phosphor: "PathIcon",
+  remixicon: "RiRouteLine",
+})
 export const SplitIcon = createSiteIcon(FabricatorSplitIcon, {
   lucide: "SplitIcon",
   tabler: "IconArrowsSplit",
@@ -2025,12 +2366,36 @@ export const SquareCodeIcon = createSiteIcon(FabricatorSquareCodeIcon, {
   phosphor: "CodeBlockIcon",
   remixicon: "RiCodeBoxLine",
 })
+export const SquareDashedIcon = createSiteIcon(FabricatorSquareDashedIcon, {
+  lucide: "SquareDashedIcon",
+  tabler: "IconSquareDashed",
+  hugeicons: "DashedLine01Icon",
+  phosphor: "SelectionIcon",
+  remixicon: "RiCheckboxBlankLine",
+})
+export const SquareDashedMousePointerIcon = createSiteIcon(
+  FabricatorSquareDashedMousePointerIcon,
+  {
+    lucide: "SquareDashedMousePointerIcon",
+    tabler: "IconPointerPlus",
+    hugeicons: "CursorRectangleSelectionIcon",
+    phosphor: "SelectionPlusIcon",
+    remixicon: "RiCheckboxMultipleLine",
+  }
+)
+export const SquareFunctionIcon = createSiteIcon(FabricatorSquareFunctionIcon, {
+  lucide: "SquareFunctionIcon",
+  tabler: "IconFunction",
+  hugeicons: "FunctionSquareIcon",
+  phosphor: "FunctionIcon",
+  remixicon: "RiFunctionLine",
+})
 export const SquareIcon = createSiteIcon(FabricatorSquareIcon, {
   lucide: "SquareIcon",
-  tabler: "IconSquare",
-  hugeicons: "SquareIcon",
-  phosphor: "SquareIcon",
-  remixicon: "RiStopLine",
+  tabler: "IconPlayerStopFilled",
+  hugeicons: "StopIcon",
+  phosphor: "StopIcon",
+  remixicon: "RiStopFill",
 })
 export const SquarePenIcon = createSiteIcon(FabricatorSquarePenIcon, {
   lucide: "SquarePenIcon",
@@ -2046,6 +2411,13 @@ export const SquareTerminalIcon = createSiteIcon(FabricatorSquareTerminalIcon, {
   phosphor: "TerminalWindowIcon",
   remixicon: "RiTerminalBoxLine",
 })
+export const StampIcon = createSiteIcon(FabricatorStampIcon, {
+  lucide: "StampIcon",
+  tabler: "IconRubberStamp",
+  hugeicons: "StampIcon",
+  phosphor: "StampIcon",
+  remixicon: "RiShieldCheckLine",
+})
 export const StarIcon = createSiteIcon(FabricatorStarIcon, {
   lucide: "StarIcon",
   tabler: "IconStar",
@@ -2055,6 +2427,10 @@ export const StarIcon = createSiteIcon(FabricatorStarIcon, {
 })
 export const StickyNoteIcon = createSiteIcon(FabricatorStickyNoteIcon, {
   lucide: "StickyNoteIcon",
+  tabler: "IconNote",
+  hugeicons: "StickyNote01Icon",
+  phosphor: "NoteIcon",
+  remixicon: "RiStickyNoteLine",
 })
 export const StrikethroughIcon = createSiteIcon(FabricatorStrikethroughIcon, {
   lucide: "StrikethroughIcon",
@@ -2079,6 +2455,10 @@ export const TableIcon = createSiteIcon(FabricatorTableIcon, {
 })
 export const TabletIcon = createSiteIcon(FabricatorTabletIcon, {
   lucide: "TabletIcon",
+  tabler: "IconDeviceTablet",
+  hugeicons: "Tablet01Icon",
+  phosphor: "DeviceTabletIcon",
+  remixicon: "RiTabletLine",
 })
 export const TagIcon = createSiteIcon(FabricatorTagIcon, {
   lucide: "TagIcon",
@@ -2110,8 +2490,21 @@ export const TerminalIcon = createSiteIcon(FabricatorTerminalIcon, {
 })
 export const TextCursorInputIcon = createSiteIcon(
   FabricatorTextCursorInputIcon,
-  { lucide: "TextCursorInputIcon" }
+  {
+    lucide: "TextCursorInputIcon",
+    tabler: "IconCursorText",
+    hugeicons: "CursorTextIcon",
+    phosphor: "CursorTextIcon",
+    remixicon: "RiInputCursorMove",
+  }
 )
+export const TextIcon = createSiteIcon(FabricatorTextIcon, {
+  lucide: "TextIcon",
+  tabler: "IconAlignLeft",
+  hugeicons: "TextAlignLeftIcon",
+  phosphor: "TextAlignLeftIcon",
+  remixicon: "RiAlignLeft",
+})
 export const TextQuoteIcon = createSiteIcon(FabricatorTextQuoteIcon, {
   lucide: "TextQuoteIcon",
   tabler: "IconBlockquote",
@@ -2191,10 +2584,14 @@ export const TriangleAlertIcon = createSiteIcon(FabricatorTriangleAlertIcon, {
 })
 export const TruckIcon = createSiteIcon(FabricatorTruckIcon, {
   lucide: "TruckIcon",
+  tabler: "IconTruck",
+  hugeicons: "DeliveryTruck01Icon",
+  phosphor: "TruckIcon",
+  remixicon: "RiTruckLine",
 })
 export const TypeIcon = createSiteIcon(FabricatorTypeIcon, {
   lucide: "TypeIcon",
-  tabler: "IconLetterT",
+  tabler: "IconTypography",
   hugeicons: "TextIcon",
   phosphor: "TextTIcon",
   remixicon: "RiText",
@@ -2220,6 +2617,13 @@ export const Undo2Icon = createSiteIcon(FabricatorUndo2Icon, {
   phosphor: "ArrowUUpLeftIcon",
   remixicon: "RiArrowGoBackLine",
 })
+export const UnfoldVerticalIcon = createSiteIcon(FabricatorUnfoldVerticalIcon, {
+  lucide: "UnfoldVerticalIcon",
+  tabler: "IconArrowsMoveVertical",
+  hugeicons: "UnfoldVerticalIcon",
+  phosphor: "ArrowsVerticalIcon",
+  remixicon: "RiExpandVerticalLine",
+})
 export const UngroupIcon = createSiteIcon(FabricatorUngroupIcon, {
   lucide: "UngroupIcon",
   tabler: "IconBoxOff",
@@ -2227,11 +2631,18 @@ export const UngroupIcon = createSiteIcon(FabricatorUngroupIcon, {
   phosphor: "SelectionSlashIcon",
   remixicon: "RiFolderReduceLine",
 })
+export const UnlinkIcon = createSiteIcon(FabricatorUnlinkIcon, {
+  lucide: "UnlinkIcon",
+  tabler: "IconUnlink",
+  hugeicons: "Unlink01Icon",
+  phosphor: "LinkBreakIcon",
+  remixicon: "RiLinkUnlink",
+})
 export const UploadIcon = createSiteIcon(FabricatorUploadIcon, {
   lucide: "UploadIcon",
   tabler: "IconUpload",
-  hugeicons: "Upload04Icon",
-  phosphor: "UploadSimpleIcon",
+  hugeicons: "Upload01Icon",
+  phosphor: "UploadIcon",
   remixicon: "RiUploadLine",
 })
 export const UserCheckIcon = createSiteIcon(FabricatorUserCheckIcon, {
@@ -2316,6 +2727,13 @@ export const WebhookIcon = createSiteIcon(FabricatorWebhookIcon, {
   hugeicons: "WebhookIcon",
   phosphor: "WebhooksLogoIcon",
   remixicon: "RiWebhookLine",
+})
+export const WifiOffIcon = createSiteIcon(FabricatorWifiOffIcon, {
+  lucide: "WifiOffIcon",
+  tabler: "IconWifiOff",
+  hugeicons: "WifiDisconnected01Icon",
+  phosphor: "WifiSlashIcon",
+  remixicon: "RiWifiOffLine",
 })
 export const WorkflowIcon = createSiteIcon(FabricatorWorkflowIcon, {
   lucide: "WorkflowIcon",

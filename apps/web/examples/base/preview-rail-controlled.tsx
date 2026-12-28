@@ -18,7 +18,7 @@ export function PreviewRailControlled() {
   const [value, setValue] = React.useState("inbox")
   const folder = FOLDERS.find((item) => item.value === value)
   return (
-    <div className="flex items-center gap-8">
+    <div className="flex items-center gap-(--density-gap-32)">
       <p className="type-sm text-muted-foreground">
         Showing{" "}
         <span className="font-medium text-foreground">{folder?.label}</span>

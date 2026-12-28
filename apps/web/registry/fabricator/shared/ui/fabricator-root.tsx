@@ -13,6 +13,11 @@ import {
   themeToString,
 } from "@fabricator-ui/theme"
 
+import {
+  isConnectionLite,
+  type NetworkMode,
+  subscribeToConnection,
+} from "@/registry/bases/__base__/lib/network"
 import { TooltipProvider } from "@/registry/bases/__base__/ui/tooltip"
 
 type ColorScheme = "light" | "dark" | "system"
@@ -105,6 +110,27 @@ function useColorScheme(colorScheme: ColorScheme | undefined) {
 }
 
 /**
+ * The network mode on <html>, for the components and the app's own CSS. `auto`
+ * follows the connection where the browser reports one, and otherwise leaves
+ * what the server wrote from the `Save-Data` header.
+ */
+function useNetworkMode(mode: NetworkMode) {
+  React.useLayoutEffect(() => {
+    const root = document.documentElement
+    if (mode !== "auto") {
+      root.setAttribute("data-network", mode)
+      return () => root.removeAttribute("data-network")
+    }
+    return subscribeToConnection((connection) =>
+      root.setAttribute(
+        "data-network",
+        isConnectionLite(connection) ? "lite" : "full"
+      )
+    )
+  }, [mode])
+}
+
+/**
  * Wraps the app once: the theme on the page, light and dark, and the providers
  * the components share. Server-render `getThemeAttributes(theme)` on <html> to
  * paint the theme before this runs.
@@ -112,12 +138,19 @@ function useColorScheme(colorScheme: ColorScheme | undefined) {
 function FabricatorRoot({
   theme: initialTheme = DEFAULT_THEME,
   colorScheme,
+  network = "auto",
   children,
 }: {
   /** From `defineTheme` in fabricator.theme.ts. */
   theme?: Theme
   /** Light, dark or the system's. Leave it out to set the `dark` class yourself. */
   colorScheme?: ColorScheme
+  /**
+   * Whether to spare the connection: `lite` fetches no media until it is
+   * asked for and stops decorative loops. `auto` follows the browser's data saver
+   * and connection speed.
+   */
+  network?: NetworkMode
   children?: React.ReactNode
 }) {
   const key = themeToString(initialTheme)
@@ -128,6 +161,7 @@ function FabricatorRoot({
 
   React.useLayoutEffect(() => writeTheme(theme), [theme])
   useColorScheme(colorScheme)
+  useNetworkMode(network)
 
   const value = React.useMemo(
     () => ({

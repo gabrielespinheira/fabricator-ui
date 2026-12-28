@@ -2,11 +2,15 @@
 
 ## Select the package and verify the export
 
-Read installed imports, package dependencies and the `@fabricator` registry config. If `config.registries["@fabricator"].params.icons` is `"fabricator"`, use `@fabricator-ui/icons` on web even when `iconLibrary` says `lucide` for compatibility. In React Native use `@fabricator-ui/icons-react-native` and its installed exports. Otherwise preserve the configured library, for example `lucide-react` or `@tabler/icons-react`; adopting Fabricator UI does not imply an icon migration.
+Read installed imports, package dependencies and the `@fabricator` registry config. If `config.registries["@fabricator"].params.icons` is `"fabricator"`, use `@fabricator-ui/icons` on web even when `iconLibrary` says `lucide` for compatibility. In React Native use `@fabricator-ui/icons-react-native` and its installed exports. If it is `"fabricator-themed"`, or the app uses `@fab-js/react`, import from `@fabricator-ui/icons/themed` (React Native: `@fabricator-ui/icons-react-native/themed/<name>`, a default import) so your icons draw the theme's `iconStyle` like the components' do. Otherwise preserve the configured library, for example `lucide-react` or `@tabler/icons-react`; adopting Fabricator UI does not imply an icon migration.
 
 For a new project using Fabricator defaults, prefer Fabricator Icons. For an existing product, keep its choice unless a migration was requested. Use the installed exports or the Fabricator catalog to verify an unfamiliar name or alias. The catalog includes Fabricator originals and preserves names and aliases from the initial import. When nothing in the set fits a meaning, or the person wants an icon of the product's own, draw it with [custom-icons.md](../custom-icons.md) rather than taking one from another library.
 
 Choose one metaphor for each meaning throughout the product. Use outline icons for actions/navigation, brand marks for companies and file icons for file types. Use labels for important or unfamiliar actions. A decorative icon beside text should be hidden from assistive technology.
+
+## Outline, Fill or Duotone
+
+One style per product, set as `iconStyle` in the theme; never mix styles by importing from `/fill` or `/duotone` beside themed icons. When a filled icon means on (a star, a bookmark, a thumb), put `data-icon-style="outline"` on the control (React Native: `<IconProvider variant="outline">` around the icon), so off still looks off in a Fill theme, and give the on state `variant="fill"` or `fill-current`.
 
 ## Placement and sizing
 
@@ -67,8 +71,10 @@ Verify availability in the installed version; React Native exports must be check
 | Need                       | Entry point                     | Selection                                                                    |
 | -------------------------- | ------------------------------- | ---------------------------------------------------------------------------- |
 | Static outline             | `@fabricator-ui/icons`          | Named imports for known actions                                              |
+| Follows the theme's style  | `@fabricator-ui/icons/themed`   | Package apps and `fabricator-themed` projects; `variant` pins one            |
 | Company mark               | `@fabricator-ui/icons/brands`   | Verified brand export; `color="brand"` only when brand colour is appropriate |
 | File type                  | `@fabricator-ui/icons/files`    | `FileTypeIcon` resolves a filename; inspect its props before use             |
+| Emoji                      | `@fabricator-ui/icons/emoji`    | `<Emoji emoji="👍" />` draws any character; read aloud unless `aria-hidden`  |
 | Icon name from stored data | `@fabricator-ui/icons/dynamic`  | `DynamicIcon` with a fallback for unknown names                              |
 | Icon picker/search         | `@fabricator-ui/icons/catalog`  | `searchIcons` searches names, aliases and tags                               |
 | Meaningful icon animation  | `@fabricator-ui/icons/animated` | Optional Motion peer; web only                                               |

@@ -5,16 +5,16 @@
      the source: a class could only snap), so a growing draft or a row of
      attachments slides the card open rather than jumping. Its corners are
      set in the source, concentric as the website's: the controls take the
-     wrap corner (a step rounder than a Button's, at most a circle), and the
+     chat-control corner (a step rounder than a Button's, radius.ts), and the
      card is that corner plus the 8pt around them in the pill and the 10pt
-     around the large card's 32pt buttons, drawn continuous in Squircle. */
+     around the large card's 32pt buttons. */
 .cn-chat-input {
   @apply corner-curve rounded-(--radius-surface) bg-surface-3 shadow-surface-3 data-[disabled=true]:opacity-60 data-[focused=true]:shadow-surface-4;
 }
 
 /* Invalid draws a red hairline over the card's edge. */
 .cn-chat-input-invalid {
-  @apply corner-curve rounded-(--radius-surface) border-destructive/50;
+  @apply corner-curve rounded-(--radius-surface) border-destructive-mark;
 }
 
 /* What the card holds, clipped to its corners while its height eases. */
@@ -47,23 +47,23 @@
 }
 
 .cn-chat-input-voice-glow-lobe-primary {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-foreground {
@@ -83,12 +83,12 @@
 }
 
 /* Surface 2 with a hairline. An image fills a square; a file is a chip
-     with its icon and name. Every tile takes the controls' wrap corner, the
+     with its icon and name. Every tile takes the controls' corner, the
      card's corner minus its inset, so the corners stay concentric. Uploading dims
      the image under a spinner (the dimming is in the source, easing on the
      move timing). */
 .cn-chat-input-attachment-tile {
-  @apply corner-curve h-(--density-48) rounded-(--radius-wrap) border border-border bg-surface-2 data-[kind=file]:max-w-48 data-[kind=file]:gap-(--density-8) data-[kind=file]:px-(--density-12) data-[kind=image]:aspect-square data-[layout=default]:h-(--density-40) data-[layout=inline]:h-(--density-36);
+  @apply corner-curve h-(--density-48) rounded-(--radius-chat-control) border border-border bg-surface-2 data-[kind=file]:max-w-48 data-[kind=file]:gap-(--density-8) data-[kind=file]:px-(--density-12) data-[kind=image]:aspect-square data-[layout=default]:h-(--density-40) data-[layout=inline]:h-(--density-36);
 }
 
 .cn-chat-input-attachment-image {
@@ -191,15 +191,13 @@
 }
 
 /* Controls: a control's height in the pill and a step smaller in the large
-     card and popovers, on the wrap corner inside the card (a step rounder
-     than a Button's; a corner past half the height draws a circle), so they
-     are round in Pill and squircles in Squircle, concentric with the card; with a label they
-     widen. In a
-     tray they are compact, with 12pt text and 14pt icons, so the row's text
+     card and popovers, on the chat-control corner inside the card (a step
+     rounder than a Button's), concentric with the card; with a label they
+     widen. In a tray they are compact, with 12pt text and 14pt icons, so the row's text
      leads. A toggle that's on holds the active fill. A size you pass keeps
      the Button's own. */
 .cn-chat-input-button {
-  @apply corner-curve data-[inside=true]:data-[place=card]:rounded-(--radius-wrap) data-[place=pill]:rounded-(--radius-wrap) data-[place=tray]:rounded-(--radius-inner) data-[pressed=true]:bg-active data-[shape=pill]:h-(--density-32) data-[shape=pill]:w-auto data-[shape=pill]:gap-(--density-6) data-[shape=pill]:px-(--density-8) data-[place=pill]:data-[shape=pill]:h-(--density-36) data-[place=pill]:data-[shape=pill]:px-(--density-10) data-[place=tray]:data-[shape=pill]:h-(--density-24) data-[place=tray]:data-[shape=pill]:gap-(--density-4) data-[place=tray]:data-[shape=pill]:px-(--density-6) data-[shape=square]:size-(--density-32) data-[place=pill]:data-[shape=square]:size-(--density-36) data-[place=tray]:data-[shape=square]:size-(--density-24);
+  @apply corner-curve data-[inside=true]:data-[place=card]:rounded-(--radius-chat-control) data-[place=pill]:rounded-(--radius-chat-control) data-[place=tray]:rounded-(--radius-inner) data-[pressed=true]:bg-active data-[shape=pill]:h-(--density-32) data-[shape=pill]:w-auto data-[shape=pill]:gap-(--density-6) data-[shape=pill]:px-(--density-8) data-[place=pill]:data-[shape=pill]:h-(--density-36) data-[place=pill]:data-[shape=pill]:px-(--density-10) data-[place=tray]:data-[shape=pill]:h-(--density-24) data-[place=tray]:data-[shape=pill]:gap-(--density-4) data-[place=tray]:data-[shape=pill]:px-(--density-6) data-[shape=square]:size-(--density-32) data-[place=pill]:data-[shape=square]:size-(--density-36) data-[place=tray]:data-[shape=square]:size-(--density-24);
 }
 
 .cn-chat-input-button-wash {
@@ -207,11 +205,11 @@
 }
 
 .cn-chat-input-button-wash-pill {
-  @apply corner-curve rounded-(--radius-wrap);
+  @apply corner-curve rounded-(--radius-chat-control);
 }
 
 .cn-chat-input-button-wash-card {
-  @apply corner-curve rounded-(--radius-wrap);
+  @apply corner-curve rounded-(--radius-chat-control);
 }
 
 .cn-chat-input-button-wash-tray {
@@ -252,11 +250,11 @@
 }
 
 .cn-chat-input-context-meter-ring-high {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-chat-input-context-meter-ring-full {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-chat-input-context-meter-track {
@@ -271,7 +269,7 @@
      chat, an X to end it; the stop square while a reply streams, and the
      spinner while one is on its way that it can't stop. */
 .cn-chat-input-submit {
-  @apply corner-curve rounded-(--radius-wrap) disabled:opacity-100 data-[place=card]:size-(--density-32);
+  @apply corner-curve rounded-(--radius-chat-control) disabled:opacity-100 data-[place=card]:size-(--density-32);
 }
 
 .cn-chat-input-submit-text-muted {

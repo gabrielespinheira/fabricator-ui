@@ -377,7 +377,7 @@ function Members({ onExit, onOpenBlock }: BlockScreenProps) {
           <AppShellPanelTrigger panel="member" />
         </AppShellHeader>
         <AppShellContent size="lg" keyboardShouldPersistTaps="handled">
-          <View className="gap-(--density-24)">
+          <View className="gap-(--density-gap-24)">
             <View className="gap-(--density-4)">
               <AppShellPageTitle>Members</AppShellPageTitle>
               <Text tone="muted" tabular>

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import ts from "@typescript/typescript6"
-import { type Plugin, transformWithEsbuild } from "vite"
+import { type Plugin, transformWithOxc } from "vite"
 import { z } from "zod"
 
 import { startRegistryWatch } from "../../scripts/registry-watch-client.cjs"
@@ -166,7 +166,7 @@ function readExplorerData(webDirectory: string) {
 // What the explorer renders, built by the registry: what the watcher started
 // below keeps current.
 const STYLE = "base-fabricator"
-const BLOCKS_DIRECTORY = "public/r/styles/icons-fabricator/base"
+const BLOCKS_DIRECTORY = "public/r/styles/icons-themed/base"
 const GENERATED = [
   "generated/explorer/catalog.json",
   `examples/__styles__/${STYLE}`,
@@ -218,10 +218,10 @@ export function createExplorerPlugin(webDirectory: string): Plugin {
       if (!id.startsWith("\0fabricator:")) return null
       const source = registrySources.get(id.slice("\0fabricator:".length, -4))
       if (source === undefined) return null
-      const result = await transformWithEsbuild(
+      const result = await transformWithOxc(
         source,
         path.join(webDirectory, "registry/portable-block.tsx"),
-        { loader: "tsx", jsx: "automatic", tsconfigRaw: {} }
+        { lang: "tsx", jsx: { runtime: "automatic" }, tsconfig: false }
       )
       return result.code
     },

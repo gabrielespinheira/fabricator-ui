@@ -1,0 +1,19 @@
+import groovy.json.JsonSlurper
+
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+def manifest = new JsonSlurper().parse(file('../package.json'))
+
+group = 'app.fabricatorui'
+version = manifest.version
+
+android {
+  namespace "app.fabricatorui.sweep"
+}
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+}

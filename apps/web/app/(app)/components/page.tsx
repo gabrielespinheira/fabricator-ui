@@ -44,7 +44,7 @@ export default function ComponentsPage() {
   return (
     <div className="flex flex-1 flex-col">
       <section className="flex flex-col items-center gap-5 px-4 pt-14 pb-10 text-center sm:pt-16">
-        <h1 className="text-5xl leading-[1.06] font-medium tracking-[-0.022em] text-balance sm:text-6xl">
+        <h1 className="text-5xl leading-[1.06] font-medium tracking-[calc(var(--font-tracking,1)*-0.022em)] text-balance sm:text-6xl">
           Components
         </h1>
         <p className="max-w-[560px] text-[15px] leading-normal text-balance text-muted-foreground">

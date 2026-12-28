@@ -1,6 +1,6 @@
 /* MARK: Select */
 
-/* Trigger: the input recipe. A 1px ring-border frame (no border), a light
+/* Trigger: the input recipe. A 1px ring-input frame (no border), a light
      fill on hover, 36px and 13px at the default density; size sm pins it to
      compact (28px, 12px). Keyboard focus turns the ring
      blue; invalid turns it destructive. The chevron brightens on hover. In a
@@ -9,7 +9,7 @@
      the trigger's own class, because one that ends at an attribute behind
      `:has()` restyles every element with that attribute on any insert. */
 .cn-select-trigger {
-  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent py-0 pr-(--density-8) pl-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground data-[size=sm]:density-compact *:data-[slot=select-value]:flex *:data-[slot=select-value]:gap-(--density-8) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) hover:[&>svg]:text-foreground [[data-slot=button-group]:has(select[aria-hidden=true]:last-child)>&:last-of-type]:rounded-r-(--radius-control);
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent py-0 pr-(--density-8) pl-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-input transition-[color,background-color,box-shadow] duration-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-invalid:ring-destructive-mark aria-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground data-[size=sm]:control-sm *:data-[slot=select-value]:flex *:data-[slot=select-value]:gap-(--density-8) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) hover:[&>svg]:text-foreground [[data-slot=button-group]:has(select[aria-hidden=true]:last-child)>&:last-of-type]:rounded-r-(--radius-control);
 }
 
 .cn-select-value {
@@ -20,15 +20,21 @@
   @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! text-muted-foreground transition-colors duration-feedback;
 }
 
-/* Popup: surface 3 with its shadow ring (no border), the surface corner, p-1, on
-     the popup motion. The scrolling list inside is a fluid hover container
-     (Base UI: the popup; Radix: the viewport). */
+/* Popup: surface 3 with its shadow ring (no border) and the surface corner, on
+     the popup motion. */
 .cn-select-content {
-  @apply min-w-36 rounded-(--radius-surface) bg-surface-3 p-1 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+  @apply min-w-36 rounded-(--radius-surface) bg-surface-3 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
 }
 
 .cn-select-content-logical {
   @apply motion-popup;
+}
+
+/* The list scrolls and is the fluid hover container. It scrolls a row clear of
+     the arrows (their icon and py-1), which lie over its first and last rows,
+     and 4px more: the chosen row is scrolled to while it still drops in. */
+.cn-select-list {
+  @apply scroll-py-[calc(var(--density-icon-16)+--spacing(3))] p-1;
 }
 
 .cn-select-label {

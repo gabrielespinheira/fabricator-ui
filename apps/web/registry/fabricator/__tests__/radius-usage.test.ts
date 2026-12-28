@@ -47,6 +47,7 @@ const ALLOWED = new Set([
   "cn-file-diff-square rounded-[2px]",
   "cn-tooltip-arrow rounded-[2px]",
   "cn-folder-back rounded-[5cqw]",
+  "cn-folder-variant-glass [&_[data-slot=folder-back]]:rounded-b-[10cqw]",
   "cn-folder-file rounded-[2.5cqw]",
   "cn-markdown-code rounded-[0.3em]",
   "cn-markdown-task-checkbox rounded-[0.375em]",

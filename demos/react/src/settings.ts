@@ -1,15 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { z } from "zod"
 
-import {
-  DEFAULT_RADIUS_SHAPE,
-  RADIUS_SHAPES,
-} from "@/registry/fabricator/radius"
+import { DEFAULT_RADIUS_SIZE, RADIUS_SIZES } from "@/registry/fabricator/radius"
 
 export const settingsSchema = z.object({
   density: z.enum(["auto", "compact", "default", "spacious"]),
   motion: z.enum(["smooth", "default", "snappy", "instant", "off"]),
-  radius: z.enum(RADIUS_SHAPES),
+  radius: z.enum(RADIUS_SIZES),
   surface: z.enum(["neutral", "slate", "stone"]),
   sounds: z.boolean(),
 })
@@ -19,7 +16,7 @@ export type Settings = z.infer<typeof settingsSchema>
 export const defaultSettings: Settings = {
   density: "auto",
   motion: "default",
-  radius: "rounded",
+  radius: DEFAULT_RADIUS_SIZE,
   surface: "neutral",
   sounds: false,
 }
@@ -72,8 +69,8 @@ export function useSettings() {
     const root = document.documentElement
     root.dataset.motion = settings.motion
     root.dataset.density = density
-    // The site's shape blocks (app/fabricator.css) key on data-radius.
-    if (settings.radius === DEFAULT_RADIUS_SHAPE) delete root.dataset.radius
+    // The site's radius blocks (app/fabricator.css) key on data-radius.
+    if (settings.radius === DEFAULT_RADIUS_SIZE) delete root.dataset.radius
     else root.dataset.radius = settings.radius
     root.style.setProperty(
       "--surface-hue",

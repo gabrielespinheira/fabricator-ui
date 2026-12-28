@@ -31,7 +31,7 @@ export function ToastAction() {
   }
 
   return (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="flex flex-wrap justify-center gap-(--density-gap-8)">
       <Button variant="outline" onClick={archive}>
         Short
       </Button>

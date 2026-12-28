@@ -11,7 +11,7 @@
 /* The 40pt header: a 32pt row 4pt inside the card, on the concentric
      corner, so its pressed fill sits whole inside the card. */
 .cn-file-diff-header {
-  @apply gap-(--density-2) p-(--density-4);
+  @apply gap-(--density-2) p-(--density-4) data-[in-group=true]:py-0;
 }
 
 /* The file icon lands 12pt from the card's edge, where the rows' numbers
@@ -76,7 +76,7 @@
 }
 
 .cn-file-diff-square {
-  @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
+  @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success-mark data-[square=removed]:bg-destructive-mark;
 }
 
 .cn-file-diff-action {
@@ -93,10 +93,10 @@
   @apply max-h-65 border-t border-border/60 pb-(--density-4);
 }
 
-/* Syntax Highlight's 14pt mono for every row; the syntax tokens read it
+/* Syntax Highlight's type for every row; the syntax tokens read it
      from the content. */
 .cn-file-diff-content-text {
-  @apply font-mono text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
 }
 
 /* Added and removed lines take their status's soft fill; the sign and the
@@ -144,6 +144,7 @@
   @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
+/* A group's files sit under its header as plain rows. */
 .cn-file-diff-group-body {
-  @apply border-t border-border/60;
+  @apply pb-(--density-4);
 }

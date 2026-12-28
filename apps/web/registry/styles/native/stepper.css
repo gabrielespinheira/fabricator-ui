@@ -31,7 +31,7 @@
 /* Reached steps fill with the primary colour from their start on the soft
      spring, in source; a step with an error fills destructive. */
 .cn-stepper-track-fill {
-  @apply rounded-full bg-primary data-[invalid=true]:bg-destructive;
+  @apply rounded-full bg-primary-mark data-[invalid=true]:bg-destructive-mark;
 }
 
 /* The pressed wash reaches a little round the step's words, a control's
@@ -80,7 +80,7 @@
 }
 
 .cn-stepper-number-complete {
-  @apply text-primary;
+  @apply text-primary-text;
 }
 
 .cn-stepper-number-error {
@@ -91,7 +91,7 @@
      class. The check draws along its length on the move timing, after the
      colour. */
 .cn-stepper-check {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-stepper-error-mark {

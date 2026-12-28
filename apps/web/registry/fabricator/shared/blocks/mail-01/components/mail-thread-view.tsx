@@ -120,7 +120,7 @@ export function MailThreadView({
   return (
     <div
       ref={columnRef}
-      className="@container/thread mx-auto flex w-full max-w-[calc(45rem+2*var(--density-24))] flex-col gap-(--density-24) px-(--density-16) pt-(--density-12) md:px-(--density-24)"
+      className="@container/thread mx-auto flex w-full max-w-[calc(45rem+2*var(--density-gap-24))] flex-col gap-(--density-gap-24) px-(--density-16) pt-(--density-12) md:px-(--density-gap-24)"
     >
       <div className="flex flex-col gap-(--density-6)">
         <div className="flex items-start gap-(--density-8)">
@@ -212,7 +212,7 @@ export function MailThreadView({
           <div className="flex items-start gap-(--density-10)">
             <MailAvatar
               contact={findContact(contacts, ME)}
-              className="mt-[calc((var(--density-44)-var(--density-32))/2)] hidden shrink-0 @md/thread:flex"
+              className="mt-[calc((var(--density-40)+var(--density-4)-var(--density-32))/2)] hidden shrink-0 @md/thread:flex"
             />
             <MailReplyBox
               textareaRef={replyRef}

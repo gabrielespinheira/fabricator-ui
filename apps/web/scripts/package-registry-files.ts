@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import { registryItemSchema } from "shadcn/schema"
+import { registryItemSchema } from "@fabricator-ui/setup/schema"
 
 export async function readPackageRegistryFiles(
   registry: string,

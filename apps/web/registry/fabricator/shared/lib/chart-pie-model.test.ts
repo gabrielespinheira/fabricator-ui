@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  getAwaitedPieListRows,
+  getAwaitedPieSeries,
   getDonutCenterFontSize,
   getDonutListBarClip,
   getPieAnchor,
@@ -304,6 +306,26 @@ describe("interpolatePieSlices", () => {
 
   it("has nothing to morph between two empty pies", () => {
     expect(interpolatePieSlices([], [], 0.5)).toBeNull()
+  })
+})
+
+describe("before the first data", () => {
+  const config = {
+    Starter: { label: "Starter" },
+    Pro: { label: "Pro" },
+    Team: { label: "Team" },
+  }
+
+  it("holds a row for each part the config names", () => {
+    const rows = getAwaitedPieListRows(getAwaitedPieSeries(config))
+    expect(rows.map(({ label }) => label)).toEqual(["Starter", "Pro", "Team"])
+    expect(rows).toHaveLength(getPieListRows(model(), String).length)
+  })
+
+  it("holds a few blank rows when no part is named", () => {
+    const rows = getAwaitedPieListRows(getAwaitedPieSeries({}))
+    expect(rows).toHaveLength(3)
+    expect(rows.every(({ label }) => label.trim() === "")).toBe(true)
   })
 })
 

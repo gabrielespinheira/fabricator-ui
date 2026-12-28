@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { BLOCK_CATEGORIES } from "../../../../apps/web/lib/block-gallery"
+import { BLOCK_TOPICS } from "../../../../apps/web/lib/block-gallery"
 import { fabricatorBlocks } from "../../../../apps/web/registry/fabricator/blocks"
 import {
   BLOCKS_HREF,
@@ -12,29 +12,26 @@ import {
 } from "./catalog"
 
 describe("the Blocks menu", () => {
-  it("lists every Fabricator screen block, and nothing else", () => {
+  it("lists every Fabricator screen block but the web's landing pages", () => {
     expect(DEMO_BLOCKS.map(({ name }) => name).sort()).toEqual(
-      fabricatorBlocks.map(({ name }) => name).sort()
+      fabricatorBlocks
+        .filter(({ categories }) => !categories.includes("marketing"))
+        .map(({ name }) => name)
+        .sort()
     )
     expect(
-      DEMO_BLOCKS.some(({ name }) =>
-        /^(login|signup|sidebar|app-shell)-/.test(name)
-      )
+      DEMO_BLOCKS.some(({ name }) => /^(sidebar|app-shell)-/.test(name))
     ).toBe(false)
   })
 
   it("keeps the gallery's sections and order", () => {
     const sections = getBlockSections()
-    const order = BLOCK_CATEGORIES.map(({ id }) => id)
+    const order = BLOCK_TOPICS.map(({ id }) => id)
     expect(sections.map(({ id }) => order.indexOf(id))).toEqual(
       [...sections.map(({ id }) => order.indexOf(id))].sort((a, b) => a - b)
     )
     expect(sections[0]).toMatchObject({ id: "dashboard", title: "Dashboards" })
-    expect(sections.at(-1)?.data.map(({ name }) => name)).toEqual([
-      "sign-in-01",
-      "sign-up-01",
-      "forgot-password-01",
-    ])
+    expect(sections.at(-1)?.data.map(({ name }) => name)).toEqual(["auth-01"])
   })
 
   it("leaves out a section with no blocks", () => {
@@ -64,7 +61,7 @@ describe("block paths", () => {
   it("opens a block from its path", () => {
     expect(getBlockName("/blocks/mail-01")).toBe("mail-01")
     expect(getBlockName(BLOCKS_HREF)).toBeNull()
-    expect(getBlockName("/blocks/login-01")).toBeNull()
+    expect(getBlockName("/blocks/sidebar-01")).toBeNull()
     expect(getBlockName("/components/mail-01")).toBeNull()
   })
 

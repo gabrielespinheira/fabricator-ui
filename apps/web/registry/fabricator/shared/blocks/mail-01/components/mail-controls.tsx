@@ -113,6 +113,8 @@ export function MailIconButton({
             size={isMobile ? "icon" : "icon-sm"}
             aria-label={label}
             aria-pressed={isPressed}
+            // Filled says it's on, so the icon starts as an outline.
+            data-icon-style={isPressed === undefined ? undefined : "outline"}
             disabled={isDisabled}
             tabIndex={isFocusable ? undefined : -1}
             onClick={onClick}

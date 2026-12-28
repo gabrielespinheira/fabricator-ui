@@ -815,6 +815,7 @@ function ColorPicker({
       {/* The eyedropper picks a whole color, so it sits beside the sliders. */}
       <div
         data-slot="color-picker-tools"
+        data-eyedropper={!hideEyedropper || undefined}
         className="cn-color-picker-tools flex items-center"
       >
         {!hideEyedropper && (

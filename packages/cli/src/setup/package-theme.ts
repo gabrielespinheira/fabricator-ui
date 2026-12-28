@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import {
+  getPackageCodeFont,
   getPackageFont,
   getPackageNames,
   PACKAGE_FONTS,
@@ -35,9 +36,9 @@ export function buildThemeFile(
     : ""
   return `import { defineTheme } from "${getPackageNames(scope).theme}"
 
-// The app's look: shape, density, motion, loader, typeface and colours, as
-// fabricator.sharphaw.com/create sets them. A colour is a name ("violet") or a
-// hex ("#7c3aed"). Change a value and every component follows;
+// The app's look: shape, density, motion, loader, spinner, typeface and
+// colours, as fabricator.sharphaw.com/create sets them. A colour is a name
+// ("violet") or a hex ("#7c3aed"). Change a value and every component follows;
 // useTheme().setTheme changes it at runtime.
 export const theme = defineTheme(${input})
 `
@@ -84,7 +85,7 @@ export function themeImportFrom(fromFile: string, themeFile: string) {
   return relative.startsWith(".") ? relative : `./${relative}`
 }
 
-/** The packages a package app adds for its theme: the contract and its typefaces. */
+/** The packages a package app adds for its theme: the contract, its typefaces and their code face. */
 export function getThemeDependencies(
   look: Record<string, string>,
   scope: PackageScope = PACKAGE_SCOPE
@@ -96,6 +97,8 @@ export function getThemeDependencies(
       fonts.push(heading)
     }
   }
+  const code = getPackageCodeFont(look.font)
+  if (code) fonts.push(code)
   return {
     specs: [getThemePackageSpec(scope), ...fonts.map((entry) => entry.spec)],
     versions: {

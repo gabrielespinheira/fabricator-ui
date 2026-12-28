@@ -230,6 +230,7 @@ function getAttachmentFitSize(
 }
 
 function clampScale(scale: number) {
+  "worklet"
   if (!Number.isFinite(scale)) return 1
   return Math.min(Math.max(scale, 1), ATTACHMENT_MAX_ZOOM)
 }
@@ -245,6 +246,7 @@ function stepAttachmentZoom(scale: number, direction: "in" | "out") {
 }
 
 function clampAxis(offset: number, content: number, stage: number) {
+  "worklet"
   const spare = Math.max(0, (content - stage) / 2)
   const value = Math.min(Math.max(offset, -spare), spare)
   return Object.is(value, -0) ? 0 : value
@@ -259,6 +261,7 @@ function clampAttachmentView(
   content: AttachmentSize,
   stage: AttachmentSize
 ): AttachmentView {
+  "worklet"
   const scale = clampScale(view.scale)
   if (scale <= 1) return ATTACHMENT_FIT
   return {
@@ -279,6 +282,7 @@ function zoomAttachmentView(
   content: AttachmentSize,
   stage: AttachmentSize
 ): AttachmentView {
+  "worklet"
   const next = clampScale(scale)
   if (next <= 1) return ATTACHMENT_FIT
   const point = focus ?? { x: 0, y: 0 }
@@ -351,6 +355,7 @@ function getAttachmentSwipe({
   velocity: number
   width: number
 }): "previous" | "next" | null {
+  "worklet"
   if (Math.abs(dx) < Math.abs(dy) * 1.5) return null
   const far = Math.abs(dx) > width * 0.2
   const quick = Math.abs(velocity) > 0.5 && Math.abs(dx) > 30

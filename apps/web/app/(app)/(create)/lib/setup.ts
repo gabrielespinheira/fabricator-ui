@@ -5,9 +5,12 @@
 import {
   type AppChoices,
   ASSISTANT_VALUES,
+  AUTH_PROVIDERS,
+  AUTH_VALUES,
   BACKEND_VALUES,
   BASE_VALUES,
   BASES,
+  BLOCK_VALUES,
   CLI_PACKAGE,
   DEFAULT_PROJECT_SETUP,
   DESKTOP_RUNTIME_VALUES,
@@ -15,6 +18,7 @@ import {
   formatCommand,
   type Framework,
   FRAMEWORK_VALUES,
+  getAuthSetupError,
   getPackageSetupError,
   getSetupPackageManager,
   ICON_LIBRARY_VALUES,
@@ -46,10 +50,6 @@ import {
   lookToSearchParams,
   parseLook,
 } from "@/registry/fabricator/look"
-import {
-  isSpinnerVariant,
-  type SpinnerVariant,
-} from "@/registry/fabricator/shared/lib/spinner-model"
 import { normalizeInstallOptions } from "@/app/(view)/app-shell/_lib/app-shell-source"
 import {
   type PlaygroundOptions,
@@ -59,8 +59,12 @@ import {
 
 export {
   ASSISTANTS,
+  AUTH_PROVIDERS,
+  AUTH_VALUES,
   BACKENDS,
+  BLOCKS,
   canHaveBackend,
+  canHaveBlocks,
   DEFAULT_PROJECT_NAME,
   DESKTOP_RUNTIMES,
   forPackageManager,
@@ -72,7 +76,9 @@ export {
   TOOLINGS,
   RUNNERS,
   type Assistant,
+  type AuthProviderName,
   type Backend,
+  type BlockName,
   type DesktopRuntime,
   type Framework,
   type PackageManager,
@@ -116,6 +122,10 @@ export const setupParsers = {
   desktop: parseAsStringLiteral(DESKTOP_RUNTIME_VALUES).withDefault("none"),
   /** packages/backend, in a new monorepo. */
   backend: parseAsStringLiteral(BACKEND_VALUES).withDefault("none"),
+  /** Sign-in with the backend's own auth (withSignIn keeps the two in step). */
+  auth: parseAsStringLiteral(AUTH_VALUES).withDefault("none"),
+  /** Pages from the registry's blocks. */
+  blocks: parseAsArrayOf(parseAsStringLiteral(BLOCK_VALUES)).withDefault([]),
   /** What lints and formats a new monorepo. */
   tooling: parseAsStringLiteral(TOOLING_VALUES).withDefault(
     DEFAULT_PROJECT_SETUP.tooling
@@ -147,7 +157,6 @@ export type SetupChoices = inferParserType<typeof setupParsers>
 
 export type Setup = SetupChoices & {
   iconLibrary: IconLibraryName
-  spinner: SpinnerVariant
   look: FabricatorLook
   /** Install the interface sounds. */
   sound: boolean
@@ -158,7 +167,6 @@ export type Setup = SetupChoices & {
 export const DEFAULT_SETUP: Setup = {
   ...createLoader(setupParsers)(new URLSearchParams()),
   iconLibrary: "fabricator",
-  spinner: "orbit",
   look: DEFAULT_LOOK,
   sound: true,
   shell: createLoader(playgroundParsers)(new URLSearchParams()),
@@ -200,11 +208,67 @@ export function getPackageAppsError(choices: AppChoices) {
   return getPackageSetupError({ ...choices, name: "" })
 }
 
-/** Whether the setup installs the package: chosen, and the apps allow it. */
+/**
+ * Whether the icons need the components' source: the package is built with
+ * Fabricator Icons. The CLI's `--icons` follows the same rule
+ * (validatePackageFlags).
+ */
+export function needsSourceForIcons({
+  iconLibrary,
+}: Pick<Setup, "iconLibrary">) {
+  return iconLibrary !== DEFAULT_SETUP.iconLibrary
+}
+
+/**
+ * Whether the setup installs the package: chosen, and the apps and the
+ * icons allow it.
+ */
 export function isPackageSetup(
-  choices: AppChoices & Pick<Setup, "distribution">
+  setup: AppChoices & Pick<Setup, "distribution" | "iconLibrary">
 ) {
-  return choices.distribution === "package" && !getPackageAppsError(choices)
+  return (
+    setup.distribution === "package" &&
+    !getPackageAppsError(setup) &&
+    !needsSourceForIcons(setup)
+  )
+}
+
+/** Whether these apps can have sign-in, whichever backend they use now. */
+export function canHaveSignIn(choices: AppChoices) {
+  return !getAuthSetupError({ ...choices, backend: "none", auth: "convex" })
+}
+
+/**
+ * The sign-ins to offer: the chosen backend's own, or none without one. An
+ * existing project isn't asked for its backend, so it's offered them all.
+ */
+export function getSignIns({
+  project,
+  backend,
+}: Pick<SetupChoices, "project" | "backend">) {
+  return AUTH_PROVIDERS.filter(
+    ({ value }) => project === "existing" || value === backend
+  )
+}
+
+/** The choices without a sign-in their backend can't give, as a link can ask. */
+export function withOfferedSignIn(choices: SetupChoices): SetupChoices {
+  const isOffered = getSignIns(choices).some(
+    ({ value }) => value === choices.auth
+  )
+  return isOffered ? choices : { ...choices, auth: "none" }
+}
+
+/** Keeps a chosen sign-in when the backend changes to one with its own. */
+export function withSignIn(
+  choices: SetupChoices,
+  patch: Partial<SetupChoices>
+): Partial<SetupChoices> {
+  const next = { ...choices, ...patch }
+  if (next.auth === "none") return patch
+  const [signIn] = getSignIns(next)
+  if (next.project === "existing" || signIn?.value === next.auth) return patch
+  return { ...patch, auth: signIn?.value ?? "none" }
 }
 
 /** The setup the command and the plan are written from. */
@@ -226,6 +290,8 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     mobileRuntime: setup.mobileRuntime,
     desktop: setup.desktop,
     backend: setup.backend,
+    auth: setup.auth,
+    blocks: setup.blocks,
     tooling: setup.tooling,
     runner: setup.runner,
     appShell: setup.appShell,
@@ -236,11 +302,15 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     stackSkills: setup.stackSkills,
     designMd: setup.designMd,
     agentsMd: setup.agentsMd,
-    iconLibrary: isPackage
-      ? DEFAULT_PROJECT_SETUP.iconLibrary
-      : setup.iconLibrary,
-    spinner: isPackage ? DEFAULT_PROJECT_SETUP.spinner : setup.spinner,
-    look: paramsToRecord(lookToSearchParams(setup.look)),
+    iconLibrary: setup.iconLibrary,
+    look: paramsToRecord(
+      lookToSearchParams(
+        // Only Fabricator's icons have styles.
+        needsSourceForIcons(setup)
+          ? { ...setup.look, iconStyle: DEFAULT_LOOK.iconStyle }
+          : setup.look
+      )
+    ),
     shell: paramsToRecord(
       new URLSearchParams(
         serializeShell(normalizeInstallOptions(setup.shell, target))
@@ -266,11 +336,23 @@ export function setupNeedsBun(setup: Setup) {
   return needsBun(normalizeProjectSetup(toProjectSetup(setup)))
 }
 
-/** The command, then each flag with its value: where a long command can wrap. */
+/** The command, then each flag with its value. */
 export function getCommandParts(command: string) {
   const parts = command.split(/ (?=--?[a-z])/)
   const cliIndex = parts.findIndex((part) => part.includes(CLI_PACKAGE))
   return [parts.slice(0, cliIndex + 1).join(" "), ...parts.slice(cliIndex + 1)]
+}
+
+/**
+ * The command with a flag to a line. The backslashes carry it on in bash, zsh
+ * and fish; Windows' shells don't read them, so there it's copied as one line.
+ */
+export function getCommandLines(command: string) {
+  const parts = getCommandParts(command)
+  return parts.map(
+    (part, index) =>
+      `${index > 0 ? "  " : ""}${part}${index < parts.length - 1 ? " \\" : ""}`
+  )
 }
 
 export function getSetupPlan(setup: Setup) {
@@ -290,8 +372,6 @@ export function setupToParams(setup: Setup) {
   if (setup.iconLibrary !== DEFAULT_SETUP.iconLibrary) {
     params.set("iconLibrary", setup.iconLibrary)
   }
-  if (setup.spinner !== DEFAULT_SETUP.spinner)
-    params.set("spinner", setup.spinner)
   if (setup.sound !== DEFAULT_SETUP.sound) {
     params.set("sound", String(setup.sound))
   }
@@ -318,12 +398,15 @@ function migrateOldParams(params: URLSearchParams) {
 export function parseSetupParams(rawParams: URLSearchParams): Setup {
   const params = migrateOldParams(rawParams)
   const iconLibrary = params.get("iconLibrary")
-  const spinner = params.get("spinner")
+  // The mobile demo pairs a tint older sites can read with the full surface.
+  const surface = params.get("surfaceExact")
+  if (surface && parseLook(new URLSearchParams({ surface })).success) {
+    params.set("surface", surface)
+  }
   const look = parseLook(params)
   return {
     ...loadChoices(params),
     shell: loadShell(params),
-    spinner: isSpinnerVariant(spinner) ? spinner : DEFAULT_SETUP.spinner,
     iconLibrary: isIconLibraryName(iconLibrary)
       ? iconLibrary
       : DEFAULT_SETUP.iconLibrary,

@@ -7,6 +7,8 @@ import {
 } from "react"
 import { useColorScheme } from "react-native"
 
+import type { IconWeight } from "./generated/runtime/types.js"
+
 /** Fabricator's `--foreground` in each scheme: React Native has no colour inheritance. */
 export const FOREGROUND = { light: "#171717", dark: "#f5f5f5" } as const
 
@@ -17,6 +19,11 @@ export type IconDefaults = {
   size?: number
   strokeWidth?: number
   absoluteStrokeWidth?: boolean
+  /**
+   * The style icons from `/themed` draw: outline, fill or duotone. An icon
+   * imported from another entry keeps the style it was imported in.
+   */
+  variant?: IconWeight
   /** Overrides the device scheme, for apps that pick their own theme. */
   colorScheme?: ColorScheme
 }
@@ -61,8 +68,14 @@ export function IconProvider({
   // A prop passed as undefined resets the parent's default, so which props
   // were passed counts as much as their values.
   const passed = Object.keys(defaults).join(" ")
-  const { color, size, strokeWidth, absoluteStrokeWidth, colorScheme } =
-    defaults
+  const {
+    color,
+    size,
+    strokeWidth,
+    absoluteStrokeWidth,
+    variant,
+    colorScheme,
+  } = defaults
   // One value until a default changes: a new object here re-renders every icon
   // below, each time the control around them renders.
   const value = useMemo(() => {
@@ -73,6 +86,7 @@ export function IconProvider({
     if (keys.includes("strokeWidth")) patch.strokeWidth = strokeWidth
     if (keys.includes("absoluteStrokeWidth"))
       patch.absoluteStrokeWidth = absoluteStrokeWidth
+    if (keys.includes("variant")) patch.variant = variant
     if (keys.includes("colorScheme")) patch.colorScheme = colorScheme
     // The parent's scheme is already the device's when it set none, and its
     // foreground is worked out again here.
@@ -85,6 +99,7 @@ export function IconProvider({
     size,
     strokeWidth,
     absoluteStrokeWidth,
+    variant,
     colorScheme,
   ])
   return createElement(IconContext.Provider, { value }, children)

@@ -2,10 +2,12 @@
 
 /* The plot: its font size is the axis labels', which the layout measures
      against. While loading it dims to half, whichever the loader: a plot is
-     layout, and the blueprint loader is for controls. Under Reduce Motion
-     its SVG fades in on mount: the draw-in without the sweep. */
+     layout, and the blueprint loader is for controls. Before its first data
+     a skeleton fills it at full strength, or its own empty marks do
+     (data-awaiting), pulsing as one. Under Reduce Motion its SVG fades in on
+     mount: the draw-in without the sweep. */
 .cn-chart-plot {
-  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) transition-opacity duration-feedback ease-feedback in-data-loading:opacity-50 motion-reduce:[&_svg]:animate-in motion-reduce:[&_svg]:duration-tooltip motion-reduce:[&_svg]:ease-enter motion-reduce:[&_svg]:fade-in-0;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) transition-opacity duration-feedback ease-feedback in-data-loading:opacity-50 has-[>[data-slot=chart-skeleton]]:opacity-100 data-awaiting:animate-(--loader-animation) data-awaiting:opacity-100;
 }
 
 /* A series dims while another is spotlit from the legend. One being
@@ -35,7 +37,7 @@
      inspection ends, as the dots, the band and the tooltip do. Reduced
      motion keeps the fades, drops the glide. */
 .cn-chart-crosshair {
-  @apply transition-transform duration-glide ease-enter motion-reduce:transition-none;
+  @apply transition-transform duration-glide ease-enter;
 }
 
 .cn-chart-crosshair-line {
@@ -45,7 +47,7 @@
 /* The inspected point on each series: an 8px dot ringed by 2px of the
      surface, so it stays legible where lines cross. */
 .cn-chart-dot {
-  @apply transition-transform duration-glide ease-enter motion-reduce:transition-none;
+  @apply transition-transform duration-glide ease-enter;
 }
 
 .cn-chart-dot-mark {
@@ -56,7 +58,7 @@
      bars that glides to the next category, Fluid Hover's highlight for
      charts. */
 .cn-chart-band {
-  @apply transition-transform duration-glide ease-enter motion-reduce:transition-none;
+  @apply transition-transform duration-glide ease-enter;
 }
 
 .cn-chart-band-mark {
@@ -76,7 +78,7 @@
      upstream Chart styles `cn-chart-tooltip` as a box, and a shared name
      would merge that box in here. */
 .cn-chart-tooltip-positioner {
-  @apply not-data-placed:invisible data-gliding:transition-transform data-gliding:duration-glide data-gliding:ease-enter motion-reduce:transition-none;
+  @apply not-data-placed:invisible data-gliding:transition-transform data-gliding:duration-glide data-gliding:ease-enter;
 }
 
 /* Two steps over the card a chart usually sits on (surface 3), as Chat
@@ -119,15 +121,16 @@
   @apply max-w-60 leading-snug text-muted-foreground;
 }
 
-/* The legend: a wrapping row of toggles. A hidden series keeps its place,
-     greyed with a hollow key. */
 /* A minimal chart's range under the plot: the axis labels' size and grey. */
 .cn-chart-ends {
   @apply pt-(--density-8) text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground tabular-nums;
 }
 
+/* The legend: a wrapping row of toggles. A hidden series keeps its place,
+     greyed with a hollow key. Named by data that hasn't arrived, it keeps
+     the room of one line. */
 .cn-chart-legend {
-  @apply gap-x-(--density-4) gap-y-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading);
+  @apply min-h-(--density-24) gap-x-(--density-4) gap-y-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-chart-legend-item {

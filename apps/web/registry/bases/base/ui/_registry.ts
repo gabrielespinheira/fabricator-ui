@@ -1,4 +1,4 @@
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 export const ui: Registry["items"] = [
   {
@@ -131,6 +131,7 @@ export const ui: Registry["items"] = [
   {
     name: "button",
     type: "registry:ui",
+    registryDependencies: ["spinner"],
     files: [
       {
         path: "ui/button.tsx",
@@ -210,7 +211,12 @@ export const ui: Registry["items"] = [
         type: "registry:ui",
       },
     ],
-    registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
+    registryDependencies: [
+      "button",
+      "carousel-model",
+      "carousel-nav-model",
+      "motion-policy",
+    ],
     dependencies: ["embla-carousel-react"],
     meta: {
       links: {
@@ -231,7 +237,7 @@ export const ui: Registry["items"] = [
       },
     ],
     registryDependencies: ["card"],
-    dependencies: ["recharts@3.8.0"],
+    dependencies: ["recharts@3.11.3"],
     meta: {
       links: {
         docs: "https://fabricator.sharphaw.com/docs/components/chart",
@@ -314,6 +320,7 @@ export const ui: Registry["items"] = [
       "keyboard",
       "skeleton",
       "spinner",
+      "motion-policy",
     ],
     files: [
       {
@@ -869,7 +876,7 @@ export const ui: Registry["items"] = [
   {
     name: "spinner",
     type: "registry:ui",
-    registryDependencies: ["spinner-model"],
+    registryDependencies: ["motion-policy", "spinner-model"],
     files: [
       {
         path: "ui/spinner.tsx",
@@ -923,7 +930,7 @@ export const ui: Registry["items"] = [
   {
     name: "tabs",
     type: "registry:ui",
-    registryDependencies: ["fluid-hover", "scroll-reveal"],
+    registryDependencies: ["fluid-hover", "scroll-reveal", "motion-policy"],
     files: [
       {
         path: "ui/tabs.tsx",
@@ -1133,6 +1140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       "spinner",
       "use-render",
       "video-player",
+      "motion-policy",
     ],
     files: [
       {
@@ -1144,12 +1152,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "message-scroller",
     type: "registry:ui",
-    dependencies: ["@shadcn/react"],
     registryDependencies: [
       "badge",
       "button",
-      "spinner",
       "message-scroller-controls-model",
+      "motion-policy",
     ],
     files: [
       {

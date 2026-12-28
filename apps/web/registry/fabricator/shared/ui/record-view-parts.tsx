@@ -38,9 +38,9 @@ const modeIcons: Record<RecordViewMode, React.ReactNode> = {
     <IconPlaceholder
       lucide="MaximizeIcon"
       tabler="IconMaximize"
-      hugeicons="PlusSignIcon"
-      phosphor="PlusIcon"
-      remixicon="RiAddLine"
+      hugeicons="ArrowExpandIcon"
+      phosphor="CornersOutIcon"
+      remixicon="RiFullscreenLine"
     />
   ),
 }
@@ -368,6 +368,9 @@ function RecordViewFrame({
       <RecordViewHeader {...header} modeMenu={modeMenu} />
       <RecordViewBody>
         {state === "ready" && cover}
+        {state === "loading" && cover && (
+          <Skeleton className="cn-record-view-cover shrink-0 rounded-none" />
+        )}
         <div className="cn-record-view-content">
           {state !== "missing" && state !== "error" && (
             <RecordViewTitle

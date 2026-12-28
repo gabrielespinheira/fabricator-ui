@@ -1,3 +1,5 @@
+"use client"
+
 import { ImageIcon, VideoIcon } from "lucide-react"
 
 import {
@@ -10,11 +12,11 @@ import {
   ArtifactTitle,
 } from "@/styles/base-fabricator/ui/artifact"
 
-// Each state of a card, composed by hand: queued, working, failed, denied
-// and waiting for approval.
+// Each state composed by hand, all one size: queued, working, failed and
+// waiting for approval. Denied work has nothing to show, so it is a line.
 export function ArtifactStates() {
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-(--density-gap-16) sm:grid-cols-2 lg:grid-cols-3">
       <Artifact
         status="pending"
         aspectRatio="4 / 3"
@@ -47,6 +49,7 @@ export function ArtifactStates() {
       </Artifact>
       <Artifact
         status="error"
+        aspectRatio="4 / 3"
         title="Poster"
         error={{ message: "The image service timed out" }}
       >
@@ -56,6 +59,7 @@ export function ArtifactStates() {
           </ArtifactIcon>
           <ArtifactTitle />
         </ArtifactHeader>
+        <ArtifactContent />
         <ArtifactNotice />
       </Artifact>
       <Artifact status="skipped" approval="denied" title="Poster">
@@ -71,7 +75,7 @@ export function ArtifactStates() {
         status="pending"
         approval="requested"
         title="Launch film"
-        aspectRatio="16 / 9"
+        aspectRatio="4 / 3"
       >
         <ArtifactHeader>
           <ArtifactIcon>

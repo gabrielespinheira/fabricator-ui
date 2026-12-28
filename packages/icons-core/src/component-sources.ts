@@ -1,6 +1,10 @@
 import { loadBrands } from "./brands"
+import { loadEmojis } from "./emoji"
+import { buildEmojiComponentSources } from "./emoji-component-sources"
 import { buildFileComponentSources } from "./file-component-sources"
 import { loadFileIcons } from "./file-icons"
+import { getArchetype } from "./motion/archetypes"
+import { compileIconMotion, compileRig, hasOwnAnimation } from "./motion/index"
 import { getExportNames } from "./names"
 import { readCategoryTitles } from "./outline"
 import {
@@ -12,7 +16,12 @@ import { getArtworkViewBox, getBrandArtworkViewBox } from "./runtime/attributes"
 import { renderGradientMarkup } from "./runtime/gradients"
 import type {
   AnimatedCatalogEntry,
+  AnimatedElement,
+  AnimatedRig,
   BrandCatalogEntry,
+  EmojiCatalogEntry,
+  IconMotion,
+  IconWeight,
   OutlineCatalogEntry,
 } from "./runtime/types"
 import { renderSvgInline } from "./svg"
@@ -204,7 +213,17 @@ function catalogData(icons: UiIcon[], brands: BrandIcon[], animated: boolean) {
       .filter(([, id]) => id === name || `${id}-open` === name)
       .map(([association]) => association),
   }))
-  return withGeneratedHeader(`import type { AnimatedCatalogEntry, BrandCatalogEntry, FileCatalogEntry, IconCategory, OutlineCatalogEntry } from "./runtime/types.js"
+  const emoji = loadEmojis().map(
+    ({ name, emoji, title, group, keywords }): EmojiCatalogEntry => ({
+      name,
+      set: "emoji",
+      emoji,
+      title,
+      group,
+      tags: keywords,
+    })
+  )
+  return withGeneratedHeader(`import type { AnimatedCatalogEntry, BrandCatalogEntry, EmojiCatalogEntry, FileCatalogEntry, IconCategory, OutlineCatalogEntry } from "./runtime/types.js"
 
 export const outlineCategories: IconCategory[] = ${JSON.stringify(readCategoryTitles())}
 
@@ -215,6 +234,8 @@ export const brandCatalog: BrandCatalogEntry[] = ${JSON.stringify(brand)}
 export const animatedCatalog: AnimatedCatalogEntry[] = ${JSON.stringify(moving)}
 
 export const fileCatalog: FileCatalogEntry[] = ${JSON.stringify(fileEntries)}
+
+export const emojiCatalog: EmojiCatalogEntry[] = ${JSON.stringify(emoji)}
 `)
 }
 
@@ -289,7 +310,67 @@ export default createIcon(iconData)
 `)
 }
 
-function animatedModule(icon: UiIcon) {
+/** A line and nothing else: no face to fill, no detail cut out of one. */
+function isLineWork(node: UiIcon["node"]) {
+  return node.every(([, { stroke, fill }]) => stroke && fill === "none")
+}
+
+/** The shape alone, without the paint each set writes on it. */
+function toGeometry(node: UiIcon["node"]) {
+  return JSON.stringify(
+    node.map(([tag, { stroke: _stroke, fill: _fill, ...shape }]) => [
+      tag,
+      shape,
+    ])
+  )
+}
+
+/**
+ * Whether Outline, Fill and Duotone draw the same thing, as they do for a
+ * chevron, a check or a cross: line work with no face to fill.
+ */
+export function isSameInEveryStyle(icon: UiIcon) {
+  const { fill, duotone, opticalScales } = icon
+  return (
+    fill.cutout.length === 0 &&
+    isLineWork(fill.node) &&
+    isLineWork(duotone.secondary) &&
+    opticalScales.fill === opticalScales.outline &&
+    toGeometry(fill.node) === toGeometry(icon.node)
+  )
+}
+
+/**
+ * The icon that draws the theme's style. Duotone's lines are the outline's, so
+ * its data holds both; the fill is the only other drawing it needs.
+ */
+function themedModule(icon: UiIcon) {
+  if (isSameInEveryStyle(icon)) {
+    return withGeneratedHeader(`import { createThemedIcon } from "../../create-themed-icon.js"
+import { iconData } from "../icons/${icon.name}.js"
+
+export default createThemedIcon(iconData)
+`)
+  }
+  return withGeneratedHeader(`import { createThemedIcon } from "../../create-themed-icon.js"
+import { iconData as duotone } from "../duotone/${icon.name}.js"
+import { iconData as fill } from "../fill/${icon.name}.js"
+
+export default createThemedIcon(duotone, fill)
+`)
+}
+
+/** `stroke-width` → `strokeWidth`, keeping the part each shape belongs to. */
+function toAnimatedElements(node: AnimatedElement[]): AnimatedElement[] {
+  return node.map(([tag, attributes, part]) => {
+    const camel = toCamelCaseAttributes([[tag, attributes]])[0]![1]
+    return part === undefined ? [tag, camel] : [tag, camel, part]
+  })
+}
+
+const WEIGHTS: readonly IconWeight[] = ["outline", "fill", "duotone"]
+
+function animatedModule(icon: UiIcon, icons: ReadonlyMap<string, UiIcon>) {
   if (icon.motion === "sidebar-toggle") {
     return withGeneratedHeader(`"use client"
 
@@ -297,27 +378,117 @@ export { SidebarToggleIcon } from "../../sidebar-toggle.js"
 `)
   }
   const [componentName] = getExportNames(icon.name)
-  const panel =
-    icon.motion === "panel-left"
-      ? "left"
-      : icon.motion === "panel-right"
-        ? "right"
-        : undefined
-  const factory = panel ? "createAnimatedPanelIcon" : "createAnimatedIcon"
-  const module = panel ? "animated-panel" : "create-animated-icon"
-  return withGeneratedHeader(`"use client"
+  if (icon.motion === "panel-left" || icon.motion === "panel-right") {
+    return withGeneratedHeader(`"use client"
 
-import { ${factory} } from "../../${module}.js"
+import { createAnimatedPanelIcon } from "../../animated-panel.js"
 import { iconData as outline } from "../icons/${icon.name}.js"
 import { iconData as fill } from "../fill/${icon.name}.js"
 import { iconData as duotone } from "../duotone/${icon.name}.js"
 
-export const ${componentName} = ${factory}({ outline, fill, duotone }, ${JSON.stringify(panel ?? icon.motion)})
+export const ${componentName} = createAnimatedPanelIcon({ outline, fill, duotone }, ${JSON.stringify(icon.motion === "panel-left" ? "left" : "right")})
+`)
+  }
+  const { rig, drawings } = compileIconMotion(icon, icons)
+  const choreography = JSON.stringify(rig)
+  if (!drawings) {
+    // Every part moves the whole drawing: the static data is all it needs.
+    return withGeneratedHeader(`"use client"
+
+import { createAnimatedIcon } from "../../create-animated-icon.js"
+import { iconData as outline } from "../icons/${icon.name}.js"
+import { iconData as fill } from "../fill/${icon.name}.js"
+import { iconData as duotone } from "../duotone/${icon.name}.js"
+
+export const ${componentName} = createAnimatedIcon({ outline, fill, duotone }, ${choreography})
+`)
+  }
+  // Parts split the drawing, so each weight is written out here, split.
+  const nodes = new Map<string, string>()
+  const weights = WEIGHTS.map((weight) => {
+    const { name, opticalScale, paint } = getUiIconData(icon, weight)
+    const split = drawings[weight]
+    const node = JSON.stringify(toAnimatedElements(split.node))
+    if (!nodes.has(node)) nodes.set(node, `node${nodes.size || ""}`)
+    const fields = [
+      `name: ${JSON.stringify(name)}`,
+      weight === "outline" && `strokeWidth: ${UI_STROKE_WIDTH}`,
+      opticalScale !== undefined && `opticalScale: ${opticalScale}`,
+      paint && `paint: ${JSON.stringify(paint)}`,
+      `node: ${nodes.get(node)}`,
+      split.cutout &&
+        `cutout: ${JSON.stringify(toAnimatedElements(split.cutout))}`,
+      split.secondary &&
+        `secondary: ${JSON.stringify(toAnimatedElements(split.secondary))}`,
+    ].filter(Boolean)
+    return `${weight}: { ${fields.join(", ")} }`
+  })
+  const constants = [...nodes]
+    .map(([node, name]) => `const ${name}: AnimatedElement[] = ${node}`)
+    .join("\n")
+  return withGeneratedHeader(`"use client"
+
+import { createAnimatedIcon } from "../../create-animated-icon.js"
+import type { AnimatedElement } from "../runtime/types.js"
+
+${constants}
+
+export const ${componentName} = createAnimatedIcon({ ${weights.join(", ")} }, ${choreography})
+`)
+}
+
+function animatedImports(icons: UiIcon[]) {
+  const lines = icons.map((icon) => {
+    const [componentName] = getExportNames(icon.name)
+    const exported =
+      icon.motion === "sidebar-toggle" ? "SidebarToggleIcon" : componentName
+    return `  ${JSON.stringify(icon.name)}: () => import("./animated/${icon.name}.js").then((module) => module.${exported}),`
+  })
+  return withGeneratedHeader(`import type { AnimatedIconComponent } from "../animated-preview.js"
+
+/** Each animated icon's component, loaded on demand: for galleries of every icon. */
+export const animatedImports: Record<string, () => Promise<AnimatedIconComponent>> = {
+${lines.join("\n")}
+}
+`)
+}
+
+/** Whole-icon rigs by kind of motion, for `AnimatedArtworkIcon`'s `recipe`. */
+function animatedRecipes(icons: UiIcon[]) {
+  const box: UiIcon["node"] = [
+    ["rect", { x: "2", y: "2", width: "20", height: "20" }],
+  ]
+  const recipes = [...new Set(icons.map((icon) => icon.motion))]
+    .filter((motion) => !hasOwnAnimation({ motion }))
+    .sort()
+  const rigs = Object.fromEntries(
+    recipes.map((motion): [IconMotion, AnimatedRig] => [
+      motion,
+      compileRig(
+        {
+          name: motion,
+          outline: box,
+          weights: {
+            outline: { node: box },
+            fill: { node: box },
+            duotone: { node: box },
+          },
+        },
+        getArchetype(motion, "")
+      ).rig,
+    ])
+  )
+  return withGeneratedHeader(`import type { AnimatedRig, IconMotion } from "./runtime/types.js"
+
+export const recipeRigs: Partial<Record<IconMotion, AnimatedRig>> = ${JSON.stringify(rigs)}
 `)
 }
 
 export type ComponentSourceOptions = {
-  /** Lazy-import maps for DynamicIcon. */
+  /**
+   * Lazy-import maps for DynamicIcon, Emoji and FileTypeIcon's rarer icons.
+   * Without them, a native bundle holds every emoji.
+   */
   dynamic: boolean
   /** The catalog of names, tags and provenance. */
   catalog: boolean
@@ -328,7 +499,8 @@ export type ComponentSourceOptions = {
 /**
  * The generated sources a component package compiles: one module per icon
  * and brand, the barrels, and the shared runtime. Each package supplies its
- * own create-icon.ts and brand-icon.ts, which the modules import.
+ * own create-icon.ts, create-themed-icon.ts, brand-icon.ts, file-icon.ts and
+ * create-emoji.ts, which the modules import.
  */
 export function buildComponentSources({
   dynamic,
@@ -339,7 +511,11 @@ export function buildComponentSources({
   const brands = loadBrands()
   const duotone = icons.map((icon) => icon.duotone)
   const files = new Map<string, string>()
-  for (const [name, source] of buildFileComponentSources())
+  for (const [name, source] of buildFileComponentSources({ dynamic }))
+    files.set(name, source)
+  for (const [name, source] of buildEmojiComponentSources({
+    lazy: dynamic,
+  }))
     files.set(name, source)
   for (const [file, content] of readRuntimeFiles())
     files.set(`runtime/${file}`, content)
@@ -352,11 +528,17 @@ export function buildComponentSources({
       files.set(`${weight}/${icon.name}.ts`, weightModule(icon, weight))
     files.set(`${weight}.ts`, weightBarrel(icons, weight))
   }
+  for (const icon of icons)
+    files.set(`themed/${icon.name}.ts`, themedModule(icon))
+  files.set("themed.ts", weightBarrel(icons, "themed"))
   files.set("brands.ts", brandBarrel(brands))
   if (animated) {
+    const byName = new Map(icons.map((icon) => [icon.name, icon]))
     for (const icon of icons)
-      files.set(`animated/${icon.name}.tsx`, animatedModule(icon))
+      files.set(`animated/${icon.name}.tsx`, animatedModule(icon, byName))
     files.set("animated.ts", animatedBarrel(icons))
+    files.set("animated-imports.ts", animatedImports(icons))
+    files.set("animated-recipes.ts", animatedRecipes(icons))
   }
   if (dynamic) files.set("dynamic-imports.ts", dynamicImports(icons, brands))
   if (catalog)

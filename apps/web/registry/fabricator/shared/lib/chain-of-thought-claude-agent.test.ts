@@ -93,7 +93,8 @@ describe("Claude Agent SDK", () => {
     expect(notices[0]).toMatchObject({
       code: "retry",
       retryAt: 17_000 + 20_000,
-      message: "The API didn't answer; retry 2 of 10",
+      message: "The API didn't answer",
+      detail: "2 of 10",
     })
     expect(getChainHeader(retrying, 17_000).title).toBe("Retrying in 20s")
   })

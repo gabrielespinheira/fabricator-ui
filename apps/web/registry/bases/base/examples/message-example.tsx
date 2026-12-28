@@ -1,10 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { Emoji } from "@fabricator-ui/icons/emoji"
 import type { UIMessage } from "ai"
 import { toast } from "sonner"
 
-import { createChat } from "@/lib/ai"
 import { type MessagePartRenderProps } from "@/components/message-parts"
 import {
   Example,
@@ -74,63 +74,6 @@ type MessagePartsMessage = UIMessage<
   MessagePartsData,
   MessagePartsTools
 >
-
-const messagePartsChat = createChat<MessagePartsMessage>()
-  .user("Can you review this screenshot and check the deployment?", {
-    files: [
-      {
-        mediaType: "image/jpeg",
-        filename: "checkout-error.jpg",
-        url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=80",
-      },
-    ],
-  })
-  .assistant(({ writer }) => {
-    writer.reasoning(
-      "The user included an image and asked for deployment status, so I should inspect the screenshot context and call the deployment health tool before answering."
-    )
-
-    const deployment = writer.tool("getDeploymentHealth", {
-      title: "Checking deployment health",
-      input: {
-        project: "checkout",
-        region: "iad1",
-      },
-    })
-
-    deployment.output({
-      status: "healthy",
-      p95: 186,
-      errors: 2,
-      recommendation: "Keep the deployment live and monitor error rate.",
-    })
-
-    writer.data({
-      type: "data-deployment",
-      id: "deployment-health",
-      data: {
-        status: "healthy",
-        region: "iad1",
-        latency: 186,
-      },
-    })
-    writer.text(
-      "The deployment looks healthy. P95 latency is **186ms** with **2 recent errors**, so I would keep it live and monitor error rate for the next 15 minutes."
-    )
-    writer.sourceUrl({
-      sourceId: "source-deployment-docs",
-      title: "Deployment health checks",
-      url: "https://vercel.com/docs/deployments",
-    })
-    writer.sourceDocument({
-      sourceId: "source-runbook",
-      title: "Checkout release runbook",
-      filename: "checkout-release-runbook.md",
-      mediaType: "text/markdown",
-    })
-  })
-
-const messagePartsMessages = messagePartsChat.get()
 
 type MessagePartsPart = MessagePartsMessage["parts"][number]
 
@@ -868,7 +811,7 @@ function MessageActions() {
               </MessageBubbleContent>
             </MessageBubble>
             <MessageFooter className="gap-2">
-              <span className="font-normal text-destructive">
+              <span className="font-normal text-destructive-text">
                 Failed to send
               </span>
               <Button variant="secondary" size="xs">
@@ -1083,7 +1026,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: thumbs up"
           >
-            <span>👍</span>
+            <Emoji emoji="👍" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="secondary" align="end">
@@ -1097,8 +1040,8 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised"
           >
-            <span>👍</span>
-            <span>😮</span>
+            <Emoji emoji="👍" />
+            <Emoji emoji="😮" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="tinted">
@@ -1112,10 +1055,10 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised, fire, eyes, and 8 more"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <Emoji emoji="👍" />
+            <Emoji emoji="😮" />
+            <Emoji emoji="🔥" />
+            <Emoji emoji="👀" />
             <span>+8</span>
           </MessageReactions>
         </MessageBubble>
@@ -1132,7 +1075,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: fire"
           >
-            <span>🔥</span>
+            <Emoji emoji="🔥" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="secondary">
@@ -1146,10 +1089,10 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised, fire, eyes"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <Emoji emoji="👍" />
+            <Emoji emoji="😮" />
+            <Emoji emoji="🔥" />
+            <Emoji emoji="👀" />
           </MessageReactions>
         </MessageBubble>
         <Marker variant="separator">
@@ -1165,7 +1108,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: fire"
           >
-            <span>🔥</span>
+            <Emoji emoji="🔥" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="secondary">
@@ -1179,10 +1122,10 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised, fire, eyes"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <Emoji emoji="👍" />
+            <Emoji emoji="😮" />
+            <Emoji emoji="🔥" />
+            <Emoji emoji="👀" />
           </MessageReactions>
         </MessageBubble>
         <Marker variant="separator">
@@ -1198,7 +1141,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: thumbs up"
           >
-            <span>👍</span>
+            <Emoji emoji="👍" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="muted">
@@ -1212,10 +1155,10 @@ function MessageBubbleWithReactions() {
             aria-label="Reactions: thumbs up, surprised, fire, eyes"
             className="px-1.5 py-0.5"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <Emoji emoji="👍" />
+            <Emoji emoji="😮" />
+            <Emoji emoji="🔥" />
+            <Emoji emoji="👀" />
           </MessageReactions>
         </MessageBubble>
       </div>
@@ -1253,7 +1196,7 @@ function MessageReactionsButtons() {
               size="icon-xs"
               onClick={() => toast("Confetti!")}
             >
-              🎉
+              <Emoji emoji="🎉" />
             </Button>
           </MessageReactions>
         </MessageBubble>
@@ -1374,7 +1317,7 @@ function MessageBubbleButtonLinks() {
           {quickReplies.map((reply) => (
             <MessageBubble key={reply.label} variant="outline" align="end">
               <MessageBubbleContent
-                className="border-dashed border-primary"
+                className="border-dashed border-primary-mark"
                 render={
                   <button type="button" onClick={() => toast(reply.message)} />
                 }

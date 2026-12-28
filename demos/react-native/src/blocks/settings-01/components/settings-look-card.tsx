@@ -94,14 +94,16 @@ export function SettingsLookCard({
       <View
         onLayout={onLayout}
         style={isSideBySide ? { columnGap: gap } : undefined}
-        className={isSideBySide ? "flex-row" : "flex-col gap-(--density-24)"}
+        className={
+          isSideBySide ? "flex-row" : "flex-col gap-(--density-gap-24)"
+        }
       >
         <View
           style={isSideBySide ? { width: controlsWidth } : undefined}
           className={
             isSideBySide
-              ? "gap-(--density-20)"
-              : "min-w-0 flex-1 gap-(--density-20)"
+              ? "gap-(--density-gap-20)"
+              : "min-w-0 flex-1 gap-(--density-gap-20)"
           }
         >
           <SettingsRow
@@ -176,14 +178,14 @@ function LookPreview({
     <View
       role="img"
       accessibilityLabel={`An invitation to ${name} in ${color}`}
-      className="min-h-72 grow items-center justify-center rounded-(--radius-control) bg-hover p-(--density-20)"
+      className="min-h-72 grow items-center justify-center rounded-(--radius-control) bg-hover p-(--density-gap-20)"
     >
       <DensityProvider density={density}>
         <View
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          className="w-full max-w-72 items-start gap-(--density-16) rounded-(--radius-surface) bg-surface-3 p-(--density-20) shadow-surface-3"
+          className="w-full max-w-72 items-start gap-(--density-16) rounded-(--radius-surface) bg-surface-3 p-(--density-gap-20) shadow-surface-3"
         >
           <SettingsLogo
             name={name}
@@ -230,7 +232,7 @@ function ContrastNote({ color }: { color: string }) {
       className="flex-row items-start gap-(--density-6)"
     >
       <View className="pt-(--density-2)">
-        <TextStyle className="text-success">
+        <TextStyle className="text-success-mark">
           <CircleCheckIcon size={iconSize} aria-hidden />
         </TextStyle>
       </View>

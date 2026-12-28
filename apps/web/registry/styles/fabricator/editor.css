@@ -5,13 +5,13 @@
      its corners without becoming a scroller, so a toolbar made sticky follows
      the page. Pass a className to drop the frame for a full-page document. */
 .cn-editor {
-  @apply overflow-clip rounded-(--radius-surface) bg-card ring-1 ring-border/70 transition-shadow duration-feedback ease-feedback has-data-focused:ring-foreground/25;
+  @apply overflow-clip rounded-(--radius-surface) bg-card ring-1 ring-border/70 transition-shadow duration-feedback ease-feedback has-data-focused:ring-foreground/50;
 }
 
 /* The document itself uses Markdown's typography (cn-markdown), so what
      you edit is what the preview shows. */
 .cn-editor-content {
-  @apply min-h-[6lh] px-[1em] py-[0.75em] whitespace-pre-wrap caret-primary;
+  @apply min-h-[6lh] px-[1em] py-[0.75em] whitespace-pre-wrap caret-primary-mark [&_[data-dragging]]:opacity-30;
 }
 
 /* Every editable block. The first empty block shows the placeholder, out
@@ -47,7 +47,7 @@
 }
 
 .cn-editor-code-pre {
-  @apply overflow-x-auto px-(--density-16) py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed whitespace-pre;
+  @apply overflow-x-auto px-(--density-16) py-(--density-12) font-mono type-code whitespace-pre;
 }
 
 /* A table in the document. A click or tap edits it in place; on hover its
@@ -98,7 +98,7 @@
 /* The task box is Markdown's, pressable: it firms up on hover, gives on
      press like the Checkbox, and takes the focus ring. */
 .cn-editor-task-checkbox-input {
-  @apply cursor-pointer outline-none hover:border-foreground/45 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 disabled:cursor-default disabled:hover:border-foreground/25 motion-reduce:active:scale-100 data-checked:hover:border-primary;
+  @apply cursor-pointer outline-none hover:border-foreground/70 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 disabled:cursor-default disabled:hover:border-foreground/50 motion-reduce:active:scale-100 data-checked:hover:border-primary;
 }
 
 /* The toolbar: ghost toggles in groups split by hairlines, in one row.
@@ -161,11 +161,15 @@
 }
 
 .cn-editor-block-type-item {
-  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:bg-hover focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-checked:font-medium aria-checked:text-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:bg-hover focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-checked:font-medium aria-checked:text-foreground aria-selected:bg-hover aria-selected:text-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-editor-menu-separator {
   @apply mx-(--density-8) my-(--density-4) h-px bg-border/60;
+}
+
+.cn-editor-menu-heading {
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-editor-block-type-icon {
@@ -175,6 +179,26 @@
 /* Its row's colour, so it reads on a lit row too. */
 .cn-editor-block-type-shortcut {
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-inherit;
+}
+
+/* In the gutter beside a block: two quiet buttons that fade in with the
+     pointer or the caret, so a page of text stays a page of text. */
+.cn-editor-block-handle {
+  @apply pointer-events-none text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-within:pointer-events-auto focus-within:opacity-100 data-visible:pointer-events-auto data-visible:opacity-100;
+}
+
+.cn-editor-block-handle-button {
+  @apply h-(--density-24) w-(--density-20) rounded-(--radius-inner) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring aria-expanded:bg-active aria-expanded:text-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+/* Dragging: what is moving fades where it was, a copy follows the pointer
+     and a line in the primary colour marks where it lands. */
+.cn-editor-drop-line {
+  @apply h-0.5 -translate-y-1/2 rounded-full bg-primary-text opacity-0 data-active:opacity-100;
+}
+
+.cn-editor-drag-ghost {
+  @apply opacity-70;
 }
 
 /* As wide as the editor up to a comfortable address. */
@@ -193,7 +217,7 @@
 /* On top of a phone's keyboard: surface 3 with a hairline above, 44pt
      targets, the controls scrolling sideways. */
 .cn-editor-keyboard-bar {
-  @apply gap-0.5 border-t border-border/60 bg-surface-3 px-(--density-4) py-(--density-4) density-spacious;
+  @apply gap-0.5 border-t border-border/60 bg-surface-3 px-(--density-4) py-(--density-4) control-lg;
 }
 
 .cn-editor-keyboard-bar-commands {

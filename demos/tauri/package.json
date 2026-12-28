@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-tauri",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "private": true,
   "description": "The Tauri demos: the React demo bundled for iOS and Android, and the website's /desktop route in a desktop window.",
   "license": "MIT",
@@ -28,12 +28,12 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
-    "@tauri-apps/cli": "2.13.0",
-    "@types/node": "22.20.7",
-    "@types/react": "19.3.3",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.4.1"
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
   }
 }

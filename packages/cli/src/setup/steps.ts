@@ -34,22 +34,18 @@ import { fetchCatalog } from "../commands/shared"
 import { removeUnusedFontImports } from "../mount/fonts"
 import { writeNativePages, writeWebPages } from "../mount/pages"
 import { mountAstroRoot, mountNativeRoot, mountWebRoot } from "../mount/root"
+import { executeRegistry } from "../registry/run"
 import { ensureRegistry, readComponentsJson } from "../utils/config"
 import { detectFramework } from "../utils/frameworks"
 import {
   findCssEntry,
   isReactNativeProject,
   NATIVE_FONT_NOTE,
+  planNativeSetup,
   readPackageJson,
-  writeNativeSetup,
 } from "../utils/native"
-import {
-  buildDlxCommand,
-  buildInstallArgs,
-  getUserAgentEnv,
-} from "../utils/package-manager"
+import { buildDlxCommand, buildInstallArgs } from "../utils/package-manager"
 import { hasCommand, runLogged } from "../utils/process"
-import { resolveShadcnBin } from "../utils/shadcn"
 import { fabricatorRegistryTemplate } from "../utils/urls"
 import {
   alignWorkspaceAliases,
@@ -67,6 +63,7 @@ import {
   withNextTranspiledBackend,
   writeBackendPackage,
 } from "./backend"
+import { addBlocks, connectBlocks, getSetupBlockItems } from "./block-steps"
 import {
   buildTauriConfig,
   getStaticOutput,
@@ -83,6 +80,7 @@ import {
   buildSetupInitUrl,
   getNativeItems,
   getWebItems,
+  usesThemedIcons,
 } from "./items"
 import { setUpReactPackage } from "./package-install"
 import { configureNativePackage } from "./package-native"
@@ -126,6 +124,7 @@ import {
   isTemplateTypescriptConfig,
   PNPM_WORKSPACE_CONFIG,
   ROOT_TSCONFIG,
+  withEs2023Library,
   withoutTypescriptConfigPackage,
   withPins,
 } from "./workspace-config"
@@ -152,23 +151,20 @@ export type SetupContext = {
 
 export type Step = (context: SetupContext) => Promise<void>
 
-function shadcn(context: SetupContext, args: string[], cwd = context.cwd) {
-  return runLogged(process.execPath, [resolveShadcnBin(), ...args], {
+export async function sourceStep(
+  context: SetupContext,
+  args: string[],
+  cwd = context.cwd,
+  nativeFiles?: ReadonlyMap<string, string>
+) {
+  const result = await executeRegistry(args, {
     cwd,
+    nativeFiles,
+    packageManager: context.packageManager,
     logFile: context.logFile,
     stream: context.stream,
-    env: {
-      // The engine installs with the user agent's package manager.
-      ...getUserAgentEnv(context.packageManager),
-      // Bun's default fan-out can reset connections while loading an entire registry.
-      ...(context.setup.components === "all" && process.versions.bun
-        ? {
-            BUN_CONFIG_MAX_HTTP_REQUESTS:
-              process.env.BUN_CONFIG_MAX_HTTP_REQUESTS ?? "32",
-          }
-        : {}),
-    },
   })
+  if (result) appendFileSync(context.logFile, result + "\n")
 }
 
 function git(context: SetupContext, args: string[]) {
@@ -199,7 +195,8 @@ async function webItemsFor(
     context.setup,
     context.baseUrl,
     framework,
-    await getAllComponents(context, webStyle(context.setup))
+    await getAllComponents(context, webStyle(context.setup)),
+    await getSetupBlockItems(context, false)
   )
 }
 
@@ -226,7 +223,7 @@ const scaffoldWeb: Step = async (context) => {
   if (existsSync(path.join(context.webDir, "components.json"))) return
   const isMonorepo = setup.project === "monorepo"
   const items = isMonorepo ? [] : await webItemsFor(context, setup.framework)
-  await shadcn(context, [
+  await sourceStep(context, [
     "init",
     buildSetupInitUrl(setup, context.baseUrl),
     ...items,
@@ -264,7 +261,7 @@ const scaffoldLaravel: Step = async (context) => {
     })
   }
   if (existsSync(path.join(root, "components.json"))) return
-  await shadcn(context, [
+  await sourceStep(context, [
     "init",
     buildSetupInitUrl({ ...setup, project: "existing" }, context.baseUrl),
     ...(await webItemsFor(context, "laravel")),
@@ -282,7 +279,7 @@ const configureMonorepo: Step = async (context) => {
 }
 
 const addWebItems: Step = async (context) => {
-  await shadcn(context, [
+  await sourceStep(context, [
     "add",
     ...(await webItemsFor(context, context.setup.framework)),
     "--overwrite",
@@ -625,6 +622,7 @@ const configureWorkspace: Step = async (context) => {
       buildNextWorkspaceTsconfig(readJsonFile(nextConfig))
     if (typedNextConfig) writeJsonFile(nextConfig, typedNextConfig)
   }
+  if (setup.distribution === "source") raiseTypeLibraries(root)
   if (setup.distribution === "package" && mobileReact && hasWebApp(setup)) {
     const manifest = path.join(webDir, "package.json")
     const pkg = readPackageJson(webDir)
@@ -640,6 +638,21 @@ const configureWorkspace: Step = async (context) => {
     }
   }
   if (setup.desktop !== "none") configureStaticBuild(context)
+}
+
+/**
+ * The copied components use findLast and toSorted, which the Vite, TanStack
+ * Start and React Router templates' ES2022 has no types for.
+ */
+function raiseTypeLibraries(root: string) {
+  for (const dir of listWorkspacePackages(root)) {
+    for (const name of ["tsconfig.json", "tsconfig.app.json"]) {
+      const file = path.join(dir, name)
+      const source = readIfExists(file)
+      const next = source && withEs2023Library(source)
+      if (next && next !== source) writeFileSync(file, next)
+    }
+  }
 }
 
 /**
@@ -906,22 +919,30 @@ function pinNativePeers(context: SetupContext) {
 }
 
 async function setUpNativeApp(context: SetupContext, appDir: string) {
-  if (writeNativeSetup(appDir, context.baseUrl).needsFontConfig)
-    context.notes.push(NATIVE_FONT_NOTE)
+  const environment = planNativeSetup(appDir, context.baseUrl, {
+    themedIcons: usesThemedIcons(context.setup),
+  })
+  if (environment.needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
   const peerPins = pinNativePeers(context)
-  await shadcn(context, [
-    "add",
-    buildNativeSetupInitUrl(context.setup, context.baseUrl),
-    ...getNativeItems(
-      context.setup,
-      context.baseUrl,
-      await getAllComponents(context, "native")
-    ),
-    "--overwrite",
-    "--yes",
-    "--cwd",
-    appDir,
-  ])
+  await sourceStep(
+    context,
+    [
+      "add",
+      buildNativeSetupInitUrl(context.setup, context.baseUrl),
+      ...getNativeItems(
+        context.setup,
+        context.baseUrl,
+        await getAllComponents(context, "native"),
+        await getSetupBlockItems(context, true)
+      ),
+      "--overwrite",
+      "--yes",
+      "--cwd",
+      appDir,
+    ],
+    context.cwd,
+    environment.files
+  )
   if (context.packageManager === "npm" && peerPins) {
     const dependencies = readPackageJson(appDir)?.dependencies ?? {}
     const mismatches = Object.entries(peerPins).filter(
@@ -1219,7 +1240,7 @@ async function setUpExistingWeb(context: SetupContext, dir: string) {
   const read = readComponentsJson(dir)
   const initUrl = buildSetupInitUrl(setup, baseUrl)
   if (!read.exists) {
-    await shadcn(context, [
+    await sourceStep(context, [
       "init",
       initUrl,
       ...items,
@@ -1239,10 +1260,17 @@ async function setUpExistingWeb(context: SetupContext, dir: string) {
         "Applying a look reinstalls your components, and this project has uncommitted work. Commit it first, or pass --force."
       )
     }
-    await shadcn(context, ["apply", "--preset", initUrl, "--yes", "--cwd", dir])
+    await sourceStep(context, [
+      "apply",
+      "--preset",
+      initUrl,
+      "--yes",
+      "--cwd",
+      dir,
+    ])
   }
   if (items.length > 0) {
-    await shadcn(context, ["add", ...items, "--yes", "--cwd", dir])
+    await sourceStep(context, ["add", ...items, "--yes", "--cwd", dir])
   }
   syncWorkspaceAfterAdd(dir)
 }
@@ -1275,6 +1303,8 @@ export const STEPS: Record<StepId, Step> = {
   "setup-mobile": setupMobile,
   mount,
   "wire-backend": wireBackend,
+  "add-blocks": addBlocks,
+  "connect-blocks": connectBlocks,
   agents,
   "format-code": formatCode,
   "write-project-docs": documentProject,

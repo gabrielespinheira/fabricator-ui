@@ -1,13 +1,13 @@
 import { spawn } from "node:child_process"
 
+import { exitLike, formatRegistryCommand, runRegistry } from "../registry/run"
 import { highlight, logger } from "../utils/logger"
 import {
   isExpoProject,
   NATIVE_FONT_NOTE,
+  planNativeSetup,
   readPackageJson,
-  writeNativeSetup,
 } from "../utils/native"
-import { exitLike, formatShadcnCommand, runShadcn } from "../utils/shadcn"
 
 /** `expo install --fix` pins what `add` installed to the project's Expo SDK. */
 export function buildExpoFixCommand() {
@@ -52,9 +52,9 @@ export function getNativeNextSteps(cssEntry: string) {
 }
 
 /**
- * React Native projects have no shadcn template and `shadcn init` needs Tailwind
+ * Expo projects need Uniwind and Tailwind
  * set up first, so the files it expects are written here and everything else
- * goes through `shadcn add`.
+ * goes through `fabcli add`.
  */
 export async function initNative(
   components: string[],
@@ -81,19 +81,16 @@ export async function initNative(
     logger.log(
       "Writes components.json, the Metro config and the stylesheet's imports, then:"
     )
-    logger.log(`  ${formatShadcnCommand(addArgs)}`)
+    logger.log(`  ${formatRegistryCommand(addArgs)}`)
     logger.log("  npx expo install --fix")
     return
   }
 
-  const setup = writeNativeSetup(options.cwd, options.baseUrl)
-  if (!options.silent) {
-    for (const change of setup.changes) {
-      logger.info(
-        `${change.action === "created" ? "Created" : "Updated"} ${highlight.info(change.file)}`
-      )
-    }
-  }
+  const setup = planNativeSetup(options.cwd, options.baseUrl, {
+    themedIcons:
+      (new URL(options.initUrl).searchParams.get("iconStyle") ?? "outline") !==
+      "outline",
+  })
   if (setup.needsFontConfig) logger.warn(NATIVE_FONT_NOTE)
   if (setup.hasCustomMetro) {
     logger.warn(
@@ -101,7 +98,7 @@ export async function initNative(
     )
   }
 
-  const result = await runShadcn(addArgs)
+  const result = await runRegistry(addArgs, { nativeFiles: setup.files })
   if (result.code !== 0 || result.signal) return exitLike(result)
 
   await alignExpoDependencies(options.cwd, { silent: options.silent })

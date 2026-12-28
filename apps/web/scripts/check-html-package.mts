@@ -50,7 +50,7 @@ const PAGE_SETTINGS = [
   { density: "compact" },
   { density: "spacious", dir: "rtl" },
   // The runtime reads ?look= itself (the theme contract's text form).
-  { look: "primary=260_0.15,shape=pill,motion=snappy" },
+  { look: "primary=260_0.15,radius=large,motion=snappy" },
 ] as const
 const SETTINGS_EVERY = 25
 
@@ -216,11 +216,12 @@ async function checkPage(
     ),
     slots: document.querySelectorAll("[data-slot]").length,
     rendered: document.querySelectorAll("[data-fab-island]").length,
-    shape: document.documentElement.dataset.shape,
+    radius: document.documentElement.dataset.radius,
   }))
   for (const box of state.errorBoxes) add(`error box: ${box}`)
-  // No smoke page asks for Rounded: without a look it gets the default theme.
-  if (!state.shape) add("<html> has no data-shape: the theme wasn't applied")
+  // The default theme writes no attributes; the settings page's look has one.
+  if (page.url().includes("look=") && !state.radius)
+    add("<html> has no data-radius: the look wasn't applied")
   if (state.rendered > 0 && state.slots === 0)
     add("rendered islands, but no element has a data-slot")
   // Images (avatars) swap their fallback out when they arrive.

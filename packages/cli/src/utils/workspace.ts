@@ -1,6 +1,6 @@
 // Monorepos: finding their apps, and what a shared UI package needs.
 //
-// `shadcn add -c apps/web` writes UI files to packages/ui, and libs and hooks to
+// `fabcli add -c apps/web` writes UI files to packages/ui, and libs and hooks to
 // whatever apps/web's aliases say. Fabricator's components import their libs
 // (`@workspace/ui/lib/fluid-hover`), so those have to live beside them.
 
@@ -16,7 +16,7 @@ import { parsePackageName } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 import { type ComponentsJson, readComponentsJson, serialize } from "./config"
-import { NAMESPACE } from "./names"
+import { NAMESPACE, THEMED_ICONS } from "./names"
 import { isReactNativeProject, readPackageJson } from "./native"
 
 /** Copy-in components import the registry's name; package apps import their scope's. */
@@ -25,7 +25,7 @@ const LUCIDE_PACKAGE = "lucide-react"
 const FABRICATOR_ICON_IMPORT = /["'`]@fabricator-ui\/icons(?:["'`]|\/)/
 const LUCIDE_ICON_IMPORT = /["'`]lucide-react(?:["'`]|\/)/
 const FABRICATOR_ICON_REGISTRY = z.object({
-  params: z.object({ icons: z.literal("fabricator") }),
+  params: z.object({ icons: z.enum(["fabricator", THEMED_ICONS]) }),
 })
 
 // `exports` and `workspaces` take many shapes, and this reads any package.json
@@ -211,7 +211,7 @@ function referencesPackage(dir: string, modulePath: RegExp): boolean {
   return false
 }
 
-/** shadcn's monorepo scaffolds install their configured icon pack separately. */
+/** Older monorepo scaffolds install their configured icon pack separately. */
 export function removeUnusedScaffoldLucide(appDir: string) {
   const registry = readConfig(appDir)?.config.registries?.[NAMESPACE]
   if (!FABRICATOR_ICON_REGISTRY.safeParse(registry).success) return false

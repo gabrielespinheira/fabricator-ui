@@ -109,7 +109,7 @@ export function MessengerAvatar({
         <AvatarBadge
           role="img"
           aria-label="Online"
-          className="size-(--messenger-dot) bg-success ring-0"
+          className="size-(--messenger-dot) bg-success-mark ring-0"
         />
       )}
     </span>

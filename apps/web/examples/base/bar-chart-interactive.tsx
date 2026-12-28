@@ -35,8 +35,8 @@ export function BarChartInteractive() {
   )
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
-      <div className="flex flex-wrap gap-1">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-12)">
+      <div className="flex flex-wrap gap-(--density-gap-4)">
         <Button
           size="sm"
           variant={stack === "none" ? "secondary" : "ghost"}

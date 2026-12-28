@@ -3,7 +3,8 @@
 Components for conversation and chat UI. Compose these instead of hand-rolling
 bubbles, scroll containers, dividers, or attachment cards.
 
-Install: `npx fabcli@latest add thread` for an AI chat, or
+Install: `npx fabcli@latest add thread` for an AI chat,
+`npx fabcli@latest add agent-chat agent-runtime` for a coding agent, or
 `npx fabcli@latest add message-scroller message attachment marker` for
 messaging between people.
 
@@ -12,6 +13,7 @@ Parts take another element through `render`. See [bases.md](./bases.md).
 ## Contents
 
 - An AI chat is a Thread
+- A coding agent's chat is AgentChat, on the user's own login
 - An agent's work is a ChainOfThought; the app's own UI is a chat component
 - Scrollable threads use MessageScroller
 - Message rows use Message
@@ -30,9 +32,13 @@ A conversation with an assistant or an agent starts from `Thread`. It holds the
 transcript, each reply's work and answer, and Chat Input, and it already does
 what chat screens get wrong: edits and retries keep versions with a pager,
 messages typed while a reply runs queue, Stop keeps what streamed, approvals
-and questions take the composer's place, and the reader's place holds while
-content above changes. Drive it with a controller: `useLocalThread` for your
-own backend, `useAiSdkThread` for the AI SDK, or your own object.
+and questions wait at the end of the reply while the composer stays, and
+nothing already written moves. Drive it with a controller: `useLocalThread` for your
+own backend, `useAiSdkThread` for the AI SDK's `useChat`, or your own object.
+Denying an approval in Thread asks for an optional reason, which goes back to
+the model with the denial. What the agent is on now is one line over the
+composer; add the goal or background tasks to it with `ThreadComposer`'s
+`activity`, not with bars or cards of your own.
 
 Compose its parts (`ThreadViewport`, `ThreadMessages`, `ThreadComposer`) only
 where the screen needs something different, and the pieces below only for
@@ -56,12 +62,58 @@ const thread = useAiSdkThread(chat)
 
 ---
 
+## A coding agent's chat is AgentChat, on the user's own login
+
+A chat with Claude Code, Codex, Antigravity, Grok Build, Cursor or another ACP
+agent is `AgentChat` with `useAgentChat()`. The agents run in the
+`agent-runtime` item, a server on the user's machine (a terminal, an Electron
+main process) that starts each agent through the AI SDK's harnesses. Each agent
+uses the login its user made in the agent's own CLI, so it runs on the user's
+own plan.
+
+- Never build a sign-in, an OAuth flow or a token field for an agent, and never
+  read, copy or pass its credentials. An agent that isn't signed in ends its
+  turn with a notice naming the command to run in a terminal (`codex login`).
+- The runtime listens on loopback for one person's machine. Don't deploy it to
+  run agents for other people: vendors' terms bar using subscription logins
+  that way. A hosted product uses API keys and a sandbox per user.
+- The agent and its mode (`ask`, `edit`, `full`) are fixed when the first
+  message starts the agent's session. Start chats in `ask`.
+- Previews, stories and tests replay recorded turns with
+  `createReplayTransport` and pass `runtime` instead of a running runtime.
+- On React Native, Expo's global `fetch` streams; pass `fetch` from
+  `expo/fetch` only if the app opts out of it.
+- In Electron, keep the runtime's packages out of the main-process bundle
+  (`@ai-sdk/harness-acp` reads files beside its own code), and stop it on
+  `will-quit` as `/docs/ai/agents` shows.
+
+**Incorrect:**
+
+```tsx
+// A login form that asks for the user's Claude token, and a hand-wired chat.
+<Input type="password" placeholder="Paste your Claude Code token" />
+<Thread controller={useAiSdkThread(useChat({ api: "/api/claude" }))} />
+```
+
+**Correct:**
+
+```tsx
+// Server, on the user's machine: bun lib/agent-runtime-serve.ts ~/code/app
+const controller = useAgentChat()
+
+<AgentChat controller={controller} suggestions={["Fix the failing test"]} />
+```
+
+Docs: `/docs/components/agent-chat`, `/docs/ai` and `/docs/ai/agents`.
+
+---
+
 ## An agent's work is a ChainOfThought; the app's own UI is a chat component
 
-Inside Thread each reply's work is a `ChainOfThought` above the answer: it
-narrates while the agent works and sums up after, with Reasoning, Tool Calls,
-File Diffs, plans and sources on its rail. A reasoning model's thinking alone
-is one `Reasoning` line. Adapters turn the AI SDK, ACP, the Claude Agent SDK
+Inside Thread each reply's work is a `ChainOfThought`: one grey line per piece
+of work, in order, with the agent's own words between them. A line opens on
+press, and the work folds once the next message is sent. A reasoning model's
+thinking alone is one `Reasoning` line. Adapters turn the AI SDK, ACP, the Claude Agent SDK
 and the Codex SDK into its steps; don't map provider events to `ToolCall`s by
 hand.
 
@@ -167,7 +219,10 @@ with `bg-muted` / `bg-primary` and hand-managed corners.
 
 `MessageReactions` renders the reaction cluster. `side` (`top` | `bottom`) and
 `align` (`start` | `end`) position it against the bubble. Don't lay reactions out
-with absolutely-positioned `Badge`s.
+with absolutely-positioned `Badge`s. Draw emoji with `Emoji` from
+`@fabricator-ui/icons/emoji` (`@fabricator-ui/icons-react-native/emoji` on React
+Native): it takes the character, looks the same on every platform and sizes itself
+like an icon.
 
 **Incorrect:**
 
@@ -183,7 +238,8 @@ with absolutely-positioned `Badge`s.
 <MessageBubble variant="default" align="end">
   <MessageBubbleContent>{text}</MessageBubbleContent>
   <MessageReactions side="bottom" align="end">
-    <Badge variant="secondary">👍 2</Badge>
+    <Emoji emoji="👍" aria-label="2 thumbs up" />
+    <span aria-hidden>2</span>
   </MessageReactions>
 </MessageBubble>
 ```
@@ -363,6 +419,4 @@ For a "thinking…" indicator while the model generates, apply the
 
 For behavior the parts don't expose, read state from the hooks rather than
 re-implementing the scroller: `useMessageScroller`,
-`useMessageScrollerVisibility`, and `useMessageScrollerScrollable`. They come
-from the auto-installed `@shadcn/react` dependency, so there's nothing extra to
-install. Reach for them only when composition can't express what you need.
+`useMessageScrollerVisibility`, and `useMessageScrollerScrollable`. Import them from the same Message Scroller module as the parts. Reach for them only when composition can't express what you need.

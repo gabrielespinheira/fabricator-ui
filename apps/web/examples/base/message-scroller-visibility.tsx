@@ -62,7 +62,7 @@ const userMessages = messages.filter((message) => message.role === "user")
 export function MessageScrollerVisibility() {
   return (
     <MessageScrollerProvider scrollMargin={12}>
-      <div className="relative flex flex-col gap-4">
+      <div className="relative flex flex-col gap-(--density-gap-16)">
         <div className="relative mx-auto w-full max-w-sm">
           <Card className="h-140 w-full">
             <CardHeader>
@@ -90,7 +90,7 @@ export function MessageScrollerVisibility() {
                               <MessageBubble
                                 variant={isUserMessage ? "muted" : "ghost"}
                               >
-                                <MessageBubbleContent className="space-y-2">
+                                <MessageBubbleContent className="space-y-(--density-gap-8)">
                                   {text
                                     .split(/\n\s*\n/)
                                     .map((paragraph) => paragraph.trim())
@@ -139,7 +139,7 @@ function TranscriptOutline() {
           <button
             type="button"
             aria-label="Open transcript outline"
-            className="flex h-9 w-9 flex-col items-center justify-center gap-1 rounded-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex h-9 w-9 flex-col items-center justify-center gap-(--density-gap-4) rounded-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         }
       >
@@ -155,7 +155,7 @@ function TranscriptOutline() {
         align="center"
         side="left"
         sideOffset={-28}
-        className="flex w-64 flex-col gap-1 rounded-2xl p-1"
+        className="flex w-64 flex-col gap-(--density-gap-4) rounded-2xl p-1"
       >
         {userMessages.map((message) => (
           <button

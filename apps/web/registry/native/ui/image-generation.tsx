@@ -836,7 +836,7 @@ function ImageGenerationStatus({
   const { status, prompt, progress } = useImageGeneration(
     "ImageGenerationStatus"
   )
-  const iconSize = useAuxiliaryIconSize(14)
+  const iconSize = useIconSize()
   const label = getImageGenerationLabel(status, duration)
   const isGenerating = status === "generating" || status === "refining"
   const pulseStyle = usePulse(isGenerating)
@@ -853,12 +853,15 @@ function ImageGenerationStatus({
       className={cn("cn-image-generation-status", className)}
       {...props}
     >
-      <View className="cn-image-generation-status-row flex-row items-center">
+      <View
+        data-cancelable={onCancel !== undefined}
+        className="cn-image-generation-status-row flex-row items-center"
+      >
         {status === "queued" ? (
           <TextStyle className="cn-image-generation-status-icon">
             <HourglassIcon size={iconSize} />
           </TextStyle>
-        ) : status === "complete" ? null : (
+        ) : (
           <AgentStatusIcon status={toImageAgentStatus(status)} label="" />
         )}
         <Animated.View

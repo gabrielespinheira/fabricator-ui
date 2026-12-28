@@ -3,7 +3,9 @@ title: Files
 description: Colour file and folder icons, resolved from filenames and folder names.
 ---
 
-Fabricator Icons includes 249 file and folder drawings from [Charmed Icons](https://github.com/littensy/charmed-icons/tree/v0.10.0), by Littensy, under the MIT licence. [Browse the set](/icons?set=files).
+Fabricator Icons includes 249 colour drawings for files and folders, on the same 24 × 24 grid as the rest of the icons. The part that faces you is solid, and what sits behind it is the same colour at 45%. [Browse the set](/icons?set=files).
+
+Icons for a product's files redraw its logo in this style. Logos are trademarks of their owners, and using them here implies no endorsement. When you need the official logo, use [Brands](/icons?set=brands).
 
 ## React
 
@@ -15,13 +17,21 @@ import { FileTypeIcon, FileTypescriptIcon } from "@fabricator-ui/icons/files"
 <FileTypescriptIcon size={20} />
 ```
 
-`FileTypeIcon` takes `name`, `kind` (`"file"` by default), `open` and SVG props. Icons default to 16px and keep their 16 × 16 viewBox at every size. They are hidden from assistive technology unless given an accessible name, role or children.
+`FileTypeIcon` takes `name`, `kind` (`"file"` by default), `open` and SVG props. Icons default to 16px and share one 24 × 24 grid. They are hidden from assistive technology unless given an accessible name, role or children.
 
 `getFileIconName(name)` checks the full filename, then compound extensions from longest to shortest. `getFolderIconName(name, open)` checks named folders and chooses the expanded drawing when requested. Lookups ignore case, accept paths, and fall back to generic artwork.
 
 ## Theme
 
-Paint follows the CSS `color-scheme`, using the light and dark palettes. Set `color-scheme: light` or `color-scheme: dark` on the themed region. No extra stylesheet is required. Override a token such as `--file-icon-blue` to retint the artwork. Stroke width and `currentColor` do not recolour this set.
+Paint follows the CSS `color-scheme`, using the light and dark palettes. Set `color-scheme: light` or `color-scheme: dark` on the themed region. No extra stylesheet is required. Stroke width and `currentColor` do not recolour this set.
+
+The set uses ten hues: `gray`, `red`, `orange`, `yellow`, `green`, `seafoam`, `teal`, `blue`, `purple` and `magenta`. Each one is a variable you can override, for both layers of an icon at once:
+
+```css
+:root {
+  --file-icon-blue: oklch(0.62 0.19 260);
+}
+```
 
 ## File Tree
 
@@ -37,4 +47,4 @@ Import the same exports from `@fabricator-ui/icons-react-native/files`. The devi
 
 ## Bundle size
 
-A direct `FileTypescriptIcon` import measures about 1.4 KB minified and gzipped, excluding React. `FileTypeIcon` includes all artwork and associations, about 138 KB minified and gzipped. Use direct imports when the icon is known in advance. Importing this pack adds nothing to the outline entry.
+A direct `FileTypescriptIcon` import measures about 1.2 KB minified and gzipped, excluding React. `FileTypeIcon` includes all artwork and associations, about 92 KB minified and gzipped. Use direct imports when the icon is known in advance. Importing this pack adds nothing to the outline entry.

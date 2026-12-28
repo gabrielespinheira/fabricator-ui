@@ -52,27 +52,30 @@ In your own markup and style maps, each style is a utility and three variables:
 }
 ```
 
-The variables follow density, so text inside `data-density="compact"` resolves the compact sizes. React Native reads the same variables, in points.
+React Native reads the same variables, in points.
 
 ## Density and platforms
 
-Density moves every style one step on the scale:
+On the web, text is the same at every [density](/docs/foundations/density): compact and spacious change the room around it. A control's `size="sm"` takes 14px text and `size="lg"` 16px.
 
-- **Compact** sets 13px body text, close to the Mac, for tools full of data.
-- **Default** sets 15px. It suits most desktop and web apps.
-- **Spacious** sets 17px. It matches the iOS body size and the 44px touch target.
-
-Phones start at the Spacious sizes on both iOS and Android, so body text is 17pt and `h1` is 34pt, the same as iOS. Tablets also start at 17pt. A phone set to Spacious goes up to 19pt, and a tablet to 18pt. React Native also follows the device's text size setting.
+React Native defaults to 16pt body text and 32pt `h1` on phones, and 15pt body text and 30pt `h1` on tablets. Compact reduces body text by one point and Spacious increases it by one point. React Native also follows the device's text size setting.
 
 ## Fonts
 
-Choose one of four typefaces in Make it yours on the [Create](/create) page, or here. All four are tuned to the same scale. The cards below show each one at the current density, and choosing one applies it across this site.
+Choose one of four typefaces in Make it yours on the [Create](/create) page, or here. All four share one scale, and each is fitted to it: capitals stand as tall as Inter's, and headings tighten by the amount that face needs. The cards below show each one at the current density, and choosing one applies it across this site.
 
 <TypographyFonts />
 
 - **Inter** is the default.
 - **Geist** and **Noto Sans** install in place of Inter as the project's `--font-sans`.
-- **SF Pro** is the system font on macOS, iOS and iPadOS. Other systems get Inter. The system already adjusts SF Pro's spacing for each size, so it sets `--font-tracking: 0` and the scale adds no tracking of its own.
+- **SF Pro** is the system font on macOS, iOS and iPadOS. Other systems get Inter.
+
+The fit is two variables, set with the font:
+
+- `--font-fit` is a [`font-size-adjust`](https://developer.mozilla.org/en-US/docs/Web/CSS/font-size-adjust) value, `cap-height 0.7275` for every face but Inter. It scales the letters and leaves `rem`, `em` and line heights alone, so layouts don't move.
+- `--font-tracking` multiplies the scale's tracking. Inter and SF Pro tighten large text themselves and use 1. Geist and Noto Sans don't, and use 2.
+
+For a font of your own, set `--font-fit: cap-height 0.7275`, and `--font-tracking: 2` if it has no optical sizes.
 
 On React Native, projects use Inter. The font setting applies on the web.
 
@@ -84,7 +87,21 @@ Headings `h1` to `h4` use `--font-heading`, and everything else uses `--font-san
 npx fabcli@latest create my-app --font inter --font-heading noto-sans
 ```
 
-Each face keeps its own tracking. When SF Pro sets the headings and another face sets the text, the headings set `--font-heading-tracking: 0` and the text keeps the scale's tracking.
+Each face keeps its own fit. When Geist sets the headings and Inter sets the text, the headings set `--font-heading-tracking: 2` and the text keeps 1.
+
+## Code
+
+Code follows the typeface. Set a block of it in `font-mono type-code`: 13px on a 20px line, the type Syntax Highlight, Code Editor and File Diff share. Inline code is 0.875em of the text around it.
+
+| Typeface     | Code font                                      |
+| ------------ | ---------------------------------------------- |
+| Inter, Geist | Geist Mono                                     |
+| Noto Sans    | Noto Sans Mono                                 |
+| SF Pro       | SF Mono in Safari, the system's mono elsewhere |
+
+Code is matched to the same capital height as text, so any mono stays in proportion. `code`, `kbd`, `samp` and `pre` get this by default. Add the `code-fit` utility next to `font-mono` on other elements.
+
+Projects that install [components as source](/docs/installation) keep the mono font of their template. Set `--font-mono` to change it.
 
 ## Weights
 

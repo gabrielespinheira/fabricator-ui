@@ -9,7 +9,7 @@ import {
 
 export default function KbdTooltip() {
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="flex flex-wrap gap-(--density-gap-16)">
       <ButtonGroup>
         <Tooltip>
           <TooltipTrigger render={<Button variant="outline" />}>

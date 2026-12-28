@@ -57,11 +57,11 @@ export function MorphIslandDemo() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-8">
+    <div className="flex flex-col items-center gap-(--density-gap-32)">
       <MorphIsland value={state}>
         <MorphIslandContent value="idle" />
         <MorphIslandContent value="timer" className="w-56 justify-between">
-          <span className="flex items-center gap-2 font-medium text-warning-text">
+          <span className="flex items-center gap-(--density-gap-8) font-medium text-warning-text">
             <TimerIcon />
             Focus
           </span>
@@ -89,7 +89,7 @@ export function MorphIslandDemo() {
               pathLength={100}
               strokeDasharray="100"
               strokeDashoffset={100 - uploaded}
-              className="stroke-success"
+              className="stroke-success-mark"
             />
           </svg>
           <span className="flex min-w-0 flex-1 flex-col">
@@ -119,7 +119,7 @@ export function MorphIslandDemo() {
           </Button>
           <Button
             size="icon-lg"
-            className="rounded-full bg-success text-success-foreground hover:bg-success/90"
+            className="rounded-full bg-success text-success-foreground hover:bg-success-hover"
             aria-label="Accept"
             onClick={() => pick("idle")}
           >
@@ -127,7 +127,11 @@ export function MorphIslandDemo() {
           </Button>
         </MorphIslandContent>
       </MorphIsland>
-      <div role="group" aria-label="Island state" className="flex gap-1">
+      <div
+        role="group"
+        aria-label="Island state"
+        className="flex gap-(--density-gap-4)"
+      >
         {STATES.map((item) => (
           <Button
             key={item}

@@ -29,16 +29,17 @@
   @apply shrink-0 gap-(--density-2);
 }
 
-/* The title leads the header as a field that opens the date picker, framed
-     like Today and the view select beside it. It keeps a width that fits
-     most titles, so Today and the arrows stay put while the months change
-     length; a narrow calendar lets it shrink. */
+/* The title leads the header as a field that opens the date picker. It is a
+     control in a row of controls, so its text is a button's (the base size,
+     medium): place says it leads, not a larger size. It keeps a width that
+     fits most titles, so Today and the arrows stay put while the months
+     change length; a narrow calendar lets it shrink. */
 .cn-event-calendar-title {
-  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere;
+  @apply font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-event-calendar-title-trigger {
-  @apply max-w-full min-w-44 justify-between gap-(--density-8) px-(--density-12) text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground group-data-compact/event-calendar:min-w-0;
+  @apply max-w-full min-w-44 justify-between gap-(--density-8) px-(--density-12) text-foreground tabular-nums group-data-compact/event-calendar:min-w-0;
 }
 
 .cn-event-calendar-title-icon {
@@ -82,7 +83,7 @@
 /* Loading: the Data Table's primary sweep along the top edge, after a
      short wait so a quick answer doesn't flash. */
 .cn-event-calendar-loading {
-  @apply h-0.5 shimmer bg-primary/15 [background-clip:border-box]! transition-opacity delay-move duration-move ease-feedback [--shimmer-image:linear-gradient(90deg,transparent_25%,var(--color-primary)_50%,transparent_75%)] [--shimmer-spread:0px] [-webkit-background-clip:border-box]! [-webkit-text-fill-color:currentColor]! starting:opacity-0;
+  @apply h-0.5 shimmer bg-primary/15 [background-clip:border-box]! transition-opacity delay-move duration-move ease-feedback [--shimmer-image:linear-gradient(90deg,transparent_25%,var(--color-primary-mark)_50%,transparent_75%)] [--shimmer-spread:0px] [-webkit-background-clip:border-box]! [-webkit-text-fill-color:currentColor]! starting:opacity-0;
 }
 
 .cn-event-calendar-error {
@@ -138,15 +139,16 @@
   @apply border-b border-border/60;
 }
 
-/* Day headers: the weekday small and grey beside the date on one line,
-     centred in the column, whose hairline runs up through the header so each
-     day lines up with its time below. A header under 4.5rem (a week on a
-     phone) stacks the date under the weekday, and under 3rem the weekday
-     is a letter. FullCalendar's structure
-     zeroes the cell's padding (!important), so the spacing lives on the
-     content: 8 above and below. The date is semibold in a 30 circle, 6
-     from the weekday; today's weekday takes the primary text colour and its
-     date the filled circle, as in Google and Apple Calendar. */
+/* Day headers: "Mon 28" on one line at the month cells' size, the weekday
+     grey and the date in the text colour, centred in the column, whose
+     hairline runs up through the header so each day lines up with its time
+     below. A header under 4.5rem (a week on a phone) stacks the date under
+     the weekday, and under 3rem the weekday is a letter. FullCalendar's
+     structure zeroes the cell's padding (!important), so the spacing lives
+     on the content: 8 above and below. The date sits in the month cells' 24
+     circle, 4 from the weekday; today's weekday takes the primary text
+     colour and its date the filled circle, so today reads the same in every
+     view. */
 .cn-event-calendar-day-header {
   @apply @container justify-center border border-border/60 font-medium text-muted-foreground;
 }
@@ -160,15 +162,15 @@
 }
 
 .cn-event-calendar-day-header-content {
-  @apply flex-row items-center justify-center gap-(--density-6) py-(--density-8) @max-[4.5rem]:flex-col @max-[4.5rem]:gap-(--density-2);
+  @apply flex-row items-center justify-center gap-(--density-4) py-(--density-8) @max-[4.5rem]:flex-col @max-[4.5rem]:gap-(--density-2);
 }
 
 .cn-event-calendar-day-header-weekday {
-  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) tracking-wide uppercase;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-event-calendar-day-header-number {
-  @apply flex size-(--density-30) shrink-0 items-center justify-center rounded-full text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-foreground tabular-nums transition-colors duration-feedback ease-feedback hover:bg-hover data-today:bg-primary data-today:text-primary-foreground data-today:hover:bg-primary/90;
+  @apply flex size-(--density-24) shrink-0 items-center justify-center rounded-full text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums transition-colors duration-feedback ease-feedback hover:bg-hover data-today:bg-primary data-today:text-primary-foreground data-today:hover:bg-primary-hover;
 }
 
 /* Month cells: a hairline grid, the date's number top-centre,
@@ -198,7 +200,7 @@
 }
 
 .cn-event-calendar-day-cell-number-today {
-  @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  @apply bg-primary text-primary-foreground hover:bg-primary-hover;
 }
 
 .cn-event-calendar-day-cell-inner {
@@ -282,11 +284,11 @@
 
 /* The now line: destructive, with a dot at the day's start edge. */
 .cn-event-calendar-now-line {
-  @apply -m-px border border-destructive;
+  @apply -m-px border border-destructive-mark;
 }
 
 .cn-event-calendar-now-dot {
-  @apply -m-[5px] size-0 rounded-full border-5 border-destructive;
+  @apply -m-[5px] size-0 rounded-full border-5 border-destructive-mark;
 }
 
 /* A range being selected, and time outside business hours. */
@@ -395,7 +397,7 @@
      so it stands apart from the events it overlaps. The six inline colour
      variables become one set per mode here. */
 .cn-event-calendar-event {
-  @apply cursor-pointer gap-x-(--density-4) rounded-(--radius-mark) bg-[color-mix(in_srgb,var(--event-calendar-fill)_var(--event-calendar-wash),var(--event-calendar-surface,var(--background)))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-(--event-calendar-text) transition-[background-color,opacity,box-shadow] duration-feedback ease-feedback select-none [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] [--event-calendar-text:var(--event-calendar-text-light)] [--event-calendar-wash:22%] hover:[--event-calendar-wash:26%] data-draft:shadow-surface-3 data-dragging:shadow-surface-4 data-past:[--event-calendar-wash:12%] data-pending:cursor-progress data-pending:opacity-60 data-solid:bg-(--event-calendar-fill) data-solid:text-(--event-calendar-foreground) data-[status=tentative]:not-data-solid:bg-(--event-calendar-surface) data-[status=tentative]:not-data-solid:ring-1 data-[status=tentative]:not-data-solid:ring-(--event-calendar-fill)/50 data-[status=tentative]:not-data-solid:ring-inset data-[variant=block]:flex-col data-[variant=block]:border-s-[3px] data-[variant=block]:border-(--event-calendar-fill) data-[variant=block]:px-(--density-6) data-[variant=block]:pt-(--density-6) data-[variant=block]:pb-(--density-4) data-short:data-[variant=block]:flex-row data-short:data-[variant=block]:items-center data-short:data-[variant=block]:py-0 data-[variant=dot]:items-center data-[variant=dot]:px-(--density-4) data-[variant=dot]:py-px data-[variant=dot]:not-data-solid:bg-transparent data-[variant=dot]:not-data-solid:text-foreground data-[variant=dot]:not-data-solid:hover:bg-hover data-[variant=dot]:not-data-solid:data-past:text-muted-foreground data-[variant=row]:items-center data-[variant=row]:px-(--density-6) data-[variant=row]:py-px dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)] dark:[--event-calendar-text:var(--event-calendar-text-dark)] dark:[--event-calendar-wash:32%] dark:hover:[--event-calendar-wash:36%] dark:data-past:[--event-calendar-wash:18%] data-selected:shadow-surface-3 data-selected:ring-2 data-selected:ring-(--event-calendar-surface);
+  @apply cursor-pointer gap-x-(--density-4) rounded-(--radius-mark) bg-[color-mix(in_srgb,var(--event-calendar-fill)_var(--event-calendar-wash),var(--event-calendar-surface,var(--background)))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-(--event-calendar-text) transition-[background-color,opacity,box-shadow] duration-feedback ease-feedback select-none [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] [--event-calendar-mark:var(--event-calendar-mark-light)] [--event-calendar-text:var(--event-calendar-text-light)] [--event-calendar-wash:22%] hover:[--event-calendar-wash:26%] data-draft:shadow-surface-3 data-dragging:shadow-surface-4 data-past:[--event-calendar-wash:12%] data-pending:cursor-progress data-pending:opacity-60 data-solid:bg-(--event-calendar-fill) data-solid:text-(--event-calendar-foreground) data-[status=tentative]:not-data-solid:bg-(--event-calendar-surface) data-[status=tentative]:not-data-solid:ring-1 data-[status=tentative]:not-data-solid:ring-(--event-calendar-mark)/50 data-[status=tentative]:not-data-solid:ring-inset data-[variant=block]:flex-col data-[variant=block]:border-s-[3px] data-[variant=block]:border-(--event-calendar-mark) data-[variant=block]:px-(--density-6) data-[variant=block]:pt-(--density-6) data-[variant=block]:pb-(--density-4) data-short:data-[variant=block]:flex-row data-short:data-[variant=block]:items-center data-short:data-[variant=block]:py-0 data-[variant=dot]:items-center data-[variant=dot]:px-(--density-4) data-[variant=dot]:py-px data-[variant=dot]:not-data-solid:bg-transparent data-[variant=dot]:not-data-solid:text-foreground data-[variant=dot]:not-data-solid:hover:bg-hover data-[variant=dot]:not-data-solid:data-past:text-muted-foreground data-[variant=row]:items-center data-[variant=row]:px-(--density-6) data-[variant=row]:py-px dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)] dark:[--event-calendar-mark:var(--event-calendar-mark-dark)] dark:[--event-calendar-text:var(--event-calendar-text-dark)] dark:[--event-calendar-wash:32%] dark:hover:[--event-calendar-wash:36%] dark:data-past:[--event-calendar-wash:18%] data-selected:shadow-surface-3 data-selected:ring-2 data-selected:ring-(--event-calendar-surface);
 }
 
 .cn-event-calendar-event-title {
@@ -414,7 +416,7 @@
 }
 
 .cn-event-calendar-event-dot {
-  @apply size-2 rounded-full bg-(--event-calendar-fill) in-data-solid:bg-current;
+  @apply size-2 rounded-full bg-(--event-calendar-mark) in-data-solid:bg-current;
 }
 
 /* MARK: Panels */
@@ -426,11 +428,11 @@
 }
 
 .cn-event-calendar-drawer-body {
-  @apply px-(--density-16) pb-(--density-16);
+  @apply p-(--density-16);
 }
 
 .cn-event-calendar-event-details {
-  @apply gap-(--density-8) [--event-calendar-fill:var(--event-calendar-fill-light)] dark:[--event-calendar-fill:var(--event-calendar-fill-dark)];
+  @apply gap-(--density-8) [--event-calendar-mark:var(--event-calendar-mark-light)] dark:[--event-calendar-mark:var(--event-calendar-mark-dark)];
 }
 
 .cn-event-calendar-event-details-actions {
@@ -442,11 +444,11 @@
 }
 
 .cn-event-calendar-event-details-swatch {
-  @apply mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-(--event-calendar-fill);
+  @apply mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-(--event-calendar-mark);
 }
 
 .cn-event-calendar-event-details-title {
-  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-balance;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance;
 }
 
 .cn-event-calendar-event-details-time {
@@ -458,7 +460,7 @@
 }
 
 .cn-event-calendar-event-details-icon {
-  @apply size-3.5 text-muted-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply h-lh w-3.5 text-muted-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-event-calendar-event-form {
@@ -520,7 +522,7 @@
 }
 
 .cn-event-calendar-agenda-date-number {
-  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tabular-nums in-data-today:text-primary-text;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) tabular-nums in-data-today:text-primary-text;
 }
 
 .cn-event-calendar-agenda-date-label {
@@ -532,11 +534,11 @@
 }
 
 .cn-event-calendar-agenda-event {
-  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-fill:var(--event-calendar-fill-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-pending:opacity-60 dark:[--event-calendar-fill:var(--event-calendar-fill-dark)];
+  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-mark:var(--event-calendar-mark-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-pending:opacity-60 dark:[--event-calendar-mark:var(--event-calendar-mark-dark)];
 }
 
 .cn-event-calendar-agenda-event-dot {
-  @apply size-2.5 rounded-full bg-(--event-calendar-fill);
+  @apply size-2.5 rounded-full bg-(--event-calendar-mark);
 }
 
 .cn-event-calendar-agenda-event-time {
@@ -579,10 +581,10 @@
 }
 
 .cn-event-calendar-source {
-  @apply gap-(--density-8) [--event-calendar-fill:var(--event-calendar-fill-light)] dark:[--event-calendar-fill:var(--event-calendar-fill-dark)];
+  @apply gap-(--density-8) [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)];
 }
 
 /* Checked is data-checked on Base UI and Radix, data-selected on Aria. */
 .cn-event-calendar-source-checkbox {
-  @apply data-checked:border-(--event-calendar-fill) data-checked:bg-(--event-calendar-fill) data-selected:border-(--event-calendar-fill) data-selected:bg-(--event-calendar-fill);
+  @apply data-checked:border-(--event-calendar-fill) data-checked:bg-(--event-calendar-fill) data-checked:text-(--event-calendar-foreground) data-selected:border-(--event-calendar-fill) data-selected:bg-(--event-calendar-fill);
 }

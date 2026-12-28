@@ -5,7 +5,7 @@
      picker in a popover), lg spacious. Rows take the nested corner, so the
      glide highlight does too. */
 .cn-command {
-  @apply rounded-(--radius-surface)! bg-surface-3 text-popover-foreground [--fluid-hover-radius:var(--radius-nested)] in-data-[slot=dialog-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent data-[size=lg]:density-spacious data-[size=sm]:density-compact;
+  @apply rounded-(--radius-surface)! bg-surface-3 text-popover-foreground [--fluid-hover-radius:var(--radius-nested)] in-data-[slot=dialog-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent data-[size=lg]:control-lg data-[size=sm]:control-sm;
 }
 
 /* The palette: wider than a dialog (40rem), anchored by its top so the
@@ -63,16 +63,17 @@
      disclosure timing, so results grow and shrink smoothly, up to 26rem or
      60% of the screen; a fling at either end stays in the list. In a dialog
      it starts and ends at no height while its rows slide down a step, which
-     is the palette unrolling under the search. Reduce Motion keeps the
-     fades and drops the growth and the slide. */
+     is the palette unrolling under the search. Elsewhere the heights it
+     settles on as it mounts land at once (data-instant). Reduce Motion
+     keeps the fades and drops the growth and the slide. */
 .cn-command-list {
-  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-ending-style/command-dialog:py-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:py-0 motion-reduce:transition-none [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
+  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit data-instant:transition-none motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-ending-style/command-dialog:py-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:py-0 [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
 }
 
 /* No results: a tile with the search icon, the message in foreground and a
      suggestion under it, centred with room to breathe. */
 .cn-command-empty {
-  @apply gap-(--density-4) px-(--density-16) py-(--density-32);
+  @apply gap-(--density-4) px-(--density-16) py-(--density-gap-32);
 }
 
 .cn-command-empty-icon {
@@ -108,7 +109,7 @@
 /* Headings: 12px medium captions, a step in from the rows' edge and 4px
      above them; groups after the first take their room above. */
 .cn-command-group {
-  @apply overflow-hidden text-foreground not-first:mt-(--density-4) **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-32) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--type-sm-size) **:[[cmdk-group-heading]]:leading-(--type-sm-leading) **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground;
+  @apply overflow-hidden text-foreground **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-32) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--type-sm-size) **:[[cmdk-group-heading]]:leading-(--type-sm-leading) **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground [[data-slot=command-group]~&]:mt-(--density-4);
 }
 
 .cn-command-separator {
@@ -121,15 +122,16 @@
      same tile. A description grows the row and takes a muted caption under
      the title. cmdk marks the active row data-selected="true"; inside the
      fluid list the glide highlight paints it, and its icon wakes to
-     foreground with a heavier stroke. Checked rows are semibold. */
+     foreground with a heavier stroke; the row it picks as the list mounts
+     wakes at once (the list's data-instant). Checked rows are semibold. */
 .cn-command-item {
-  @apply relative flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground outline-hidden transition-colors duration-feedback select-none data-[checked=true]:font-semibold data-selected:bg-hover in-data-[fluid-hover]:data-selected:bg-transparent [&_svg]:transition-[stroke-width,color] group-not-data-[size=sm]/command:[&>svg:first-child]:box-content group-not-data-[size=sm]/command:[&>svg:first-child]:rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] group-not-data-[size=sm]/command:[&>svg:first-child]:bg-hover group-not-data-[size=sm]/command:[&>svg:first-child]:p-[calc((var(--density-28)-var(--density-icon-16))/2)] group-not-data-[size=sm]/command:[&>svg:first-child]:text-muted-foreground group-not-data-[size=sm]/command:[&>svg:first-child]:ring-1 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-border/50 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-inset data-fluid-hover-active:[&>svg:first-child]:text-foreground data-selected:[&>svg:first-child]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply relative flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground outline-hidden transition-colors duration-feedback select-none in-data-instant:transition-none data-[checked=true]:font-semibold data-selected:bg-hover in-data-[fluid-hover]:data-selected:bg-transparent [&_svg]:transition-[stroke-width,color] in-data-instant:[&_svg]:transition-none group-not-data-[size=sm]/command:[&>svg:first-child]:box-content group-not-data-[size=sm]/command:[&>svg:first-child]:rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] group-not-data-[size=sm]/command:[&>svg:first-child]:bg-hover group-not-data-[size=sm]/command:[&>svg:first-child]:p-[calc((var(--density-28)-var(--density-icon-16))/2)] group-not-data-[size=sm]/command:[&>svg:first-child]:text-muted-foreground group-not-data-[size=sm]/command:[&>svg:first-child]:ring-1 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-border/50 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-inset data-fluid-hover-active:[&>svg:first-child]:text-foreground data-selected:[&>svg:first-child]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 /* The tile: 28px, a faint wash with a hairline, its corner the row's less
      the inset. It holds an icon, an avatar or a swatch; an image fills it. */
 .cn-command-item-icon {
-  @apply size-(--density-28) rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] bg-hover text-muted-foreground ring-1 ring-border/50 transition-colors duration-feedback ring-inset group-data-fluid-hover-active/command-item:text-foreground group-data-selected/command-item:text-foreground [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) [&_svg:not([class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&>img]:size-full [&>img]:object-cover;
+  @apply size-(--density-28) rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] bg-hover text-muted-foreground ring-1 ring-border/50 transition-colors duration-feedback ring-inset group-data-fluid-hover-active/command-item:text-foreground group-data-selected/command-item:text-foreground in-data-instant:transition-none [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) [&_svg:not([class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&>img]:size-full [&>img]:object-cover;
 }
 
 .cn-command-item-content {
@@ -164,7 +166,7 @@
      keycaps. In a dialog it unrolls and rolls up with the list. On a phone
      the hints give way to your content. */
 .cn-command-footer {
-  @apply h-(--density-40) shrink-0 gap-(--density-16) overflow-hidden border-t border-border/60 bg-hover/50 px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-[height,opacity] duration-disclosure ease-move group-data-ending-style/command-dialog:opacity-0 group-data-ending-style/command-dialog:duration-disclosure-exit group-data-starting-style/command-dialog:opacity-0 motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-reduce:transition-[opacity];
+  @apply h-(--density-40) shrink-0 gap-(--density-16) overflow-hidden border-t border-border/60 bg-hover/50 px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-[height,opacity] duration-disclosure ease-move group-data-ending-style/command-dialog:opacity-0 group-data-ending-style/command-dialog:duration-disclosure-exit group-data-starting-style/command-dialog:opacity-0 motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0;
 }
 
 .cn-command-footer-content {

@@ -163,7 +163,7 @@ function AlertDialogDestructive() {
         />
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
+            <AlertDialogMedia className="bg-destructive/10 text-destructive-mark dark:bg-destructive/20 dark:text-destructive-mark">
               <IconPlaceholder
                 lucide="Trash2Icon"
                 tabler="IconTrash"

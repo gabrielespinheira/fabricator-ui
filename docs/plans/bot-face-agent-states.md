@@ -1,6 +1,6 @@
 # BotFace: agent states and fluid expressions
 
-Status: implemented, 2026-11-16. Section 19 refines in-state motion and the questioning curl. Section 18 refines thinking; section 17 refines questioning; section 16 refines eye morphing. Section 15 removes playback controls; section 14 records custom colours and configuration code; section 13 records symbolic eyes and shape gestures. Earlier sections retain prior implementation results. Simulator visual/accessibility checks remain unavailable.
+Status: implemented, 2026-12-24. Section 20 replaces the acting: twenty-six states, gestures, voice and a body that moves. It supersedes the motion limits in section 1, the ten states in section 3, the animation model in section 5 and sections 12, 13 and 16 to 19. The session policy in section 4 still holds, with more activities. Section 15 removes playback controls; section 14 records custom colours and configuration code. Earlier sections retain prior implementation results.
 
 ## 1. Direction
 
@@ -9,6 +9,8 @@ Keep the silhouette anchored and express the session through the eyes. Add a sma
 The result should read as a calm assistant in a toolbar or conversation. Working, thinking and waiting for a person must be distinguishable without a bouncing body, changing size or relying on colour.
 
 ### Motion limits
+
+Superseded by section 20.
 
 - Keep the root dimensions, silhouette and centre fixed across states. Body translation stays at zero and body scale stays at one.
 - Allow at most 6 degrees of body tilt, 14 degrees of pitch and 12 degrees of yaw. Listening nods in agreement, working turns with its scan, and idle keeps the body level.
@@ -413,3 +415,48 @@ Inside each state the shape holds, then moves. Idle breathes and follows its gla
 - Scoped ESLint and Prettier on the motion module passed. `git diff --check` is clean for the BotFace files.
 - Docs already describe the curl easing between a softer eye and a clearer question, with one eye leading and the head following. No API or dependency change.
 - Native device visuals remain unverified. Both Relay simulator slots are on hard leases for other work. No commit or push. Logs use `tmp/bot-face-alive-*`.
+
+## 20. Revision: a face that acts
+
+The ten states read as ten drawings with a small sway. The request was to keep the shapes and the colours and make everything else alive: emotions, actions, transitions, movement and more to customise.
+
+### What the research said
+
+- xAI's [design post](https://x.ai/news/designing-grok-bot) keeps an avatar's construction constant, with simple shapes and expressive eyes, and has the avatar itself carry the run: calm and slightly curious at rest, an acknowledgement when work arrives, a gear kicked in, another motion when it waits or needs help, and settling when it is done.
+- A [public teardown](https://skywt.net/blog/grok-bot-avatar-animation-analysis) of that avatar counts 28 clips over 53 states and an eye travel near 35% of the face. Ours was 6%, which is why it read as still.
+- Animation practice for social robots (Anki's Vector) and gaze studies agree on the order: the eyes arrive first, the head follows, the body settles last. People blink about 17 times a minute at rest, 26 while they talk and 4.5 while they read.
+
+### Direction
+
+- The silhouette, the palette and the flat two tones stay. No mouth, no outline, no gradient. What a state adds is cut from the same two colours.
+- The body has weight. It squashes, stretches, hops, leans and turns, and its volume holds while it does.
+- A shape is a soft solid. The eyes ride on its surface, so a turned head foreshortens the far eye.
+- A mark (a thought, a question mark, a line of writing, confetti) floats beside the face only while its state needs one.
+- Every state reads as a still drawing. Reduced motion, the server's HTML and a 24px avatar all show that drawing.
+
+### New limits
+
+- The root never changes size. The body and its marks may reach 26 units above the box and 20 beside it, on a face of 100. The tests hold every state and gesture to that.
+- The eyes stay inside the silhouette for every state on all fourteen shapes.
+- No move plays twice in a row, and two faces never share a phase.
+- Nothing flashes. The error state's glitch is a displacement, not a change of opacity.
+
+### Model
+
+One rig, mutated in place, shared by the web and React Native:
+
+| File                 | Holds                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `bot-face-acting`    | The script: a pose, moves and blink rate for each state, the gestures, and the state-pair entrances |
+| `bot-face-motion`    | The performer: picks moves, runs the springs, blinks, answers touch and voice, and draws a frame    |
+| `bot-face-body`      | The springs, the silhouettes as polar outlines, the body's transform and the wrap of the eyes       |
+| `bot-face-contour`   | Contour geometry: pills, polygons, stars, hearts, strokes                                           |
+| `bot-face-eye-morph` | The eye glyphs, and the morph from one to another                                                   |
+| `bot-face-marks`     | What floats beside the face                                                                         |
+| `bot-face-session`   | The session policy of section 4                                                                     |
+
+Moves are key tracks that set targets; springs in closed form follow them, eyes fastest and lean slowest. A state change hands over in 170 ms from the current pose at the current speed. The look's motion tokens set the pace of the whole rig.
+
+### API
+
+New and optional: sixteen states, `energy`, `voiceLevel`, `actionsRef`, `eyes="pill" | "round"` and `size="xl"`. `voiceLevel` is the getter Chat Input takes. The session's completion hold went from 750 ms to 1800 ms, so the cheer can land. The exports under `lib/bot-face-*` that drew the old face are gone; the changelog lists them.

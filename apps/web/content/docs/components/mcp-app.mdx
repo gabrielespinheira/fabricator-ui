@@ -86,6 +86,8 @@ const apps = mcpAppComponent({
 
 The call's input streams into the page as the agent writes it, then its result, or a cancel when the call stops or is denied. The card around it is an [Artifact](/docs/components/artifact), with the call's state in its header.
 
+The frame opens at 160px and takes the page's height once the page says it. When you know how tall your pages are, pass it as `initialHeight`, so what's below doesn't move as they load.
+
 ## The sandbox
 
 The spec asks web hosts to load a page through a proxy on a second origin, so the page can never reach your app's cookies, storage or DOM. `getMcpAppSandboxPage` is that proxy: serve it from another host name and pass its URL as `sandbox`.
@@ -146,6 +148,7 @@ Over the [Agent Client Protocol](https://agentclientprotocol.com) the agent hold
 | `error`           | `string`                                      |         |
 | `sandbox`         | the proxy page's URL                          | opaque  |
 | `title`           | the frame's name                              | `"App"` |
+| `initialHeight`   | `number`, until the page says its height      | `160`   |
 | `onCallTool`      | `(call) => Promise<CallToolResult>`           |         |
 | `onReadResource`  | `({ uri }) => Promise<unknown>`               |         |
 | `onMessage`       | `({ role, text }) => void`                    |         |
@@ -166,6 +169,7 @@ A `tools/call` from the page reaches `onCallTool` only for a tool whose `visibil
 | `readResource`   | the page's own resource reads                   |
 | `onModelContext` | the page's context for the model                |
 | `sandbox`        | the proxy page's URL                            |
+| `initialHeight`  | the pages' height until they say it             |
 
 It matches any call whose tool has a page, in either `_meta` form: `ui.resourceUri`, or the deprecated `ui/resourceUri`. Each page is read once.
 

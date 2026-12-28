@@ -3,8 +3,10 @@ import { CLI_PACKAGE } from "@fabricator-ui/setup"
 import {
   ALL_BLOCKS,
   BLOCK_CATEGORIES,
+  BLOCK_TOPICS,
   type BlockFilter,
   filterBlocks,
+  getBlockCategory,
 } from "@/lib/block-gallery"
 
 // The gallery itself (order, categories, summaries) is shared with the React
@@ -42,7 +44,7 @@ export function getFilterHref(filter: BlockFilter) {
 
 /**
  * Where a link to the page's old sections goes now: a block (#finance-01) has
- * its own page, a category (#chat) is a filter.
+ * its own page, a topic (#chat) is under its category's filter.
  */
 export function getHashHref(
   hash: string,
@@ -50,7 +52,8 @@ export function getHashHref(
 ) {
   const id = hash.slice(1)
   if (blocks.some(({ name }) => name === id)) return `/blocks/${id}`
-  const category = BLOCK_CATEGORIES.find((category) => category.id === id)
+  if (!BLOCK_TOPICS.some((topic) => topic.id === id)) return null
+  const category = getBlockCategory({ categories: [id] })
   return category ? getFilterHref(category.id) : null
 }
 

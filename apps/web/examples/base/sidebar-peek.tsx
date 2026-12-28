@@ -65,7 +65,7 @@ function InsetHeader() {
   const { state, isMobile } = useSidebar()
 
   return (
-    <header className="flex h-12 items-center gap-2 px-3">
+    <header className="flex h-12 items-center gap-(--density-gap-8) px-3">
       {(state === "collapsed" || isMobile) && <SidebarTrigger />}
     </header>
   )

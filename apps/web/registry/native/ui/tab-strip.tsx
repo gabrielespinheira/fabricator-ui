@@ -632,6 +632,9 @@ function TabStripTab({
   const title = titleProp ?? getText(children)
   const closable = (closableProp ?? !pinned) && strip.onClose !== undefined
   const isRenaming = strip.renaming === tabValue
+  // Loading and errors take the icon's place. A tab without one shows them
+  // after its title, which stays where it was.
+  const isIconFirst = pinned || icon !== undefined
   const { isLit, rowProps } = useFluidRow({
     itemKey: tabValue,
     onLayout: (event) => {
@@ -640,18 +643,19 @@ function TabStripTab({
       onLayout?.(event)
     },
   })
-  const [iconToken, actionIconToken, closeIconToken, padToken] = useCSSVariable(
+  const [iconToken, pinnedIconToken, closeIconToken, padToken] = useCSSVariable(
     [
-      "--density-icon-14",
       "--density-icon-16",
+      "--density-icon-18",
       "--density-icon-12",
       "--density-4",
     ]
   )
-  const actionIconSize = parseNumber(actionIconToken, 16)
   // A 12pt cross, about the title's cap height, as on the website.
   const closeIconSize = parseNumber(closeIconToken, 12)
-  const iconSize = pinned ? actionIconSize : parseNumber(iconToken, 14)
+  const iconSize = pinned
+    ? parseNumber(pinnedIconToken, 18)
+    : parseNumber(iconToken, 16)
   // A press takes the strip's whole height. The list scrolls, so it clips any
   // reach past its own edges.
   const tabSlop = parseNumber(padToken, 4)
@@ -716,7 +720,9 @@ function TabStripTab({
           onPressIn={rowProps.onPressIn}
           onPressOut={rowProps.onPressOut}
         >
-          <TabStatusIcon status={status} icon={icon} size={iconSize} />
+          {isIconFirst && (
+            <TabStatusIcon status={status} icon={icon} size={iconSize} />
+          )}
           {pinned ? null : (
             <Text
               data-slot="tab-strip-title"
@@ -728,6 +734,7 @@ function TabStripTab({
               {children}
             </Text>
           )}
+          {!isIconFirst && <TabStatusIcon status={status} size={iconSize} />}
           {status === "waiting" && (
             <View
               data-slot="tab-strip-waiting"
@@ -949,8 +956,7 @@ function CompactTab({
   label: string
 }) {
   const feedback = useFeedback()
-  const [iconToken] = useCSSVariable(["--density-icon-14"])
-  const iconSize = parseNumber(iconToken, 14)
+  const iconSize = parseNumber(useCSSVariable("--density-icon-16"), 16)
   const order = strip.getTabs()
   const index = order.findIndex((tab) => tab.value === strip.value)
   const tab = order[index]

@@ -42,6 +42,7 @@ const SHARED_LIB = new Set([
   "@/lib/icon-explorer",
   "@/lib/release-badges",
   "@/lib/block-gallery",
+  "@/lib/shuffle-theme",
 ])
 
 // The screen blocks' logic, shared with the website: the Blocks menu runs each
@@ -85,10 +86,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       filePath: path.join(registry, "shared/lib/app-shell-model.ts"),
     }
   }
+  // The root's exports, drawn in the theme's icon style, so the demo's picker
+  // reaches the components and the examples alike.
   if (moduleName === "@fabricator-ui/icons-react-native") {
     return {
       type: "sourceFile",
-      filePath: path.join(icons, "dist/esm/index.js"),
+      filePath: path.join(icons, "dist/esm/themed.js"),
     }
   }
   if (
@@ -109,6 +112,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       "packages/icons-static/dist/esm/variants.js",
     "@fabricator-ui/icons-react-native/files":
       "packages/icons-react-native/dist/esm/files.js",
+    "@fabricator-ui/icons-react-native/emoji":
+      "packages/icons-react-native/dist/esm/emoji.js",
     "@fabricator-ui/icons-react-native/animated":
       "packages/icons-react-native/dist/esm/animated.js",
   }

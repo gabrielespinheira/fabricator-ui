@@ -27,8 +27,8 @@ const STATS = [
 function DeploymentCard({ isLoading }: { isLoading: boolean }) {
   return (
     <Card className="w-full">
-      <CardHeader className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <CardHeader className="flex items-start justify-between gap-(--density-gap-12)">
+        <div className="flex min-w-0 flex-col gap-(--density-gap-4)">
           <CardTitle>Latest deployment</CardTitle>
           <CardDescription>fabricator-ui · main</CardDescription>
         </div>
@@ -47,7 +47,7 @@ function DeploymentCard({ isLoading }: { isLoading: boolean }) {
             <Skeleton className="size-full" />
           </>
         ) : (
-          <div className="grid h-full grid-cols-3 gap-3">
+          <div className="grid h-full grid-cols-3 gap-(--density-gap-12)">
             {STATS.map(({ label, value }) => (
               <div
                 key={label}
@@ -85,13 +85,19 @@ export function LoaderCompare() {
   }, [run])
 
   return (
-    <div className="flex w-full flex-col items-center gap-8 py-6">
-      <div className="grid w-full max-w-3xl gap-x-8 gap-y-10 sm:grid-cols-2">
-        <section data-loader="skeleton" className="flex flex-col gap-3">
+    <div className="flex w-full flex-col items-center gap-(--density-gap-32) py-6">
+      <div className="grid w-full max-w-3xl gap-x-(--density-gap-32) gap-y-(--density-gap-40) sm:grid-cols-2">
+        <section
+          data-loader="skeleton"
+          className="flex flex-col gap-(--density-gap-12)"
+        >
           <p className="type-sm font-medium text-foreground">Skeleton</p>
           <DeploymentCard key={run} isLoading={isLoading} />
         </section>
-        <section data-loader="blueprint" className="flex flex-col gap-3">
+        <section
+          data-loader="blueprint"
+          className="flex flex-col gap-(--density-gap-12)"
+        >
           <p className="type-sm font-medium text-foreground">Blueprint</p>
           <Blueprint key={run} loading={isLoading} className="w-full">
             <DeploymentCard isLoading={isLoading} />

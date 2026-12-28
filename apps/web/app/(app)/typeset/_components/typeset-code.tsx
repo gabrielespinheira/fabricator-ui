@@ -55,7 +55,7 @@ function Command({ command, label }: { command: string; label: string }) {
   return (
     <PackageManagerTabs className="rounded-xl bg-surface-2 p-1.5 shadow-surface-2">
       <div className="flex min-w-0 items-start gap-2 ps-2.5 pt-1.5">
-        <code className="min-w-0 flex-1 pb-1.5 font-mono text-[13px] leading-5 [overflow-wrap:anywhere]">
+        <code className="min-w-0 flex-1 pb-1.5 font-mono type-code [overflow-wrap:anywhere]">
           {value}
         </code>
         <CopyButton value={value} label={label} />
@@ -124,7 +124,7 @@ export function TypesetCode({
               <pre
                 tabIndex={0}
                 aria-label="Prompt"
-                className="max-h-72 min-w-0 flex-1 overflow-auto rounded-md pb-1.5 font-mono text-[13px] leading-5 whitespace-pre-wrap outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+                className="max-h-72 min-w-0 flex-1 overflow-auto rounded-md pb-1.5 font-mono type-code whitespace-pre-wrap outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
               >
                 {prompt}
               </pre>

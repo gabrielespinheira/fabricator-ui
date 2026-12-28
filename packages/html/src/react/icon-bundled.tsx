@@ -1,12 +1,16 @@
 import { type ComponentType, createElement } from "react"
-import { loadIcon } from "@fabricator-ui/icons/dynamic"
 
 import type { IconLoader } from "./icon"
 
 type IconComponent = ComponentType<Record<string, unknown>>
 
-/** The standalone file's icons: bundled in, for pages opened from disk where fetch can't reach JSON. */
-export function createBundledIconLoader(): IconLoader {
+/**
+ * The standalone file's icons: bundled in, for pages opened from disk where
+ * fetch can't reach JSON. `imports` is every icon's themed module, by name.
+ */
+export function createBundledIconLoader(
+  imports: Record<string, () => Promise<{ default: unknown }>>
+): IconLoader {
   const loaded = new Map<string, IconComponent | null>()
 
   function Icon({ name, ...props }: Record<string, unknown>) {
@@ -29,7 +33,9 @@ export function createBundledIconLoader(): IconLoader {
           if (loaded.has(name)) return
           loaded.set(
             name,
-            ((await loadIcon(name)) as IconComponent | null) ?? null
+            Object.hasOwn(imports, name)
+              ? ((await imports[name]?.())?.default as IconComponent)
+              : null
           )
         })
       )

@@ -10,7 +10,12 @@ import {
   SquareDashedIcon,
 } from "@fabricator-ui/icons"
 import { CLI_PACKAGE } from "@fabricator-ui/setup"
-import { useDocsSearch } from "fumadocs-core/search/client"
+import {
+  type SearchResult,
+  useFetchSearch,
+  useHighlightQuery,
+} from "fumadocs-core/search/client"
+import { toText } from "hast-util-to-text"
 
 import { trackEvent } from "@/lib/events"
 import { showMcpDocs } from "@/lib/flags"
@@ -82,9 +87,7 @@ export function CommandMenu({
   const [renderDelayedGroups, setRenderDelayedGroups] = React.useState(false)
   const [highlighted, setHighlighted] = React.useState("")
 
-  const { search, setSearch, query } = useDocsSearch({
-    type: "fetch",
-  })
+  const { onSearchChange: setSearch, data, isLoading } = useFetchSearch()
   const runner = getRunner(config.packageManager || "bun")
 
   // Track search queries with debouncing to avoid excessive tracking.
@@ -404,7 +407,7 @@ export function CommandMenu({
           filter={commandFilter}
           value={highlighted}
           onValueChange={setHighlighted}
-          loading={query.isLoading}
+          loading={isLoading}
         >
           <CommandInput
             placeholder="Search documentation..."
@@ -423,11 +426,9 @@ export function CommandMenu({
               <>
                 {pageGroupsSection}
                 {blocksSection}
-                <SearchResults
-                  setOpen={setOpen}
-                  query={query}
-                  search={search}
-                />
+                {data?.query === inputValue && (
+                  <SearchResults setOpen={setOpen} results={data} />
+                )}
               </>
             ) : null}
             <CommandLoading rows={2} />
@@ -461,87 +462,67 @@ export function CommandMenu({
   )
 }
 
-type Query = Awaited<ReturnType<typeof useDocsSearch>>["query"]
-
 function SearchResults({
   setOpen,
-  query,
-  search,
+  results,
 }: {
   setOpen: (open: boolean) => void
-  query: Query
-  search: string
+  results: SearchResult
 }) {
   const router = useRouter()
+  const highlight = useHighlightQuery(results.query)
 
   const uniqueResults = React.useMemo(() => {
-    if (!query.data || !Array.isArray(query.data)) {
-      return []
-    }
+    const seen = new Set<string>()
+    return results.items
+      .flatMap((item) => (item.type === "table" ? item.rows : [item]))
+      .map(({ id, type, url, hastContent }) => ({
+        id,
+        type,
+        url,
+        text: toText(hastContent).trim().replace(/\s+/g, " "),
+      }))
+      .filter(({ text, type }) => {
+        if (
+          !text ||
+          seen.has(text) ||
+          (type === "text" && !text.includes(" "))
+        ) {
+          return false
+        }
+        seen.add(text)
+        return true
+      })
+  }, [results])
 
-    return query.data.filter(
-      (item, index, self) =>
-        !(
-          item.type === "text" &&
-          stripMarks(item.content).trim().split(/\s+/).length <= 1
-        ) && index === self.findIndex((t) => t.content === item.content)
-    )
-  }, [query.data])
-
-  if (!search.trim()) {
-    return null
-  }
-
-  if (!query.data || query.data === "empty") {
-    return null
-  }
-
-  if (query.data && uniqueResults.length === 0) {
+  if (!results.query.trim() || uniqueResults.length === 0) {
     return null
   }
 
   return (
     <CommandGroup heading="Search Results">
-      {uniqueResults.map((item) => {
-        const text = stripMarks(item.content)
-
-        return (
-          <CommandItem
-            key={item.id}
-            data-type={item.type}
-            onSelect={() => {
-              router.push(item.url)
-              setOpen(false)
-            }}
-            keywords={[text]}
-            value={`${text} ${item.type}`}
+      {uniqueResults.map(({ id, type, url, text }) => (
+        <CommandItem
+          key={id}
+          data-type={type}
+          onSelect={() => {
+            router.push(url)
+            setOpen(false)
+          }}
+          keywords={[text]}
+          value={`${text} ${type}`}
+        >
+          <FileTextIcon />
+          <span
+            ref={highlight}
+            className="line-clamp-1 [&::highlight(fd-search)]:text-foreground"
           >
-            <FileTextIcon />
-            <span className="line-clamp-1">
-              <Highlighted content={item.content} />
-            </span>
-          </CommandItem>
-        )
-      })}
+            {text}
+          </span>
+        </CommandItem>
+      ))}
     </CommandGroup>
   )
-}
-
-// Fumadocs marks query matches in `content` with <mark> tags.
-function Highlighted({ content }: { content: string }) {
-  return content.split(/(<mark>.*?<\/mark>)/g).map((part, index) =>
-    part.startsWith("<mark>") ? (
-      <mark key={index} className="bg-transparent text-foreground">
-        {stripMarks(part)}
-      </mark>
-    ) : (
-      part
-    )
-  )
-}
-
-function stripMarks(content: string) {
-  return content.replace(/<\/?mark>/g, "")
 }
 
 function navValue(label: string) {

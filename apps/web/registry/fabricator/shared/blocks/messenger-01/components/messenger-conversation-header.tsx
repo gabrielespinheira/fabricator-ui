@@ -187,7 +187,7 @@ function Subtitle({
         {contact.presence.kind === "online" && (
           <span
             aria-hidden
-            className="size-(--density-6) shrink-0 rounded-full bg-success"
+            className="size-(--density-6) shrink-0 rounded-full bg-success-mark"
           />
         )}
         <span className="truncate">

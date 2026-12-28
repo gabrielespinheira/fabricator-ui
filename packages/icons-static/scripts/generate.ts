@@ -1,6 +1,6 @@
 /**
- * Writes the static outputs: icons/*.svg, sprite.svg, icon-nodes.json and
- * tags.json at the package root, and the SVG-string modules in src/generated/.
+ * Writes the static outputs: icons/*.svg, emoji/*.svg, sprite.svg,
+ * icon-nodes.json and tags.json at the package root, and the SVG-string modules in src/generated/.
  */
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -13,12 +13,14 @@ import {
   type IconData,
   licenseText,
   loadBrands,
+  loadEmojis,
   loadFileIcons,
   loadUiIcons,
   OUTLINE_ROOT_ATTRIBUTES,
   type OutlineIcon,
   prefixGradientFills,
   readRuntimeFiles,
+  renderEmojiSvg,
   renderFileSvg,
   renderGradients,
   renderSvg,
@@ -251,11 +253,22 @@ writeGeneratedFile(
       renderFileSvg(icon, filePack.palette)
         .replace(
           /^<svg[^>]*>/,
-          `<symbol id="${icon.name}" viewBox="${getArtworkViewBox(16, 16, icon.opticalScale)}" fill="none">`
+          `<symbol id="${icon.name}" viewBox="${getArtworkViewBox(24, 24, icon.opticalScale)}" fill="none">`
         )
         .replace(/<\/svg>$/, "</symbol>")
     )
     .join("")}</svg>\n`
+)
+
+const emojis = loadEmojis()
+writeGeneratedDirectory(
+  path.join(root, "emoji"),
+  new Map(
+    emojis.map(({ name, source }) => [
+      `${name}.svg`,
+      `${renderEmojiSvg(source)}\n`,
+    ])
+  )
 )
 
 writeGeneratedDirectory(path.join(root, "src/generated"), generated)
@@ -265,6 +278,18 @@ writeGeneratedFile(path.join(root, "sprite.svg"), sprite(icons))
 writeGeneratedFile(
   path.join(root, "icon-nodes.json"),
   json(Object.fromEntries(icons.map((icon) => [icon.name, icon.node])))
+)
+writeGeneratedFile(
+  path.join(root, "emoji.json"),
+  json(
+    emojis.map(({ emoji, name, title, group, subgroup }) => ({
+      emoji,
+      name,
+      title,
+      group,
+      subgroup,
+    }))
+  )
 )
 writeGeneratedFile(path.join(root, "brands-sprite.svg"), brandSprite(brands))
 writeGeneratedFile(path.join(root, "icon-scales.json"), json(outlineScales))
@@ -278,5 +303,8 @@ const packageRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   ".."
 )
-writeGeneratedFile(path.join(packageRoot, "LICENSE.md"), licenseText())
+writeGeneratedFile(
+  path.join(packageRoot, "LICENSE.md"),
+  licenseText({ emoji: true })
+)
 writeGeneratedFile(path.join(packageRoot, "BRANDS.md"), brandsText())

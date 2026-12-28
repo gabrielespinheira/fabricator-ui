@@ -10,7 +10,7 @@ import {
 
 export function ItemLink() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-4">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-16)">
       <Item render={<a href="#" />}>
         <ItemContent>
           <ItemTitle>Visit our documentation</ItemTitle>

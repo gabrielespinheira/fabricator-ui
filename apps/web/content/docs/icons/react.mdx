@@ -27,6 +27,29 @@ Each icon is exported with and without the `Icon` suffix, for example `HouseIcon
 
 Electron and Tauri apps render React in a webview, so this package covers their interface. For tray and menu icons, which need PNG files, see [Static and desktop](/docs/icons/static#desktop-apps).
 
+## Icons that follow the theme
+
+Import from `/themed` and an icon draws the style your [theme](/docs/foundations/theme) picks: Outline, Fill or Duotone.
+
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ iconStyle: "duotone" })
+```
+
+```tsx
+import { HouseIcon, StarIcon } from "@fabricator-ui/icons/themed"
+
+<HouseIcon />
+<StarIcon variant="fill" />
+```
+
+- **Same names.** `/themed` exports everything the main entry does, so switching is an import change. The components in `@fab-js/react` already use it.
+- **`variant`** keeps one icon in one style: `outline`, `fill` or `duotone`.
+- **Any element can choose.** `<aside data-icon-style="fill">` changes the icons inside it. Use `outline` around a toggle that fills its icon when it is on, such as a star, so off still looks off.
+- **No JavaScript.** CSS picks the drawing, so icons stay Server Components and are right from the first paint. Each one carries its three drawings, which makes it larger than an outline icon; import from the other entries when an app keeps to one style.
+- **Simple marks don't change.** A check, a chevron or an X looks the same in every style.
+
+The attribute comes with Fabricator's stylesheet. Without it, themed icons draw Outline unless you pass a `variant`. Animated icons take their own `variant`, and `DynamicIcon` draws Outline.
+
 ## API reference
 
 ### Outline icons
@@ -99,7 +122,7 @@ const results = searchIcons("twitter", { set: "brands" })
 
 `results` holds the X mark's entry: its former name is one of its tags.
 
-`@fabricator-ui/icons/catalog` lists every icon with its aliases, tags and categories (`outlineCatalog`, `outlineCategories`), and every brand with its title, group, colour, source and licence (`brandCatalog`). `searchIcons` matches names, aliases, tags, brand titles and categories, ignoring case and punctuation. The catalog covers every icon, so import it where you need it, such as an icon picker, rather than on every page.
+`@fabricator-ui/icons/catalog` lists every icon with its aliases, tags and categories (`outlineCatalog`, `outlineCategories`), and every brand with its title, group, colour, source and licence (`brandCatalog`). `searchIcons` matches names, aliases, tags, brand titles and categories, ignoring case and punctuation. Emoji are listed apart, in `emojiCatalog`, and `searchEmojis` finds them by [name, keyword or character](/docs/icons/emoji#search). The catalog covers every icon, so import it where you need it, such as an icon picker, rather than on every page.
 
 ### Custom icons
 
@@ -138,8 +161,6 @@ The secondary layer takes the icon colour at 20% opacity. Theme it with `seconda
   --icon-secondary-opacity: 0.16;
 }
 ```
-
-The first duotone icons are still being drawn; until then the entry is empty.
 
 ## Accessibility
 

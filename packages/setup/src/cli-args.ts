@@ -29,13 +29,22 @@ function sharedFlags(setup: ProjectSetup) {
     ...(getPackageSetupError(setup) === null
       ? ["--distribution", "source"]
       : []),
-    ...(setup.spinner === DEFAULT_PROJECT_SETUP.spinner
-      ? []
-      : ["--spinner", setup.spinner]),
     ...(setup.iconLibrary === DEFAULT_PROJECT_SETUP.iconLibrary
       ? []
       : ["--icons", setup.iconLibrary]),
     ...lookArgs(setup.look),
+  ]
+}
+
+/** `--auth` alone follows `--backend`; an existing project has to name it. */
+function blockFlags(setup: ProjectSetup) {
+  return [
+    ...(setup.auth === "none"
+      ? []
+      : setup.project === "existing"
+        ? ["--auth", setup.auth]
+        : ["--auth"]),
+    ...(setup.blocks.length === 0 ? [] : ["--blocks", setup.blocks.join(",")]),
   ]
 }
 
@@ -69,6 +78,7 @@ function initArgs(setup: ProjectSetup) {
       : []),
     ...(setup.sound ? ["--sounds"] : []),
     ...(setup.components === "all" ? ["--all"] : []),
+    ...blockFlags(setup),
     ...assistantFlags(setup),
     "--yes",
   ]
@@ -116,6 +126,7 @@ function createArgs(setup: ProjectSetup) {
       : ["--no-shell"]),
     ...(setup.sound ? [] : ["--no-sounds"]),
     ...(setup.components === "all" ? ["--all"] : []),
+    ...blockFlags(setup),
     ...assistantFlags(setup),
     ...docFlags(setup),
     "--yes",

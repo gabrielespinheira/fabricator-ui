@@ -22,7 +22,16 @@ export {
   buildComponentSources,
   type ComponentSourceOptions,
 } from "./component-sources"
+export {
+  emojiKey,
+  EmojiSourceError,
+  loadEmojis,
+  renderEmojiSvg,
+  type Emoji,
+} from "./emoji"
 export { getBounds, type Bounds } from "./geometry"
+export { splitPath } from "./ui-geometry"
+export { heroes } from "./motion/heroes"
 export {
   AnimatedTransformError,
   loadAnimatedIcons,

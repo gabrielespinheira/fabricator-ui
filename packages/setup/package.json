@@ -1,21 +1,27 @@
 {
   "name": "@fabricator-ui/setup",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "private": true,
   "description": "One setup, one command: what the setup page shows and the CLI runs. Bundled into the CLI.",
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./icons": "./src/icons.ts",
+    "./source-css": "./src/source-css.ts",
+    "./menu": "./src/menu.ts"
   },
   "scripts": {
     "typecheck": "bun check",
     "test": "bun test --isolate ./src"
   },
   "dependencies": {
+    "cn": "0.5.2",
+    "postcss": "8.5.35",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

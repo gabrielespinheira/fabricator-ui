@@ -1,22 +1,45 @@
-// What Tool Approval decides outside rendering: the folded line once the
+// What Tool Approval decides outside rendering: the sentence once the
 // person answered, and which answer a composer shortcut gives.
 
 type ToolApprovalScope = { id: string; label: string }
 
-type ToolApprovalDecision = { kind: "once" } | { kind: "always"; scope: string }
+/**
+ * How an answer was given: once, always within a scope, or `automatic` when a
+ * rule or the agent's mode answered without asking the person.
+ */
+type ToolApprovalDecision =
+  { kind: "once" } | { kind: "always"; scope: string } | { kind: "automatic" }
 
-/** "Allowed once", "Always allowed in this project", "Denied". */
-function getToolApprovalDecidedLabel(
+const lowerFirst = (text: string) =>
+  text.charAt(0).toLowerCase() + text.slice(1)
+
+/** A choice in Allow's menu: "Always allow in this project". */
+function getToolApprovalScopeLabel(scope: ToolApprovalScope) {
+  return `Always allow ${lowerFirst(scope.label)}`
+}
+
+/**
+ * What was decided, as the words around the tool's name: "You denied
+ * `git push`", "Always allowed `web.fetch` in this project".
+ */
+function getToolApprovalSentence(
   status: "approved" | "denied",
   decision: ToolApprovalDecision | undefined,
   scopes: readonly ToolApprovalScope[]
-) {
-  if (status === "denied") return "Denied"
-  if (decision?.kind !== "always") return "Allowed once"
+): { before: string; after?: string } {
+  if (decision?.kind === "automatic") {
+    return {
+      before: status === "denied" ? "Denied" : "Allowed",
+      after: "automatically",
+    }
+  }
+  if (status === "denied") return { before: "You denied" }
+  if (decision?.kind !== "always") return { before: "You allowed" }
   const scope = scopes.find((candidate) => candidate.id === decision.scope)
-  return scope
-    ? `Always allowed ${scope.label.toLowerCase()}`
-    : "Always allowed"
+  return {
+    before: "Always allowed",
+    after: scope ? lowerFirst(scope.label) : undefined,
+  }
 }
 
 /**
@@ -33,7 +56,8 @@ function getToolApprovalShortcut(
 }
 
 export {
-  getToolApprovalDecidedLabel,
+  getToolApprovalScopeLabel,
+  getToolApprovalSentence,
   getToolApprovalShortcut,
   type ToolApprovalDecision,
   type ToolApprovalScope,

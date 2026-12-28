@@ -63,10 +63,10 @@ One `AccordionItem` per decision. The trigger is a grid that stacks the answer u
 
 ```tsx
 const STEP_ICONS = {
-  done: <CircleCheckIcon className="text-success" />,
+  done: <CircleCheckIcon className="text-success-mark" />,
   todo: <CircleDashedIcon className="text-muted-foreground" />,
-  warning: <TriangleAlertIcon className="text-warning" />,
-  error: <CircleAlertIcon className="text-destructive" />,
+  warning: <TriangleAlertIcon className="text-warning-mark" />,
+  error: <CircleAlertIcon className="text-destructive-mark" />,
 }
 
 const STEP_STATES = { done: "done", todo: "to do", warning: "check this", error: "needs fixing" }
@@ -187,7 +187,7 @@ What blocks, what to look at, what is fine. A row opens the line that fixes it, 
           }
         >
           <ItemMedia variant="icon">
-            <CircleAlertIcon className="text-destructive" />
+            <CircleAlertIcon className="text-destructive-mark" />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Choose a design</ItemTitle>
@@ -195,7 +195,7 @@ What blocks, what to look at, what is fine. A row opens the line that fixes it, 
           </ItemContent>
         </Item>
       </div>
-      {/* Warnings use TriangleAlertIcon in text-warning and say "You can send it as it is." */}
+      {/* Warnings use TriangleAlertIcon in text-warning-mark and say "You can send it as it is." */}
     </ItemGroup>
   </CardContent>
 </Card>

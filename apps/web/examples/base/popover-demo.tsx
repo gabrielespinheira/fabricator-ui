@@ -14,15 +14,15 @@ export default function PopoverDemo() {
         Open popover
       </PopoverTrigger>
       <PopoverContent className="w-80">
-        <div className="grid gap-4">
-          <div className="space-y-2">
+        <div className="grid gap-(--density-gap-16)">
+          <div className="space-y-(--density-gap-8)">
             <h4 className="leading-none font-medium">Dimensions</h4>
             <p className="type-sm text-muted-foreground">
               Set the dimensions for the layer.
             </p>
           </div>
-          <div className="grid gap-2">
-            <div className="grid grid-cols-3 items-center gap-4">
+          <div className="grid gap-(--density-gap-8)">
+            <div className="grid grid-cols-3 items-center gap-(--density-gap-16)">
               <Label htmlFor="width">Width</Label>
               <Input
                 id="width"
@@ -30,7 +30,7 @@ export default function PopoverDemo() {
                 className="col-span-2 h-8"
               />
             </div>
-            <div className="grid grid-cols-3 items-center gap-4">
+            <div className="grid grid-cols-3 items-center gap-(--density-gap-16)">
               <Label htmlFor="maxWidth">Max. width</Label>
               <Input
                 id="maxWidth"
@@ -38,7 +38,7 @@ export default function PopoverDemo() {
                 className="col-span-2 h-8"
               />
             </div>
-            <div className="grid grid-cols-3 items-center gap-4">
+            <div className="grid grid-cols-3 items-center gap-(--density-gap-16)">
               <Label htmlFor="height">Height</Label>
               <Input
                 id="height"
@@ -46,7 +46,7 @@ export default function PopoverDemo() {
                 className="col-span-2 h-8"
               />
             </div>
-            <div className="grid grid-cols-3 items-center gap-4">
+            <div className="grid grid-cols-3 items-center gap-(--density-gap-16)">
               <Label htmlFor="maxHeight">Max. height</Label>
               <Input
                 id="maxHeight"

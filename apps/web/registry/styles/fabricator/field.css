@@ -9,7 +9,7 @@
 }
 
 .cn-field-group {
-  @apply gap-(--density-20) data-[slot=checkbox-group]:gap-(--density-16) *:data-[slot=field-group]:gap-(--density-16);
+  @apply gap-(--density-gap-20) data-[slot=checkbox-group]:gap-(--density-16) *:data-[slot=field-group]:gap-(--density-16);
 }
 
 /* Label, control and caption sit close; an invalid field turns its label

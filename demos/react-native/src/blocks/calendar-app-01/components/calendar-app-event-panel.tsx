@@ -276,7 +276,7 @@ function CalendarAppEventDetails({
   })
 
   return (
-    <View className="gap-(--density-20) px-(--density-16) pt-(--density-8) pb-(--density-16)">
+    <View className="gap-(--density-gap-20) px-(--density-16) pt-(--density-8) pb-(--density-16)">
       <View className="gap-(--density-4)">
         <Text variant="h3" weight="semibold">
           {event.title || "(No title)"}

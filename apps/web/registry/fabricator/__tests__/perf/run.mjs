@@ -118,6 +118,8 @@ const COLUMNS = [
   "longFrames",
   "shift",
   "moved",
+  "dropped",
+  "tooltips",
 ]
 
 function printTable(name, current, before) {

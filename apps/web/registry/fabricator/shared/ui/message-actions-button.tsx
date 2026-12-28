@@ -41,6 +41,8 @@ function MessageActionButton({
             size="icon-sm"
             aria-label={label}
             aria-pressed={isPressed}
+            // Filled says it's on, so a toggle's icon starts as an outline.
+            data-icon-style={isPressed === undefined ? undefined : "outline"}
             disabled={disabled}
             data-slot="message-action"
             onClick={onClick}

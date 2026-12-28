@@ -1,8 +1,25 @@
+import type { RegistryItem } from "@fabricator-ui/setup/schema"
 import ts from "@typescript/typescript6"
-import type { RegistryItem } from "shadcn/schema"
+
+import { resolvePublicUrls } from "./html-package/public-urls"
 
 type RegistryFile = NonNullable<RegistryItem["files"]>[number]
 type Edit = { start: number; end: number; text: string }
+
+/**
+ * A block's pictures live in the website's `public/media`, which an installed
+ * page doesn't have: point them at the website until the project adds its own.
+ */
+export function resolveMediaUrls(
+  file: RegistryFile,
+  siteUrl: string
+): RegistryFile {
+  if (!file.content) return file
+  return {
+    ...file,
+    content: resolvePublicUrls(file.content, siteUrl, ["media"]),
+  }
+}
 
 export function prepareRegistryFileForPublish(
   file: RegistryFile

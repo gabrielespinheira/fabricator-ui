@@ -23,7 +23,7 @@ const code = `export function Greeting({ name }: { name: string }) {
 
 export function SyntaxHighlightDiff() {
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-16)">
       <SyntaxHighlight code={patch} language="diff" filename="package.json">
         <SyntaxHighlightHeader>
           <SyntaxHighlightIcon />

@@ -14,7 +14,7 @@ The full documentation is also available as a single file: [llms-full.txt](https
 
 ## Foundations
 
-The Fabricator design language rests on these systems, shipped in the `foundations`, `density`, `fluid-hover` and `sounds` registry items. https://fabricator.sharphaw.com/features presents the signature ones with live previews: branding (primary colour, surfaces, density and motion), the App Shell (inset sidebar, bottom bar on phones and right panel), fluid hover, squircle corners, surfaces, sounds, scroll fade, Blueprint, Text Motion, Fabricator Icons in Outline, Fill, Duotone and Animated, and safe submenus.
+The Fabricator design language rests on these systems, shipped in the `foundations`, `density`, `fluid-hover` and `sounds` registry items. https://fabricator.sharphaw.com/features presents the signature ones with live previews: branding (one theme for colour, surfaces, corners, typeface, icons, density and motion), the App Shell (inset sidebar, bottom bar on phones and right panel), fluid hover, squircle corners, surfaces, sounds, scroll fade, Blueprint, Text Motion, Fabricator Icons in Outline, Fill, Duotone and Animated, and safe submenus.
 
 - [Theme](https://fabricator.sharphaw.com/docs/foundations/theme.md): Define your look once in `fabricator.theme.ts`. `FabricatorRoot` applies it, and every component on the web, React Native and HTML wireframes follows it.
 - [Colors](https://fabricator.sharphaw.com/docs/foundations/colors.md): Eight surface levels and six colour roles, each set by a hue and a strength, with every state AA in light and dark.
@@ -22,7 +22,7 @@ The Fabricator design language rests on these systems, shipped in the `foundatio
 - [Motion](https://fabricator.sharphaw.com/docs/foundations/motion.md): Four speeds, from smooth for websites to instant for dashboards. Components move by role, so one setting retimes all of them.
 - [Fluid Hover](https://fabricator.sharphaw.com/docs/foundations/fluid-hover.md): One highlight that glides to the item nearest the pointer, so a list never blinks between rows.
 - [Density](https://fabricator.sharphaw.com/docs/foundations/density.md): Choose Compact, Default or Spacious in theme settings. Override the density for a region when needed.
-- [Radius](https://fabricator.sharphaw.com/docs/foundations/radius.md): Rounded, Squircle or Pill. Every corner comes from its role and the control height, and layers stay concentric.
+- [Radius](https://fabricator.sharphaw.com/docs/foundations/radius.md): Small, Medium, Large or Extra large, always a squircle. Every corner comes from its role and the control height, and layers stay concentric.
 - [Scroll](https://fabricator.sharphaw.com/docs/foundations/scroll.md): Scroll regions and pages, fading edges, smooth wheel input and scrollbars.
 - [Loader](https://fabricator.sharphaw.com/docs/foundations/loader.md): How placeholders look while content loads: Skeleton pulses quietly; Blueprint traces the placeholders of base components with a pen. Also the Blueprint component, which sketches a component into place and holds the sketch while it loads, and how to keep the layout still when the data lands.
 - [Sounds](https://fabricator.sharphaw.com/docs/foundations/sounds.md): Short, quiet interface sounds synthesized in the browser, on by default.
@@ -38,6 +38,13 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 - [Brands](https://fabricator.sharphaw.com/docs/icons/brands.md): Brand marks in one colour or their own, with their sources, licences and guidelines.
 - [Files](https://fabricator.sharphaw.com/docs/icons/files.md): Colour file and folder icons, resolved from filenames and folder names.
 - [Animated](https://fabricator.sharphaw.com/docs/icons/animated.md): Every UI icon animates on the web in all three drawing weights through `@fabricator-ui/icons/animated`.
+
+## AI
+
+Fabricator UI's AI components run on the AI SDK: `useChat` holds the conversation, the UI message stream carries it, and the AI SDK's harnesses run coding agents such as Claude Code and Codex on the user's machine, on the login made in each agent's own CLI.
+
+- [AI SDK](https://fabricator.sharphaw.com/docs/ai.md): How Fabricator UI's AI components run on the AI SDK, from a model your server calls to a coding agent on the user's machine.
+- [Agents](https://fabricator.sharphaw.com/docs/ai/agents.md): Run Claude Code, Codex and other coding agents on the user's machine through the AI SDK's harnesses, on the login made in each agent's own CLI.
 
 ## Installation
 
@@ -140,7 +147,6 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Label](https://fabricator.sharphaw.com/docs/components/label.md): Renders an accessible label associated with controls.
 - [Multi Select](https://fabricator.sharphaw.com/docs/components/multi-select.md): Pick several options from a searchable list, shown as chips in the field.
 - [Password Strength](https://fabricator.sharphaw.com/docs/components/password-strength.md): Four bars under a password field that fill as the password gets stronger.
-- [Properties](https://fabricator.sharphaw.com/docs/components/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
 - [Radio Group](https://fabricator.sharphaw.com/docs/components/radio-group.md): A set of checkable buttons—known as radio buttons—where no more than one of the buttons can be checked at a time.
 - [Rating](https://fabricator.sharphaw.com/docs/components/rating.md): A row of stars that holds a score, in whole or half stars, yellow by default or in your primary and status colours.
 - [Select](https://fabricator.sharphaw.com/docs/components/select.md): Displays a list of options for the user to pick from—triggered by a button.
@@ -176,6 +182,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ### AI
 
+- [Agent Chat](https://fabricator.sharphaw.com/docs/components/agent-chat.md): A chat with a coding agent on the user's machine, such as Claude Code or Codex, through the AI SDK and on the login made in the agent's own CLI.
 - [Artifact](https://fabricator.sharphaw.com/docs/components/artifact.md): The frame a chat component draws in, with its state, versions, moves and notices.
 - [Attachment](https://fabricator.sharphaw.com/docs/components/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
 - [BotFace](https://fabricator.sharphaw.com/docs/components/bot-face.md): A calm assistant face with ten fluid expressions and agent session states.
@@ -205,7 +212,17 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 - [Audio Player](https://fabricator.sharphaw.com/docs/components/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
 - [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's bottom bar that adapts to the page: tabs, a search that splits off, capsules of actions and an accessory.
-- [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
+- [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams, whiteboards and wireframes, on React Flow.
+- [Canvas Automation](https://fabricator.sharphaw.com/docs/components/canvas-automation.md): Steps, branches and runs for a workflow builder on the Canvas, with typed ports and a path that lights up as it runs.
+- [Canvas Diagram](https://fabricator.sharphaw.com/docs/components/canvas-diagram.md): Shapes, tables, mind maps, swimlanes and system icons for the Canvas, with the tools and lines that draw diagrams.
+- [Canvas Whiteboard](https://fabricator.sharphaw.com/docs/components/canvas-whiteboard.md): A pen, a highlighter, an eraser and loose arrows for the Canvas, with notes, shapes, frames and pictures.
+- [Canvas Wireframe](https://fabricator.sharphaw.com/docs/components/canvas-wireframe.md): Phones, tablets and browser windows holding real components, joined by lines, played as a prototype and exported as code.
+- [Canvas Inspector](https://fabricator.sharphaw.com/docs/components/canvas-inspector.md): What's selected on a canvas, as rows to change it: a node's fields, a part's own or a line's look.
+- [Canvas Export](https://fabricator.sharphaw.com/docs/components/canvas-export.md): Export a canvas to JSON, JSON Canvas, Mermaid, SVG and PNG, import the first three, and paste diagrams, pictures and links.
+- [Canvas Agent](https://fabricator.sharphaw.com/docs/components/canvas-agent.md): Two tools an AI agent reads and changes a canvas with, and a bar to go through what it proposes before you accept it.
+- [Canvas Live](https://fabricator.sharphaw.com/docs/components/canvas-live.md): Several people on one canvas: edits that merge, pointers and selections, who's here and comments pinned to nodes.
+- [Code Editor](https://fabricator.sharphaw.com/docs/components/code-editor.md): An editor for code, on the browser's own text area.
+- [Controls](https://fabricator.sharphaw.com/docs/components/controls.md): A settings panel for design tools, editors and playgrounds: numbers you scrub, colors, gradients, easings, objects and lists on one grid, with search, reset and mixed values.
 - [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
 - [Rich Text Editor](https://fabricator.sharphaw.com/docs/components/editor.md): A rich text editor whose value is Markdown.
@@ -217,39 +234,26 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
   - [Record View](https://fabricator.sharphaw.com/docs/components/record-view.md): One record beside, over or instead of the screen it was opened from.
 - [Markdown](https://fabricator.sharphaw.com/docs/components/markdown.md): Markdown drawn with the document typography the Editor uses.
 - [Morph Island](https://fabricator.sharphaw.com/docs/components/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
+- [Properties](https://fabricator.sharphaw.com/docs/components/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
+- [Resource Timeline](https://fabricator.sharphaw.com/docs/components/resource-timeline.md): A scheduler with rooms, people or machines down the side and time across, with drag between rows, overlap rules, nested rows and events shared with the Event Calendar.
+- [Sweep](https://fabricator.sharphaw.com/docs/components/sweep.md): A screen that changes behind a light, opened from the button that was pressed, for the one step that changes everything, such as paying or signing in.
 - [Syntax Highlight](https://fabricator.sharphaw.com/docs/components/syntax-highlight.md): Code coloured by the foundations' syntax tokens, in over 30 languages.
 - [Text Motion](https://fabricator.sharphaw.com/docs/components/text-motion.md): Text that plays in by character, word or line, with effects you combine, loops, sequences and rotating words, timed by the motion roles.
 - [Video Player](https://fabricator.sharphaw.com/docs/components/video-player.md): A video with its own controls over the picture, and a compact variant for cards and feeds.
 
 ## App Shell references
 
-- [AppShellBottomBar](https://fabricator.sharphaw.com/docs/app-shell/bottom-bar.md): A page's own bottom bar on phones, which takes the tabs' place while the page is open.
-- [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A tab of the phone's bottom bar, a place in the app, with an optional badge.
-- [AppShellBottomNavMore](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-more.md): An opt-in More tab for the bottom bar that opens the sidebar too, beside the header's toggle.
-- [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The phone's bottom bar of app destinations, drawn once by the shell for the whole app.
-- [AppShellBreadcrumb](https://fabricator.sharphaw.com/docs/app-shell/breadcrumb.md): A responsive navigation trail that can take over the page title as the content scrolls.
-- [AppShellContent](https://fabricator.sharphaw.com/docs/app-shell/content.md): The main page scroller, with optional reading widths and scroll state shared with the header.
-- [AppShellHeaderActions](https://fabricator.sharphaw.com/docs/app-shell/header-actions.md): Responsive page actions, an optional primary action, and a menu for page options.
-- [AppShellHeader](https://fabricator.sharphaw.com/docs/app-shell/header.md): The fixed header row of the shell's main column, with an optional sidebar toggle.
-- [IconSlot](https://fabricator.sharphaw.com/docs/app-shell/icon-slot.md): A renderer for an icon passed as a component or an element in a shell configuration.
-- [AppShellMain](https://fabricator.sharphaw.com/docs/app-shell/main.md): The main column of the shell and the place to arrange header, tabs, content, and bottom navigation.
-- [AppShellPageTitle](https://fabricator.sharphaw.com/docs/app-shell/page-title.md): The page heading that hands its text to the header after it scrolls out of view.
-- [AppShellPanelClose](https://fabricator.sharphaw.com/docs/app-shell/panel-close.md): An accessible close control for the panel that contains it.
-- [AppShellPanelContent](https://fabricator.sharphaw.com/docs/app-shell/panel-content.md): The scrolling body of a shell panel with a single view.
-- [AppShellPanelHeader](https://fabricator.sharphaw.com/docs/app-shell/panel-header.md): The fixed top row inside a shell panel for a title, view tabs, or controls.
-- [AppShellPanelTabs](https://fabricator.sharphaw.com/docs/app-shell/panel-tabs.md): The tab list generated from a shell panel's declared views.
-- [AppShellPanelTitle](https://fabricator.sharphaw.com/docs/app-shell/panel-title.md): A visible heading within a shell panel header.
-- [AppShellPanelTrigger](https://fabricator.sharphaw.com/docs/app-shell/panel-trigger.md): A button that toggles a registered shell panel or selects one of its views.
-- [AppShellPanelView](https://fabricator.sharphaw.com/docs/app-shell/panel-view.md): A scrolling body keyed to one of a shell panel's declared views.
-- [AppShellPanel](https://fabricator.sharphaw.com/docs/app-shell/panel.md): A secondary column that docks when there is room and adapts to smaller shell widths.
-- [AppShellStatusBar](https://fabricator.sharphaw.com/docs/app-shell/status-bar.md): The optional status row along the bottom edge of the shell frame.
-- [AppShellTitlebar](https://fabricator.sharphaw.com/docs/app-shell/titlebar.md): A full-width top row for window chrome or a tab strip that spans the frame.
+- [Right Panel](https://fabricator.sharphaw.com/docs/app-shell/panel.md): The column beside the page, for an inspector, a review, one record or the tools a person keeps open. Views, sections, a way back, expand and a footer.
+- [Header](https://fabricator.sharphaw.com/docs/app-shell/header.md): The fixed row above the page. The sidebar toggle, the page's title or breadcrumb, its actions and the panel's toggle.
+- [Main Column](https://fabricator.sharphaw.com/docs/app-shell/main.md): The column the page lives in. The scroller and its widths, the page title, the rows around it and the status bar below.
+- [Phone Navigation](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The bar at the bottom of the screen on phones. Tabs for the app's places, a page's own actions, and the sidebar behind it.
+- [Desktop Window](https://fabricator.sharphaw.com/docs/app-shell/titlebar.md): The shell in an Electron or Tauri window. The traffic lights, a titlebar row, drag regions and the window's material behind the sidebar.
 
 ## Blocks
 
 Whole screens built from the components, installed as a page with its parts: `npx fabcli@latest add <name>`. Browse them at https://fabricator.sharphaw.com/blocks; each has a live preview and its code at https://fabricator.sharphaw.com/blocks/<name>.
 
-- `sign-in-01`, `sign-up-01`, `forgot-password-01`: sign in, sign up with a check-your-email screen, and a three-step password reset with a six-digit code.
+- `auth-01`: sign in, sign up, a six-digit code to confirm an email, and a three-step password reset, on one page.
 - `finance-01`: a business banking dashboard: cash and runway, a balance trend, approvals, accounts, spending and transactions.
 - `assistant-01`: an AI chat with past chats, streamed replies, tool calls and a model picker.
 - `agent-01`: a coding agent with sessions, each reply's plan, diffs, terminal output, test results and a sub-agent's review, approvals in the composer, and the goal and background tasks above it.
@@ -258,6 +262,7 @@ Whole screens built from the components, installed as a page with its parts: `np
 - `messenger-01`: a messaging app with conversations, a transcript with reactions and attachments, and a contact panel.
 - `mail-01`: an email app with folders, labels, a searchable inbox with bulk actions, a thread view with replies and a compose form.
 - `calendar-app-01`: a calendar app on Event Calendar with calendars to show or hide and event details.
+- `resource-timeline-01`: a room booking app on Resource Timeline with seat and equipment filters, who is free now, bookings that can't overlap and your week in a calendar.
 - `settings-01`, `members-01`, `billing-01`: workspace settings that save as they change, a team page with roles, invitations and seats, and a plan and billing page with usage and invoices.
 - `onboarding-01`: a first run of one decision per step, with a preview that changes with each answer.
 - `app-shell-01` to `app-shell-05`: App Shell starters, shown on the [App Shell](https://fabricator.sharphaw.com/docs/components/app-shell.md) page: a workspace app, a workbench, a classic SaaS layout, a desktop window and a mobile-first app.
@@ -292,11 +297,13 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [Bottom Nav scenes](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/scenes.md): Swap what the bar holds for a selection, a basket or a detail page, and let it reshape instead of being replaced.
 - [Bottom Nav search](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/search.md): Split search off from the tabs as a circle that opens into a field, with the results left to the page.
 - [Bottom Nav tabs](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/tabs.md): Put an app's places in the bar: tabs that switch a view or go to a page, with names, badges and a second press.
-- [Canvas connections](https://fabricator.sharphaw.com/docs/advanced/canvas/connections.md): Typed handles, connection rules with reasons, keyboard and menu connect, and connections that wait on a server.
-- [Canvas controller](https://fabricator.sharphaw.com/docs/advanced/canvas/controller.md): Drive the canvas from code: the graph, selection, viewport, undo, the clipboard and layout.
-- [Canvas feedback](https://fabricator.sharphaw.com/docs/advanced/canvas/feedback.md): Empty, loading and failed canvases, changes waiting on a server, run status and problems.
-- [Canvas interaction](https://fabricator.sharphaw.com/docs/advanced/canvas/interaction.md): Edit, view and static modes, panning like a design tool or a map, touch, and the keyboard.
-- [Canvas layout](https://fabricator.sharphaw.com/docs/advanced/canvas/layout.md): Arrange a graph automatically with dagre, or any layout engine of your own.
+- [Build a canvas kit](https://fabricator.sharphaw.com/docs/advanced/canvas/kits.md): Teach the canvas something new: kinds of node, shapes, tools, rules, commands, layouts and file formats, in one definition.
+- [Canvas commands and tools](https://fabricator.sharphaw.com/docs/advanced/canvas/commands.md): Change what the menus, the keys, the search and the toolbar offer, from one list of commands.
+- [Canvas connections](https://fabricator.sharphaw.com/docs/advanced/canvas/connections.md): Typed handles, connection rules with reasons, how a line looks, keyboard and menu connect, and connections that wait on a server.
+- [Canvas controller](https://fabricator.sharphaw.com/docs/advanced/canvas/controller.md): Hold a canvas outside its component: the graph, selection, viewport, undo, the clipboard, layout and saving.
+- [Canvas feedback](https://fabricator.sharphaw.com/docs/advanced/canvas/feedback.md): Empty, loading and failed canvases, changes waiting on a server, refusals, run status and problems.
+- [Canvas interaction](https://fabricator.sharphaw.com/docs/advanced/canvas/interaction.md): Edit, view and static modes, panning like a design tool or a map, touch, a stylus, and the keyboard.
+- [Canvas layout](https://fabricator.sharphaw.com/docs/advanced/canvas/layout.md): Arrange a graph automatically with dagre, as a tree, with ELK in a worker, or with an engine of your own.
 - [Canvas nodes](https://fabricator.sharphaw.com/docs/advanced/canvas/nodes.md): Build node components from the node parts, with status, colour, problems, notes, groups and placeholders.
 - [DataTableColumnHeader and Filter](https://fabricator.sharphaw.com/docs/advanced/data-table/columns.md): Compose a column header or place the filter for one column in a separate panel.
 - [DataTableContent](https://fabricator.sharphaw.com/docs/advanced/data-table/content.md): Render the virtualized body and handle its empty, loading, and error states.
@@ -323,6 +330,10 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [useKanban](https://fabricator.sharphaw.com/docs/advanced/kanban/controller.md): Connect records, column grouping, and optimistic edits to one board controller.
 - [KanbanSelectionBar and Notices](https://fabricator.sharphaw.com/docs/advanced/kanban/feedback.md): Place bulk actions and board feedback around the card area.
 - [KanbanToolbar and Controls](https://fabricator.sharphaw.com/docs/advanced/kanban/toolbar.md): Compose search, filter, grouping, sorting, and view options.
+- [ResourceTimelineContent and Empty](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/content.md): Mount the grid and know when its empty state shows.
+- [useResourceTimeline and useEventStore](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/controller.md): Share dates, rows, zoom and events across a composed timeline.
+- [ResourceTimelineEvent and Rules](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/events.md): Customize bars, and decide what a drop may do.
+- [ResourceTimelineHeader and Navigation](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/navigation.md): Arrange the title, date controls, view picker, settings and creation button.
 - [SyntaxHighlightContent](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/content.md): Control line numbering, line marks, diff indicators, and wrapping.
 - [SyntaxHighlightCopy and Hook](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/copy.md): Copy raw source or build a control that reads the same syntax context.
 - [SyntaxHighlightHeader](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/header.md): Compose file metadata, a language label, and a copy control.

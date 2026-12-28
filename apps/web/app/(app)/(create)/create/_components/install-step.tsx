@@ -6,6 +6,7 @@ import { getAgentPrompt } from "@fabricator-ui/setup"
 import { cn } from "cn"
 
 import { CheckIcon } from "@/lib/site-icons"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { usePackageManager } from "@/hooks/use-package-manager"
 import { CopyButton, copyToClipboardWithMeta } from "@/components/copy-button"
 import { PackageManagerTabs } from "@/components/package-manager-tabs"
@@ -18,6 +19,7 @@ import {
 } from "@/styles/base-fabricator/ui/tabs"
 import {
   buildSetupCommand,
+  getCommandLines,
   isPackageSetup,
   type Setup,
   setupNeedsBun,
@@ -89,20 +91,20 @@ function CommandFrame({
 }) {
   if (!needsBun) {
     return (
-      <PackageManagerTabs className="gap-3" heading={heading}>
+      <PackageManagerTabs className="h-full gap-3" heading={heading}>
         {children}
       </PackageManagerTabs>
     )
   }
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex h-full min-w-0 flex-col gap-3">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         {heading}
         <p className="text-[13px] text-muted-foreground">
           Bun runs this project’s tooling
         </p>
       </div>
-      {children}
+      <div className="flex-1">{children}</div>
     </div>
   )
 }
@@ -123,6 +125,7 @@ export function InstallStep({
   onBack: () => void
 }) {
   const { packageManager } = usePackageManager()
+  const isWindows = useHydrated() && navigator.userAgent.includes("Windows")
 
   if (error) {
     return (
@@ -155,13 +158,13 @@ export function InstallStep({
       needsBun={needsBun}
       heading={<p className="text-[13px] text-muted-foreground">{where}</p>}
     >
-      <figure className="relative overflow-hidden rounded-xl bg-code">
+      <figure className="relative h-full min-h-64 overflow-hidden rounded-xl bg-code">
         <CommandText
           command={command}
           className="my-4 ms-4 me-12 text-sm leading-relaxed"
         />
         <CopyButton
-          value={command}
+          value={isWindows ? command : getCommandLines(command).join("\n")}
           event="copy_npm_command"
           className="top-2.5"
         />
@@ -177,12 +180,12 @@ export function InstallStep({
         </p>
       }
     >
-      <figure className="relative overflow-hidden rounded-xl bg-code">
+      <figure className="relative h-full min-h-64 overflow-hidden rounded-xl bg-code">
         <section
           // It scrolls, with nothing in it to focus, so keys reach it here.
           tabIndex={0}
           aria-label="The prompt for your AI agent"
-          className="no-scrollbar max-h-32 scroll-fade-y overflow-y-auto py-4 ps-4 pe-12 font-mono text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap text-foreground/80 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="absolute inset-0 no-scrollbar scroll-fade-y overflow-y-auto py-4 ps-4 pe-12 font-mono type-code wrap-anywhere whitespace-pre-wrap text-foreground/80 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {prompt}
         </section>
@@ -203,8 +206,8 @@ export function InstallStep({
           <TabsTrigger value="agent">AI agent</TabsTrigger>
         </TabsList>
         {/* The panels share one cell with an invisible copy of both, so the
-            cell is always as tall as the taller one: switching tabs moves
-            nothing below. (Tailwind's preflight hides [hidden] with
+            cell is always as tall as the taller one, and both boxes fill
+            it: switching tabs moves nothing. (Tailwind's preflight hides [hidden] with
             !important, so a kept-mounted panel can't hold the space.) One
             column as wide as the step: a long --look value in the prompt
             would otherwise widen it past the page. */}

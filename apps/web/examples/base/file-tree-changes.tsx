@@ -75,7 +75,7 @@ export function FileTreeChanges() {
   const [view, setView] = React.useState<"tree" | "list">("tree")
   return (
     <div className="w-full max-w-sm overflow-hidden rounded-xl bg-surface-2 shadow-surface-2">
-      <div className="flex min-h-10 items-center gap-2 px-3 py-1">
+      <div className="flex min-h-10 items-center gap-(--density-gap-8) px-3 py-1">
         <span
           id="file-tree-changes-title"
           className="me-auto type-xs font-medium text-muted-foreground"

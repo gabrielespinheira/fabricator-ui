@@ -25,6 +25,8 @@ export type NavAction<TIcon = unknown> = {
 export type NavItem<TIcon = unknown> = {
   id: string
   label: string
+  /** A muted second line, on top-level rows: a thread's last message. */
+  description?: string
   href?: string
   /** A component (`icon={HomeIcon}`), on web and native alike. */
   icon?: TIcon
@@ -50,6 +52,12 @@ export type NavGroup<TIcon = unknown> = {
   /** Items can be dragged within the group and into other reorderable groups. */
   reorderable?: boolean
   actions?: NavAction<TIcon>[]
+  /** How many rows show before the rest wait behind "Show more". */
+  limit?: number
+  /** What the group says while it has no items. */
+  empty?: string
+  /** Draws placeholder rows until the items arrive. */
+  loading?: boolean
 }
 
 /** What a person changed about the navigation. Serializable. */
@@ -269,6 +277,36 @@ export function getNavRailLabel<TIcon>({
   badge,
 }: Pick<NavItem<TIcon>, "label" | "badge">) {
   return badge === undefined ? label : `${label} · ${badge}`
+}
+
+/**
+ * The rows a long group shows, and how many wait behind "Show more". The row
+ * holding the page always shows. One row over the limit shows too: the button
+ * would take the room the row needs.
+ */
+export function getLimitedNavItems<TIcon>({
+  items,
+  limit,
+  isExpanded,
+  activeId,
+}: {
+  items: NavItem<TIcon>[]
+  limit?: number
+  isExpanded: boolean
+  activeId: string | null
+}): { items: NavItem<TIcon>[]; hiddenCount: number; isLimited: boolean } {
+  if (limit === undefined || items.length <= limit + 1) {
+    return { items, hiddenCount: 0, isLimited: false }
+  }
+  if (isExpanded) return { items, hiddenCount: 0, isLimited: true }
+  const shown = items.filter(
+    (item, index) => index < limit || containsNavItem(item, activeId)
+  )
+  return {
+    items: shown,
+    hiddenCount: items.length - shown.length,
+    isLimited: true,
+  }
 }
 
 /** The item and its ancestors, outermost first (empty when it isn't there). */
@@ -951,6 +989,38 @@ export function revealPanelView(panel: PanelState, view: string): PanelState {
   return { ...panel, open: true, view }
 }
 
+/** Each view opened from inside another one, with the view it goes back to. */
+export type PanelViewParents = Record<string, string>
+
+export function getPanelViewParents(
+  views: readonly { value: string; parent?: string }[]
+): PanelViewParents {
+  return Object.fromEntries(
+    views.flatMap(({ value, parent }) =>
+      parent === undefined ? [] : [[value, parent]]
+    )
+  )
+}
+
+/**
+ * The view whose tab stands for `view`: itself, or the outermost view it was
+ * opened from. A loop in the parents ends where it began.
+ */
+export function getRootPanelView(
+  parents: PanelViewParents,
+  view: string | null
+): string | null {
+  const seen = new Set<string>()
+  let current = view
+  while (current !== null && !seen.has(current)) {
+    seen.add(current)
+    const parent = parents[current]
+    if (parent === undefined) return current
+    current = parent
+  }
+  return current
+}
+
 export type ShellLayoutState = {
   sidebarWidth?: string
   panels: Record<string, PanelState>
@@ -965,6 +1035,29 @@ function parsePanelState(value: unknown): PanelState | null {
     open: value.open,
     view: typeof value.view === "string" ? value.view : null,
     width: value.width,
+  }
+}
+
+/**
+ * The layout as it is saved. A view opened from another one shows a record
+ * the app picked (a file, a run), which a reload doesn't have, so the view it
+ * came from is saved instead.
+ */
+export function getSavedLayout(
+  layout: ShellLayoutState,
+  parentsByPanel: Record<string, PanelViewParents | undefined>
+): ShellLayoutState {
+  return {
+    ...layout,
+    panels: Object.fromEntries(
+      Object.entries(layout.panels).map(([id, panel]) => [
+        id,
+        {
+          ...panel,
+          view: getRootPanelView(parentsByPanel[id] ?? {}, panel.view),
+        },
+      ])
+    ),
   }
 }
 

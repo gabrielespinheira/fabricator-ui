@@ -138,7 +138,7 @@ export function MailThreadView({
 
   return (
     <View
-      className="w-full max-w-3xl gap-(--density-24) self-center px-(--density-16) pt-(--density-12) md:px-(--density-24)"
+      className="w-full max-w-3xl gap-(--density-gap-24) self-center px-(--density-16) pt-(--density-12) md:px-(--density-gap-24)"
       // The reply clears a phone's home indicator, as the website's does.
       style={{
         paddingBottom: isPhone ? Math.max(bottomGap, insets.bottom) : bottomGap,

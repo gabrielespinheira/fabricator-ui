@@ -13,6 +13,7 @@ import {
   getIncomers,
   getNodesBounds,
   getOutgoers,
+  getPaintOrder,
   getReadingOrder,
   getRemovalChanges,
   getSelectedIds,
@@ -343,4 +344,88 @@ describe("getConnectedPorts", () => {
     expect([...(ports.get("b") ?? [])]).toEqual(["target:"])
     expect(ports.has("d")).toBe(false)
   })
+})
+
+describe("createEdge", () => {
+  const link = (source: string, target: string) => ({
+    source,
+    sourceHandle: null,
+    target,
+    targetHandle: null,
+  })
+
+  it("frees a connection once its edge has moved to another node", () => {
+    const first = createEdge([], link("a", "b"))
+    if (!first) throw new Error("expected an edge")
+    const moved = applyCanvasEdgeChanges(
+      [first],
+      [{ id: first.id, type: "update", item: link("a", "c") }]
+    )
+    const again = createEdge(moved, link("a", "b"))
+    expect(again).not.toBeNull()
+    expect(again?.id).not.toBe(first.id)
+    if (!again) return
+    expect(
+      applyCanvasEdgeChanges(moved, [
+        { id: again.id, type: "add", item: again },
+      ])
+    ).toHaveLength(2)
+  })
+})
+
+describe("stacking by one step", () => {
+  const ids = (nodes: CanvasNode[]) => getPaintOrder(nodes).map(({ id }) => id)
+  const pile = [
+    node("a", 0, 0),
+    node("b", 20, 10),
+    node("far", 900, 0),
+    node("c", 40, 20),
+  ]
+
+  it("moves past the next node it overlaps and stays under the one after", () => {
+    const next = applyCanvasNodeChanges(
+      pile,
+      getZOrderChanges(pile, ["a"], "forward")
+    )
+    expect(ids(next).filter((id) => id !== "far")).toEqual(["b", "a", "c"])
+  })
+
+  it("moves back again to where it was", () => {
+    const up = applyCanvasNodeChanges(
+      pile,
+      getZOrderChanges(pile, ["a"], "forward")
+    )
+    const down = applyCanvasNodeChanges(
+      up,
+      getZOrderChanges(up, ["a"], "backward")
+    )
+    expect(ids(down).filter((id) => id !== "far")).toEqual(["a", "b", "c"])
+  })
+
+  it("changes nothing at the top, or for a node that touches no other", () => {
+    expect(getZOrderChanges(pile, ["c"], "forward")).toEqual([])
+    expect(getZOrderChanges(pile, ["far"], "forward")).toEqual([])
+  })
+
+  it("leaves the parent of a moved child out of the pile", () => {
+    const nested = [
+      node("group", 0, 0, { width: 400, height: 300 }),
+      node("inside", 10, 10, { parentId: "group" }),
+      node("over", 20, 20),
+    ]
+    const next = applyCanvasNodeChanges(
+      nested,
+      getZOrderChanges(nested, ["inside"], "forward")
+    )
+    expect(ids(next)).toEqual(["group", "over", "inside"])
+  })
+})
+
+it("keeps a locked node when it is deleted with others", () => {
+  const nodes = [node("a", 0, 0), node("b", 200, 0, { locked: true })]
+  const { nodeChanges } = getRemovalChanges(nodes, [], {
+    nodeIds: ["a", "b"],
+    edgeIds: [],
+  })
+  expect(nodeChanges).toEqual([{ id: "a", type: "remove" }])
 })

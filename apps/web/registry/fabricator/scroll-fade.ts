@@ -1,16 +1,8 @@
 // Fabricator scroll fades: content dissolves at a scroller's edge, or past a
 // sticky or fixed element, instead of being cut at a line.
 //
-// `scroll-fade` and its edge utilities come from shadcn/tailwind.css as a
-// two-stop linear mask that grows in as you scroll. A linear ramp shows a
-// line where it meets the solid content, and a growing one starts as a hard
-// edge. These redefine the same utilities with an eased ramp at full depth
-// that strengthens as you scroll, so the fade never shows where it starts or
-// ends. Every upstream name and variable keeps its meaning (`--scroll-fade-
-// size`, `--scroll-fade-{t,b,s,e}-size`, `--scroll-fade-reveal`,
-// `--scroll-fade-mask`, `scroll-fade-none`); Tailwind emits a redefined
-// utility after the upstream one, so these win.
-//
+// The eased ramp stays at full depth and gains strength as you scroll.
+// Public size, mask and reveal variables work on every edge.
 // Additions:
 // - `scroll-fade-edges` fades all four edges with no scroll timeline: the
 //   component sets each `--scroll-fade-{t,b,s,e}-strength` from what it knows
@@ -323,7 +315,7 @@ function toSurfaceFadeUtility(edge: Edge): CssObject {
 // `corner-shape`), and inside a filtered or masked ancestor it paints the
 // content sharp over the blur. Plain bands draw the same in every context.
 //
-// The strip is a container with ten empty children, the bands, lightest
+// The strip is a container with ten empty spans, the bands, lightest
 // to strongest. Neither the strip nor a band may hold another blur, and the
 // strip takes no opacity, filter or mask, which would cut the bands off from
 // what is behind them. Each band clips a longer blur on its ::before, and
@@ -410,7 +402,9 @@ function toEdgeBlurUtility(edge: Edge): CssObject {
         const radius = `calc(${BLUR_RADIUS} * ${share})`
         const blur = `blur(${radius})`
         return [
-          `& > :nth-child(${index + 1})`,
+          // The tag matters: without one, the browser tests these forty
+          // rules against every element on the page, not every span.
+          `& > span:nth-child(${index + 1})`,
           {
             position: "absolute",
             ...band,

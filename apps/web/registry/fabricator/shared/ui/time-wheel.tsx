@@ -14,6 +14,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  isMotionStill,
+  subscribeToMotionPolicy,
+} from "@/registry/bases/__base__/lib/motion-policy"
+import {
   getCriticalSpring,
   isSpringAtRest,
   resolveSpring,
@@ -80,16 +84,9 @@ const WHEEL_SETTLE_DELAY = 120
 
 const pad = (value: number) => String(value).padStart(2, "0")
 
-function getIsFlat() {
-  return (
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.dataset.motion === "off"
-  )
-}
-
 /** The settle spring from the motion tokens; null when motion is off. */
 function readSettleSpring(element: HTMLElement) {
-  if (getIsFlat()) return null
+  if (isMotionStill(element)) return null
   const style = getComputedStyle(element)
   return resolveSpring(
     style.getPropertyValue("--motion-spring-settle"),
@@ -178,17 +175,16 @@ function TimeWheelColumn({
     const sizer = sizerRef.current
     if (!column || !sizer) return
     const measure = () => {
-      setIsFlat(getIsFlat())
+      setIsFlat(isMotionStill(column))
       setGeometry(getWheelGeometry(column.clientHeight, sizer.offsetHeight))
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(column)
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    reducedMotion.addEventListener("change", measure)
+    const unsubscribe = subscribeToMotionPolicy(measure)
     return () => {
       observer.disconnect()
-      reducedMotion.removeEventListener("change", measure)
+      unsubscribe()
     }
   }, [])
 

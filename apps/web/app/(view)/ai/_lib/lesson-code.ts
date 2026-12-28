@@ -215,6 +215,7 @@ export function getComposerCode(options: ComposerOptions): LessonFile {
         [
           "ThreadComposer",
           "useThreadComposer",
+          "useThreadPlaceholder",
           ...(options.attach ? ["useThread"] : []),
         ],
         "@/components/ui/thread"
@@ -237,6 +238,7 @@ export function getComposerCode(options: ComposerOptions): LessonFile {
       `// send, stop and queue, so every behaviour stays.`,
       `export function Composer() {`,
       `  const composer = useThreadComposer()`,
+      `  const placeholder = useThreadPlaceholder("Ask about your trip")`,
       options.dictation &&
         lines(
           `  // What you say goes into the draft, through the composer's API.`,
@@ -256,8 +258,10 @@ export function getComposerCode(options: ComposerOptions): LessonFile {
         ? lines(
             `      <ChatInput`,
             `        {...composer}`,
-            `        // Files go with the text, so send through the thread.`,
             `        onSubmit={(text) => {`,
+            `          // Words alone also answer a request that waits.`,
+            `          if (files.attachments.length === 0) return composer.onSubmit(text)`,
+            `          // Files go with the text, so send through the thread.`,
             `          const attachments = files.attachments.map(({ id, name }) => ({ id, name }))`,
             `          thread.send({ text, attachments })`,
             `          files.clear()`,
@@ -279,8 +283,8 @@ export function getComposerCode(options: ComposerOptions): LessonFile {
           )
         : `      <ChatInput {...composer}>`,
       options.dictation
-        ? `        <ChatInputTextarea placeholder={dictation.isDictating ? "Listening…" : "Ask about your trip"} />`
-        : `        <ChatInputTextarea placeholder="Ask about your trip" />`,
+        ? `        <ChatInputTextarea placeholder={dictation.isDictating ? "Listening…" : placeholder} />`
+        : `        <ChatInputTextarea placeholder={placeholder} />`,
       `        <ChatInputFooter>`,
       (options.attach || options.search) &&
         lines(
@@ -322,13 +326,12 @@ export function getWorkCode(options: WorkOptions): LessonFile {
     code: lines(
       options.narration === "inside"
         ? lines(
-            `// Each tool call is a step. Thread puts them on one Chain of Thought`,
-            `// above the answer: Tool Call for calls, File Diff for edits, Todo List`,
-            `// for a plan, Trace for the rail.`
+            `// Each tool call is a step, and a line of the reply. The work, and what`,
+            `// the agent says during it, folds once the next message is sent.`
           )
         : lines(
-            `// Each tool call is a step. Thread gives each stretch of work its own`,
-            `// Chain of Thought, with the text between them in the reply.`
+            `// Each tool call is a step, and a line of the reply. The work folds`,
+            `// once the next message is sent, and what the agent says stays.`
           ),
       options.plan &&
         lines(
@@ -346,8 +349,8 @@ export function getWorkCode(options: WorkOptions): LessonFile {
         ),
       ``,
       options.narration === "inside"
-        ? `// Text that more work follows is narration: a line on the rail.`
-        : `// Text that more work follows stays in the reply, between chains.`,
+        ? `// Text that more work follows folds with the work.`
+        : `// Text that more work follows stays in the reply, between its steps.`,
       `emit({`,
       `  type: "step-start",`,
       `  step: { id: "intro", type: "message", text: "I'll read the itinerary first." },`,
@@ -380,8 +383,8 @@ export function getRequestCode(options: RequestOptions): LessonFile {
     code: lines(
       question
         ? lines(
-            `// askUser is a built-in chat component: its question takes the`,
-            `// composer's place, and the answer comes back to your run.`,
+            `// askUser is a built-in chat component: its question waits at the end`,
+            `// of the reply, and the answer comes back to your run.`,
             `emit({`,
             `  type: "step-start",`,
             `  step: {`,
@@ -423,7 +426,7 @@ export function getRequestCode(options: RequestOptions): LessonFile {
       `<Thread`,
       `  controller={thread}`,
       question && `  components={[askUser.render(null)]}`,
-      options.approvals === "inline" && `  approvals="inline"`,
+      options.approvals === "composer" && `  approvals="composer"`,
       `/>`
     ),
   }

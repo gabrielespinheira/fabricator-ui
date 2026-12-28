@@ -7,7 +7,7 @@ import {
 } from "@/registry/config"
 import { toFabricatorRegistryBase } from "@/registry/fabricator-init"
 import { FABRICATOR_PALETTE } from "@/registry/fabricator/foundations"
-import { SHAPE_ROOT_RADIUS } from "@/registry/fabricator/radius"
+import { ROOT_RADIUS } from "@/registry/fabricator/radius"
 
 import { GET } from "./route"
 
@@ -51,10 +51,10 @@ describe("GET /init?platform=native", () => {
   })
 
   it("takes a look", async () => {
-    const response = await GET(nativeRequest("&shape=pill"))
+    const response = await GET(nativeRequest("&radius=xlarge"))
     const json = await response.json()
-    expect(json.files[0].content).toContain("--radius: 12px;")
-    expect(json.files[0].content).toContain("--radius-control: 18px;")
+    expect(json.files[0].content).toContain("--radius: 14px;")
+    expect(json.files[0].content).toContain("--radius-surface: 20px;")
   })
 
   it("rejects a bad look", async () => {
@@ -108,7 +108,7 @@ describe("GET /init", () => {
     expect(json.cssVars.light.background).toBe(
       FABRICATOR_PALETTE.light.background
     )
-    expect(json.cssVars.light.radius).toBe(SHAPE_ROOT_RADIUS.squircle)
+    expect(json.cssVars.light.radius).toBe(ROOT_RADIUS.medium)
     expect(json.dependencies).toBeUndefined()
     expect(json.registryDependencies).toBeUndefined()
   })
@@ -224,14 +224,14 @@ describe("GET /init", () => {
 
   it("applies the look from the setup page", async () => {
     const response = await GET(
-      createRequest("?surface=145_0.022&primary=260_0.15&shape=pill")
+      createRequest("?surface=145_0.022&primary=260_0.15&radius=xlarge")
     )
     const json = await response.json()
 
     expect(response.status).toBe(200)
     expect(json.cssVars.light).toMatchObject({
-      radius: "0.75rem",
-      "radius-control-ratio": "0.5",
+      radius: "0.875rem",
+      "radius-control-ratio": "0.37",
       "surface-hue": "145",
       "primary-hue": "260",
       "primary-chroma": "0.15",
@@ -240,14 +240,21 @@ describe("GET /init", () => {
     expect(json.cssVars.dark.background).toBe("var(--surface-1)")
   })
 
+  it("keeps a Pill link from before the sizes", async () => {
+    // The preset fills shadcn's radius=default beside it.
+    const response = await GET(createRequest("?shape=pill"))
+    const json = await response.json()
+    expect(json.cssVars.light["radius-control-ratio"]).toBe("0.37")
+  })
+
   it("sets the project's density", async () => {
     const response = await GET(createRequest("?density=spacious"))
     const json = await response.json()
 
     expect(response.status).toBe(200)
     expect(json.cssVars.light).toMatchObject({
-      "density-36": "2.75rem",
-      "density-text-13": "15px",
+      "density-36": "2.375rem",
+      "density-gap-24": "1.75rem",
     })
   })
 
@@ -297,6 +304,46 @@ describe("spinner defaults", () => {
 
   it("rejects an unknown spinner", async () => {
     const response = await GET(createCliRequest("&spinner=unknown"))
+    expect(response.status).toBe(400)
+  })
+})
+
+describe("the icon style", () => {
+  it("installs icons that can draw it, set to it", async () => {
+    const response = await GET(createCliRequest("&iconStyle=fill"))
+    const item = await response.json()
+    expect(item.cssVars.light).toMatchObject({
+      "icon-line": "none",
+      "icon-tone": "none",
+      "icon-solid": "inline",
+    })
+    expect(item.config.registries["@fabricator"].params).toEqual({
+      icons: "fabricator-themed",
+    })
+    expect(item.registryDependencies.join()).toContain(
+      "?icons=fabricator-themed"
+    )
+  })
+
+  it("leaves an outline project on the plain icons", async () => {
+    const item = await (await GET(createCliRequest(""))).json()
+    expect(item.cssVars.light).not.toHaveProperty("icon-solid")
+    expect(item.config.registries["@fabricator"].params).toEqual({
+      icons: "fabricator",
+    })
+  })
+
+  it("is an index on native", async () => {
+    const response = await GET(
+      createCliRequest("&platform=native&iconStyle=duotone")
+    )
+    const item = await response.json()
+    expect(item.cssVars.light["icon-style"]).toBe("2")
+    expect(item.files[0].content).toContain("--icon-style: 2;")
+  })
+
+  it("has to be one Fabricator draws", async () => {
+    const response = await GET(createCliRequest("&iconStyle=animated"))
     expect(response.status).toBe(400)
   })
 })

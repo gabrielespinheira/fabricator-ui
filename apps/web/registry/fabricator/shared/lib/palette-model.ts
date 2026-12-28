@@ -1,6 +1,6 @@
 // The colours a person gives a thing they own: an event, a property option, a
-// board column. Each is a hue and a chroma drawn through the colour role recipe
-// (color-roles.ts), so a palette colour keeps its contrast in both themes
+// board column. Each is a hue and a chroma drawn at a lightness this file sets,
+// so a palette colour keeps its contrast in both themes
 // without a token of its own.
 
 const PALETTE_ROLES = [
@@ -14,7 +14,7 @@ const PALETTE_ROLES = [
 
 type PaletteRole = (typeof PALETTE_ROLES)[number]
 
-/** A hue and chroma drawn through the colour role recipe. */
+/** A hue and chroma, drawn at the palette's own lightness. */
 type PaletteHue = { hue: number; chroma: number }
 
 // A palette in the spirit of Google Calendar's, each colour inside the role
@@ -37,8 +37,8 @@ type PaletteColorName = keyof typeof PALETTE_COLORS
 type PaletteColor = PaletteColorName | PaletteRole | PaletteHue
 type PaletteScheme = "light" | "dark"
 
-// The role recipe's fill, text and foreground slots, for a colour that isn't a
-// role. Past RAMP_CHROMA the lightness is fixed; below it a slot moves from the
+// The fill, text and foreground of a colour that isn't a role: a fixed
+// lightness, so every name in the palette weighs the same. Past RAMP_CHROMA the lightness is fixed; below it a slot moves from the
 // neutral towards the colour.
 const RAMP_CHROMA = 0.06
 
@@ -50,7 +50,7 @@ const PALETTE_SLOTS = {
     dark: { l: [0.97, 0.74], share: 1, cap: 0.13 },
   },
   text: {
-    light: { l: [0.205, 0.45], share: 0.85 },
+    light: { l: [0.205, 0.42], share: 0.8 },
     dark: { l: [0.97, 0.85], share: 1, cap: 0.07 },
   },
   foreground: {
@@ -60,7 +60,7 @@ const PALETTE_SLOTS = {
   // A dot or a glyph carries no text, so it needs 3:1 rather than the fill's
   // 4.5:1 and can be the colour people picked instead of a darker one.
   mark: {
-    light: { l: [0.6, 0.6], share: 1.15 },
+    light: { l: [0.59, 0.59], share: 1.15 },
     dark: { l: [0.74, 0.74], share: 1, cap: 0.13 },
   },
 } as const satisfies Record<string, Record<PaletteScheme, Slot>>
@@ -108,7 +108,7 @@ function getPaletteMark(color: string): Record<PaletteScheme, string> {
       dark: "var(--muted-foreground)",
     }
   if (isPaletteRole(color))
-    return { light: `var(--${color})`, dark: `var(--${color})` }
+    return { light: `var(--${color}-mark)`, dark: `var(--${color}-mark)` }
   if (!isPaletteColorName(color)) return { light: color, dark: color }
   const hue = PALETTE_COLORS[color]
   return {

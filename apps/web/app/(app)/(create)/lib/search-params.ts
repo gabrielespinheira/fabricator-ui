@@ -11,7 +11,6 @@ import {
   parseAsString,
   parseAsStringLiteral,
 } from "nuqs/server"
-import { decodePreset, isPresetCode } from "shadcn/preset"
 
 import {
   BASE_COLORS,
@@ -36,6 +35,7 @@ import {
   type ThemeName,
   THEMES,
 } from "@/registry/config"
+import { decodePreset, isPresetCode } from "@/registry/preset"
 import { FONTS } from "@/app/(app)/(create)/lib/fonts"
 import { getPresetCode } from "@/app/(app)/(create)/lib/preset-code"
 import { resolvePresetOverrides } from "@/app/(app)/(create)/lib/preset-query"

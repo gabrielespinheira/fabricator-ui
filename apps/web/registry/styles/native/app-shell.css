@@ -188,6 +188,55 @@
   @apply data-[compact=true]:hidden;
 }
 
+/* A count after the tab's name. */
+.cn-app-shell-panel-tab-badge {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+/* The arrow keeps its box on the header's edge and the name starts right
+     after it. */
+.cn-app-shell-panel-back {
+  @apply -mr-(--density-2) -ml-(--density-4);
+}
+
+/* A named part of the body, on the header title's inset. It spaces itself:
+     8pt under the panel's header, 24pt between one section's content and the
+     next one's name. A folded section gives back the room below it. */
+.cn-app-shell-panel-section {
+  @apply px-(--density-16) pt-(--density-8) pb-(--density-16) data-[state=closed]:pb-0;
+}
+
+.cn-app-shell-panel-section-header {
+  @apply min-h-(--density-24) gap-(--density-8);
+}
+
+.cn-app-shell-panel-section-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-app-shell-panel-section-toggle {
+  @apply gap-0.5;
+}
+
+.cn-app-shell-panel-section-chevron {
+  @apply text-muted-foreground;
+}
+
+/* Icon buttons end on the content's edge by their glyph, not their box. */
+.cn-app-shell-panel-section-actions {
+  @apply -mr-(--density-6) gap-(--density-2);
+}
+
+.cn-app-shell-panel-section-content {
+  @apply gap-(--density-8) pt-(--density-8);
+}
+
+/* Under the body on the same surface, with no line. The sheet it may sit in
+     clears the home indicator itself. */
+.cn-app-shell-panel-footer {
+  @apply gap-(--density-8) px-(--density-16) pt-(--density-12) pb-(--density-16);
+}
+
 .cn-app-shell-panel-view {
   @apply min-h-0;
 }
@@ -196,8 +245,13 @@
   @apply min-h-0;
 }
 
+/* Beside the close button it is the same quiet icon. */
+.cn-app-shell-panel-expand {
+  @apply ml-auto;
+}
+
 .cn-app-shell-panel-close {
-  @apply ml-auto data-[floating=true]:rounded-full data-[floating=true]:bg-foreground/5;
+  @apply ml-auto data-[after-expand=true]:ml-0 data-[floating=true]:rounded-full data-[floating=true]:bg-foreground/5;
 }
 
 /* Pinned, it only holds the toggle's room in the header: the toggle itself sits

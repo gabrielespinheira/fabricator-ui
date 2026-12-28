@@ -204,7 +204,7 @@ export function BillingDetailsSheet({
                       hugeicons="CheckmarkCircle02Icon"
                       phosphor="CheckCircleIcon"
                       remixicon="RiCheckboxCircleLine"
-                      className="size-(--density-icon-16) text-success"
+                      className="size-(--density-icon-16) text-success-mark"
                     />
                   </InputGroupAddon>
                 )}

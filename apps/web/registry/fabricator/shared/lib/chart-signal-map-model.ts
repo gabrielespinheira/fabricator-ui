@@ -450,6 +450,24 @@ export function getSignalFrame(
   }
 }
 
+// How far a ripple spreads and how wide its ring is, in dots.
+const RIPPLE_REACH = 7
+const RIPPLE_BAND = 2
+
+/** The dots a landing at `target` can light, so a frame visits only those. */
+export function getSignalRippleDots(
+  layout: Pick<SignalMapLayout, "land" | "ocean" | "spacing">,
+  target: ChartPoint
+) {
+  const reach = layout.spacing * (RIPPLE_REACH + RIPPLE_BAND)
+  const isNear = (dot: SignalDot) =>
+    Math.hypot(dot.x - target.x, dot.y - target.y) < reach
+  return {
+    land: layout.land.filter(isNear),
+    ocean: layout.ocean.filter(isNear),
+  }
+}
+
 /**
  * The dots a landing lights at `progress` (0 to 1): a ring that widens from
  * the point and fades as it goes.
@@ -459,8 +477,8 @@ export function getSignalRipple(
   target: ChartPoint,
   progress: number
 ) {
-  const reach = layout.spacing * 7
-  const band = layout.spacing * 2
+  const reach = layout.spacing * RIPPLE_REACH
+  const band = layout.spacing * RIPPLE_BAND
   const radius = progress * reach
   const fade = 1 - progress
   const lit: { x: number; y: number; opacity: number }[] = []

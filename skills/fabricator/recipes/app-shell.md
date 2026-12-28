@@ -1,6 +1,6 @@
 # App Shell recipe
 
-A product's frame: one layout, navigation as data, pages that bring their own header and panel. The rules and what breaks them: [app-shell.md](../app-shell.md).
+A product's frame: one layout, navigation as data, pages that bring their own header and panel. The rules and what breaks them: [app-shell.md](../app-shell.md). Complete sidebars, right panels and tab strips to put in it: [app-shell-parts.md](app-shell-parts.md).
 
 Verified at 390, 834 and 1440px with the sidebar open, collapsed to a rail and open on a phone, with a panel docked, floating, full screen and absent, and as a queue. Next.js shown; another router changes `Link` and the pathname.
 
@@ -237,20 +237,17 @@ function SeatsMeter() {
 }
 ```
 
-While the rows load, the rest is real:
+While the rows load, the rest is real. A group fed by data says each of its states:
 
 ```tsx
-<SidebarGroup>
-  <SidebarGroupContent>
-    <SidebarMenu>
-      {Array.from({ length: 4 }, (_, index) => (
-        <SidebarMenuItem key={index}>
-          <SidebarMenuSkeleton showIcon />
-        </SidebarMenuItem>
-      ))}
-    </SidebarMenu>
-  </SidebarGroupContent>
-</SidebarGroup>
+{
+  id: "projects",
+  label: "Projects",
+  items: (projects ?? []).map(toNavItem),
+  loading: projects === undefined, // placeholder rows
+  limit: 8, // then Show more
+  empty: "Projects you join show up here.",
+}
 ```
 
 ## Layout
@@ -502,6 +499,8 @@ Reading and answering are the job, so the list and the open item are panes of th
 `Conversation` is three rows: a title bar with a `Button` back to `/queue` (`className="@2xl:hidden"`) and the page's `AppShellPageTitle`, the messages (`min-h-0 flex-1 overflow-y-auto`), and the composer with `pb-[max(var(--density-12),env(safe-area-inset-bottom))]`. `QueueRest` is the `Empty` beside the list. Which item is open is the URL, so back, reload and a shared link work at every width; the bottom tabs give way to the composer.
 
 ## Several views
+
+A view that opens from another one, a footer per view and Expand: [app-shell-parts.md](app-shell-parts.md#review-with-a-way-back).
 
 ```tsx
 <AppShellPanel

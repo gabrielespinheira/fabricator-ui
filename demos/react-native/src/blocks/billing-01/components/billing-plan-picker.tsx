@@ -84,14 +84,14 @@ function DifferenceMark({
 }: Pick<BillingDifference, "direction"> & { size?: number }) {
   if (direction === "more") {
     return (
-      <TextStyle className="text-success">
+      <TextStyle className="text-success-mark">
         <PlusIcon size={size} />
       </TextStyle>
     )
   }
   if (direction === "less") {
     return (
-      <TextStyle className="text-destructive">
+      <TextStyle className="text-destructive-mark">
         <MinusIcon size={size} />
       </TextStyle>
     )
@@ -306,7 +306,7 @@ export function BillingPlanPicker({
       accessibilityLabel="Change plan"
       aria-disabled={isPaying}
       pointerEvents={isPaying ? "none" : "auto"}
-      className="min-w-0 gap-(--density-24)"
+      className="min-w-0 gap-(--density-gap-24)"
     >
       <View className="flex-row flex-wrap items-center gap-x-(--density-12) gap-y-(--density-8)">
         <BillingIntervalChoice
@@ -409,7 +409,7 @@ export function BillingPlanPicker({
                 {change.blockers.map((blocker) => (
                   <Item role="listitem" key={blocker.id} size="sm">
                     <ItemMedia variant="icon">
-                      <TextStyle className="text-destructive">
+                      <TextStyle className="text-destructive-mark">
                         <CircleAlertIcon />
                       </TextStyle>
                     </ItemMedia>
@@ -549,7 +549,7 @@ export function BillingPlanPicker({
                 isPending={isPaying}
                 onPress={() => setConfirming(true)}
               >
-                {isPaying ? "Paying…" : summary.action}
+                {summary.action}
               </BillingButton>
               <Button variant="ghost" disabled={isPaying} onPress={onCancel}>
                 Back to billing

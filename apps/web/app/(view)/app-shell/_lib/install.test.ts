@@ -126,14 +126,14 @@ describe("buildSettingsCommands", () => {
         ...DEFAULT_SITE_SETTINGS,
         sound: false,
         iconLibrary: "phosphor",
-        radius: "pill",
+        radius: "xlarge",
         density: "compact",
         motion: "snappy",
       },
       "npm"
     )
     expect(init).toContain("--icons phosphor")
-    expect(init).toContain("--shape pill --motion snappy --density compact")
+    expect(init).toContain("--radius xlarge --motion snappy --density compact")
   })
 })
 
@@ -636,4 +636,59 @@ it("installs the selected spinner when copying the App Shell command alone", asy
   const item = await response.json()
   expect(item.cssVars.light["spinner-pulse"]).toBe("inline")
   expect(item.cssVars.light["spinner-orbit"]).toBe("none")
+})
+
+describe("the App Shell's icon style", () => {
+  const read = async (query: string) => {
+    const response = await GET({
+      nextUrl: new URL(`${SITE}/init/app-shell?${query}`),
+    } as Parameters<typeof GET>[0])
+    return { status: response.status, item: await response.json() }
+  }
+
+  it("is named in the command, for Fabricator's icons alone", () => {
+    const context = {
+      siteUrl: SITE,
+      packageManager: "npm" as const,
+      iconStyle: "fill" as const,
+    }
+    expect(buildAppShellCommand(DEFAULT_PLAYGROUND_OPTIONS, context)).toContain(
+      "iconStyle=fill"
+    )
+    expect(
+      buildAppShellCommand(DEFAULT_PLAYGROUND_OPTIONS, {
+        ...context,
+        iconLibrary: "tabler",
+      })
+    ).not.toContain("iconStyle")
+  })
+
+  it("draws the file's icons in it", async () => {
+    const { item } = await read("iconStyle=fill")
+    expect(item.files[0].content).toContain(
+      'from "@fabricator-ui/icons/themed"'
+    )
+    expect(item.cssVars.light["icon-solid"]).toBe("inline")
+  })
+
+  it("imports each themed icon by itself on native", async () => {
+    const { item } = await read("platform=native&iconStyle=duotone")
+    expect(item.files[0].content).toContain(
+      'import HomeIcon from "@fabricator-ui/icons-react-native/themed/house"'
+    )
+    expect(item.cssVars.light).toEqual({ "icon-style": "2" })
+  })
+
+  it("follows a package app's theme when its CLI asks, and only then", async () => {
+    const asked = await read("distribution=package&icons=fabricator-themed")
+    expect(asked.item.files[0].content).toContain('from "@fab-js/icons/themed"')
+    expect(asked.item.cssVars).toBeUndefined()
+    // A CLI from before 0.14 installs icons without the themed entry.
+    const older = await read("distribution=package")
+    expect(older.item.files[0].content).toContain('from "@fab-js/icons"')
+  })
+
+  it("has to be one Fabricator draws", async () => {
+    expect((await read("iconStyle=animated")).status).toBe(400)
+  })
 })

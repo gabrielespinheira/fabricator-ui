@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { getSnap, indexCanvasGuides, snapToGrid } from "./canvas-guides"
+import {
+  getDragSnap,
+  getSnap,
+  indexCanvasGuides,
+  snapToGrid,
+} from "./canvas-guides"
 
 describe("snapToGrid", () => {
   it("rounds to the nearest grid point", () => {
@@ -55,5 +60,27 @@ describe("getSnap", () => {
       { x: 302, y: 600, width: 10, height: 10 },
     ])
     expect(snap.position.x).toBe(300)
+  })
+})
+
+describe("getDragSnap", () => {
+  const other = { x: 200, y: 0, width: 100, height: 40 }
+
+  it("leaves nodes where they are with no grid and nothing near", () => {
+    const moving = [{ x: 107, y: 53, width: 100, height: 40 }]
+    expect(getDragSnap(moving, []).shift).toEqual({ x: 0, y: 0 })
+    expect(getDragSnap(moving, [], { grid: 20 }).shift).toEqual({ x: -7, y: 7 })
+  })
+
+  it("lines up the box around several nodes, by an edge neither has alone", () => {
+    const moving = [
+      { x: 400, y: 3, width: 60, height: 40 },
+      { x: 500, y: 90, width: 60, height: 40 },
+    ]
+    const { shift, guides } = getDragSnap(moving, [other])
+    expect(shift).toEqual({ x: 0, y: -3 })
+    expect(guides).toEqual([
+      { orientation: "horizontal", position: 0, from: 200, to: 560 },
+    ])
   })
 })

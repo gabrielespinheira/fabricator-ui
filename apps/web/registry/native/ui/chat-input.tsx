@@ -34,7 +34,6 @@ import Animated, {
   ReduceMotion,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
@@ -126,6 +125,7 @@ import {
   usePressScale,
   useSurfaceAnimation,
 } from "@/registry/native/lib/motion"
+import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
 import { PressWash } from "@/registry/native/lib/press-wash"
@@ -725,24 +725,24 @@ function ChatInput({
   const height = useContentHeight()
   const level = useVoiceLevel(voiceLevel, isVoiceActive)
   const { theme } = useUniwind()
-  const [wrap, d36, d32, d8, d10] = useCSSVariable([
-    "--radius-wrap",
+  const [chatControl, d36, d32, d8, d10] = useCSSVariable([
+    "--radius-chat-control",
     "--density-36",
     "--density-32",
     "--density-8",
     "--density-10",
   ])
-  // The website's concentric corners: the controls take the wrap corner, a
-  // step rounder than a Button's, at most a circle; the card is that corner
-  // plus the inset around them, 8pt in the pill (a capsule in Pill, a
-  // squircle in Squircle) and 10pt around the large card's 32pt buttons.
+  // The website's concentric corners: the controls take a corner a
+  // step rounder than a Button's (radius.ts), at most half their height; the
+  // card is that corner plus the inset around them, 8pt in the pill and 10pt
+  // around the large card's 32pt buttons.
   const isPillLayout = layout === "default"
+  const inset = isPillLayout ? parseNumber(d8, 8) : parseNumber(d10, 10)
   const controlRadius = Math.min(
-    parseNumber(wrap, 12),
+    parseNumber(chatControl, 13),
     (isPillLayout ? parseNumber(d36, 36) : parseNumber(d32, 32)) / 2
   )
-  const cardRadius =
-    controlRadius + (isPillLayout ? parseNumber(d8, 8) : parseNumber(d10, 10))
+  const cardRadius = controlRadius + inset
   const corner = React.useMemo(
     () => ({ borderRadius: cardRadius }),
     [cardRadius]
@@ -1520,15 +1520,15 @@ function ChatInputTextarea({
         ]
   const returnKey = getChatInputReturnKey(submitOn)
   const isPill = layout === "default"
-  const [lineToken, textToken] = useCSSVariable([
+  const [insetToken, lineToken] = useCSSVariable([
     "--density-14",
-    "--density-text-14",
+    "--type-base-leading",
   ])
   // The pill's own padding is the 14-step above and below its text.
   const oneLine = getChatInputOneLineHeight({
-    fontSize: parseNumber(textToken, 14),
-    paddingTop: parseNumber(lineToken, 14),
-    paddingBottom: parseNumber(lineToken, 14),
+    lineHeight: parseNumber(lineToken, 24),
+    paddingTop: parseNumber(insetToken, 14),
+    paddingBottom: parseNumber(insetToken, 14),
   })
   const isOneLine = isPill && !isStacked && value === ""
 

@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DEFAULT_CONFIG } from "@/registry/config"
 import { buildV0Payload } from "@/app/(app)/(create)/lib/v0"
 
-vi.mock("shadcn/schema", async () => {
-  return await vi.importActual("shadcn/schema")
+vi.mock("@fabricator-ui/setup/schema", async () => {
+  return await vi.importActual("@fabricator-ui/setup/schema")
 })
 
-vi.mock("shadcn/utils", async () => {
+vi.mock("@/registry/compiler", async () => {
   const actual = await vi.importActual<{
     transformFont: unknown
-  }>("shadcn/utils")
+  }>("@/registry/compiler")
 
   return {
     transformFont: actual.transformFont,

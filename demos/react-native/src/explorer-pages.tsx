@@ -1,8 +1,8 @@
 import * as React from "react"
 import { Pressable, View } from "react-native"
 
-// The explorer's own pages, as the desktop example has them: the overview with
-// the setup cards, and a blank tab. Both end on a card per component group.
+// Overview opens with the look bar and App Shell options. Both Overview and
+// a blank tab end with a card per component group.
 import type { AppShellContentSize } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   AppShellContent,
@@ -29,7 +29,7 @@ function GroupGrid({
   onOpen: (href: string) => void
 }) {
   return (
-    <View className="flex-row flex-wrap gap-3">
+    <View className="flex-row flex-wrap gap-(--density-gap-12)">
       {GROUP_ROWS.map((group) => {
         const href = group.href ?? group.children?.[0]?.href
         const count = group.badge
@@ -81,13 +81,13 @@ export function OverviewPage({
   return (
     <AppShellContent
       size={contentSize}
-      contentContainerClassName="gap-6"
+      contentContainerClassName="gap-(--density-gap-20)"
       contentOffset={{ x: 0, y: scrollY }}
       onScroll={(event) => onScrollY(event.nativeEvent.contentOffset.y)}
     >
-      <View className="gap-2">
+      <View className="gap-(--density-gap-8)">
         <AppShellPageTitle>Fabricator UI</AppShellPageTitle>
-        <Text className="text-base text-muted-foreground">
+        <Text variant="sm" className="text-muted-foreground">
           Every component in a React Native app built with the App Shell. Pick
           one in Components; it opens in a tab, and the Details panel has its
           install command.
@@ -109,10 +109,13 @@ export function NewTabPage({
   onOpen: (href: string) => void
 }) {
   return (
-    <AppShellContent size={contentSize} contentContainerClassName="gap-6">
-      <View className="gap-2">
+    <AppShellContent
+      size={contentSize}
+      contentContainerClassName="gap-(--density-gap-20)"
+    >
+      <View className="gap-(--density-gap-8)">
         <AppShellPageTitle>{NEW_TAB_TITLE}</AppShellPageTitle>
-        <Text className="text-base text-muted-foreground">
+        <Text variant="sm" className="text-muted-foreground">
           Pick a component here or in the sidebar, and it opens in this tab.
         </Text>
       </View>

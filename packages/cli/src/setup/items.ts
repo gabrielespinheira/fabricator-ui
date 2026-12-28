@@ -2,6 +2,7 @@
 
 import type { Framework, ProjectSetup } from "@fabricator-ui/setup"
 
+import { THEMED_ICONS } from "../utils/names"
 import { buildInitUrl, buildNativeInitUrl } from "../utils/urls"
 
 export function buildSetupInitUrl(setup: ProjectSetup, baseUrl: string) {
@@ -9,7 +10,6 @@ export function buildSetupInitUrl(setup: ProjectSetup, baseUrl: string) {
     {
       base: setup.base,
       look: setup.look,
-      ...(setup.spinner === "orbit" ? {} : { spinner: setup.spinner }),
       ...(setup.project === "existing"
         ? {}
         : {
@@ -25,10 +25,18 @@ export function buildSetupInitUrl(setup: ProjectSetup, baseUrl: string) {
 }
 
 export function buildNativeSetupInitUrl(setup: ProjectSetup, baseUrl: string) {
-  return buildNativeInitUrl(undefined, baseUrl, {
-    ...setup.look,
-    ...(setup.spinner === "orbit" ? {} : { spinner: setup.spinner }),
-  })
+  return buildNativeInitUrl(undefined, baseUrl, setup.look)
+}
+
+/**
+ * Whether the project's icons have to follow its theme. A package app's always
+ * do, so its theme file can change them; copied components import the plain
+ * outlines until the look asks for another style.
+ */
+export function usesThemedIcons(setup: ProjectSetup) {
+  if (setup.iconLibrary !== "fabricator") return false
+  const { iconStyle = "outline" } = setup.look
+  return setup.distribution === "package" || iconStyle !== "outline"
 }
 
 /** `/init/app-shell` for one app: `expo` asks for the native file. */
@@ -38,6 +46,7 @@ export function buildShellUrl(
   framework: Framework | undefined
 ) {
   const params = new URLSearchParams(setup.shell)
+  if (usesThemedIcons(setup)) params.set("icons", THEMED_ICONS)
   if (framework === "expo") {
     params.set("platform", "native")
   } else {
@@ -59,11 +68,13 @@ export function getWebItems(
   setup: ProjectSetup,
   baseUrl: string,
   framework: Framework | undefined,
-  allComponents: string[]
+  allComponents: string[],
+  /** What the setup's blocks import. */
+  blockItems: string[] = []
 ) {
   return [
     "@fabricator/button",
-    ...(setup.project !== "existing" || setup.spinner !== "orbit"
+    ...(setup.project !== "existing" || setup.look.spinner
       ? ["@fabricator/spinner"]
       : []),
     ...(setup.sound ? ["@fabricator/sounds"] : []),
@@ -72,6 +83,7 @@ export function getWebItems(
     ...(setup.appShell
       ? ["@fabricator/app-shell", buildShellUrl(setup, baseUrl, framework)]
       : []),
+    ...blockItems,
     ...allComponents.map((name) => `@fabricator/${name}`),
   ].filter((item, index, list) => list.indexOf(item) === index)
 }
@@ -79,7 +91,8 @@ export function getWebItems(
 export function getNativeItems(
   setup: ProjectSetup,
   baseUrl: string,
-  allComponents: string[]
+  allComponents: string[],
+  blockItems: string[] = []
 ) {
   return [
     "@fabricator/fabricator-root",
@@ -92,6 +105,7 @@ export function getNativeItems(
     ...(setup.appShell
       ? ["@fabricator/app-shell", buildShellUrl(setup, baseUrl, "expo")]
       : []),
+    ...blockItems,
     ...allComponents.map((name) => `@fabricator/${name}`),
   ].filter((item, index, list) => list.indexOf(item) === index)
 }

@@ -1,6 +1,6 @@
 ---
 title: Density
-description: Density is a theme setting that adjusts control heights, text, icons and spacing together.
+description: Density is a theme setting that adjusts control heights and spacing together. Text and icons stay the same size.
 ---
 
 ## Site settings
@@ -17,17 +17,26 @@ Compare the same controls at each density. These examples keep their own setting
 
 <DensityCompare />
 
-| Measurement                    | Compact                            | Default  | Spacious                   |
-| ------------------------------ | ---------------------------------- | -------- | -------------------------- |
-| For                            | Dashboards, toolbars, dense tables | Apps     | Websites and landing pages |
-| Controls and menu rows         | 28px                               | 36px     | 44px                       |
-| Body text                      | 13px                               | 15px     | 17px                       |
-| Icons                          | 16px                               | 16px     | 18px                       |
-| Padding: controls / rows       | 10 / 6px                           | 12 / 8px | 14 / 10px                  |
-| Segmented item / track padding | 24 / 2px                           | 28 / 4px | 36 / 4px                   |
-| Card spacing                   | 12px                               | 16px     | 20px                       |
+| Measurement                 | Compact                            | Default | Spacious                   |
+| --------------------------- | ---------------------------------- | ------- | -------------------------- |
+| For                         | Dashboards, toolbars, dense tables | Apps    | Websites and landing pages |
+| Body text                   | 15px                               | 15px    | 15px                       |
+| Descriptions                | 13px                               | 13px    | 13px                       |
+| Controls and menu rows      | 34px                               | 36px    | 38px (44px on touch)       |
+| Icons                       | 16px                               | 16px    | 16px                       |
+| Card spacing                | 14px                               | 16px    | 18px                       |
+| Between the bands of a page | 20px                               | 24px    | 28px                       |
+| Between sections            | 34px                               | 40px    | 46px                       |
 
-An icon that names an action or a thing is never under 16px, so compact keeps it at 16px. Auxiliary icons draw smaller: `--density-icon-14` for one beside a label, such as a button's trailing chevron, a reply's actions or a row's remove, and `--density-icon-12` for one in a caption-size header or row, such as a disclosure chevron or an open in new tab button. Spacious controls are 44px, the touch target size WCAG 2.5.5 asks for; compact stays above the 24px minimum. Tracks keep their items concentric at every density: a 28px tab in a 36px list with 4px of padding becomes a 24px tab in a 28px list with 2px.
+Density changes the room, not the size:
+
+- **Text and icons stay the same,** so a compact screen reads as easily as a spacious one.
+- **Controls move 2px.**
+- **Space moves about 15%.** Most of the difference comes from here.
+
+To make one control smaller or larger, use its [size](#set-it-on-one-component).
+
+An icon that names an action or a thing is never under 16px. Auxiliary icons draw smaller: `--density-icon-14` for one beside a label, such as a button's trailing chevron, a reply's actions or a row's remove, and `--density-icon-12` for one in a caption-size header or row, such as a disclosure chevron or an open in new tab button. On a touch screen, controls in a spacious region grow to 44px, the target size WCAG 2.5.5 asks for; compact stays above the 24px minimum. Tracks keep their items concentric at every density: a 28px tab in a 36px list with 4px of padding becomes a 26px tab in a 34px list.
 
 ## Set it on a container
 
@@ -57,7 +66,7 @@ export default function MarketingLayout({
 }
 ```
 
-`DensityProvider` renders a `display: contents` wrapper, so it doesn't change your layout. Give it a `className` to make it a real box.
+`DensityProvider` renders a `display: contents` wrapper, so it doesn't change your layout. Give it a `className` to make it a real box. Without a `density` it changes nothing, so a region can set one only on phones: `density={isMobile ? "spacious" : undefined}`.
 
 <DensityLanding />
 
@@ -65,7 +74,7 @@ The same works the other way round. A dashboard keeps the default density and ma
 
 ```tsx
 <DensityProvider density="compact">
-  <header className="flex items-center gap-2 border-b px-3 py-2">
+  <header className="flex items-center gap-(--density-8) border-b px-(--density-12) py-(--density-8)">
     {/* breadcrumb, search, notifications, workspace menu */}
   </header>
 </DensityProvider>
@@ -77,13 +86,13 @@ Toasts render once for the whole app, so they follow `<html>`.
 
 ## Set it on one component
 
-A `size` prop pins a component to a density, whatever its container says: `size="sm"` is compact and `size="lg"` is spacious. Without one, the component follows its container. Button, Toggle, Toggle Group, Select, Switch and Search take `size`. Icon buttons have the same pair: `icon-sm` and `icon-lg`.
+A `size` prop makes one control smaller or larger, whatever its container says. It has its own scale, which changes the text too: `size="sm"` is 32px with 14px text, and `size="lg"` is 40px with 16px (44px on touch). Without one, the component follows its container. Button, Toggle, Toggle Group, Select, Switch and Search take `size`. Icon buttons have the same pair: `icon-sm` and `icon-lg`.
 
-Every other component takes `data-density` directly:
+Every other component takes the `control-sm` or `control-lg` class:
 
 ```tsx
 <Button size="sm">Filter</Button>
-<Input data-density="compact" placeholder="Search" />
+<Input className="control-sm" placeholder="Search" />
 ```
 
 <DensityPinned />
@@ -98,7 +107,7 @@ To use one density everywhere, set it on `<html>`:
 <html data-density="spacious"></html>
 ```
 
-Or choose it on [Get started](/create): the install command writes that density into your stylesheet's `:root`, and `data-density` still switches any part of the page.
+Or choose it on [Get started](/create): the install command writes that density into your stylesheet's `:root`, and `data-density` still switches any part of the page. The 44px touch size comes with the attribute and the utilities, so a spacious site for phones sets one of them.
 
 The `density-compact`, `density-default` and `density-spacious` utilities do the same as the attribute from a class, so they take breakpoints:
 
@@ -112,7 +121,17 @@ Density pairs well with [motion](/docs/foundations/motion): spacious with `smoot
 
 ## React Native
 
-[Fabricator Root](/docs/installation/react-native#wrap-your-app) adapts the theme to the device. Default controls are 44pt on phones and 40pt on tablets. Compact uses 40pt and 34pt respectively. Spacious uses 52pt and 44pt.
+[Fabricator Root](/docs/installation/react-native#wrap-your-app) adapts the theme to the device. The same settings apply to iOS and Android. A window narrower than 768pt uses the phone sizes, including a tablet in Split View.
+
+| Device and role  | Compact | Default | Spacious |
+| ---------------- | ------- | ------- | -------- |
+| Phone controls   | 36pt    | 40pt    | 44pt     |
+| Phone body text  | 15pt    | 16pt    | 17pt     |
+| Tablet controls  | 34pt    | 38pt    | 42pt     |
+| Tablet body text | 14pt    | 15pt    | 16pt     |
+| Action icons     | 16pt    | 16pt    | 18pt     |
+
+Small and large buttons step down and up from the current density. For example, on a phone at Default, the three heights are 36, 40 and 44pt. Buttons use `hitSlop` to extend the touch area to 44pt where the parent leaves room.
 
 To [change the theme at runtime](/docs/installation/react-native#change-the-look-at-runtime), pass the density to `applyLook`. For a single region, `DensityProvider` scopes the setting to its children and their overlays without adding a wrapper view.
 
@@ -122,19 +141,20 @@ Components size themselves with CSS variables, never fixed pixels, and your own 
 
 | Token                       | Compact | Default | Spacious | Used for                      |
 | --------------------------- | ------- | ------- | -------- | ----------------------------- |
-| `--density-36`              | 28px    | 36px    | 44px     | Controls, menu and table rows |
-| `--density-32`              | 28px    | 32px    | 40px     | Sidebar rows, avatars         |
-| `--density-28`              | 24px    | 28px    | 36px     | Tabs and segmented items      |
-| `--density-24`              | 20px    | 24px    | 28px     | Badges, chips, row actions    |
-| `--density-16`              | 12px    | 16px    | 20px     | Button padding, card spacing  |
+| `--density-36`              | 34px    | 36px    | 38px     | Controls, menu and table rows |
+| `--density-32`              | 30px    | 32px    | 34px     | Sidebar rows, avatars         |
+| `--density-28`              | 26px    | 28px    | 30px     | Tabs and segmented items      |
+| `--density-24`              | 22px    | 24px    | 26px     | Badges, chips, row actions    |
+| `--density-16`              | 14px    | 16px    | 18px     | Button padding, card spacing  |
 | `--density-12`              | 10px    | 12px    | 14px     | Control padding               |
-| `--density-8`               | 6px     | 8px     | 10px     | Row padding, gaps             |
-| `--type-base-size`          | 13px    | 15px    | 17px     | Body and control text         |
-| `--type-sm-size`            | 12px    | 13px    | 15px     | Descriptions and captions     |
-| `--density-icon-18`         | 16px    | 18px    | 20px     | Icons in a card's list        |
-| `--density-icon-16` / `-14` | 16 / 12 | 16 / 14 | 18 / 16  | Icons / auxiliary icons       |
-| `--density-icon-12`         | 12px    | 12px    | 14px     | Auxiliary icons in captions   |
-| `--density-icon-stroke-16`  | 2.125   | 2.125   | 2        | That icon size's stroke       |
+| `--density-8`               | 7px     | 8px     | 9px      | Row padding, gaps             |
+| `--type-base-size`          | 15px    | 15px    | 15px     | Body and control text         |
+| `--type-sm-size`            | 13px    | 13px    | 13px     | Descriptions and captions     |
+| `--density-icon-20`         | 20px    | 20px    | 20px     | Leading icons in a sidebar    |
+| `--density-icon-18`         | 18px    | 18px    | 18px     | Icons in a card's list        |
+| `--density-icon-16` / `-14` | 16 / 14 | 16 / 14 | 16 / 14  | Icons / auxiliary icons       |
+| `--density-icon-12`         | 12px    | 12px    | 12px     | Auxiliary icons in captions   |
+| `--density-icon-stroke-16`  | 2.125   | 2.125   | 2.125    | That icon size's stroke       |
 
 The full set runs from `--density-2`, a 2px hairline gap in every density, to `--density-48`. Text sizes come from the [type scale](/docs/foundations/typography), whose variables follow density the same way. Use them with Tailwind's variable syntax:
 
@@ -145,8 +165,35 @@ The full set runs from `--density-2`, a 2px hairline gap in every density, to `-
 </div>
 ```
 
-They are variables rather than theme keys like `h-control` so that class merging recognises them: a `className="h-12"` you pass to a component still replaces its `h-(--density-36)`.
+### Layout spacing
+
+Space your own layouts with `--density-gap-*`. A Tailwind `gap-6` stays 24px at every density, so the controls would shrink inside a page that doesn't.
+
+| Token              | Compact | Default | Spacious | Between                           |
+| ------------------ | ------- | ------- | -------- | --------------------------------- |
+| `--density-gap-4`  | 3px     | 4px     | 5px      | A heading and its lead            |
+| `--density-gap-8`  | 7px     | 8px     | 9px      | Controls in one row               |
+| `--density-gap-12` | 10px    | 12px    | 14px     | A label's group and the next      |
+| `--density-gap-16` | 14px    | 16px    | 18px     | Cards in a grid                   |
+| `--density-gap-20` | 17px    | 20px    | 23px     | Fields of a form                  |
+| `--density-gap-24` | 20px    | 24px    | 28px     | The bands of a page, page padding |
+| `--density-gap-32` | 27px    | 32px    | 37px     | Groups of cards                   |
+| `--density-gap-40` | 34px    | 40px    | 46px     | Sections of a page                |
+| `--density-gap-48` | 41px    | 48px    | 55px     | Sections of a website, on phones  |
+| `--density-gap-64` | 54px    | 64px    | 74px     | Sections of a website             |
+
+```tsx
+<div className="flex flex-col gap-(--density-gap-24) p-(--density-gap-24)">
+  <div className="grid gap-(--density-gap-16) md:grid-cols-3">
+    {/* cards */}
+  </div>
+</div>
+```
+
+Use `--density-24` for a part that is 24px tall, and `--density-gap-24` for 24px of room.
+
+The tokens are variables rather than theme keys like `h-control` so that class merging recognises them: a `className="h-12"` you pass to a component still replaces its `h-(--density-36)`.
 
 ## Shape
 
-Corners follow the density too: a control's corner is a share of its height, so it stays in proportion at every density and size. The look's shape (Rounded, Squircle or Pill) and the concentric rules for layered components are on [Radius](/docs/foundations/radius).
+Corners follow the density too: a control's corner is a share of its height, so it stays in proportion at every density and size. The look's radius (Small, Medium, Large or Extra large) and the concentric rules for layered components are on [Radius](/docs/foundations/radius).

@@ -1,0 +1,36 @@
+/* MARK: Canvas export */
+
+/* A picture fills its node to the edge, and its frame's corners crop it. */
+.cn-canvas-image {
+  @apply gap-0 bg-muted p-0 data-[sized=false]:h-40 data-[sized=false]:w-60;
+}
+
+.cn-canvas-image-frame {
+  @apply corner-curve rounded-(--radius-surface);
+}
+
+/* Fainter until it's stored somewhere it can be seen from again. */
+.cn-canvas-image-picture {
+  @apply data-[waiting=true]:opacity-50;
+}
+
+.cn-canvas-image-empty {
+  @apply gap-(--density-8) p-(--density-12);
+}
+
+.cn-canvas-image-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* Over the picture's lower edge, on its own ground so any picture is fine. */
+.cn-canvas-image-status {
+  @apply gap-(--density-8) bg-surface-3 px-(--density-12) py-(--density-8);
+}
+
+.cn-canvas-image-error {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
+}
+
+.cn-canvas-link {
+  @apply w-full min-w-[calc(var(--density-36)*5)];
+}

@@ -12,8 +12,26 @@ const PACKAGED_TYPES = new Set([
   "registry:lib",
 ])
 
-/** Registry items that exist only for the site or the copy-in setup. */
-export const SITE_ONLY_ITEMS = new Set(["example"])
+/**
+ * Registry items that exist only for the site or the copy-in setup. The agent
+ * runtime's server items import Node and the AI SDK's harness, so they install
+ * with the CLI into the app that runs agents.
+ */
+export const SITE_ONLY_ITEMS = new Set([
+  "example",
+  "agent-runtime",
+  "agent-stream",
+])
+
+/**
+ * Packages a few exports import that an app using them has already installed:
+ * the AI SDK, for `agent-client`. Both packages list them as optional peers at
+ * the tested major, so an app without AI installs nothing new.
+ */
+export const OPTIONAL_PEERS: ReadonlySet<string> = new Set([
+  "ai",
+  "@ai-sdk/react",
+])
 
 export async function readPackageCatalog(registry: string) {
   const names: string[] = []

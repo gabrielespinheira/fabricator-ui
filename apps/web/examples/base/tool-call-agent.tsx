@@ -15,7 +15,7 @@ import {
 export function ToolCallAgent() {
   const [startedAt] = React.useState(() => Date.now() - 41_000)
   return (
-    <div className="flex w-full max-w-xl flex-col gap-1">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-4)">
       <ToolCall
         kind="agent"
         status="running"

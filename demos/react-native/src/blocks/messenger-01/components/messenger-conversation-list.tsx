@@ -225,7 +225,7 @@ export function MessengerNoResults({
   onClearQuery: () => void
 }) {
   return (
-    <Empty className="p-(--density-24)">
+    <Empty className="p-(--density-gap-24)">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <SearchIcon />

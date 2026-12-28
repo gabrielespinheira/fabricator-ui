@@ -50,7 +50,7 @@
   @apply grow-0;
 }
 .cn-color-picker-trigger {
-  @apply relative;
+  @apply relative border-input;
 }
 .cn-color-picker-trigger-label {
   @apply text-muted-foreground;

@@ -2,7 +2,7 @@ import { Text } from "@/styles/base-fabricator/ui/text"
 
 export default function TextLines() {
   return (
-    <div className="flex max-w-sm flex-col gap-4">
+    <div className="flex max-w-sm flex-col gap-(--density-gap-16)">
       <Text lines={1}>
         Q4 planning: draft for Thursday, with the budget and the hiring plan
       </Text>

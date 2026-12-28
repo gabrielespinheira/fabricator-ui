@@ -8,6 +8,7 @@ import {
   updateMediaClock,
   watchMediaProgress,
 } from "@/registry/bases/__base__/lib/media-progress"
+import { useNetwork } from "@/registry/bases/__base__/lib/network"
 import {
   clampVideoTime,
   formatVideoRate,
@@ -168,6 +169,8 @@ function VideoPlayer({
   ...props
 }: VideoPlayerProps) {
   usePointerFocus()
+  // Nothing to fetch until someone presses play.
+  const { lite: isLite } = useNetwork()
   const rootRef = React.useRef<HTMLDivElement>(null)
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const seekRef = React.useRef<HTMLDivElement>(null)
@@ -601,11 +604,11 @@ function VideoPlayer({
         className="cn-video-player-video absolute inset-0 size-full"
         src={src}
         poster={poster}
-        autoPlay={autoPlay}
+        autoPlay={autoPlay && !isLite}
         muted={muted}
         loop={loop}
         playsInline
-        preload={preload}
+        preload={isLite ? "none" : preload}
       >
         {tracks.map((track) => (
           <track
@@ -944,7 +947,7 @@ function VideoPlayer({
               <IconPlaceholder
                 lucide="MinimizeIcon"
                 tabler="IconMinimize"
-                hugeicons="MinimizeScreenIcon"
+                hugeicons="ArrowShrinkIcon"
                 phosphor="CornersInIcon"
                 remixicon="RiFullscreenExitLine"
               />
@@ -952,7 +955,7 @@ function VideoPlayer({
               <IconPlaceholder
                 lucide="MaximizeIcon"
                 tabler="IconMaximize"
-                hugeicons="MaximizeScreenIcon"
+                hugeicons="ArrowExpandIcon"
                 phosphor="CornersOutIcon"
                 remixicon="RiFullscreenLine"
               />

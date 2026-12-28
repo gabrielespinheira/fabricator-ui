@@ -519,6 +519,8 @@ type EventCalendarIndex<TData = unknown> = {
   long: IndexedEvent<TData>[]
   series: IndexedEvent<TData>[]
   exceptions: Map<string, Set<string>>
+  /** The list it was built from, to tell what a later one changed. */
+  events: readonly CalendarEvent<TData>[]
 }
 
 const LONG_EVENT = 7 * 24 * 60 * 60 * 1000
@@ -551,6 +553,7 @@ function createEventIndex<TData>(
     long: [],
     series: [],
     exceptions: new Map(),
+    events,
   }
   for (const event of events) {
     const { start, end } = getIndexedTimes(event, timeZone)
@@ -579,6 +582,104 @@ function createEventIndex<TData>(
   }
   index.short.sort((a, b) => a.start - b.start)
   return index
+}
+
+/** An edit touches a few events; more than this and a rebuild is as quick. */
+const MAX_INDEX_CHANGES = 64
+
+/**
+ * What one list has that another doesn't, when they differ by edits: events
+ * replaced in place, taken out or added at the end. `undefined` for any
+ * other pair of lists.
+ */
+function diffEvents<TData>(
+  before: readonly CalendarEvent<TData>[],
+  after: readonly CalendarEvent<TData>[]
+) {
+  const removed: CalendarEvent<TData>[] = []
+  const added: CalendarEvent<TData>[] = []
+  let from = 0
+  let to = 0
+  while (from < before.length || to < after.length) {
+    const old = before[from]
+    const next = after[to]
+    if (old !== undefined && old === next) {
+      from += 1
+      to += 1
+      continue
+    }
+    if (removed.length + added.length >= MAX_INDEX_CHANGES) return undefined
+    if (old && next && old.id === next.id) {
+      removed.push(old)
+      added.push(next)
+      from += 1
+      to += 1
+    } else if (old && before.length - from > after.length - to) {
+      removed.push(old)
+      from += 1
+    } else if (!old && next) {
+      added.push(next)
+      to += 1
+    } else return undefined
+  }
+  return { removed, added }
+}
+
+/**
+ * An index of `events` made from an earlier one. The same events in a new
+ * list keep the index they have, and an edit moves only the entries it
+ * touched, so a change to one event in 100,000 costs a copy of the list.
+ */
+function updateEventIndex<TData>(
+  previous: EventCalendarIndex<TData> | undefined,
+  events: readonly CalendarEvent<TData>[],
+  timeZone?: string
+): EventCalendarIndex<TData> {
+  if (!previous || previous.timeZone !== timeZone) {
+    return createEventIndex(events, timeZone)
+  }
+  if (previous.events === events) return previous
+  const changes = diffEvents(previous.events, events)
+  if (!changes) return createEventIndex(events, timeZone)
+  const { removed, added } = changes
+  if (removed.length === 0 && added.length === 0) return previous
+  // A stored occurrence hides one of its series', which the index keeps
+  // apart from the entries.
+  if ([...removed, ...added].some((event) => event.recurringEventId)) {
+    return createEventIndex(events, timeZone)
+  }
+  const gone = new Set(removed)
+  const isKept = ({ event }: IndexedEvent<TData>) => !gone.has(event)
+  const short = [...previous.short]
+  for (const event of removed) {
+    const { start } = getIndexedTimes(event, timeZone)
+    for (let at = findFirstStart(short, start); at < short.length; at += 1) {
+      const entry = short[at]
+      if (!entry || entry.start !== start) break
+      if (entry.event !== event) continue
+      short.splice(at, 1)
+      break
+    }
+  }
+  const next: EventCalendarIndex<TData> = {
+    ...previous,
+    events,
+    short,
+    long: previous.long.filter(isKept),
+    series: previous.series.filter(isKept),
+  }
+  const fresh = createEventIndex(added, timeZone)
+  next.long.push(...fresh.long)
+  next.series.push(...fresh.series)
+  for (const entry of fresh.short) {
+    // After the ones that start with it, where a sort would leave it.
+    short.splice(findFirstStart(short, entry.start + 1), 0, entry)
+  }
+  next.maxShortDuration = Math.max(
+    previous.maxShortDuration,
+    fresh.maxShortDuration
+  )
+  return next
 }
 
 /** The first position whose start is at or after `time`. */
@@ -1039,6 +1140,7 @@ export {
   applyRecurringDelete,
   applyRecurringEdit,
   createEventIndex,
+  updateEventIndex,
   describeRecurrence,
   EventCalendarRecurrenceError,
   EventCalendarSeriesError,

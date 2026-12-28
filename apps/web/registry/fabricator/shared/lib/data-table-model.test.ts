@@ -9,6 +9,7 @@ import {
   getAggregateOptions,
   getAggregateValue,
   getColumnDropSlot,
+  getColumnShares,
   getColumnTypeDefaults,
   getDatePresetRange,
   getDefaultOperator,
@@ -975,4 +976,28 @@ it("indexes each sorted column once per query and respects replacement options",
   options.reverse()
   expect(sort()).toEqual(["b", "b", "a", "a"])
   expect(reads).toBe(4)
+})
+
+describe("getColumnShares", () => {
+  it("gives open-ended text three times the room for its size", () => {
+    expect(
+      getColumnShares([
+        { size: 200, type: "text", fixed: false },
+        { size: 200, type: "date", fixed: false },
+      ])
+    ).toEqual([0.75, 0.25])
+  })
+
+  it("leaves fixed columns out and shares all of the room", () => {
+    const shares = getColumnShares([
+      { size: 44, fixed: true },
+      { size: 100, type: "status", fixed: false },
+      { size: 300, type: "currency", fixed: false },
+    ])
+    expect(shares).toEqual([0, 0.25, 0.75])
+  })
+
+  it("shares nothing when every column is fixed", () => {
+    expect(getColumnShares([{ size: 100, fixed: true }])).toEqual([0])
+  })
 })

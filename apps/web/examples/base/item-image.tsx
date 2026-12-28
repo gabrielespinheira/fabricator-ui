@@ -32,8 +32,8 @@ const music = [
 
 export function ItemImage() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-6">
-      <ItemGroup className="gap-4">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-24)">
+      <ItemGroup className="gap-(--density-gap-16)">
         {music.map((song) => (
           <Item
             key={song.title}

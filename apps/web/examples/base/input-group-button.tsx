@@ -22,7 +22,7 @@ export default function InputGroupButtonExample() {
   const [isFavorite, setIsFavorite] = React.useState(false)
 
   return (
-    <div className="grid w-full max-w-sm gap-6">
+    <div className="grid w-full max-w-sm gap-(--density-gap-24)">
       <InputGroup>
         <InputGroupInput
           aria-label="Profile link"
@@ -56,7 +56,10 @@ export default function InputGroupButtonExample() {
             >
               <InfoIcon />
             </PopoverTrigger>
-            <PopoverContent align="start" className="flex flex-col gap-1">
+            <PopoverContent
+              align="start"
+              className="flex flex-col gap-(--density-gap-4)"
+            >
               <p className="font-medium">Your connection is not secure.</p>
               <p>
                 You should not enter any sensitive information on this site.
@@ -77,7 +80,8 @@ export default function InputGroupButtonExample() {
           >
             <StarIcon
               data-favorite={isFavorite}
-              className="data-[favorite=true]:fill-primary data-[favorite=true]:stroke-primary"
+              data-icon-style="outline"
+              className="data-[favorite=true]:fill-primary-mark data-[favorite=true]:stroke-primary-mark"
             />
           </InputGroupButton>
         </InputGroupAddon>

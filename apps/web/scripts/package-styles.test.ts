@@ -1,6 +1,10 @@
 import { expect, it } from "vitest"
 
-import { buildPackageStyles, buildPackageStylesheets } from "./package-styles"
+import {
+  buildPackageStyles,
+  buildPackageStylesheets,
+  buildPackageTailwindTheme,
+} from "./package-styles"
 
 it("applies text rendering inside React components without resetting the host document", async () => {
   const css = await buildPackageStyles(["fab:font-medium"])
@@ -22,6 +26,15 @@ it("splits one stylesheet per file and keeps shared rules in the base", async ()
     ])
   )
   const button = files.get("ui/button.tsx") ?? ""
+  expect(base.startsWith("@layer theme, base, components, utilities;")).toBe(
+    true
+  )
+  expect(button).toContain("@layer components")
+  expect(button).not.toContain("@layer utilities")
+  const consumer = await buildPackageTailwindTheme()
+  expect(consumer).toContain("--color-surface-2:")
+  expect(consumer).not.toContain("shadcn/")
+  expect(consumer).not.toContain("prefix(fab)")
   expect(button).toContain(".fab\\:inline-flex{display:inline-flex}")
   expect(button).toContain("size-\\'")
   expect(button).not.toContain("@property")
@@ -31,6 +44,8 @@ it("splits one stylesheet per file and keeps shared rules in the base", async ()
   expect(base).toContain("@property --tw-enter-opacity")
   expect(base).toContain("@keyframes enter")
   expect(base).toContain(":where(:root)")
+  // Increase Contrast reaches package apps, without the page's own base.
+  expect(base).toMatch(/prefers-contrast:more\)\{:root\{--input:/)
 }, 30000)
 
 it("orders utilities by layer, whatever order the files load in", async () => {
@@ -81,4 +96,22 @@ it("declares important layers last to first, since importance reverses layer ord
   expect(order.indexOf(layerOf("aria-pressed") ?? "")).toBeLessThan(
     order.indexOf(layerOf("bg-transparent") ?? "")
   )
+}, 30000)
+
+it("ships a utility many files use once, in the base, in its own layer", async () => {
+  const { base, files } = await buildPackageStylesheets(
+    new Map(
+      Array.from({ length: 4 }, (_, index) => [
+        `ui/part-${index}.tsx`,
+        ["fab:hidden", `fab:p-${index + 1}`],
+      ])
+    )
+  )
+  const rule = ".fab\\:hidden{display:none}"
+  expect(base.split(rule)).toHaveLength(2)
+  expect(base.indexOf("@layer components{@layer l")).toBeLessThan(
+    base.indexOf(rule)
+  )
+  for (const css of files.values()) expect(css).not.toContain(rule)
+  expect(files.get("ui/part-0.tsx")).toContain(".fab\\:p-1")
 }, 30000)

@@ -1,11 +1,15 @@
 import {
   animatedCatalog,
   brandCatalog,
+  emojiCatalog,
   fileCatalog,
   outlineCatalog,
   outlineCategories,
 } from "./generated/catalog-data.js"
-import { searchCatalog } from "./generated/runtime/search.js"
+import {
+  searchCatalog,
+  searchEmojiCatalog,
+} from "./generated/runtime/search.js"
 import type {
   CatalogEntry,
   IconSet,
@@ -35,6 +39,14 @@ export function searchIcons(query: string, options: { set?: IconSet } = {}) {
   return searchCatalog(catalog, query, options)
 }
 
+/**
+ * Searches emoji by name, keyword and group, or by the character itself. They
+ * aren't in `catalog`: `Emoji` draws them from the character, not a name.
+ */
+export function searchEmojis(query: string) {
+  return searchEmojiCatalog(emojiCatalog, query)
+}
+
 /** Looks an icon up by name or alias within a set. */
 export function getIconEntry(name: string, set: IconSet = "outline") {
   return catalog.find(
@@ -46,6 +58,7 @@ export function getIconEntry(name: string, set: IconSet = "outline") {
 export {
   animatedCatalog,
   brandCatalog,
+  emojiCatalog,
   fileCatalog,
   outlineCatalog,
   outlineCategories,
@@ -53,6 +66,7 @@ export {
 export type {
   AnimatedCatalogEntry,
   BrandCatalogEntry,
+  EmojiCatalogEntry,
   FileCatalogEntry,
   CatalogEntry,
   IconCategory,

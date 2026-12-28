@@ -1,14 +1,14 @@
 ---
 title: Reasoning
-description: A model's thinking as one line that streams, ticks and folds to "Thought for 8s".
+description: A model's thinking as one line, "Thinking" then "Thought for 8s", that opens on the text.
 component: true
 ---
 
 <ComponentPreview name="reasoning-demo" previewClassName="h-auto" />
 
-Reasoning shows one block of a model's thinking as a [Trace](/docs/components/trace) line. While the model thinks, the line reads "Thinking", shimmers and ticks, and its body streams the thinking through [Markdown](/docs/components/markdown). When the provider sends summaries, the line shows the newest summary's title ("Planning the fix"). Once it settles, the line reads "Thought for 8s" and folds. A person's open or close choice wins over every automatic open and fold.
+Reasoning shows one block of a model's thinking as a line in the reply. While the model thinks, the line reads "Thinking" and shimmers. When the provider sends summaries, it shows the newest summary's title ("Planning the fix"). Once it settles, it reads "Thought for 8s". The thinking itself waits behind the line and streams through [Markdown](/docs/components/markdown) once someone opens it, so the reply never opens and folds by itself.
 
-On its own it serves a reasoning model with no tools: one line above the answer. Inside [Chain of Thought](/docs/components/chain-of-thought), each block of thinking is one Reasoning step on the rail.
+On its own it serves a reasoning model with no tools: one line above the answer. Inside [Chain of Thought](/docs/components/chain-of-thought), each block of thinking is one line among the work, and a thought that took under two seconds isn't shown.
 
 ## Installation
 
@@ -85,7 +85,7 @@ With the AI SDK, render each `reasoning` part of a message as one Reasoning. Its
 }
 ```
 
-Providers that hide their thinking (Claude's `redacted_thinking`, OpenAI and Grok's `encrypted_content`) send a block with no text. Pass `visibility="hidden"`: the line still ticks while the model thinks, then reads "Reasoning hidden by the provider", with no empty body and no chevron.
+Providers that hide their thinking (Claude's `redacted_thinking`, OpenAI and Grok's `encrypted_content`) send a block with no text. Pass `visibility="hidden"`: the line still shimmers while the model thinks, then reads "Thought for 8s" and "Hidden by the provider", with no empty body and no chevron. Without a time it reads "Reasoning hidden by the provider".
 
 ## Composition
 
@@ -107,16 +107,16 @@ Streaming, settled with times, settled with a stored duration, hidden with and w
 
 ### Hidden
 
-A provider that hides its thinking still gets a ticking line while the model thinks, then one quiet sentence with no body to open.
+A provider that hides its thinking still gets a live line while the model thinks, then one quiet sentence with no body to open.
 
 <ComponentPreview name="reasoning-hidden" previewClassName="h-auto" />
 
 ## Motion
 
 - The line shimmers while the model thinks, and the words flow out at a steady pace, the newest fading in.
-- The body opens as thinking starts and folds on the disclosure timing once it ends.
+- Pressing the line shows the thinking at once and fades it in.
 
-Reduce Motion stills the shimmer and the fade, and opens and folds at once.
+Reduce Motion stills the shimmer and the fade.
 
 ## API Reference
 
@@ -134,7 +134,7 @@ Reduce Motion stills the shimmer and the fade, and opens and folds at once.
 | `defaultOpen`  | `boolean`                         |             |
 | `onOpenChange` | `(open: boolean) => void`         |             |
 
-`duration` is stored milliseconds, for a thread loaded without its times; it wins over `startedAt` and `endedAt`. Without either, a settled block reads "Thought". `status` ends a block other than cleanly: `"cancelled"` reads "Stopped thinking" and `"error"` keeps the body open.
+`duration` is stored milliseconds, for a thread loaded without its times; it wins over `startedAt` and `endedAt`. Without either, a settled block reads "Thought". `status` ends a block other than cleanly: `"cancelled"` reads "Stopped thinking" and `"error"` "Thinking stopped".
 
 ### ReasoningTrigger
 

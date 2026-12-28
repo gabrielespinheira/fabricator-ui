@@ -3,16 +3,15 @@
 import * as React from "react"
 
 import { useSiteSetting } from "@/lib/site-settings"
-import { TYPEFACE_FAMILIES } from "@/lib/site-typefaces"
+import { getTypefaceStyle, TYPEFACE_FAMILIES } from "@/lib/site-typefaces"
 import { DemoColumn, DemoFrame } from "@/components/foundations/demo-frame"
-import { DENSITIES, type DensityName } from "@/registry/fabricator/density"
+import { DENSITIES } from "@/registry/fabricator/density"
 import {
   TYPE_SCALE,
   TYPE_TRACKING,
   type TypeStyle,
 } from "@/registry/fabricator/type-scale"
 import { type Typeface, TYPEFACE_OPTIONS } from "@/registry/fabricator/typeface"
-import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 import { Text } from "@/styles/base-fabricator/ui/text"
 
 const SAMPLES: { style: TypeStyle; sample: string; use: string }[] = [
@@ -40,47 +39,23 @@ const SAMPLES: { style: TypeStyle; sample: string; use: string }[] = [
   { style: "xs", sample: "Updated 2 minutes ago", use: "Badges, fine print" },
 ]
 
-const DENSITY_TABS: { value: DensityName; label: string }[] = [
-  { value: "compact", label: "Compact" },
-  { value: "default", label: "Default" },
-  { value: "spacious", label: "Spacious" },
-]
-
 function formatTracking(style: TypeStyle) {
   const em = TYPE_TRACKING[style]
   return em === 0 ? "0" : `${String(em).replace("-", "−")}em`
 }
 
-/**
- * Every style at one density, starting at the site's. The rows are live
- * text, so the Font setting redraws them too.
- */
+/** Every style, as live text, so the Font setting redraws the rows too. */
 export function TypographyScale() {
-  const [siteDensity] = useSiteSetting("density")
-  const [density, setDensity] = React.useState<DensityName | null>(null)
-  const current = density ?? siteDensity
-  const rung = DENSITIES[current].typeRung
+  const rung = DENSITIES.default.typeRung
 
   return (
     <figure className="not-typeset my-6 flex flex-col overflow-hidden rounded-xl border bg-background">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
-        <Tabs
-          value={current}
-          onValueChange={(value) => setDensity(value as DensityName)}
-        >
-          <TabsList aria-label="Density">
-            {DENSITY_TABS.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value}>
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
         <span className="text-[13px] text-muted-foreground">
           Size / line height in px
         </span>
       </div>
-      <div data-density={current} className="flex flex-col text-foreground">
+      <div className="flex flex-col text-foreground">
         {SAMPLES.map(({ style, sample, use }) => {
           const [size, leading] = TYPE_SCALE[style][rung]
           return (
@@ -118,11 +93,8 @@ export function TypographyScaleTable() {
         <thead className="bg-muted/50 text-[13px] text-muted-foreground">
           <tr>
             <th className="px-4 py-2.5 text-start font-medium">Style</th>
-            <th className="px-3 py-2.5 text-end font-medium">Compact</th>
-            <th className="px-3 py-2.5 text-end font-medium">Default</th>
-            <th className="px-3 py-2.5 text-end font-medium">
-              Spacious, phone
-            </th>
+            <th className="px-3 py-2.5 text-end font-medium">Web</th>
+            <th className="px-3 py-2.5 text-end font-medium">Phone app</th>
             <th className="px-3 py-2.5 text-end font-medium">Tracking</th>
             <th className="px-4 py-2.5 text-start font-medium">Use</th>
           </tr>
@@ -133,7 +105,7 @@ export function TypographyScaleTable() {
               <td className="px-4 py-2.5">
                 <code className="font-mono text-[13px]">{style}</code>
               </td>
-              {[0, 1, 2].map((rung) => (
+              {([1, 3] as const).map((rung) => (
                 <td key={rung} className="px-3 py-2.5 text-end tabular-nums">
                   {TYPE_SCALE[style][rung].join("/")}
                 </td>
@@ -154,8 +126,8 @@ export function TypographyScaleTable() {
 
 const FONT_NOTES: Record<Typeface, string> = {
   inter: "The default. Neutral, with tall lowercase for small sizes.",
-  geist: "Geometric and narrow. Reads modern at display sizes.",
-  "sf-pro": "Apple's system font, tracked by the system. Inter elsewhere.",
+  geist: "Geometric and even. Reads modern at display sizes.",
+  "sf-pro": "Apple's system font. Inter on other systems.",
   "noto-sans": "Humanist and open, with the widest language coverage.",
 }
 
@@ -186,13 +158,10 @@ export function TypographyFonts() {
             <span
               data-density={density}
               className="flex flex-col gap-1.5"
-              style={
-                {
-                  fontFamily: TYPEFACE_FAMILIES[value],
-                  "--font-heading": TYPEFACE_FAMILIES[value],
-                  "--font-tracking": value === "sf-pro" ? "0" : "1",
-                } as React.CSSProperties
-              }
+              style={{
+                fontFamily: TYPEFACE_FAMILIES[value],
+                ...getTypefaceStyle(value),
+              }}
             >
               <Text variant="h3" render={<span />}>
                 Quarterly review

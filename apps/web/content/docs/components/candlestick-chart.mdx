@@ -182,4 +182,4 @@ All other props go to the root `<div>`.
 - Every value is also in a table hidden from sight, with the change for each period, so a screen reader can read the data without inspecting it.
 - Up and down are told apart by the sign of the change as well as by colour; `legend` names the two colours for readers who want a key.
 - Text never takes a candle's colour: prices and labels stay in the text colours.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot, so nothing moves when it lands.

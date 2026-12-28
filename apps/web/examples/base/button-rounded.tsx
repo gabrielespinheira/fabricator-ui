@@ -4,7 +4,7 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 
 export default function ButtonRounded() {
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-(--density-gap-8)">
       <Button className="rounded-full">Get Started</Button>
       <Button
         variant="outline"

@@ -28,7 +28,7 @@
   @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold data-[status=added]:text-success-text data-[status=conflict]:text-destructive-text data-[status=deleted]:text-destructive-text data-[status=modified]:text-warning-text data-[status=renamed]:text-info-text data-[status=untracked]:text-success-text;
 }
 .cn-file-tree-status-dot {
-  @apply size-(--density-6) data-[status=added]:bg-success data-[status=conflict]:bg-destructive data-[status=deleted]:bg-destructive data-[status=modified]:bg-warning data-[status=renamed]:bg-info data-[status=untracked]:bg-success;
+  @apply size-(--density-6) data-[status=added]:bg-success-mark data-[status=conflict]:bg-destructive-mark data-[status=deleted]:bg-destructive-mark data-[status=modified]:bg-warning-mark data-[status=renamed]:bg-info-mark data-[status=untracked]:bg-success-mark;
 }
 .cn-file-tree-guide {
   @apply border-border opacity-30;

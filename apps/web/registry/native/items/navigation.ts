@@ -1,4 +1,4 @@
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { docs } from "./shared"
 
@@ -38,7 +38,7 @@ export const navigationItems: Registry["items"] = [
     type: "registry:ui",
     title: "File Tree",
     dependencies: [
-      "@legendapp/list@^3.9.3",
+      "@legendapp/list@^3.10.0",
       "@fabricator-ui/icons-react-native",
       "cn",
       "class-variance-authority",
@@ -131,6 +131,7 @@ export const navigationItems: Registry["items"] = [
     files: [
       { path: "ui/sidebar.tsx", type: "registry:ui" },
       { path: "lib/sidebar-layout-model.ts", type: "registry:lib" },
+      { path: "lib/tracked-store.ts", type: "registry:lib" },
     ],
     meta: docs("sidebar"),
   },
@@ -157,6 +158,7 @@ export const navigationItems: Registry["items"] = [
       "@fabricator/bottom-nav",
       "@fabricator/breadcrumb",
       "@fabricator/button",
+      "@fabricator/collapsible",
       "@fabricator/density",
       "@fabricator/drawer",
       "@fabricator/dropdown-menu",

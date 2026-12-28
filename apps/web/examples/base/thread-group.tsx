@@ -61,8 +61,8 @@ function wait(ms: number, signal: AbortSignal) {
 function Presence() {
   const { presence } = useThread()
   return (
-    <div className="mb-2 flex items-center gap-3 px-1">
-      <div className="flex gap-1">
+    <div className="mb-2 flex items-center gap-(--density-gap-12) px-1">
+      <div className="flex gap-(--density-gap-4)">
         {AGENTS.map((agent) => {
           const live = presence.agents.find(
             (entry) => entry.author?.id === agent.id

@@ -1,6 +1,7 @@
 // Costs that were fixed once and must stay fixed: a hovered File Tree row
 // re-rendering every icon, App Shell measuring itself on every DOM insert, the
-// editor walking every block for one offset, Calendar remounting on select.
+// editor walking every block for one offset, Calendar remounting on select, App
+// Shell rendering without end when a panel floats while an update waits.
 
 export const css = `
   [data-slot=file-tree] { position: relative; height: 250px; overflow: auto }
@@ -81,6 +82,19 @@ export async function run({ page, measure, results }) {
     calendar,
     day
   )
+
+  const floated = await measure("a panel floats while an update waits", () =>
+    page.evaluate(async () => {
+      document.getElementById("wait")?.click()
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const shell = document.getElementById("waiting-shell")
+      if (shell) shell.style.width = "390px"
+      await new Promise((resolve) => setTimeout(resolve, 400))
+    })
+  )
+  floated.isShown = await page.evaluate(
+    () => document.getElementById("wait") !== null
+  )
 }
 
 export function check(results) {
@@ -99,5 +113,7 @@ export function check(results) {
     failures.push(`hovering a row re-rendered ${hover.iconRenders} icons`)
   if (!results["select a day"].retained)
     failures.push("selecting a day remounted the calendar")
+  if (!results["a panel floats while an update waits"].isShown)
+    failures.push("App Shell crashed as its panel started to float")
   return failures
 }

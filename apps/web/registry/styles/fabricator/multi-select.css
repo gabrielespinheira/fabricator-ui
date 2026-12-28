@@ -1,12 +1,12 @@
 /* MARK: Multi Select */
 
-/* Field: the input recipe (1px ring-border frame, light fill on hover,
+/* Field: the input recipe (1px ring-input frame, light fill on hover,
      card fill and a stronger ring while focused). It grows a row for each
      line of chips. Its start padding holds chips snug, and the search adds
      its own so the text starts 10px in either way: the placeholder never
      moves as the last chip leaves. */
 .cn-multi-select-trigger {
-  @apply min-h-(--density-36) cursor-text gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/25 hover:not-focus-within:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[[aria-invalid=true]]:ring-destructive/50 has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+  @apply min-h-(--density-36) cursor-text gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-input transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/50 hover:not-focus-within:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[[aria-invalid=true]]:ring-destructive-mark has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50;
 }
 
 .cn-multi-select-chips {
@@ -18,12 +18,14 @@
 }
 
 /* Chips pop in (fade, a 6px rise from 0.92) and glide to a new place on the
-     move timing. A leaving chip comes out of the row where it stood and fades
-     as it wipes out from its start on the exit timing, while the chips after
-     it glide over. A leaving chip can be a new element (Base UI's chips are
-     a different one), so it starts its exit from fully shown. */
+     move timing; the chips a field mounts with are already there
+     (data-instant on their row). A leaving chip comes out of the row where
+     it stood and fades as it wipes out from its start on the exit timing,
+     while the chips after it glide over. A leaving chip can be a new element
+     (Base UI's chips are a different one), so it starts its exit from fully
+     shown. */
 .cn-multi-select-chip {
-  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] motion-reduce:transition-none starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
+  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)] [[data-instant]>&]:transition-none;
 }
 
 .cn-multi-select-chip-label {
@@ -71,7 +73,7 @@
 }
 
 .cn-multi-select-item-indicator {
-  @apply end-(--density-8) size-(--density-icon-16) scale-90 text-foreground opacity-0 transition-[opacity,scale] duration-move-exit ease-exit group-data-[selected]/multi-select-item:scale-100 group-data-[selected]/multi-select-item:opacity-100 group-data-[selected]/multi-select-item:duration-move group-data-[selected]/multi-select-item:ease-enter motion-reduce:transition-none [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+  @apply end-(--density-8) size-(--density-icon-16) scale-90 text-foreground opacity-0 transition-[opacity,scale] duration-move-exit ease-exit group-data-[selected]/multi-select-item:scale-100 group-data-[selected]/multi-select-item:opacity-100 group-data-[selected]/multi-select-item:duration-move group-data-[selected]/multi-select-item:ease-enter [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-multi-select-empty {

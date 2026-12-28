@@ -1,0 +1,20 @@
+/* MARK: Canvas whiteboard */
+
+/* Ink has no box: nothing but its line is drawn, or taken hold of. */
+.cn-canvas-ink {
+  @apply min-h-0 min-w-0;
+}
+
+/* The page's own ink until it's given a colour, read as a value for the SVG. */
+.cn-canvas-ink-line {
+  @apply text-foreground;
+}
+
+.cn-canvas-pen-option {
+  @apply size-(--density-36) min-w-0 p-0;
+}
+
+/* The dot is as heavy as the line it stands for. */
+.cn-canvas-pen-width {
+  @apply rounded-full bg-foreground data-[width=medium]:size-(--density-8) data-[width=thick]:size-(--density-12) data-[width=thin]:size-(--density-4);
+}

@@ -43,6 +43,18 @@ export const Dialog = ({ className }) => <Button data-slot="dialog" className={c
     ])
   })
 
+  it("rewrites a lazy import like any other", () => {
+    const result = transformPackageSource(
+      "ui/control-color.tsx",
+      `const load = () => import("@/registry/base-fabricator/ui/color-picker")`,
+      new Set(["ui/control-color.tsx", "ui/color-picker.tsx"])
+    )
+
+    expect(result.content).toBe(
+      `const load = () => import("./color-picker.js")`
+    )
+  })
+
   it("fails on aliases outside the installed component closure", () => {
     expect(() =>
       transformPackageSource(

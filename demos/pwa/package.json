@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-pwa",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "private": true,
   "description": "The PWA demo: the Fabricator web explorer packaged as an installable Progressive Web App for iOS, Android and desktop.",
   "license": "MIT",
@@ -22,11 +22,11 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "22.20.7",
-    "@types/react": "19.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.4.1"
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
   }
 }

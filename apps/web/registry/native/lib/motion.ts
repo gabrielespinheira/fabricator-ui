@@ -5,7 +5,6 @@ import * as React from "react"
 import {
   Easing,
   ReduceMotion,
-  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
@@ -25,6 +24,7 @@ import {
   retimeSpring,
   type SpringConfig,
 } from "@/registry/fabricator/shared/lib/spring-model"
+import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import {
   getSurfaceFrom,
   getSurfaceOrigin,
@@ -34,6 +34,10 @@ import {
   type SurfaceAlign,
   type SurfaceSide,
 } from "@/registry/native/lib/motion-tokens"
+
+// Nevery timing here and in the components says `ReduceMotion.Never`: the policy
+// has already answered with no time at all, and Reanimated's own answer is the
+// setting as it was when the app launched.
 
 type MotionRole =
   | "feedback"
@@ -89,7 +93,13 @@ function getEasings(name: MotionSpeedName) {
   return built
 }
 
-/** A role's timings and curves, scaled and zeroed the way the website does. */
+/**
+ * A role's timings and curves, scaled and zeroed the way the website does.
+ * Reduce Motion is motion off: `isOff` and no time, so a caller's own off path
+ * covers both. `isLoaderOff` is for what only says that work is going on (a
+ * spinner, an indeterminate bar): still means stuck there, so it stops only
+ * when the app itself turns motion off.
+ */
 function useMotion(role: MotionRole) {
   const [enter, exit, scale, speed] = useCSSVariable([
     `--motion-${role}`,
@@ -99,10 +109,12 @@ function useMotion(role: MotionRole) {
   ])
   const isReduced = useReducedMotion()
   return React.useMemo(() => {
-    const multiplier = parseNumber(scale, 1)
+    const appScale = parseNumber(scale, 1)
+    const multiplier = isReduced ? 0 : appScale
     const name = MOTION_SPEED_NAMES[parseNumber(speed, 1)]
     return {
       isOff: multiplier === 0,
+      isLoaderOff: appScale === 0,
       isReduced,
       enterMs: parseNumber(enter, 0) * multiplier,
       exitMs: parseNumber(exit, 0) * multiplier,
@@ -113,14 +125,13 @@ function useMotion(role: MotionRole) {
 
 /**
  * The speed's springs, stretched by `--motion-scale`, as Reanimated's
- * `withSpring` takes them (mass 1). Null when motion is off; `isReduced` tells
- * a caller to drop travel, as the website does.
+ * `withSpring` takes them (mass 1). Null when motion is off or reduced.
  */
 function useMotionSprings() {
   const [scale, speed] = useCSSVariable(["--motion-scale", "--motion-speed"])
   const isReduced = useReducedMotion()
   return React.useMemo(() => {
-    const multiplier = parseNumber(scale, 1)
+    const multiplier = isReduced ? 0 : parseNumber(scale, 1)
     const name =
       MOTION_SPEED_NAMES[parseNumber(speed, 1)] ?? DEFAULT_MOTION_SPEED
     const springs =
@@ -150,7 +161,7 @@ type SurfaceFrom = {
 /**
  * `entering` and `exiting` for a surface that appears: a fade, plus the zoom
  * and slide its role allows. `origin` goes on the same view as `style`, so a
- * popup grows from its trigger. Undefined when motion is off.
+ * popup grows from its trigger. Undefined when motion is off or reduced.
  */
 function useSurfaceAnimation(role: MotionRole, from: SurfaceFrom = {}) {
   const motion = useMotion(role)
@@ -174,12 +185,7 @@ function useSurfaceAnimation(role: MotionRole, from: SurfaceFrom = {}) {
   return React.useMemo(() => {
     const origin = { transformOrigin }
     if (motion.isOff) return { entering: undefined, exiting: undefined, origin }
-    const start = getSurfaceFrom(
-      { scale, translateX, translateY, hasFade },
-      motion.isReduced
-    )
-    // Reanimated jumps a timing to its end under Reduce Motion by default, and
-    // `start` has already dropped the travel and the zoom: the fade stays.
+    const start = getSurfaceFrom({ scale, translateX, translateY, hasFade })
     const enter = {
       duration: motion.enterMs,
       easing: motion.enterEasing,
@@ -259,7 +265,7 @@ function usePressScale({
   const [enter, scaleToken, speed, pressToken] =
     useCSSVariable(PRESS_MOTION_TOKENS)
   const isReduced = useReducedMotion()
-  const multiplier = parseNumber(scaleToken, 1)
+  const multiplier = isReduced ? 0 : parseNumber(scaleToken, 1)
   const name = MOTION_SPEED_NAMES[parseNumber(speed, 1)] ?? DEFAULT_MOTION_SPEED
   const easing = getEasings(name).feedbackEasing
   const duration = parseNumber(enter, 0) * multiplier
@@ -272,7 +278,7 @@ function usePressScale({
   )
   const scale = useSharedValue(1)
   const progress = useSharedValue(isHeld ? 1 : 0)
-  const target = isReduced || multiplier === 0 ? 1 : parseNumber(pressToken, 1)
+  const target = multiplier === 0 ? 1 : parseNumber(pressToken, 1)
   const config = React.useMemo(
     () => ({
       duration,

@@ -4,12 +4,13 @@
 // and /init turns them into the payload's cssVars. A colour is a preset name
 // (`primary=violet`, `surface=slate`; each role has its own, LOOK_COLOR_NAMES),
 // a hex (`#7c3aed`, or `7c3aed` in a URL), `oklch(55% 0.2 300)`, or the exact
-// `<hue>_<chroma>`. The look keeps a colour's hue and strength and sets the
-// lightness itself, so text on it stays readable; a preset is written as its
-// name and any other colour as a hex. The rest: `shape=rounded|pill`,
+// `<hue>_<chroma>_<lightness>`. A role's fill is the colour itself and a preset
+// is written as its name, any other colour as a hex. A surface keeps a colour's
+// hue and strength; its exact form is `<hue>_<chroma>_<light>_<dark>`, with the
+// lightness of the two pages. The rest: `radius=small|large|xlarge`,
 // `motion=<speed>`, `density=<compact|spacious>`, `loader=blueprint`,
-// `font=<geist|sf-pro|noto-sans>` and, for headings in another face,
-// `fontHeading=<typeface>`. Only values that differ from the defaults are
+// `spinner=<pattern>`, `iconStyle=<fill|duotone>` for Fabricator Icons,
+// `font=<geist|sf-pro|noto-sans>` and, for headings in another face, `fontHeading=<typeface>`. Only values that differ from the defaults are
 // written. `font` and `fontHeading` are also the shadcn params that install
 // the fonts (withInstallFont).
 
@@ -20,6 +21,8 @@ import {
   ROLE_DEFAULTS,
   ROLE_PALETTE_LINKS,
   type RoleColor,
+  roleSeeds,
+  roleToHex,
   sameRoleColor,
 } from "@/registry/fabricator/color-roles"
 import {
@@ -31,12 +34,19 @@ import {
 } from "@/registry/fabricator/density"
 import { SURFACE_PALETTE_LINKS } from "@/registry/fabricator/foundation-tokens"
 import {
+  DEFAULT_ICON_STYLE,
+  getIconStyleVars,
+  ICON_STYLES,
+  type IconStyle,
+} from "@/registry/fabricator/icon-style"
+import {
   DEFAULT_LOADER,
   LOADER_NAMES,
   type LoaderName,
   LOADERS,
 } from "@/registry/fabricator/loader"
 import {
+  LEGACY_ROLE_PRESETS,
   ROLE_PRESETS,
   SURFACE_PRESETS,
 } from "@/registry/fabricator/look-presets"
@@ -47,20 +57,27 @@ import {
   toMotionVars,
 } from "@/registry/fabricator/motion"
 import {
-  DEFAULT_RADIUS_SHAPE,
-  RADIUS_SHAPES,
-  type RadiusShape,
-  SHAPE_ROOT_RADIUS,
-  toChangedShapeVars,
+  DEFAULT_RADIUS_SIZE,
+  RADIUS_SIZES,
+  type RadiusSize,
+  ROOT_RADIUS,
+  toChangedRadiusVars,
+  toRadiusSize,
 } from "@/registry/fabricator/radius"
+import {
+  DEFAULT_SPINNER,
+  SPINNER_NAMES,
+  type SpinnerName,
+} from "@/registry/fabricator/spinner"
 import {
   hexToOklch,
   isNeutralTint,
   NEUTRAL_TINT,
   normalizeTint,
-  oklchToHex,
   sameTint,
+  SURFACE_LIGHTNESS,
   type SurfaceTint,
+  surfaceVariables,
 } from "@/registry/fabricator/surface-tint"
 import {
   DEFAULT_TYPEFACE,
@@ -69,8 +86,7 @@ import {
   typefaceCssVars,
 } from "@/registry/fabricator/typeface"
 
-export const LOOK_SHAPES = RADIUS_SHAPES
-export type LookShape = RadiusShape
+export type LookRadius = RadiusSize
 
 export const LOOK_MOTIONS = [...MOTION_SPEED_NAMES, "off"] as const
 export type LookMotion = (typeof LOOK_MOTIONS)[number]
@@ -78,27 +94,29 @@ export type LookMotion = (typeof LOOK_MOTIONS)[number]
 export type FabricatorLook = {
   surface: SurfaceTint
   colors: Record<ColorRole, RoleColor>
-  radius: LookShape
+  radius: LookRadius
   motion: LookMotion
   density: DensityName
   loader: LoaderName
+  /** The pattern of every Spinner without a `variant`. */
+  spinner: SpinnerName
+  /** The style of Fabricator's icons: outline, fill or duotone. */
+  iconStyle: IconStyle
   font: Typeface
   /** The headings' face, when it isn't `font`'s: a typeface or a shadcn font. */
   fontHeading?: string
 }
 
-/**
- * What a new project starts with. Squircle is the default shape, while the
- * compiled styles stay Rounded (DEFAULT_RADIUS_SHAPE), so a look writes
- * Squircle's vars unless it asks for `shape=rounded`.
- */
+/** What a new project starts with, and what the compiled styles draw. */
 export const DEFAULT_LOOK: FabricatorLook = {
   surface: NEUTRAL_TINT,
   colors: ROLE_DEFAULTS,
-  radius: "squircle",
+  radius: DEFAULT_RADIUS_SIZE,
   motion: DEFAULT_MOTION_SPEED,
   density: DEFAULT_DENSITY,
   loader: DEFAULT_LOADER,
+  spinner: DEFAULT_SPINNER,
+  iconStyle: DEFAULT_ICON_STYLE,
   font: DEFAULT_TYPEFACE,
 }
 
@@ -106,10 +124,12 @@ export const DEFAULT_LOOK: FabricatorLook = {
 export const LOOK_PARAM_NAMES = [
   "surface",
   ...COLOR_ROLES,
-  "shape",
+  "radius",
   "motion",
   "density",
   "loader",
+  "spinner",
+  "iconStyle",
   "font",
   "fontHeading",
 ] as const
@@ -119,11 +139,12 @@ export const LOOK_PARAM_NAMES = [
 const PALETTE_ROLES: ColorRole[] = ["primary", "secondary", "destructive"]
 
 type ColorKey = ColorRole | "surface"
+type LookColor = RoleColor & SurfaceTint
 
 /** The names each colour takes, as the settings and the Colors page show them. */
 export const LOOK_COLOR_NAMES: Record<
   ColorKey,
-  { name: string; color: RoleColor }[]
+  { name: string; color: LookColor }[]
 > = {
   surface: SURFACE_PRESETS.map(({ value, tint }) => ({
     name: value,
@@ -134,54 +155,72 @@ export const LOOK_COLOR_NAMES: Record<
       role,
       ROLE_PRESETS[role].map(({ value, color }) => ({ name: value, color })),
     ])
-  ) as Record<ColorRole, { name: string; color: RoleColor }[]>),
+  ) as Record<ColorRole, { name: string; color: LookColor }[]>),
 }
 
-/**
- * The lightness a colour is written at: a role's light fill once it has
- * colour, so `primary=#…` is the colour of the primary button.
- */
-const HEX_LIGHTNESS = 0.48
-
-const EXACT_PATTERN = /^(\d+(?:\.\d+)?)_(\d*\.?\d+)$/
+const EXACT_PATTERN =
+  /^(\d+(?:\.\d+)?)_(\d*\.?\d+)(?:_(\d*\.?\d+))?(?:_(\d*\.?\d+))?$/
 const OKLCH_PATTERN =
-  /^oklch\(\s*[\d.]+%?\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*(?:\/\s*[\d.]+%?\s*)?\)$/i
+  /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*(?:\/\s*[\d.]+%?\s*)?\)$/i
 
-function normalizeColor(key: ColorKey, color: RoleColor) {
+function normalizeColor(key: ColorKey, color: LookColor): LookColor {
   const normalized =
     key === "surface" ? normalizeTint(color) : normalizeRoleColor(key, color)
   // A grey has no hue to keep.
-  return normalized.chroma === 0 ? { hue: 0, chroma: 0 } : normalized
+  return normalized.chroma === 0 ? { ...normalized, hue: 0 } : normalized
 }
 
-function sameColor(key: ColorKey, a: RoleColor, b: RoleColor) {
+function sameColor(key: ColorKey, a: LookColor, b: LookColor) {
   return key === "surface" ? sameTint(a, b) : sameRoleColor(a, b)
 }
 
-function writeColor(key: ColorKey, color: RoleColor) {
+function writeColor(key: ColorKey, color: LookColor) {
   const named = LOOK_COLOR_NAMES[key].find((option) =>
     sameColor(key, option.color, color)
   )
-  return named?.name ?? oklchToHex(HEX_LIGHTNESS, color.chroma, color.hue)
+  if (named) return named.name
+  if (key !== "surface") return roleToHex(color)
+  // A page is never the colour of a hex, so a surface writes its numbers.
+  const { hue, chroma, light, dark } = color
+  return light === undefined && dark === undefined
+    ? `${hue}_${chroma}`
+    : [
+        hue,
+        chroma,
+        light ?? SURFACE_LIGHTNESS.light,
+        dark ?? SURFACE_LIGHTNESS.dark,
+      ].join("_")
 }
 
-function readColor(key: ColorKey, rawValue: string): RoleColor | undefined {
+function readColor(key: ColorKey, rawValue: string): LookColor | undefined {
   const value = rawValue.trim().toLowerCase()
   const named = LOOK_COLOR_NAMES[key].find((option) => option.name === value)
   if (named) return named.color
+  if (key !== "surface" && value in LEGACY_ROLE_PRESETS) {
+    return normalizeColor(
+      key,
+      LEGACY_ROLE_PRESETS[value as keyof typeof LEGACY_ROLE_PRESETS]
+    )
+  }
   const exact = EXACT_PATTERN.exec(value)
   if (exact)
     return normalizeColor(key, {
       hue: Number(exact[1]),
       chroma: Number(exact[2]),
+      ...(key === "surface"
+        ? exact[4] && { light: Number(exact[3]), dark: Number(exact[4]) }
+        : exact[3] && { lightness: Number(exact[3]) }),
     })
   const oklch = OKLCH_PATTERN.exec(value)
   if (oklch) {
-    const chroma = Number(oklch[1]) * (oklch[2] ? 0.004 : 1)
-    return normalizeColor(key, { hue: Number(oklch[3]), chroma })
+    const lightness = Number(oklch[1]) * (oklch[2] ? 0.01 : 1)
+    const chroma = Number(oklch[3]) * (oklch[4] ? 0.004 : 1)
+    return normalizeColor(key, { hue: Number(oklch[5]), chroma, lightness })
   }
   const hex = hexToOklch(value)
-  if (hex) return normalizeColor(key, { hue: hex.h, chroma: hex.c })
+  if (hex) {
+    return normalizeColor(key, { hue: hex.h, chroma: hex.c, lightness: hex.l })
+  }
   return undefined
 }
 
@@ -207,12 +246,18 @@ export function lookToSearchParams(look: FabricatorLook) {
       params.set(role, writeColor(role, look.colors[role]))
     }
   }
-  if (look.radius !== DEFAULT_LOOK.radius) params.set("shape", look.radius)
+  if (look.radius !== DEFAULT_LOOK.radius) params.set("radius", look.radius)
   if (look.motion !== DEFAULT_LOOK.motion) params.set("motion", look.motion)
   if (look.density !== DEFAULT_LOOK.density) {
     params.set("density", look.density)
   }
   if (look.loader !== DEFAULT_LOOK.loader) params.set("loader", look.loader)
+  if (look.spinner !== DEFAULT_LOOK.spinner) {
+    params.set("spinner", look.spinner)
+  }
+  if (look.iconStyle !== DEFAULT_LOOK.iconStyle) {
+    params.set("iconStyle", look.iconStyle)
+  }
   if (look.font !== DEFAULT_LOOK.font) params.set("font", look.font)
   if (look.fontHeading && look.fontHeading !== look.font) {
     params.set("fontHeading", look.fontHeading)
@@ -258,11 +303,18 @@ export function parseLook(
     colors[role] = color
   }
 
-  const shape = searchParams.get("shape") ?? base.radius
-  if (!isOneOf(LOOK_SHAPES, shape)) {
+  // shadcn has a `radius` param too: /init fills in its "default", which asks
+  // for nothing. `shape` is the param's name before 0.14.
+  const ownRadius = searchParams.get("radius")
+  const radiusParam =
+    (ownRadius === "default" ? null : ownRadius) ??
+    searchParams.get("shape") ??
+    base.radius
+  const radius = toRadiusSize(radiusParam)
+  if (!radius) {
     return {
       success: false,
-      error: `Invalid "shape": ${shape}. Use one of: ${LOOK_SHAPES.join(", ")}.`,
+      error: `Invalid "radius": ${radiusParam}. Use one of: ${RADIUS_SIZES.join(", ")}.`,
     }
   }
 
@@ -290,6 +342,22 @@ export function parseLook(
     }
   }
 
+  const spinner = searchParams.get("spinner") ?? base.spinner
+  if (!isOneOf(SPINNER_NAMES, spinner)) {
+    return {
+      success: false,
+      error: `Invalid "spinner": ${spinner}. Use one of: ${SPINNER_NAMES.join(", ")}.`,
+    }
+  }
+
+  const iconStyle = searchParams.get("iconStyle") ?? base.iconStyle
+  if (!isOneOf(ICON_STYLES, iconStyle)) {
+    return {
+      success: false,
+      error: `Invalid "iconStyle": ${iconStyle}. Use one of: ${ICON_STYLES.join(", ")}.`,
+    }
+  }
+
   // Any other shadcn font (`font=figtree`) is shadcn's to install, and the
   // look keeps its default typeface.
   const fontParam = searchParams.get("font")
@@ -311,10 +379,12 @@ export function parseLook(
     look: {
       surface,
       colors,
-      radius: shape,
+      radius,
       motion,
       density,
       loader,
+      spinner,
+      iconStyle,
       font,
       ...(fontHeading && { fontHeading }),
     },
@@ -325,7 +395,8 @@ export function parseLook(
  * The cssVars a look adds on top of the Fabricator palette. A tinted surface
  * or a changed role also points the theme tokens at the live recipes, so they
  * follow `--surface-*` and `--<role>-*` (what the Colors page tells a
- * project to paste).
+ * project to paste). The spinner's variables come from its own model, which
+ * /init adds (fabricator-init.ts).
  */
 export function lookCssVars(look: FabricatorLook) {
   const light: Record<string, string> = {}
@@ -334,8 +405,7 @@ export function lookCssVars(look: FabricatorLook) {
 
   if (!isNeutralTint(look.surface)) {
     Object.assign(light, {
-      "surface-hue": String(look.surface.hue),
-      "surface-chroma": String(look.surface.chroma),
+      ...surfaceVariables(look.surface),
       ...SURFACE_PALETTE_LINKS.light,
     })
     Object.assign(dark, SURFACE_PALETTE_LINKS.dark)
@@ -344,18 +414,15 @@ export function lookCssVars(look: FabricatorLook) {
   const changedRoles = COLOR_ROLES.filter(
     (role) => !sameRoleColor(look.colors[role], ROLE_DEFAULTS[role])
   )
-  for (const role of changedRoles) {
-    light[`${role}-hue`] = String(look.colors[role].hue)
-    light[`${role}-chroma`] = String(look.colors[role].chroma)
-  }
+  Object.assign(light, roleSeeds(look.colors))
   if (changedRoles.some((role) => PALETTE_ROLES.includes(role))) {
     Object.assign(light, ROLE_PALETTE_LINKS.light)
     Object.assign(dark, ROLE_PALETTE_LINKS.dark)
   }
 
-  if (look.radius !== DEFAULT_RADIUS_SHAPE) {
-    Object.assign(light, toChangedShapeVars(look.radius), {
-      radius: SHAPE_ROOT_RADIUS[look.radius],
+  if (look.radius !== DEFAULT_RADIUS_SIZE) {
+    Object.assign(light, toChangedRadiusVars(look.radius), {
+      radius: ROOT_RADIUS[look.radius],
     })
   }
 
@@ -373,6 +440,11 @@ export function lookCssVars(look: FabricatorLook) {
 
   // Likewise the loader: data-loader still switches any part of the page.
   if (look.loader !== DEFAULT_LOADER) Object.assign(light, LOADERS[look.loader])
+
+  // The icons' layers: data-icon-style still switches any part of the page.
+  if (look.iconStyle !== DEFAULT_ICON_STYLE) {
+    Object.assign(light, getIconStyleVars(look.iconStyle))
+  }
 
   // The fonts install through the shadcn `font` and `fontHeading` params;
   // SF Pro adds the system font in front of them.

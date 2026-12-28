@@ -371,7 +371,7 @@ function ImageMedia({
         >
           <div
             className="cn-image-generation-progress-indicator h-full"
-            style={{ width: `${percent}%` }}
+            style={{ "--meter-fill": `${percent}%` } as React.CSSProperties}
           />
         </div>
       )}
@@ -512,7 +512,7 @@ function ImageGenerationExpand({
       <IconPlaceholder
         lucide="MaximizeIcon"
         tabler="IconMaximize"
-        hugeicons="MaximizeScreenIcon"
+        hugeicons="ArrowExpandIcon"
         phosphor="CornersOutIcon"
         remixicon="RiFullscreenLine"
         aria-hidden
@@ -741,7 +741,10 @@ function ImageGenerationStatus({
       className={cn("cn-image-generation-status grid", className)}
       {...props}
     >
-      <div className="cn-image-generation-status-row flex items-center">
+      <div
+        data-cancelable={onCancel ? "" : undefined}
+        className="cn-image-generation-status-row flex items-center"
+      >
         {status === "queued" ? (
           <IconPlaceholder
             lucide="HourglassIcon"
@@ -752,7 +755,7 @@ function ImageGenerationStatus({
             aria-hidden
             className="cn-image-generation-status-icon"
           />
-        ) : status === "complete" ? null : (
+        ) : (
           <AgentStatusIcon status={toImageAgentStatus(status)} label="" />
         )}
         {/* Announced once per stage: the percentage stays out of it. */}

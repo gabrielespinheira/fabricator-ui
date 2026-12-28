@@ -1,4 +1,4 @@
-import { createElement, type ReactElement, type SVGProps, useId } from "react"
+import { createElement, type ReactElement, type SVGProps } from "react"
 
 import {
   getArtworkViewBox,
@@ -11,35 +11,6 @@ import { toPascalCase } from "./generated/runtime/names.js"
 export type FileIconProps = SVGProps<SVGSVGElement> & { size?: number | string }
 export type FileIconComponent = (props: FileIconProps) => ReactElement
 
-function getShapeStyle(value: string): Record<string, string> {
-  return Object.fromEntries(
-    value
-      .split(";")
-      .filter((declaration) => declaration.trim())
-      .map((declaration) => {
-        const colon = declaration.indexOf(":")
-        const property = declaration
-          .slice(0, colon)
-          .trim()
-          .replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
-        return [property, declaration.slice(colon + 1).trim()]
-      })
-  )
-}
-
-function renderShapes(node: FileIconData["node"], prefix: string) {
-  return node.map(([tag, attributes], key) =>
-    createElement(tag, {
-      ...attributes,
-      ...(attributes.style && { style: getShapeStyle(attributes.style) }),
-      key,
-      ...(attributes.mask && {
-        mask: attributes.mask.replace("url(#", `url(#${prefix}`),
-      }),
-    })
-  )
-}
-
 export function FileIcon({
   data,
   size = 16,
@@ -49,12 +20,11 @@ export function FileIcon({
   className,
   ...props
 }: FileIconProps & { data: FileIconData }) {
-  const prefix = useId().replaceAll(":", "")
   return createElement(
     "svg",
     {
       xmlns: "http://www.w3.org/2000/svg",
-      viewBox: getArtworkViewBox(16, 16, data.opticalScale),
+      viewBox: getArtworkViewBox(24, 24, data.opticalScale),
       width: width ?? size,
       height: height ?? size,
       fill: "none",
@@ -62,14 +32,9 @@ export function FileIcon({
       ...props,
       className: mergeClasses("fab-icon", `fab-${data.name}`, className),
     },
-    ...(data.masks?.map((mask) =>
-      createElement(
-        "mask",
-        { ...mask.attributes, key: mask.id, id: `${prefix}${mask.id}` },
-        ...renderShapes(mask.node, prefix)
-      )
-    ) ?? []),
-    ...renderShapes(data.node, prefix),
+    ...data.node.map(([tag, attributes], key) =>
+      createElement(tag, { ...attributes, key })
+    ),
     children
   )
 }

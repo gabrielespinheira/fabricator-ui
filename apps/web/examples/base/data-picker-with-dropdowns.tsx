@@ -42,7 +42,7 @@ export function DataPickerWithDropdowns() {
             onSelect={setDate}
             captionLayout="dropdown"
           />
-          <div className="flex gap-2 border-t p-2">
+          <div className="flex gap-(--density-gap-8) border-t p-2">
             <Button
               variant="outline"
               size="sm"

@@ -1,5 +1,5 @@
 import { getTokenFile, SHARED_TOKEN_FILES } from "@/scripts/native-registry"
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { docs } from "./shared"
 
@@ -55,7 +55,16 @@ export const foundationItems: Registry["items"] = [
       tokenFile("motion"),
       // The motion tokens retime their springs with it.
       { path: "lib/spring-model.ts", type: "registry:lib" },
+      { path: "lib/motion-policy.ts", type: "registry:lib" },
     ],
+  },
+  {
+    name: "network",
+    type: "registry:lib",
+    title: "Network policy",
+    description:
+      "Whether to spare the connection, as FabricatorRoot's network prop says, for the whole app.",
+    files: [{ path: "lib/network.ts", type: "registry:lib" }],
   },
   {
     name: "native-theme",
@@ -80,6 +89,7 @@ export const foundationItems: Registry["items"] = [
     description:
       "Wraps the app once: the theme, gestures, the keyboard, safe-area classes, the sizes for this device and the place overlays render.",
     dependencies: [
+      "@fabricator-ui/icons-react-native",
       "@rn-primitives/portal",
       "react-native-gesture-handler",
       "react-native-keyboard-controller",
@@ -87,6 +97,7 @@ export const foundationItems: Registry["items"] = [
       "uniwind@^1.14.1",
     ],
     registryDependencies: [
+      "@fabricator/network",
       "@fabricator/density",
       "@fabricator/feedback",
       "@fabricator/native-theme",
@@ -156,7 +167,9 @@ export const foundationItems: Registry["items"] = [
       "@fabricator/density",
       "@fabricator/feedback",
       "@fabricator/motion",
+      "@fabricator/overlay-model",
       "@fabricator/render",
+      "@fabricator/spinner",
       "@fabricator/text",
     ],
     files: [{ path: "ui/button.tsx", type: "registry:ui" }],

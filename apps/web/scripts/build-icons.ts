@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 import * as fs from "fs"
 import * as path from "path"
-import { iconLibraries, type IconLibraryName } from "shadcn/icons"
+import { iconLibraries, type IconLibraryName } from "@fabricator-ui/setup/icons"
 
 import { scanSiteIconNames } from "./site-icon-usage"
 
@@ -114,7 +114,7 @@ function generateIconFiles(iconUsage: IconUsage) {
     {
       name: "fabricator",
       title: "Fabricator",
-      moduleName: "@fabricator-ui/icons",
+      moduleName: "@fabricator-ui/icons/themed",
       names: iconUsage.lucide,
     },
     ...Object.values(iconLibraries).map((config) => ({
@@ -250,7 +250,7 @@ async function main() {
 // registry build rewrites "lucide-react" in those copies), so they follow the
 // icon pack picked in the site settings. This generates that module: one
 // component per icon the previews use, rendering @fabricator-ui/icons by
-// default, with the matching names in the other packs, plus one module per pack
+// default (its themed entry, so the icon style reaches them too), with the matching names in the other packs, plus one module per pack
 // with just those icons (loaded on demand by lib/site-icons-runtime.tsx). The
 // docs show "@fabricator-ui/icons".
 
@@ -348,7 +348,7 @@ async function generateSiteIcons(mapping: IconMapping) {
 
 import {
 ${names.map((name) => `  ${name} as Fabricator${name},`).join("\n")}
-} from "@fabricator-ui/icons"
+} from "@fabricator-ui/icons/themed"
 
 import { createSiteIcon } from "@/lib/site-icons-runtime"
 

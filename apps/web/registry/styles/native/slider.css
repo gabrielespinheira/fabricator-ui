@@ -6,7 +6,7 @@
 
 /* A 16pt pill framed by the border colour, transparent inside. */
 .cn-slider-track {
-  @apply rounded-full border border-border bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
+  @apply rounded-full border border-input bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
 }
 
 /* The filled range is a soft wash of the primary role: a neutral grey while
@@ -27,7 +27,7 @@
      round, as the website's. No ring under a finger: the website's ring is
      keyboard focus. */
 .cn-slider-thumb {
-  @apply rounded-full border border-black/5 bg-white shadow-surface-2;
+  @apply rounded-full border border-input bg-white shadow-surface-2;
 }
 
 /* The deeper shadow, fading in while the thumb is held. It covers the border

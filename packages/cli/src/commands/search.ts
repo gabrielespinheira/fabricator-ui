@@ -1,18 +1,8 @@
 import { Command } from "commander"
 
-import {
-  getCatalogStyle,
-  hasRegistry,
-  withTemporaryRegistry,
-} from "../utils/config"
+import { exitLike, runRegistry } from "../registry/run"
 import { NAMESPACE } from "../utils/names"
-import { exitLike, runShadcn } from "../utils/shadcn"
-import {
-  fabricatorCatalogUrl,
-  fabricatorRegistryTemplate,
-  getBaseUrl,
-} from "../utils/urls"
-import { fail, optionalComponentsJson, resolveCwd } from "./shared"
+import { fail, resolveCwd } from "./shared"
 
 export interface SearchOptions {
   query?: string
@@ -43,24 +33,9 @@ export async function search(
   rawOptions: SearchOptions
 ): Promise<void> {
   const cwd = resolveCwd(rawOptions.cwd)
-  const config = optionalComponentsJson(cwd)
   const options = { ...rawOptions, cwd }
   const q = query ?? rawOptions.query
-  if (hasRegistry(config, NAMESPACE)) {
-    return exitLike(await runShadcn(buildSearchArgs(NAMESPACE, q, options)))
-  }
-  const baseUrl = getBaseUrl()
-  if (config) {
-    // Configure @fabricator for this run only so results read as @fabricator/<name>.
-    const result = await withTemporaryRegistry(
-      cwd,
-      fabricatorRegistryTemplate(baseUrl),
-      () => runShadcn(buildSearchArgs(NAMESPACE, q, options))
-    )
-    return exitLike(result)
-  }
-  const catalog = fabricatorCatalogUrl(baseUrl, getCatalogStyle(config))
-  exitLike(await runShadcn(buildSearchArgs(catalog, q, options)))
+  exitLike(await runRegistry(buildSearchArgs(NAMESPACE, q, options)))
 }
 
 export function createSearchCommand(): Command {

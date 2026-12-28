@@ -13,7 +13,7 @@ export function ClosingCta({ title, lead }: { title: string; lead: string }) {
     >
       <h2
         id="closing-title"
-        className="max-w-2xl text-[34px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance sm:text-[44px]"
+        className="max-w-2xl text-[34px] leading-[1.1] font-semibold tracking-[calc(var(--font-tracking,1)*-0.02em)] text-balance sm:text-[44px]"
       >
         <TextMotion trigger="view" effect={["fade", "rise"]}>
           {title}

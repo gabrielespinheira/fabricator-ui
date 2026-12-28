@@ -1,8 +1,114 @@
 # Fabricator UI for React Native
 
-In an Expo SDK 58 or later app, `npx fabcli@latest init` installs the package and its native peers, sets up Uniwind, writes `fabricator.theme.ts` and wires the router layout. For manual setup, load `@fabricator-ui/react-native/styles.css` in the app's Uniwind CSS entry, import that entry from the app root, and mount `FabricatorRoot` from `@fabricator-ui/react-native/fabricator-root` around the navigator with your theme (`defineTheme` from `@fabricator-ui/theme`): `<FabricatorRoot theme={theme}>`. `useTheme().setTheme(patch)` changes it at runtime. `react-native-keyboard-controller` is a required peer: the root mounts its `KeyboardProvider`.
+Accessible components for iOS, iPadOS and Android apps made with Expo. They share names, variants and theme with [Fabricator UI for React](https://fabricator.sharphaw.com), and add touch gestures and optional haptics.
 
-Components draw in Inter at 400, 500, 600 and 700. `init` embeds those cuts in the app binary with expo-font, adding this entry to `plugins` in `app.json`; for manual setup, add it yourself and rebuild the app:
+[Setup guide](https://fabricator.sharphaw.com/docs/installation/react-native) · [Components](https://fabricator.sharphaw.com/docs/components) · [Differences from web](https://fabricator.sharphaw.com/docs/installation/react-native-differences) · [Changelog](https://fabricator.sharphaw.com/docs/changelog)
+
+## Install
+
+```sh
+npx fabcli@latest create my-app -t expo   # a new app
+npx fabcli@latest init                    # an Expo app you have
+```
+
+The CLI installs the package and its native peers, sets up [Uniwind](https://uniwind.dev) (Tailwind CSS for React Native), writes `fabricator.theme.ts` and wraps the router layout. Then build a development client, because the package uses native modules:
+
+```sh
+npx expo run:ios   # or run:android
+```
+
+You need Expo SDK 58, React Native 0.88 and React 19.3, or later.
+
+## Use
+
+Each component has its own import:
+
+```tsx
+import { Button } from "@fabricator-ui/react-native/button"
+
+export function Save({ onSave }: { onSave: () => void }) {
+  return (
+    <Button variant="outline" onPress={onSave}>
+      Save
+    </Button>
+  )
+}
+```
+
+`onPress` takes the place of the web's `onClick`. A few web components, such as Code Editor, have no React Native version yet; the [differences guide](https://fabricator.sharphaw.com/docs/installation/react-native-differences) lists them.
+
+### Components with native modules
+
+Audio, video, haptics, gradients and similar modules are optional peers, so an app installs only what it uses. Name the component, and the CLI installs what's missing at versions tested together:
+
+```sh
+npx fabcli@latest add video-player
+```
+
+Rebuild the development client afterwards. `fabricator.peers` in this package's `package.json` lists the modules each component needs.
+
+## Theme
+
+```ts
+// fabricator.theme.ts
+import { defineTheme } from "@fabricator-ui/theme"
+
+export const theme = defineTheme({ primary: "violet", radius: "large" })
+```
+
+`FabricatorRoot` applies it, and sets up gestures, safe areas, the keyboard and the place overlays render:
+
+```tsx
+// src/app/_layout.tsx
+import "../global.css"
+
+import { FabricatorRoot } from "@fabricator-ui/react-native/fabricator-root"
+import { Stack } from "expo-router"
+
+import { theme } from "../fabricator.theme"
+
+export default function Layout() {
+  return (
+    <FabricatorRoot theme={theme} colorScheme="system">
+      <Stack />
+    </FabricatorRoot>
+  )
+}
+```
+
+`useTheme().setTheme({ density: "compact" })` changes it while the app runs. The theme's `font` applies on the web only: React Native draws in Inter. See [Theme](https://fabricator.sharphaw.com/docs/foundations/theme).
+
+## Manual setup
+
+`init` does all of this. By hand:
+
+1. Install this package, `@fabricator-ui/theme` and the required peers in `package.json`, with `npx expo install` for the native ones.
+2. Import the styles in your app's stylesheet, in this order:
+
+   ```css
+   @import "tailwindcss";
+   @import "uniwind";
+   @import "@fabricator-ui/react-native/styles.css";
+   ```
+
+3. Wrap the Metro config, with the path to that stylesheet:
+
+   ```js
+   // metro.config.js
+   const { getDefaultConfig } = require("expo/metro-config")
+   const { withUniwindConfig } = require("uniwind/metro")
+
+   module.exports = withUniwindConfig(getDefaultConfig(__dirname), {
+     cssEntryFile: "./src/global.css",
+     dtsFile: "./src/uniwind-types.d.ts",
+   })
+   ```
+
+4. Import the stylesheet in the root layout and mount `FabricatorRoot`, as [above](#theme).
+5. Embed Inter with the `expo-font` plugin, and rebuild the app.
+
+<details>
+<summary>The <code>expo-font</code> entry for <code>plugins</code> in <code>app.json</code></summary>
 
 ```json
 [
@@ -45,10 +151,26 @@ Components draw in Inter at 400, 500, 600 and 700. `init` embeds those cuts in t
 ]
 ```
 
-Loading the fonts at runtime with `useFonts` registers each cut as its own family, so medium and semibold text draws at regular weight.
+Embedding the fonts keeps the four weights in one family. Loading them with `useFonts` registers each as its own family, and medium and semibold text then draws at regular weight.
 
-```tsx
-import { Button } from "@fabricator-ui/react-native/button"
+</details>
+
+## Change a component
+
+```sh
+npx fabcli@latest eject button
 ```
 
-Every native component is a subpath, including the App Shell and its parts. Package components are generated from the same React Native registry that serves copy-in installs. Native modules that only some components need (`expo-audio`, `expo-video`, `expo-linear-gradient`, …) are optional peers; `fabricator.peers` in `package.json` maps each export to them, and `fabcli add <component>` installs the missing ones at their tested versions. Update the package in your Expo app workspace. `npx fabcli@latest eject <component>` copies one component's source into the app; use [copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods) to edit every component's source.
+This copies one component's source into your app and lists the imports to point at it. To own every component's source, install with `--distribution source`. See [Package or copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods).
+
+## Update
+
+```sh
+npx fabcli@latest update
+```
+
+Fabricator UI publishes the same release under two npm scopes, `@fab-js` and `@fabricator-ui`. Use one of them per app, because each installs its own copy of the components.
+
+## License
+
+[MIT](https://github.com/gabrielespinheira/fabricator-ui/blob/main/LICENSE.md). Parts derive from [shadcn/ui](https://github.com/shadcn-ui/ui); see [`NOTICE.md`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/NOTICE.md).

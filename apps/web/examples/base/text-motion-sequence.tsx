@@ -11,8 +11,11 @@ import {
 export function TextMotionSequence() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex w-full max-w-md flex-col gap-6">
-      <TextMotionGroup key={run} className="flex flex-col gap-2">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-24)">
+      <TextMotionGroup
+        key={run}
+        className="flex flex-col gap-(--density-gap-8)"
+      >
         <p className="type-sm font-medium text-primary-text">
           <TextMotion by="text" effect="fade">
             Version 0.10

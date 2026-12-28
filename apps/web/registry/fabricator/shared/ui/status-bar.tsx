@@ -225,6 +225,8 @@ function StatusBar<TDatum extends ChartDatum>({
   }
 
   const isEmpty = data.length === 0
+  // The dates, the uptime and the legend hold their lines for the first data.
+  const isAwaiting = isEmpty && loading
   const anchor = shownPill
     ? { x: shownPill.x + shownPill.width / 2, y: shownPill.y }
     : null
@@ -283,7 +285,7 @@ function StatusBar<TDatum extends ChartDatum>({
             )}
           </svg>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}
@@ -309,7 +311,7 @@ function StatusBar<TDatum extends ChartDatum>({
           />
         )}
       </div>
-      {!isEmpty && (
+      {(!isEmpty || isAwaiting) && (
         <div
           data-slot="status-bar-footer"
           className="cn-status-bar-footer grid grid-cols-[1fr_auto_1fr] items-center"
@@ -318,14 +320,14 @@ function StatusBar<TDatum extends ChartDatum>({
             {model.startLabel}
           </span>
           <span data-slot="status-bar-uptime" className="cn-status-bar-uptime">
-            {model.uptimeLabel}
+            {isAwaiting ? null : model.uptimeLabel}
           </span>
           <span data-slot="status-bar-end" className="truncate text-end">
             {model.endLabel}
           </span>
         </div>
       )}
-      {legend && model.statuses.length > 0 && (
+      {legend && (model.statuses.length > 0 || isAwaiting) && (
         <ul
           data-slot="status-bar-legend"
           aria-label="Statuses"

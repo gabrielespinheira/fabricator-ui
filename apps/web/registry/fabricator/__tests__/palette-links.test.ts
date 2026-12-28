@@ -7,62 +7,13 @@ import {
   PALETTE_LINKS,
 } from "@/registry/fabricator/foundation-tokens"
 
+import { evaluateOklch } from "./evaluate-css"
+
 // The package and HTML stylesheets link the palette to the colour seeds
 // (contract 11). At the default seeds each link must draw the literal colour
 // it replaces, so the default look doesn't move.
 
 const MODES = ["light", "dark"] as const
-
-/** `var(--name)` replaced by its value, until none is left. */
-function resolve(value: string, vars: Record<string, string>): string {
-  const next = value.replace(/var\(--([\w-]+)\)/g, (_, name: string) => {
-    const found = vars[name]
-    if (found === undefined) throw new Error(`--${name} has no value`)
-    return found
-  })
-  return next === value ? value : resolve(next, vars)
-}
-
-/** An `oklch()` colour's numbers, with `calc()` and `min()` worked out. */
-function channels(color: string) {
-  const inner = color.trim().match(/^oklch\((.*)\)$/)?.[1]
-  if (!inner) throw new Error(`${color} isn't an oklch() colour`)
-  const parts: string[] = []
-  let depth = 0
-  let part = ""
-  for (const char of inner) {
-    if (char === "(") depth++
-    if (char === ")") depth--
-    if (char === " " && depth === 0) {
-      if (part) parts.push(part)
-      part = ""
-    } else part += char
-  }
-  if (part) parts.push(part)
-  return parts
-    .filter((token) => token !== "/")
-    .map((token) => {
-      const expression = token
-        .replaceAll("calc(", "(")
-        .replace(/\b(min|max|clamp)\(/g, "$1(")
-        .replace(/\bmin\(/g, "Math.min(")
-        .replace(/\bmax\(/g, "Math.max(")
-        .replace(/\bclamp\(/g, "clamp(")
-      if (
-        !/^[\d\s.+\-*/()%,]*$/.test(
-          expression.replace(/Math\.(min|max)|clamp/g, "")
-        )
-      )
-        throw new Error(`can't evaluate ${token}`)
-      const clamp = (low: number, value: number, high: number) =>
-        Math.min(Math.max(value, low), high)
-      return Number(
-        new Function("clamp", `return ${expression.replaceAll("%", "/100")}`)(
-          clamp
-        )
-      )
-    })
-}
 
 describe("PALETTE_LINKS", () => {
   for (const mode of MODES) {
@@ -79,19 +30,14 @@ describe("PALETTE_LINKS", () => {
       for (const [name, link] of links) {
         const literal = FABRICATOR_PALETTE[mode][name]
         expect(literal, name).toBeDefined()
-        const linked = channels(resolve(link, vars))
-        const expected = channels(resolve(literal, vars))
-        expect(linked.length, name).toBe(expected.length)
-        const [l, c, h, alpha = 1] = linked
-        const [el, ec, eh, ealpha = 1] = expected
-        // Light muted's literal keeps a 0.001 chroma the neutral recipe drops.
-        expect(Math.abs(l - el), `${name} lightness`).toBeLessThanOrEqual(
-          0.0015
-        )
-        expect(Math.abs(c - ec), `${name} chroma`).toBeLessThanOrEqual(0.0015)
-        expect(alpha, `${name} alpha`).toBeCloseTo(ealpha, 4)
+        const linked = evaluateOklch(link, vars)
+        const expected = evaluateOklch(literal, vars)
+        for (const part of ["l", "c", "alpha"] as const) {
+          expect(linked[part], `${name} ${part}`).toBeCloseTo(expected[part], 3)
+        }
         // A hue only shows once there is chroma to carry it.
-        if (Math.max(c, ec) > 0.002) expect(h, `${name} hue`).toBeCloseTo(eh, 1)
+        if (expected.c > 0.002)
+          expect(linked.h, `${name} hue`).toBeCloseTo(expected.h, 1)
       }
     })
   }

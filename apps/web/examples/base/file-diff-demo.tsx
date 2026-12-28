@@ -60,7 +60,7 @@ export function FileDiffDemo() {
   const isDone = count >= PATCH_LINES.length
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-12)">
       <FileDiff
         key={run}
         patch={PATCH_LINES.slice(0, count).join("\n")}

@@ -10,7 +10,7 @@ import {
 // The site settings on <html> (surface tint, colour roles, radius, motion
 // speed) stay out of a scene, so it inherits them.
 const SITE_SETTING_VARS = new RegExp(
-  `^(surface-(hue|chroma)|(${COLOR_ROLES.join("|")})-(hue|chroma)|radius|motion)`
+  `^(surface-(hue|chroma|light|dark)$|(${COLOR_ROLES.join("|")})-(hue|chroma|lightness)$|radius|motion)`
 )
 
 /**

@@ -12,6 +12,11 @@
 | `sources/brands/allowlist.json` | Which brand marks ship, where each comes from, held marks and why | you                                             |
 | `sources/brands/*.svg, *.json`  | Imported marks                                                    | `bun run --cwd packages/icons-core brands` only |
 | `sources/rounded/`              | Canonical drawing overrides: `<name>-<weight>.svg`                | you                                             |
+| `src/files/`                    | Files drawings: shapes, hues, folder frames and badges            | you                                             |
+| `sources/files/icons/`          | The Files SVGs the packages build from                            | `bun run --cwd packages/icons-core files` only  |
+| `sources/files/metadata.json`   | Which icon each filename, extension and folder name gets          | you                                             |
+| `src/emoji/`                    | Fabricator Emoji drawings, see its [README](src/emoji/README.md)  | you                                             |
+| `sources/emoji/`                | Unicode 17 emoji names and groups, with the Unicode licence       | a new Unicode version                           |
 | `fixtures/sharpos-brands.json`  | SharpOS's brand set, for the parity test                          | exported once                                   |
 
 ## Catalog ownership
@@ -46,7 +51,17 @@ For a frozen import, add its canonical name to the category's `importedIcons` li
 3. Run `bun run --cwd packages/icons-core brands --measure --only <name>` to import the mark and record its compatibility scale. Repeat `--only` for several marks. A full import updates the source versions in `icons.lock.json`, and targeted imports record their provenance on each mark. The package generator measures the published viewport for the one-colour and full-colour artwork.
 4. Run `bun run --cwd packages/icons-core validate` and `bun run test`.
 
-Marks are never redrawn: the only change allowed is the uniform scale.
+Marks are never redrawn: the only change allowed is the uniform scale. Files icons are the one exception, because they stand for a kind of file rather than the brand.
+
+## Drawing a Files icon
+
+Files icons are colour drawings for File Tree and other lists of files. They are written in TypeScript with the shape kit in `src/files/shape.ts`, which joins and cuts real outlines, so an icon needs no masks.
+
+1. Add the drawing to `src/files/drawings.ts` or `src/files/folders.ts`. A folder is a frame plus a mark (`namedFolder`), and its open twin is generated. Config, lock and definition files add a gray badge to their base icon (`withBadge`).
+2. Follow the layers in [`ICONS.md`](../../ICONS.md#files-icons): `front` is solid, and `back` is what sits behind it, at 45%. Pick one of the ten hues in `src/files/palette.ts`.
+3. For a product's files, redraw its current logo from the owner's own artwork, in the Files style. Never copy another icon set.
+4. Map its filenames in `sources/files/metadata.json`.
+5. Run `bun run --cwd packages/icons-core files --sheet <names>`. It writes the SVGs and a sheet at 14, 16, 20, 24 and 48px in both themes. A test fails when the SVGs and the drawings differ.
 
 ## UI drawing weights
 
@@ -64,6 +79,61 @@ The generator measures rendered ink, including translucent layers and cutouts, o
 
 ## Animated icons
 
-Each canonical UI icon has a motion recipe in the web package. It uses the same static data at rest and accepts `variant="outline"`, `"fill"`, or `"duotone"`. Assign motion by family in `src/icon-motion.ts`. Define timing in the web package's `animated-gestures.ts` and match moving SVG parts in `animated-recipes.ts`. Include a corresponding cutout movement when a Fill detail is masked.
+Every UI icon animates in Outline, Fill and Duotone from one rig: data that names parts of the outline drawing and the tracks that move them. The generator compiles each icon's rig into its module in `@fabricator-ui/icons/animated`, with each weight's drawing split by part, and the web package's player (`create-animated-icon.tsx`) plays it with Motion.
 
-Run `bun run --cwd packages/icons audit:animated` to verify motion, rest geometry, hover, loop playback, panel state and reduced motion in Chrome. `sources/animated/` remains the pinned upstream animation reference. Update it only through `bun run --cwd packages/icons-core animated`.
+`src/motion/index.ts` gives an icon the first rig that applies:
+
+1. **A hero rig** written for the icon, in a group file in `src/motion/heroes/`.
+2. **A composed rig** for an icon built from a frame and a mark (`circle-check`), a base icon and a state or badge (`folder-check`, `bell-plus`), or a base and a slash (`camera-off`), from `src/motion/families.ts`. The base braces or reacts with its own motion, softened, and the mark does its verb.
+3. **A part-aware rig** found in the drawing, from `src/motion/parts.ts`: list rows, chart bars, clock hands, sun rays, signal arcs, ticks, weather and an object's small details.
+4. **The whole-icon archetype** for the icon's kind of motion, which `src/icon-motion.ts` assigns, from `src/motion/archetypes.ts`.
+
+### Motion language
+
+- Act out what the icon means with its own parts: a lid opens, a bell rings, a download drops into its tray. Move the whole glyph only as a second beat.
+- Anticipate by 5 to 15 % of the move, overshoot by 5 to 10 %, and settle. A second part answers the first 60 to 180 ms later, or on its landing.
+- A story lasts 0.5 to 1 s and moves from its first frame.
+- The rest drawing never changes: every track starts and ends at rest. A turn that lands on a symmetry angle sets itself back without motion (`reset`).
+- What leaves the icon passes through a `clip` and comes back from the other side. Ink may reach 2 units past the 24-unit box (`MAX_REACH`). Composed and archetype rigs shrink until they fit; heroes are written to fit.
+- `pathLength` is only for marks that are written, such as ticks and slashes (`redraw`). Never erase the object.
+- Leaving springs every value home. A hold story (`hold: true`: lock, menu, eye, plug-zap) keeps its end pose while it is triggered, because that pose means ready.
+- Rigs are original. Study timing and technique anywhere, but never copy another set's code, keyframes or artwork.
+
+### Writing a hero rig
+
+A rig names parts by the outline shapes they take, then moves them:
+
+```ts
+// The lid lifts off its right-hand hinge, hangs, drops and bounces once;
+// the can squats before and takes the landing.
+trash: {
+  parts: {
+    lid: { take: ["1:0", "1:1"], origin: [21.25, 5.5] },
+    can: { take: ["0", "1:2", "1:3"], origin: [12, 21.75] },
+  },
+  play: [
+    {
+      part: "lid",
+      at: 0.04,
+      duration: 0.8,
+      times: [0, 0.14, 0.42, 0.6, 0.8, 0.9, 1],
+      ease: [easeOut, out, easeInOut, easeIn, easeOut, easeInOut],
+      values: { y: [0, 0.4, -1, -0.85, 0, -0.3, 0], rotate: [0, -2, 11, 9.5, 0, 2, 0] },
+    },
+    // …the can's squat
+  ],
+}
+```
+
+1. `bun run --cwd packages/icons-core motion:parts <name>` lists the outline shapes by take, `"2"` or `"2:1"` for a subpath, and the rig the icon plays now.
+2. Write the rig in a group file in `src/motion/heroes/`, under a comment that tells its story. `src/motion/kit.ts` has the eases (`out`, `inOut`, `launch` and Motion's), the `BEAT` offsets, moves (`hop`, `swing`, `redraw`, `pop`, …) and effects (`flash`, `echo`, `streak`): shapes drawn only while the story plays. `src/motion/spec.ts` documents the format.
+3. `bun run --cwd packages/icons-core motion:check <name>` compiles it in all three weights and reports its length and reach. Without a name it checks every icon. It runs without type checks, so run `bun run --cwd packages/icons-core typecheck` too.
+4. `bun run --cwd packages/icons audit:animated --film <name>,… --film-only` records filmstrips of each weight in `.tmp-audit/films/`. Check Fill and Duotone too: their shapes join the part of the outline shape they copy, or else the part whose outline holds them, so a part drawn as one silhouette with the rest of the Fill icon can tear. Keep that move small, or move what is separate in Fill. Where a weight cuts a hole for a part, like the knob in Duotone's tinted toggle, `still: ["duotone"]` keeps the part on its parent in that weight.
+
+### Checks
+
+- `bun run --cwd packages/icons-core test`: every icon's rig compiles in all three weights, keeps within 2 units of the box, lasts 0.5 to 1 s, moves from its first frame and keeps every shape of each weight when split.
+- `bun run --cwd packages/icons audit:animated`: in Chrome on a virtual clock, each icon at rest draws its static icon, moves, keeps its ink near the box and inside its clips, leaves no stray dot, and comes back to rest after its story, after hover and after stopping. Reduced motion and `data-motion="off"` keep it still.
+- `packages/icons/scripts/size.ts` (part of its `test`) keeps an animated `BellIcon` under 4,300 B, minified and gzipped, without Motion.
+
+`sources/animated/` remains the pinned upstream animation reference. Update it only through `bun run --cwd packages/icons-core animated`.

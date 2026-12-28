@@ -304,6 +304,7 @@ describe("getChipPalette", () => {
   const read = (name: string) =>
     ({
       "--info": "#1d4ed8",
+      "--info-mark": "#2563eb",
       "--info-text": "#1e40af",
       "--info-foreground": "#ffffff",
     })[name]
@@ -331,6 +332,7 @@ describe("getChipPalette", () => {
   it("reads a role's colours from the theme", () => {
     expect(getChipPalette("info", "light", read)).toEqual({
       fill: "#1d4ed8",
+      mark: "#2563eb",
       text: "#1e40af",
       foreground: "#ffffff",
       wash: EVENT_CHIP_WASH.light,
@@ -460,6 +462,8 @@ describe("getEngineTheme", () => {
       textMuted: "#737373",
     })
     expect(theme.text?.dayNumber?.fontFamily).toBe("Inter")
+    expect(theme.text?.dayNumber?.fontSize).toBe(13)
+    expect(theme.text?.dayNumber).toEqual(theme.text?.dateCell)
   })
 
   it("keeps the engine's defaults for tokens it can't read", () => {

@@ -1,0 +1,110 @@
+---
+title: "Canvas commands and tools"
+description: "Change what the menus, the keys, the search and the toolbar offer, from one list of commands."
+---
+
+<ComponentPreview name="canvas-diagram-flowchart" type="frame" fit={560} wide />
+
+Everything a canvas offers is a command: an id, a label, a key, where it shows and what it does. The node, line and canvas menus, the bar over the selection, the search and the keyboard all read the same list, so one change reaches them all.
+
+## Changing the list
+
+`commands` gets the defaults, with the kits' own among them, and returns the ones you want. Add, reorder, replace or remove:
+
+```tsx
+const duplicateFirst = (defaults: CanvasCommand[]) => [
+  defineCanvasCommand({
+    id: "ask",
+    label: "Ask about this",
+    icon: <SparklesIcon />,
+    shortcut: "shift+q",
+    surfaces: ["node-menu", "selection-bar", "search"],
+    isShown: ({ nodes }) => nodes.length === 1,
+    run: ({ nodes }) => openChat(nodes[0]),
+  }),
+  // No colours, and Delete asks first.
+  ...defaults
+    .filter(({ id }) => id !== "color")
+    .map((command) =>
+      command.id === "delete" ? { ...command, run: confirmDelete } : command
+    ),
+]
+
+<Canvas kits={kits} commands={duplicateFirst} />
+```
+
+Two commands on one shortcut throw while you develop, naming both.
+
+| Field                           | Description                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `id`, `label`, `icon`           | `label` can be a function of what's selected                                                         |
+| `shortcut`                      | `"mod+shift+g"`, or several; `mod` is ⌘ on Apple devices and Ctrl elsewhere                          |
+| `surfaces`                      | `node-menu`, `edge-menu`, `pane-menu`, `selection-bar`, `toolbar`, `search`; search alone when unset |
+| `kinds`                         | The kinds of node it's for. Its key comes before the canvas's own for them                           |
+| `group`                         | Commands of one group sit together, with a line around them                                          |
+| `parts`                         | `false` hides it while something inside a node is selected, `"only"` shows it just then              |
+| `mode`                          | `"any"` also works on a canvas people can only view                                                  |
+| `isShown`, `canRun`, `isActive` | Hidden, off or on, from what's selected                                                              |
+| `items`                         | A menu of further commands in place of one action                                                    |
+| `variant`                       | `"destructive"` puts it last, in the destructive colour                                              |
+| `run`                           | Gets `{ api, state, nodes, edges, target, isEditable, surface }`                                     |
+
+Run one from a button of your own with `canvas.runCommand("duplicate")`; it returns false when it can't run now.
+
+## The ids
+
+| Where            | Ids                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A node           | `open`, `inspect`, `rename`, `connect`, `part-up`, `part-down`, `duplicate`, `copy`, `cut`, `group`, `ungroup`, `collapse`, `align`, `distribute`, `order`, `lock-node`, `color`, `delete` |
+| A line           | `insert`, `edge-shape`, `edge-straighten`, `color`, `delete`                                                                                                                               |
+| The canvas       | `add`, `paste`, `select-all`, `tidy`, `fit`, `zoom-in`, `zoom-out`, `zoom-reset`, `search`, `undo`, `redo`                                                                                 |
+| Canvas Export    | `export`, `import`                                                                                                                                                                         |
+| Canvas Diagram   | `change-shape`, `line-style`, `line-ends`, `add-row`, `add-topic`, `add-topic-beside`, `delete-branch`                                                                                     |
+| Canvas Wireframe | `greyscale`                                                                                                                                                                                |
+| Canvas Live      | `comment`                                                                                                                                                                                  |
+
+## The toolbar
+
+A canvas with tools shows them at the bottom by itself. `CanvasToolbar` chooses which, in what order, and with which commands beside them. It works anywhere, such as in your header:
+
+```tsx
+<CanvasToolbar
+  controller={canvas}
+  items={[
+    "select",
+    "hand",
+    "|",
+    "rectangle",
+    "note",
+    "line",
+    "|",
+    "undo",
+    "redo",
+  ]}
+/>
+```
+
+`defaultTool` says which one a canvas starts with, and `tool` with `onToolChange` hold it yourself. A tool goes back to Select after one use. Pressing its key twice, or double-clicking it, keeps it.
+
+On a phone it's a short bar instead: a + for the library, the tools as a list, Select for picking several, search and fit.
+
+## The bar over the selection
+
+`CanvasSelectionBar` shows what the selected things can do: colour, shape, align, group. It holds the commands with `selection-bar` in their `surfaces`, and gives way while something is dragged. Pass it `children` to put your own buttons there:
+
+```tsx
+<Canvas kits={kits}>
+  <CanvasToolbar />
+  <CanvasSelectionBar>
+    <ApproveButton />
+  </CanvasSelectionBar>
+</Canvas>
+```
+
+## Words
+
+`labels` replaces any word the canvas shows or says, in whole or in part. A kit brings its own, such as "step" for a node, and yours win:
+
+```tsx
+<Canvas labels={{ node: "room", search: "Find a room", undo: "Undo" }} />
+```

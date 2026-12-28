@@ -34,23 +34,18 @@ import {
   getChatComponentState,
   matchChatComponent,
 } from "@/registry/bases/__base__/lib/chat-component-model"
+import {
+  AgentDisclosure,
+  AgentDisclosureChevron,
+  AgentDisclosurePanel,
+  AgentDisclosureTrigger,
+} from "@/registry/bases/__base__/ui/agent-status"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogTitle,
 } from "@/registry/bases/__base__/ui/dialog"
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/registry/bases/__base__/ui/trace"
-import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // ── Props ───────────────────────────────────────────────────────────────────
 
@@ -281,19 +276,11 @@ function useChatComponentPinning<Step extends ChatStep>(
 
 // ── Lines ───────────────────────────────────────────────────────────────────
 
-const ComponentIcon = () => (
-  <IconPlaceholder
-    lucide="LayoutIcon"
-    tabler="IconLayout"
-    hugeicons="LayoutIcon"
-    phosphor="LayoutIcon"
-    remixicon="RiLayoutLine"
-  />
-)
-
 type ChatComponentLineProps = Omit<React.ComponentProps<"div">, "title"> & {
   status?: AgentStatus
   title: React.ReactNode
+  /** Wraps the title instead of cutting it, for one whose end matters. */
+  wrap?: boolean
   description?: React.ReactNode
   /** A button after the line: Show, Return, Retry. */
   action?: { label: string; onClick: () => void }
@@ -301,13 +288,37 @@ type ChatComponentLineProps = Omit<React.ComponentProps<"div">, "title"> & {
   href?: string
 }
 
+/** The words of a line, shimmering while the call runs. */
+function ChatComponentLineText({
+  status,
+  wrap,
+  children,
+}: {
+  status?: AgentStatus
+  wrap?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <span
+      className={cn(
+        "cn-agent-line-text min-w-0",
+        !wrap && "truncate",
+        status === "running" && "motion-shimmer"
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
 /**
- * A component as one line of text: where there's no renderer, the input is
- * invalid or the component threw, and where it shows elsewhere.
+ * A component as one line of the reply: where there's no renderer, the input
+ * is invalid or the component threw, and where it shows elsewhere.
  */
 function ChatComponentLine({
   status,
   title,
+  wrap,
   description,
   action,
   href,
@@ -318,23 +329,27 @@ function ChatComponentLine({
     <div
       data-slot="chat-component-line"
       className={cn(
-        "cn-chat-component-line flex min-w-0 items-center",
+        "cn-agent-line cn-chat-component-line flex min-w-0 items-center",
         className
       )}
       {...props}
     >
-      <TraceLine
-        status={status}
-        className="cn-chat-component-line-row min-w-0 flex-1"
-      >
-        <TraceIcon>
-          <ComponentIcon />
-        </TraceIcon>
-        <TraceTitle>{title}</TraceTitle>
-        {description ? (
-          <TraceDescription>{description}</TraceDescription>
-        ) : null}
-      </TraceLine>
+      <ChatComponentLineText status={status} wrap={wrap}>
+        {title}
+      </ChatComponentLineText>
+      {description ? (
+        <span className="cn-chat-component-line-description shrink-0">
+          {description}
+        </span>
+      ) : null}
+      {status === "error" ? (
+        <span
+          data-status="error"
+          className="cn-agent-line-result flex shrink-0 items-center"
+        >
+          failed
+        </span>
+      ) : null}
       {href ? (
         <a
           href={href}
@@ -754,9 +769,9 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
 type ChatComponentStepProps = {
   step: ChatStep
   /**
-   * Where the chain draws the step. On the rail a `step` component is the
-   * body of its line, and a `pinned` or `composer` one leaves a line; pinned
-   * under the chain and in the composer it's the component itself.
+   * Where the chain draws the step. Among the work (`rail`) a `step`
+   * component is the body of its line, and a `pinned` or `composer` one
+   * leaves a line; `pinned` and `composer` draw the component itself.
    */
   where: "rail" | "pinned" | "composer"
 }
@@ -777,11 +792,8 @@ function ChatComponentStep({ step, where }: ChatComponentStepProps) {
       data-step={step.id}
       status={state.status}
       title={state.text}
-      description={
-        definition.placement === "pinned" && !state.invalid
-          ? "shown below"
-          : undefined
-      }
+      // A question's line ends with the person's answer.
+      wrap={definition.mode === "ask"}
     />
   )
 }
@@ -792,21 +804,19 @@ function ChatComponentRailStep({ step, entry }: ChatComponentViewProps) {
     entry.definition as AnyChatComponent
   )
   return (
-    <TraceCollapsible data-step={step.id} status={state.status} defaultOpen>
-      <TraceCollapsibleTrigger>
-        <TraceLine>
-          <TraceIcon>
-            <ComponentIcon />
-          </TraceIcon>
-          <TraceTitle>{state.text}</TraceTitle>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent>
-        <Trace className="cn-chat-component-rail-body">
+    <AgentDisclosure data-step={step.id} status={state.status}>
+      <AgentDisclosureTrigger className="cn-agent-line">
+        <ChatComponentLineText status={state.status}>
+          {state.text}
+        </ChatComponentLineText>
+        <AgentDisclosureChevron direction="end" />
+      </AgentDisclosureTrigger>
+      <AgentDisclosurePanel className="cn-agent-line-panel">
+        <div className="cn-chat-component-rail-body">
           <ChatComponentView step={step} entry={entry} />
-        </Trace>
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
+        </div>
+      </AgentDisclosurePanel>
+    </AgentDisclosure>
   )
 }
 

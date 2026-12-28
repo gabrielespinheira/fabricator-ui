@@ -39,7 +39,7 @@
 }
 
 .cn-properties-resize-bar {
-  @apply h-full w-0.75 rounded-full bg-primary opacity-0 data-[active=true]:opacity-100;
+  @apply h-full w-0.75 rounded-full bg-primary-mark opacity-0 data-[active=true]:opacity-100;
 }
 
 .cn-properties-label-trigger {

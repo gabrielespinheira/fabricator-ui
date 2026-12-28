@@ -49,7 +49,7 @@ export function CardSpacing() {
   )
 
   return (
-    <div className="mx-auto grid w-full max-w-sm gap-4">
+    <div className="mx-auto grid w-full max-w-sm gap-(--density-gap-16)">
       <ToggleGroup
         value={[spacing]}
         onValueChange={(value) => {
@@ -79,8 +79,8 @@ export function CardSpacing() {
         </CardHeader>
         <CardContent>
           <form>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
+            <div className="flex flex-col gap-(--density-gap-24)">
+              <div className="grid gap-(--density-gap-8)">
                 <Label htmlFor="email-spacing">Email</Label>
                 <Input
                   id="email-spacing"
@@ -89,8 +89,8 @@ export function CardSpacing() {
                   required
                 />
               </div>
-              <div className="grid gap-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <div className="grid gap-(--density-gap-8)">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-(--density-gap-12) gap-y-(--density-gap-4)">
                   <Label htmlFor="password-spacing">Password</Label>
                   <a
                     href="#"
@@ -104,7 +104,7 @@ export function CardSpacing() {
             </div>
           </form>
         </CardContent>
-        <CardFooter className="flex-col gap-2">
+        <CardFooter className="flex-col gap-(--density-gap-8)">
           <Button type="submit" className="w-full">
             Sign in
           </Button>

@@ -61,7 +61,7 @@ function AvatarExample() {
       <Example title="Badge" className="flex-row items-center">
         {SIZES.map((size) => (
           <Avatar key={size} size={size} src={GABS} alt="Gabriel Espinheira">
-            <AvatarBadge className="bg-success" />
+            <AvatarBadge className="bg-success-mark" />
           </Avatar>
         ))}
         {SIZES.map((size) => (

@@ -101,7 +101,7 @@ export function FinanceApprovalsCard({
       </CardHeader>
       <CardContent className="flex-1 px-(--density-4)" onLayout={onLayout}>
         {approvals.length === 0 ? (
-          <Empty className="flex-1 py-(--density-24)">
+          <Empty className="flex-1 py-(--density-gap-24)">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <CircleCheckIcon />

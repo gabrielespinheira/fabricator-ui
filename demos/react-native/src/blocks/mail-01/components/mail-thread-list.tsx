@@ -27,9 +27,9 @@ import { FluidHoverList, useFluidRow } from "@/registry/native/lib/fluid-hover"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { useAppShell } from "@/registry/native/ui/app-shell"
 import { Checkbox } from "@/registry/native/ui/checkbox"
-import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
+import { DemoPlaceholder } from "../../../look-loader"
 import { MailAvatar } from "./mail-avatar"
 import { MailFilledStar } from "./mail-controls"
 import { mailIcons } from "./mail-icons"
@@ -165,7 +165,7 @@ function ThreadRow({
     >
       {thread.isUnread ? (
         <View aria-hidden className="absolute inset-y-0 start-0 justify-center">
-          <View className="size-(--density-6) rounded-full bg-primary" />
+          <View className="size-(--density-6) rounded-full bg-primary-mark" />
         </View>
       ) : null}
       {/* The avatar picks its row; while rows are picked, it's a checkbox. */}
@@ -300,20 +300,26 @@ export function MailThreadList({
 
 const SKELETON_ROWS = 8
 
-/** The list while an account's mail loads, at the size its rows will have. */
+/**
+ * The list while an account's mail loads: a block in each row's place. The
+ * row's lines are there and empty, so it is as tall as they are at any text
+ * size.
+ */
 export function MailThreadListSkeleton() {
+  const { size } = useAppShell()
   return (
     <View
       accessible
       role="progressbar"
       accessibilityLabel="Loading mail"
-      className="gap-(--density-8) px-(--density-10) py-(--density-4)"
+      className="gap-px"
     >
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <Skeleton
-          key={index}
-          className="h-(--density-48) rounded-(--radius-control)"
-        />
+        <View key={index} className="gap-(--density-2) py-(--density-8)">
+          <Text> </Text>
+          <Text>{size === "phone" ? " \n " : " "}</Text>
+          <DemoPlaceholder className="absolute inset-x-(--density-10) inset-y-(--density-4) rounded-(--radius-control)" />
+        </View>
       ))}
     </View>
   )

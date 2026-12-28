@@ -205,7 +205,7 @@
 
 /* The profile picture's place: a circle tinted with the primary colour. */
 .cn-device-profile {
-  @apply border border-primary/30 bg-primary/20;
+  @apply border border-primary-mark/30 bg-primary/20;
 }
 
 /* MARK: Device title bar */
@@ -217,7 +217,7 @@
 }
 
 .cn-device-title-bar-icon {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-device-title-bar-text {

@@ -55,8 +55,8 @@ export function FunnelChartDemo() {
 
   return (
     <Card className="w-full max-w-2xl">
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
+      <CardHeader className="flex flex-row items-start justify-between gap-(--density-gap-16)">
+        <div className="flex flex-col gap-(--density-gap-4)">
           <CardTitle>Sign-up funnel</CardTitle>
           <CardDescription>Acme Inc, {name} cohort</CardDescription>
         </div>

@@ -8,8 +8,11 @@ import { TextMotion } from "@/styles/base-fabricator/ui/text-motion"
 export function TextMotionScramble() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div key={run} className="flex flex-col items-center gap-1 font-mono">
+    <div className="flex flex-col items-center gap-(--density-gap-24)">
+      <div
+        key={run}
+        className="flex flex-col items-center gap-(--density-gap-4) font-mono"
+      >
         <p className="text-2xl font-medium text-foreground tabular-nums">
           <TextMotion effect="scramble" by="character" from="random">
             Deploy 4F2A91C

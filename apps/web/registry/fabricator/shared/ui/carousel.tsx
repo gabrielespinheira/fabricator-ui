@@ -18,6 +18,7 @@ import {
   getCarouselEdges,
   getCarouselFadeRoom,
 } from "@/registry/bases/__base__/lib/carousel-nav-model"
+import { isMotionStill } from "@/registry/bases/__base__/lib/motion-policy"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -103,17 +104,6 @@ function useCarousel() {
   }
 
   return context
-}
-
-// Reduced motion, or a region whose motion is off: moves jump.
-function isMotionStill(element: Element | null | undefined) {
-  if (typeof window === "undefined") return false
-  return (
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    (element != null &&
-      getComputedStyle(element).getPropertyValue("--motion-scale").trim() ===
-        "0")
-  )
 }
 
 function Carousel({
@@ -241,8 +231,17 @@ function Carousel({
       })
       viewport.style.setProperty("--carousel-fade-room", `${room}px`)
     }
+    // The first edges land at once: content waiting past an edge on load
+    // was always there, so its fade and blur don't ease in (data-instant,
+    // held two frames so the first frame's style pass sees it).
+    viewport.setAttribute("data-instant", "")
     updateEdges()
     fitGutter()
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() =>
+        viewport.removeAttribute("data-instant")
+      )
+    })
     api.on("scroll", updateEdges)
     api.on("select", updateEdges)
     api.on("reInit", updateEdges)
@@ -251,6 +250,8 @@ function Carousel({
     api.on("pointerUp", endDrag)
     window.addEventListener("resize", fitGutter)
     return () => {
+      cancelAnimationFrame(frame)
+      viewport.removeAttribute("data-instant")
       api.off("scroll", updateEdges)
       api.off("select", updateEdges)
       api.off("reInit", updateEdges)

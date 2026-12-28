@@ -75,6 +75,9 @@ type QuestionnaireContextValue = {
   activeItemRequired: boolean | null
   activeItemStatus: QuestionnaireItemStatus | null
   advanceOnSelect: boolean
+  /** The question showing is answered by a press alone, so it needs no buttons. */
+  isPressOnly: boolean
+  variant: QuestionnaireVariant
   answers: Readonly<Record<string, QuestionnaireAnswer>>
   definitions: readonly QuestionnaireItemDefinition[] | undefined
   progress: QuestionnaireProgressState
@@ -200,6 +203,9 @@ type QuestionnaireSubmitEvent = Parameters<
   NonNullable<React.ComponentProps<"form">["onSubmit"]>
 >[0]
 
+/** `compact` is a small card for a chat: one line per choice, no radios. */
+type QuestionnaireVariant = "default" | "compact"
+
 type QuestionnaireProps = Omit<
   React.ComponentProps<"form">,
   "defaultValue" | "value"
@@ -215,6 +221,7 @@ type QuestionnaireProps = Omit<
   shortcuts?: QuestionnaireShortcutMode | false
   /** Picking a single choice with the pointer or its keycap moves on, or submits the last. */
   advanceOnSelect?: boolean
+  variant?: QuestionnaireVariant
 }
 
 function Questionnaire({
@@ -233,6 +240,7 @@ function Questionnaire({
   onSubmit,
   ref,
   shortcuts: shortcutsProp = "numbers",
+  variant = "default",
   ...props
 }: QuestionnaireProps) {
   const shortcuts = shortcutsProp || undefined
@@ -482,6 +490,15 @@ function Questionnaire({
     goTo(resolveActiveItem(enabled, defaultItem))
   }
 
+  const activeDefinition = activeItem ? getDefinition(activeItem) : undefined
+  const isPressOnly =
+    variant === "compact" &&
+    advanceOnSelect &&
+    Boolean(activeDefinition?.required) &&
+    !activeDefinition?.multiple &&
+    Boolean(activeDefinition?.choices?.length) &&
+    !getAnswer(answers, activeItem ?? "").input.trim()
+
   const context: QuestionnaireContextValue = {
     activeItem,
     activeItemRequired: activeItem
@@ -491,6 +508,8 @@ function Questionnaire({
       ? getItemStatus(getAnswer(answers, activeItem))
       : null,
     advanceOnSelect,
+    isPressOnly,
+    variant,
     answers,
     definitions: items,
     progress,
@@ -520,12 +539,14 @@ function Questionnaire({
       <form
         ref={mergedRef}
         data-slot="questionnaire"
+        data-variant={variant}
         data-advance-on-select={advanceOnSelect ? "" : undefined}
         data-shortcuts={shortcuts}
         data-direction={direction ?? undefined}
         noValidate={noValidate}
         className={cn(
           "cn-questionnaire flex w-full min-w-0 flex-col",
+          variant === "compact" && "@container/questionnaire",
           className
         )}
         onKeyDownCapture={(event) => {
@@ -573,7 +594,7 @@ function QuestionnaireProgress({
   render,
   ...props
 }: useRender.ComponentProps<"div", QuestionnaireProgressState>) {
-  const { progress } = useQuestionnaire()
+  const { progress, variant } = useQuestionnaire()
   const { current, first, last, total } = progress
   const label = total ? `Question ${current} of ${total}` : undefined
   return useRender({
@@ -601,7 +622,7 @@ function QuestionnaireProgress({
         ),
         children: children ?? (
           <>
-            {total > 1 && (
+            {total > 1 && variant === "default" && (
               <span
                 aria-hidden
                 data-slot="questionnaire-progress-steps"
@@ -623,7 +644,11 @@ function QuestionnaireProgress({
                 ))}
               </span>
             )}
-            <span data-slot="questionnaire-progress-label">{label}</span>
+            <span data-slot="questionnaire-progress-label">
+              {variant === "compact" && total
+                ? `${current} of ${total}`
+                : label}
+            </span>
           </>
         ),
       },
@@ -776,6 +801,7 @@ function QuestionnaireTitle({
   ...props
 }: useRender.ComponentProps<"legend">) {
   const { setTitleId } = useQuestionnaireItem("QuestionnaireTitle")
+  const { progress } = useQuestionnaire()
   const ownId = React.useId()
   const titleId = id ?? ownId
   React.useLayoutEffect(() => {
@@ -785,7 +811,8 @@ function QuestionnaireTitle({
   return useRender({
     defaultTagName: "legend",
     render,
-    state: { slot: "questionnaire-title" },
+    // A compact card keeps room for "1 of 3" beside the title.
+    state: { slot: "questionnaire-title", counted: progress.total > 1 },
     props: mergeProps<"legend">(
       {
         id: titleId,
@@ -1214,7 +1241,10 @@ function QuestionnaireError({
         id: id ?? errorId,
         role: isInvalid ? "alert" : undefined,
         hidden: !isInvalid,
-        className: cn("cn-questionnaire-error text-destructive", className),
+        className: cn(
+          "cn-questionnaire-error text-destructive-text",
+          className
+        ),
         children:
           children ??
           (required
@@ -1230,11 +1260,13 @@ function QuestionnaireActions({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const { isPressOnly } = useQuestionnaire()
   return (
     <div
       data-slot="questionnaire-actions"
       className={cn(
-        "cn-questionnaire-actions grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center",
+        "cn-questionnaire-actions w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center",
+        isPressOnly ? "hidden" : "grid",
         className
       )}
       {...props}
@@ -1446,4 +1478,5 @@ export {
   type QuestionnaireItemDefinition,
   type QuestionnaireItemStatus,
   type QuestionnaireShortcutMode,
+  type QuestionnaireVariant,
 }

@@ -1,19 +1,19 @@
-import dedent from "dedent"
 import {
   type configSchema,
   type RegistryItem,
   registryItemFileSchema,
   registryItemSchema,
-} from "shadcn/schema"
+} from "@fabricator-ui/setup/schema"
+import dedent from "dedent"
+import { Project, ScriptKind, type SourceFile } from "ts-morph"
+import { z } from "zod"
+
 import {
   transformFont,
   transformIcons,
   transformMenu,
   transformRender,
-} from "shadcn/utils"
-import { Project, ScriptKind, type SourceFile } from "ts-morph"
-import { z } from "zod"
-
+} from "@/registry/compiler"
 import {
   buildRegistryBase,
   type DesignSystemConfig,
@@ -21,6 +21,7 @@ import {
   getHeadingFont,
   getInheritedHeadingFontValue,
 } from "@/registry/config"
+import { toFabricatorStylesheet } from "@/registry/fabricator/foundations"
 import { getItemsForBase } from "@/app/(app)/(create)/lib/api"
 
 const { Index } = await import("@/registry/bases/__index__")
@@ -238,7 +239,7 @@ function buildGlobalsCss(
 
   const content = dedent`@import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+${toFabricatorStylesheet({ light: ":root", dark: ".dark" })}
 
   @custom-variant dark (&:is(.dark *));
 

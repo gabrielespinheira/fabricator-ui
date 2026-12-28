@@ -8,26 +8,32 @@ export default function ResizableDemo() {
   return (
     <ResizablePanelGroup
       orientation="horizontal"
-      className="max-w-sm rounded-lg border"
+      className="h-60 max-w-md rounded-(--radius-surface) bg-card shadow-surface-2"
     >
-      <ResizablePanel defaultSize="50%">
-        <div className="flex h-[200px] items-center justify-center p-6">
-          <span className="font-semibold">One</span>
-        </div>
+      <ResizablePanel
+        defaultSize="40%"
+        minSize="20%"
+        className="flex items-center justify-center p-4 type-base font-medium"
+      >
+        Inbox
       </ResizablePanel>
       <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="50%">
+      <ResizablePanel defaultSize="60%" minSize="20%">
         <ResizablePanelGroup orientation="vertical">
-          <ResizablePanel defaultSize="25%">
-            <div className="flex h-full items-center justify-center p-6">
-              <span className="font-semibold">Two</span>
-            </div>
+          <ResizablePanel
+            defaultSize="60%"
+            minSize="20%"
+            className="flex items-center justify-center p-4 type-base font-medium"
+          >
+            Q3 invoice
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize="75%">
-            <div className="flex h-full items-center justify-center p-6">
-              <span className="font-semibold">Three</span>
-            </div>
+          <ResizablePanel
+            defaultSize="40%"
+            minSize="20%"
+            className="flex items-center justify-center p-4 type-base font-medium"
+          >
+            Reply
           </ResizablePanel>
         </ResizablePanelGroup>
       </ResizablePanel>

@@ -1,7 +1,8 @@
 // The React package prefixes class lists it can see: `className`, `cn()`,
 // `cva()` and constants that reach them. A class list anywhere else would ship
 // without styles, so the build fails on one, unless it is listed in
-// package-class-exceptions.json as a string that only looks like classes.
+// package-class-exceptions.json as a string that only looks like classes. A
+// file listed with a reason in place of strings is left out whole.
 
 import path from "node:path"
 import { __unstable__loadDesignSystem } from "@tailwindcss/node"
@@ -40,16 +41,17 @@ export async function findUnprefixedClasses(
       '@import "tailwindcss/theme.css";',
       '@import "tailwindcss/utilities.css";',
       '@import "tw-animate-css";',
-      '@import "shadcn/tailwind.css";',
       getThemeCss(),
       getUtilitiesCss(),
     ].join("\n"),
     { base: web }
   )
-  const listed: Record<string, string[]> = exceptions
+  const listed: Record<string, string[] | string> = exceptions
   const suspects = new Map<string, string[]>()
   for (const [filename, source] of files) {
-    const allowed = new Set(listed[filename] ?? [])
+    const exception = listed[filename] ?? []
+    if (typeof exception === "string") continue
+    const allowed = new Set(exception)
     const lists = stringLiterals(filename, source).filter((text) => {
       const tokens = text.split(/\s+/).filter(Boolean)
       return (

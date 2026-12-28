@@ -1,5 +1,6 @@
 # dependencies
 node_modules
+.turbo
 
 # build output
 dist/
@@ -66,6 +67,7 @@ __screenshots__
 # catalogs under public/r are committed; styles/ keeps its README.
 /apps/web/public/r/styles/
 /apps/web/public/r/native/
+/apps/web/public/r/native-themed/
 /apps/web/public/r/colors/
 /apps/web/registry/base-*/
 /apps/web/registry-*.json
@@ -81,11 +83,13 @@ __screenshots__
 /packages/icons-static/files/
 /packages/icons-static/fill/
 /packages/icons-static/duotone/
+/packages/icons-static/emoji/
 /packages/icons-static/*sprite.svg
 /packages/icons-static/icon-nodes.json
 /packages/icons-static/icon-scales.json
 /packages/icons-static/brand-nodes.json
 /packages/icons-static/tags.json
+/packages/icons-static/emoji.json
 
 # Expo (continuous native generation)
 /demos/react-native/.expo/

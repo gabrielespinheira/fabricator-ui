@@ -16,7 +16,7 @@ import {
 
 export function FolderDemo() {
   return (
-    <div className="grid w-full max-w-lg grid-cols-2 gap-2">
+    <div className="grid w-full max-w-lg grid-cols-2 gap-(--density-gap-8)">
       <Folder variant="glass" className="w-full">
         <FolderPreview>
           <FolderFiles>
@@ -55,8 +55,8 @@ export function FolderDemo() {
             <FolderFile className="p-[4cqw] text-[11cqw] leading-none font-semibold text-(--folder-paper-ink)">
               Aa
             </FolderFile>
-            <FolderFile className="bg-warning" />
-            <FolderFile className="bg-destructive" />
+            <FolderFile className="bg-warning-mark" />
+            <FolderFile className="bg-destructive-mark" />
           </FolderFiles>
           <FolderCover className="justify-end">
             <Badge variant="secondary">v2.1</Badge>

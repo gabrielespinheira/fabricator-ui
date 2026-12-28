@@ -16,7 +16,7 @@
 /* A donut's ring and list stack on a narrow container and sit side by
      side on a wide one. */
 .cn-chart-pie-body {
-  @apply gap-(--density-16) data-list:@md:flex-row data-list:@md:gap-(--density-24);
+  @apply gap-(--density-16) data-list:@md:flex-row data-list:@md:gap-(--density-gap-24);
 }
 
 /* The slice under the pointer lifts out on the glide timing while the

@@ -64,6 +64,7 @@ describe("getComponentGroup", () => {
       "Advanced",
       [
         "kanban",
+        "properties",
         "record-view",
         "device",
         "folder",
@@ -106,6 +107,29 @@ describe("groupComponentPages", () => {
       pages[4],
       pages[3],
     ])
+  })
+
+  it("keeps Canvas's kits and panels under it, and a companion alone on its own", () => {
+    const page = (slug: string) => ({ url: "/docs/components/" + slug })
+    const pages = [
+      "canvas",
+      "canvas-agent",
+      "canvas-automation",
+      "canvas-live",
+      "device",
+    ].map(page)
+    expect(groupComponentPages(pages).flatMap((group) => group.pages)).toEqual(
+      [
+        "canvas",
+        "canvas-automation",
+        "canvas-agent",
+        "canvas-live",
+        "device",
+      ].map(page)
+    )
+    expect(
+      groupComponentPages([page("canvas-live")]).flatMap((group) => group.pages)
+    ).toEqual([page("canvas-live")])
   })
 
   it("returns groups in the fixed order, keeping page order inside each", () => {

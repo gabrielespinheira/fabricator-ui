@@ -1,20 +1,38 @@
 "use client"
 
-import {
-  DEFAULT_PROJECT_SETUP,
-  getSkillSets,
-  hasExpoApp,
-  hasWebApp,
-} from "@fabricator-ui/setup"
+import Link from "next/link"
+import { ConvexIcon, SupabaseIcon } from "@fabricator-ui/icons/brands"
+import { DEFAULT_PROJECT_SETUP, getSkillSets } from "@fabricator-ui/setup"
 
 import {
   BookOpenIcon,
   BotIcon,
   BoxIcon,
+  CalendarClockIcon,
+  CalendarDaysIcon,
+  ChartColumnIcon,
+  CodeXmlIcon,
+  CreditCardIcon,
+  FrameIcon,
   LayersIcon,
+  LayoutGridIcon,
+  ListChecksIcon,
+  LockOpenIcon,
+  type LucideIcon,
+  MailIcon,
+  MessageCircleIcon,
+  MessageSquareIcon,
+  NetworkIcon,
   PaletteIcon,
+  PencilIcon,
+  RocketIcon,
+  SettingsIcon,
   SparklesIcon,
+  UsersIcon,
+  WandSparklesIcon,
+  WorkflowIcon,
 } from "@/lib/site-icons"
+import { cn } from "@/lib/utils"
 import {
   Field,
   FieldContent,
@@ -25,8 +43,13 @@ import { RadioGroup } from "@/styles/base-fabricator/ui/radio-group"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
   ASSISTANTS,
-  isPackageSetup,
-  resolveApps,
+  AUTH_VALUES,
+  type AuthProviderName,
+  type BlockName,
+  BLOCKS,
+  canHaveBlocks,
+  canHaveSignIn,
+  getSignIns,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
 
@@ -41,9 +64,123 @@ import {
 
 type StepProps = {
   choices: SetupChoices
+  isPackage: boolean
   onChange: (patch: Partial<SetupChoices>) => void
   onBack: () => void
   onNext: () => void
+}
+
+const AUTH_ICONS: Record<AuthProviderName, React.ReactNode> = {
+  convex: <ConvexIcon />,
+  supabase: <SupabaseIcon />,
+}
+
+const BLOCK_ICONS: Record<BlockName, LucideIcon> = {
+  "finance-01": ChartColumnIcon,
+  "copilot-01": ListChecksIcon,
+  "board-01": LayoutGridIcon,
+  "calendar-app-01": CalendarDaysIcon,
+  "resource-timeline-01": CalendarClockIcon,
+  "automation-01": WorkflowIcon,
+  "mail-01": MailIcon,
+  "messenger-01": MessageCircleIcon,
+  "assistant-01": MessageSquareIcon,
+  "agent-01": CodeXmlIcon,
+  "studio-01": WandSparklesIcon,
+  "settings-01": SettingsIcon,
+  "members-01": UsersIcon,
+  "billing-01": CreditCardIcon,
+  "onboarding-01": RocketIcon,
+  "diagram-01": NetworkIcon,
+  "whiteboard-01": PencilIcon,
+  "wireframe-01": FrameIcon,
+}
+
+/** Sign-in pages wired to the backend chosen in the Project step. */
+function SignIn({
+  choices,
+  onChange,
+}: Pick<StepProps, "choices" | "onChange">) {
+  const isAvailable = canHaveSignIn(choices)
+  const signIns = getSignIns(choices)
+  return (
+    <StepSection
+      title={isAvailable ? "Sign-in" : "Sign-in: not for Astro or Laravel yet"}
+    >
+      <RadioGroup
+        value={isAvailable ? choices.auth : "none"}
+        onValueChange={(value) => {
+          const auth = AUTH_VALUES.find((candidate) => candidate === value)
+          if (auth) onChange({ auth })
+        }}
+        className={cn(
+          "grid gap-3",
+          signIns.length > 1 ? "md:grid-cols-3" : "sm:grid-cols-2"
+        )}
+      >
+        <ChoiceCard
+          value="none"
+          title="None"
+          description={
+            signIns.length > 0 || !isAvailable
+              ? "Add it later with one command."
+              : "Needs Convex or Supabase, chosen in Project."
+          }
+          icon={<LockOpenIcon />}
+          disabled={!isAvailable}
+        />
+        {signIns.map((provider) => (
+          <ChoiceCard
+            key={provider.value}
+            value={provider.value}
+            title={provider.label}
+            description={provider.description}
+            icon={AUTH_ICONS[provider.value]}
+            disabled={!isAvailable}
+          />
+        ))}
+      </RadioGroup>
+    </StepSection>
+  )
+}
+
+/** The registry's blocks, each a page of the web app. */
+function Pages({ choices, onChange }: Pick<StepProps, "choices" | "onChange">) {
+  const isAvailable = canHaveBlocks(choices)
+  return (
+    <StepSection
+      title={isAvailable ? "Pages" : "Pages: for web apps, but not Laravel"}
+    >
+      <div className="grid grid-cols-2 gap-3 max-sm:**:data-card-icon:hidden md:grid-cols-3">
+        {BLOCKS.map(({ value, label }) => {
+          const Icon = BLOCK_ICONS[value]
+          return (
+            <CheckCard
+              key={value}
+              title={label}
+              icon={<Icon />}
+              checked={isAvailable && choices.blocks.includes(value)}
+              disabled={!isAvailable}
+              onCheckedChange={(checked) =>
+                onChange({
+                  blocks: checked
+                    ? [...choices.blocks, value]
+                    : choices.blocks.filter((block) => block !== value),
+                })
+              }
+            />
+          )
+        })}
+      </div>
+      <Link
+        href="/blocks"
+        target="_blank"
+        className="w-fit text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      >
+        See every block
+      </Link>
+    </StepSection>
+  )
 }
 
 /** `React, Expo and Convex`. */
@@ -95,16 +232,12 @@ function SwitchRow({
 
 export function ExtrasControls({
   choices,
+  isPackage,
   onChange,
   onBack,
   onNext,
 }: StepProps) {
-  const apps = resolveApps(choices)
-  const hasRenderer = hasWebApp(apps)
-  const hasMobile = hasExpoApp(apps)
-  const isNativeOnly = hasMobile && !hasRenderer
   const hasAssistants = choices.assistants.length > 0
-  const isPackage = isPackageSetup(choices)
   const isExisting = choices.project === "existing"
   const stackLabels = getSkillSets({
     ...DEFAULT_PROJECT_SETUP,
@@ -113,48 +246,35 @@ export function ExtrasControls({
 
   return (
     <FieldGroup className="gap-8">
-      {isPackage ? (
+      <SignIn choices={choices} onChange={onChange} />
+      <Pages choices={choices} onChange={onChange} />
+      {isPackage ? null : (
         <StepSection title="Components">
-          <p className="text-[13px] text-muted-foreground">
-            {isNativeOnly
-              ? "Components come from the React Native package."
-              : hasMobile
-                ? "Web and desktop use Base UI. Expo uses the React Native package."
-                : "Base UI is included in the package."}
-          </p>
+          <RadioGroup
+            value={choices.components}
+            onValueChange={(value) => {
+              if (value === "starter" || value === "all") {
+                onChange({ components: value })
+              }
+            }}
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            <ChoiceCard
+              value="starter"
+              title="Start small"
+              description="Add components as you need them."
+              icon={<BoxIcon />}
+            />
+            <ChoiceCard
+              value="all"
+              title="Everything"
+              description="Copy every component in now."
+              icon={<SparklesIcon />}
+            />
+          </RadioGroup>
         </StepSection>
-      ) : (
-        <>
-          <StepSection title="Components">
-            <RadioGroup
-              value={choices.components}
-              onValueChange={(value) => {
-                if (value === "starter" || value === "all") {
-                  onChange({ components: value })
-                }
-              }}
-              className="grid gap-3 sm:grid-cols-2"
-            >
-              <ChoiceCard
-                value="starter"
-                title="Start small"
-                description="Add components as you need them, one command each."
-                icon={<BoxIcon />}
-              />
-              <ChoiceCard
-                value="all"
-                title="Everything"
-                description="Copy every component in now, ready to use."
-                icon={<SparklesIcon />}
-              />
-            </RadioGroup>
-          </StepSection>
-        </>
       )}
-      <StepSection
-        title="AI assistants"
-        description="Pick every assistant you use. Each learns Fabricator UI and the rest of your stack."
-      >
+      <StepSection title="AI assistants">
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {ASSISTANTS.map((assistant) => {
             const Icon = ASSISTANT_ICONS[assistant.value]
@@ -183,11 +303,7 @@ export function ExtrasControls({
           <SwitchRow
             id="skill"
             title="Fabricator UI skill"
-            description={
-              isExisting
-                ? "Teaches them the components, their composition rules and the CLI."
-                : "Teaches them how to choose and compose Fabricator UI components."
-            }
+            description="How to choose and compose components."
             icon={<BookOpenIcon />}
             checked={choices.skill}
             onCheckedChange={(skill) => onChange({ skill })}
@@ -198,8 +314,8 @@ export function ExtrasControls({
             title="Skills for your stack"
             description={
               isExisting
-                ? "Official skills for the frameworks and backend your project uses, from the teams that make them."
-                : `Official skills for ${listLabels(stackLabels)}, from the teams that make them.`
+                ? "Official skills for what your project uses."
+                : `Official skills for ${listLabels(stackLabels)}.`
             }
             icon={<LayersIcon />}
             checked={choices.stackSkills}
@@ -212,15 +328,12 @@ export function ExtrasControls({
       </StepSection>
 
       {isExisting ? null : (
-        <StepSection
-          title="Project docs"
-          description="Written at the project's root, for the people and assistants who work on it."
-        >
+        <StepSection title="Project docs">
           <div className="grid gap-3 sm:grid-cols-2">
             <SwitchRow
               id="design-md"
               title="DESIGN.md"
-              description="Fabricator UI's design guide: layouts, component choices and a review checklist."
+              description="Layouts and component choices."
               icon={<PaletteIcon />}
               checked={choices.designMd}
               onCheckedChange={(designMd) => onChange({ designMd })}
@@ -228,7 +341,7 @@ export function ExtrasControls({
             <SwitchRow
               id="agents-md"
               title="AGENTS.md"
-              description="What every assistant reads first: your stack, where code lives and which skills to load."
+              description="Your stack and where code lives."
               icon={<BotIcon />}
               checked={choices.agentsMd}
               onCheckedChange={(agentsMd) => onChange({ agentsMd })}
@@ -237,11 +350,7 @@ export function ExtrasControls({
         </StepSection>
       )}
 
-      <StepFooter
-        onBack={onBack}
-        onNext={onNext}
-        nextLabel="Review and install"
-      />
+      <StepFooter onBack={onBack} onNext={onNext} />
     </FieldGroup>
   )
 }

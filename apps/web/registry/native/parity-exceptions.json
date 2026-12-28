@@ -114,6 +114,20 @@
   {
     "item": "sidebar",
     "kind": "placeholder",
+    "name": "cn-sidebar-level-main",
+    "reason": "The website's transition of the app's rows as a sub sidebar takes their place. Native moves them with a Reanimated style on the same timing.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "sidebar",
+    "kind": "placeholder",
+    "name": "cn-sub-sidebar-host",
+    "reason": "The website's transition of the sub sidebar coming in. Native moves it with a Reanimated style on the same timing.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "sidebar",
+    "kind": "placeholder",
     "name": "cn-sidebar-shortcut",
     "reason": "A keycap for the toggle's shortcut in a tooltip. React Native has no global key events, so the shortcut can't fire and the tooltip doesn't promise one.",
     "date": "2026-11-04"
@@ -763,35 +777,35 @@
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "slot",
     "name": "event-calendar-event-menu",
     "reason": "On a touch screen a long press picks an editable event up to move it (the engine's gesture), so its menu's actions live in the details sheet and in VoiceOver's actions on the event.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "slot",
     "name": "event-calendar-shortcuts",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts-label",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts-list",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
@@ -1155,25 +1169,11 @@
     "date": "2026-12-08"
   },
   {
-    "item": "sign-in-01",
+    "item": "saas-01",
     "kind": "component",
-    "name": "sign-in-01",
-    "reason": "New web screen block. Its React Native port (providers, Field, InputGroup and the in-form error) follows in its own change; login-01 to login-05 cover native sign-in until then.",
-    "date": "2026-11-17"
-  },
-  {
-    "item": "sign-up-01",
-    "kind": "component",
-    "name": "sign-up-01",
-    "reason": "New web screen block. Its React Native port follows with sign-in-01's; signup-01 to signup-05 cover native sign-up until then.",
-    "date": "2026-11-17"
-  },
-  {
-    "item": "forgot-password-01",
-    "kind": "component",
-    "name": "forgot-password-01",
-    "reason": "New web screen block. Its React Native port follows with the other auth blocks; the steps and rules are pure modules it can reuse.",
-    "date": "2026-11-17"
+    "name": "saas-01",
+    "reason": "New web block that combines thirteen apps in one App Shell. Its React Native port waits for the native Code Editor and for a tab layout of the apps designed for touch.",
+    "date": "2026-12-26"
   },
   {
     "item": "finance-01",
@@ -1218,6 +1218,13 @@
     "date": "2026-11-17"
   },
   {
+    "item": "resource-timeline-01",
+    "kind": "component",
+    "name": "resource-timeline-01",
+    "reason": "New web booking block. The native Resource Timeline and Event Calendar it needs exist; its React Native screen is still to be built.",
+    "date": "2026-12-24"
+  },
+  {
     "item": "calendar-app-01",
     "kind": "component",
     "name": "calendar-app-01",
@@ -1242,7 +1249,7 @@
     "item": "automation-01",
     "kind": "component",
     "name": "automation-01",
-    "reason": "New web automation block on App Shell and Canvas. Canvas and Canvas Layout have native versions it can compose; its React Native port waits for a phone composition of the step panel and the step library as sheets. Its run path and edits are pure modules it can reuse.",
+    "reason": "New web automation block on App Shell and Canvas. The demo app has the phone composition, with the step panel and the step library as sheets; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
     "date": "2026-11-27"
   },
   {
@@ -1358,20 +1365,6 @@
     "date": "2026-11-25"
   },
   {
-    "item": "canvas-engine",
-    "kind": "slot",
-    "name": "canvas-guide",
-    "reason": "Native snaps a dropped node to its neighbours and the grid at the drop rather than drawing live guide lines while it moves, so there's no guide element.",
-    "date": "2026-11-27"
-  },
-  {
-    "item": "canvas-engine",
-    "kind": "placeholder",
-    "name": "cn-canvas-guide",
-    "reason": "The style of the live guide lines native doesn't draw; see the canvas-guide slot.",
-    "date": "2026-11-27"
-  },
-  {
     "item": "skeleton",
     "kind": "look",
     "name": "loader",
@@ -1474,13 +1467,6 @@
     "kind": "component",
     "name": "record-view-parts",
     "reason": "A part of the web Record View, installed with it beside its other UI files. React Native ships Record View with its own parts, checked as record-view.",
-    "date": "2026-12-02"
-  },
-  {
-    "item": "canvas-commands",
-    "kind": "component",
-    "name": "canvas-commands",
-    "reason": "A part of the web Canvas, installed with it beside its other UI files. React Native ships Canvas with its own parts, checked as canvas.",
     "date": "2026-12-02"
   },
   {
@@ -2233,6 +2219,272 @@
     "date": "2026-12-12"
   },
   {
+    "item": "event-calendar-event",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "EventCalendarEventMenu",
+    "reason": "The right-click menu, whose actions live in the details sheet and in VoiceOver's actions on native, where a long press picks an event up.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "TEXT_FIELDS",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "findEventElement",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "describeEventTime",
+    "reason": "Writes the live region's text while an event is dragged; native shows the times on a label beside the event and speaks the result.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "prop",
+    "name": "panelSide",
+    "reason": "Picks the side of the event a popover opens on; native opens details in a sheet on phones and lets the popover place itself on tablets.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "prop",
+    "name": "shortcuts",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "slot",
+    "name": "resource-timeline-drag-preview",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-content",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-label",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-time",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-title",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-event",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-edge",
+    "reason": "A pointer's resize handle. On touch, holding within 18 points of an event's end picks up that end instead of the event, so no handle is drawn.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "prop",
+    "name": "menuGateRef",
+    "reason": "Wiring between the grid and the right-click menu, which native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "prop",
+    "name": "onMenuTarget",
+    "reason": "Wiring between the grid and the right-click menu, which native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "prop",
+    "name": "onEdit",
+    "reason": "Opens the form from the keyboard; native opens it from the details sheet and from VoiceOver's actions.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "slot",
+    "name": "resource-timeline-more-list",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-more-item",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-more-list",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-more-time",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-resource-dot",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-wash",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-body",
+    "reason": "Layout of the website's single scroller, where sticky cells hold the names. Native nests a horizontal scroll view of time beside a fixed column of names.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-canvas",
+    "reason": "Layout of the website's single scroller, where sticky cells hold the names. Native nests a horizontal scroll view of time beside a fixed column of names.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-lines",
+    "reason": "Layout of the website's single scroller, where sticky cells hold the names. Native nests a horizontal scroll view of time beside a fixed column of names.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-probe",
+    "reason": "The website measures density tokens from this hidden element; native reads them from the theme.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "export",
+    "name": "TimelineRow",
+    "reason": "The website draws names and time in one row element. Native draws them in separate scroll views, as TimelineNames and TimelineLane.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "export",
+    "name": "getStretchStyle",
+    "reason": "A CSS calculation over the slot width; native positions events in points.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-bars",
+    "reason": "Layout of the website's single row element; native draws the name and the time of a row in separate scroll views.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-row",
+    "reason": "Layout of the website's single row element; native draws the name and the time of a row in separate scroll views.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-cursor",
+    "reason": "The keyboard cursor. React Native views get no key events.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-content",
+    "reason": "A summary bar's text. Native draws a parent row's summary as a plain bar.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-label",
+    "reason": "A summary bar's text. Native draws a parent row's summary as a plain bar.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-toggle",
+    "reason": "On native the whole name is the toggle, so its chevron is a plain icon, not a button.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-toggle-icon",
+    "reason": "On native the whole name is the toggle, so its chevron is a plain icon, not a button.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-header",
+    "kind": "component",
+    "name": "resource-timeline-header",
+    "reason": "The website's two tiers of time headings, in a file of their own. Native draws them inside resource-timeline-grid, which moves them with the scroll on the UI thread.",
+    "date": "2026-12-24"
+  },
+  {
     "item": "drawer",
     "kind": "look",
     "name": "drawer-inset",
@@ -2264,7 +2516,7 @@
     "item": "input-group",
     "kind": "look",
     "name": "keycap-corner",
-    "reason": "The website gives a Kbd inside an addon --radius-addon-key, concentric with the frame, through a child selector. React Native has no selector to reach a Kbd inside the addon, so it keeps the mark corner. The two agree in Rounded and Squircle at every density; in Pill the native keycap is up to 4pt squarer.",
+    "reason": "The website gives a Kbd inside an addon --radius-addon-key, concentric with the frame, through a child selector. React Native has no selector to reach a Kbd inside the addon, so it keeps the mark corner. The two agree at every size but Extra large, where the native keycap is under 1pt squarer.",
     "date": "2026-12-13"
   },
   {
@@ -2637,5 +2889,1146 @@
     "name": "cn-text-tone-inherit",
     "reason": "The website sets `color: inherit`. React Native has no cascade: `tone=\"inherit\"` adds no colour class, so the text keeps the colour its control passes down through TextStyle.",
     "date": "2026-12-21"
+  },
+  {
+    "item": "app-nav",
+    "kind": "placeholder",
+    "name": "cn-app-nav-text",
+    "reason": "The website trims a row's label to its cap height, and this lifts the trim for a row with a second line. Native text has no trim to lift.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "app-nav",
+    "kind": "placeholder",
+    "name": "cn-app-nav-more",
+    "reason": "It mutes the row until a pointer is over it and hides it on the icon rail. Native has no hover and leaves the row out on the rail in the component.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "tab-strip",
+    "kind": "slot",
+    "name": "app-shell-panel",
+    "reason": "The website looks for the panel around a strip to decide which strip answers a tab shortcut. React Native has no global key events.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "prop",
+    "name": "labelProps",
+    "reason": "Internal to the website's file: the props its label and control hand to a `for`/`id` pair. A native label focuses its control through FieldContext, so there are none.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "prop",
+    "name": "row",
+    "reason": "Internal to the website's file: the props its label and control hand to a `for`/`id` pair. A native label focuses its control through FieldContext, so there are none.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "slot",
+    "name": "control-reset-dot",
+    "reason": "The website's dot turns into the reset arrow under a pointer. A finger has no hover, so the arrow itself marks a changed value.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "placeholder",
+    "name": "cn-control-reset-dot",
+    "reason": "The style of the dot that a pointer turns into the reset arrow. Native shows the arrow.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "prop",
+    "name": "label",
+    "reason": "Declared again in the website's color file for its own × and image row. Native imports both from control-file, where they are declared.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "prop",
+    "name": "onUpload",
+    "reason": "Declared again in the website's color file for its own × and image row. Native imports both from control-file, where they are declared.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "slot",
+    "name": "control-clear",
+    "reason": "Drawn by the shared ControlClear, ControlInput and ControlUnit, which carry the slot in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "slot",
+    "name": "control-input",
+    "reason": "Drawn by the shared ControlClear, ControlInput and ControlUnit, which carry the slot in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "slot",
+    "name": "control-unit",
+    "reason": "Drawn by the shared ControlClear, ControlInput and ControlUnit, which carry the slot in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-clear",
+    "reason": "Styled by the shared ControlClear, ControlInput and ControlUnit in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-input",
+    "reason": "Styled by the shared ControlClear, ControlInput and ControlUnit in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-unit",
+    "reason": "Styled by the shared ControlClear, ControlInput and ControlUnit in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-color",
+    "reason": "The website dims the disabled color field here. Every native field dims in ControlField.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-picker-loading",
+    "reason": "Holds the picker's height while the website loads its code. A native bundle already has it.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-file",
+    "kind": "placeholder",
+    "name": "cn-control-unit",
+    "reason": "A file's size is drawn by the shared ControlUnit, which carries the class.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-layout",
+    "kind": "placeholder",
+    "name": "cn-control-menu",
+    "reason": "Gives the website's menu the panel's density. Native Select reads density from context.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "slot",
+    "name": "control-clear",
+    "reason": "Drawn by the shared ControlClear, which carries the slot in control-file.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "placeholder",
+    "name": "cn-control-clear",
+    "reason": "Styled by the shared ControlClear in control-file.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "placeholder",
+    "name": "cn-control-group-empty",
+    "reason": "An empty list's line has its own class on native, since a Text takes its type from it.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "placeholder",
+    "name": "cn-control-menu",
+    "reason": "Gives the website's menu the panel's density. Native DropdownMenu reads density from context.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-curve-arm",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-curve-guide",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-curve-line",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-mark-line",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-mark",
+    "reason": "The small curve in a closed control has its own class on native, without the icon tile's fill to undo.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "slot",
+    "name": "control-input",
+    "reason": "Drawn by the shared ControlInput and ControlUnit, which carry the slot in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "slot",
+    "name": "control-unit",
+    "reason": "Drawn by the shared ControlInput and ControlUnit, which carry the slot in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "placeholder",
+    "name": "cn-control-input",
+    "reason": "Styled by the shared ControlInput and ControlUnit in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "placeholder",
+    "name": "cn-control-unit",
+    "reason": "Styled by the shared ControlInput and ControlUnit in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "button",
+    "kind": "slot",
+    "name": "button-spinner",
+    "reason": "Drawn by LabelSpinner in lib/loading-label, which every native control that loads in its label's place shares. It carries the slot.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "button",
+    "kind": "placeholder",
+    "name": "cn-button-spinner",
+    "reason": "The class fades the website's spinner in. LabelSpinner fades it in with Reanimated, on the look's feedback motion.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-text",
+    "kind": "slot",
+    "name": "button-spinner",
+    "reason": "Drawn by LabelSpinner in lib/loading-label, which every native control that loads in its label's place shares. It carries the slot.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-text",
+    "kind": "placeholder",
+    "name": "cn-button-spinner",
+    "reason": "The class fades the website's spinner in. LabelSpinner fades it in with Reanimated, on the look's feedback motion.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-file",
+    "kind": "placeholder",
+    "name": "cn-control-file-mark",
+    "reason": "The class sizes the icon in the mark's place. Native icons take their size and stroke as props, from useMarkIcon.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "context-window",
+    "kind": "placeholder",
+    "name": "cn-context-window-skeleton",
+    "reason": "The website lays a bar over a figure's own hidden text. React Native can't place a view over part of a Text, so each bar has its figure's size: cn-context-window-skeleton-total, -label and -value.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "markdown-image",
+    "kind": "component",
+    "name": "markdown-image",
+    "reason": "The web Markdown's image, a client part of its own because Markdown renders in Server Components. React Native draws the same image inside Markdown, checked as markdown.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "prop",
+    "name": "compactTiers",
+    "reason": "The website's server draws the placeholder before anything knows its width, so it carries the header's height for a phone too. A native app has no server drawing, and its timeline measures itself as it mounts.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "select",
+    "kind": "slot",
+    "name": "select-list",
+    "reason": "The website's list scrolls inside the popup, between its scroll arrows. Native rows scroll in a ScrollView, which needs no arrows.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "select",
+    "kind": "placeholder",
+    "name": "cn-select-list",
+    "reason": "The padding and scroll padding of the website's scrolling list. Native keeps the padding on cn-select-content.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "canvas-agent",
+    "kind": "placeholder",
+    "name": "cn-canvas-proposal-all",
+    "reason": "The website's bar swaps words for icons by its container's width. Native picks the icon or the words from the canvas's measured width, so there is no class to hide either.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-agent",
+    "kind": "placeholder",
+    "name": "cn-canvas-proposal-settle",
+    "reason": "The website's bar swaps words for icons by its container's width. Native picks the icon or the words from the canvas's measured width, so there is no class to hide either.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-agent",
+    "kind": "demo",
+    "name": "kind.remove",
+    "reason": "The icon of a change that deletes, and of one already accepted or left out. Both come from what the agent proposed and what someone did with it, so no prop in the demo names them.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-agent",
+    "kind": "demo",
+    "name": "kind.settled",
+    "reason": "The icon of a change that deletes, and of one already accepted or left out. Both come from what the agent proposed and what someone did with it, so no prop in the demo names them.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-automation",
+    "kind": "placeholder",
+    "name": "cn-canvas-node-output",
+    "reason": "The colour of the result line. React Native text doesn't inherit colour from its View, so it sits on cn-canvas-node-output-text.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-commands",
+    "kind": "prop",
+    "name": "getRoot",
+    "reason": "It gives the popup an element of the page to keep focus in. Native pickers are a sheet or a dialog, which hold focus themselves.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-commands",
+    "kind": "placeholder",
+    "name": "cn-canvas-picker-popup",
+    "reason": "The width of the popup that opens at the pointer. Native pickers are a sheet on phones and the command dialog on tablets, which set their own.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-commands",
+    "kind": "placeholder",
+    "name": "cn-canvas-picker-refusal",
+    "reason": "Why a row can't be picked, at the row's end. A phone's row has no room beside its name, so native writes the reason under it with the description's class.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-context",
+    "kind": "export",
+    "name": "CanvasTabStop",
+    "reason": "The canvas is one Tab stop on a page, moved between nodes with the arrow keys. React Native has no tab order to rove.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-context",
+    "kind": "export",
+    "name": "CanvasTabStopContext",
+    "reason": "The canvas is one Tab stop on a page, moved between nodes with the arrow keys. React Native has no tab order to rove.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-diagram",
+    "kind": "placeholder",
+    "name": "cn-canvas-diagram-shape-icon",
+    "reason": "CSS strokes on the shape's own path. react-native-svg takes the same pen as attributes.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "export",
+    "name": "CanvasEdgeContext",
+    "reason": "Turns a line of ours into one React Flow draws and back. Native draws its own lines, so nothing is converted.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "export",
+    "name": "CanvasEdgeSetup",
+    "reason": "Turns a line of ours into one React Flow draws and back. Native draws its own lines, so nothing is converted.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "export",
+    "name": "CanvasEdgeState",
+    "reason": "Turns a line of ours into one React Flow draws and back. Native draws its own lines, so nothing is converted.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "export",
+    "name": "readEnd",
+    "reason": "Turns a line of ours into one React Flow draws and back. Native draws its own lines, so nothing is converted.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "export",
+    "name": "toEngineEdge",
+    "reason": "Turns a line of ours into one React Flow draws and back. Native draws its own lines, so nothing is converted.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "export",
+    "name": "toOwnEdge",
+    "reason": "Turns a line of ours into one React Flow draws and back. Native draws its own lines, so nothing is converted.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "export",
+    "name": "useEdgeSetup",
+    "reason": "Turns a line of ours into one React Flow draws and back. Native draws its own lines, so nothing is converted.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "slot",
+    "name": "canvas-edge-bends",
+    "reason": "Elements of the page's SVG that take the pointer. Native draws every line in shared react-native-svg layers and finds what a finger is on by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "slot",
+    "name": "canvas-edge-grip",
+    "reason": "Elements of the page's SVG that take the pointer. Native draws every line in shared react-native-svg layers and finds what a finger is on by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "slot",
+    "name": "canvas-edge-line",
+    "reason": "Elements of the page's SVG that take the pointer. Native draws every line in shared react-native-svg layers and finds what a finger is on by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "slot",
+    "name": "canvas-edge-marker",
+    "reason": "Elements of the page's SVG that take the pointer. Native draws every line in shared react-native-svg layers and finds what a finger is on by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-edge-bend",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-edge-bends",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-edge-grip",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-edge-highlight",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-edge-hit",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-edge-line",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-grip-dot",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-grip-hit",
+    "reason": "CSS on the page's SVG lines, their grips and what a pointer can hit. Native gives react-native-svg the same colours and widths as attributes, and finds a touch by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "export",
+    "name": "CanvasEdgeComponent",
+    "reason": "React Flow's own types for a node and a line, and the page's pointer query. Native has its own engine, and every pointer there is a finger unless the gesture says otherwise.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "export",
+    "name": "CanvasEngineNode",
+    "reason": "React Flow's own types for a node and a line, and the page's pointer query. Native has its own engine, and every pointer there is a finger unless the gesture says otherwise.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "export",
+    "name": "useIsCoarse",
+    "reason": "React Flow's own types for a node and a line, and the page's pointer query. Native has its own engine, and every pointer there is a finger unless the gesture says otherwise.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "slot",
+    "name": "canvas-reason",
+    "reason": "Why a line can't land there. Native draws it with the gestures, in canvas-gestures, above the finger.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "placeholder",
+    "name": "cn-canvas-background",
+    "reason": "The grid. Native draws it in a file of its own, canvas-background, with the same classes.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "placeholder",
+    "name": "cn-canvas-background-pattern",
+    "reason": "The grid. Native draws it in a file of its own, canvas-background, with the same classes.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "placeholder",
+    "name": "cn-canvas-reason",
+    "reason": "The style of the reason beside the pointer. Native draws it in canvas-gestures with the same class.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "placeholder",
+    "name": "cn-canvas-highlight",
+    "reason": "Blends a highlighter with what it's drawn over. Native sets mixBlendMode on the node, which Uniwind has no class for.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-export",
+    "kind": "placeholder",
+    "name": "cn-canvas-image-words",
+    "reason": "Hide or clip words by the size of their container. Native picks them from the node's measured size and with numberOfLines.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-export",
+    "kind": "placeholder",
+    "name": "cn-canvas-link-site",
+    "reason": "Hide or clip words by the size of their container. Native picks them from the node's measured size and with numberOfLines.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-gestures",
+    "kind": "export",
+    "name": "CanvasGestures",
+    "reason": "The page's pointer listeners. Native gestures run on the UI thread in the canvas's surface.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-gestures",
+    "kind": "prop",
+    "name": "getRoot",
+    "reason": "The element the page's listeners sit on, and whether a wheel pans. Native has neither.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-gestures",
+    "kind": "prop",
+    "name": "isScrollPan",
+    "reason": "The element the page's listeners sit on, and whether a wheel pans. Native has neither.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-gestures",
+    "kind": "placeholder",
+    "name": "cn-canvas-sketch-box",
+    "reason": "CSS strokes on what's being drawn. react-native-svg takes them as attributes, set on the UI thread.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-gestures",
+    "kind": "placeholder",
+    "name": "cn-canvas-sketch-line",
+    "reason": "CSS strokes on what's being drawn. react-native-svg takes them as attributes, set on the UI thread.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-gestures",
+    "kind": "placeholder",
+    "name": "cn-canvas-sketch-stroke",
+    "reason": "CSS strokes on what's being drawn. react-native-svg takes them as attributes, set on the UI thread.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "slot",
+    "name": "canvas-live-layer",
+    "reason": "One layer over the page's nodes and lines. Native draws pointers, rings and pins straight into the canvas's surface.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-live-layer",
+    "reason": "The layer pointers sit on, their size against the zoom, the arrow's pen and letters drawn by CSS. Native scales them on the UI thread, draws the arrow with react-native-svg and writes the letters as text.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-cursor-arrow",
+    "reason": "The layer pointers sit on, their size against the zoom, the arrow's pen and letters drawn by CSS. Native scales them on the UI thread, draws the arrow with react-native-svg and writes the letters as text.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-cursor-mark",
+    "reason": "The layer pointers sit on, their size against the zoom, the arrow's pen and letters drawn by CSS. Native scales them on the UI thread, draws the arrow with react-native-svg and writes the letters as text.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-initials",
+    "reason": "The layer pointers sit on, their size against the zoom, the arrow's pen and letters drawn by CSS. Native scales them on the UI thread, draws the arrow with react-native-svg and writes the letters as text.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-person",
+    "reason": "The rim of an avatar in its person's colour, drawn as a pseudo-element on the website. Native has a View for it, cn-canvas-person-rim.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-comment-field",
+    "reason": "A thread is a popover beside its pin on the website, with a menu that shows on hover. Native opens it in a sheet, with its menu always in view.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-comment-more",
+    "reason": "A thread is a popover beside its pin on the website, with a menu that shows on hover. Native opens it in a sheet, with its menu always in view.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-live",
+    "kind": "placeholder",
+    "name": "cn-canvas-thread-popover",
+    "reason": "A thread is a popover beside its pin on the website, with a menu that shows on hover. Native opens it in a sheet, with its menu always in view.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-menus",
+    "kind": "export",
+    "name": "returnFocus",
+    "reason": "Give the page's focus back to the canvas after a menu, and listen to its keys. Native menus return focus themselves, and hardware keys arrive in canvas-gestures.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-menus",
+    "kind": "export",
+    "name": "useCanvasKeys",
+    "reason": "Give the page's focus back to the canvas after a menu, and listen to its keys. Native menus return focus themselves, and hardware keys arrive in canvas-gestures.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "export",
+    "name": "useHandleState",
+    "reason": "What a handle knows from React Flow, and telling React Flow a handle moved. Native handles register with the canvas themselves.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "export",
+    "name": "usePortsMoved",
+    "reason": "What a handle knows from React Flow, and telling React Flow a handle moved. Native handles register with the canvas themselves.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "placeholder",
+    "name": "cn-canvas-shape-detail",
+    "reason": "CSS on a shape's SVG paths. react-native-svg takes the same colours and widths as attributes, and a touch is tested against the outline.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "placeholder",
+    "name": "cn-canvas-shape-hit",
+    "reason": "CSS on a shape's SVG paths. react-native-svg takes the same colours and widths as attributes, and a touch is tested against the outline.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "placeholder",
+    "name": "cn-canvas-shape-path",
+    "reason": "CSS on a shape's SVG paths. react-native-svg takes the same colours and widths as attributes, and a touch is tested against the outline.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node-view",
+    "kind": "export",
+    "name": "CanvasConnecting",
+    "reason": "Whether React Flow is drawing a line. Native keeps it in the surface's shared values.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node-view",
+    "kind": "export",
+    "name": "CanvasConnectingContext",
+    "reason": "Whether React Flow is drawing a line. Native keeps it in the surface's shared values.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node-view",
+    "kind": "slot",
+    "name": "canvas-line-start",
+    "reason": "With the connector in hand, an invisible handle covers the website's nodes. Native starts the line from the touch, with no element in between.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node-view",
+    "kind": "placeholder",
+    "name": "cn-canvas-line-start",
+    "reason": "Invisible targets over a node for the pointer, and the outline of a shape being joined. Native finds the target by geometry and draws its outline with react-native-svg.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node-view",
+    "kind": "placeholder",
+    "name": "cn-canvas-side-target",
+    "reason": "Invisible targets over a node for the pointer, and the outline of a shape being joined. Native finds the target by geometry and draws its outline with react-native-svg.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node-view",
+    "kind": "placeholder",
+    "name": "cn-canvas-drop-outline",
+    "reason": "Invisible targets over a node for the pointer, and the outline of a shape being joined. Native finds the target by geometry and draws its outline with react-native-svg.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-panels",
+    "kind": "export",
+    "name": "LIBRARY_MIME",
+    "reason": "The page's drag and drop, which carries a library entry by its MIME type. Native drags the row itself.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-panels",
+    "kind": "export",
+    "name": "LIBRARY_PART_MIME",
+    "reason": "The page's drag and drop, which carries a library entry by its MIME type. Native drags the row itself.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-panels",
+    "kind": "export",
+    "name": "getDroppedEntry",
+    "reason": "The page's drag and drop, which carries a library entry by its MIME type. Native drags the row itself.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-panels",
+    "kind": "slot",
+    "name": "canvas-controls-zoom",
+    "reason": "The zoom buttons, hidden by CSS on a narrow canvas with tools. Native leaves them out.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-panels",
+    "kind": "placeholder",
+    "name": "cn-canvas-controls-zoom",
+    "reason": "The style of the website's zoom buttons as a group; see the canvas-controls-zoom slot.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-panels",
+    "kind": "placeholder",
+    "name": "cn-canvas-controls-step",
+    "reason": "Hides the zoom in and out buttons on a narrow touch canvas with CSS. Native leaves them out.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-tools",
+    "kind": "slot",
+    "name": "toolbar-toggle-item",
+    "reason": "The website names the slot again because a tooltip around the button replaces it. Native's toolbar item has it already.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-tools",
+    "kind": "placeholder",
+    "name": "cn-canvas-tool",
+    "reason": "The dot under a tool that stays in hand is a pseudo-element on the website. Native has a View for it, cn-canvas-tool-kept.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-whiteboard",
+    "kind": "placeholder",
+    "name": "cn-canvas-ink-drawing",
+    "reason": "CSS on a stroke's SVG path. Native draws it with cn-canvas-ink-line, and a touch is tested against the stroke's points.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-whiteboard",
+    "kind": "placeholder",
+    "name": "cn-canvas-ink-hit",
+    "reason": "CSS on a stroke's SVG path. Native draws it with cn-canvas-ink-line, and a touch is tested against the stroke's points.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-wireframe",
+    "kind": "slot",
+    "name": "canvas-node",
+    "reason": "The website draws a screen's node itself so its ring can follow the device. Native's CanvasNode has the slot already.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-wireframe",
+    "kind": "placeholder",
+    "name": "cn-canvas-prototype-device",
+    "reason": "CSS that scales a device from its corner, fades a page in, keeps it clear of the clock and stops the browser scrolling. Native does each with styles and Reanimated.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-wireframe",
+    "kind": "placeholder",
+    "name": "cn-canvas-prototype-screen",
+    "reason": "CSS that scales a device from its corner, fades a page in, keeps it clear of the clock and stops the browser scrolling. Native does each with styles and Reanimated.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-wireframe",
+    "kind": "placeholder",
+    "name": "cn-canvas-screen-device",
+    "reason": "CSS that scales a device from its corner, fades a page in, keeps it clear of the clock and stops the browser scrolling. Native does each with styles and Reanimated.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-wireframe",
+    "kind": "placeholder",
+    "name": "cn-canvas-screen-page",
+    "reason": "CSS that scales a device from its corner, fades a page in, keeps it clear of the clock and stops the browser scrolling. Native does each with styles and Reanimated.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-wireframe",
+    "kind": "placeholder",
+    "name": "cn-canvas-screen-parts",
+    "reason": "CSS that scales a device from its corner, fades a page in, keeps it clear of the clock and stops the browser scrolling. Native does each with styles and Reanimated.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "diagram-01",
+    "kind": "component",
+    "name": "diagram-01",
+    "reason": "New web diagram block on App Shell and Canvas. The demo app has the phone composition, with the inspector, the library and the file menu as sheets; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "whiteboard-01",
+    "kind": "component",
+    "name": "whiteboard-01",
+    "reason": "New web whiteboard block on App Shell and Canvas. The demo app has the phone composition; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "wireframe-01",
+    "kind": "component",
+    "name": "wireframe-01",
+    "reason": "New web wireframe block on App Shell and Canvas. The demo app has the phone composition; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-connection",
+    "reason": "The style of the line being dragged. Native draws it with the gestures, in react-native-svg, with the same colours as attributes.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "slot",
+    "name": "canvas-guide",
+    "reason": "An element per alignment guide. Native draws them all as one react-native-svg path that follows the drag on the UI thread.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "placeholder",
+    "name": "cn-canvas-guide",
+    "reason": "The style of the website's guides; see the canvas-guide slot.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-node-view",
+    "kind": "placeholder",
+    "name": "cn-canvas-side",
+    "reason": "The website's dot on each side is a button with its own hit area. Native draws the dot, cn-canvas-side-dot, and finds a touch near it by geometry.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-popup-triggers",
+    "kind": "component",
+    "name": "canvas-popup-triggers",
+    "reason": "The website's canvas loads its menus and tooltips after the graph, to keep a page's first load small. A native app ships with all of its code, so its bars open them directly.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-popups",
+    "kind": "component",
+    "name": "canvas-popups",
+    "reason": "The website's canvas loads its menus and tooltips after the graph, to keep a page's first load small. A native app ships with all of its code, so its bars open them directly.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "code-editor",
+    "kind": "component",
+    "name": "code-editor",
+    "reason": "New web component on the browser's text area: colours are drawn under it at the same metrics, which React Native's TextInput can't promise. The rules are shared code (lib/code-editor-model.ts); a native version needs its own text view, like the Editor's.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "export",
+    "name": "EditorBlockHandle",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "export",
+    "name": "EditorSlashMenu",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-block-add",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-block-grip",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-block-handle",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-drag-ghost",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-drop-line",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-menu-heading",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-slash-item",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-slash-menu",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-block-handle",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-block-handle-button",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-drag-ghost",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-drop-line",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-menu-heading",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "export",
+    "name": "MarkdownCallout",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "slot",
+    "name": "markdown-callout",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "placeholder",
+    "name": "cn-markdown-callout",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "placeholder",
+    "name": "cn-markdown-callout-icon",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "landing-01",
+    "kind": "component",
+    "name": "landing-01",
+    "reason": "A CRM landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "landing-02",
+    "kind": "component",
+    "name": "landing-02",
+    "reason": "A bank landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "landing-03",
+    "kind": "component",
+    "name": "landing-03",
+    "reason": "A trip planner landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "chain-of-thought",
+    "kind": "placeholder",
+    "name": "cn-agent-line-enter",
+    "reason": "A line's fade in is a CSS animation on the website; native lines enter through Reanimated, in the source.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-answer",
+    "reason": "On the website the answer holds the gap above it and drops it as a first child. React Native has no first-child variant, so the work holds the gap under it (cn-thread-work).",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-activity-pie",
+    "reason": "The plan's progress is a conic gradient on the website; React Native draws the slice with react-native-svg.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-activity-request",
+    "reason": "The list opens in a sheet, away from the conversation. While a request waits out of sight, the line scrolls to it instead of drawing it twice.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-user-actions-row",
+    "reason": "The website floats Copy and Edit over the gap under a message for a pointer; on touch a press gives them their own row.",
+    "date": "2026-12-27"
   }
 ]

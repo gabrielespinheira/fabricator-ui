@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "check": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '@fabricator-ui/demo-*' typecheck test && bun run test && bun run --cwd react-native typecheck",
+    "check": "bun run --sequential --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '@fabricator-ui/demo-*' typecheck test && bun run test && bun run --cwd react-native typecheck",
     "test": "bun test --isolate ./react-native/src ./react-native/scripts",
     "react": "bun run --cwd react dev",
     "react:build": "bun run --cwd react build",

@@ -1,8 +1,8 @@
 /**
- * A small npm registry for the end-to-end tests: the icon packages and
- * editor-native come from tarballs of the workspace packages, everything else
- * from npm. So the tests install the packages this checkout builds, published
- * or not.
+ * A small npm registry for the end-to-end tests: the icon packages,
+ * editor-native and sweep-native come from tarballs of the workspace packages,
+ * everything else from npm. So the tests install the packages this checkout
+ * builds, published or not.
  *
  *   bun ./src/local-npm.ts <port> <tarball> [<tarball>…]
  */
@@ -50,6 +50,9 @@ for (const file of packageArgs) {
 
 Bun.serve({
   port: Number(port),
+  // An empty cache asks npm for a thousand packages at once. At the default 10
+  // seconds some are cut off, and `bun install` waits for them forever.
+  idleTimeout: 255,
   async fetch(request) {
     const { pathname, search } = new URL(request.url)
     const local = packages.get(decodeURIComponent(pathname).slice(1))

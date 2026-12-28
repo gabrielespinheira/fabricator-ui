@@ -5,7 +5,7 @@ import { ButtonGroup } from "@/styles/base-fabricator/ui/button-group"
 
 export default function ButtonGroupSize() {
   return (
-    <div className="flex flex-col items-start gap-8">
+    <div className="flex flex-col items-start gap-(--density-gap-32)">
       <ButtonGroup>
         <Button variant="outline" size="sm">
           Small

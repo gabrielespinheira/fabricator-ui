@@ -6,25 +6,32 @@
 import {
   COLOR_ROLES,
   type ColorRole,
-  ROLE_DEFAULTS,
-  sameRoleColor,
+  roleSeeds,
 } from "@/registry/fabricator/color-roles"
 import {
   DEFAULT_DENSITY,
   type DensityName,
 } from "@/registry/fabricator/density"
+import {
+  DEFAULT_ICON_STYLE,
+  type IconStyle,
+} from "@/registry/fabricator/icon-style"
 import { DEFAULT_LOADER, type LoaderName } from "@/registry/fabricator/loader"
 import {
   DEFAULT_LOOK,
   type FabricatorLook,
   type LookMotion,
-  type LookShape,
+  type LookRadius,
   lookToSearchParams,
   parseLook,
 } from "@/registry/fabricator/look"
 import { DEFAULT_MOTION_SPEED } from "@/registry/fabricator/motion"
-import { DEFAULT_RADIUS_SHAPE } from "@/registry/fabricator/radius"
-import { isNeutralTint } from "@/registry/fabricator/surface-tint"
+import { DEFAULT_RADIUS_SIZE } from "@/registry/fabricator/radius"
+import {
+  DEFAULT_SPINNER,
+  type SpinnerName,
+} from "@/registry/fabricator/spinner"
+import { surfaceVariables } from "@/registry/fabricator/surface-tint"
 import { DEFAULT_TYPEFACE, type Typeface } from "@/registry/fabricator/typeface"
 
 /** A resolved theme: every field set, colours as hue and chroma. */
@@ -34,17 +41,23 @@ export type Theme = FabricatorLook
  * What a project writes in `fabricator.theme.ts`: the params of `/create` and
  * the CLI's flags, each optional. A colour is a preset name (`violet`, and
  * `slate` for the surface), a hex (`#7c3aed`), `oklch(55% 0.2 300)` or the
- * exact `<hue>_<chroma>`. The theme keeps its hue and strength and sets the
- * lightness, so text on it stays readable.
+ * exact `<hue>_<chroma>_<lightness>`. A role's fill is that exact colour in
+ * both themes; its label is white or black, whichever reads on it.
  */
 export type ThemeInput = Partial<Record<ColorRole | "surface", string>> & {
-  shape?: LookShape
+  radius?: LookRadius
   motion?: LookMotion
   density?: DensityName
   loader?: LoaderName
+  /** The pattern of every Spinner without a `variant`. */
+  spinner?: SpinnerName
+  /** The style of icons from `@fab-js/icons/themed`: outline, fill or duotone. */
+  iconStyle?: IconStyle
   font?: Typeface
   /** The headings' face, when it isn't `font`'s. */
   fontHeading?: string
+  /** @deprecated Use `radius`: `rounded` and `squircle` read as `medium`, `pill` as `xlarge`. */
+  shape?: "rounded" | "squircle" | "pill"
 }
 
 export type ThemeParseResult =
@@ -52,10 +65,12 @@ export type ThemeParseResult =
 
 /** The attributes a theme can set on a page, in the order they're written. */
 export const THEME_ATTRIBUTES = [
-  "data-shape",
+  "data-radius",
   "data-density",
   "data-motion",
   "data-loader",
+  "data-spinner",
+  "data-icon-style",
   "data-font",
   "data-font-heading",
 ] as const
@@ -65,7 +80,13 @@ export type ThemeAttribute = (typeof THEME_ATTRIBUTES)[number]
 export const THEME_SEEDS = [
   "--surface-hue",
   "--surface-chroma",
-  ...COLOR_ROLES.flatMap((role) => [`--${role}-hue`, `--${role}-chroma`]),
+  "--surface-light",
+  "--surface-dark",
+  ...COLOR_ROLES.flatMap((role) => [
+    `--${role}-hue`,
+    `--${role}-chroma`,
+    `--${role}-lightness`,
+  ]),
 ] as const
 
 export const DEFAULT_THEME: Theme = DEFAULT_LOOK
@@ -89,8 +110,8 @@ export function defineTheme(input: ThemeInput = {}): Theme {
 }
 
 /**
- * A theme from text: `primary=violet,shape=pill`, or a query string
- * (`?primary=violet&shape=pill`). HTML's `data-look` and `?look=` use the first.
+ * A theme from text: `primary=violet,radius=large`, or a query string
+ * (`?primary=violet&radius=large`). HTML's `data-look` and `?look=` use the first.
  */
 export function parseTheme(text: string | URLSearchParams): ThemeParseResult {
   const params =
@@ -129,20 +150,25 @@ export function mergeTheme(theme: Theme, patch: ThemeInput): Theme {
 
 /**
  * The attributes for `<html>` (or any element), only where the theme differs
- * from what the stylesheet draws with none: Rounded, default density and speed,
- * the skeleton loader and Inter. Server-render them to avoid a flash.
+ * from what the stylesheet draws with none: Medium corners, default density and speed,
+ * the skeleton loader, the Orbit spinner, outline icons and Inter. Server-render them
+ * to avoid a flash.
  */
 export function getThemeAttributes(
   theme: Theme
 ): Partial<Record<ThemeAttribute, string>> {
   const attributes: Partial<Record<ThemeAttribute, string>> = {}
-  if (theme.radius !== DEFAULT_RADIUS_SHAPE)
-    attributes["data-shape"] = theme.radius
+  if (theme.radius !== DEFAULT_RADIUS_SIZE)
+    attributes["data-radius"] = theme.radius
   if (theme.density !== DEFAULT_DENSITY)
     attributes["data-density"] = theme.density
   if (theme.motion !== DEFAULT_MOTION_SPEED)
     attributes["data-motion"] = theme.motion
   if (theme.loader !== DEFAULT_LOADER) attributes["data-loader"] = theme.loader
+  if (theme.spinner !== DEFAULT_SPINNER)
+    attributes["data-spinner"] = theme.spinner
+  if (theme.iconStyle !== DEFAULT_ICON_STYLE)
+    attributes["data-icon-style"] = theme.iconStyle
   if (theme.font !== DEFAULT_TYPEFACE) attributes["data-font"] = theme.font
   if (theme.fontHeading && theme.fontHeading !== theme.font)
     attributes["data-font-heading"] = theme.fontHeading
@@ -158,15 +184,10 @@ export function getThemeStyle(
   theme: Theme
 ): Partial<Record<(typeof THEME_SEEDS)[number], string>> {
   const style: Record<string, string> = {}
-  if (!isNeutralTint(theme.surface)) {
-    style["--surface-hue"] = String(theme.surface.hue)
-    style["--surface-chroma"] = String(theme.surface.chroma)
+  const seeds = {
+    ...surfaceVariables(theme.surface),
+    ...roleSeeds(theme.colors),
   }
-  for (const role of COLOR_ROLES) {
-    const color = theme.colors[role]
-    if (sameRoleColor(color, ROLE_DEFAULTS[role])) continue
-    style[`--${role}-hue`] = String(color.hue)
-    style[`--${role}-chroma`] = String(color.chroma)
-  }
+  for (const [name, value] of Object.entries(seeds)) style[`--${name}`] = value
   return style
 }

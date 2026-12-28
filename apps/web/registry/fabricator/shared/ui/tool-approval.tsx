@@ -1,25 +1,23 @@
 "use client"
 
-// Tool Approval: an agent asks before it runs a tool. A lifted card names
-// the tool and what it will do, with the details behind a disclosure, then
-// one primary action (Allow once), Always allow with a scope, and a quiet
-// Deny. A risky tool holds to allow instead. Once decided it folds into one
-// line in the transcript. In the composer's place it takes focus and answers
-// to ↵, ⌘↵ and Esc.
+// Tool Approval: an agent asks before it runs a tool. A small card asks the
+// question, shows what would run, and answers with one press: Allow once,
+// with the ways to always allow in its menu, or Deny, which can ask why. A
+// risky tool holds to allow instead. Once decided, or expired, it is one line
+// of the transcript. In the composer's place it takes focus and answers to ↵,
+// ⌘↵ and Esc.
 import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getToolApprovalDecidedLabel,
+  getToolApprovalSentence,
   getToolApprovalShortcut,
   type ToolApprovalDecision,
 } from "@/registry/bases/__base__/lib/tool-approval-model"
 import { useControllable } from "@/registry/bases/__base__/ui/agent-status"
-import { Badge } from "@/registry/bases/__base__/ui/badge"
-import { buttonVariants } from "@/registry/bases/__base__/ui/button"
+import { Button, buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { HoldButton } from "@/registry/bases/__base__/ui/hold-button"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -33,31 +31,34 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 type ToolApprovalStatus =
   "pending" | "approving" | "approved" | "denied" | "expired" | "error"
 
-// A command among the details sits on the details' well, so it drops its own.
-const ToolApprovalParameterContext = React.createContext(false)
+// Input brings the number field with it, so only an approval that asks for a
+// reason loads it, while it waits for an answer.
+const loadInput = () => import("@/registry/bases/__base__/ui/input")
+
+const LazyInput = React.lazy(async () => ({
+  default: (await loadInput()).Input,
+}))
+
+/** The field takes focus as it appears, which can be after Input loads. */
+function focusReason(node: HTMLInputElement | null) {
+  node?.focus()
+}
 
 const DEFAULT_SCOPES: readonly ToolApprovalScope[] = [
   { id: "chat", label: "In this chat" },
   { id: "project", label: "In this project" },
 ]
 
-const BADGES: Partial<
-  Record<
-    ToolApprovalStatus,
-    { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
-  >
-> = {
-  pending: { label: "Needs approval", variant: "warning" },
-  approving: { label: "Approving", variant: "secondary" },
-  expired: { label: "Expired", variant: "outline" },
-  error: { label: "Failed", variant: "error" },
+const CLOSED_LABELS = {
+  expired: "You didn't answer, so the agent moved on",
+  error: "Your answer didn't go through",
 }
 
 type ToolApprovalProps = Omit<React.ComponentProps<"div">, "title"> & {
   status: ToolApprovalStatus
-  /** The question. "Allow this tool to run?" by default. */
+  /** The question. It names the tool by default: "Allow web.fetch?" */
   title?: React.ReactNode
-  /** The tool's own name, in monospace. */
+  /** The tool's own name, in monospace: in the question, or the line after it. */
   tool: string
   /** A risky tool holds to allow and can't be always allowed. */
   risk?: "default" | "high"
@@ -65,16 +66,26 @@ type ToolApprovalProps = Omit<React.ComponentProps<"div">, "title"> & {
   placement?: "inline" | "composer"
   /** Where Always allow can apply. Hidden when empty. */
   scopes?: readonly ToolApprovalScope[]
-  /** How it was decided, for the folded line once approved. */
+  /** How it was decided, for its line once answered. */
   decision?: ToolApprovalDecision
+  /**
+   * The reason given with the answer, quoted on its line: what a denial told
+   * the agent to do instead.
+   */
+  reason?: string
+  /** Deny opens a field for an optional reason, which `onDeny` receives. */
+  askReason?: boolean
   /** This request's place in a queue: "2 of 3". */
   index?: number
   total?: number
-  /** Replaces the badge for `risk="high"`: "Can't be undone". */
+  /** The words beside the question for `risk="high"`: "Can't be undone". */
   riskLabel?: string
+  /** The held button's words for `risk="high"`: "Hold to delete". */
+  holdLabel?: string
   onApprove?: () => void
   onAlwaysAllow?: (scope: string) => void
-  onDeny?: () => void
+  /** With `askReason`, called with the reason typed, if any. */
+  onDeny?: (reason?: string) => void
   /** Shows "Allow all" on a queue. */
   onApproveAll?: () => void
   /** Shows "Ask again" once expired or failed. */
@@ -83,46 +94,20 @@ type ToolApprovalProps = Omit<React.ComponentProps<"div">, "title"> & {
   onUndo?: () => void
 }
 
-function ToolApprovalIcon({ risk }: { risk: "default" | "high" }) {
-  return (
-    <span
-      aria-hidden
-      data-slot="tool-approval-icon"
-      data-risk={risk}
-      className="cn-tool-approval-icon flex shrink-0 items-center justify-center"
-    >
-      {risk === "high" ? (
-        <IconPlaceholder
-          lucide="TriangleAlertIcon"
-          tabler="IconAlertTriangle"
-          hugeicons="Alert02Icon"
-          phosphor="WarningIcon"
-          remixicon="RiErrorWarningLine"
-        />
-      ) : (
-        <IconPlaceholder
-          lucide="ShieldIcon"
-          tabler="IconShield"
-          hugeicons="Shield01Icon"
-          phosphor="ShieldIcon"
-          remixicon="RiShieldLine"
-        />
-      )}
-    </span>
-  )
-}
-
 function ToolApproval({
   status,
-  title = "Allow this tool to run?",
+  title,
   tool,
   risk = "default",
   placement = "inline",
   scopes = DEFAULT_SCOPES,
   decision,
+  reason,
+  askReason = false,
   index,
   total,
   riskLabel = "Can't be undone",
+  holdLabel = "Hold to allow",
   onApprove,
   onAlwaysAllow,
   onDeny,
@@ -135,6 +120,9 @@ function ToolApproval({
   ...props
 }: ToolApprovalProps) {
   const allowRef = React.useRef<HTMLButtonElement>(null)
+  const denyRef = React.useRef<HTMLButtonElement>(null)
+  const [isAskingReason, setIsAskingReason] = React.useState(false)
+  const [draft, setDraft] = React.useState("")
   const titleId = React.useId()
   const isComposer = placement === "composer"
   const isBusy = status === "approving"
@@ -149,48 +137,65 @@ function ToolApproval({
     allowRef.current?.focus()
   }, [isComposer, status])
 
-  if (status === "approved" || status === "denied") {
+  const canAskReason = askReason && onDeny !== undefined && status === "pending"
+  React.useEffect(() => {
+    if (canAskReason) void loadInput()
+  }, [canAskReason])
+
+  // The field replaces the buttons and takes focus; closing it hands focus
+  // back to Deny.
+  const wasAskingReason = React.useRef(false)
+  React.useEffect(() => {
+    if (!isAskingReason && wasAskingReason.current) denyRef.current?.focus()
+    wasAskingReason.current = isAskingReason
+  }, [isAskingReason])
+  const openReason = () => setIsAskingReason(true)
+  const closeReason = () => setIsAskingReason(false)
+  const denyWithReason = () => onDeny?.(draft.trim() || undefined)
+
+  const isClosed = status === "expired" || status === "error"
+  if (isClosed || status === "approved" || status === "denied") {
     return (
       <div
         data-slot="tool-approval"
         data-status={status}
         className={cn(
-          "cn-tool-approval-decided flex min-w-0 items-center",
+          "cn-agent-line cn-tool-approval-decided flex min-w-0 flex-wrap items-center",
           className
         )}
         {...props}
       >
-        <span aria-hidden className="cn-tool-approval-decided-icon flex">
-          {status === "approved" ? (
-            <IconPlaceholder
-              lucide="ShieldCheckIcon"
-              tabler="IconShieldCheck"
-              hugeicons="SecurityCheckIcon"
-              phosphor="ShieldCheckIcon"
-              remixicon="RiShieldCheckLine"
-            />
+        <span className="cn-agent-line-text cn-tool-approval-decided-label">
+          {isClosed ? (
+            CLOSED_LABELS[status]
           ) : (
-            <IconPlaceholder
-              lucide="BanIcon"
-              tabler="IconBan"
-              hugeicons="UnavailableIcon"
-              phosphor="ProhibitIcon"
-              remixicon="RiForbidLine"
+            <ToolApprovalSentence
+              sentence={getToolApprovalSentence(status, decision, scopes)}
+              tool={tool}
             />
           )}
         </span>
-        <span className="cn-tool-approval-decided-label">
-          {getToolApprovalDecidedLabel(status, decision, scopes)}
-        </span>
-        <span aria-hidden>·</span>
-        <span className="cn-tool-approval-tool min-w-0 truncate">{tool}</span>
+        {reason ? (
+          <span
+            data-slot="tool-approval-reason"
+            className="cn-tool-approval-reason"
+          >
+            “{reason}”
+          </span>
+        ) : null}
+        {isClosed && onRetry ? (
+          <button
+            type="button"
+            className="cn-tool-approval-link"
+            onClick={onRetry}
+          >
+            Ask again
+          </button>
+        ) : null}
         {onUndo && decision?.kind === "always" ? (
           <button
             type="button"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "xs" }),
-              "cn-tool-approval-undo ms-auto"
-            )}
+            className="cn-tool-approval-link"
             onClick={onUndo}
           >
             Undo
@@ -200,11 +205,11 @@ function ToolApproval({
     )
   }
 
-  const badge =
-    isHighRisk && status === "pending"
-      ? { label: riskLabel, variant: "error" as const }
-      : BADGES[status]
-  const isClosed = status === "expired" || status === "error"
+  const isQueued = total !== undefined && index !== undefined && total > 1
+  const aside = [
+    isQueued ? `${index} of ${total}` : undefined,
+    isHighRisk ? riskLabel : undefined,
+  ].filter(Boolean)
 
   return (
     <div
@@ -214,10 +219,7 @@ function ToolApproval({
       data-status={status}
       data-risk={risk}
       data-placement={placement}
-      className={cn(
-        "cn-tool-approval @container/tool-approval flex flex-col",
-        className
-      )}
+      className={cn("cn-tool-approval flex flex-col", className)}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (event.defaultPrevented || !isComposer || status !== "pending") {
@@ -236,26 +238,22 @@ function ToolApproval({
     >
       <div
         data-slot="tool-approval-header"
-        className="cn-tool-approval-header flex items-start"
+        className="cn-tool-approval-header flex items-baseline"
       >
-        <ToolApprovalIcon risk={risk} />
-        <div className="cn-tool-approval-heading flex min-w-0 flex-1 flex-col">
-          <span id={titleId} className="cn-tool-approval-title">
-            {title}
+        <span
+          id={titleId}
+          className="cn-tool-approval-title min-w-0 flex-1 text-pretty"
+        >
+          {title ?? (
+            <>
+              Allow <code>{tool}</code>?
+            </>
+          )}
+        </span>
+        {aside.length > 0 ? (
+          <span className="cn-tool-approval-aside shrink-0 tabular-nums">
+            {aside.join(" · ")}
           </span>
-          <span className="cn-tool-approval-tool truncate">{tool}</span>
-        </div>
-        {total !== undefined && index !== undefined && total > 1 ? (
-          <span className="cn-tool-approval-queue shrink-0 tabular-nums">
-            {index} of {total}
-          </span>
-        ) : badge ? (
-          <Badge
-            variant={badge.variant}
-            className="cn-tool-approval-badge shrink-0"
-          >
-            {badge.label}
-          </Badge>
         ) : null}
       </div>
       {children ? (
@@ -265,21 +263,65 @@ function ToolApproval({
         >
           {children}
         </div>
+      ) : title !== undefined ? (
+        // Nothing says what would run, so the tool's name does.
+        <code className="cn-tool-approval-tool">{tool}</code>
       ) : null}
       <div
         data-slot="tool-approval-actions"
         className="cn-tool-approval-actions flex flex-wrap items-center"
       >
-        {isClosed ? (
-          onRetry ? (
+        {isAskingReason && !isBusy ? (
+          <>
+            <React.Suspense
+              fallback={
+                <span
+                  aria-hidden
+                  className="cn-tool-approval-reason-input h-(--density-36) min-w-0 rounded-(--radius-control) ring-1 ring-border ring-inset"
+                />
+              }
+            >
+              <LazyInput
+                ref={focusReason}
+                data-slot="tool-approval-reason-input"
+                aria-label="Reason for denying"
+                placeholder="Tell the agent what to do instead"
+                value={draft}
+                className="cn-tool-approval-reason-input min-w-0"
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing) return
+                  if (event.key === "Enter") {
+                    event.preventDefault()
+                    denyWithReason()
+                  } else if (event.key === "Escape") {
+                    event.preventDefault()
+                    closeReason()
+                  }
+                }}
+              />
+            </React.Suspense>
             <button
               type="button"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-              onClick={onRetry}
+              data-slot="tool-approval-deny"
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "sm" })
+              )}
+              onClick={denyWithReason}
             >
-              Ask again
+              Deny
             </button>
-          ) : null
+            <button
+              type="button"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "cn-tool-approval-quiet"
+              )}
+              onClick={closeReason}
+            >
+              Cancel
+            </button>
+          </>
         ) : (
           <>
             {isHighRisk ? (
@@ -289,65 +331,34 @@ function ToolApproval({
                 disabled={isBusy}
                 onHoldComplete={onApprove}
               >
-                Hold to allow
+                {holdLabel}
               </HoldButton>
             ) : (
-              <button
-                ref={allowRef}
-                type="button"
-                data-slot="tool-approval-allow"
-                disabled={isBusy}
-                className={cn(buttonVariants({ size: "sm" }))}
-                onClick={onApprove}
-              >
-                {isBusy ? <Spinner data-icon="inline-start" /> : null}
-                {isBusy ? "Allowing" : "Allow once"}
-                {isComposer && !isBusy ? (
-                  <Kbd className="cn-tool-approval-kbd" data-icon="inline-end">
-                    ↵
-                  </Kbd>
-                ) : null}
-              </button>
-            )}
-            {onApproveAll && total !== undefined && total > 1 ? (
-              <button
-                type="button"
-                disabled={isBusy}
-                className={cn(
-                  buttonVariants({ variant: "secondary", size: "sm" })
-                )}
-                onClick={onApproveAll}
-              >
-                Allow all {total}
-              </button>
-            ) : canAlwaysAllow ? (
               <span
-                data-slot="tool-approval-always"
+                data-slot="tool-approval-split"
                 className="cn-tool-approval-split flex items-center"
               >
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  className={cn(
-                    buttonVariants({ variant: "secondary", size: "sm" }),
-                    "cn-tool-approval-split-main"
-                  )}
-                  onClick={() => onAlwaysAllow(defaultScope.id)}
+                <Button
+                  ref={allowRef}
+                  data-slot="tool-approval-allow"
+                  size="sm"
+                  loading={isBusy}
+                  onClick={onApprove}
                 >
-                  Always allow
+                  Allow once
                   {isComposer ? (
                     <Kbd
                       className="cn-tool-approval-kbd"
                       data-icon="inline-end"
                     >
-                      ⌘↵
+                      ↵
                     </Kbd>
                   ) : null}
-                </button>
-                {scopes.length > 1 ? (
+                </Button>
+                {canAlwaysAllow ? (
                   <ToolApprovalScopeMenu
                     scopes={scopes}
-                    label="Always allow options"
+                    label="More ways to allow"
                     disabled={isBusy}
                     onSelect={onAlwaysAllow}
                   >
@@ -361,17 +372,31 @@ function ToolApproval({
                   </ToolApprovalScopeMenu>
                 ) : null}
               </span>
+            )}
+            {onApproveAll && total !== undefined && total > 1 ? (
+              <button
+                type="button"
+                disabled={isBusy}
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "cn-tool-approval-quiet"
+                )}
+                onClick={onApproveAll}
+              >
+                Allow all {total}
+              </button>
             ) : null}
             {onDeny ? (
               <button
+                ref={denyRef}
                 type="button"
                 disabled={isBusy}
                 data-slot="tool-approval-deny"
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "sm" }),
-                  "cn-tool-approval-deny ms-auto"
+                  "cn-tool-approval-quiet"
                 )}
-                onClick={onDeny}
+                onClick={askReason ? openReason : () => onDeny()}
               >
                 Deny
                 {isComposer ? (
@@ -388,6 +413,22 @@ function ToolApproval({
         {status === "approving" ? "Allowing" : ""}
       </span>
     </div>
+  )
+}
+
+/** "Always allowed `web.fetch` in this project". */
+function ToolApprovalSentence({
+  sentence,
+  tool,
+}: {
+  sentence: { before: string; after?: string }
+  tool: string
+}) {
+  return (
+    <>
+      {sentence.before} <code>{tool}</code>
+      {sentence.after ? ` ${sentence.after}` : null}
+    </>
   )
 }
 
@@ -410,7 +451,21 @@ type ToolApprovalDetailsProps = React.ComponentProps<"div"> & {
   onOpenChange?: (open: boolean) => void
 }
 
-/** The tool's arguments behind Show details, as label and value rows. */
+/** The arguments worth reading before an answer, as label and value rows. */
+function ToolApprovalParameters({
+  className,
+  ...props
+}: React.ComponentProps<"dl">) {
+  return (
+    <dl
+      data-slot="tool-approval-parameters"
+      className={cn("cn-tool-approval-parameters grid", className)}
+      {...props}
+    />
+  )
+}
+
+/** The rest of the arguments, behind Show details. */
 function ToolApprovalDetails({
   open,
   defaultOpen = false,
@@ -456,7 +511,7 @@ function ToolApprovalDetails({
         className="cn-agent-disclosure-panel grid"
       >
         <div className="cn-agent-disclosure-panel-inner min-h-0 overflow-hidden">
-          <dl className="cn-tool-approval-parameters grid">{children}</dl>
+          <ToolApprovalParameters>{children}</ToolApprovalParameters>
         </div>
       </div>
     </div>
@@ -477,11 +532,7 @@ function ToolApprovalParameter({
       {...props}
     >
       <dt className="cn-tool-approval-parameter-label">{label}</dt>
-      <dd className="cn-tool-approval-parameter-value min-w-0">
-        <ToolApprovalParameterContext value={true}>
-          {children}
-        </ToolApprovalParameterContext>
-      </dd>
+      <dd className="cn-tool-approval-parameter-value min-w-0">{children}</dd>
     </div>
   )
 }
@@ -496,11 +547,10 @@ function ToolApprovalCode({
   code: string
   language?: string
 }) {
-  const isInParameter = React.use(ToolApprovalParameterContext)
   return (
     <SyntaxHighlight
       data-slot="tool-approval-code"
-      variant={isInParameter ? "plain" : "well"}
+      variant="plain"
       code={code}
       language={language}
       className={className}
@@ -517,6 +567,7 @@ export {
   ToolApprovalDescription,
   ToolApprovalDetails,
   ToolApprovalParameter,
+  ToolApprovalParameters,
   type ToolApprovalDecision,
   type ToolApprovalScope,
   type ToolApprovalStatus,

@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest"
 vi.mock("react-native", () => ({ useColorScheme: () => "dark" }))
 vi.mock("react-native-svg", () => ({
   Svg: "svg",
-  Mask: "mask",
   Path: "path",
   Circle: "circle",
   Ellipse: "ellipse",
@@ -23,7 +22,7 @@ describe("native file icons", () => {
     const svg = renderToStaticMarkup(
       createElement(FileTypeIcon, { name: "index.ts" })
     )
-    expect(svg).toContain('fill="#5D80FF"')
+    expect(svg).toContain('fill="#7099ff"')
     expect(svg).not.toContain("var(")
     expect(svg).toContain('width="16"')
   })
@@ -35,7 +34,7 @@ describe("native file icons", () => {
         createElement(FileTypeIcon, { name: "index.ts" })
       )
     )
-    expect(svg).toContain('fill="#4565d6"')
+    expect(svg).toContain('fill="#5c89ff"')
     expect(svg).toContain('width="20"')
   })
 })

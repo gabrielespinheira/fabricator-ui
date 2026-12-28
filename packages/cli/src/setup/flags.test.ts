@@ -64,8 +64,9 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { web: false, desktop: "tauri" },
   { web: false, mobile: true, desktop: "electron" },
   { distribution: "source", iconLibrary: "lucide" },
-  { distribution: "source", spinner: "ripple" },
-  { look: { primary: "260_0.2", shape: "pill" } },
+  { look: { spinner: "ripple" } },
+  { distribution: "source", look: { spinner: "ripple" } },
+  { look: { primary: "260_0.2", radius: "xlarge" } },
   {
     look: {
       surface: "slate",
@@ -92,17 +93,34 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { tooling: "eslint-prettier", web: false, mobile: true },
   { backend: "convex" },
   { backend: "supabase", mobile: true, desktop: "electron" },
+  { auth: "convex" },
+  { auth: "supabase", backend: "supabase", mobile: true },
+  { auth: "convex", blocks: ["finance-01", "members-01"] },
+  { blocks: ["mail-01"], framework: "astro" },
   { backend: "hono", framework: "expo" },
   { backend: "hono", project: "new", framework: "vite" },
   { backend: "convex", distribution: "package", appShell: false, sound: false },
 ]
 
 describe("the theme flags", () => {
+  it("read a radius under its old name", () => {
+    const look = (...args: string[]) => {
+      const { name, flags } = parse(createCreateCommand(), ["my-app", ...args])
+      return setupFromCreateFlags(name, flags).look
+    }
+    expect(look("--shape", "pill")).toEqual({ radius: "pill" })
+    expect(look("--look", "shape=pill")).toEqual({ radius: "pill" })
+    expect(look("--shape", "pill", "--radius", "large")).toEqual({
+      radius: "large",
+    })
+    expect(hasSetupFlags({ shape: "pill" })).toBe(true)
+  })
+
   it("take one look param each, over --look", () => {
     const { name, flags } = parse(createCreateCommand(), [
       "my-app",
       "--look",
-      "primary=red,shape=pill",
+      "primary=red,radius=xlarge",
       "--primary",
       "#7c3aed",
       "--surface",
@@ -112,7 +130,7 @@ describe("the theme flags", () => {
     ])
     expect(setupFromCreateFlags(name, flags).look).toEqual({
       primary: "#7c3aed",
-      shape: "pill",
+      radius: "xlarge",
       surface: "slate",
       fontHeading: "geist",
     })
@@ -137,12 +155,14 @@ describe("the command the site writes", () => {
     { distribution: "package", appShell: false, sound: false },
     { appShell: false },
     { sound: false },
-    { appShell: false, sound: false, look: { shape: "pill" } },
+    { appShell: false, sound: false, look: { radius: "xlarge" } },
     { shell: { switcher: "command" } },
     { assistants: ["codex"] },
     { components: "all" },
+    { auth: "supabase", blocks: ["settings-01"] },
     { distribution: "source", iconLibrary: "lucide" },
-    { distribution: "source", spinner: "ripple" },
+    { distribution: "source", look: { spinner: "ripple" } },
+    { distribution: "package", look: { spinner: "quad-fold" } },
   ]
 
   it.each(INIT_SETUPS)("parses back for an existing project: %j", (changes) => {
@@ -239,6 +259,41 @@ describe("setupFromCreateFlags", () => {
   })
 })
 
+describe("--auth and --blocks", () => {
+  it("take the backend's own sign-in when none is named", () => {
+    expect(
+      setupFromCreateFlags("acme", { backend: "supabase", auth: true })
+    ).toMatchObject({ auth: "supabase" })
+    expect(setupFromInitFlags({ auth: true }, () => "convex").auth).toBe(
+      "convex"
+    )
+  })
+
+  it("refuse what can't be set up, and say what to use", () => {
+    expect(() => setupFromCreateFlags("acme", { auth: true })).toThrow(
+      "--auth convex or --auth supabase"
+    )
+    expect(() =>
+      setupFromCreateFlags("acme", { auth: "convex", backend: "supabase" })
+    ).toThrow("--auth supabase")
+    expect(() => setupFromCreateFlags("acme", { blocks: "nope" })).toThrow(
+      'No block named "nope"'
+    )
+    expect(() =>
+      setupFromCreateFlags("acme", {
+        blocks: "mail-01",
+        web: false,
+        mobile: true,
+      })
+    ).toThrow("--blocks are web pages")
+  })
+
+  it("count as a setup", () => {
+    expect(hasSetupFlags({ auth: true })).toBe(true)
+    expect(hasSetupFlags({ blocks: "mail-01" })).toBe(true)
+  })
+})
+
 describe("hasSetupFlags", () => {
   it("is false for a plain init, which only sets up the registry", () => {
     expect(hasSetupFlags({})).toBe(false)
@@ -250,7 +305,7 @@ describe("hasSetupFlags", () => {
     expect(hasSetupFlags({ shell: true })).toBe(true)
     expect(hasSetupFlags({ sounds: true })).toBe(true)
     expect(hasSetupFlags({ agents: "codex" })).toBe(true)
-    expect(hasSetupFlags({ look: "shape=pill" })).toBe(true)
+    expect(hasSetupFlags({ look: "radius=xlarge" })).toBe(true)
   })
 })
 
@@ -307,7 +362,38 @@ describe("create's starting point", () => {
 it.each(SPINNER_VALUES)(
   "accepts the %s spinner in create and init",
   (spinner) => {
-    expect(setupFromCreateFlags("matrix", { spinner }).spinner).toBe(spinner)
-    expect(setupFromInitFlags({ spinner }).spinner).toBe(spinner)
+    for (const chosen of [
+      setupFromCreateFlags("matrix", { spinner }),
+      setupFromInitFlags({ spinner }),
+    ]) {
+      expect(chosen.look.spinner).toBe(spinner)
+      // The theme holds it, so the package draws it.
+      expect(chosen.distribution).toBe("package")
+    }
   }
 )
+
+it("refuses a spinner it doesn't know", () => {
+  expect(() => setupFromCreateFlags("matrix", { spinner: "disc" })).toThrow(
+    'Unknown spinner "disc". Choose one of: orbit, ripple'
+  )
+})
+
+it("takes the icon style as part of the theme", () => {
+  for (const chosen of [
+    setupFromCreateFlags("matrix", { iconStyle: "duotone" }),
+    setupFromInitFlags({ iconStyle: "duotone" }),
+  ]) {
+    expect(chosen.look.iconStyle).toBe("duotone")
+    expect(chosen.distribution).toBe("package")
+  }
+})
+
+it("refuses an icon style it can't draw", () => {
+  expect(() =>
+    setupFromCreateFlags("matrix", { iconStyle: "animated" })
+  ).toThrow('Unknown icon style "animated". Choose one of: outline, fill')
+  expect(() =>
+    setupFromCreateFlags("matrix", { iconStyle: "fill", icons: "tabler" })
+  ).toThrow("--icon-style draws Fabricator's icons")
+})

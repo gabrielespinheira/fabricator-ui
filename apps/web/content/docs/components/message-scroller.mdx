@@ -16,7 +16,7 @@ It follows a few rules:
 
 - **The reader moves the view.** Scrolling, keyboard scrolling, dragging the scrollbar or jumping to a message all release it, and new content arrives below without pulling them down.
 - **A new turn starts near the top.** The message that starts a turn settles near the top with a slice of the previous one above it, and the reply grows into the space below.
-- **Nothing moves when layout changes.** Older messages loaded above, images that load and Markdown that expands keep the row the reader is looking at in place.
+- **Nothing moves when layout changes.** Older messages loaded above, images that load and Markdown that expands keep the row the reader is looking at in place. Opening a fold pauses following, so it grows below the line that was pressed.
 - **What's out of view is visible.** The jump button appears when there's more below and counts the new messages.
 
 ## Installation
@@ -39,10 +39,10 @@ npx fabcli@latest add message-scroller
 
 <Steps className="mb-0 pt-2">
 
-<Step>Install the following dependencies:</Step>
+<Step>Install the scrolling helpers and controls.</Step>
 
 ```bash
-npm install @shadcn/react
+npx fabcli@latest add message-scroller-controls-model badge button motion-policy
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -218,7 +218,7 @@ The count caps at 99+, and the button's label says it to screen readers ("Scroll
 
 ## Loading Earlier Messages
 
-`MessageScrollerHistory` sits above the transcript. It shows a button that loads earlier messages, and with `autoLoad` (the default) it calls `onLoad` on its own as the reader scrolls within a screen of the start. While `loading`, the button waits with a spinner, keeps focus and announces the load. When `hasMore` turns false it shows its children instead, such as a marker for the start of the conversation, or nothing.
+`MessageScrollerHistory` sits above the transcript. It shows a button that loads earlier messages, and with `autoLoad` (the default) it calls `onLoad` on its own as the reader scrolls within a screen of the start. While `loading`, the button shows a spinner over its label, so the row keeps its size, and it keeps focus and announces the load. When `hasMore` turns false it shows its children instead, such as a marker for the start of the conversation, or nothing.
 
 ```tsx
 <MessageScrollerViewport>
@@ -431,7 +431,7 @@ function VirtualizedTranscript({ messages }) {
 
 ## API Reference
 
-The behaviour comes from the [`@shadcn/react`](https://ui.shadcn.com/docs/react/message-scroller#api-reference) package, which documents every prop, data attribute and hook of the parts. Fabricator UI adds these.
+The component exports its own scrolling hooks. The provider tracks the viewport, visible messages and the reader’s position.
 
 ### MessageScrollerButton
 

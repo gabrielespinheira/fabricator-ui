@@ -129,7 +129,7 @@ MessageGroup
 - Assistant replies through [Message Response](/docs/components/message-response): Markdown, streaming, Thinking, mentions and citations, unframed
 - Start and end alignment for sender and receiver rows via the `align` prop
 - Seven bubble variants, from the user's filled bubble to unframed ghost text
-- Bubble corners follow the look's radius and shape, Squircle included, and tighten where grouped bubbles meet
+- Bubble corners follow the look's radius, and tighten where grouped bubbles meet
 - A footer that waits for hover, focus or a tap, for the time and [Message Actions](/docs/components/message-actions), without moving anything when it shows
 - Bubbles size to their content, up to 80% of the row; ghost bubbles span it
 - Reactions that anchor to the bubble edge, on either side and at either end
@@ -226,7 +226,7 @@ For a different preview, such as the first paragraph, compose [`Collapsible`](/d
 
 A bubble sizes to its content, up to 80% of the row. The `ghost` variant lifts the limit so assistant text and rich content span the full row.
 
-A bubble's corner is the surface radius of the look, so a one-line bubble is close to a capsule in the Squircle and Pill shapes and a soft card in Rounded. Where the browser supports `corner-shape`, Squircle draws it as a superellipse. Set `--message-radius` on a message or any parent to change it, and `--message-radius-joined` for the corners grouped bubbles share.
+A bubble's corner is the surface radius of the look, so a one-line bubble is close to a capsule from Medium up and nearly square in Small. Set `--message-radius` on a message or any parent to change it, and `--message-radius-joined` for the corners grouped bubbles share.
 
 ### Bubble alignment
 
@@ -266,6 +266,8 @@ Turn a bubble into a link or button with the `render` prop on `MessageBubbleCont
 ## Reactions
 
 Use `MessageReactions` inside a bubble to show reactions or quick actions on its edge. `side` picks the top or bottom edge and `align` the end it sits at. Reactions overlap the bubble edge, so leave vertical space between rows.
+
+The reactions below are [Emoji](/docs/icons/emoji), which look the same on every platform. A character in a `<span>` works too.
 
 <ComponentPreview
   name="message-reactions"
@@ -381,15 +383,15 @@ Action buttons in `MessageFooter` are usually icon-only, so give each one an `ar
 
 ### Label reactions
 
-A screen reader reads each emoji with no context, and a counter like `+8` reads as "plus eight". Group a row of emoji as one image with a descriptive `aria-label`. `role="img"` also hides the single glyphs from assistive tech.
+A screen reader reads each emoji with no context, and a counter like `+8` reads as "plus eight". Group a row of emoji as one image with a descriptive `aria-label`. `role="img"` also hides the single emoji from assistive tech.
 
 ```tsx showLineNumbers
 <MessageReactions
   role="img"
   aria-label="Reactions: thumbs up, fire, and 8 more"
 >
-  <span>👍</span>
-  <span>🔥</span>
+  <Emoji emoji="👍" />
+  <Emoji emoji="🔥" />
   <span>+8</span>
 </MessageReactions>
 ```

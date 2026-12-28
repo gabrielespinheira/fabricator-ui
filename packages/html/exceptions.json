@@ -15,9 +15,64 @@
       "name": "fabricator-root",
       "reason": "The app-wide theme wrapper. A page sets its theme with <html data-look> or ?look=, which the runtime applies itself.",
       "reviewed": "2026-12-18"
+    },
+    {
+      "name": "controls",
+      "reason": "ControlNumber, ControlSwitch and ControlCheckbox would take the tags of the parts properties already bundles. Settle one owner per tag, or new names, before bundling it.",
+      "reviewed": "2026-12-24"
+    },
+    {
+      "name": "sweep",
+      "reason": "A function that changes the whole page, with no component to make an element of. A wireframe's next screen just opens.",
+      "reviewed": "2026-12-25"
+    },
+    {
+      "name": "canvas-agent",
+      "reason": "Shows an agent's proposals from a canvas controller, which HTML attributes can't hold.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-automation",
+      "reason": "Steps, their settings and the run are definitions and a controller passed as props, which HTML attributes can't hold. Wireframe a flow with fab-canvas.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-diagram",
+      "reason": "Its shapes are node definitions handed to a canvas as props, which HTML attributes can't hold. Wireframe a diagram with fab-canvas.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-export",
+      "reason": "Reads the canvas it sits in through its controller and writes files, both functions. In a wireframe, draw the button and its menu.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-inspector",
+      "reason": "Its panels are built from node definitions and a canvas controller, which HTML attributes can't hold. Wireframe one with fab-properties.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-live",
+      "reason": "Joins a canvas controller to a sync port, both functions. A static page has nobody else in it.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-whiteboard",
+      "reason": "Its notes, drawings and tools are definitions handed to a canvas as props, which HTML attributes can't hold.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-wireframe",
+      "reason": "Its elements are definitions handed to a canvas as props, and it writes fab-* HTML itself. A wireframe page uses those elements directly.",
+      "reviewed": "2026-12-26"
     }
   ],
   "withoutExamples": [
+    {
+      "name": "agent-chat",
+      "reason": "Agent Chat runs from useAgentChat's controller, connected to an agent runtime on the user's computer, which HTML attributes can't hold. Wireframe an agent's chat with fab-message, fab-chain-of-thought, fab-tool-approval and fab-chat-input.",
+      "reviewed": "2026-12-25"
+    },
     {
       "name": "app-nav",
       "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
@@ -167,6 +222,11 @@
       "name": "record-view",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
+    },
+    {
+      "name": "resource-timeline",
+      "reason": "Every example needs React state, hooks or event handlers, or passes functions, which HTML attributes can't hold.",
+      "reviewed": "2026-12-24"
     },
     {
       "name": "sankey-chart",

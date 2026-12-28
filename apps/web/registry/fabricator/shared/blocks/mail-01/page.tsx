@@ -828,7 +828,7 @@ function Mail() {
         {/* Its icons stand on the thread's edges, not its buttons' boxes. */}
         <AppShellHeader
           trigger={canShowList && !isPhone ? "auto" : "never"}
-          className="px-[calc(var(--density-24)-var(--density-6))] in-data-[size=phone]:px-(--density-6)"
+          className="px-[calc(var(--density-gap-24)-var(--density-6))] in-data-[size=phone]:px-(--density-6)"
         >
           <div className="mx-auto flex w-full max-w-[calc(45rem+2*var(--density-6))] min-w-0 items-center">
             {canShowList && (
@@ -930,8 +930,12 @@ function Mail() {
 export default function MailPage() {
   const isMobile = useIsMobile()
   return (
-    // Rows and controls the size of a thumb on a phone.
-    <DensityProvider density={isMobile ? "spacious" : "default"}>
+    // Rows and controls the size of a thumb on a phone. The class says so too,
+    // for the server's drawing, which can't know it's a phone.
+    <DensityProvider
+      density={isMobile ? "spacious" : undefined}
+      className="max-md:density-spacious!"
+    >
       <AppShell storageKey="mail-01-start" minMainWidth={400}>
         <Mail />
       </AppShell>

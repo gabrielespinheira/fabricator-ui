@@ -2,6 +2,7 @@ import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import {
   ActivityIcon,
+  ArrowLeftIcon,
   BellIcon,
   BoxIcon,
   CalendarIcon,
@@ -38,15 +39,21 @@ import {
   AppShellMain,
   AppShellPageTitle,
   AppShellPanel,
+  AppShellPanelBack,
   AppShellPanelClose,
   AppShellPanelContent,
+  AppShellPanelExpand,
+  AppShellPanelFooter,
   AppShellPanelHeader,
+  AppShellPanelSection,
   AppShellPanelTabs,
   AppShellPanelTitle,
   AppShellPanelTrigger,
   AppShellPanelView,
   AppShellStatusBar,
   AppShellTitlebar,
+  useAppShell,
+  useShellPanel,
 } from "@/registry/native/ui/app-shell"
 import { Button } from "@/registry/native/ui/button"
 import {
@@ -55,6 +62,8 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SubSidebar,
+  SubSidebarHeader,
 } from "@/registry/native/ui/sidebar"
 import { Text } from "@/registry/native/ui/text"
 import { UserMenu } from "@/registry/native/ui/user-menu"
@@ -114,9 +123,18 @@ const GROUPS: AppNavGroup[] = [
 
 const VIEWS = [
   { value: "details", label: "Details", icon: InfoIcon },
-  { value: "activity", label: "Activity", icon: ActivityIcon },
+  { value: "activity", label: "Activity", icon: ActivityIcon, badge: 2 },
   { value: "comments", label: "Comments", icon: MessageSquareIcon },
+  // Opened from a row under Activity, so it has a way back and no tab.
+  { value: "event", label: "Event", parent: "activity" },
 ]
+
+const FACTS = [
+  { label: "Owner", value: "Maya Chen" },
+  { label: "Due", value: "12 Dec" },
+]
+
+const EVENTS = ["Maya moved the launch date", "Daniel added the brief"]
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
@@ -126,6 +144,91 @@ function Frame({ children }: { children: React.ReactNode }) {
         {children}
       </View>
     </SafeAreaInsetsContext>
+  )
+}
+
+function DetailsPanel({ mobile }: { mobile: PanelMobile }) {
+  const { reveal } = useShellPanel("details")
+  const [event, setEvent] = React.useState(EVENTS[0])
+  return (
+    <AppShellPanel
+      id="details"
+      label="Details"
+      side="right"
+      views={VIEWS}
+      defaultOpen
+      defaultView="details"
+      defaultWidth={320}
+      minWidth={240}
+      maxWidth={480}
+      mobile={mobile}
+      shortcut="mod+\"
+    >
+      <AppShellPanelHeader>
+        <AppShellPanelBack>{event}</AppShellPanelBack>
+        <AppShellPanelTabs />
+        <AppShellPanelExpand />
+        <AppShellPanelClose />
+      </AppShellPanelHeader>
+      <AppShellPanelView value="details">
+        <AppShellPanelSection label="Project">
+          {FACTS.map(({ label, value }) => (
+            <View key={label} className="flex-row gap-4">
+              <Text className="w-16 text-muted-foreground">{label}</Text>
+              <Text className="flex-1">{value}</Text>
+            </View>
+          ))}
+        </AppShellPanelSection>
+        <AppShellPanelSection
+          label="Links"
+          collapsible
+          actions={
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              accessibilityLabel="Add a link"
+            >
+              <PlusIcon />
+            </Button>
+          }
+        >
+          <Text>Brief</Text>
+          <Text>Design file</Text>
+        </AppShellPanelSection>
+      </AppShellPanelView>
+      <AppShellPanelView value="activity">
+        {/* The rows' pressed surface sits outside the text, which lines up with
+            the header's tabs. */}
+        <View className="px-(--density-8)">
+          {EVENTS.map((name) => (
+            <Button
+              key={name}
+              variant="ghost"
+              className="justify-start px-(--density-8)"
+              onPress={() => {
+                setEvent(name)
+                reveal("event")
+              }}
+            >
+              {name}
+            </Button>
+          ))}
+        </View>
+      </AppShellPanelView>
+      <AppShellPanelView value="event">
+        <Text className="px-(--density-16) py-2">Yesterday at 16:20.</Text>
+      </AppShellPanelView>
+      <AppShellPanelView value="comments">
+        <Text className="px-(--density-16) py-2 text-muted-foreground">
+          No comments yet.
+        </Text>
+      </AppShellPanelView>
+      <AppShellPanelFooter view="details">
+        <Button variant="outline" className="flex-1">
+          Archive project
+        </Button>
+      </AppShellPanelFooter>
+    </AppShellPanel>
   )
 }
 
@@ -236,36 +339,10 @@ function Shell({
           onNavigate={navigate}
         />
       </AppShellMain>
-      <AppShellPanel
-        id="details"
-        label="Details"
-        side="right"
-        views={VIEWS}
-        defaultOpen
-        defaultView="details"
-        defaultWidth={320}
-        minWidth={240}
-        maxWidth={480}
-        mobile={mobile}
-        shortcut="mod+\"
-      >
-        <AppShellPanelHeader>
-          <AppShellPanelTabs />
-          <AppShellPanelClose />
-        </AppShellPanelHeader>
-        <AppShellPanelView value="details">
-          <Text className="p-4">The page's details.</Text>
-        </AppShellPanelView>
-        <AppShellPanelView value="activity">
-          <Text className="p-4">Nothing new today.</Text>
-        </AppShellPanelView>
-        <AppShellPanelView value="comments">
-          <Text className="p-4">No comments yet.</Text>
-        </AppShellPanelView>
-      </AppShellPanel>
+      <DetailsPanel mobile={mobile} />
       <AppShellPanel id="outline" label="Outline" side="left" mobile="none">
         <AppShellPanelHeader>
-          <AppShellPanelTitle>Outline</AppShellPanelTitle>
+          <AppShellPanelTitle />
           <AppShellPanelClose />
         </AppShellPanelHeader>
         <AppShellPanelContent>
@@ -285,6 +362,131 @@ function Shell({
   )
 }
 
+const PAGES: AppNavGroup[] = [
+  {
+    id: "main",
+    items: [
+      { id: "home", label: "Home", href: "/home", icon: HomeIcon },
+      {
+        id: "support",
+        label: "Support",
+        href: "/support",
+        icon: LifeBuoyIcon,
+        badge: 3,
+      },
+      {
+        id: "calendar",
+        label: "Calendar",
+        href: "/calendar",
+        icon: CalendarIcon,
+      },
+    ],
+  },
+]
+
+const CASES = [
+  ["Harbor Hotels", "The invoice shows the wrong VAT number", "4m"],
+  ["Northwind", "Two people can't sign in since this morning", "1h"],
+  ["Linden Studio", "Can we export the report as a spreadsheet?", "3h"],
+  ["Pine Street Clinic", "Please move us to yearly billing", "5h"],
+  ["Orbit Freight", "The import stopped at row 4,200", "1d"],
+  ["Kestrel Foods", "How do we add a second workspace?", "1d"],
+  ["Maple Academy", "Thanks, the new charts are great", "2d"],
+  ["Tidewater Bank", "We need the security report again", "2d"],
+  ["Juniper Homes", "A guest can see the budget page", "3d"],
+  ["Atlas Museum", "Is there a discount for non-profits?", "4d"],
+  ["Copper Kettle", "Our logo looks blurry in emails", "5d"],
+].map(([label = "", description, badge]) => ({
+  id: label,
+  label,
+  description,
+  badge,
+}))
+
+/** Its Support page brings its own list, in the sidebar or as a phone's page. */
+function SupportApp() {
+  const [page, setPage] = React.useState("support")
+  return (
+    <AppShell storage={null} hasSubSidebar={page === "support"}>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <WorkspaceSwitcher
+            workspaces={WORKSPACES}
+            activeId="acme"
+            onSelect={() => {}}
+          />
+        </SidebarHeader>
+        <SidebarContent>
+          <AppNav
+            groups={PAGES}
+            activeId={page}
+            onNavigate={({ id }) => setPage(id)}
+          />
+        </SidebarContent>
+        <SidebarFooter>
+          <UserMenu user={USER} />
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
+      <AppShellMain>
+        {page === "support" ? (
+          <SupportPage />
+        ) : (
+          <AppShellHeader>
+            <Text className="flex-1 font-medium capitalize">{page}</Text>
+          </AppShellHeader>
+        )}
+        <AppNavBottomBar
+          groups={PAGES}
+          activeId={page}
+          onNavigate={({ id }) => setPage(id)}
+        />
+      </AppShellMain>
+    </AppShell>
+  )
+}
+
+function SupportPage() {
+  const [openId, setOpenId] = React.useState<string | null>(null)
+  const openCase = CASES.find(({ id }) => id === openId)
+  const hasBack = useAppShell().size === "phone" && openCase !== undefined
+  return (
+    <>
+      <SubSidebar label="Support" mobile={openCase ? "sidebar" : "page"}>
+        <SubSidebarHeader />
+        <SidebarContent>
+          <AppNav
+            accessibilityLabel="Cases"
+            groups={[{ id: "cases", items: CASES }]}
+            activeId={openId}
+            onNavigate={({ id }) => setOpenId(id)}
+          />
+        </SidebarContent>
+      </SubSidebar>
+      <AppShellHeader trigger={hasBack ? "never" : "auto"}>
+        {hasBack ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            accessibilityLabel="Back to Support"
+            onPress={() => setOpenId(null)}
+          >
+            <ArrowLeftIcon />
+          </Button>
+        ) : null}
+        <Text className="flex-1 font-medium" numberOfLines={1}>
+          {openCase?.label ?? "Support"}
+        </Text>
+      </AppShellHeader>
+      <AppShellContent size="md">
+        <Text className="text-muted-foreground">
+          {openCase?.description ?? "Choose a case to read it."}
+        </Text>
+      </AppShellContent>
+    </>
+  )
+}
+
 function AppShellExample() {
   return (
     <ExampleWrapper>
@@ -294,6 +496,14 @@ function AppShellExample() {
       >
         <Frame>
           <Shell />
+        </Frame>
+      </Example>
+      <Example
+        title="A page that brings its own list to the sidebar"
+        className="p-0"
+      >
+        <Frame>
+          <SupportApp />
         </Frame>
       </Example>
       <Example

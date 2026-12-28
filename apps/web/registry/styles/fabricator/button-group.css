@@ -7,13 +7,15 @@
 /* Joined cells share one hairline. Buttons drop the border they share;
      ring-framed controls (input, input group, select trigger) can't drop one
      side of a ring, so after another cell they overlap it by 1px instead. An
-     input group with focus inside comes to the front, like a focused button. */
+     input group with focus inside comes to the front, like a focused button.
+     The last cell is found by nth-last-child: a `:has()` there would restyle
+     every [data-slot] on the page at each insert. */
 .cn-button-group-orientation-horizontal {
-  @apply [&>[data-slot=input-group]:focus-within]:relative [&>[data-slot=input-group]:focus-within]:z-10 [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-(--radius-control)! [&>[data-slot]~:is([data-slot=input],[data-slot=input-group],[data-slot=select-trigger])]:-ml-px;
+  @apply [&>:nth-last-child(1_of_[data-slot])]:rounded-r-(--radius-control)! [&>[data-slot=input-group]:focus-within]:relative [&>[data-slot=input-group]:focus-within]:z-10 [&>[data-slot]~:is([data-slot=input],[data-slot=input-group],[data-slot=select-trigger])]:-ml-px;
 }
 
 .cn-button-group-orientation-vertical {
-  @apply [&>[data-slot=input-group]:focus-within]:relative [&>[data-slot=input-group]:focus-within]:z-10 [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-(--radius-control)! [&>[data-slot]~:is([data-slot=input],[data-slot=input-group],[data-slot=select-trigger])]:-mt-px;
+  @apply [&>:nth-last-child(1_of_[data-slot])]:rounded-b-(--radius-control)! [&>[data-slot=input-group]:focus-within]:relative [&>[data-slot=input-group]:focus-within]:z-10 [&>[data-slot]~:is([data-slot=input],[data-slot=input-group],[data-slot=select-trigger])]:-mt-px;
 }
 
 /* An addon cell: hover fill with a hairline edge, muted base text, sized

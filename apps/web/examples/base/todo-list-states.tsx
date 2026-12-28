@@ -4,7 +4,7 @@ import { TodoList } from "@/styles/base-fabricator/ui/todo-list"
 
 export function TodoListStates() {
   return (
-    <div className="grid w-full max-w-3xl items-start gap-4 sm:grid-cols-2">
+    <div className="grid w-full max-w-3xl items-start gap-(--density-gap-16) sm:grid-cols-2">
       <TodoList items={[]} planning />
       <TodoList
         items={[

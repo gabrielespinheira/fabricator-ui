@@ -11,6 +11,7 @@ import {
   SlidersHorizontalIcon,
   XIcon,
 } from "@fabricator-ui/icons-react-native"
+import { useEffectEvent as useLatestCallback } from "@rn-primitives/hooks"
 import {
   type Cell,
   type Column,
@@ -45,6 +46,7 @@ import {
   formatDataTableAggregate,
   getAggregateOptions,
   getAggregateValue,
+  getColumnShares,
   getDefaultOperator,
   getEditText,
   getFilterKind,
@@ -927,32 +929,24 @@ function DataTableContent<TData extends RowData>({
     setSheetOpen(true)
   }
 
-  // Windows, loading more.
-  const [range, setRange] = React.useState({ first: 0, last: 0 })
-  const onViewableItemsChanged = React.useCallback(
-    ({
-      viewableItems,
-    }: {
-      viewableItems: ReadonlyArray<{ index?: number | null }>
-    }) => {
-      const first = viewableItems[0]?.index,
-        last = viewableItems.at(-1)?.index
-      if (first != null && last != null) setRange({ first, last })
-    },
-    []
-  )
+  // Windows, loading more. The rows in view are a ref: a scroll changes them
+  // constantly, and nothing the table draws depends on them.
+  const range = React.useRef({ first: 0, last: 0 })
   const requestRange = windowed ? loader.requestRange : undefined
+  const requestRows = useLatestCallback(() => {
+    if (count > 0) requestRange?.(range.current.first, range.current.last)
+  })
   React.useEffect(() => {
-    if (count > 0) requestRange?.(range.first, range.last)
-  }, [count, range, requestRange, loader?.resultKey])
+    requestRows()
+  }, [count, requestRange, requestRows, loader?.resultKey])
   const requested = React.useRef<number | undefined>(undefined)
-  React.useEffect(() => {
+  const requestMore = useLatestCallback(() => {
     if (!hasMore || count !== requested.current) requested.current = undefined
     if (
       onLoadMore &&
       requested.current !== count &&
       shouldLoadMore({
-        lastIndex: range.last,
+        lastIndex: range.current.last,
         rowCount: count,
         threshold: loadMoreThreshold,
         hasMore: Boolean(hasMore),
@@ -962,17 +956,35 @@ function DataTableContent<TData extends RowData>({
       requested.current = count
       onLoadMore()
     }
+  })
+  React.useEffect(() => {
+    requestMore()
   }, [
     count,
-    range.last,
     hasMore,
     isLoading,
     loadingMore,
     onLoadMore,
     loadMoreThreshold,
+    requestMore,
   ])
+  const onViewableItemsChanged = React.useCallback(
+    ({
+      viewableItems,
+    }: {
+      viewableItems: ReadonlyArray<{ index?: number | null }>
+    }) => {
+      const first = viewableItems[0]?.index,
+        last = viewableItems.at(-1)?.index
+      if (first == null || last == null) return
+      range.current = { first, last }
+      requestRows()
+      requestMore()
+    },
+    [requestMore, requestRows]
+  )
 
-  // Widths: each column its size, the slack shared by the flexible ones.
+  // Widths: each column its size and its share of the room left over.
   const [viewportWidth, setViewportWidth] = React.useState(0)
   const columnsWidth = headers.reduce(
     (total, header) => total + header.column.getSize(),
@@ -982,11 +994,22 @@ function DataTableContent<TData extends RowData>({
   // Without an actions column, room at the end for the view button.
   const trailing = hasEndColumn ? 0 : 44
   const width = Math.max(viewportWidth, columnsWidth + trailing)
-  const flexible = headers.filter(({ column }) => !column.columnDef.meta?.kind)
+  const shares = getColumnShares(
+    headers.map(({ column }) => ({
+      size: column.getSize(),
+      type: column.columnDef.meta?.type,
+      fixed:
+        column.columnDef.meta?.kind !== undefined ||
+        table.state.columnSizing[column.id] !== undefined,
+    }))
+  )
+  const room = width - columnsWidth - trailing
   function getColumnWidth(column: ColumnOf<TData>) {
-    if (column.columnDef.meta?.kind || !flexible.length) return column.getSize()
-    return (
-      column.getSize() + (width - columnsWidth - trailing) / flexible.length
+    const share =
+      shares[headers.findIndex((header) => header.column.id === column.id)] ?? 0
+    return Math.min(
+      column.getSize() + room * share,
+      column.columnDef.maxSize ?? Number.MAX_SAFE_INTEGER
     )
   }
   const maxScroll = Math.max(0, width - viewportWidth)

@@ -68,6 +68,10 @@ const DropdownMenuRadioContext = React.createContext<{
   onValueChange: (value: string) => void
 } | null>(null)
 
+// A row's label stays on one line. The popup grows to fit it, and where a set
+// width stops that, the label ends in an ellipsis.
+const ROW_TEXT = { lines: 1, className: "shrink" }
+
 // Letting go over a row after a drag runs this too, with no press to pass on.
 type DropdownMenuRowPress = (event?: GestureResponderEvent) => void
 
@@ -360,7 +364,7 @@ function DropdownMenuItem({
           >
             {resolved.asChild
               ? resolved.children
-              : renderTextChildren(resolved.children)}
+              : renderTextChildren(resolved.children, ROW_TEXT)}
           </DropdownMenuPrimitive.Item>
         </IconProvider>
       </TextStyle>
@@ -416,7 +420,7 @@ function DropdownMenuSubTrigger({
             {...props}
             {...rowProps}
           >
-            {renderTextChildren(children)}
+            {renderTextChildren(children, ROW_TEXT)}
             <View className="ml-auto">
               <SubmenuChevron isOpen={open} />
             </View>
@@ -561,7 +565,7 @@ function DropdownMenuCheckboxItem({
               </DropdownMenuPrimitive.ItemIndicator>
             </TextStyle>
           </View>
-          {renderTextChildren(children)}
+          {renderTextChildren(children, ROW_TEXT)}
         </DropdownMenuPrimitive.CheckboxItem>
       </DropdownMenuChoiceText>
     </MenuStaggerView>
@@ -660,7 +664,7 @@ function DropdownMenuRadioItem({
               </DropdownMenuPrimitive.ItemIndicator>
             </TextStyle>
           </View>
-          {renderTextChildren(children)}
+          {renderTextChildren(children, ROW_TEXT)}
         </DropdownMenuPrimitive.RadioItem>
       </DropdownMenuChoiceText>
     </MenuStaggerView>
@@ -689,6 +693,7 @@ function DropdownMenuShortcut({
   return (
     <Text
       data-slot="dropdown-menu-shortcut"
+      lines={1}
       className={cn("cn-dropdown-menu-shortcut", className)}
       {...props}
     />

@@ -110,8 +110,8 @@ const MINUTE = 60_000
 // selected chip keeps its own solid fill in all four.
 const OUTLINE = {
   block:
-    "not-data-selected:border-y not-data-selected:border-e not-data-selected:border-y-(--event-calendar-fill)/50! not-data-selected:border-e-(--event-calendar-fill)/50!",
-  row: "not-data-selected:ring-1 not-data-selected:ring-(--event-calendar-fill)/50 not-data-selected:ring-inset",
+    "not-data-selected:border-y not-data-selected:border-e not-data-selected:border-y-(--event-calendar-mark)/50! not-data-selected:border-e-(--event-calendar-mark)/50!",
+  row: "not-data-selected:ring-1 not-data-selected:ring-(--event-calendar-mark)/50 not-data-selected:ring-inset",
   dot: "",
 } as const
 
@@ -124,7 +124,7 @@ const FILLS = {
     "not-data-selected:bg-(--event-calendar-surface) not-data-selected:bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--event-calendar-fill)_12%,transparent)_0_4px,transparent_4px_8px)]",
   awaiting:
     "not-data-selected:bg-(--event-calendar-surface) not-data-selected:hover:bg-(--event-calendar-fill)/10",
-  no: "not-data-selected:border-(--event-calendar-fill)/40 not-data-selected:bg-(--event-calendar-fill)/6 not-data-selected:text-foreground/70",
+  no: "not-data-selected:border-(--event-calendar-mark)/40 not-data-selected:bg-(--event-calendar-fill)/6 not-data-selected:text-foreground/70",
 } as const
 
 function getResponseClasses(
@@ -184,7 +184,7 @@ function CalendarAppEventChip(
     return (
       <EventCalendarEvent
         {...chip}
-        className="h-1.5 w-full rounded-full bg-(--event-calendar-fill)! p-0! data-past:opacity-40"
+        className="h-1.5 w-full rounded-full bg-(--event-calendar-mark)! p-0! data-past:opacity-40"
       >
         <span className="sr-only">{title}</span>
       </EventCalendarEvent>
@@ -208,8 +208,8 @@ function CalendarAppEventChip(
             className={cn(
               "size-2 shrink-0 rounded-full",
               response === "yes"
-                ? "bg-(--event-calendar-fill)"
-                : "ring-[1.5px] ring-(--event-calendar-fill) ring-inset"
+                ? "bg-(--event-calendar-mark)"
+                : "ring-[1.5px] ring-(--event-calendar-mark) ring-inset"
             )}
           />
         ) : null}

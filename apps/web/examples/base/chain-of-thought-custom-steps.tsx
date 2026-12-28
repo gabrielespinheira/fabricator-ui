@@ -48,7 +48,7 @@ const RUN: ChainRun = createChainRun({
 
 export function ChainOfThoughtCustomSteps() {
   return (
-    <div className="flex w-full max-w-lg flex-col gap-6">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-24)">
       <ChainOfThought
         run={RUN}
         defaultOpen

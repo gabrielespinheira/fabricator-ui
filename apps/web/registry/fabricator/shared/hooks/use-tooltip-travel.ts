@@ -1,65 +1,62 @@
 "use client"
 
-// One tooltip that travels between triggers: a tooltip opening while another
-// shows, or just after it closed, starts at the old one's place and size and
-// springs to its own on the lead spring (tooltip-travel-model). Every tooltip
-// on the page shares the last one shown. Reduce Motion and motion off open
-// in place, as before.
+// One tooltip that travels between triggers: when a tooltip takes over from
+// another, it starts where that one is drawn at that moment, mid-flight or
+// not, and keeps its speed (tooltip-travel-model). A pointer crossing a
+// toolbar is followed by one tooltip. Every tooltip on the page shares the
+// last one shown. Reduce Motion, motion off and the keyboard open in place.
 import * as React from "react"
 
-import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
+import { isTooltipFromPointer } from "@/registry/bases/__base__/hooks/use-tooltip-scroll"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
+import { resolveSpring } from "@/registry/bases/__base__/lib/spring-model"
 import {
-  getTooltipTravel,
-  shouldTooltipTravel,
-  type TooltipBox,
+  didTooltipHandOver,
+  getTooltipFlight,
+  getTooltipFlightDuration,
+  getTooltipPoint,
+  readTooltipFlight,
+  type TooltipFrame,
+  type TooltipPoint,
 } from "@/registry/bases/__base__/lib/tooltip-travel-model"
 
 let last: {
   element: HTMLElement
-  box: TooltipBox
-  hiddenAt: number | null
+  point: TooltipPoint
+  flight: TooltipFrame[]
+  startedAt: number
+  removedAt: number | null
 } | null = null
 
-function measure(element: HTMLElement): TooltipBox {
-  const rect = element.getBoundingClientRect()
-  return {
-    left: rect.left,
-    top: rect.top,
-    width: element.offsetWidth,
-    height: element.offsetHeight,
-  }
-}
-
-function travel(element: HTMLElement, from: TooltipBox, to: TooltipBox) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-  const style = getComputedStyle(element)
-  const timing = resolveSpringTransition(
-    style.getPropertyValue("--motion-spring-lead-duration"),
-    style.getPropertyValue("--motion-ease-lead-spring"),
+function getFlight(
+  element: HTMLElement,
+  point: TooltipPoint,
+  style: CSSStyleDeclaration,
+  now: number
+) {
+  if (!last || last.element === element) return []
+  if (!isTooltipFromPointer() || isMotionReduced()) return []
+  const hasHandedOver = didTooltipHandOver(
+    {
+      isClosed: last.element.hasAttribute("data-closed"),
+      isInstant: last.element.hasAttribute("data-instant"),
+      removedAt: last.removedAt,
+    },
+    now
+  )
+  if (!hasHandedOver) return []
+  const spring = resolveSpring(
+    style.getPropertyValue("--motion-spring-follow"),
     style.getPropertyValue("--motion-scale")
   )
-  if (!timing) return
-  const start = getTooltipTravel(from, to)
-  // The new label stays on one line while the box grows or shrinks to it,
-  // clipped instead of wrapping at the old width.
-  element.animate(
-    [
-      {
-        translate: `${start.x}px ${start.y}px`,
-        width: `${start.width}px`,
-        height: `${start.height}px`,
-        overflow: "hidden",
-        whiteSpace: "nowrap",
-      },
-      {
-        translate: "0 0",
-        width: `${to.width}px`,
-        height: `${to.height}px`,
-        overflow: "hidden",
-        whiteSpace: "nowrap",
-      },
-    ],
-    timing
+  if (!spring) return []
+  const drawn = readTooltipFlight(last.flight, now - last.startedAt)
+  return getTooltipFlight(
+    {
+      x: { ...drawn.x, value: last.point.x + drawn.x.value - point.x },
+      y: { ...drawn.y, value: last.point.y + drawn.y.value - point.y },
+    },
+    spring
   )
 }
 
@@ -67,18 +64,35 @@ function travel(element: HTMLElement, from: TooltipBox, to: TooltipBox) {
 export function useTooltipTravel() {
   return React.useCallback((element: HTMLElement | null) => {
     if (!element) return
-    const previous = last && last.element !== element ? last : null
-    const shouldTravel = shouldTooltipTravel(previous, performance.now())
     // The positioner places the popup after it mounts.
     const frame = requestAnimationFrame(() => {
-      const box = measure(element)
-      if (shouldTravel && previous) travel(element, previous.box, box)
-      last = { element, box, hiddenAt: null }
+      // The positioner flies, not the popup: a closing popup stays until its
+      // own animations end, and would finish its flight first.
+      const positioner = element.parentElement
+      if (!positioner) return
+      const style = getComputedStyle(element)
+      const point = getTooltipPoint(
+        positioner.getBoundingClientRect(),
+        element.dataset.side,
+        element.dataset.align,
+        style.direction === "rtl"
+      )
+      const now = performance.now()
+      const flight = getFlight(element, point, style, now)
+      if (flight.length > 0) {
+        positioner.animate(
+          flight.map(({ x, y }) => ({
+            translate: `${x.value}px ${y.value}px`,
+          })),
+          { duration: getTooltipFlightDuration(flight) }
+        )
+      }
+      last = { element, point, flight, startedAt: now, removedAt: null }
     })
     return () => {
       cancelAnimationFrame(frame)
       if (last?.element === element) {
-        last = { ...last, hiddenAt: performance.now() }
+        last = { ...last, removedAt: performance.now() }
       }
     }
   }, [])

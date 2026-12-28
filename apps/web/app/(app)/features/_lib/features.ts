@@ -8,7 +8,7 @@ export type Feature = {
   lead: string
   reasons: string[]
   code: string
-  language: "tsx" | "bash" | "css"
+  language: "tsx" | "bash"
   docs: { href: string; label: string }
   /** The preview takes the page's full width, under the words. */
   isWide?: boolean
@@ -18,21 +18,24 @@ export const FEATURES = [
   {
     id: "branding",
     name: "Branding",
-    title: "Your brand in a few variables",
-    lead: "A brand comes in through a handful of settings, and no component needs editing. Pick a primary hue and a surface tint, then a density and a motion speed, and every fill, state, size and transition follows in light and dark.",
+    title: "Your brand in one file",
+    lead: "The whole look lives in one theme, and no component needs editing. Choose a colour, a surface, the corners, a typeface and the icons, or press Shuffle, and every component follows in light and dark.",
     reasons: [
-      "Primary takes any hue, and every fill and state built from it stays AA in light and dark.",
+      "Your colour stays exact: #FFD400 is #FFD400 in light and dark, and its label turns black or white to stay AA.",
       "The surfaces share one base colour, so a tint runs through the page, the sidebar, cards and menus together.",
-      "Density and motion are set per region with data-density and data-motion, so a compact table and a smooth landing page live in one app.",
+      "Density and motion can also change for one region, so a compact table and a smooth landing page live in one app.",
     ],
-    code: `:root {
-  --primary-hue: 300;
-  --primary-chroma: 0.22;
-  --surface-hue: 260;
-  --surface-chroma: 0.02;
-}`,
-    language: "css",
-    docs: { href: "/docs/foundations/colors", label: "Colors" },
+    code: `import { defineTheme } from "@fab-js/theme"
+
+export const theme = defineTheme({
+  surface: "slate",
+  primary: "#7c3aed",
+  radius: "large",
+  font: "geist",
+  iconStyle: "duotone",
+})`,
+    language: "tsx",
+    docs: { href: "/docs/foundations/theme", label: "Theme" },
   },
   {
     id: "app-shell",
@@ -80,15 +83,15 @@ export const FEATURES = [
     id: "squircle",
     name: "Squircle",
     title: "Corners that ease into the edge",
-    lead: "Pick the Squircle shape and every corner becomes continuous, the way Apple draws them. A circular corner meets the straight edge with a visible kink; a superellipse blends into it, so cards and buttons look softer at the same radius.",
+    lead: "Every corner is continuous, the way Apple draws them, at any of four sizes. A circular corner meets the straight edge with a visible kink; a superellipse blends into it, so cards and buttons look softer at the same radius.",
     reasons: [
-      "Corners come from roles (control, surface, card), so nested layers stay concentric in every shape.",
-      "Sizes and spacing are the same in Rounded, Squircle and Pill, so switching never moves a layout.",
+      "Corners come from roles (control, surface, card), so nested layers stay concentric at every size.",
+      "The radius changes corners alone, so switching between Small and Extra large never moves a layout.",
       "Chrome, Edge and Electron draw it with CSS corner-shape, iOS with a continuous border curve. Other browsers fall back to round corners.",
     ],
-    code: `npx fabcli@latest add radius-squircle`,
+    code: `npx fabcli@latest create my-app --radius large`,
     language: "bash",
-    docs: { href: "/docs/foundations/radius#squircle", label: "Radius" },
+    docs: { href: "/docs/foundations/radius#squircles", label: "Radius" },
   },
   {
     id: "surfaces",
@@ -164,7 +167,7 @@ export const FEATURES = [
     lead: "Text Motion splits a string into characters, words or lines and plays each piece in after the last. Effects are layers, so fade, blur, rise and the rest combine in any set.",
     reasons: [
       "A group plays a heading and its paragraph as one gesture, and Rotate cycles a word in place without moving the sentence.",
-      "Every time comes from the reveal motion role, so the project's speed retimes it, and Reduce Motion keeps only the fades.",
+      "Every time comes from the reveal motion role, so the project's speed retimes it, and Reduce Motion shows the text at once.",
       "Screen readers get the whole text at once, and without JavaScript it simply shows.",
     ],
     code: `<h1>
@@ -181,7 +184,7 @@ export const FEATURES = [
     title: "Icons drawn for the components",
     lead: "Fabricator Icons is our own library, drawn on a 24 × 24 grid with rounded strokes, and the components use it from the first install. Every UI icon comes in Outline, Fill and Duotone, and each one animates on the web under the same name.",
     reasons: [
-      "Changing the drawing is an import change: names and props stay the same, and Duotone's second layer takes any colour.",
+      "Set iconStyle in the theme and every icon changes drawing. Names and props stay the same, and Duotone's second layer takes any colour.",
       "Animated icons play on hover or from a parent's ref, and stay still with Reduce Motion.",
       "React, React Native and plain SVG are built from the same sources, so an icon looks the same on every platform.",
     ],

@@ -3,6 +3,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import {
+  DENSITY_GAP_STEPS,
   DENSITY_ICON_STEPS,
   DENSITY_SPACE_STEPS,
   DENSITY_TEXT_STEPS,
@@ -36,13 +37,18 @@ const RULES: [string, RegExp][] = [
 ]
 
 // Deliberately fixed, as "<placeholder> <class>": the extra-small button is
-// the 24px floor in every density, the drawer's swipe area and the resizable
-// grip keep their shape, and Native Select is left out of the Fabricator
-// library.
+// the 24px floor in every density, and so are the two places that hold its
+// room while it isn't there (the citation preview's skeleton, an image's
+// status line). The drawer's swipe area and the resizable grip keep their
+// shape, a diagram's icon is as big in its tile as in the drawing it exports,
+// and Native Select is left out of the Fabricator library.
 const ALLOWED = new Set([
   "cn-button-size-xs min-h-6",
   "cn-button-size-xs text-[12px]",
   "cn-button-size-icon-xs size-6",
+  "cn-canvas-diagram-icon-tile [&_svg]:size-6",
+  "cn-citation-preview-skeleton-open h-6",
+  "cn-image-generation-status-row data-cancelable:min-h-6",
   "cn-drawer-swipe-handle group-data-[swipe-axis=x]/drawer-popup:after:h-12",
   "cn-resizable-handle-icon h-6",
 ])
@@ -76,24 +82,35 @@ const STYLE_FOLDERS = [STYLES, path.join(WEB, "registry/styles/native")]
 
 const DEFINED_TOKENS = new Set([
   ...DENSITY_SPACE_STEPS.map((step) => `--density-${step}`),
+  ...DENSITY_GAP_STEPS.map((step) => `--density-gap-${step}`),
   ...DENSITY_TEXT_STEPS.map((step) => `--density-text-${step}`),
   ...DENSITY_ICON_STEPS.map((step) => `--density-icon-${step}`),
 ])
 
+const EXAMPLES = path.join(WEB, "examples/base")
+const BLOCKS = path.join(WEB, "registry/fabricator/shared/blocks")
+const COMPONENTS = path.join(WEB, "registry/fabricator/shared/ui")
+
+const listFiles = (folder: string, extension: string) =>
+  readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(extension))
+    .map((name) => path.join(folder, name))
+
 function findUndefinedTokens() {
-  return STYLE_FOLDERS.flatMap((folder) =>
-    readdirSync(folder)
-      .filter((name) => name.endsWith(".css"))
-      .flatMap((name) =>
-        [
-          ...readFileSync(path.join(folder, name), "utf8").matchAll(
-            /--density-(?:text-|icon-)?\d+(?![\w-])/g
-          ),
-        ]
-          .map(([token]) => token)
-          .filter((token) => !DEFINED_TOKENS.has(token))
-          .map((token) => `${path.basename(folder)}/${name}: ${token}`)
-      )
+  return [
+    ...STYLE_FOLDERS.flatMap((folder) => listFiles(folder, ".css")),
+    ...[EXAMPLES, BLOCKS, COMPONENTS].flatMap((folder) =>
+      listFiles(folder, ".tsx")
+    ),
+  ].flatMap((file) =>
+    [
+      ...readFileSync(file, "utf8").matchAll(
+        /--density-(?:text-|icon-|gap-)?\d+(?![\w-])/g
+      ),
+    ]
+      .map(([token]) => token)
+      .filter((token) => !DEFINED_TOKENS.has(token))
+      .map((token) => `${path.relative(WEB, file)}: ${token}`)
   )
 }
 
@@ -129,7 +146,6 @@ function findMismatchedStrokes() {
 // Examples are what people and agents copy, into apps and wireframes, so their
 // own text takes the type styles (`type-sm`), which follow density; Tailwind's
 // `text-sm` is a fixed 14px. Display sizes (`text-2xl` and up) stay Tailwind's.
-const EXAMPLES = path.join(WEB, "examples/base")
 const FIXED_TEXT = /(?<![\w-])text-(?:xs|sm|base|lg)(?![\w/[-])/g
 
 function findFixedExampleText() {
@@ -147,7 +163,28 @@ function findFixedExampleText() {
     )
 }
 
+// A gap between components written as `gap-4` stays 16px at every density, so
+// the controls would shrink inside a layout that doesn't. Hairline steps
+// (`gap-0.5`, `gap-1.5`) are left to the example.
+const FIXED_GAP =
+  /(?<![\w-])(?:gap|gap-x|gap-y|space-y)-(?:[1-6]|8|10|12)(?![\w./-])/g
+
+function findFixedGaps() {
+  return [EXAMPLES, BLOCKS]
+    .flatMap((folder) => listFiles(folder, ".tsx"))
+    .flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(FIXED_GAP)].map(
+        ([token]) =>
+          `${path.relative(WEB, file)}: ${token} (use --density-gap-<px>)`
+      )
+    )
+}
+
 describe("density usage", () => {
+  it("spaces examples and blocks with the layout gaps", () => {
+    expect(findFixedGaps()).toEqual([])
+  })
+
   it("sizes examples' own text with the type styles", () => {
     expect(findFixedExampleText()).toEqual([])
   })

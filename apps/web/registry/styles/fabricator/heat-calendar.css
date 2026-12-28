@@ -27,7 +27,7 @@
      glide role, Fluid Hover's highlight for a grid. Reduced motion keeps
      the fade and drops the glide. */
 .cn-heat-calendar-lift {
-  @apply pointer-events-none transition-transform duration-glide ease-enter motion-reduce:transition-none;
+  @apply pointer-events-none transition-transform duration-glide ease-enter;
 }
 
 /* A quarter larger than the cell, with a soft shadow. Where it first

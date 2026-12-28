@@ -40,9 +40,12 @@ describe("desktop documentation navigation", () => {
     )
   })
 
-  it.each(["overview", "icons", "new-1"])("routes the %s tab", (id) => {
-    expect(getDesktopTabId(getDesktopHref(id))).toBe(id)
-  })
+  it.each(["overview", "icons", "agents", "new-1"])(
+    "routes the %s tab",
+    (id) => {
+      expect(getDesktopTabId(getDesktopHref(id))).toBe(id)
+    }
+  )
 
   it("keeps shell settings when switching, closing and reopening tabs", () => {
     const initial = createDesktopTabs("kbd")

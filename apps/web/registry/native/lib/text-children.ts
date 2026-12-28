@@ -9,6 +9,10 @@ export function wrapTextChildren<Wrapped>(
   children: React.ReactNode,
   wrap: (text: string, key: number) => Wrapped
 ) {
+  // Most labels are one string, on every control of a screen.
+  if (typeof children === "string") {
+    return children === "" ? [] : [wrap(children, 0)]
+  }
   const output: (React.ReactNode | Wrapped)[] = []
   let text = ""
   const flush = () => {

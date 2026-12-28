@@ -29,8 +29,8 @@ const library: CanvasLibraryItem[] = [
 export function CanvasStates() {
   const [state, setState] = React.useState<State>("empty")
   return (
-    <div className="flex w-full flex-col gap-3">
-      <div className="flex gap-2">
+    <div className="flex w-full flex-col gap-(--density-gap-12)">
+      <div className="flex gap-(--density-gap-8)">
         {(["empty", "loading", "error"] as const).map((value) => (
           <Button
             key={value}

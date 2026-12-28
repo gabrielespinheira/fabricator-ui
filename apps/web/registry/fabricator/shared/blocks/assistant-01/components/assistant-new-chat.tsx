@@ -75,7 +75,7 @@ export function AssistantNewChat({
   })
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-(--density-40) pb-(--density-16) in-data-[size=phone]:pt-(--density-24)">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-(--density-gap-40) pb-(--density-16) in-data-[size=phone]:pt-(--density-gap-24)">
       {/* Two parts above and three below, so the group reads as centred. */}
       <div className="flex-2" />
       <AssistantComposerSlot className="flex flex-col items-center gap-(--density-16) text-center">
@@ -84,7 +84,7 @@ export function AssistantNewChat({
           What are we working on, {name}?
         </h1>
       </AssistantComposerSlot>
-      <AssistantComposerSlot className="pt-(--density-24) in-data-[size=phone]:order-last">
+      <AssistantComposerSlot className="pt-(--density-gap-24) in-data-[size=phone]:order-last">
         {composer}
       </AssistantComposerSlot>
       <AssistantComposerSlot className="pt-(--density-16)">

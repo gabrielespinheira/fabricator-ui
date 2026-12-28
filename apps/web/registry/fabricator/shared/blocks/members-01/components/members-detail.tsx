@@ -83,7 +83,7 @@ export function MembersDetail({
     )
   }
   return (
-    <div className="flex flex-col gap-(--density-24) p-(--density-16)">
+    <div className="flex flex-col gap-(--density-gap-24) p-(--density-16)">
       <div className="flex items-center gap-(--density-12)">
         <MembersAvatar row={row} size="lg" />
         <div className="flex min-w-0 flex-col items-start gap-(--density-2)">

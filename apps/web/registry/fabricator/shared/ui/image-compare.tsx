@@ -4,6 +4,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type Frame,
+  startFrames,
+} from "@/registry/bases/__base__/lib/frame-scheduler"
+import {
   createImageCompareMotion,
   getImageCompareCurve,
   getImageCompareKeyValue,
@@ -20,6 +24,7 @@ import {
   isImageCompareSettled,
   stepImageCompareMotion,
 } from "@/registry/bases/__base__/lib/image-compare-model"
+import { getMotionScale } from "@/registry/bases/__base__/lib/motion-policy"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // Two pictures of the same scene in one frame, split by a line you drag. The
@@ -64,20 +69,6 @@ type ImageCompareGesture = {
   samples: ImageComparePointerSample[]
 }
 
-function isMotionStill(element: Element) {
-  return (
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    getComputedStyle(element).getPropertyValue("--motion-scale").trim() === "0"
-  )
-}
-
-function getMotionScale(element: Element) {
-  const scale = Number.parseFloat(
-    getComputedStyle(element).getPropertyValue("--motion-scale")
-  )
-  return Number.isFinite(scale) && scale > 0 ? scale : 1
-}
-
 /**
  * Draws the line, the clip, the knob and the labels straight to the DOM on
  * animation frames, so a drag never waits for React. It owns the refs of the
@@ -98,8 +89,8 @@ function useImageCompareDrawing(initialValue: number) {
     target: initialValue,
     mode: "glide" as ImageCompareMotionMode,
     motion: null as ImageCompareMotion | null,
-    frame: 0,
-    last: 0,
+    stop: null as (() => void) | null,
+    scale: 1,
   })
 
   const draw = React.useCallback(() => {
@@ -124,24 +115,21 @@ function useImageCompareDrawing(initialValue: number) {
     }
   }, [])
 
-  const tick = React.useCallback(
-    function tick(now: number) {
+  const step = React.useCallback(
+    ({ delta }: Frame) => {
       const current = state.current
-      const root = rootRef.current
-      if (!root || !current.motion) return
-      const delta = current.last ? (now - current.last) / 1000 : 1 / 60
-      current.last = now
+      if (!current.motion) return false
       const position = getImageComparePosition(current.target, current.width)
       current.motion = stepImageCompareMotion(current.motion, {
         target: position,
         mode: current.mode,
-        delta: delta / getMotionScale(root),
+        delta: (delta ? delta / 1000 : 1 / 60) / current.scale,
         maxBend: getImageCompareMaxBend(current.width, current.height),
       })
       draw()
-      current.frame = isImageCompareSettled(current.motion, position)
-        ? 0
-        : requestAnimationFrame(tick)
+      if (!isImageCompareSettled(current.motion, position)) return true
+      current.stop = null
+      return false
     },
     [draw]
   )
@@ -161,7 +149,7 @@ function useImageCompareDrawing(initialValue: number) {
     }
     const position = getImageComparePosition(current.target, bounds.width)
     // A resize jumps: there's no motion to show between two sizes.
-    if (!current.frame) current.motion = createImageCompareMotion(position)
+    if (!current.stop) current.motion = createImageCompareMotion(position)
     draw()
   }, [draw])
 
@@ -172,20 +160,18 @@ function useImageCompareDrawing(initialValue: number) {
       current.target = value
       current.mode = mode
       if (!root || !current.motion) return
-      if (isMotionStill(root)) {
-        cancelAnimationFrame(current.frame)
-        current.frame = 0
+      // Read once as the move starts, not on each of its frames.
+      if (!current.stop) current.scale = getMotionScale(root)
+      if (current.scale === 0) {
         current.motion = createImageCompareMotion(
           getImageComparePosition(value, current.width)
         )
         draw()
         return
       }
-      if (current.frame) return
-      current.last = 0
-      current.frame = requestAnimationFrame(tick)
+      current.stop ??= startFrames({ write: step })
     },
-    [draw, tick]
+    [draw, step]
   )
 
   React.useLayoutEffect(() => {
@@ -197,8 +183,8 @@ function useImageCompareDrawing(initialValue: number) {
     const current = state.current
     return () => {
       observer.disconnect()
-      cancelAnimationFrame(current.frame)
-      current.frame = 0
+      current.stop?.()
+      current.stop = null
     }
   }, [measure])
 
@@ -410,6 +396,7 @@ function ImageCompare({
         data-side="after"
         src={afterSrc}
         alt={afterAlt}
+        decoding="async"
         draggable={false}
         className="pointer-events-none absolute inset-0 size-full object-cover"
       />
@@ -425,6 +412,7 @@ function ImageCompare({
           data-side="before"
           src={beforeSrc}
           alt={beforeAlt}
+          decoding="async"
           draggable={false}
           className="absolute inset-0 size-full object-cover"
         />

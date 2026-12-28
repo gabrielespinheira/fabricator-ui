@@ -37,10 +37,11 @@ npx fabcli@latest add editor
 
 <Step>
   Copy the editor's files into your project: `components/ui/editor.tsx`; in
-  `hooks/`, `use-editor-floating.ts` and `use-editor-toolbar.ts`; and, in
-  `lib/`, `editor-commands.ts`, `editor-dom.ts`, `editor-input.ts`,
-  `editor-kit.ts`, `editor-store.ts`, `editor-surface-model.ts`,
-  `editor-table.ts`, `editor-transaction.ts` and `markdown-serialize.ts`.
+  `hooks/`, `use-editor-block-drag.ts`, `use-editor-floating.ts` and
+  `use-editor-toolbar.ts`; and, in `lib/`, `editor-blocks.ts`,
+  `editor-commands.ts`, `editor-dom.ts`, `editor-input.ts`, `editor-kit.ts`,
+  `editor-store.ts`, `editor-surface-model.ts`, `editor-table.ts`,
+  `editor-transaction.ts` and `markdown-serialize.ts`.
 </Step>
 
 <ComponentSource
@@ -94,6 +95,8 @@ Editor                    the document, its history and commands
 ├── EditorContent         the document you type in
 ├── EditorBubbleMenu      formatting over a selection (mouse and trackpad)
 │   └── EditorBlockTypeMenu   Turn into: text, headings 1 to 6, lists, quote, code
+├── EditorSlashMenu       blocks to insert, opened by typing /
+├── EditorBlockHandle     adds, drags and changes the block under the pointer
 ├── EditorLinkPopover     edits the link at the selection (Mod+K)
 ├── EditorKeyboardBar     the bar on top of a phone's keyboard
 └── EditorFooter
@@ -116,6 +119,12 @@ No toolbar, the small document size, and a placeholder. Selecting text still bri
 
 <ComponentPreview name="editor-comment" />
 
+### Pages of blocks
+
+For a page people build up and rearrange, add `EditorSlashMenu` and `EditorBlockHandle`, and leave the handle a gutter of at least 3.5rem.
+
+<ComponentPreview name="editor-blocks" previewClassName="h-auto" />
+
 ### Read only
 
 `readOnly` keeps the document and turns off editing.
@@ -131,6 +140,7 @@ No toolbar, the small document size, and a placeholder. Selecting text still bri
 | `1. `                                              | A numbered list   |
 | `[] `, `[x] `                                      | A task            |
 | `> `                                               | A quote           |
+| `/`                                                | The block menu    |
 | ` ``` ` and Enter                                  | A code block      |
 | `---` and Enter                                    | A divider         |
 | `**bold**`, `*italic*`, `~~strike~~`, `` `code` `` | Inline formatting |
@@ -144,6 +154,7 @@ Each shortcut is its own undo step: Backspace or Mod+Z right after it gives back
 | Heading 1 to 3, text   | Mod+Alt+1 to 3, Mod+Alt+0 |
 | Bullet, numbered, task | Mod+Shift+8, 7, 9         |
 | Quote, code block      | Mod+Shift+., Mod+Alt+C    |
+| Move the block         | Alt+Shift+Up, Down        |
 | Undo, redo             | Mod+Z, Mod+Shift+Z        |
 
 Mod is ⌘ on Apple platforms and Ctrl elsewhere. Pasted Markdown arrives formatted; Mod+Shift+V pastes plain text.
@@ -173,6 +184,29 @@ Selecting text with a mouse or trackpad brings up `EditorBubbleMenu`: Turn into,
 
 Turn into is a menu button: ArrowDown or a click opens it on the current type, arrow keys move, Enter picks, Escape closes. `EditorBlockTypeMenu` works in `EditorToolbar` too.
 
+## Blocks
+
+`EditorSlashMenu` opens when `/` is typed at the start of a block or after a space. It lists every block type and any kit command whose `surfaces` include `insert`, filtered by the words after the slash; a command's `keywords` count too, so `/todo` finds Task list. Arrow keys move, Enter or Tab picks, and Escape closes it and keeps the text. It stays closed in code and while an input method is composing.
+
+`EditorBlockHandle` sits in the gutter beside the block under the pointer, or the caret's. Its plus adds a block below. Drag the grip to move the block with everything nested under it, to where the line shows; Escape puts it back. A click opens its menu: Duplicate, Move up, Move down, Delete, and Turn into. With the handle in place, Alt+Shift+Up and Alt+Shift+Down move the caret's block, and screen readers hear where it went. Each move is one undo step, and an ordered list renumbers itself.
+
+```tsx
+<Editor defaultValue={page}>
+  <EditorContent className="px-14" />
+  <EditorBlockHandle />
+  <EditorSlashMenu />
+</Editor>
+```
+
+## Callouts
+
+GitHub's alerts are callouts, in the editor and in [Markdown](/docs/components/markdown): a quote whose first line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`. The `/` menu inserts a note.
+
+```md
+> [!WARNING]
+> Exports over 5,000 rows arrive by email.
+```
+
 ## Inside other containers
 
 The selection bar, the link field, the keyboard bar and the menus open in the browser's top layer, so a card, dialog, drawer or scrolling panel around the editor never crops them, whatever its overflow or transform. The bar appears once the pointer lets go. It stays within the editor's width when it fits, on screen always, and clear of the toolbar, and it hides while the selected text is scrolled out of view. Menus flip or shrink to the side with more room. They stay inside `Editor` in the DOM, so a dialog's focus trap and outside press count them in, and they take the editor's theme and density.
@@ -189,7 +223,7 @@ On React Native the editor draws the table in the document and a tap opens the s
 
 ## Commands and kits
 
-Every button, shortcut and Markdown shortcut is a command from a kit. The starter kit is always on; pass more in `kits` to add marks, commands and shortcuts. A command whose `surfaces` include `toolbar` gets a button in `EditorToolbar`; with `bubble`, in the selection bar; with `keyboard-bar`, on phones.
+Every button, shortcut and Markdown shortcut is a command from a kit. The starter kit is always on; pass more in `kits` to add marks, commands and shortcuts. A command whose `surfaces` include `toolbar` gets a button in `EditorToolbar`; with `bubble`, in the selection bar; with `insert`, in the `/` menu; with `keyboard-bar`, on phones.
 
 ```tsx
 import { defineEditorKit } from "@/lib/editor-kit"
@@ -248,5 +282,6 @@ All other props go to the `<button>`.
 - The document is a `role="textbox"` with `aria-multiline`, labelled by `aria-label`, and its blocks are real headings, lists, quotes and code, so screen readers read structure as well as text.
 - Toolbars follow the WAI-ARIA toolbar pattern: arrow keys, Home and End move between buttons, and toggles report `aria-pressed`. Each button names its command and its shortcut.
 - Pressing a toolbar button keeps the caret and the selection in the document.
+- The `/` menu is a listbox the text controls: focus stays in the document, which says what is lit.
 - The link popover is a dialog with a labelled field; Escape closes it and returns to the text.
 - On phones the selection bar stays away, so it never covers the system's own selection menu; the keyboard bar holds the same commands.

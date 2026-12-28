@@ -262,7 +262,7 @@ function AimDiagram({ isAimOn }: { isAimOn: boolean }) {
             className={cn(
               "transition-colors duration-feedback",
               isAiming
-                ? "fill-info/15 stroke-info"
+                ? "fill-info/15 stroke-info-mark"
                 : "fill-muted-foreground/5 stroke-muted-foreground/40"
             )}
           />

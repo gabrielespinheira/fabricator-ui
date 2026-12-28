@@ -6,7 +6,7 @@ React Native versions of every published Fabricator item, under the same names. 
 
 ## Porting a component
 
-Read, in order: `registry/fabricator/base/ui/<name>.tsx` (or `registry/fabricator/shared/ui/<name>.tsx`, or `registry/bases/base/ui/<name>.tsx`: the first that exists is the web source), `registry/styles/fabricator/<name>.css`, and `examples/base/<name>-*.tsx`. Then read `ui/card.tsx` (plain views), `ui/input.tsx` (a form control), `ui/checkbox.tsx` (a stateful control), `ui/dialog.tsx` (an overlay) and `ui/button.tsx` (variants and sizes).
+Read, in order: `registry/fabricator/shared/ui/<name>.tsx` (or, when it doesn't exist, `registry/bases/base/ui/<name>.tsx`), `registry/styles/fabricator/<name>.css`, and `examples/base/<name>-*.tsx`. Then read `ui/card.tsx` (plain views), `ui/input.tsx` (a form control), `ui/checkbox.tsx` (a stateful control), `ui/dialog.tsx` (an overlay) and `ui/button.tsx` (variants and sizes).
 
 **The web component's API is the contract.** Same named exports, same `variant` and `size` values, same props it declares, same `data-slot`, same placeholder names. Base UI's API is the one to match (`value`, `onValueChange`, `multiple`, `render`). `onClick` becomes `onPress`. Native may add; it never renames. `bun run native:parity` compares them. A real exception goes in `parity-exceptions.json` with a reason and date, and is rare. An entire deferred component uses `kind: "component"` and its item name as `name`; strict parity reports it as deferred, never clean. Unlisted missing components still fail, and component exceptions do not waive API or import gaps once an implementation exists. `native:differences` publishes these deferrals in the React Native differences guide.
 
@@ -23,7 +23,7 @@ Read, in order: `registry/fabricator/base/ui/<name>.tsx` (or `registry/fabricato
 - **Parent state:** `group-*`, `has-*`, `in-data-*` and `peer-*` don't exist. Pass state through React context (see `CardContext`) and set a `data-*` prop on each part.
 - **Composition:** `render` and `asChild` both work: `renderSlot` for a plain part (see `Button`), `resolveRender` for a primitive with `asChild` (see `DialogTrigger`).
 - **Primitives:** `@rn-primitives/*` for overlays and anything with real behaviour (dialog, alert-dialog, dropdown-menu, context-menu, popover, hover-card, tooltip, select, navigation-menu, accordion, collapsible, tabs). Plain views for the rest. Hold state with `useControllableState` from `@rn-primitives/hooks`.
-- **Pure logic** (filtering, positions, date grids) goes in `lib/*.ts` with no React Native imports and a colocated `*.test.ts`, written first. `apps/web`'s Vitest runs them.
+- **Pure logic** (filtering, positions, date grids) goes in `lib/*.ts` with no React Native imports and a colocated `*.test.ts`, written first. `bun run --cwd apps/web test` runs them.
 
 ## Placeholders and style maps
 
@@ -35,11 +35,11 @@ Rules go in `registry/styles/native/<name>.css`, under `/* MARK: <Component> */`
 - **What works:** Tailwind utilities, `active:`, `focus:` (inputs), `disabled:`, `dark:`, `ios:`, `android:`, `sm:` and up, `data-[prop=value]:` on the component's own prop, equality only.
 - **What doesn't:** `hover:`, `group-*`, `has-*`, `in-*`, `peer-*`, `before:`, `after:`, `backdrop-*`, `grid`, `[&_svg]:`, `data-open:` (write `data-[state=open]:`), `shadow-*` from Tailwind's defaults (use `shadow-surface-N`), and `truncate` (set `numberOfLines`).
 - Colours are the website's tokens: `bg-primary`, `bg-surface-3`, `bg-hover`, `bg-active`, `text-muted-foreground`, `text-destructive-text`, `bg-info-surface-2`. Hover states become `active:`.
-- Sizes come from the density: `h-(--density-36)`, `px-(--density-16)`, `text-(length:--density-text-13)`, never fixed pixels for controls. `FabricatorRoot` sizes each density for the device (`lib/density-scale`): Default, the native default, is a phone's 44pt controls and 15pt text, and a demo or a screen doesn't pin a control below it to fit; Compact and Spacious are a step either side. `size` goes through `useControlSize`, as `Button` does: at that base `sm` is a step down, 36pt and 13pt, and `lg` a step up, 52pt and 17pt; at a smaller density they pin compact and spacious, as on the website. A tablet's Default is its own base, set by `FabricatorRoot` from the window's width: 40pt controls with the phone's 15pt text and 18pt icons, `sm` 34pt and 14pt, `lg` 48pt and 16pt, `xs` 28pt and 13pt. Where a part's layout should differ on a tablet, write `md:` in its rule (768pt, where the App Shell changes layout too). A control's own `hitSlop` comes from `getTouchSlop(height)`, so it reaches 44pt whatever the density. `DensityScope` drops its wrapper when it has no density, which remounts what's inside: fine on a leaf, never around an app.
+- Sizes come from the density: `h-(--density-36)`, `px-(--density-16)`, and the type scale: `text-(length:--type-base-size)`, never fixed pixels for controls. `FabricatorRoot` sizes each density for the device (`lib/density-scale`): phones use 36/40/44pt controls with 15/16/17pt text at Compact, Default and Spacious. Tablets use 34/38/42pt controls with 14/15/16pt text. Action icons start at 16pt and reach 18pt at Spacious. `size` goes through `useControlSize`, as `Button` does. Small and large controls step down and up from the current region. Where a part's layout should differ on a tablet, write `md:` in its rule (768pt, where the App Shell changes layout too). A control's own `hitSlop` comes from `getTouchSlop(height)`, so it reaches 44pt whatever the density. `DensityScope` drops its wrapper when it has no density, which remounts what's inside: fine on a leaf, never around an app.
 
 ## Motion
 
-By role, never milliseconds: `useMotion("move")` for your own `withTiming` calls, `useSurfaceAnimation("popup", { side, align })` for `entering`, `exiting` and the `origin` a popup grows from, `usePressScale()` for the press. They read the theme, follow Reduce Motion and go to zero when motion is off. Use the role's curve: `moveEasing` for what travels, `enterEasing` for what appears, `feedbackEasing` for colour and the press, `drawerEasing` for sheets.
+By role, never milliseconds: `useMotion("move")` for your own `withTiming` calls, `useSurfaceAnimation("popup", { side, align })` for `entering`, `exiting` and the `origin` a popup grows from, `usePressScale()` for the press. They read the theme and go to zero when motion is off or the system asks for Reduce Motion, live. A loading indicator checks `isLoaderOff` instead of `isOff`, so it keeps turning under Reduce Motion. A `withTiming` that a role times passes `ReduceMotion.Never`, because the role has already decided. A gesture that follows the finger runs as a worklet: no `.runOnJS(true)`, and `runOnJS` only on start, on a threshold and on the end. Use the role's curve: `moveEasing` for what travels, `enterEasing` for what appears, `feedbackEasing` for colour and the press, `drawerEasing` for sheets.
 
 An `active:` class snaps, and so does a `data-[state=on]:bg-*` fill. Where a pressed fill should ease, render `<PressWash press={press} className="cn-x-wash" />` as the Pressable's first child. Where a state's fill should ease (on, checked, selected), render `<StateFill isOn={isOn} className="cn-x-fill" />` there instead. `usePressScale({ isHeld })` keeps the wash on while a trigger's popup is open. A text field's frame goes through `useFieldFrame`.
 
@@ -82,7 +82,7 @@ The demo app lists what `examples/native/__index__.ts` holds, and `registry:nati
 
 ## Blocks
 
-A block is one file, `blocks/<name>.tsx`, exporting `function <PascalName>` (`Login01`). It's a screen composed from the library's components, with no router: it takes callbacks for navigation. Read the web block in `registry/bases/base/blocks/<name>/` or `registry/fabricator/shared/blocks/<name>/`. Declare it in `items/blocks.ts` with type `registry:block` and its file type `registry:component`, and list every item it uses in `registryDependencies`. It keeps the web block's content and layout where a phone allows it. `bun run native:parity` lists blocks still missing.
+A block is `blocks/<name>.tsx`, exporting `function <PascalName>` (`Auth01`), with larger parts in `blocks/<name>/components/`. It's a screen composed from the library's components, with no router: it takes callbacks for navigation. Read the web block in `registry/bases/base/blocks/<name>/` or `registry/fabricator/shared/blocks/<name>/`. Declare it in `items/blocks.ts` with type `registry:block` and its file type `registry:component`, and list every item it uses in `registryDependencies`. Logic that needs no browser stays in the web block's `lib/` and `hooks/`: import it through `@/registry/bases/__base__/blocks/<name>/`, list each file in the item, and add it to `SHARED_BLOCK_FILES` in `scripts/native-registry.ts`. It keeps the web block's content and layout where a phone allows it. `bun run native:parity` lists blocks still missing.
 
 ## Checking
 
@@ -91,6 +91,6 @@ Run from `apps/web`:
 - `bun run registry:native --check <name>,<name>`: compiles the items, and fails on a placeholder with no rule. Writes nothing, so it's safe alongside other work.
 - `bun run native:parity`: the item should not appear as a gap.
 - `bunx tsc --noEmit -p ../../demos/react-native`: types, with React Native's.
-- `bunx --bun vitest run registry/native`: pure logic.
+- `bun test registry/native`: pure logic.
 
 The full `bun run registry:native` rewrites `styles/native`, waiting for any other registry build first. Metro's watcher runs it on every save while the demo app is open.

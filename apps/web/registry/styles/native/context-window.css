@@ -120,16 +120,26 @@
 
 /* MARK: Loading */
 
-.cn-context-window-loading {
-  @apply flex-col gap-(--density-8);
+/* Bars where the figures and names will be, each inside the line it stands
+     for, so the panel is as tall loading as loaded. */
+.cn-context-window-skeleton-summary {
+  @apply h-(--type-h3-leading);
 }
 
 .cn-context-window-skeleton-total {
-  @apply h-(--density-20) w-32;
+  @apply h-(--density-16) w-32;
+}
+
+.cn-context-window-skeleton-label {
+  @apply h-(--density-12) w-20;
+}
+
+.cn-context-window-skeleton-value {
+  @apply h-(--density-12) w-10;
 }
 
 .cn-context-window-skeleton-bar {
-  @apply h-2 w-full;
+  @apply h-2 w-full rounded-full;
 }
 
 /* MARK: Footer */
@@ -138,8 +148,12 @@
   @apply flex-row items-center gap-(--density-6) border-t border-border pt-(--density-10);
 }
 
+.cn-context-window-footer-start {
+  @apply me-auto min-w-0 shrink flex-row items-center gap-(--density-6);
+}
+
 .cn-context-window-footer-label {
-  @apply me-auto shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-spinner {

@@ -50,18 +50,18 @@
 
 /* A page keeps a readable measure; beside and centre use what they have. */
 .cn-record-view-content {
-  @apply mx-auto flex w-full max-w-5xl flex-col gap-(--density-16) px-(--density-20) pt-(--density-8) pb-(--density-24) @3xl/record-view:px-(--density-48) @3xl/record-view:pt-(--density-24);
+  @apply mx-auto flex w-full max-w-5xl flex-col gap-(--density-16) px-(--density-gap-20) pt-(--density-8) pb-(--density-gap-24) @3xl/record-view:px-(--density-gap-48) @3xl/record-view:pt-(--density-gap-24);
 }
 
 /* The focal point. Pulled out by its own padding, so its text sits on the
      same edge as the rows below. */
 .cn-record-view-title {
-  @apply -mx-(--density-8) block rounded-(--radius-control) px-(--density-8) py-(--density-4) font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground transition-colors duration-feedback ease-feedback focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-foreground/25 @3xl/record-view:text-(length:--type-h1-size) @3xl/record-view:leading-(--type-h1-leading) @3xl/record-view:tracking-(--type-h1-tracking) hover:[&:is(textarea)]:bg-hover;
+  @apply -mx-(--density-8) block rounded-(--radius-control) px-(--density-8) py-(--density-4) font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground transition-colors duration-feedback ease-feedback focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-foreground/50 @3xl/record-view:text-(length:--type-h1-size) @3xl/record-view:leading-(--type-h1-leading) @3xl/record-view:tracking-(--type-h1-tracking) hover:[&:is(textarea)]:bg-hover;
 }
 
 /* Properties under the title; with room for two columns, beside the work. */
 .cn-record-view-columns {
-  @apply flex flex-col gap-(--density-24) @4xl/record-view:grid @4xl/record-view:grid-cols-[minmax(0,1fr)_18rem] @4xl/record-view:gap-(--density-48);
+  @apply flex flex-col gap-(--density-gap-24) @4xl/record-view:grid @4xl/record-view:grid-cols-[minmax(0,1fr)_18rem] @4xl/record-view:gap-(--density-gap-48);
 }
 
 .cn-record-view-aside {
@@ -69,7 +69,7 @@
 }
 
 .cn-record-view-main {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 .cn-record-view-section {
@@ -81,15 +81,17 @@
 }
 
 .cn-record-view-footer {
-  @apply gap-(--density-8) px-(--density-20) pt-(--density-8) pb-(--density-20);
+  @apply gap-(--density-8) px-(--density-gap-20) pt-(--density-8) pb-(--density-gap-20);
 }
 
+/* Rows on the properties' own pitch, so the fields land where they were
+     drawn. */
 .cn-record-view-state {
-  @apply gap-(--density-12) pt-(--density-4);
+  @apply gap-px;
 }
 
 .cn-record-view-skeleton {
-  @apply gap-(--density-24);
+  @apply h-(--density-32) gap-(--density-gap-24);
 }
 
 .cn-record-view-skeleton-label {
@@ -105,7 +107,7 @@
 }
 
 .cn-record-view-message {
-  @apply gap-(--density-8) py-(--density-48) text-center text-muted-foreground;
+  @apply gap-(--density-8) py-(--density-gap-48) text-center text-muted-foreground;
 }
 
 .cn-record-view-message-title {

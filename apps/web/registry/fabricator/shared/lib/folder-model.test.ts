@@ -107,7 +107,7 @@ describe("getFolderColorVariables", () => {
 
   it("draws a palette colour with its mark and text for each scheme", () => {
     const variables = getFolderColorVariables("blue")
-    expect(variables?.["--folder-mark-light"]).toMatch(/^oklch\(0\.6 /)
+    expect(variables?.["--folder-mark-light"]).toMatch(/^oklch\(0\.59 /)
     expect(variables?.["--folder-mark-dark"]).toMatch(/^oklch\(0\.74 /)
     expect(variables?.["--folder-ink-light"]).not.toBe(
       variables?.["--folder-ink-dark"]

@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
@@ -18,6 +18,9 @@ const readPages = (folder: string) =>
     .map((file) => file.slice(0, -4))
     .sort()
 
+const parityExceptions: { kind: string; name: string }[] = JSON.parse(
+  readFileSync(path.join(WEB, "registry/native/parity-exceptions.json"), "utf8")
+)
 const pages = readPages("content/docs/components")
 const web = [...ui, ...fabricatorItems].filter(
   (item) => !(item.name in FABRICATOR_EXCLUDED_ITEMS)
@@ -26,6 +29,10 @@ const native = nativeItems
 
 describe("component catalog", () => {
   it("matches the two public registries including composed items", () => {
+    // Web components whose native version waits, each with a dated reason.
+    const deferred = parityExceptions
+      .filter(({ kind, name }) => kind === "component" && pages.includes(name))
+      .map(({ name }) => name)
     for (const items of [web, native]) {
       const names = items
         .filter(
@@ -44,7 +51,8 @@ describe("component catalog", () => {
             ].includes(item.name)
         )
         .map((item) => item.name)
-      expect(names.sort()).toEqual(pages)
+      const waiting = items === native ? deferred : []
+      expect([...names, ...waiting].sort()).toEqual(pages)
     }
   })
 

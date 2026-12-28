@@ -104,6 +104,13 @@ describe("buildTauriConfig", () => {
     })
   })
 
+  it("leaves drag and drop to the page, with glass or without", () => {
+    expect(config().app.windows[0]?.dragDropEnabled).toBe(false)
+    expect(config({ isGlass: false }).app.windows[0]?.dragDropEnabled).toBe(
+      false
+    )
+  })
+
   it("is transparent only with glass", () => {
     expect(config().app.windows[0]?.transparent).toBe(true)
     expect(config().app.windows[0]?.windowEffects).toBeDefined()

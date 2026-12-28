@@ -16,20 +16,17 @@ import {
 } from "@/styles/base-fabricator/ui/field"
 import { RadioGroupItem } from "@/styles/base-fabricator/ui/radio-group"
 
-/** A question on a step: a legend, a hint and its answers. */
+/** A question on a step: a legend and its answers. */
 export function StepSection({
   title,
-  description,
   children,
 }: {
   title: string
-  description?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
     <FieldSet className="min-w-0 gap-3">
       <FieldLegend className="text-[15px] font-semibold">{title}</FieldLegend>
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
       {children}
     </FieldSet>
   )
@@ -38,7 +35,10 @@ export function StepSection({
 /** A card's icon, in a soft square. */
 export function CardIcon({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg]:size-4.5 [&>svg[fill=none][stroke=currentColor]]:size-(--density-icon-18) [&>svg[fill=none][stroke=currentColor]]:[stroke-width:var(--density-icon-stroke-18)]">
+    <span
+      data-card-icon=""
+      className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg]:size-4.5 [&>svg[fill=none][stroke=currentColor]]:size-(--density-icon-18) [&>svg[fill=none][stroke=currentColor]]:[stroke-width:var(--density-icon-stroke-18)]"
+    >
       {children}
     </span>
   )
@@ -61,7 +61,6 @@ export function ChoiceCard({
   icon,
   disabled,
   isBeta = false,
-  example,
 }: {
   value: string
   title: string
@@ -70,32 +69,23 @@ export function ChoiceCard({
   disabled?: boolean
   /** Marks an answer whose API may still change. */
   isBeta?: boolean
-  /** A snippet that shows what the answer means in a project; newlines are kept. */
-  example?: string
 }) {
   const id = React.useId()
 
   return (
     <FieldLabel htmlFor={id}>
-      {/* With an example, the card's content fills its height so examples
-          share a baseline across a row of cards. */}
       <Field
         orientation="horizontal"
-        className={cn("items-start", example && "flex-1")}
+        className="items-start"
         data-disabled={disabled || undefined}
       >
         {icon ? <CardIcon>{icon}</CardIcon> : null}
-        <FieldContent className={example ? "self-stretch" : undefined}>
+        <FieldContent>
           <FieldTitle>
             {title}
             {isBeta ? <Badge variant="outline">Beta</Badge> : null}
           </FieldTitle>
           {description ? <CardHint>{description}</CardHint> : null}
-          {example ? (
-            <code className="mt-auto pt-2 font-mono text-xs/relaxed wrap-anywhere whitespace-pre-wrap text-foreground/75">
-              {example}
-            </code>
-          ) : null}
         </FieldContent>
         <RadioGroupItem value={value} id={id} disabled={disabled} />
       </Field>
@@ -106,14 +96,12 @@ export function ChoiceCard({
 /** One of several answers that can all be true, as a card. */
 export function CheckCard({
   title,
-  description,
   icon,
   checked,
   disabled,
   onCheckedChange,
 }: {
   title: string
-  description?: string
   icon?: React.ReactNode
   checked: boolean
   disabled?: boolean
@@ -123,12 +111,13 @@ export function CheckCard({
 
   return (
     <FieldLabel htmlFor={id}>
-      <Field orientation="horizontal" className="items-start">
+      <Field
+        orientation="horizontal"
+        className="items-center"
+        data-disabled={disabled || undefined}
+      >
         {icon ? <CardIcon>{icon}</CardIcon> : null}
-        <FieldContent>
-          <FieldTitle>{title}</FieldTitle>
-          {description ? <CardHint>{description}</CardHint> : null}
-        </FieldContent>
+        <FieldTitle className="flex-1">{title}</FieldTitle>
         <Checkbox
           id={id}
           checked={checked}
@@ -144,13 +133,11 @@ export function CheckCard({
 export function ChoiceTile({
   value,
   title,
-  description,
   icon,
   disabled,
 }: {
   value: string
   title: string
-  description: string
   icon: React.ReactNode
   disabled?: boolean
 }) {
@@ -158,13 +145,14 @@ export function ChoiceTile({
 
   return (
     <FieldLabel htmlFor={id}>
-      <Field className="gap-2" data-disabled={disabled || undefined}>
-        <div className="flex items-center gap-2.5">
-          <CardIcon>{icon}</CardIcon>
-          <FieldTitle className="flex-1">{title}</FieldTitle>
-          <RadioGroupItem value={value} id={id} disabled={disabled} />
-        </div>
-        <CardHint>{description}</CardHint>
+      <Field
+        orientation="horizontal"
+        className="items-center"
+        data-disabled={disabled || undefined}
+      >
+        <CardIcon>{icon}</CardIcon>
+        <FieldTitle className="flex-1">{title}</FieldTitle>
+        <RadioGroupItem value={value} id={id} disabled={disabled} />
       </Field>
     </FieldLabel>
   )
@@ -174,12 +162,10 @@ export function ChoiceTile({
 export function StepFooter({
   onBack,
   onNext,
-  nextLabel,
   className,
 }: {
   onBack?: () => void
   onNext?: () => void
-  nextLabel?: string
   className?: string
 }) {
   return (
@@ -192,9 +178,9 @@ export function StepFooter({
       ) : (
         <span />
       )}
-      {onNext && nextLabel ? (
+      {onNext ? (
         <Button onClick={onNext}>
-          {nextLabel}
+          Next
           <ArrowRightIcon data-icon="inline-end" />
         </Button>
       ) : null}

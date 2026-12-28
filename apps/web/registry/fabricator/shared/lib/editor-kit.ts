@@ -153,6 +153,7 @@ const starterKit = defineEditorKit({
     "numbered",
     "task",
     "quote",
+    "callout",
     "code",
     "divider",
   ].map((type) => ({ type })),

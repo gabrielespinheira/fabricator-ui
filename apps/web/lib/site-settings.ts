@@ -3,6 +3,7 @@ import * as React from "react"
 import {
   COLOR_ROLES,
   type ColorRole,
+  LEGACY_LIGHTNESS,
   normalizeRoleColor,
   ROLE_DEFAULTS,
   type RoleColor,
@@ -12,6 +13,12 @@ import {
   type DensityName,
   isDensityName,
 } from "@/registry/fabricator/density"
+import {
+  DEFAULT_ICON_STYLE,
+  ICON_STYLES,
+  type IconStyle,
+  isIconStyle,
+} from "@/registry/fabricator/icon-style"
 import {
   DEFAULT_LOADER,
   isLoaderName,
@@ -25,15 +32,21 @@ import {
   type RolePreset,
   SURFACE_PRESETS,
 } from "@/registry/fabricator/look-presets"
-import { RADIUS_SHAPES, type RadiusShape } from "@/registry/fabricator/radius"
+import {
+  DEFAULT_RADIUS_SIZE,
+  RADIUS_SIZES,
+  type RadiusSize,
+  toRadiusSize,
+} from "@/registry/fabricator/radius"
 import {
   isSpinnerVariant,
   type SpinnerVariant,
 } from "@/registry/fabricator/shared/lib/spinner-model"
+import { DEFAULT_SPINNER, SPINNER_NAMES } from "@/registry/fabricator/spinner"
 import {
   NEUTRAL_TINT,
   normalizeTint,
-  SURFACE_MAX_CHROMA,
+  SURFACE_LIGHTNESS,
   type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
 import {
@@ -56,15 +69,19 @@ import {
  *
  * - sound: whether components play interface sounds (on by default).
  * - iconLibrary: the icon pack the site's previews render (Fabricator by default).
- * - radius: the look's shape, data-shape on <html> (squircle by default,
- *   rounded or pill; registry/fabricator/radius.ts).
+ * - iconStyle: outline, fill or duotone, which Fabricator's pack alone has;
+ *   data-icon-style on <html>. Kept, unused, while another pack is chosen.
+ * - radius: how round corners are, data-radius on <html> (medium by default;
+ *   small, large or xlarge; registry/fabricator/radius.ts).
  * - motion: the motion speed, data-motion on <html> (smooth to instant, or off).
  * - density: compact, default or spacious, data-density on <html>.
  * - loader: skeleton or blueprint, how placeholders look while content
  *   loads; data-loader on <html>.
- * - surface: the surface tint, --surface-hue and --surface-chroma on <html>.
- * - colors: each colour role's hue and chroma, --<role>-hue and
- *   --<role>-chroma on <html>.
+ * - spinner: the pattern every Spinner draws; data-spinner on <html>.
+ * - surface: the surfaces' tint and page lightness, --surface-hue, -chroma,
+ *   -light and -dark on <html>.
+ * - colors: each colour role's seed, --<role>-hue, -chroma and -lightness on
+ *   <html>.
  * - font: the typeface, data-font on <html> (Inter by default; Geist, SF Pro
  *   or Noto Sans; registry/fabricator/typeface.ts).
  */
@@ -77,8 +94,17 @@ export const ICON_LIBRARIES = [
   { value: "remixicon", label: "Remix Icon" },
 ] as const
 
+export const ICON_STYLE_OPTIONS: readonly {
+  value: IconStyle
+  label: string
+}[] = [
+  { value: "outline", label: "Outline" },
+  { value: "fill", label: "Fill" },
+  { value: "duotone", label: "Duotone" },
+]
+
 export type SiteIconLibrary = (typeof ICON_LIBRARIES)[number]["value"]
-export type SiteRadius = RadiusShape
+export type SiteRadius = RadiusSize
 
 export { DENSITY_OPTIONS, RADIUS_OPTIONS, ROLE_PRESETS, SURFACE_PRESETS }
 export { MOTION_OPTIONS as MOTION_SPEEDS }
@@ -89,6 +115,7 @@ export type SiteMotion = (typeof MOTION_OPTIONS)[number]["value"]
 export type SiteSettings = {
   sound: boolean
   iconLibrary: SiteIconLibrary
+  iconStyle: IconStyle
   spinner: SpinnerVariant
   radius: SiteRadius
   motion: SiteMotion
@@ -104,8 +131,9 @@ export const SITE_SETTINGS_STORAGE_KEY = "fabricator-settings"
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   sound: true,
   iconLibrary: "fabricator",
-  spinner: "orbit",
-  radius: "squircle",
+  iconStyle: DEFAULT_ICON_STYLE,
+  spinner: DEFAULT_SPINNER,
+  radius: DEFAULT_RADIUS_SIZE,
   motion: "default",
   density: DEFAULT_DENSITY,
   loader: DEFAULT_LOADER,
@@ -135,22 +163,12 @@ export function resolveStoredIconLibrary(stored: {
     : library
 }
 
-/** Written with the settings since Squircle became the default shape. */
-const SHAPE_VERSION = 2
-
 /**
- * As with the icon pack, a stored Rounded from before version 2 is the old
- * default, not a choice, so it moves to Squircle.
+ * The stored radius. Settings saved before the sizes hold a shape: Rounded and
+ * Squircle move to the default, Pill to Extra large.
  */
-export function resolveStoredRadius(stored: {
-  radius?: unknown
-  shapeVersion?: unknown
-}): SiteRadius {
-  const radius = RADIUS_SHAPES.find((shape) => shape === stored.radius)
-  if (!radius) return DEFAULT_SITE_SETTINGS.radius
-  return radius === "rounded" && stored.shapeVersion !== SHAPE_VERSION
-    ? DEFAULT_SITE_SETTINGS.radius
-    : radius
+export function resolveStoredRadius(stored: { radius?: unknown }): SiteRadius {
+  return toRadiusSize(stored.radius) ?? DEFAULT_SITE_SETTINGS.radius
 }
 
 const listeners = new Set<() => void>()
@@ -172,6 +190,9 @@ function read(): SiteSettings {
         ? stored.sound
         : DEFAULT_SITE_SETTINGS.sound,
     iconLibrary: resolveStoredIconLibrary(stored),
+    iconStyle: isIconStyle(stored.iconStyle)
+      ? stored.iconStyle
+      : DEFAULT_SITE_SETTINGS.iconStyle,
     spinner: isSpinnerVariant(stored.spinner)
       ? stored.spinner
       : DEFAULT_SITE_SETTINGS.spinner,
@@ -192,16 +213,42 @@ function read(): SiteSettings {
   return current
 }
 
+/**
+ * The status colours before roles had a lightness. Saving any setting saved
+ * them all, so a stored one that matches is the old default, not a choice.
+ */
+const OLD_ROLE_DEFAULTS: Partial<Record<ColorRole, RoleColor>> = {
+  info: { hue: 260, chroma: 0.18 },
+  success: { hue: 150, chroma: 0.13 },
+  warning: { hue: 70, chroma: 0.1 },
+  destructive: { hue: 25, chroma: 0.19 },
+}
+
+/** A stored role colour; an old default moves to the new one. */
+export function resolveStoredRole(role: ColorRole, stored: unknown) {
+  const old = OLD_ROLE_DEFAULTS[role]
+  const isOldDefault =
+    old !== undefined &&
+    typeof stored === "object" &&
+    stored !== null &&
+    !("lightness" in stored) &&
+    "hue" in stored &&
+    "chroma" in stored &&
+    stored.hue === old.hue &&
+    stored.chroma === old.chroma
+  return isOldDefault ? ROLE_DEFAULTS[role] : normalizeRoleColor(role, stored)
+}
+
 function normalizeColors(value: unknown): Record<ColorRole, RoleColor> {
   const stored: Partial<Record<ColorRole, unknown>> =
     value && typeof value === "object" ? value : {}
   return {
-    primary: normalizeRoleColor("primary", stored.primary),
-    secondary: normalizeRoleColor("secondary", stored.secondary),
-    info: normalizeRoleColor("info", stored.info),
-    success: normalizeRoleColor("success", stored.success),
-    warning: normalizeRoleColor("warning", stored.warning),
-    destructive: normalizeRoleColor("destructive", stored.destructive),
+    primary: resolveStoredRole("primary", stored.primary),
+    secondary: resolveStoredRole("secondary", stored.secondary),
+    info: resolveStoredRole("info", stored.info),
+    success: resolveStoredRole("success", stored.success),
+    warning: resolveStoredRole("warning", stored.warning),
+    destructive: resolveStoredRole("destructive", stored.destructive),
   }
 }
 
@@ -217,7 +264,6 @@ export function setSiteSettings(patch: Partial<SiteSettings>) {
       JSON.stringify({
         ...current,
         iconPackVersion: ICON_PACK_VERSION,
-        shapeVersion: SHAPE_VERSION,
       })
     )
   } catch {
@@ -272,6 +318,11 @@ export function siteSettingsToTheme(settings: SiteSettings): Theme {
     motion: settings.motion,
     density: settings.density,
     loader: settings.loader,
+    spinner: settings.spinner,
+    iconStyle:
+      settings.iconLibrary === "fabricator"
+        ? settings.iconStyle
+        : DEFAULT_ICON_STYLE,
     font: settings.font,
   }
 }
@@ -294,17 +345,23 @@ export function applyTheme(theme: Theme) {
 }
 
 /**
- * Runs before paint (inlined in <head>) so the shape (resolveStoredRadius), motion
- * speed, density, loader, font, surface tint or colour role doesn't flash the defaults
+ * Runs before paint (inlined in <head>) so the radius (resolveStoredRadius), motion
+ * speed, density, loader, spinner, icon style, font, surface tint or colour role doesn't flash the defaults
  * first. It can't import, so it repeats what applyTheme writes for the stored
  * settings; a test holds the two to the same attributes and seeds.
  */
 export const SITE_SETTINGS_SCRIPT = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(
   SITE_SETTINGS_STORAGE_KEY
-)})||"{}"),r=document.documentElement,d=r.dataset,t=s.surface,h=s.radius;if(h==="rounded"?s.shapeVersion!==${SHAPE_VERSION}:h!=="pill")h=${JSON.stringify(
-  DEFAULT_SITE_SETTINGS.radius
-)};if(h!=="rounded")d.shape=h;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(s.font==="geist"||s.font==="sf-pro"||s.font==="noto-sans")d.font=s.font;if(t&&isFinite(t.hue)&&t.chroma>0&&t.chroma<=${SURFACE_MAX_CHROMA}){r.style.setProperty("--surface-hue",t.hue);r.style.setProperty("--surface-chroma",t.chroma)}var c=s.colors||{},k=${JSON.stringify(
+)})||"{}"),r=document.documentElement,d=r.dataset,t=s.surface,h=s.radius;if(h==="pill")h="xlarge";if(${JSON.stringify(
+  RADIUS_SIZES.filter((size) => size !== DEFAULT_RADIUS_SIZE)
+)}.indexOf(h)>-1)d.radius=h;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(${JSON.stringify(
+  SPINNER_NAMES.filter((name) => name !== DEFAULT_SPINNER)
+)}.indexOf(s.spinner)>-1)d.spinner=s.spinner;if((s.iconLibrary||"fabricator")==="fabricator"&&${JSON.stringify(
+  ICON_STYLES.filter((style) => style !== DEFAULT_ICON_STYLE)
+)}.indexOf(s.iconStyle)>-1)d.iconStyle=s.iconStyle;if(s.font==="geist"||s.font==="sf-pro"||s.font==="noto-sans")d.font=s.font;function p(n,v){r.style.setProperty("--"+n,v)}if(t&&isFinite(t.hue)&&isFinite(t.chroma)){if(t.chroma>0&&t.chroma<=0.08){p("surface-hue",t.hue);p("surface-chroma",t.chroma)}var L=${JSON.stringify(
+  SURFACE_LIGHTNESS
+)};for(var m in L)if(typeof t[m]==="number"&&t[m]>=0&&t[m]<=1&&t[m]!==L[m])p("surface-"+m,t[m])}var c=s.colors||{},k=${JSON.stringify(
   COLOR_ROLES
-)},D=${JSON.stringify(
-  ROLE_DEFAULTS
-)};for(var i=0;i<k.length;i++){var v=c[k[i]],o=D[k[i]];if(v&&isFinite(v.hue)&&isFinite(v.chroma)&&v.chroma>=0&&v.chroma<=0.4&&!(v.chroma===0&&o.chroma===0)&&!(v.hue===o.hue&&v.chroma===o.chroma)){r.style.setProperty("--"+k[i]+"-hue",v.hue);r.style.setProperty("--"+k[i]+"-chroma",v.chroma)}}}catch(e){}`
+)},D=${JSON.stringify(ROLE_DEFAULTS)},O=${JSON.stringify(
+  OLD_ROLE_DEFAULTS
+)};for(var i=0;i<k.length;i++){var n=k[i],v=c[n],o=D[n],q=O[n];if(v&&isFinite(v.hue)&&isFinite(v.chroma)&&v.chroma>=0&&v.chroma<=0.4){var l=typeof v.lightness==="number"?v.lightness:${LEGACY_LIGHTNESS};if((v.chroma===0&&o.chroma===0)||(v.hue===o.hue&&v.chroma===o.chroma&&l===o.lightness)||(q&&!("lightness" in v)&&v.hue===q.hue&&v.chroma===q.chroma))continue;p(n+"-hue",v.hue);p(n+"-chroma",v.chroma);p(n+"-lightness",l)}}}catch(e){}`

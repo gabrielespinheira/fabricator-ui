@@ -27,7 +27,7 @@ export async function FeatureSection({
       </p>
       <h2
         id={titleId}
-        className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.01em] text-balance"
+        className="mt-3 text-[28px] leading-tight font-semibold tracking-[calc(var(--font-tracking,1)*-0.01em)] text-balance"
       >
         {feature.title}
       </h2>

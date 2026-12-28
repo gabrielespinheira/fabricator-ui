@@ -54,12 +54,22 @@
 }
 
 .cn-markdown-code {
-  @apply rounded-[0.3em] bg-hover px-[0.3em] py-[0.1em] font-mono text-[0.875em];
+  @apply rounded-[0.3em] bg-hover px-[0.3em] py-[0.1em] font-mono text-[0.875em] code-fit;
 }
 
 /* A quote is a muted block behind a 2px bar. */
 .cn-markdown-quote {
   @apply border-s-2 border-border ps-[1em] text-muted-foreground;
+}
+
+/* A callout is an Alert in the document's own type: the neutral panel, with
+     only the icon in the kind's status colour, centred on the first line. */
+.cn-markdown-callout {
+  @apply gap-[0.625em] rounded-(--radius-surface) bg-hover p-[0.875em] data-[kind=caution]:[--callout:var(--destructive-mark)] data-[kind=important]:[--callout:var(--primary-text)] data-[kind=note]:[--callout:var(--info-mark)] data-[kind=tip]:[--callout:var(--success-mark)] data-[kind=warning]:[--callout:var(--warning-mark)];
+}
+
+.cn-markdown-callout-icon {
+  @apply h-[1lh] text-(--callout) select-none [&_svg]:size-[1.125em];
 }
 
 /* Code blocks are Syntax Highlight itself: its panel, title bar, Copy and
@@ -72,8 +82,10 @@
   @apply my-[0.5em] border-border;
 }
 
+/* A picture still loading holds the column's width at 16:9; `auto` hands over
+     to its own ratio as soon as the browser reads it. */
 .cn-markdown-image {
-  @apply h-auto max-w-full rounded-(--radius-control);
+  @apply h-auto max-w-full rounded-(--radius-control) data-loading:aspect-[auto_16/9] data-loading:w-full data-loading:bg-muted;
 }
 
 .cn-markdown-list {
@@ -91,11 +103,11 @@
      outline, centred on the first line where the bullet would be. Checked
      fills with the primary role and the check pops in in its foreground. */
 .cn-markdown-task-checkbox {
-  @apply absolute -start-[1.5em] top-[calc((1lh-1.125em)/2)] flex size-[1.125em] items-center justify-center rounded-[0.375em] border-[1.5px] border-foreground/25 bg-transparent text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback data-checked:border-primary data-checked:bg-primary;
+  @apply absolute -start-[1.5em] top-[calc((1lh-1.125em)/2)] flex size-[1.125em] items-center justify-center rounded-[0.375em] border-[1.5px] border-foreground/50 bg-transparent text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback data-checked:border-primary data-checked:bg-primary;
 }
 
 .cn-markdown-task-check {
-  @apply size-[0.75em] scale-[0.6] stroke-[3] opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/task-check:scale-100 group-data-checked/task-check:opacity-100 group-data-checked/task-check:duration-move group-data-checked/task-check:ease-enter motion-reduce:transition-none;
+  @apply size-[0.75em] scale-[0.6] stroke-[3] opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/task-check:scale-100 group-data-checked/task-check:opacity-100 group-data-checked/task-check:duration-move group-data-checked/task-check:ease-enter;
 }
 
 .cn-markdown-task-text {
@@ -125,11 +137,11 @@
 /* Markdown the model doesn't represent (HTML, footnotes, math) shows as
      its source, quiet and monospace, so nothing is hidden. */
 .cn-markdown-raw {
-  @apply font-mono text-[0.875em] text-muted-foreground;
+  @apply font-mono text-[0.875em] text-muted-foreground code-fit;
 }
 
 .cn-markdown-raw-block {
-  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono text-[0.8125em] whitespace-pre-wrap text-muted-foreground;
+  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono type-code whitespace-pre-wrap text-muted-foreground;
 }
 
 /* MARK: Streaming */
@@ -142,7 +154,7 @@
      per word, and a finished word costs nothing. Browsers without it show
      the word at once. */
 .cn-markdown-word {
-  @apply opacity-100 transition-opacity duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback motion-reduce:transition-none starting:opacity-0;
+  @apply opacity-100 transition-opacity duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback starting:opacity-0;
 }
 
 /* Nothing marks the end while words flow; their fade does. When the reply
@@ -152,5 +164,5 @@
      so its delay restarts. Under reduced motion it appears without the fade
      or the breath. */
 .cn-markdown-caret {
-  @apply relative inline-block h-[1em] w-0 align-baseline opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback select-none after:absolute after:start-[0.3em] after:bottom-[0.12em] after:size-[0.42em] after:animate-pulse after:rounded-full after:bg-foreground/55 after:[animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] motion-reduce:duration-0 motion-reduce:after:animate-none starting:opacity-0;
+  @apply relative inline-block h-[1em] w-0 align-baseline opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback select-none after:absolute after:start-[0.3em] after:bottom-[0.12em] after:size-[0.42em] after:animate-pulse after:rounded-full after:bg-foreground/55 after:[animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] starting:opacity-0;
 }

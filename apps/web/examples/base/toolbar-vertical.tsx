@@ -14,7 +14,7 @@ import {
 
 export function ToolbarVertical() {
   return (
-    <div className="flex items-start gap-4">
+    <div className="flex items-start gap-(--density-gap-16)">
       <Toolbar orientation="vertical" aria-label="Font size">
         <ToolbarButton size="icon" aria-label="Increase font size">
           <PlusIcon />

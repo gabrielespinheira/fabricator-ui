@@ -5,7 +5,10 @@ import {
   IconProvider,
   XIcon,
 } from "@fabricator-ui/icons-react-native"
-import { useControllableState } from "@rn-primitives/hooks"
+import {
+  useControllableState,
+  useEffectEvent as useLatestCallback,
+} from "@rn-primitives/hooks"
 import { cn } from "cn"
 import {
   type GestureResponderEvent,
@@ -42,6 +45,7 @@ import {
 } from "@/registry/native/lib/icon-stroke"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
+import { useRowElements } from "@/registry/native/lib/row-elements"
 import { Button } from "@/registry/native/ui/button"
 import { Dialog, DialogContent } from "@/registry/native/ui/dialog"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -79,6 +83,23 @@ const ComboboxSelectedRowContext = React.createContext<
 
 function useCombobox() {
   const context = React.use(ComboboxContext)
+  if (!context) {
+    throw new Error("Combobox parts must be used within a <Combobox />")
+  }
+  return context
+}
+
+/** What a row reads. It stays the same while someone types. */
+type ComboboxRowState = {
+  multiple: boolean
+  isSelected: (item: unknown) => boolean
+  select: (item: unknown) => void
+}
+
+const ComboboxRowContext = React.createContext<ComboboxRowState | null>(null)
+
+function useComboboxRow() {
+  const context = React.use(ComboboxRowContext)
   if (!context) {
     throw new Error("Combobox parts must be used within a <Combobox />")
   }
@@ -152,10 +173,15 @@ function Combobox(props: ComboboxProps<unknown>) {
   } = props
   const multiple = props.multiple === true
 
+  const value = props.value
+  const controlled = React.useMemo(
+    () => toSelection(value, multiple),
+    [value, multiple]
+  )
   const [selection = [], setSelection] = useControllableState<
     readonly unknown[]
   >({
-    prop: toSelection(props.value, multiple),
+    prop: controlled,
     defaultProp: toSelection(props.defaultValue, multiple) ?? [],
     onChange: (next) => {
       if (props.multiple === true) props.onValueChange?.([...next])
@@ -213,7 +239,22 @@ function Combobox(props: ComboboxProps<unknown>) {
     isInPopup: false,
   }
 
-  return <ComboboxContext value={state}>{children}</ComboboxContext>
+  const select = useLatestCallback(state.select)
+  const row = React.useMemo(
+    () => ({
+      multiple,
+      isSelected: (item: unknown) =>
+        isItemSelected(selection, item, isItemEqualToValue),
+      select,
+    }),
+    [isItemEqualToValue, multiple, select, selection]
+  )
+
+  return (
+    <ComboboxContext value={state}>
+      <ComboboxRowContext value={row}>{children}</ComboboxRowContext>
+    </ComboboxContext>
+  )
 }
 
 function ComboboxValue<TValue = string[]>(
@@ -417,6 +458,7 @@ function ComboboxContent({
   anchor?: React.RefObject<React.ComponentRef<typeof View> | null>
 }) {
   const combobox = useCombobox()
+  const row = useComboboxRow()
   const hasInput = React.Children.toArray(children).some(
     (child) => React.isValidElement(child) && child.type === ComboboxInput
   )
@@ -438,13 +480,17 @@ function ComboboxContent({
         {...props}
       >
         <ComboboxContext value={state}>
-          {!hasInput && <ComboboxInput />}
-          {children}
+          <ComboboxRowContext value={row}>
+            {!hasInput && <ComboboxInput />}
+            {children}
+          </ComboboxRowContext>
         </ComboboxContext>
       </DialogContent>
     </Dialog>
   )
 }
+
+const renderNothing = (_: unknown) => null
 
 type ComboboxListProps<TItem> = Omit<
   React.ComponentProps<typeof ScrollView>,
@@ -464,6 +510,9 @@ function ComboboxList({
   ...props
 }: ComboboxListProps<unknown>) {
   const { items, isEmpty } = useCombobox()
+  const renderRow = useRowElements(
+    typeof children === "function" ? children : renderNothing
+  )
   const [selected, setSelected] = React.useState<string>()
   const [viewport, setViewport] = React.useState(0)
   const [content, setContent] = React.useState(0)
@@ -496,7 +545,7 @@ function ComboboxList({
             <FluidHoverHighlight hover={fluid.hover} />
             <ComboboxSelectedRowContext value={setSelected}>
               {typeof children === "function"
-                ? items.map(children)
+                ? items.map(renderRow)
                 : renderTextChildren(children)}
             </ComboboxSelectedRowContext>
           </View>
@@ -520,7 +569,7 @@ function ComboboxItem({
   onPress?: (event?: GestureResponderEvent) => void
 }) {
   const indicatorIcon = useMarkIcon()
-  const combobox = useCombobox()
+  const combobox = useComboboxRow()
   const isSelected = combobox.isSelected(value)
   const feedback = useFeedback()
   const setSelectedRow = React.use(ComboboxSelectedRowContext)
@@ -634,9 +683,10 @@ function ComboboxCollection({
 }) {
   const { items } = useCombobox()
   const groupItems = React.use(ComboboxGroupContext)
+  const renderRow = useRowElements(children)
   return (
     <View data-slot="combobox-collection">
-      {(groupItems ?? items).map(children)}
+      {(groupItems ?? items).map(renderRow)}
     </View>
   )
 }

@@ -27,6 +27,7 @@ import {
   splitTokensAtRanges,
   toSplitRows,
 } from "@/registry/bases/__base__/lib/file-diff-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getCriticalSpring,
   isSpringAtRest,
@@ -255,7 +256,9 @@ function FileDiff({
       status={AGENT_STATUS[status]}
       collapseOnComplete={collapseOnComplete}
       open={open}
-      defaultOpen={defaultOpen ?? !isInGroup}
+      // A diff written line by line pushes the page about, so it stays shut
+      // until the edit lands unless the person opens it.
+      defaultOpen={defaultOpen ?? (!isInGroup && status !== "streaming")}
       onOpenChange={onOpenChange}
       className={cn("cn-file-diff @container/file-diff", className)}
       {...props}
@@ -616,10 +619,7 @@ function useFollowEnd(ref: React.RefObject<HTMLElement | null>) {
       style.getPropertyValue("--motion-spring-follow"),
       style.getPropertyValue("--motion-scale")
     )
-    if (
-      !spring ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (!spring || isMotionReduced()) {
       element.scrollTop = getEnd()
       return
     }

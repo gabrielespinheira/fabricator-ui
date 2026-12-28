@@ -12,9 +12,12 @@ export function ThemeToggleOrigins() {
       ? resolvedTheme
       : undefined
   return (
-    <div className="grid grid-cols-2 gap-x-8 gap-y-6 py-6 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-x-(--density-gap-32) gap-y-(--density-gap-24) py-6 sm:grid-cols-3">
       {THEME_TOGGLE_STARTS.map((start) => (
-        <div key={start} className="flex flex-col items-center gap-3">
+        <div
+          key={start}
+          className="flex flex-col items-center gap-(--density-gap-12)"
+        >
           <ThemeToggle
             theme={theme}
             onThemeChange={setTheme}

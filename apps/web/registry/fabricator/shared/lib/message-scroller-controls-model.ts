@@ -62,25 +62,22 @@ export function shouldLoadEarlier({
 }
 
 /**
- * A new turn scrolls to the top of the view and the scroller holds space
- * under it for the reply to stream into. Once the reply finishes, that space
- * goes, unless the reader has scrolled away from the end.
+ * Whether the view stays where the reader left it instead of following the
+ * end. A new turn scrolls to the top with space held under it for its reply;
+ * following takes that space away, so while there is some the view holds
+ * even at the end.
  */
-export function shouldReleaseReplySpace({
-  wasBusy,
-  isBusy,
+export function shouldHoldPlace({
   spaceHeight,
   distanceFromEnd,
   threshold,
 }: {
-  wasBusy: boolean
-  isBusy: boolean
   /** The space held under the last message, in pixels. */
   spaceHeight: number
   distanceFromEnd: number
   threshold: number
 }) {
-  return wasBusy && !isBusy && spaceHeight > 0 && distanceFromEnd <= threshold
+  return spaceHeight > 0 || distanceFromEnd > threshold
 }
 
 /**

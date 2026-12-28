@@ -100,7 +100,7 @@ export function ChatInputMentionMenu() {
   const [note, setNote] = React.useState<string | null>(null)
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-(--density-gap-12)">
       <ChatInput
         onSubmit={(_text, parts) =>
           setSent(describeParts(parts) || "No mentions")

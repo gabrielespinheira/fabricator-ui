@@ -61,7 +61,7 @@
 }
 
 .cn-data-table-filter-dot {
-  @apply size-1.5 rounded-full bg-primary;
+  @apply size-1.5 rounded-full bg-primary-mark;
 }
 
 /* The view's sliders hold the head's end over the card's surface. */
@@ -133,7 +133,7 @@
 }
 
 .cn-data-table-loading-bar {
-  @apply top-(--density-32) h-0.5 bg-primary/40;
+  @apply top-(--density-32) h-0.5 bg-primary-mark/40;
 }
 
 /* MARK: Editing */

@@ -44,7 +44,7 @@ export function MarkdownStreaming() {
   const isDone = length >= REPLY.length
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-4">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-16)">
       <Markdown size="sm" streaming={!isDone} className="min-h-80">
         {REPLY.slice(0, length)}
       </Markdown>

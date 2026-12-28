@@ -1,4 +1,4 @@
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { docs } from "./shared"
 
@@ -78,6 +78,7 @@ export const formItems: Registry["items"] = [
     registryDependencies: [
       "@fabricator/attachment",
       "@fabricator/button",
+      "@fabricator/spinner",
       "@fabricator/text",
     ],
     files: [

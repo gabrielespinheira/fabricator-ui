@@ -1,1027 +1,844 @@
-import { clampBotFaceGaze, getBotFaceIdleGaze } from "./bot-face-model"
+// Drives one face. Moves set targets and springs chase them, each part of the
+// body at its own pace: the eyes arrive first, the head follows, and the soft
+// parts settle last. Whatever interrupts it, every value keeps its speed.
+import {
+  BOT_FACE_ACTS,
+  BOT_FACE_CHANNELS,
+  BOT_FACE_GESTURE_MOVES,
+  type BotFaceChannel,
+  type BotFaceGesture,
+  type BotFaceMove,
+  type BotFacePose,
+  type BotFaceState,
+  getBotFaceEntrance,
+} from "./bot-face-acting"
+import {
+  type BotFaceBuild,
+  type BotFaceOutline,
+  getBotFaceOutline,
+  getBotFaceOutlineContour,
+  getBotFaceSpring,
+  getBotFaceTransform,
+  wrapBotFaceContour,
+} from "./bot-face-body"
+import { getContourPath, getPillContour } from "./bot-face-contour"
+import {
+  type BotFaceEyeMorph,
+  type BotFaceGlyph,
+  createBotFaceEyeMorph,
+  getBotFaceEyeContour,
+  stepBotFaceEyeMorph,
+} from "./bot-face-eye-morph"
+import { type BotFaceMark, getBotFaceMarkPath } from "./bot-face-marks"
+import {
+  type BotFaceEyes,
+  type BotFaceGaze,
+  type BotFaceShape,
+} from "./bot-face-model"
 
-export const BOT_FACE_STATES = [
-  "idle",
-  "listening",
-  "thinking",
-  "working",
-  "speaking",
-  "happy",
-  "sad",
-  "questioning",
-  "awaiting-permission",
-  "error",
-] as const
-export type BotFaceState = (typeof BOT_FACE_STATES)[number]
-export const BOT_FACE_GAZE_TRAVEL = 6
-export const BOT_FACE_MAX_TILT = 6
+export { BOT_FACE_STATES, BOT_FACE_GESTURES } from "./bot-face-acting"
+export type { BotFaceGesture, BotFacePose, BotFaceState }
 
-const POSE_KEYS = [
-  "leftOpening",
-  "rightOpening",
-  "leftWidth",
-  "rightWidth",
-  "leftAngle",
-  "rightAngle",
-  "leftCurve",
-  "rightCurve",
-  "leftX",
-  "rightX",
-  "leftY",
-  "rightY",
+// Cycles a second, and how much of a swing is damped away.
+const SPRINGS: {
+  frequency: number
+  damping: number
+  channels: BotFaceChannel[]
+}[] = [
+  { frequency: 11, damping: 0.9, channels: ["gazeX", "gazeY"] },
+  { frequency: 9, damping: 0.85, channels: ["lid", "lidSkew", "brow"] },
+  {
+    frequency: 7,
+    damping: 0.68,
+    channels: [
+      "size",
+      "open",
+      "openSkew",
+      "wide",
+      "wideSkew",
+      "lift",
+      "liftSkew",
+      "spread",
+      "glint",
+      "tilt",
+    ],
+  },
+  { frequency: 10, damping: 0.9, channels: ["x", "y"] },
+  {
+    frequency: 4.4,
+    damping: 0.72,
+    channels: ["roll", "yaw", "pitch", "scale", "blush"],
+  },
+  { frequency: 3.8, damping: 0.58, channels: ["turn"] },
+  { frequency: 4.4, damping: 0.4, channels: ["squash"] },
+  { frequency: 3.4, damping: 0.38, channels: ["lean"] },
+]
+/** Flip when a move is played mirrored. */
+const SIDEWAYS: BotFaceChannel[] = [
+  "x",
+  "roll",
+  "yaw",
+  "turn",
+  "lean",
+  "gazeX",
+  "openSkew",
+  "wideSkew",
+  "liftSkew",
+  "lidSkew",
+]
+/** Grow and shrink with the face's energy. The eyes always read. */
+const BODILY: BotFaceChannel[] = [
+  "x",
+  "y",
+  "roll",
+  "yaw",
+  "pitch",
+  "squash",
+  "lean",
+  "scale",
+]
+/** What the eyes' outlines depend on. While these hold still, so do the eyes. */
+const EYE_CHANNELS: BotFaceChannel[] = [
+  "yaw",
+  "pitch",
   "gazeX",
   "gazeY",
+  "size",
+  "open",
+  "openSkew",
+  "wide",
+  "wideSkew",
   "tilt",
-  "pitch",
-  "yaw",
-  "slant",
-  "waveform",
-  "question",
-  "error",
-  "leftOuterOpening",
-  "leftInnerOpening",
-  "rightOuterOpening",
-  "rightInnerOpening",
-] as const
-export type BotFacePose = Record<(typeof POSE_KEYS)[number], number>
-export type BotFaceMotion = { pose: BotFacePose; velocity: BotFacePose }
-export type BotFacePlayback = { state: BotFaceState; elapsed: number }
+  "lift",
+  "liftSkew",
+  "spread",
+  "lid",
+  "lidSkew",
+  "brow",
+  "blush",
+  "glint",
+]
+/** How long a new move takes over the targets of the one before. */
+const HANDOVER = 170
+const BLINK = 240
 
-export function stepBotFacePlayback(
-  current: BotFacePlayback,
-  state: BotFaceState,
-  delta: number
-): BotFacePlayback {
+export type BotFaceEnergy = "calm" | "default" | "playful"
+export const BOT_FACE_ENERGY: Record<BotFaceEnergy, number> = {
+  calm: 0.55,
+  default: 1,
+  playful: 1.35,
+}
+
+/** How fast a face lives, from the look's move and settle timings. */
+export function getBotFacePace(move: number, settle: number) {
   "worklet"
+  return Math.min(1.6, Math.max(0.6, 630 / Math.max(1, move + settle)))
+}
+
+/** A face's own silhouette, and the ones a state may borrow. */
+export type BotFaceFigure = {
+  shape: BotFaceShape
+  eyes: BotFaceEyes
+  outlines: Partial<Record<BotFaceShape, BotFaceOutline>>
+}
+
+/** Traces a silhouette once and keeps it. Call it on the JS thread. */
+export function getBotFaceFigure(
+  shape: BotFaceShape,
+  eyes: BotFaceEyes
+): BotFaceFigure {
   return {
-    state,
-    elapsed: current.state === state ? current.elapsed + Math.max(0, delta) : 0,
-  }
-}
-
-const NEUTRAL: BotFacePose = {
-  leftOpening: 1,
-  rightOpening: 1,
-  leftWidth: 1,
-  rightWidth: 1,
-  leftAngle: 0,
-  rightAngle: 0,
-  leftCurve: 0,
-  rightCurve: 0,
-  leftX: 0,
-  rightX: 0,
-  leftY: 0,
-  rightY: 0,
-  gazeX: 0,
-  gazeY: 0,
-  tilt: 0,
-  pitch: 0,
-  yaw: 0,
-  slant: 1,
-  waveform: 0,
-  question: 0,
-  error: 0,
-  leftOuterOpening: 0,
-  leftInnerOpening: 0,
-  rightOuterOpening: 0,
-  rightInnerOpening: 0,
-}
-const EXPRESSIONS: Record<BotFaceState, Partial<BotFacePose>> = {
-  idle: {},
-  listening: {
-    leftOpening: 1.15,
-    rightOpening: 1.15,
-    leftWidth: 1.1,
-    rightWidth: 1.1,
-    leftY: -1,
-    rightY: -1,
-    slant: 0.3,
-  },
-  thinking: {
-    gazeX: -0.65,
-    gazeY: -0.72,
-    slant: 0.2,
-  },
-  working: {
-    leftOpening: 0.46,
-    rightOpening: 0.5,
-    leftWidth: 1.35,
-    rightWidth: 1.35,
-    leftAngle: 8,
-    rightAngle: -8,
-    slant: 0.1,
-  },
-  speaking: {
-    waveform: 1,
-    leftX: 1.5,
-    rightX: -1.5,
-    slant: 0,
-  },
-  happy: {
-    leftOpening: 0.23,
-    rightOpening: 0.23,
-    leftWidth: 1.25,
-    rightWidth: 1.25,
-    leftCurve: -6.5,
-    rightCurve: -6.5,
-    leftX: -0.5,
-    rightX: 0.5,
-    leftY: -1.2,
-    rightY: -1.2,
-    tilt: -0.8,
-    slant: 0,
-  },
-  sad: {
-    leftOpening: 0.36,
-    rightOpening: 0.36,
-    leftWidth: 1.18,
-    rightWidth: 1.18,
-    leftCurve: 3.8,
-    rightCurve: 3.8,
-    leftAngle: -12,
-    rightAngle: 12,
-    gazeY: 0.7,
-    leftY: 2.5,
-    rightY: 2.5,
-    slant: 0,
-  },
-  questioning: {
-    question: 1,
-    slant: 0,
-  },
-  "awaiting-permission": {
-    leftOpening: 1.04,
-    rightOpening: 1.04,
-    leftWidth: 1.15,
-    rightWidth: 1.15,
-    leftY: -0.6,
-    rightY: -0.6,
-    slant: 0,
-  },
-  error: {
-    error: 1,
-    tilt: -1.2,
-    slant: 0,
-  },
-}
-
-// These are behavioral cadences, separate from the move/settle response speed.
-const CADENCE = {
-  idle: 5200,
-  listening: 3400,
-  thinking: 4000,
-  working: 2800,
-  speaking: 680,
-  happy: 2600,
-  sad: 5600,
-  questioning: 3400,
-  permission: 3800,
-  error: 4600,
-} as const
-const WORK_SCAN = [
-  [0, -0.85],
-  [0.2, -0.85],
-  [0.28, 0.85],
-  [0.52, 0.85],
-  [0.6, -0.85],
-  [0.78, -0.85],
-  [0.86, 0.15],
-  [1, 0.15],
-] as const
-const WORK_ARC = [
-  [0, -0.15],
-  [0.2, -0.15],
-  [0.24, 0.32],
-  [0.3, -0.12],
-  [0.52, -0.12],
-  [0.56, 0.32],
-  [0.62, -0.15],
-  [1, -0.15],
-] as const
-const WORK_SQUINT = [
-  [0, 0],
-  [0.18, 0],
-  [0.23, 1],
-  [0.31, 0],
-  [0.5, 0],
-  [0.55, 1],
-  [0.63, 0],
-  [0.76, 0],
-  [0.81, 0.7],
-  [0.88, 0],
-  [1, 0],
-] as const
-const THINK_SCAN = [
-  [0, -0.65],
-  [0.2, -0.65],
-  [0.28, 0.65],
-  [0.62, 0.65],
-  [0.7, -0.65],
-  [1, -0.65],
-] as const
-const THINK_LIFT = [
-  [0, 0],
-  [0.08, 0],
-  [0.16, 1],
-  [0.24, 0],
-  [1, 0],
-] as const
-const THINK_SQUINT = [
-  [0, 0],
-  [0.18, 0],
-  [0.23, 1],
-  [0.3, 0],
-  [0.6, 0],
-  [0.65, 1],
-  [0.73, 0],
-  [1, 0],
-] as const
-const LISTEN_NOD = [
-  [0, 0],
-  [0.08, -0.12],
-  [0.16, 1],
-  [0.26, -0.3],
-  [0.34, 0.75],
-  [0.46, 0],
-  [1, 0],
-] as const
-const ATTENTION_RAISE = [
-  [0, 0],
-  [0.06, -0.08],
-  [0.14, 1],
-  [0.22, 0],
-  [0.3, 0.8],
-  [0.4, 0],
-  [1, 0],
-] as const
-const SMILE = [
-  [0, 0.35],
-  [0.06, 0.18],
-  [0.16, 1],
-  [0.26, 0.52],
-  [0.38, 0.86],
-  [0.52, 0.64],
-  [0.78, 0.64],
-  [1, 0.35],
-] as const
-const SIGH = [
-  [0, 0.22],
-  [0.12, 0.1],
-  [0.4, 1],
-  [0.58, 1],
-  [0.82, 0.38],
-  [1, 0.22],
-] as const
-const CURIOUS = [
-  [0, 0.84],
-  [0.1, 0.48],
-  [0.2, 0.1],
-  [0.34, 1],
-  [0.52, 1],
-  [0.66, 0.7],
-  [0.86, 0.7],
-  [1, 0.84],
-] as const
-const CONCERN = [
-  [0, 0.16],
-  [0.14, 0.06],
-  [0.4, 1],
-  [0.66, 0.78],
-  [0.88, 0.28],
-  [1, 0.16],
-] as const
-const PHRASE = [
-  [0, 0],
-  [0.18, 0.35],
-  [0.42, -0.2],
-  [0.7, 0.55],
-  [1, 0],
-] as const
-
-function getPhase(elapsed: number, period: number, offset = 0) {
-  "worklet"
-  const span = Math.max(1, period)
-  const wrapped = (((elapsed + offset) % span) + span) % span
-  return wrapped / span
-}
-
-function getVoice(elapsed: number, period: number, offset = 0) {
-  "worklet"
-  const phase = getPhase(elapsed, period, offset)
-  if (phase < 0.18) {
-    const rise = phase / 0.18
-    return 1 - (1 - rise) ** 3
-  }
-  const fall = (phase - 0.18) / 0.82
-  return (1 - fall) * (1 - fall)
-}
-
-function getBreath(elapsed: number, period: number, offset = 0) {
-  "worklet"
-  const phase = getPhase(elapsed, period, offset)
-  if (phase < 0.32) {
-    const rise = phase / 0.32
-    return rise * rise * (3 - 2 * rise)
-  }
-  const fall = (phase - 0.32) / 0.68
-  return 1 - fall * fall * (3 - 2 * fall)
-}
-
-function sampleTrack(
-  phase: number,
-  track: readonly (readonly [number, number])[]
-) {
-  "worklet"
-  for (let index = 1; index < track.length; index++) {
-    const left = track[index - 1]
-    const right = track[index]
-    if (!left || !right) break
-    if (phase > right[0]) continue
-    const progress = (phase - left[0]) / (right[0] - left[0])
-    const eased = progress * progress * (3 - 2 * progress)
-    return left[1] + (right[1] - left[1]) * eased
-  }
-  const last = track[track.length - 1]
-  if (!last) throw new RangeError("A motion track needs at least one key.")
-  return last[1]
-}
-
-/** State-local gestures: gaze, eyelids and eye spacing tell the same story. */
-export function getBotFaceTarget(
-  state: BotFaceState,
-  elapsed = 0
-): BotFacePose {
-  "worklet"
-  const pose = { ...NEUTRAL, ...EXPRESSIONS[state] }
-  const time = Math.max(0, elapsed)
-  if (state === "idle") {
-    const gaze = getBotFaceIdleGaze(time)
-    const breath = getBreath(time, CADENCE.idle)
-    const follow = getBreath(time, CADENCE.idle, 480)
-    pose.gazeX = gaze.x
-    pose.gazeY = gaze.y
-    pose.leftOpening = 0.9 + 0.16 * breath + 0.06 * gaze.y
-    pose.rightOpening = 0.92 + 0.14 * follow + 0.04 * gaze.y
-    pose.leftWidth = 1.04 - 0.1 * Math.abs(gaze.x)
-    pose.rightWidth = 1.02 - 0.06 * Math.abs(gaze.x)
-    pose.leftCurve = -0.7 * breath
-    pose.rightCurve = -0.35 * follow
-    pose.leftY = -0.7 * gaze.y
-    pose.rightY = -0.35 * gaze.y
-  }
-  if (state === "listening") {
-    const nod = sampleTrack(getPhase(time, CADENCE.listening), LISTEN_NOD)
-    const lead = sampleTrack(
-      getPhase(time, CADENCE.listening, -280),
-      LISTEN_NOD
-    )
-    const follow = sampleTrack(
-      getPhase(time, CADENCE.listening, -90),
-      LISTEN_NOD
-    )
-    pose.pitch = 12 * nod
-    pose.tilt = -2.2 * nod
-    pose.leftOpening = 1.18 - 0.42 * lead
-    pose.rightOpening = 1.16 - 0.36 * follow
-    pose.leftWidth = 1.02 + 0.2 * lead
-    pose.rightWidth = 1.04 + 0.14 * follow
-    pose.leftCurve = -1.6 * Math.max(0, lead)
-    pose.rightCurve = -0.9 * Math.max(0, follow)
-    pose.leftY = -1.4 + 3.1 * lead
-    pose.rightY = -0.9 + 2.6 * follow
-    pose.gazeY = 0.34 * nod
-  }
-  if (state === "thinking") {
-    const phase = getPhase(time, CADENCE.thinking)
-    const leftLift = sampleTrack(phase, THINK_LIFT)
-    const rightLift = sampleTrack((phase + 0.7) % 1, THINK_LIFT)
-    const squint = sampleTrack(phase, THINK_SQUINT)
-    const follow = sampleTrack((phase + 0.05) % 1, THINK_SQUINT)
-    pose.gazeX = sampleTrack(phase, THINK_SCAN)
-    pose.gazeY = -0.74
-    pose.leftOpening = 0.64 - 0.1 * squint + 0.22 * leftLift - 0.08 * rightLift
-    pose.rightOpening = 0.64 - 0.1 * follow + 0.22 * rightLift - 0.08 * leftLift
-    pose.leftWidth = 1.14 + 0.16 * rightLift - 0.14 * leftLift - 0.08 * squint
-    pose.rightWidth = 1.14 + 0.16 * leftLift - 0.14 * rightLift - 0.08 * follow
-    pose.leftY = -0.3 - 2.1 * leftLift
-    pose.rightY = -0.3 - 2.1 * rightLift
-    pose.leftCurve = -0.3 - 1.8 * rightLift
-    pose.rightCurve = -0.3 - 1.8 * leftLift
-    pose.leftAngle = -4 + 8 * rightLift
-    pose.rightAngle = 4 - 8 * leftLift
-    pose.yaw = pose.gazeX * 7
-    pose.tilt = pose.gazeX * 2.4
-    pose.pitch = -5 - 2 * Math.max(leftLift, rightLift)
-  }
-  if (state === "working") {
-    const phase = getPhase(time, CADENCE.working)
-    const squint = sampleTrack(phase, WORK_SQUINT)
-    const follow = sampleTrack(getPhase(time, CADENCE.working, 70), WORK_SQUINT)
-    pose.gazeX = sampleTrack(phase, WORK_SCAN)
-    pose.gazeY = sampleTrack(phase, WORK_ARC)
-    pose.leftOpening = 0.58 - 0.24 * squint
-    pose.rightOpening = 0.6 - 0.22 * follow
-    pose.leftWidth = 1.28 - 0.18 * squint
-    pose.rightWidth = 1.3 - 0.14 * follow
-    pose.leftY = 0.2 + 1.15 * squint
-    pose.rightY = 0.25 + 1.05 * follow
-    pose.leftCurve = 0.8 * squint
-    pose.rightCurve = 0.55 * follow
-    pose.yaw = pose.gazeX * 10
-    pose.tilt = pose.gazeX * 5
-    pose.pitch = 2 + 4 * Math.max(squint, follow)
-  }
-  if (state === "speaking") {
-    const phrase = sampleTrack(getPhase(time, 2600), PHRASE)
-    pose.leftOuterOpening = 0.16 + 0.72 * getVoice(time, CADENCE.speaking, 180)
-    pose.leftOpening = 0.22 + 0.9 * getVoice(time, CADENCE.speaking, 40)
-    pose.leftInnerOpening = 0.14 + 0.7 * getVoice(time, 940, 360)
-    pose.rightInnerOpening = 0.16 + 0.84 * getVoice(time, CADENCE.speaking, 300)
-    pose.rightOpening = 0.22 + 0.9 * getVoice(time, 910, 120)
-    pose.rightOuterOpening = 0.14 + 0.68 * getVoice(time, CADENCE.speaking, 460)
-    pose.tilt = 1.6 * phrase
-    pose.yaw = 2.4 * phrase
-    pose.pitch = -1.2 + 3 * getBreath(time, 2100, 200)
-  }
-  if (state === "happy") {
-    const smile = sampleTrack(getPhase(time, CADENCE.happy), SMILE)
-    const follow = sampleTrack(getPhase(time, CADENCE.happy, 140), SMILE)
-    pose.leftCurve = -4.6 - 3.6 * smile
-    pose.rightCurve = -4.6 - 3.6 * follow
-    pose.leftOpening = 0.16 + 0.24 * smile
-    pose.rightOpening = 0.16 + 0.24 * follow
-    pose.leftWidth = 1.12 + 0.22 * smile
-    pose.rightWidth = 1.12 + 0.22 * follow
-    pose.leftY = -0.35 - 2.4 * smile
-    pose.rightY = -0.35 - 2.4 * follow
-    pose.tilt = -1.2 + 2.2 * follow
-    pose.pitch = -3 - 4 * follow
-  }
-  if (state === "sad") {
-    const sigh = sampleTrack(getPhase(time, CADENCE.sad), SIGH)
-    const follow = sampleTrack(getPhase(time, CADENCE.sad, 220), SIGH)
-    pose.leftOpening = 0.5 - 0.24 * sigh
-    pose.rightOpening = 0.5 - 0.24 * follow
-    pose.leftCurve = 2.1 + 2.8 * sigh
-    pose.rightCurve = 2.1 + 2.8 * follow
-    pose.leftAngle = -7 - 6 * sigh
-    pose.rightAngle = 7 + 6 * follow
-    pose.leftY = 1.2 + 2.4 * sigh
-    pose.rightY = 1.2 + 2.4 * follow
-    pose.gazeY = 0.32 + 0.46 * sigh
-    pose.tilt = -1.4 * follow
-    pose.pitch = 4 + 7 * follow
-  }
-  if (state === "questioning") {
-    const hook = sampleTrack(getPhase(time, CADENCE.questioning), CURIOUS)
-    const follow = sampleTrack(
-      getPhase(time, CADENCE.questioning, 180),
-      CURIOUS
-    )
-    pose.question = 1
-    pose.leftCurve = hook
-    pose.rightCurve = 0.12 + 0.36 * follow
-    pose.leftOpening = 0.86 + 0.1 * (1 - hook)
-    pose.rightOpening = 0.9 + 0.08 * (1 - follow)
-    pose.leftY = -0.85 - 0.9 * hook
-    pose.rightY = 0.45 - 0.35 * follow
-    pose.leftAngle = -1.5 - 2.5 * hook
-    pose.rightAngle = 1.2 * follow
-    pose.gazeX = 0.12 + 0.18 * hook
-    pose.gazeY = -0.12 - 0.34 * hook
-    pose.tilt = 0.6 + 1.8 * follow
-    pose.yaw = 1.4 + 1.6 * hook
-    pose.pitch = -1.4 - 2.2 * hook
-  }
-  if (state === "awaiting-permission") {
-    const attention = sampleTrack(
-      getPhase(time, CADENCE.permission),
-      ATTENTION_RAISE
-    )
-    const follow = sampleTrack(
-      getPhase(time, CADENCE.permission, 130),
-      ATTENTION_RAISE
-    )
-    pose.leftOpening = 0.98 + 0.4 * attention
-    pose.rightOpening = 0.98 + 0.4 * follow
-    pose.leftWidth = 1.08 + 0.14 * attention
-    pose.rightWidth = 1.14 - 0.08 * follow
-    pose.leftCurve = -1.5 * attention
-    pose.rightCurve = -0.9 * follow
-    pose.leftY = -0.15 - 2.5 * attention
-    pose.rightY = 0.05 - 2.3 * follow
-    pose.gazeY = -0.08 - 0.34 * attention
-    pose.pitch = -5.2 * attention
-    pose.tilt = 2.1 * follow
-  }
-  if (state === "error") {
-    const concern = sampleTrack(getPhase(time, CADENCE.error), CONCERN)
-    const follow = sampleTrack(getPhase(time, CADENCE.error, 160), CONCERN)
-    pose.leftAngle = -9 * concern
-    pose.rightAngle = 11 * follow
-    pose.leftY = -0.15 + 0.7 * concern
-    pose.rightY = 0.2 + 1.15 * follow
-    pose.pitch = 5.5 * concern
-    pose.tilt = -2.2 * follow
-  }
-  return pose
-}
-
-export function createBotFaceMotion(state: BotFaceState): BotFaceMotion {
-  "worklet"
-  return {
-    pose: getBotFaceTarget(state),
-    velocity: {
-      ...NEUTRAL,
-      leftOpening: 0,
-      rightOpening: 0,
-      leftWidth: 0,
-      rightWidth: 0,
-      slant: 0,
+    shape,
+    eyes,
+    outlines: {
+      heart: getBotFaceOutline("heart"),
+      burst: getBotFaceOutline("burst"),
+      [shape]: getBotFaceOutline(shape),
     },
   }
 }
 
-function getChannelDuration(
-  key: (typeof POSE_KEYS)[number],
-  moveDuration: number,
-  settleDuration: number
-) {
-  "worklet"
-  if (key === "gazeX" || key === "gazeY") return settleDuration
-  if (moveDuration <= 0) return 0
-  if (key === "tilt" || key === "pitch" || key === "yaw")
-    return moveDuration * 1.45
-  if (
-    key === "leftX" ||
-    key === "rightX" ||
-    key === "leftY" ||
-    key === "rightY"
-  )
-    return moveDuration * 1.12
-  if (
-    key === "leftOpening" ||
-    key === "rightOpening" ||
-    key === "leftCurve" ||
-    key === "rightCurve" ||
-    key === "leftAngle" ||
-    key === "rightAngle" ||
-    key === "leftWidth" ||
-    key === "rightWidth" ||
-    key === "leftOuterOpening" ||
-    key === "leftInnerOpening" ||
-    key === "rightOuterOpening" ||
-    key === "rightInnerOpening" ||
-    key === "question" ||
-    key === "waveform" ||
-    key === "error"
-  )
-    return moveDuration * 0.82
-  return moveDuration
+export type BotFaceInput = {
+  state: BotFaceState
+  figure: BotFaceFigure
+  /** How far the body acts, 1 for the default. */
+  energy: number
+  blink: boolean
+  /** Where to look, -1 to 1 on each axis; null leaves it to the state. */
+  attention: BotFaceGaze | null
+  /** How loud the voice is, 0 to 1; null makes one up while speaking. */
+  level: number | null
+  isPressed: boolean
 }
 
-/** Exact critically damped integration retains velocity across interruptions. */
-export function stepBotFaceMotion(
-  current: BotFaceMotion,
-  target: BotFacePose,
-  elapsed: number,
-  moveDuration: number,
-  settleDuration: number
+type Playing = { move: BotFaceMove; time: number; mirror: 1 | -1 }
+
+export type BotFaceMotion = {
+  state: BotFaceState
+  pose: BotFacePose
+  velocity: BotFacePose
+  target: BotFacePose
+  /** The targets a new move takes over from, and how far it has. */
+  before: BotFacePose | null
+  handover: number
+  /** Milliseconds since the face appeared, and in this state. */
+  clock: number
+  elapsed: number
+  /** Breaths taken. Each face has its own pace, so a group never breathes as one. */
+  breaths: number
+  breathing: number
+  seed: number
+  playing: Playing | null
+  gesture: Playing | null
+  lastMove: number
+  pause: number
+  moveCount: number
+  blinkAt: number
+  hasBlinkedTwice: boolean
+  eyes: [BotFaceEyeMorph, BotFaceEyeMorph]
+  mark: BotFaceMark | null
+  markAmount: number
+  markTime: number
+  voice: number
+  /** The silhouette as it stands, on its way to `shape`. */
+  shape: BotFaceShape
+  form: BotFaceBuild
+  radii: number[]
+  radiiVelocity: number[]
+  isShapeSettled: boolean
+  pokes: number
+  drawn: { values: number[]; eyes: BotFaceEyePaths } | null
+}
+
+export type BotFaceEyePaths = {
+  left: string
+  right: string
+  /** Light in the eyes, in the body's colour. */
+  glints: string
+  cheeks: string
+}
+
+export type BotFaceFrame = BotFaceEyePaths & {
+  /** a, b, c, d and the offset in hundredths of the box, about its middle. */
+  body: [number, number, number, number, number, number]
+  /** The silhouette, and its own turn in degrees about `middle`. */
+  shape: string
+  turn: number
+  middle: { x: number; y: number }
+  cheekOpacity: number
+  mark: string
+}
+
+function getAttitude(state: BotFaceState): BotFacePose {
+  "worklet"
+  const pose = {} as BotFacePose
+  for (const channel of BOT_FACE_CHANNELS)
+    pose[channel] =
+      BOT_FACE_ACTS[state].attitude?.[channel] ??
+      (channel === "scale" ||
+      channel === "size" ||
+      channel === "open" ||
+      channel === "wide"
+        ? 1
+        : 0)
+  return pose
+}
+
+function getGlyphs(
+  glyph: BotFaceGlyph | readonly [BotFaceGlyph, BotFaceGlyph]
+): readonly [BotFaceGlyph, BotFaceGlyph] {
+  "worklet"
+  return typeof glyph === "string" ? [glyph, glyph] : glyph
+}
+
+/** A face in a state's still pose, with its mark out. It moves on from there. */
+export function createBotFaceMotion(
+  state: BotFaceState,
+  figure: BotFaceFigure,
+  seed = 0
 ): BotFaceMotion {
   "worklet"
-  if (elapsed <= 0 && moveDuration > 0 && settleDuration > 0) return current
-  const pose = { ...current.pose }
-  const velocity = { ...current.velocity }
-  const delta = Math.max(0, elapsed)
-  for (const key of POSE_KEYS) {
-    const duration = getChannelDuration(key, moveDuration, settleDuration)
-    if (duration <= 0) {
-      pose[key] = target[key]
-      velocity[key] = 0
-      continue
-    }
-    const frequency = 6 / duration
-    const displacement = current.pose[key] - target[key]
-    const momentum = current.velocity[key] + frequency * displacement
-    const decay = Math.exp(-frequency * delta)
-    pose[key] = target[key] + (displacement + momentum * delta) * decay
-    velocity[key] =
-      (current.velocity[key] - frequency * momentum * delta) * decay
+  const act = BOT_FACE_ACTS[state]
+  const [left, right] = getGlyphs(act.glyph ?? "eye")
+  const velocity = {} as BotFacePose
+  for (const channel of BOT_FACE_CHANNELS) velocity[channel] = 0
+  const { shape = figure.shape, ...still } = act.still ?? {}
+  const outline = figure.outlines[shape]!
+  return {
+    state,
+    pose: { ...getAttitude(state), ...still },
+    velocity,
+    target: getAttitude(state),
+    before: null,
+    handover: 0,
+    clock: 0,
+    elapsed: 0,
+    breaths: 0,
+    breathing: 0.9 + (seed % 21) / 100,
+    seed,
+    playing: null,
+    gesture: null,
+    lastMove: -1,
+    pause: 400 + (seed % 900),
+    moveCount: 0,
+    blinkAt: 900 + (seed % 2600),
+    hasBlinkedTwice: false,
+    eyes: [
+      createBotFaceEyeMorph(left, figure.eyes),
+      createBotFaceEyeMorph(right, figure.eyes),
+    ],
+    mark: act.mark ?? null,
+    markAmount: 1,
+    markTime: 1500,
+    voice: act.hasVoice ? 0.8 : 0,
+    shape,
+    form: { ...outline.form },
+    radii: outline.radii.slice(),
+    radiiVelocity: outline.radii.map(() => 0),
+    isShapeSettled: true,
+    pokes: 0,
+    drawn: null,
   }
-  const gaze = clampBotFaceGaze({ x: pose.gazeX, y: pose.gazeY })
-  pose.gazeX = gaze.x
-  pose.gazeY = gaze.y
-  pose.tilt = Math.max(
-    -BOT_FACE_MAX_TILT,
-    Math.min(BOT_FACE_MAX_TILT, pose.tilt)
-  )
-  pose.leftOpening = Math.max(0.12, Math.min(1.45, pose.leftOpening))
-  pose.rightOpening = Math.max(0.12, Math.min(1.45, pose.rightOpening))
-  pose.leftWidth = Math.max(0.65, Math.min(1.5, pose.leftWidth))
-  pose.rightWidth = Math.max(0.65, Math.min(1.5, pose.rightWidth))
-  pose.slant = Math.max(0, Math.min(1, pose.slant))
-  pose.pitch = Math.max(-14, Math.min(14, pose.pitch))
-  pose.yaw = Math.max(-12, Math.min(12, pose.yaw))
-  for (const key of ["waveform", "question", "error"] as const)
-    pose[key] = Math.max(0, Math.min(1, pose[key]))
-  return { pose, velocity }
 }
 
-type EyeStyle = "slant" | "dots" | "square"
+/** The next number in the face's own sequence, 0 to 1. */
+function getRandom(motion: BotFaceMotion) {
+  "worklet"
+  motion.seed = (Math.imul(motion.seed, 1103515245) + 12345) & 0x7fffffff
+  return ((motion.seed >>> 8) % 4096) / 4096
+}
 
-// Every contour has twelve cubics. Auxiliary contours collapse into the eye
-// when unused, so bars and symbols grow from the existing geometry.
-function createEyeContour(
-  style: EyeStyle,
-  opening: number,
-  curve: number,
-  widthScale = 1
+/** A track's value at a time. It eases between keys and never swings past one. */
+function readTrack(track: readonly number[], time: number, isThrown: boolean) {
+  "worklet"
+  const last = track.length - 2
+  if (time <= track[0]!) return track[1]!
+  if (time >= track[last]!) return track[last + 1]!
+  let index = 0
+  while (track[index + 2]! < time) index += 2
+  const from = track[index + 1]!
+  const change = track[index + 3]! - from
+  const span = track[index + 2]! - track[index]!
+  const along = (time - track[index]!) / span
+  // What goes up slows into the top; what comes down speeds into the ground.
+  if (isThrown)
+    return from + change * (change < 0 ? 1 - (1 - along) ** 2 : along * along)
+  const getSlope = (at: number) =>
+    at < 0 || at >= last
+      ? 0
+      : (track[at + 3]! - track[at + 1]!) / (track[at + 2]! - track[at]!)
+  const getTangent = (first: number, second: number) =>
+    first * second <= 0 ? 0 : (2 * first * second * span) / (first + second)
+  const slope = change / span
+  const start = getTangent(getSlope(index - 2), slope)
+  const end = getTangent(slope, getSlope(index + 2))
+  return (
+    from +
+    change * along * along * (3 - 2 * along) +
+    start * along * (1 - along) ** 2 -
+    end * along * along * (1 - along)
+  )
+}
+
+/** What went all the way round looks the same as before, so the count starts over. */
+function rewind(motion: BotFaceMotion) {
+  "worklet"
+  for (const channel of ["turn", "tilt"] as const) {
+    const step = channel === "turn" ? motion.form.turn : 360
+    const whole = Math.round(motion.target[channel] / step) * step
+    motion.target[channel] -= whole
+    motion.pose[channel] -= whole
+    if (motion.before) motion.before[channel] -= whole
+  }
+}
+
+/** Lets the next targets take over from the ones the face is chasing now. */
+function handOver(motion: BotFaceMotion) {
+  "worklet"
+  rewind(motion)
+  motion.before = { ...motion.target }
+  motion.handover = 0
+}
+
+function playMove(motion: BotFaceMotion, move: BotFaceMove) {
+  "worklet"
+  handOver(motion)
+  motion.moveCount += 1
+  motion.playing = {
+    move,
+    time: 0,
+    mirror:
+      BOT_FACE_ACTS[motion.state].isSided || getRandom(motion) < 0.5 ? 1 : -1,
+  }
+}
+
+/** Plays a gesture at once. What the state was doing makes way for it. */
+export function playBotFaceGesture(
+  motion: BotFaceMotion,
+  gesture: BotFaceGesture
 ) {
   "worklet"
-  const width = Math.min(8.8, 4.5 * widthScale + Math.abs(curve) * 0.4)
-  const height = Math.max(1.5, (style === "slant" ? 10 : 4.5) * opening)
-  const radius = Math.min(style === "square" ? 1 : 4.5, width, height)
-  const inner = width - radius
-  const edge = height - radius
-  const corner = radius * 0.5522847498
-  const contour = [
-    -inner,
-    -height,
-    (-inner * 2) / 3,
-    -height,
-    -inner / 3,
-    -height,
-    0,
-    -height,
-    inner / 3,
-    -height,
-    (inner * 2) / 3,
-    -height,
-    inner,
-    -height,
-    inner + corner,
-    -height,
-    width,
-    -edge - corner,
-    width,
-    -edge,
-    width,
-    (-edge * 2) / 3,
-    width,
-    -edge / 3,
-    width,
-    0,
-    width,
-    edge / 3,
-    width,
-    (edge * 2) / 3,
-    width,
-    edge,
-    width,
-    edge + corner,
-    inner + corner,
-    height,
-    inner,
-    height,
-    (inner * 2) / 3,
-    height,
-    inner / 3,
-    height,
-    0,
-    height,
-    -inner / 3,
-    height,
-    (-inner * 2) / 3,
-    height,
-    -inner,
-    height,
-    -inner - corner,
-    height,
-    -width,
-    edge + corner,
-    -width,
-    edge,
-    -width,
-    (edge * 2) / 3,
-    -width,
-    edge / 3,
-    -width,
-    0,
-    -width,
-    -edge / 3,
-    -width,
-    (-edge * 2) / 3,
-    -width,
-    -edge,
-    -width,
-    -edge - corner,
-    -inner - corner,
-    -height,
-    -inner,
-    -height,
-  ]
-  for (let index = 1; index < contour.length; index += 2) {
-    const x = contour[index - 1]
-    const y = contour[index]
-    if (x === undefined || y === undefined) continue
-    contour[index] = y + curve * (1 - (x / width) ** 2)
+  if (gesture === "blink") {
+    motion.blinkAt = motion.clock
+    return
   }
-  return contour
+  const move = BOT_FACE_GESTURE_MOVES[gesture]
+  handOver(motion)
+  motion.playing = null
+  motion.pause = 300
+  motion.gesture = { move, time: 0, mirror: 1 }
+  motion.blinkAt = Math.max(motion.blinkAt, motion.clock + move.length)
 }
 
-function createCuriousContour(style: EyeStyle, hook: number) {
+/** A press squeezes the face. Four in a hurry make it dizzy. */
+export function pokeBotFace(motion: BotFaceMotion) {
   "worklet"
-  const amount = Math.max(0, Math.min(1, hook))
-  const opening = style === "slant" ? 0.64 : 0.9
-  const widthScale = style === "dots" ? 1.22 : style === "square" ? 1.28 : 1.3
-  const width = Math.min(7.2, 4.15 * widthScale)
-  const height = Math.max(1.5, (style === "slant" ? 9.2 : 4.7) * opening)
-  const radius = Math.min(
-    style === "square" ? 1.15 : width * 0.58,
-    width * 0.72,
-    height * 0.72
-  )
-  const inner = width - radius
-  const edge = height - radius
-  const corner = radius * 0.5522847498
-  const tuck = style === "square" ? 0.7 : style === "dots" ? 0.58 : 0.96
-  const liftScale = style === "square" ? 0.44 : style === "dots" ? 0.38 : 0.6
-  const contour = [
-    -inner,
-    -height,
-    (-inner * 2) / 3,
-    -height,
-    -inner / 3,
-    -height,
-    0,
-    -height,
-    inner / 3,
-    -height,
-    (inner * 2) / 3,
-    -height,
-    inner,
-    -height,
-    inner + corner,
-    -height,
-    width,
-    -edge - corner,
-    width,
-    -edge,
-    width,
-    (-edge * 2) / 3,
-    width,
-    -edge / 3,
-    width,
-    0,
-    width,
-    edge / 3,
-    width,
-    (edge * 2) / 3,
-    width,
-    edge,
-    width,
-    edge + corner,
-    inner + corner,
-    height,
-    inner,
-    height,
-    (inner * 2) / 3,
-    height,
-    inner / 3,
-    height,
-    0,
-    height,
-    -inner / 3,
-    height,
-    (-inner * 2) / 3,
-    height,
-    -inner,
-    height,
-    -inner - corner,
-    height,
-    -width,
-    edge + corner,
-    -width,
-    edge,
-    -width,
-    (edge * 2) / 3,
-    -width,
-    edge / 3,
-    -width,
-    0,
-    -width,
-    -edge / 3,
-    -width,
-    (-edge * 2) / 3,
-    -width,
-    -edge,
-    -width,
-    -edge - corner,
-    -inner - corner,
-    -height,
-    -inner,
-    -height,
-  ]
-  for (let index = 0; index < contour.length; index += 2) {
-    const x = contour[index]
-    const y = contour[index + 1]
-    if (x === undefined || y === undefined) continue
-    const nx = x / width
-    const ny = -y / height
-    const right = Math.max(0, Math.min(1, (nx - 0.05) / 0.9))
-    const crown = Math.max(0, Math.min(1, (ny - 0.22) / 0.5)) * right
-    const notch =
-      Math.max(0, Math.min(1, (nx + 0.05) / 0.85)) *
-      Math.max(0, Math.min(1, (ny - 0.0) / 0.28)) *
-      Math.max(0, Math.min(1, (0.62 - ny) / 0.28))
-    const lip =
-      Math.max(0, Math.min(1, (ny - 0.72) / 0.22)) *
-      Math.max(0, Math.min(1, (nx - 0.2) / 0.6))
-    contour[index] =
-      x -
-      amount * notch * notch * width * tuck -
-      amount * lip * lip * width * (style === "slant" ? 0.92 : 0.5)
-    contour[index + 1] = y - amount * crown * crown * height * liftScale
+  motion.pokes += 1
+  // Each one wears off within a second.
+  if (motion.pokes <= 3) return
+  motion.pokes = 0
+  playBotFaceGesture(motion, "dizzy")
+}
+
+/** Whether a state moves with the loudness of a voice. */
+export function hasBotFaceVoice(state: BotFaceState) {
+  return BOT_FACE_ACTS[state].hasVoice === true
+}
+
+/** A voice nobody measured: uneven syllables, grouped in phrases. */
+function getSpeech(time: number) {
+  "worklet"
+  const getNoise = (index: number) => {
+    const value = Math.sin(index * 127.1 + 11.7) * 43758.5453
+    return value - Math.floor(value)
   }
-  return contour
-}
-
-function createErrorContour() {
-  "worklet"
-  const vertices: [number, number][] = [
-    [-6, -9],
-    [0, -3],
-    [6, -9],
-    [9, -6],
-    [3, 0],
-    [9, 6],
-    [6, 9],
-    [0, 3],
-    [-6, 9],
-    [-9, 6],
-    [-3, 0],
-    [-9, -6],
-  ]
-  const contour = [-7.5, -7.5]
-  for (let index = 0; index < vertices.length; index++) {
-    const previous = vertices[(index + vertices.length - 1) % vertices.length]
-    const vertex = vertices[index]
-    const next = vertices[(index + 1) % vertices.length]
-    if (!previous || !vertex || !next) continue
-    contour.push(
-      vertex[0] + (previous[0] - vertex[0]) / 6,
-      vertex[1] + (previous[1] - vertex[1]) / 6,
-      vertex[0] + (next[0] - vertex[0]) / 6,
-      vertex[1] + (next[1] - vertex[1]) / 6,
-      (vertex[0] + next[0]) / 2,
-      (vertex[1] + next[1]) / 2
-    )
-  }
-  return contour
-}
-
-const ERROR_CONTOUR = createErrorContour()
-const COLLAPSED_CONTOUR = createEyeContour("dots", 1, 0).map(() => 0)
-
-function moveContour(contour: number[], x: number, y: number) {
-  "worklet"
-  return contour.map((value, index) => value + (index % 2 === 0 ? x : y))
-}
-
-function createWaveContour(style: EyeStyle, opening: number, width: number) {
-  "worklet"
-  return createEyeContour(
-    style === "square" ? "square" : "slant",
-    style === "square" ? (opening * 10) / 4.5 : opening,
-    0,
-    width
+  const phrase = Math.floor(time / 1900)
+  if (time - phrase * 1900 > 1500 + 300 * getNoise(phrase)) return 0
+  const syllable = Math.floor(time / 165)
+  return (
+    (0.3 + 0.7 * getNoise(syllable + 40)) *
+    Math.sin((Math.PI * (time % 165)) / 165) ** 0.7
   )
 }
 
-function drawEyeContour(
-  contour: number[],
-  angle: number,
-  centerX: number,
-  centerY: number
-) {
-  "worklet"
-  const radians = (angle * Math.PI) / 180
-  const cosine = Math.cos(radians)
-  const sine = Math.sin(radians)
-  const coordinates: string[] = []
-  for (let index = 0; index < contour.length; index += 2) {
-    const x = contour[index]
-    const y = contour[index + 1]
-    if (x === undefined || y === undefined) continue
-    coordinates.push(
-      `${(centerX + x * cosine - y * sine).toFixed(3)} ${(centerY + x * sine + y * cosine).toFixed(3)}`
-    )
-  }
-  let path = `M${coordinates[0]}`
-  for (let index = 1; index < coordinates.length; index += 3)
-    path += `C${coordinates[index]} ${coordinates[index + 1]} ${coordinates[index + 2]}`
-  return `${path}Z`
-}
-
-export function getBotFaceEyePath(
-  style: EyeStyle,
-  opening: number,
-  curve: number,
-  angle = 0,
-  centerX = 0,
-  centerY = 0,
-  widthScale = 1
-) {
-  "worklet"
-  return drawEyeContour(
-    createEyeContour(style, opening, curve, widthScale),
-    angle,
-    centerX,
-    centerY
-  )
-}
-
-export function getBotFaceBlinkOpening(pose: BotFacePose, opening: number) {
-  "worklet"
-  const symbol = Math.min(1, pose.waveform + pose.error)
-  return 1 - (1 - opening) * (1 - symbol)
-}
-
-export function getBotFaceEyeContours(
+/** Adds what a move does at its current time to a pose. */
+function addMove(
   pose: BotFacePose,
-  style: EyeStyle,
-  side: "left" | "right"
+  { move, time, mirror }: Playing,
+  energy: number,
+  step: number
 ) {
   "worklet"
-  const baseAngle = style === "slant" ? -20 * pose.slant : 0
-  const base = createEyeContour(
-    style,
-    pose[`${side}Opening`],
-    pose[`${side}Curve`],
-    pose[`${side}Width`]
-  )
-  const waveform = [
-    createWaveContour(style, pose[`${side}Opening`], 0.38),
-    moveContour(
-      createWaveContour(style, pose[`${side}OuterOpening`], 0.36),
-      side === "left" ? -5.5 : 5.5,
-      0
-    ),
-    moveContour(
-      createWaveContour(style, pose[`${side}InnerOpening`], 0.36),
-      side === "left" ? 5.5 : -5.5,
-      0
-    ),
-  ]
-  const question = createCuriousContour(style, pose[`${side}Curve`])
-  const weights = [pose.waveform, pose.question, pose.error]
-  const total = weights.reduce((sum, weight) => sum + weight, 0)
-  const normalizer = Math.max(1, total)
-  const symbolContours = [
-    waveform,
-    [question, COLLAPSED_CONTOUR, COLLAPSED_CONTOUR],
-    [ERROR_CONTOUR, COLLAPSED_CONTOUR, COLLAPSED_CONTOUR],
-  ]
-  const contours: number[][] = []
-  const angle = ((baseAngle + pose[`${side}Angle`]) * Math.PI) / 180
-  const cosine = Math.cos(angle)
-  const sine = Math.sin(angle)
-  const centerX = (side === "left" ? 40 : 60) + pose[`${side}X`]
-  const centerY = 50 + pose[`${side}Y`]
-  for (let part = 0; part < 3; part++) {
-    const normal = part === 0 ? base : COLLAPSED_CONTOUR
-    const contour = normal.map((value, index) => {
-      let coordinate = value * Math.max(0, 1 - total)
-      for (let symbol = 0; symbol < weights.length; symbol++) {
-        const sample = symbolContours[symbol]?.[part]?.[index]
-        const weight = weights[symbol]
-        if (sample === undefined || weight === undefined) continue
-        coordinate += (sample * weight) / normalizer
-      }
-      return coordinate
-    })
-    const transformed: number[] = []
-    for (let index = 0; index < contour.length; index += 2) {
-      const x = contour[index]
-      const y = contour[index + 1]
-      if (x === undefined || y === undefined) continue
-      transformed.push(
-        centerX + x * cosine - y * sine,
-        centerY + x * sine + y * cosine
+  for (const channel of BOT_FACE_CHANNELS) {
+    const track = move[channel]
+    if (!track) continue
+    let value = readTrack(track, time, channel === "y")
+    if (SIDEWAYS.includes(channel)) value *= mirror
+    if (BODILY.includes(channel)) value *= energy
+    if (channel !== "turn") pose[channel] += value
+    // One without a symmetry to turn by rocks out and back instead.
+    else pose.turn += step < 360 ? value * step : 28 * Math.sin(Math.PI * value)
+  }
+  if (move.spin) pose.turn += readTrack(move.spin, time, false) * 360 * mirror
+}
+
+/** Chooses the move, and says where it wants the body to be. */
+function direct(motion: BotFaceMotion, input: BotFaceInput, delta: number) {
+  "worklet"
+  if (input.state !== motion.state) {
+    const entrance = getBotFaceEntrance(motion.state, input.state)
+    motion.state = input.state
+    motion.elapsed = 0
+    motion.lastMove = -1
+    // A gesture asked for along with the new state takes the entrance's place.
+    if (motion.gesture && motion.gesture.time < 100) handOver(motion)
+    else {
+      motion.gesture = null
+      playMove(motion, entrance)
+      // A blink covers the change, unless the entrance redraws the eyes.
+      if (BOT_FACE_ACTS[input.state].blink && !entrance.glyph)
+        motion.blinkAt = Math.min(motion.blinkAt, motion.clock + 20)
+    }
+  }
+  const act = BOT_FACE_ACTS[motion.state]
+  motion.elapsed += delta
+  if (motion.playing) {
+    motion.playing.time += delta
+    if (motion.playing.time >= motion.playing.move.length) {
+      rewind(motion)
+      motion.playing = null
+      motion.pause =
+        (act.pause[0] + (act.pause[1] - act.pause[0]) * getRandom(motion)) /
+        input.energy
+    }
+  } else if (!motion.gesture) {
+    motion.pause -= delta
+    if (motion.pause <= 0) {
+      const { length } = act.moves
+      // In turn, or any but the last one.
+      const skip = act.isOrdered
+        ? 1
+        : 1 + Math.floor(getRandom(motion) * Math.max(1, length - 1))
+      motion.lastMove = (motion.lastMove + skip) % length
+      playMove(motion, act.moves[motion.lastMove]!)
+    }
+  }
+
+  const attitude = getAttitude(motion.state)
+  const target = { ...attitude }
+  if (motion.playing)
+    addMove(target, motion.playing, input.energy, motion.form.turn)
+  if (motion.gesture) {
+    motion.gesture.time += delta
+    if (motion.gesture.time < motion.gesture.move.length)
+      addMove(target, motion.gesture, input.energy, motion.form.turn)
+    else {
+      rewind(motion)
+      motion.gesture = null
+    }
+  }
+  const [depth, length] = act.breath ?? [0.013, 4200]
+  motion.breaths += (delta / length) * motion.breathing
+  target.squash += depth * input.energy * Math.sin(motion.breaths * 2 * Math.PI)
+  if (act.hasVoice) {
+    const level =
+      input.level ??
+      (motion.state === "speaking" ? getSpeech(motion.elapsed) : 0)
+    motion.voice += (level - motion.voice) * (1 - Math.exp(-delta / 28))
+    target.squash -= motion.voice * 0.1 * input.energy
+    target.y -= motion.voice * 1.6 * input.energy
+    target.pitch -= motion.voice * 3
+    target.open += motion.voice * 0.2
+  } else motion.voice = 0
+  if (input.attention) {
+    const { x, y } = input.attention
+    target.gazeX = x * 0.85
+    target.gazeY = y * 0.85
+    target.yaw = attitude.yaw * 0.3 + x * 30
+    target.pitch = attitude.pitch * 0.3 + y * 24
+    target.roll = attitude.roll + x * 4
+  }
+  if (input.isPressed) target.squash += 0.22
+  if (motion.before) {
+    motion.handover += delta / HANDOVER
+    if (motion.handover >= 1) motion.before = null
+    else {
+      const along = motion.handover ** 2 * (3 - 2 * motion.handover)
+      for (const channel of BOT_FACE_CHANNELS)
+        target[channel] =
+          motion.before[channel] +
+          (target[channel] - motion.before[channel]) * along
+    }
+  }
+  motion.target = target
+}
+
+/** Lets every spring run for a while. */
+function chase(motion: BotFaceMotion, delta: number) {
+  "worklet"
+  const { pose, velocity, target } = motion
+  const fall = velocity.y
+  for (const { frequency, damping, channels } of SPRINGS) {
+    const { stay, push, keep, pull } = getBotFaceSpring(
+      frequency,
+      damping,
+      delta
+    )
+    for (const channel of channels) {
+      let goal = target[channel]
+      // Speed stretches the body along its path and drags it behind.
+      if (channel === "squash")
+        goal -= Math.min(0.07, Math.abs(velocity.y) * 0.6)
+      if (channel === "lean")
+        goal -=
+          Math.max(-9, Math.min(9, velocity.x * 90)) +
+          Math.max(-4, Math.min(4, velocity.roll * 14))
+      const away = pose[channel] - goal
+      const speed = velocity[channel]
+      pose[channel] = goal + away * stay + speed * push
+      velocity[channel] = speed * keep - away * pull
+    }
+  }
+  // A landing pushes into the body.
+  if (fall > 0.02 && velocity.y < fall)
+    velocity.squash += (fall - velocity.y) * 0.03
+}
+
+/** Eases the silhouette into the one it should have, jelly-like. */
+function reshape(motion: BotFaceMotion, figure: BotFaceFigure, delta: number) {
+  "worklet"
+  const borrow = motion.playing?.move.borrow
+  const time = motion.playing?.time ?? 0
+  const shape =
+    borrow && time >= borrow[1] && time < borrow[2] ? borrow[0] : figure.shape
+  if (shape !== motion.shape) {
+    motion.shape = shape
+    motion.isShapeSettled = false
+  }
+  if (motion.isShapeSettled) return
+  const goal = figure.outlines[shape]!
+  const { radii, form } = motion
+  const { stay, push, keep, pull } = getBotFaceSpring(5.7, 0.52, delta)
+  let largest = 0
+  for (let ray = 0; ray < radii.length; ray++) {
+    const away = radii[ray]! - goal.radii[ray]!
+    const speed = motion.radiiVelocity[ray]!
+    const left = away * stay + speed * push
+    radii[ray] = goal.radii[ray]! + left
+    motion.radiiVelocity[ray] = speed * keep - away * pull
+    largest = Math.max(largest, Math.abs(left))
+  }
+  const along = 1 - Math.exp(-delta / 60)
+  for (const key of [
+    "x",
+    "y",
+    "width",
+    "height",
+    "depth",
+    "top",
+    "left",
+    "right",
+  ] as const)
+    form[key] += (goal.form[key] - form[key]) * along
+  form.turn = goal.form.turn
+  if (largest > 0.05) return
+  motion.isShapeSettled = true
+  motion.form = { ...goal.form }
+  motion.radii = goal.radii.slice()
+}
+
+function getPlayedGlyphs(motion: BotFaceMotion, isPressed: boolean) {
+  "worklet"
+  if (isPressed && !motion.gesture) return getGlyphs("squint")
+  const still = BOT_FACE_ACTS[motion.state].glyph ?? "eye"
+  const playing = motion.gesture?.move.glyph ? motion.gesture : motion.playing
+  const track = playing?.move.glyph
+  if (!playing || !track) return getGlyphs(still)
+  let glyph = track[1] as BotFaceGlyph
+  for (let index = 0; index < track.length; index += 2)
+    if (playing.time >= (track[index] as number))
+      glyph = track[index + 1] as BotFaceGlyph
+  // A gesture hands back whatever eyes the state has.
+  if (playing === motion.gesture && glyph === "eye") return getGlyphs(still)
+  const [left, right] = getGlyphs(glyph)
+  return playing.mirror < 0
+    ? ([right, left] as const)
+    : ([left, right] as const)
+}
+
+/** Moves a face on by `delta` milliseconds, in place. */
+export function stepBotFaceMotion(
+  motion: BotFaceMotion,
+  input: BotFaceInput,
+  delta: number
+) {
+  "worklet"
+  motion.clock += delta
+  motion.pokes = Math.max(0, motion.pokes - delta / 1000)
+  direct(motion, input, delta)
+  chase(motion, delta)
+  reshape(motion, input.figure, delta)
+  const [left, right] = getPlayedGlyphs(motion, input.isPressed)
+  stepBotFaceEyeMorph(motion.eyes[0], left, input.figure.eyes, -1, delta)
+  stepBotFaceEyeMorph(motion.eyes[1], right, input.figure.eyes, 1, delta)
+
+  // The mark before leaves first.
+  const mark = BOT_FACE_ACTS[motion.state].mark ?? null
+  motion.markTime += delta
+  if (mark !== motion.mark) {
+    motion.markAmount = Math.max(0, motion.markAmount - delta / 110)
+    if (motion.markAmount === 0) {
+      motion.mark = mark
+      motion.markTime = 0
+    }
+  } else motion.markAmount = Math.min(1, motion.markAmount + delta / 220)
+
+  if (motion.clock > motion.blinkAt + BLINK) {
+    // About one blink in six comes as a pair.
+    const isPair = !motion.hasBlinkedTwice && getRandom(motion) < 0.16
+    const average = BOT_FACE_ACTS[motion.state].blink || 3600
+    motion.hasBlinkedTwice = isPair
+    motion.blinkAt =
+      motion.clock + (isPair ? 40 : average * (0.45 + 1.1 * getRandom(motion)))
+  }
+}
+
+/** How open the lids are: they shut fast and open slower. */
+function getLids(motion: BotFaceMotion, blink: boolean) {
+  "worklet"
+  const time = motion.clock - motion.blinkAt
+  if (!blink || !BOT_FACE_ACTS[motion.state].blink || time < 0 || time > BLINK)
+    return 1
+  if (time < 75) return 1 - (time / 75) ** 1.6
+  return time < 105 ? 0 : 1 - (1 - (time - 105) / 135) ** 2
+}
+
+/** One eye in the face's own plane: stretched, turned and cut by its lid. */
+function getEyeContour(
+  motion: BotFaceMotion,
+  side: -1 | 1,
+  lids: number
+): number[] {
+  "worklet"
+  const { pose } = motion
+  const morph = motion.eyes[side < 0 ? 0 : 1]
+  const base = getBotFaceEyeContour(morph.glyph, morph.eyes, side)
+  // Only a plain eye has lids; a star or a smile is already an expression.
+  const isPlain =
+    morph.glyph === "eye" ||
+    morph.glyph === "soft" ||
+    morph.glyph === "round" ||
+    morph.glyph === "dot"
+  const shut = isPlain ? lids : 1
+  const width =
+    pose.size * (pose.wide + pose.wideSkew * side) * (1.24 - 0.24 * shut)
+  const height =
+    pose.size *
+    Math.max(0.04, pose.open + pose.openSkew * side) *
+    (0.04 + 0.96 * shut)
+  const cos = Math.cos((pose.tilt * Math.PI) / 180)
+  const sin = Math.sin((pose.tilt * Math.PI) / 180)
+  const points: number[] = []
+  let top = Infinity
+  let bottom = -Infinity
+  for (let index = 0; index < base.length; index += 2) {
+    const x = (base[index]! + morph.offset[index]!) * width
+    const y = (base[index + 1]! + morph.offset[index + 1]!) * height
+    points.push(x * cos - y * sin, x * sin + y * cos)
+    top = Math.min(top, points[index + 1]!)
+    bottom = Math.max(bottom, points[index + 1]!)
+  }
+  const lid = (pose.lid + pose.lidSkew * side) * shut
+  if (!isPlain || lid < 0.01) return points
+  const line = top + lid * (bottom - top)
+  const slope = -side * Math.tan((pose.brow * Math.PI) / 180)
+  for (let index = 0; index < points.length; index += 2) {
+    const y = points[index + 1]!
+    const edge = line + slope * points[index]!
+    points[index + 1] = Math.min(Math.max(y, edge), bottom)
+  }
+  return points
+}
+
+const LIGHT = getPillContour(1, 1).filter((_, index) => index % 6 < 2)
+
+function drawEyes(
+  motion: BotFaceMotion,
+  form: BotFaceBuild,
+  lids: number
+): BotFaceEyePaths {
+  "worklet"
+  const { pose } = motion
+  const eyes = ["", ""]
+  let glints = ""
+  let cheeks = ""
+  for (const side of [-1, 1] as const) {
+    const x = side * (11.5 + pose.spread)
+    const y = pose.lift + pose.liftSkew * side
+    const eye = wrapBotFaceContour(
+      getEyeContour(motion, side, lids),
+      x,
+      y,
+      pose,
+      form
+    )
+    if (eye.length > 0) eyes[side < 0 ? 0 : 1] = getContourPath(eye)
+    const addDot = (
+      at: number,
+      down: number,
+      width: number,
+      height: number
+    ) => {
+      const dot = wrapBotFaceContour(
+        LIGHT.map((value, index) => value * (index % 2 === 0 ? width : height)),
+        at,
+        down,
+        pose,
+        form
       )
+      return dot.length > 0 ? getContourPath(dot) : ""
     }
-    contours.push(transformed)
+    if (pose.glint > 0.05) {
+      const large = 2.3 * pose.glint * pose.size * lids
+      glints +=
+        addDot(x + 2 * pose.size, y - 4.4 * pose.size * lids, large, large) +
+        addDot(
+          x - 2 * pose.size,
+          y + 4 * pose.size * lids,
+          large / 2,
+          large / 2
+        )
+    }
+    if (pose.blush > 0.05) {
+      const reach = Math.min(1.2, pose.blush)
+      cheeks += addDot(x + side * 11.5, 11, 4.8 * reach, 2.7 * reach)
+    }
   }
-  return contours
+  return { left: eyes[0]!, right: eyes[1]!, glints, cheeks }
 }
 
-export function getBotFaceEyeGeometry(
-  pose: BotFacePose,
-  style: EyeStyle,
-  side: "left" | "right"
-) {
+/** Everything a renderer needs to show a face as it is now. */
+export function drawBotFace(
+  motion: BotFaceMotion,
+  input: Pick<BotFaceInput, "figure" | "blink">
+): BotFaceFrame {
   "worklet"
-  return getBotFaceEyeContours(pose, style, side)
-    .map((contour) => drawEyeContour(contour, 0, 0, 0))
-    .join("")
+  const { pose, form } = motion
+  const body = getBotFaceTransform(pose, form)
+  const lids = getLids(motion, input.blink)
+
+  // Outlines are the costly part, and most frames of a resting face repeat them.
+  const isMorphing =
+    !motion.eyes[0].isSettled ||
+    !motion.eyes[1].isSettled ||
+    !motion.isShapeSettled
+  const values = [lids]
+  for (const channel of EYE_CHANNELS) values.push(pose[channel])
+  const { drawn } = motion
+  let eyes = drawn?.eyes
+  if (
+    !eyes ||
+    isMorphing ||
+    values.some(
+      (value, index) => Math.abs(value - drawn!.values[index]!) > 0.002
+    )
+  ) {
+    eyes = drawEyes(motion, form, lids)
+    // Never reuse a frame drawn halfway through a morph.
+    motion.drawn = isMorphing ? null : { values, eyes }
+  }
+
+  const place = (x: number, y: number) => [
+    body[0] * (x - 50) + body[2] * (y - 50) + body[4] + 50,
+    body[1] * (x - 50) + body[3] * (y - 50) + body[5] + 50,
+  ]
+  const [headX, headY] = place(form.x, form.top)
+  return {
+    ...eyes,
+    body,
+    shape: motion.isShapeSettled
+      ? input.figure.outlines[motion.shape]!.path
+      : getContourPath(getBotFaceOutlineContour(motion.radii, form.x, form.y)),
+    turn: pose.turn,
+    middle: { x: form.x, y: form.y },
+    cheekOpacity: 0.15 * Math.min(1, Math.max(0, pose.blush)),
+    mark: motion.mark
+      ? getBotFaceMarkPath(motion.mark, {
+          time: motion.markTime,
+          amount: motion.markAmount,
+          // A face that never moved shows its mark mid-flight.
+          moveTime: motion.playing?.time ?? (motion.clock > 0 ? 0 : 620),
+          moveLength: motion.playing?.move.length ?? 2000,
+          turn: motion.moveCount,
+          headX: headX!,
+          headY: headY!,
+          left: place(form.left, 44)[0]!,
+          right: place(form.right, 44)[0]!,
+          bodyX: pose.x,
+          breaths: motion.breaths,
+          voice: motion.voice,
+          radii: input.figure.outlines[input.figure.shape]!.radii,
+        })
+      : "",
+  }
 }

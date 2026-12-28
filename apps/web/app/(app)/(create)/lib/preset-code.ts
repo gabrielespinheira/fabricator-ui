@@ -1,6 +1,5 @@
-import { encodePreset, type PresetConfig } from "shadcn/preset"
-
 import { type DesignSystemConfig } from "@/registry/config"
+import { encodePreset, type PresetConfig } from "@/registry/preset"
 
 type PresetCodeConfig = Pick<
   DesignSystemConfig,

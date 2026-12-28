@@ -20,8 +20,8 @@ function app(withSrc: boolean) {
 
 describe("fabricator.theme.ts", () => {
   it("writes the look as defineTheme's input", () => {
-    expect(buildThemeFile({ primary: "#7c3aed", shape: "pill" })).toContain(
-      'export const theme = defineTheme({\n  primary: "#7c3aed",\n  shape: "pill",\n})'
+    expect(buildThemeFile({ primary: "#7c3aed", radius: "xlarge" })).toContain(
+      'export const theme = defineTheme({\n  primary: "#7c3aed",\n  radius: "xlarge",\n})'
     )
     expect(buildThemeFile({})).toContain("export const theme = defineTheme()")
   })
@@ -29,12 +29,12 @@ describe("fabricator.theme.ts", () => {
   it("goes in src/ when the app has one, and keeps an existing file", () => {
     const root = app(true)
     const notes: string[] = []
-    const file = writeThemeFile(root, { shape: "pill" }, notes)
+    const file = writeThemeFile(root, { radius: "xlarge" }, notes)
     expect(file).toBe(path.join(root, "src/fabricator.theme.ts"))
     writeFileSync(file, "// mine\n")
-    writeThemeFile(root, { shape: "rounded" }, notes)
+    writeThemeFile(root, { radius: "small" }, notes)
     expect(readFileSync(file, "utf8")).toBe("// mine\n")
-    expect(notes).toEqual([expect.stringContaining('shape: "rounded"')])
+    expect(notes).toEqual([expect.stringContaining('radius: "small"')])
     expect(getThemeFilePath(app(false))).toMatch(/[/\\]fabricator\.theme\.ts$/)
   })
 
@@ -50,10 +50,12 @@ describe("fabricator.theme.ts", () => {
   it("installs the typefaces the theme names", () => {
     expect(getThemeDependencies({ font: "geist" }).fontImports).toEqual([
       "@fontsource-variable/geist/index.css",
+      "@fontsource-variable/geist-mono/index.css",
     ])
     expect(getThemeDependencies({}).specs).toEqual([
       expect.stringMatching(/^@fab-js\/theme@\d/),
       "@fontsource-variable/inter@5.3.2",
+      "@fontsource-variable/geist-mono@5.3.1",
     ])
     expect(
       getThemeDependencies({ font: "inter", fontHeading: "noto-sans" })
@@ -62,10 +64,12 @@ describe("fabricator.theme.ts", () => {
         expect.stringMatching(/^@fab-js\/theme@\d/),
         "@fontsource-variable/inter@5.3.2",
         "@fontsource-variable/noto-sans@5.3.1",
+        "@fontsource-variable/geist-mono@5.3.1",
       ],
       fontImports: [
         "@fontsource-variable/inter/opsz.css",
         "@fontsource-variable/noto-sans/index.css",
+        "@fontsource-variable/geist-mono/index.css",
       ],
     })
     // SF Pro and Inter share the Inter Fontsource package, so install once.
@@ -76,7 +80,10 @@ describe("fabricator.theme.ts", () => {
     expect(
       getThemeDependencies({ font: "geist", fontHeading: "inherit" })
         .fontImports
-    ).toEqual(["@fontsource-variable/geist/index.css"])
+    ).toEqual([
+      "@fontsource-variable/geist/index.css",
+      "@fontsource-variable/geist-mono/index.css",
+    ])
   })
 })
 

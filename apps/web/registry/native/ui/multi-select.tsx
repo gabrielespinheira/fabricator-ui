@@ -6,7 +6,10 @@ import {
   IconProvider,
   XIcon,
 } from "@fabricator-ui/icons-react-native"
-import { useControllableState } from "@rn-primitives/hooks"
+import {
+  useControllableState,
+  useEffectEvent as useLatestCallback,
+} from "@rn-primitives/hooks"
 import { cn } from "cn"
 import { Pressable, ScrollView, TextInput, View } from "react-native"
 import Animated, {
@@ -43,6 +46,7 @@ import {
 } from "@/registry/native/lib/icon-stroke"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { useRowElements } from "@/registry/native/lib/row-elements"
 import { Button } from "@/registry/native/ui/button"
 import { Dialog, DialogContent } from "@/registry/native/ui/dialog"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -74,6 +78,24 @@ const MultiSelectContext = React.createContext<MultiSelectState | null>(null)
 
 function useMultiSelect() {
   const context = React.use(MultiSelectContext)
+  if (!context) {
+    throw new Error("MultiSelect parts must be used within a <MultiSelect />")
+  }
+  return context
+}
+
+/** What a row reads. It stays the same while someone types. */
+type MultiSelectRowState = {
+  isSelected: (item: unknown) => boolean
+  toggle: (item: unknown) => void
+}
+
+const MultiSelectRowContext = React.createContext<MultiSelectRowState | null>(
+  null
+)
+
+function useMultiSelectRow() {
+  const context = React.use(MultiSelectRowContext)
   if (!context) {
     throw new Error("MultiSelect parts must be used within a <MultiSelect />")
   }
@@ -183,7 +205,21 @@ function MultiSelect({
     isInPopup: false,
   }
 
-  return <MultiSelectContext value={state}>{children}</MultiSelectContext>
+  const toggle = useLatestCallback(state.toggle)
+  const row = React.useMemo(
+    () => ({
+      isSelected: (item: unknown) =>
+        isItemSelected(selection, item, isItemEqualToValue),
+      toggle,
+    }),
+    [isItemEqualToValue, selection, toggle]
+  )
+
+  return (
+    <MultiSelectContext value={state}>
+      <MultiSelectRowContext value={row}>{children}</MultiSelectRowContext>
+    </MultiSelectContext>
+  )
 }
 
 function MultiSelectTrigger({
@@ -423,6 +459,7 @@ function MultiSelectContent({
   anchor?: React.RefObject<React.ComponentRef<typeof View> | null>
 }) {
   const multiSelect = useMultiSelect()
+  const row = useMultiSelectRow()
   const hasInput = React.Children.toArray(children).some(
     (child) => React.isValidElement(child) && child.type === MultiSelectInput
   )
@@ -440,13 +477,17 @@ function MultiSelectContent({
         {...props}
       >
         <MultiSelectContext value={state}>
-          {!hasInput && <MultiSelectInput />}
-          {children}
+          <MultiSelectRowContext value={row}>
+            {!hasInput && <MultiSelectInput />}
+            {children}
+          </MultiSelectRowContext>
         </MultiSelectContext>
       </DialogContent>
     </Dialog>
   )
 }
+
+const renderNothing = (_: unknown) => null
 
 type MultiSelectListProps<TItem> = Omit<
   React.ComponentProps<typeof ScrollView>,
@@ -466,6 +507,9 @@ function MultiSelectList({
   ...props
 }: MultiSelectListProps<unknown>) {
   const { items, isEmpty } = useMultiSelect()
+  const renderRow = useRowElements(
+    typeof children === "function" ? children : renderNothing
+  )
   const [viewport, setViewport] = React.useState(0)
   const [content, setContent] = React.useState(0)
   const fluid = useFluidHover({
@@ -498,7 +542,7 @@ function MultiSelectList({
               className="cn-multi-select-highlight"
             />
             {typeof children === "function"
-              ? items.map(children)
+              ? items.map(renderRow)
               : renderTextChildren(children)}
           </View>
         </FluidHoverArea>
@@ -550,7 +594,7 @@ function MultiSelectItem({
   value?: unknown
   onPress?: () => void
 }) {
-  const multiSelect = useMultiSelect()
+  const multiSelect = useMultiSelectRow()
   const isSelected = multiSelect.isSelected(value)
   const feedback = useFeedback()
   const pick = () => {
@@ -646,9 +690,10 @@ function MultiSelectCollection({
 }) {
   const { items } = useMultiSelect()
   const groupItems = React.use(MultiSelectGroupContext)
+  const renderRow = useRowElements(children)
   return (
     <View data-slot="multi-select-collection">
-      {(groupItems ?? items).map(children)}
+      {(groupItems ?? items).map(renderRow)}
     </View>
   )
 }

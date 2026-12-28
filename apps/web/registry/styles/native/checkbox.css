@@ -4,7 +4,7 @@
      in the role's foreground. The press gives on the feedback timing, in the
      source: a class could only snap. */
 .cn-checkbox {
-  @apply corner-curve size-[calc(var(--density-icon-16)+2px)] rounded-(--radius-mark) border-[1.5px] border-foreground/25 bg-transparent data-[invalid=true]:border-destructive;
+  @apply corner-curve size-[calc(var(--density-icon-16)+2px)] rounded-(--radius-mark) border-[1.5px] border-foreground/50 bg-transparent data-[invalid=true]:border-destructive-mark;
 }
 
 /* Checked fills with the primary role, or the destructive one when invalid,
@@ -31,4 +31,9 @@
 
 .cn-checkbox-minus {
   @apply text-primary-foreground;
+}
+
+/* Over the destructive fill. */
+.cn-checkbox-stroke-invalid {
+  @apply text-destructive-foreground;
 }

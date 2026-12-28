@@ -317,7 +317,7 @@ export function EventCalendarDemo() {
   const code = getCode(props)
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-(--density-gap-16)">
       <EventCalendar
         events={events}
         calendars={calendars}
@@ -332,7 +332,7 @@ export function EventCalendarDemo() {
         onSettingsChange={setSettings}
         className="h-[52rem] w-full"
       />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <div className="grid gap-(--density-gap-16) lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <Card size="sm">
           <CardContent>
             <FieldGroup className="gap-(--density-16)">

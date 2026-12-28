@@ -34,7 +34,7 @@ export function ToolbarToggleGroups() {
   const [styles, setStyles] = React.useState(["bold"])
 
   return (
-    <div className="flex w-full max-w-xs flex-col items-center gap-4">
+    <div className="flex w-full max-w-xs flex-col items-center gap-(--density-gap-16)">
       <Toolbar aria-label="Paragraph">
         <ToolbarToggleGroup
           value={[alignment]}

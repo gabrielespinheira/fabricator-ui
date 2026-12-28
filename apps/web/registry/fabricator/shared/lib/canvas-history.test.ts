@@ -152,3 +152,162 @@ describe("undo and redo", () => {
     expect(history.past.map(({ time }) => time)).toEqual([2, 3, 4])
   })
 })
+
+describe("undo against the graph as it is now", () => {
+  type Graph = { nodes: CanvasNode[]; edges: CanvasEdge[] }
+  const apply = (
+    graph: Graph,
+    changes: ReturnType<typeof getHistoryChanges>
+  ): Graph => ({
+    nodes: applyCanvasNodeChanges(graph.nodes, changes.nodeChanges),
+    edges: applyCanvasEdgeChanges(graph.edges, changes.edgeChanges),
+  })
+  function step(from: Graph, to: Graph) {
+    const entry = createHistoryEntry(
+      from,
+      to,
+      {
+        nodeIds: [...from.nodes, ...to.nodes].map(({ id }) => id),
+        edgeIds: [...from.edges, ...to.edges].map(({ id }) => id),
+      },
+      { time: 0 }
+    )
+    if (!entry) throw new Error("expected an entry")
+    return entry
+  }
+
+  const start: Graph = {
+    nodes: [
+      node("a", 0, { data: { title: "Fetch", retries: 1 } }),
+      node("b", 100),
+    ],
+    edges: [],
+  }
+
+  it("keeps a run status that arrived after the move it undoes", () => {
+    const moved = {
+      ...start,
+      nodes: applyCanvasNodeChanges(start.nodes, [
+        { id: "a", type: "position", position: { x: 40, y: 0 } },
+      ]),
+    }
+    const entry = step(start, moved)
+    const running = {
+      ...moved,
+      nodes: applyCanvasNodeChanges(moved.nodes, [
+        { id: "a", type: "update", item: { status: "success" } },
+      ]),
+    }
+    const undone = apply(running, getHistoryChanges(entry, "undo", running))
+    expect(undone.nodes[0]).toMatchObject({
+      position: { x: 0, y: 0 },
+      status: "success",
+    })
+    const redone = apply(undone, getHistoryChanges(entry, "redo", undone))
+    expect(redone.nodes[0]).toMatchObject({
+      position: { x: 40, y: 0 },
+      status: "success",
+    })
+  })
+
+  it("gives back one key of the data and leaves another's edit", () => {
+    const renamed = {
+      ...start,
+      nodes: applyCanvasNodeChanges(start.nodes, [
+        { id: "a", type: "data", data: { title: "Load" } },
+      ]),
+    }
+    const entry = step(start, renamed)
+    const edited = {
+      ...renamed,
+      nodes: applyCanvasNodeChanges(renamed.nodes, [
+        { id: "a", type: "data", data: { retries: 5 } },
+      ]),
+    }
+    const undone = apply(edited, getHistoryChanges(entry, "undo", edited))
+    expect(undone.nodes[0]?.data).toEqual({ title: "Fetch", retries: 5 })
+  })
+
+  it("has nothing to give back once someone else changed the same field", () => {
+    const moved = {
+      ...start,
+      nodes: applyCanvasNodeChanges(start.nodes, [
+        { id: "a", type: "position", position: { x: 40, y: 0 } },
+      ]),
+    }
+    const entry = step(start, moved)
+    const movedAgain = {
+      ...moved,
+      nodes: applyCanvasNodeChanges(moved.nodes, [
+        { id: "a", type: "position", position: { x: 500, y: 0 } },
+      ]),
+    }
+    expect(getHistoryChanges(entry, "undo", movedAgain)).toEqual({
+      nodeChanges: [],
+      edgeChanges: [],
+    })
+    const deleted = { ...moved, nodes: moved.nodes.slice(1) }
+    expect(getHistoryChanges(entry, "undo", deleted).nodeChanges).toEqual([])
+  })
+
+  it("takes the edges others joined to a node with it when its add is undone", () => {
+    const added = { ...start, nodes: [...start.nodes, node("c", 200)] }
+    const entry = step(start, added)
+    const joined = {
+      ...added,
+      edges: [{ id: "b-c", source: "b", target: "c" }],
+    }
+    const undone = apply(joined, getHistoryChanges(entry, "undo", joined))
+    expect(undone.nodes.map(({ id }) => id)).toEqual(["a", "b"])
+    expect(undone.edges).toEqual([])
+  })
+
+  it("keeps a node in place when the group it was put in goes", () => {
+    const grouped = {
+      ...start,
+      nodes: [node("group", 80), ...start.nodes],
+    }
+    const entry = step(start, grouped)
+    const filled = {
+      ...grouped,
+      nodes: applyCanvasNodeChanges(grouped.nodes, [
+        {
+          id: "b",
+          type: "update",
+          item: { parentId: "group", position: { x: 20, y: 0 } },
+        },
+      ]),
+    }
+    const undone = apply(filled, getHistoryChanges(entry, "undo", filled))
+    const left = undone.nodes.find(({ id }) => id === "b")
+    expect(left?.parentId).toBeUndefined()
+    expect(left?.position).toEqual({ x: 100, y: 0 })
+  })
+
+  it("doesn't bring back an edge whose end someone else deleted", () => {
+    const joined: Graph = {
+      ...start,
+      edges: [{ id: "a-b", source: "a", target: "b" }],
+    }
+    const entry = step(joined, start)
+    const alone = { nodes: start.nodes.slice(0, 1), edges: [] }
+    const undone = apply(alone, getHistoryChanges(entry, "undo", alone))
+    expect(undone.edges).toEqual([])
+  })
+})
+
+it("compares a React element by identity, since it links to its whole tree", () => {
+  const icon: Record<string, unknown> = { $$typeof: Symbol("element") }
+  icon.owner = { child: icon }
+  const nodes = [node("a", 0, { data: { icon } })]
+  const next = applyCanvasNodeChanges(nodes, [
+    { id: "a", type: "data", data: { title: "Fetch" } },
+  ])
+  const entry = createHistoryEntry(
+    { nodes, edges: [] },
+    { nodes: next, edges: [] },
+    { nodeIds: ["a"], edgeIds: [] },
+    { time: 0 }
+  )
+  expect(entry?.nodes).toHaveLength(1)
+})

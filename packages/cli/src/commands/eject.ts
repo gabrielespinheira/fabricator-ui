@@ -18,6 +18,7 @@ import { Command } from "commander"
 import { z } from "zod"
 
 import cliPackage from "../../package.json" with { type: "json" }
+import { getBlockUrl } from "../blocks/block-files"
 import {
   findPackageStylesheet,
   getComponentPackage,
@@ -27,12 +28,14 @@ import {
 } from "../setup/package-install"
 import { packageComponentsDir } from "../setup/package-shell"
 import { detectFramework } from "../utils/frameworks"
+import { importedPackages } from "../utils/imports"
 import { highlight, logger } from "../utils/logger"
+import { THEMED_ICONS } from "../utils/names"
 import { readPackageJson } from "../utils/native"
 import { buildAddArgs, detectPackageManager } from "../utils/package-manager"
 import { getAppPackages } from "../utils/package-scope"
 import { runLogged } from "../utils/process"
-import { DEFAULT_STYLE, fabricatorItemUrl, getBaseUrl } from "../utils/urls"
+import { getBaseUrl } from "../utils/urls"
 import { findWorkspaceRoot } from "../utils/workspace"
 import { fail, resolveCwd } from "./shared"
 
@@ -64,36 +67,14 @@ const registryItem = z.object({
 
 /** Where the registry serves an item for this app's platform. */
 export function getEjectUrl(baseUrl: string, name: string, isNative: boolean) {
-  return isNative
-    ? `${baseUrl}/r/fabricator/native/${name}.json`
-    : fabricatorItemUrl(baseUrl, DEFAULT_STYLE, name)
+  // The copy the package is built from: its icons follow the app's theme.
+  return getBlockUrl(baseUrl, name, { isNative, iconLibrary: THEMED_ICONS })
 }
 
 /** An npm dependency's name, without its version: `cn@1.0.0` → `cn`. */
 function dependencyName(spec: string) {
   const at = spec.lastIndexOf("@")
   return at > 0 ? spec.slice(0, at) : spec
-}
-
-/**
- * The npm packages a source file imports (`@base-ui/react/button` →
- * `@base-ui/react`). The registry item lists only what copy-in's `init`
- * doesn't install, and an isolated install (Bun or pnpm workspaces) hides the
- * component package's own dependencies from the app.
- */
-export function importedPackages(source: string) {
-  const names = new Set<string>()
-  const specifiers = source.matchAll(
-    /(?:\bfrom|^\s*import|\bimport\s*\()\s*["']([^"']+)["']/gm
-  )
-  for (const [, specifier = ""] of specifiers) {
-    if (/^(?:[.~#/]|@\/|node:)/.test(specifier)) continue
-    const parts = specifier.split("/")
-    names.add(
-      specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0]!
-    )
-  }
-  return names
 }
 
 /** The files an item writes, flat in one folder, importing the rest from the package. */

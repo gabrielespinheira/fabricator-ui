@@ -111,7 +111,7 @@ Worth knowing, not wrong: no `data-invalid`, no red, nothing disabled.
   <FieldLabel htmlFor="subject">Subject</FieldLabel>
   <Input id="subject" aria-describedby="subject-note" … />
   <FieldDescription id="subject-note" className="flex items-center gap-(--density-6)">
-    <TriangleAlertIcon className="size-(--density-icon-14) shrink-0 text-warning" />
+    <TriangleAlertIcon className="size-(--density-icon-14) shrink-0 text-warning-mark" />
     63 characters. Phones show about 45.
   </FieldDescription>
 </Field>
@@ -154,7 +154,7 @@ The split is the title; each failure is a row with its reason and its fix; the r
     <ItemGroup>
       <Item role="listitem" size="sm">
         <ItemMedia variant="icon">
-          <CircleXIcon className="text-destructive" />
+          <CircleXIcon className="text-destructive-mark" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>jonas@northwnd.com</ItemTitle>
@@ -170,7 +170,7 @@ The split is the title; each failure is a row with its reason and its fix; the r
       </Item>
       <Item role="listitem" size="sm">
         <ItemMedia variant="icon">
-          <CircleCheckIcon className="text-success" />
+          <CircleCheckIcon className="text-success-mark" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>18 people</ItemTitle>

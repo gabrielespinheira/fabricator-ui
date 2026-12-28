@@ -10,11 +10,13 @@ import { useQueryStates } from "nuqs"
 
 import {
   filterByCategory,
+  type GalleryEntry,
   getCategoryOptions,
   getIconReleaseKey,
   hasStrokeWidth,
   ICON_TAB_LABELS,
   ICON_TABS,
+  searchGallery,
 } from "@/lib/icon-explorer"
 import { RELEASE_BADGE_LABELS } from "@/lib/release-badges"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
@@ -48,8 +50,8 @@ import {
 import { toReactAttributes } from "../lib/icons"
 import {
   AnimatedIconView,
-  type AnimatedRenderer,
-  useAnimatedRenderer,
+  type AnimatedLibrary,
+  useAnimatedLibrary,
 } from "./animated-icon-view"
 import { IconBrowserToolbar } from "./icon-browser-toolbar"
 import { IconDetail } from "./icon-detail"
@@ -61,6 +63,8 @@ import {
 
 type Library = {
   catalog: typeof Catalog
+  /** Every set's entries, in the order of All. */
+  entries: GalleryEntry[]
   icons: Map<string, LoadedIcon>
   categoryTitles: Map<string, string>
 }
@@ -156,30 +160,16 @@ function joinLibrary(
     icons.set(key("files", entry.name), {
       set: "files",
       entry,
-      data: {
-        ...data,
-        node: toReactAttributes(data.node),
-        ...(data.masks && {
-          masks: data.masks.map((mask) => ({
-            ...mask,
-            attributes: Object.fromEntries(
-              Object.entries(mask.attributes).map(([key, value]) => [
-                key.replace(/-([a-z])/g, (_, letter: string) =>
-                  letter.toUpperCase()
-                ),
-                value,
-              ])
-            ),
-            node: toReactAttributes(mask.node),
-          })),
-        }),
-      },
+      data: { ...data, node: toReactAttributes(data.node) },
       source: { set: "files", data, palette: nodes.filePalette },
     })
   }
   categoryTitles.set("files", "Files")
   categoryTitles.set("folders", "Folders")
-  return { catalog, icons, categoryTitles }
+  for (const entry of catalog.emojiCatalog)
+    icons.set(key("emoji", entry.name), { set: "emoji", entry })
+  const entries = [...catalog.catalog, ...catalog.emojiCatalog]
+  return { catalog, entries, icons, categoryTitles }
 }
 
 /** The catalog and the shape data load on this page only, in their own chunks. */
@@ -218,39 +208,39 @@ const IconCell = React.memo(function IconCell({
   onSelect: (entry: LoadedIcon["entry"], trigger: HTMLButtonElement) => void
   onAnimate: () => void
   /** Empty until the animated icons load; the outline drawing stands in. */
-  animated?: AnimatedRenderer | null
+  animated?: AnimatedLibrary | null
   tooltip: ReturnType<typeof TooltipPrimitive.createHandle>
 }) {
   const [preview, setPreview] = React.useState<"idle" | "playing" | "played">(
     "idle"
   )
-  const name = icon.set === "brands" ? icon.entry.title : icon.entry.name
+  const name = "title" in icon.entry ? icon.entry.title : icon.entry.name
   const label = showSet ? `${name}, ${ICON_TAB_LABELS[icon.set]}` : name
-  const recipe = icon.set === "animated" ? icon.entry.motion : undefined
-  const animationEvents = recipe
-    ? {
-        onPointerEnter(event: React.PointerEvent) {
-          if (event.pointerType === "mouse") {
-            onAnimate()
-            setPreview("playing")
-          }
-        },
-        onPointerLeave(event: React.PointerEvent) {
-          if (!event.currentTarget.matches(":focus-visible"))
-            setPreview((state) => (state === "playing" ? "played" : state))
-        },
-        onFocus(event: React.FocusEvent) {
-          if (event.currentTarget.matches(":focus-visible")) {
-            onAnimate()
-            setPreview("playing")
-          }
-        },
-        onBlur(event: React.FocusEvent) {
-          if (!event.currentTarget.matches(":hover"))
-            setPreview((state) => (state === "playing" ? "played" : state))
-        },
-      }
-    : undefined
+  const animationEvents =
+    icon.set === "animated"
+      ? {
+          onPointerEnter(event: React.PointerEvent) {
+            if (event.pointerType === "mouse") {
+              onAnimate()
+              setPreview("playing")
+            }
+          },
+          onPointerLeave(event: React.PointerEvent) {
+            if (!event.currentTarget.matches(":focus-visible"))
+              setPreview((state) => (state === "playing" ? "played" : state))
+          },
+          onFocus(event: React.FocusEvent) {
+            if (event.currentTarget.matches(":focus-visible")) {
+              onAnimate()
+              setPreview("playing")
+            }
+          },
+          onBlur(event: React.FocusEvent) {
+            if (!event.currentTarget.matches(":hover"))
+              setPreview((state) => (state === "playing" ? "played" : state))
+          },
+        }
+      : undefined
   return (
     <li
       data-icon-stroke={hasStrokeWidth(icon.set) ? "" : undefined}
@@ -275,14 +265,11 @@ const IconCell = React.memo(function IconCell({
           </Badge>
         ) : null}
         <span aria-hidden="true" className="pointer-events-none">
-          {preview !== "idle" &&
-          animated &&
-          recipe &&
-          icon.set === "animated" ? (
+          {preview !== "idle" && animated && icon.set === "animated" ? (
             <AnimatedIconView
-              component={animated}
-              data={icon.data}
-              recipe={recipe}
+              library={animated}
+              name={icon.entry.name}
+              fallback={<IconPreview icon={icon} {...options} />}
               isPlaying={preview === "playing"}
               size={options.size}
               strokeWidth={options.strokeWidth}
@@ -317,7 +304,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
 
   const results = React.useMemo(() => {
     if (!library) return []
-    const matches = library.catalog.searchIcons(params.q, { set: catalogSet })
+    const matches = searchGallery(library.catalog, params.q, catalogSet)
     return filterByCategory(matches, params.category).flatMap((entry) => {
       const icon = library.icons.get(key(entry.set, entry.name))
       return icon ? [icon] : []
@@ -333,7 +320,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
     () =>
       library
         ? getCategoryOptions(
-            library.catalog.catalog,
+            library.entries,
             library.catalog.outlineCategories,
             catalogSet
           )
@@ -346,7 +333,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
       ? library.icons.get(key(getPreviewSet(params), params.icon))
       : undefined
   const [isAnimationRequested, setAnimationRequested] = React.useState(false)
-  const animated = useAnimatedRenderer(
+  const animated = useAnimatedLibrary(
     params.set === "animated" ||
       selected?.set === "animated" ||
       isAnimationRequested
@@ -399,6 +386,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
     animated,
     tooltip,
   ])
+  const nouns = catalogSet === "emoji" ? "emoji" : "icons"
   // The slider repaints the full grid through one inherited value.
   const gridStyle: React.CSSProperties & { "--icon-grid-stroke": number } = {
     "--icon-grid-stroke": params.stroke,
@@ -440,16 +428,16 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
             role="status"
           >
             <Spinner />
-            <span className="sr-only">Loading icons</span>
+            <span className="sr-only">Loading {nouns}</span>
           </div>
         ) : results.length === 0 ? (
           <Empty className="py-16">
             <EmptyHeader>
-              <EmptyTitle>No icons found</EmptyTitle>
+              <EmptyTitle>No {nouns} found</EmptyTitle>
               <EmptyDescription className="[overflow-wrap:anywhere]">
                 {search
                   ? `No results for “${search}”.`
-                  : "No icons match the selected filter."}
+                  : `No ${nouns} match the selected filter.`}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -472,7 +460,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
                 aria-live="polite"
               >
                 {results.length.toLocaleString("en")}{" "}
-                {results.length === 1 ? "icon" : "icons"}
+                {results.length === 1 && nouns === "icons" ? "icon" : nouns}
               </p>
               {pageCount > 1 && (
                 <Pagination

@@ -24,7 +24,7 @@ export default function EmptyDemo() {
           your first project.
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent className="flex-row justify-center gap-2">
+      <EmptyContent className="flex-row justify-center gap-(--density-gap-8)">
         <Button>Create Project</Button>
         <Button variant="outline">Import Project</Button>
       </EmptyContent>

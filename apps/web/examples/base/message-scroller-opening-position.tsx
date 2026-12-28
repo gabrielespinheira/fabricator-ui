@@ -71,7 +71,7 @@ export function MessageScrollerOpeningPosition() {
   >("last-anchor")
 
   return (
-    <div className="relative flex flex-col gap-4">
+    <div className="relative flex flex-col gap-(--density-gap-16)">
       <Card className="mx-auto h-[36rem] w-full max-w-md">
         <CardHeader>
           <CardTitle>Opening Position</CardTitle>
@@ -169,7 +169,7 @@ function OpeningPositionScroller({
                 <Message align={isUserMessage ? "end" : "start"}>
                   <MessageContent>
                     <MessageBubble variant={isUserMessage ? "muted" : "ghost"}>
-                      <MessageBubbleContent className="space-y-2">
+                      <MessageBubbleContent className="space-y-(--density-gap-8)">
                         {message.text
                           .split(/\n\s*\n/)
                           .map((paragraph) => paragraph.trim())

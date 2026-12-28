@@ -20,7 +20,7 @@ export function FieldFieldset() {
           <FieldLabel htmlFor="street">Street Address</FieldLabel>
           <Input id="street" type="text" placeholder="123 Main St" />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-(--density-gap-16)">
           <Field>
             <FieldLabel htmlFor="city">City</FieldLabel>
             <Input id="city" type="text" placeholder="New York" />

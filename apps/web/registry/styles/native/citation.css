@@ -59,16 +59,26 @@
   @apply mt-(--density-2);
 }
 
+/* The source as it will read: the site, its title, two lines of the page
+     and the link, each as tall as its own lines. */
 .cn-citation-preview-loading {
-  @apply w-full gap-(--density-8);
+  @apply w-full gap-(--density-6);
 }
 
 .cn-citation-preview-skeleton-site {
-  @apply h-3 w-24;
+  @apply h-(--type-sm-leading) w-24;
 }
 
 .cn-citation-preview-skeleton-title {
-  @apply h-4 w-full;
+  @apply h-(--type-base-leading) w-4/5;
+}
+
+.cn-citation-preview-skeleton-snippet {
+  @apply h-[calc(var(--type-base-leading)*2)] w-full;
+}
+
+.cn-citation-preview-skeleton-open {
+  @apply mt-(--density-2) h-6 w-16 md:h-7;
 }
 
 /* MARK: Favicon */
@@ -94,10 +104,6 @@
 
 .cn-citations {
   @apply -ms-(--density-8) self-start;
-}
-
-.cn-citations-loading {
-  @apply ms-0 flex-row items-center gap-(--density-6);
 }
 
 /* Favicons overlap, each ringed in the background colour. */

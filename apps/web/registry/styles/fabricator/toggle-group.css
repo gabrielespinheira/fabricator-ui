@@ -7,7 +7,7 @@
      group's clip draw the items' own corner. Items stay full size while held:
      the overlays under them don't scale. */
 .cn-toggle-group {
-  @apply relative isolate rounded-(--radius-control) [--motion-press-scale:1] data-[size=lg]:density-spacious data-[size=sm]:density-compact data-[spacing=0]:overflow-hidden;
+  @apply relative isolate rounded-(--radius-control) [--motion-press-scale:1] data-[size=lg]:control-lg data-[size=sm]:control-sm data-[spacing=0]:overflow-hidden;
 }
 
 /* Items: 36px, px-3, the control corner at the default density; size sm pins them
@@ -19,7 +19,7 @@
      foreground. Joined groups (spacing 0) square the inner corners; the first
      button is first-of-type, because the group's overlays come before it. */
 .cn-toggle-group-item {
-  @apply cursor-pointer group-data-[spacing=0]/toggle-group:rounded-none group-data-[fluid-hover]/toggle-group:hover:bg-transparent! group-data-[spacing=0]/toggle-group:focus-visible:ring-inset group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:aria-pressed:bg-transparent! data-fluid-hover-active:text-foreground group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-pressed:bg-transparent! data-[size=default]:h-(--density-36) data-[size=default]:min-w-(--density-36) data-[size=default]:px-(--density-12) data-[size=sm]:h-(--density-36) data-[size=sm]:min-w-(--density-36) data-[size=sm]:px-(--density-12) data-[size=sm]:density-compact group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-(--radius-control) group-data-horizontal/toggle-group:data-[spacing=0]:first-of-type:rounded-s-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:first-of-type:rounded-t-(--radius-control) group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-[state=on]:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-selected:bg-transparent! data-fluid-hover-active:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply cursor-pointer group-data-[spacing=0]/toggle-group:rounded-none group-data-[fluid-hover]/toggle-group:hover:bg-transparent! group-data-[spacing=0]/toggle-group:focus-visible:ring-inset group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:aria-pressed:bg-transparent! data-fluid-hover-active:text-foreground group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-pressed:bg-transparent! data-[size=default]:h-(--density-36) data-[size=default]:min-w-(--density-36) data-[size=default]:px-(--density-12) data-[size=sm]:h-(--density-36) data-[size=sm]:min-w-(--density-36) data-[size=sm]:px-(--density-12) data-[size=sm]:control-sm group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-(--radius-control) group-data-horizontal/toggle-group:data-[spacing=0]:first-of-type:rounded-s-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:first-of-type:rounded-t-(--radius-control) group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-[state=on]:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-selected:bg-transparent! data-fluid-hover-active:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 /* Overlays follow the item shape: square inside a joined group, which clips

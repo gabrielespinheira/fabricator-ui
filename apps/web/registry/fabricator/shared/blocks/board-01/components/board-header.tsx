@@ -108,7 +108,7 @@ function BoardMembers({ board }: { board: KanbanController<BoardTicket> }) {
               person={person}
               className={[
                 "size-(--density-24) ring-2 transition-opacity duration-feedback ease-feedback",
-                isPicked ? "ring-primary" : "ring-background",
+                isPicked ? "ring-primary-mark" : "ring-background",
                 picked.length > 0 && !isPicked
                   ? "opacity-45 hover:opacity-100"
                   : "",

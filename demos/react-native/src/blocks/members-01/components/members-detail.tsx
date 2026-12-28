@@ -80,7 +80,7 @@ export function MembersDetail({
     )
   }
   return (
-    <View className="gap-(--density-24) p-(--density-16)">
+    <View className="gap-(--density-gap-24) p-(--density-16)">
       <View className="flex-row items-center gap-(--density-12)">
         <MembersAvatar row={row} size="lg" />
         <View className="min-w-0 flex-1 items-start gap-(--density-2)">

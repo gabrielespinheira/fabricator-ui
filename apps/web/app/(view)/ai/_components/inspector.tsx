@@ -103,11 +103,11 @@ const TONES: Record<OverlayItem["tone"], { box: string; tag: string }> = {
     tag: "bg-surface-5 text-muted-foreground shadow-surface-2",
   },
   hover: {
-    box: "outline-2 outline-primary bg-primary/5",
+    box: "outline-2 outline-primary-mark bg-primary/5",
     tag: "bg-primary text-primary-foreground",
   },
   selected: {
-    box: "outline-2 outline-primary",
+    box: "outline-2 outline-primary-mark",
     tag: "bg-primary text-primary-foreground",
   },
 }
@@ -217,7 +217,7 @@ function TreeRows({
             onPointerLeave={() => onPreview(null)}
             onFocus={() => onPreview(node.element)}
             onBlur={() => onPreview(null)}
-            className="flex w-full min-w-0 items-baseline gap-2 rounded-md px-2 py-1 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-focus-ring aria-current:bg-primary/10 aria-current:text-primary"
+            className="flex w-full min-w-0 items-baseline gap-2 rounded-md px-2 py-1 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-focus-ring aria-current:bg-primary/10 aria-current:text-primary-text"
           >
             <span className="shrink-0 font-mono text-[12.5px]">
               {node.part.name}

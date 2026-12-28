@@ -1,13 +1,13 @@
 /* MARK: BotFace */
 
-/* Named hues use the Fabricator primary presets at their light/dark fill,
+/* Named hues are the marks of the Fabricator primary presets,
      checked against ROLE_PRESETS by bot-face-palette.test.ts. */
 .cn-bot-face {
   @apply relative;
 }
 
 .cn-bot-face-color-primary {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-bot-face-color-secondary {
@@ -15,19 +15,19 @@
 }
 
 .cn-bot-face-color-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-bot-face-color-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-bot-face-color-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-bot-face-color-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-bot-face-color-neutral {
@@ -39,37 +39,37 @@
 }
 
 .cn-bot-face-color-blue {
-  @apply text-[oklch(0.48_0.195_260)] dark:text-[oklch(0.74_0.13_260)];
+  @apply text-[oklch(0.56_0.23_261)] dark:text-[oklch(0.655_0.23_261)];
 }
 
 .cn-bot-face-color-indigo {
-  @apply text-[oklch(0.48_0.22_277)] dark:text-[oklch(0.74_0.13_277)];
+  @apply text-[oklch(0.53_0.22_277)] dark:text-[oklch(0.655_0.22_277)];
 }
 
 .cn-bot-face-color-violet {
-  @apply text-[oklch(0.48_0.22_300)] dark:text-[oklch(0.74_0.13_300)];
+  @apply text-[oklch(0.53_0.24_295)] dark:text-[oklch(0.655_0.24_295)];
 }
 
 .cn-bot-face-color-pink {
-  @apply text-[oklch(0.48_0.2_350)] dark:text-[oklch(0.74_0.13_350)];
+  @apply text-[oklch(0.595_0.2231_358)] dark:text-[oklch(0.655_0.24_358)];
 }
 
 .cn-bot-face-color-red {
-  @apply text-[oklch(0.48_0.195_25)] dark:text-[oklch(0.74_0.13_25)];
+  @apply text-[oklch(0.56_0.22_27)] dark:text-[oklch(0.655_0.22_27)];
 }
 
 .cn-bot-face-color-orange {
-  @apply text-[oklch(0.48_0.1375_45)] dark:text-[oklch(0.74_0.13_45)];
+  @apply text-[oklch(0.595_0.1725_44)] dark:text-[oklch(0.69_0.2_44)];
 }
 
 .cn-bot-face-color-amber {
-  @apply text-[oklch(0.48_0.1_75)] dark:text-[oklch(0.74_0.1_75)];
+  @apply text-[oklch(0.595_0.1275_70)] dark:text-[oklch(0.77_0.165_70)];
 }
 
 .cn-bot-face-color-green {
-  @apply text-[oklch(0.48_0.1325_150)] dark:text-[oklch(0.74_0.13_150)];
+  @apply text-[oklch(0.595_0.1662_149)] dark:text-[oklch(0.68_0.19_149)];
 }
 
 .cn-bot-face-color-teal {
-  @apply text-[oklch(0.48_0.0825_190)] dark:text-[oklch(0.74_0.0825_190)];
+  @apply text-[oklch(0.545_0.092_188)] dark:text-[oklch(0.655_0.092_188)];
 }

@@ -73,6 +73,7 @@ const nextConfig = {
     // heavy icon packages this app uses that are NOT on that default list.
     optimizePackageImports: [
       "@fabricator-ui/icons",
+      "@fabricator-ui/icons/themed",
       "@hugeicons/react",
       "@hugeicons/core-free-icons",
       "@phosphor-icons/react",
@@ -117,6 +118,12 @@ const nextConfig = {
       ]),
       // `/html.js` and `/html.standalone.js` redirect in their own routes
       // (`app/html.js`), which can send the CORS header a redirect here can't.
+      // The separate auth blocks are one.
+      {
+        source: "/blocks/:name(sign-in-01|sign-up-01|forgot-password-01)",
+        destination: "/blocks/auth-01",
+        permanent: true,
+      },
       {
         source: "/docs/components",
         destination: "/docs",
@@ -317,6 +324,11 @@ const nextConfig = {
         // The React Native registry: one source, whatever the project's style id.
         {
           source: "/r/fabricator/native/:name",
+          has: [{ type: "query", key: "icons", value: "fabricator-themed" }],
+          destination: "/r/native-themed/:name",
+        },
+        {
+          source: "/r/fabricator/native/:name",
           destination: "/r/native/:name",
         },
         // Bases a release removed answer 410 with the way out, for CLIs from
@@ -335,6 +347,13 @@ const nextConfig = {
           source: "/r/fabricator/:base(base)-:style/:name",
           has: [{ type: "query", key: "icons", value: "fabricator" }],
           destination: "/r/styles/icons-fabricator/:base/:name",
+        },
+        // The same with icons in the theme's style, for a look with Fill or
+        // Duotone icons.
+        {
+          source: "/r/fabricator/:base(base)-:style/:name",
+          has: [{ type: "query", key: "icons", value: "fabricator-themed" }],
+          destination: "/r/styles/icons-themed/:base/:name",
         },
         {
           source: "/r/fabricator/:base(base)-:style/:name",

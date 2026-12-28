@@ -1,0 +1,692 @@
+---
+title: Version 0.14.0
+description: Canvas builds workflows, diagrams, whiteboards and wireframes, alone, with an agent or with other people. AI chat is redrawn, and a reply no longer moves what is already on screen. Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+date: 2026-12-28
+new:
+  - agent-chat
+  - canvas-agent
+  - canvas-automation
+  - canvas-diagram
+  - canvas-export
+  - canvas-inspector
+  - canvas-live
+  - canvas-whiteboard
+  - canvas-wireframe
+  - code-editor
+  - /docs/advanced/canvas/commands
+  - /docs/advanced/canvas/kits
+  - controls
+  - resource-timeline
+  - sweep
+  - /docs/app-shell/panel
+  - /docs/ai
+  - /docs/ai/agents
+  - /docs/icons/emoji
+updated:
+  - bot-face
+  - button
+  - canvas
+  - data-table
+  - editor
+  - folder
+  - markdown
+  - /docs/components/app-shell
+  - /docs/components/sidebar
+  - /docs/components/app-nav
+  - /docs/components/tab-strip
+  - /docs/components/resizable
+  - /docs/components/dropdown-menu
+  - /docs/components/select
+  - /docs/components/slider
+  - spinner
+  - /docs/components/tooltip
+  - /docs/components/event-calendar
+  - mcp-app
+  - tool-approval
+  - tool-call
+  - thread
+  - chain-of-thought
+  - reasoning
+  - todo-list
+  - test-results
+  - questionnaire
+  - artifact
+  - chat-component
+  - chat-input
+  - message
+  - message-scroller
+  - /docs/foundations/colors
+  - /docs/foundations/density
+  - /docs/foundations/motion
+  - /docs/foundations/radius
+  - /docs/foundations/theme
+  - /docs/foundations/typography
+  - /docs/icons/animated
+  - /docs/icons/files
+  - /docs/icons/react
+  - /docs/icons/react-native
+  - /docs/icons/static
+  - syntax-highlight
+  - file-diff
+  - tool-call
+---
+
+## Independent installation and Tailwind 4
+
+Fabricator UI now builds and installs its own components, registry and Tailwind utilities. Package apps keep their compiled styles and can override them with ordinary Tailwind classes. Message Scroller, Thread and Agent Chat include their scrolling behavior.
+
+**Breaking CLI change.** The CLI and MCP server return a separate command for third-party registries and `--upstream`. Split mixed requests before running them. Existing source projects keep their aliases, theme and other registry entries. Leave legacy CSS imports in place until you have migrated any utilities your app uses.
+
+## New components
+
+### Agent Chat
+
+`npx fabcli@latest add agent-chat` adds a chat with a coding agent, such as Claude Code or Codex, built on the AI SDK. `npx fabcli@latest add agent-runtime` adds the server that runs the agents on the user's machine. On the web and React Native. See [Agent Chat](/docs/components/agent-chat) and [Agents](/docs/ai/agents).
+
+```tsx
+const controller = useAgentChat()
+return <AgentChat controller={controller} />
+```
+
+- **On the user's own plan.** Each agent uses the login its user made in the agent's own CLI. Nothing asks for a password or a token, and an agent that isn't signed in names the command that signs it in.
+- **Five agents out of the box.** Claude Code, Codex, Antigravity, Grok Build and Cursor, through the AI SDK's harnesses and the Agent Client Protocol. Any other ACP agent is one preset.
+- **Everything the agent does, as it does it.** Reasoning, reads, edits with their diffs, commands, the plan and the answer stream into the Thread. Approvals wait at the end of the reply, and Stop stops the agent, not just the reply.
+- **What the session offers.** The agent's slash commands in the composer, a context meter that fills as the agent's window does, and a settings button for the agent and how far it may go without asking.
+- **Local by design.** The runtime listens on loopback, answers only this machine's names and refuses other sites before anything runs. It starts in Electron's main process, a terminal or a route of your own.
+- **Survives a reload.** The runtime saves the chat with the message before the reply and keeps the turn running, so a reload picks the reply up where it is. An agent's first start, which installs it, says so while it waits.
+- **Previews without an agent.** `createReplayTransport` plays recorded turns through the real `useChat`, with an ending for Allow and one for Deny.
+
+### Canvas kits
+
+[Canvas](/docs/components/canvas) drew nodes and lines, and the rest was yours to build. A kit now tells it what it's about. Each one brings its nodes, tools, rules, menus and layout, on the web and React Native, and several work on one canvas.
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { diagramKit } from "@/components/ui/canvas-diagram"
+
+const kits = [diagramKit]
+
+<Canvas kits={kits} defaultNodes={nodes} defaultEdges={edges} />
+```
+
+- **[Canvas Automation](/docs/components/canvas-automation)** builds workflows: eight steps to start with, `defineCanvasStep` for yours, branches with their own ports, and a run that lights up its path from the events your backend sends.
+- **[Canvas Diagram](/docs/components/canvas-diagram)** draws flowcharts, entity diagrams, mind maps, state machines, swimlanes and system maps, with fourteen shapes and lines that meet their outlines.
+- **[Canvas Whiteboard](/docs/components/canvas-whiteboard)** has a pen, a highlighter, an eraser, notes, arrows and pictures you paste.
+- **[Canvas Wireframe](/docs/components/canvas-wireframe)** lays out screens from real Fabricator components in phones, tablets and browser windows. Join a button to a screen and play it, then take the React or HTML.
+
+Four parts work with any of them:
+
+- **[Canvas Inspector](/docs/components/canvas-inspector)** edits what's selected, one item or many, on rows made with [Controls](/docs/components/controls).
+- **[Canvas Export](/docs/components/canvas-export)** saves SVG, PNG, Mermaid, JSON Canvas and JSON, and reads the last three back.
+- **[Canvas Agent](/docs/components/canvas-agent)** gives a model two tools. What it proposes is drawn over the canvas, and nothing changes until someone accepts it.
+- **[Canvas Live](/docs/components/canvas-live)** puts people on one canvas, with their pointers, selections and comments. Edits merge field by field, and undo takes back only your own. Bring any transport.
+
+`npx fabcli@latest add` them by name, such as `canvas-diagram`. Three new blocks are whole editors: `diagram-01`, `whiteboard-01` and `wireframe-01`. `automation-01` is rebuilt on the kit.
+
+### Code Editor
+
+`npx fabcli@latest add code-editor` adds an editor for the files, configs and queries in your app: syntax colours, line numbers, marks on lines that differ from the saved file, find, a minimap and a status bar. It runs on the browser's own text area, so undo, input methods and screen readers work as in any field, and it has no dependencies. Tab indents, and Escape then Tab leaves. On the web. See [Code Editor](/docs/components/code-editor).
+
+```tsx
+<CodeEditor
+  value={code}
+  onValueChange={setCode}
+  filename="export.ts"
+  onSave={save}
+/>
+```
+
+### Controls
+
+`npx fabcli@latest add controls` adds the settings panel of a design tool, an editor or a playground, on the web and React Native: values that apply as they change, on one compact grid. See [Controls](/docs/components/controls).
+
+- **A control for each kind of value.** Numbers, ranges, angles, vectors, sides and corners, segments and selects, colors, gradients and fills, images and files, easings, springs and transitions. Give one a `label` and it's a row; put a few in a `Control` and they share it.
+- **Numbers the way design tools do them.** Drag the label to change one, type `320/2`, step with the arrows, <kbd>⇧</kbd> for ten and <kbd>⌥</kbd> for a tenth. <kbd>Esc</kbd> puts the value back.
+- **Nested settings.** `ControlObject` opens a shadow or a border from its row, `ControlList` adds, reorders and removes effects, and `ControlVariable` ties a value to a design token.
+- **What changed, and what disagrees.** A dot marks a value that left its default and resets it. `MIXED` stands for a selection whose values differ.
+- **A store of its own.** `useControlsStore` holds the values outside React's tree. A drag renders the row it moves and the components that read that value, in a panel of 200 rows as in one of five.
+- **Your own controls, or none.** `useControl` joins any element to the panel, and `ControlsFields` draws one from data.
+
+### Resource Timeline
+
+`npx fabcli@latest add resource-timeline` adds a scheduler with rooms, people or machines down the side and time across, on the web and React Native. The grid is our own, with no paid licence behind it. See [Resource Timeline](/docs/components/resource-timeline).
+
+- **Move work between rows.** Drag an event to another time or another resource, drag its end to change its length, or drag free time to create one. Hold to pick up on a touch screen.
+- **Rules that explain themselves.** `allowOverlap={false}` keeps a room to one booking, and `canDrop` holds your own rule. A refused drop turns red and says why.
+- **Rows for real structures.** Columns, groups, nested resources that fold into a summary, and a row for unassigned events.
+- **One set of events with the Event Calendar.** Pass one `useEventStore` to both, and an edit in either shows in the other, with one undo history.
+- **Large timelines.** 1,000 resources and 100,000 events render in about 140ms, and a drag does no React work until the drop.
+- **A room booking app.** `npx fabcli@latest add resource-timeline-01` adds a screen with filters for seats and equipment, who is free now, and your own week in a calendar.
+
+### Sweep
+
+`npx fabcli@latest add sweep` adds a screen transition for the one step that changes everything, such as paying or signing in. Light gathers under the button that was pressed and opens across the screen with the next one inside it. On the web and React Native. See [Sweep](/docs/components/sweep).
+
+```tsx
+sweep(() => setStep("paid"), { from: event.currentTarget, colors: "green" })
+```
+
+- **A function, not a component.** Pass it whatever changes the screen: state, a theme or a route. `useSweep` does the same for Next.js, whose `router.push` returns nothing to wait for.
+- **From anywhere, in your colors.** The light opens from an element or an edge of the screen, in a palette color, a role from your theme or several colors in order.
+- **No script runs while it plays.** Every layer is a still picture that the browser's compositor moves, or the system's own animation engine on iOS, so a busy new screen can't make it drop frames.
+- **It gets out of the way.** A press, a key or a scroll ends it at once. With Reduce Motion the screen just changes.
+
+On React Native it comes with a native module, `@fabricator-ui/sweep-native`, so an app needs a new development build after adding it.
+
+### SaaS workspace block
+
+[`saas-01`](/blocks/saas-01) is one company's day in one dashboard: a home screen and thirteen apps for the board, docs, files, assets, calendar, rooms, messages, mail, support, customers, videos, automations and analytics. Web only for now.
+
+```bash
+npx fabcli@latest add saas-01
+```
+
+- **The apps share their records.** Merge the fix in Files and the ticket moves to Done, the customer gets an answer, the team hears about it and the renewal is no longer at risk.
+- **Home is the day.** Revenue so far runs against a usual day, with the meetings on the same clock. People who wait for you get their answer from there, and each answer updates the app it belongs to.
+- **Each app loads when it opens.** The first screen stays light, and an app that fails to load leaves the others working.
+- **Lists sit in the sidebar.** Mail, Messages and Support bring theirs, so what you read has the whole page.
+- **Docs nest in the sidebar.** Docs opens to list its pages, and pages hold other pages to any depth. A breadcrumb leads back up.
+- **Files works like an editor.** The explorer and the fix waiting to merge sit in a panel you can resize or close, and a terminal under the code answers commands and runs the tests on every save. Send its commands to your own shell from `lib/saas-commands.ts`.
+- **Loading is built in.** Every screen shows its own frame at once and holds the place of its records until they arrive, and a request that fails offers Try again. Put your requests in `lib/saas-api.ts`.
+- **It comes with pictures.** Videos, document covers and image files each have their own, served from the website until you put yours in `lib/saas-data.ts` and `lib/saas-video-data.ts`.
+- **Keep what you need.** Each app is one file in `components/`, and Files adds its panel and terminal. Delete the rest, then replace `lib/saas-data.ts` with your own records.
+
+### Authentication block
+
+[`auth-01`](/blocks/auth-01) is every way into an app on one page: sign in, sign up, a code or a link to confirm the address, and a password reset. On the web and React Native.
+
+```bash
+npx fabcli@latest add auth-01
+```
+
+- **One place to connect.** Replace `lib/auth-sample.ts` with your auth library's calls: `signIn`, `signUp`, `continueWith`, `sendCode`, `verifyCode` and `resetPassword`.
+- **A code when it's needed.** Return `needsCode: true` from `signIn` or `signUp` and the code screen opens. Without it, the person goes straight in.
+- **Codes or links.** `confirmWith="link"` is for services that email a link, and `link` draws the page it opens.
+- **A password typed right.** Sign up shows how strong the password is with [Password Strength](/docs/components/password-strength), asks for it again and says whether the two match.
+- **The email comes along.** Someone who types it to sign in finds it filled in on the reset, the sign up and back.
+- **Links and Back work.** Link to `/auth#sign-up` or `/auth#forgot-password`; the browser's Back button, or Android's, returns to the screen before.
+
+## Sign-in and pages in new projects
+
+[Get started](/create?step=extras) and the CLI now start an app with sign-in that works and with pages from the [blocks](/blocks).
+
+```bash
+npx fabcli@latest create my-app --backend convex --auth --blocks finance-01,settings-01
+```
+
+- **Sign-in with your backend.** `--auth` connects `auth-01` to Convex Auth or Supabase Auth: sign up, confirm the address, sign in, reset the password and sign out, on the web, desktop and Expo. It runs on your computer with no accounts or keys.
+- **For apps you already have.** `fabcli auth add` puts it in an existing project and leaves a sign-in you already have alone.
+- **Blocks as pages.** `--blocks` gives each block its own address, and `add <block>` now works in apps that install the package.
+
+[CLI docs](/docs/cli#auth)
+
+## Landing pages
+
+Three landing pages join the [blocks](/blocks?category=marketing). Each one is a finished page for a made-up product, where the visitor tries what the page claims:
+
+- [`landing-01`](/blocks/landing-01): a CRM. A support question becomes a signed deal in its product window, and dragging a deal changes the forecast.
+- [`landing-02`](/blocks/landing-02): a bank. Pay with the card, freeze it, work out a transfer abroad and split a salary into pots.
+- [`landing-03`](/blocks/landing-03): a trip planner. Say it's raining and the day rearranges itself.
+
+```bash
+npx fabcli@latest add landing-01
+```
+
+Each page keeps its brand colours in one file, `components/<brand>-theme.tsx`. Delete the style element in it and the page takes your project's look. The photographs load from this website until you replace them. For now they are web only.
+
+The Blocks page now has two categories: Application, for the screens of a product, and Marketing, for its landing pages.
+
+## Density, redrawn
+
+**Web density changes the room around controls.** Compact used to shrink the text and Spacious to enlarge it, so changing density looked like zooming the browser. Now text and icons stay the same, controls move 2px, and space about 15%. Default doesn't change.
+
+| Measurement            | Compact         | Default | Spacious        |
+| ---------------------- | --------------- | ------- | --------------- |
+| Body text              | 15px (was 13px) | 15px    | 15px (was 17px) |
+| Controls and menu rows | 34px (was 28px) | 36px    | 38px (was 44px) |
+| Card spacing           | 14px (was 12px) | 16px    | 18px (was 20px) |
+| Between a page's bands | 20px (was 20px) | 24px    | 28px (was 28px) |
+
+- **Layout spacing follows density.** `--density-gap-4` to `--density-gap-64` space your own layouts: `gap-(--density-gap-24)` is 20, 24 or 28px, where `gap-6` is always 24px. Dialogs, forms, the App Shell's page padding, blocks and examples use them.
+- **Sizes have their own scale.** `size="sm"` is 32px with 14px text (was 28px and 13px) and `size="lg"` is 40px with 16px (was 44px and 17px), at every density. The `control-sm` and `control-lg` classes do the same for a component without `size`, such as Input.
+- **Touch screens keep 44px.** Spacious and large controls grow to 44px under a finger.
+- **`DensityProvider` works without a `density`,** so a region can set one only on phones. The Mail block used to pin the default density and ignore the project's.
+- **React Native** keeps its sizes on phones and tablets.
+
+See [Density](/docs/foundations/density).
+
+## React Native density
+
+Default on phones keeps the previous Compact control height of 40pt. Body text drops from 17 to 16pt, action icons from 18 to 16pt and page insets from 20 to 16pt. On tablets, Default now uses 38pt controls and 15pt text. The App Shell, cards, forms and menus follow the same [density settings](/docs/foundations/density#react-native).
+
+Choose Spacious on a phone for the previous 44pt controls and 17pt text. Compact now uses 36pt controls and 15pt text. Small and large buttons stay distinct at every setting.
+
+## Radius in four sizes
+
+**Every corner is a squircle now, and you choose how round.** Small is almost square, Medium is the default you already had, Large softens cards and containers a step, and Extra large is as round as a control gets before it turns into a pill. They replace Rounded, Squircle and Pill, on the web, React Native and HTML wireframes.
+
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ radius: "large" })
+```
+
+`npx fabcli@latest create` and `init` take `--radius large`. See [Radius](/docs/foundations/radius).
+
+## Colour, rebuilt
+
+**Your brand colour is now exact.** A button in `#FFD400` is `#FFD400`, in light and in dark, with a black label. Every fill used to be moved to the same lightness, so yellow, lime and navy came out as different colours.
+
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ surface: "sepia", primary: "#ffd400" })
+```
+
+- **20 primary colours,** from Lime, Yellow and Coral to Navy, Forest, Burgundy and Steel, plus Neutral. Secondary takes the same.
+- **14 surfaces that look unlike each other.** A surface now sets how light the page is in each theme as well as its tint: Contrast is white and true black, Dim is a softer dark, Sepia is warm paper.
+- **A softer default page.** The light page is `#F3F3F3` (was `#FAFAFA`), so white cards stand out from it.
+- **More contrast.** Muted and coloured text keep 7:1 from the page up to dialogs, on every surface and in both themes. Labels keep 4.5:1 on any fill, hover and press included.
+- **`-mark` for icons, dots, bars and edges.** `text-success-mark` and `bg-warning-mark` keep 3:1 on those surfaces, whatever the colour. `bg-<role>` is now only for a fill behind a label.
+- **`-hover` and `-press`** are the fill's states: `hover:bg-primary-hover active:bg-primary-press`.
+- **Clearer fields and focus.** Field edges are a step firmer, and reach 3:1 when someone's system asks for more contrast. Checkboxes and radios are easier to spot, an invalid field's edge is the full red, and the blue focus ring is darker in light mode.
+- **Clearer statuses.** Info, success, warning and destructive have new defaults that differ in lightness as well as hue.
+
+On the web, React Native and HTML wireframes. See [Colors](/docs/foundations/colors).
+
+## The spinner joins the theme
+
+**Pick a spinner and keep the package.** `spinner` is a theme key now, like the colours and the radius: `defineTheme({ spinner: "quad-fold" })` sets the pattern of every Spinner without a `variant`, on the web, React Native and in HTML wireframes. `--spinner` used to copy the components into your project; now it writes that line in `fabricator.theme.ts`. An app already on the package adds the key itself. `setTheme({ spinner: "wave" })` changes it at runtime, and `data-spinner` on an element sets it for one part of a page. With copied components, run `npx fabcli@latest add foundations spinner` first to use the last two. See [Spinner](/docs/components/spinner#project-default).
+
+## Icon styles
+
+**Draw every icon in Outline, Fill or Duotone.** `iconStyle` is a theme key for Fabricator Icons: every component follows it, on the web, React Native and in HTML wireframes. Outline stays the default.
+
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ iconStyle: "duotone" })
+```
+
+- **Pick it live.** The Icons menu of the look bar and [Get started](/create) show the three styles while Fabricator is the icon pack. `create` and `init` take `--icon-style duotone`.
+- **Your own icons follow too.** Import them from `@fabricator-ui/icons/themed` or `@fabricator-ui/icons-react-native/themed/<name>`. The names are the same, and `variant="fill"` keeps one icon in one style.
+- **For part of a page.** `data-icon-style="fill"` on an element changes the icons inside it, and `setTheme({ iconStyle: "fill" })` changes the app at runtime.
+- **Toggles stay readable.** Message Actions' thumbs and Rating's stars are outlines when they are off, in every style.
+
+The other entries of the icon packages don't change. With copied components installed before this version, set the registry's `icons` parameter to `fabricator-themed` in `components.json`, then run `npx fabcli@latest add foundations` and your components again with `--overwrite`. See [React](/docs/icons/react#icons-that-follow-the-theme).
+
+## Typefaces, fitted
+
+Inter, Geist, SF Pro and Noto Sans now look the same size on the [type scale](/docs/foundations/typography#fonts).
+
+- **Matched size.** Capitals in every face stand as tall as Inter's. Line heights and layouts don't change.
+- **Matched headings.** Geist and Noto Sans headings tighten twice as much, and SF Pro headings now tighten too. In React Native, and in projects that install components as source, Inter headings are tighter to match the website.
+- **Code follows the typeface.** Geist Mono goes with Inter and Geist, Noto Sans Mono with Noto Sans, and the system's mono with SF Pro. New package apps install it.
+- **One code type.** Code is 13px on a 20px line, down from 14px, and follows the browser's text size. Syntax Highlight, Code Editor, File Diff, the Rich Text Editor's code blocks, tool arguments and raw Markdown all share the `type-code` utility: the same size, line, weight, spacing and 2-column tabs. Code Editor keeps that size on phones too, and iOS still doesn't zoom into it. React Native defaults to 14pt code on phones and 13pt on tablets in every variant of Syntax Highlight.
+- **Nested fonts.** `data-font` on an element inside the page now sets the spacing of its headings as well as their font.
+
+An existing package app gets the matched sizes with the update. To add its code font, install `@fontsource-variable/geist-mono` or `@fontsource-variable/noto-sans-mono` and import its `index.css`.
+
+## Fabricator Emoji
+
+Original flat drawings for all 1,914 emoji in Unicode 17, without the skin-tone variants. They read from 14px up on light and dark, and look the same on every platform. See [Emoji](/docs/icons/emoji).
+
+```tsx
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
+;<Emoji emoji="🚀" size={20} />
+```
+
+- **`Emoji`** draws any emoji from its character, with the same props on React and React Native (`@fabricator-ui/icons-react-native/emoji`). On the web it loads drawings on demand. A character without a drawing, such as a skin tone, shows as the system draws it.
+- **Named emoji.** Both entries also export a component per emoji, such as `ThumbsUpEmoji`, which adds about 800 bytes to a web bundle.
+- **Files.** `@fabricator-ui/icons-static` has them as `emoji/<name>.svg`, and `emoji.json` maps every character to its file.
+- **Search.** `searchEmojis` in `@fabricator-ui/icons/catalog` finds emoji by name, keyword or character. The [icon gallery](/icons?set=emoji) has an Emoji tab with the whole set to search, preview, copy and download.
+- **In blocks.** `messenger-01`, `sidebar-10` and `sidebar-15` draw their emoji with `Emoji`, on the web and React Native.
+
+## AI chat, redrawn
+
+A reply grows at its end and nowhere else. Lines that are already written no longer fold, shrink or change places while you read, on the web and React Native.
+
+- **The work stays open.** "Working for 7s" becomes "Worked for 7s" and nothing closes under you. The work folds once the next message is sent.
+- **One line per piece of work.** Steps lost their rail, icons and timers. The line in progress shimmers, a line opens on press, and red means it failed. A step that failed and was then redone stays grey.
+- **The agent's words come first.** What it says between steps is plain text in the reply, and stays when the work folds. Thinking shorter than two seconds isn't shown, and hidden thinking says "Hidden by the provider".
+- **One line over the composer.** It shows the plan's current task with "2 of 5", or that a request waits, and opens a list with the plan, the queue and your own sections. See [What's happening now](/docs/components/thread#whats-happening-now).
+- **Approvals and questions wait where the work stopped.** They're small cards at the end of the reply, and the composer stays: type to say what to do instead, or to answer in your own words. Once answered, each is one line.
+- **Changes at the end.** A reply that edited files ends with "3 files changed +61 −14", and Thread's `onReview` adds a Review button.
+- **Artifacts keep one size.** Queued, working, failed and done are the same box, with the state in its middle. A picture or a film has no card around it.
+- **Opening a step pauses following,** so it grows below the line you pressed.
+- **Copy, Retry and Edit** show on touch screens without a hover, on every reply.
+
+The blocks `agent-01`, `studio-01`, `copilot-01` and `assistant-01` use all of it. New props: Test Results' `variant="line"` and `command`, Questionnaire's `variant="compact"`, Tool Approval's `holdLabel`, Artifact's `variant`, Thread's `onReview` and `chain.expectWork`, ThreadComposer's `activity`, and `useThreadPlaceholder`. On React Native, Chat Input no longer cuts the bottom off its placeholder.
+
+What changed in the defaults is under [Breaking changes](#breaking-changes).
+
+## Updated components
+
+### Rich Text Editor
+
+- **A `/` menu.** `EditorSlashMenu` opens as you type `/` and inserts any block, filtered by the words after it. Kit commands join it with the `insert` surface.
+- **Block handles.** `EditorBlockHandle` adds a block below, drags a block with what is nested under it, and opens a menu to duplicate, move, delete or turn it into another. Alt+Shift+Up and Down move the caret's block.
+- **Callouts.** GitHub's alerts (`> [!NOTE]`, and tip, important, warning and caution) show as callouts in the editor and in Markdown, which drew their source before. React Native shows them as quotes for now.
+
+The `/` menu and the handles are parts you add, on the web; existing editors look and work the same. See [Blocks](/docs/components/editor#blocks).
+
+### Tool Approval
+
+Deny can ask why. With `askReason`, Deny opens a field first, and `onDeny` gets what the person typed; the answered line shows it as a quote. `decision={{ kind: "automatic" }}` says "Allowed automatically" for a call the agent's mode allowed without asking. On the web and React Native. See [Tool Approval](/docs/components/tool-approval).
+
+### Thread
+
+Denying an approval asks for an optional reason, and `useAiSdkThread` sends it to the model with the denial. See [Thread](/docs/components/thread).
+
+### Chain of Thought
+
+A denied call shows the person's reason under it. `fromAiSdkMessage` reads what the [agent runtime](/docs/ai/agents) adds to the AI SDK's message: the agent's plan, notices such as an agent that isn't signed in, file changes folded into the edit that made them, and usage and the stop reason from the message's metadata. A turn the person stopped shows as stopped, with the call it cut off cancelled rather than failed, and a command Codex sent before its input shows as a step that ran rather than an error. See [Chain of Thought](/docs/components/chain-of-thought).
+
+### BotFace
+
+**BotFace acts now.** It used to hold one expression and sway a little. It has a body with weight, eyes that move first and a head that follows them, and more to say. The shapes, the colors and every prop are the ones it had. On the web and React Native. See [BotFace](/docs/components/bot-face).
+
+- **26 states, up from ten.** For the work: `searching`, `reading`, `writing`, `waiting` and `sleeping` join `thinking`, `working` and the rest. For how it goes: `celebrating`, `love`, `laughing`, `proud`, `surprised`, `confused`, `skeptical`, `bored`, `shy`, `scared` and `angry`.
+- **Movement that doesn't loop.** Each state has several moves, played in a shuffled order with uneven pauses. Two faces on a page never move in step, and a face interrupted halfway carries its speed into the next state.
+- **Gestures.** `actionsRef` plays one over any state: `greet`, `nod`, `wink`, `hop`, `spin` and six more. A press squeezes the face, and four in a hurry make it dizzy.
+- **Voice.** `voiceLevel` takes the function you give Chat Input, and the body moves with the voice it hears or speaks in.
+- **More of its own character.** `energy` sets how far the body acts, from `calm` to `playful`. `eyes` adds `pill` and `round`, and `size` adds `xl`, 192px.
+- **Sessions.** `useBotFaceState` takes `searching`, `reading`, `writing` and `waiting` as activities. A run that succeeds is cheered for 1.8 seconds, up from 0.75.
+
+With Reduce Motion, each state is a still drawing that reads without moving. The face can now reach a quarter of its size past its box, for a hop or a question mark, so check that nothing around it clips.
+
+### Button
+
+`loading` shows that a button's work is running, at the size the button already had. The label is hidden rather than removed, and a spinner sits over it, so Cancel doesn't slide under the pointer. The button ignores presses and keeps its focus until the work ends. It works on the web and React Native. `Spinner` now comes with Button: 5 KB gzipped, once, for an app that had no spinner yet. See [Loading](/docs/components/button#loading).
+
+```tsx
+<Button loading={isSaving}>Save changes</Button>
+```
+
+A `Spinner` beside a label that turns into "Saving…" made the same button 19px narrower. Every block and example now uses `loading` and keeps one label.
+
+### Canvas
+
+A canvas written for the last version works as it did, with the changes under **Different from before**. On the web and React Native. See [Canvas](/docs/components/canvas).
+
+- **One definition for a kind of node.** `defineCanvasNode` says what it's called, holds, looks like, may connect to and exports as. The library, the pickers, the search, the inspector and the rules all read it. See [Build a canvas kit](/docs/advanced/canvas/kits).
+- **A canvas you can hold.** `useCanvasController` keeps the graph outside the component, so a header saves it and a sidebar adds to it. Its commands are the ones the menus, the keys and the search run, and you can add, change or remove any. See [Canvas controller](/docs/advanced/canvas/controller) and [Commands and tools](/docs/advanced/canvas/commands).
+- **Tools and a selection bar.** `CanvasToolbar` lists the tools of your kits, each with its key. `CanvasSelectionBar` floats over what's selected with what can be done to it.
+- **Lines that say more.** Color, dashes, width, a marker at each end and three labels. Drag a segment to bend one, and lines step around the nodes in their way.
+- **More ways to arrange.** Align, distribute, order, lock, group and fold. `layout` may be async, take a signal and return routes, so ELK fits in a worker.
+- **Reasons, not dead ends.** A rule that refuses a line, a drop or a paste says why in place. A node drawn by a component that throws shows as failed, and the rest of the canvas stays up.
+- **By keyboard, all of it.** One Tab stop, arrows from node to node, and a key or a menu item for each thing a pointer does.
+- **Touch, all of it.** On a phone the library, the tools and the inspector are sheets, and holding a node starts a selection of several.
+
+**Different from before:**
+
+- A wheel or a trackpad pans as far as the fingers move, twice what it did.
+- Space on a focused node selects it, and the page's own Space works again outside the canvas.
+- A marquee takes a group only when it's wholly inside.
+- Paste lands at the pointer. Duplicate finds free space when a rule refuses the spot beside the original.
+- Focusing a node that's already in sight no longer moves the view, and a fit steps clear of the minimap.
+- Cards keep their size and lines when zoomed out. Notes take their color as paper and grow with their words.
+- The library leaves the screen when the canvas can only be viewed, and folds to a button on phones.
+- The controls are 40px tall on touch screens. On a phone's width they leave zooming to two fingers.
+- On React Native, cards take the website's widths, ports sit on their edge, and `onViewportChange` runs on each frame. Dragging a node writes to React twice, when it starts and when it lands.
+- Messages use [Toast](/docs/components/toast), so mount its `<Toaster />` once in your app.
+
+### Data Table
+
+- **Columns fill the table.** They kept their own size and left the rest of a wide table blank. They now share that room, and text takes more of it than numbers, dates and statuses. Set `maxSize` to keep a column narrow.
+- **Double-click an edge to fit the contents.** It used to reset the width. Enter does the same from the keyboard, and **Reset columns** in the settings still brings the automatic widths back.
+
+React Native shares the room the same way; it has no column resizing. See [Widths](/docs/components/data-table#widths).
+
+### Toolbar
+
+The mark behind the chosen button slides to the next one. It used to stay hidden on the web. Buttons with `aria-pressed` show they're on, and on React Native a toolbar is as wide as its items.
+
+### Loading states
+
+A wait no longer changes the size of any component, on the web and React Native. What moved, and what it does now:
+
+- **Charts** hold their legend and list from `config` before the first data, and a skeleton fills the plot. A Donut Chart used to grow 96px when its data arrived, and an Instrument Dial appeared out of nothing. Status Bar and Heat Calendar keep the lines under them.
+- **Tool Approval** keeps its size on a phone while it approves. The card used to shrink under the press.
+- **Buttons inside components** keep their width: Allow once in Tool Approval, "Load earlier messages", Load more in Kanban, and Bottom Nav actions. Kanban's Add button stays in the header while a page of cards loads.
+- **Context Window, Citation and Todo List** open at the size of what they are waiting for. Context Window used to double in height.
+- **Tab Strip** shows loading and errors in the icon's place, or after the title when a tab has no icon.
+- **File Upload** gives the percentage, the bar and the buttons places of their own. Replace is there during the upload, not only after it.
+- **Test Results, Tool Call, Image Generation and Canvas** nodes stay one size as their status changes. Give a Canvas node that hasn't run `status="idle"`.
+- **Thread** keeps room for a reply's actions while it streams, and **Record View** for its cover while the record loads.
+- **Images** in Markdown hold a 16:9 place until they load. Chain of Thought crops its pictures to 16:9; pressing one opens all of it.
+- **Command** takes `loading={false}` as well as `true`: a field that may load keeps the spinner's room from the start.
+- **Audio Player** says a file can't be played in the seek bar's place, at the height it had.
+- **App Shell** no longer crashes when a panel starts to float while another update waits. A page loaded at a phone's width could do it in development, with React's Strict Mode.
+- **App Shell** no longer sends a section that is still streaming in back to its fallback. It did so once on every load, to the page and to panels.
+
+On a page rendered by a server, what arrives first now matches what the page draws once it runs:
+
+- **Event Calendar and Resource Timeline** open in the layout they keep. A phone used to get the desktop toolbar first, and events moved as they found their places.
+- **Thread** puts its composer where the greeting asks, in the middle or at the bottom, and **Message** folds a pasted log from the start.
+- **Command** keeps its "No results" message out of a menu that has rows.
+- **Heat Calendar** opens at its final height, and a long **Kanban** title stays on one line.
+- **Blocks:** `agent-01` goes straight to the conversation when it opens on a prompt, without its greeting. `mail-01` and `calendar-app-01` hold their phone layout from the start.
+
+### Message
+
+[Message](/docs/components/message#reactions) sizes emoji and icons placed straight in `MessageReactions`, at 16px in the default density. An icon with its own `size-*` class keeps it.
+
+### MCP App
+
+`initialHeight` is the height a page's frame opens at, on the web and React Native. Pass it when you know how tall your pages are, and nothing under them moves as they load. Without it the frame opens at 160px, as before. See [MCP App](/docs/components/mcp-app).
+
+### Event Calendar
+
+Event Calendar takes a `store` from `useEventStore`, to share its events with a [Resource Timeline](/docs/components/resource-timeline). Events take `resourceIds`. In day view, a narrow calendar shortens its title to "Dec 24, 2026".
+
+The header is quieter, on the web and React Native. Day headers read "Mon 28" at one size, with the date as large as a month cell's, and the title takes the text size of the buttons beside it. Resource Timeline shares the title.
+
+On a phone, the buttons in an event's details no longer run past the drawer's top edge: they sit the same distance from the top and the side. The location and calendar icons line up with their text.
+
+### App Shell
+
+**A right panel can now hold a whole workflow.** New parts, on the web and React Native:
+
+- `AppShellPanelSection`: a heading with its own actions, and content that can fold.
+- `AppShellPanelFooter`: a row that stays under the scrolling body, for the panel's action or a composer. `view` ties it to one view.
+- `AppShellPanelBack`: the way out of a view opened from a row. Give the view a `parent`, and it opens without a tab.
+- `AppShellPanelExpand`: gives the panel the page's room, and gives it back. The page keeps its scroll and drafts.
+
+A view takes a `badge`. `AppShellPanel` takes `onOpenChange` and `onViewChange`, and `useShellPanel` adds `rootView`, `isExpanded` and `setExpanded`. `AppShellPanelTitle` shows the panel's label or the open view's name when it has no children.
+
+`useShellShortcut` takes `when`, which decides at the key press whether a shortcut answers.
+
+On React Native, the view tabs of a side sheet narrower than 360pt show their icons alone, as they do on the web. An expanded panel shows the names again.
+
+### Sidebar
+
+**A page can bring its own list to the sidebar.** `SubSidebar`, written in the page, takes the place of the app's rows while the page is open: its mail, its cases, its sections. The sidebar's header and footer stay, a button leads back, and the open record keeps the whole main column.
+
+- **On phones,** `mobile="page"` makes the list the page itself until something opens. With a record open, it waits in the sidebar, where a React Native app also reaches it with a swipe from the edge.
+- **It mounts at any time.** The layout doesn't need to know the list. `hasSubSidebar` on `AppShell` or `SidebarProvider` holds its place while the page loads.
+- **`useSubSidebar`** reads and switches the level from anywhere in the app.
+
+It works the same on the web and React Native. Mail, Messages and Support in `saas-01` use it. See [Sub sidebar](/docs/components/sidebar#sub-sidebar).
+
+### App Nav
+
+Rows and groups cover the lists apps fill with data. An item takes a `description` for a second line, and `renderBadge` draws the row's end: a spinner, an avatar, an icon. A group takes `limit` (Show more, with the open row always in view), `empty` and `loading`.
+
+Rows keep the icon column when another row in the group has a status dot, so their labels line up.
+
+Row labels are 1px smaller and their leading icons 2px larger, in Sidebar and in App Nav: a 14px label beside a 20px icon at the default density. Group labels and badges keep their size. The icons use a new step of the density scale, `--density-icon-20`, so update the foundations along with a copied-in sidebar.
+
+### Tab Strip
+
+Tab labels are 1px smaller and their icons 2px larger: a 14px label beside a 16px icon, or 18px on a pinned tab.
+
+A strip in a panel's header and one in the page can be on screen together. The tab shortcuts go to the panel's strip while focus is in the panel, and to the page's strip otherwise.
+
+### App Shell docs
+
+The App Shell's pages follow the frame instead of its exports: [Sidebar](/docs/components/sidebar), [Right Panel](/docs/app-shell/panel) and [Tab Strip](/docs/components/tab-strip) first, then Header, Main Column, Phone Navigation and Desktop Window. Each says which shape to pick, with a live example for it. The 16 pages that covered one part each redirect to their sections. The agent skill has the same compositions as recipes.
+
+### Reduce Motion
+
+**With the system's Reduce Motion on, components are now still.** They used to keep their fades. Popups, dialogs and toasts appear and leave at once, and charts, Text Motion and streamed replies show their final state, as with `data-motion="off"`. The setting is followed while the page is open, on the web and on React Native. Spinner, Progress without a value and the loader's outline keep moving, because a still loading indicator looks frozen; `data-motion="off"` stops them too.
+
+`useMotionPolicy()` from `lib/motion-policy` answers the same question for your own motion. See [Motion](/docs/foundations/motion#reduced-motion).
+
+### Folder
+
+Files no longer stick out below the front panel, a glass folder keeps its shape inside a squircle card, and a blank sheet's lines show on a neutral folder in dark themes. On the web and React Native.
+
+### Dropdown Menu
+
+A row in Dropdown Menu never breaks onto a second line. The popup used to take its trigger's width, so a small button wrapped its longer actions. It now grows to its widest row, and is still at least as wide as the trigger. A menu with a fixed `w-*` keeps it: change it to `min-w-*` if its labels are longer. A row meant to hold a paragraph takes `whitespace-normal`.
+
+### Resizable
+
+`ResizablePanelGroup` takes a height or width from `className`. The library's inline 100% used to win, so a group with `h-60` shrank to its content.
+
+The grip is now a short piece of the bar that appears when the handle is used, in place of an outlined knob. In a gutter both are 4px, so they sit on whole pixels.
+
+### Select
+
+A long Select keeps its highlight and its selected row in place while the list scrolls. The highlight used to stay behind, sit between two rows or light the wrong one, and arrow keys could push the popup out of line with its scroll arrows. The arrows now also show when the popup opens beside the trigger, and a row reached with the keyboard stops clear of them.
+
+The list inside `SelectContent` is now the part that scrolls, with `data-slot="select-list"`, and it carries the padding `SelectContent` had.
+
+### Slider
+
+On React Native, a screen reader reads the value itself. It used to round 1.2 down to 1 and read it as a percentage.
+
+### Tooltip
+
+**One tooltip follows the pointer across a toolbar.** Crossing several triggers quickly used to leave a trail of tooltips, each finishing its own flight, and some faded out and came back. Now there is one at a time. It starts where the last one is drawn, keeps its speed and moves with a transform alone.
+
+- **It crosses gaps.** `TooltipProvider` sets `closeDelay` to 100ms, so a tooltip no longer closes and opens again between two buttons. Pass `closeDelay={0}` for the old timing.
+- **Scrolling closes it** once its trigger moves, and nothing opens until the scroll rests. A tooltip in a sticky header stays.
+- **It hides with its trigger.** A tooltip kept open or opened with the keyboard is hidden while its trigger is scrolled out of view.
+
+### Reduced transparency
+
+With `prefers-reduced-transparency: reduce`, menus, bars and media players draw a solid surface in place of their backdrop blur.
+
+### Slow connections
+
+`FabricatorRoot` takes `network`: `auto` (the default), `full` or `lite`. In lite mode Video Player and Audio Player load nothing until someone presses play, and Signal Map stops sending signals on its own. `auto` follows the browser's data saver and connection speed, which only Chromium reports; React Native apps pass what they know. See [Theme](/docs/foundations/theme#network).
+
+### Message Actions
+
+The copy icon pops when it turns into a check and when it turns back, as Syntax Highlight's does. It used to pop only when the actions first appeared.
+
+### Full screen in other icon packs
+
+Full screen and expand buttons draw a full screen icon in every icon pack. Artifact, Record View and Kanban drew a plus in HugeIcons, Phosphor and Remix Icon, and so did Video Player on this site. HugeIcons now uses four arrows, which stay clear at small sizes.
+
+### Performance
+
+Measured in Chrome on a page of about 3,150 elements with the App Shell, against 0.13.1:
+
+- **Adding to a page** restyles 67 elements where it restyled 806, about 0.7ms instead of 14ms. Every message, row and popup pays this.
+- **Toggling the sidebar** lays the page out in 11ms, down from 101ms.
+- **Opening a tooltip** restyles 35 elements, down from 322.
+- **Mounting the page** takes about a quarter less style work. Tailwind's `*:` and `**:` rules, which style a component's children, hid the parent they need from the browser's quick check, so each was tried on every element. The site and `@fab-js/react` now write them so the check skips them; components added with `fabcli add` keep Tailwind's form.
+- **Nothing eases into place on load.** What a component starts with is simply there: Accordion's corners and its open panel's text, Slider's thumb, Carousel's and Scroll Area's edge fades, Sidebar's row badges and actions, Bottom Nav's clusters, Multi Select's chips, Command's height and first row, the copy icons and the gliding highlight. Each animates from its first change. Mounting the page starts 37 animations, down from 101, and none of them is a transition.
+- **The first Scroll Area on a page** restyles about 60 elements as it mounts. It used to restyle the whole page.
+- **Citation, File Tree, File Diff, Thread and Chain of Thought** are about 100 KB (gzip) smaller to load. Rarer file icons load when they are first shown.
+- **Scroll Area** mounts its edge blur when there is something to scroll to.
+- **Progress, Todo List, Artifact, Properties and Image Generation** fill their bars with a transform instead of a width.
+- **Bot Face, Signal Map, Instrument Dial, Text Motion, Image Compare and Spinner** stop while they are off screen or the tab is hidden.
+- **Images** in Citation, Thread, Chain of Thought, Attachment and Audio Player load when they come near the screen.
+
+`@fab-js/react` puts a utility that four or more components use in `styles.css` once, where it took twelve: each copy was matched again on every element that used it. With every component's CSS loaded, 100 Checkboxes mount with 17% less style work and 100 Skeletons with 27% less. An app with a handful of components downloads up to 9 KB (gzip) more CSS, one with 15 to 30 about the same, and one with 120 about 33 KB less.
+
+On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.
+
+### Package compatibility
+
+Projects that use the AI SDK with `@fab-js/react` or `@fab-js/react-native` need `ai` 7.1.21 and `@ai-sdk/react` 4.0.217 or later in those majors. For the optional Expo integrations, the minimum versions are `expo` 58.1.5, `expo-blur` 58.0.7 and `expo-file-system` 58.0.18.
+
+On React Native, `QuestionnaireProgress` now typechecks with Expo's web types enabled. Its progress row accepts the two `tabIndex` values a native View supports, `0` and `-1`.
+
+### Tauri windows
+
+A desktop app the CLI creates with Tauri lets the page have drag and drop, so dropped files and drags inside the page work. Tauri kept them for itself. In an app you already have, set `dragDropEnabled` to `false` on its window in `tauri.conf.json`.
+
+## Fabricator Icons
+
+**Animated icons act out what they mean.** Most of them used to erase their strokes and draw them again. Now each one moves its own parts: the trash lid lifts, the bell swings and rings, the download arrow drops into its tray. 152 common icons have a story written for each one. Icons built from a base and a mark move both: the folder takes its tick as it writes itself, and the camera flinches as its slash strikes. The rest move by kind: list rows slide, chart bars grow, clock hands go round and rain falls from its cloud. Every story is under a second, in Outline, Fill and Duotone, and starts and ends on the static drawing. See [Animated](/docs/icons/animated).
+
+- **They play from the button around them.** `trigger` is `auto` by default: an animated icon inside a button, link, menu item or tab plays when that control is hovered or gets keyboard focus. Pass `trigger="hover"` for the icon's own hover only, `click` for each press, or `manual`. A `ref` still makes it manual.
+- **Leaving is calm.** When the pointer leaves, the icon springs back to rest from wherever it is, so a pointer crossing a toolbar leaves it still. Lock, Menu, Eye and Plug Zap hold their last pose while hovered, because it means ready.
+- **Half the size.** An animated `BellIcon` adds about 4.3 KB instead of 8.5 KB, minified and gzipped. Each icon carries only its own motion.
+- **In the icon browser.** The [Animated gallery](/icons?set=animated) plays each icon's own story, and Slow plays it at a quarter of the speed.
+
+**Files icons, redrawn.** All 249 [file and folder icons](/icons?set=files) are now Fabricator's own drawings, on the same grid as the rest of the set. The front of each icon is solid and what sits behind it is the same colour at 45%, so they stay sharp at 16px. File Tree, File Diff, Citation and anything else that uses `FileTypeIcon` pick them up with no code change.
+
+## Breaking changes
+
+**Files icons use ten colours.** The variables that stay are `--file-icon-gray`, `red`, `orange`, `yellow`, `green`, `seafoam`, `teal`, `blue`, `purple` and `magenta`. The other 28 no longer do anything. If you override one, move the value to its nearest colour:
+
+| Removed `--file-icon-…`                                              | Use       |
+| -------------------------------------------------------------------- | --------- |
+| `gray-folder`, `gray-folder-alt`, `white`                            | `gray`    |
+| `red-folder`, `red-folder-alt`, `dark-red`, `brick`                  | `red`     |
+| `orange-folder`, `orange-folder-alt`, `brown`, `brown-dark`, `peach` | `orange`  |
+| `yellow-folder`, `yellow-folder-alt`, `sand`                         | `yellow`  |
+| `node-folder-alt`                                                    | `green`   |
+| `seafoam-folder`, `seafoam-folder-alt`                               | `seafoam` |
+| `teal-folder`, `teal-folder-alt`                                     | `teal`    |
+| `blue-folder`, `blue-folder-alt`, `dark-teal`                        | `blue`    |
+| `purple-folder`, `purple-folder-alt`                                 | `purple`  |
+| `magenta-folder`, `magenta-folder-alt`, `pink`                       | `magenta` |
+
+**Colours look different after an update.** Names, variables and saved themes still work, but look over your screens:
+
+- **A hex or a preset name** draws as that exact colour. Most fills get lighter and brighter, and some labels turn from white to black. A theme written as `260_0.15` keeps its old fill in light mode, and dark mode now uses that same fill instead of a paler one.
+- **The page, muted text, field edges and status colours** have the new defaults above.
+- **Your own `bg-<role>` or `text-<role>`** on an icon, a dot or a bar becomes `bg-<role>-mark` or `text-<role>-mark`. With a light colour such as yellow, the old class can be too faint to see.
+- **A project with copied components** gets the new colours when it runs `npx fabcli@latest add foundations`, then `add` for its components.
+
+**One authentication block.** `auth-01` replaces `sign-in-01`, `sign-up-01`, `forgot-password-01`, `login-01` to `login-05` and `signup-01` to `signup-05`, on the web and React Native. The old names no longer install; a project that added one keeps its copy. The new page is at `/auth`, so links to `/sign-in`, `/sign-up` and `/forgot-password` become `/auth`, `/auth#sign-up` and `/auth#forgot-password`. New accounts confirm their email with a six-digit code, or a link with `confirmWith="link"`.
+
+**Compact and Spacious have new sizes.** Names and tokens stay the same, but a layout measured against 28px or 44px controls needs a look, and so does any `size="sm"` control in a tight spot: it is 4px taller. A component you made small with `density-compact` takes `control-sm` instead. In a project with copied components, `npx fabcli@latest add density` brings the new numbers.
+
+**Rounded, Squircle and Pill are gone.** The theme key is `radius`, not `shape`, with `small`, `medium`, `large` or `xlarge`. Old themes, links and commands still work: `rounded` and `squircle` draw Medium, and `pill` draws Extra large. Change these by hand:
+
+- **Attribute:** `data-shape` on `<html>` or a section is now `data-radius`, with the new names.
+- **Items:** `radius-squircle` and `radius-pill` are now `radius-small`, `radius-medium`, `radius-large` and `radius-xlarge`. A project with copied components that used Pill runs `npx fabcli@latest add radius-xlarge`.
+- **Rounded projects** get squircle corners, about 1px larger on controls, when they update.
+- **Types:** `getThemeAttributes` returns `data-radius`, and nothing for the default theme.
+
+**BotFace's drawing helpers are new.** `BotFace`, its props and `useBotFaceState` work as before. This matters only if you import from the `lib/bot-face-*` files yourself:
+
+- `lib/bot-face-motion` drops `getBotFaceTarget`, `stepBotFacePlayback`, `BotFacePlayback`, `getBotFaceBlinkOpening`, `getBotFaceEyeContours`, `getBotFaceEyeGeometry`, `getBotFaceEyePath`, `BOT_FACE_GAZE_TRAVEL` and `BOT_FACE_MAX_TILT`. `createBotFaceMotion` and `stepBotFaceMotion` take other arguments, and `drawBotFace` turns a motion into paths.
+- `lib/bot-face-model` drops `getBotFaceIdleGaze` and `getBotFaceBlink`. The motion looks about and blinks on its own.
+- `lib/bot-face-eye-morph` drops `getBotFaceMorphedEyePath`, and works on contours in place of paths.
+
+**AI chat has new defaults.** Component names, props and exports stay the same. What draws differently, and how to get the old behaviour:
+
+| Component         | Now                                                         | Before                                         |
+| ----------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| Chain of Thought  | Stays open when the run ends                                | `collapseOnComplete`                           |
+| Chain of Thought  | Shows every step while it works                             | `liveEdge={3}`                                 |
+| Tool Call         | Starts closed, and opens on press                           | `defaultOpen`                                  |
+| Thread            | Approvals and questions wait at the end of the reply        | `approvals="composer"`                         |
+| Thread            | What the agent says between steps stays when the work folds | `chain={{ narration: "inside" }}`              |
+| Thread's composer | Queued messages are in the list the line over it opens      | `ThreadComposer`'s `trays`, or `<ThreadQueue>` |
+
+Some parts are no longer drawn, so styles or tests that look for these `data-slot`s find nothing: `chain-of-thought-count`, `chain-of-thought-counts`, `tool-approval-icon`, `tool-approval-always` and `tool-call-stop-space`. `artifact-icon` no longer sets `data-mark`.
+
+Two helpers are gone, which matters only if you import from these files yourself: `getToolApprovalDecidedLabel` in `lib/tool-approval-model` (use `getToolApprovalSentence`) and `shouldReleaseReplySpace` in `lib/message-scroller-controls-model`.
+
+**Canvas's internal files moved.** Everything the docs name still comes from `canvas`. This matters only if you import from `canvas-context`, `canvas-edge` or `canvas-commands` yourself: `CanvasStateContext`, `CanvasContextValue`, `CanvasEdgeMarkers`, `CanvasEdgeExtras`, `CanvasCommandDialog`, `getMarkerId` and `getNodeName` are gone. Read the graph with `useCanvas` instead.
+
+## Docs
+
+**Get started in four steps.** [Get started](/create) now sets the look and the App Shell in one step, with the homepage's look bar over a working app, and says less along the way. The app is the [SaaS block](/blocks/saas-01): open its apps, merge the fix and search while you try a look. Links to the old Shell step still work.
+
+**A new docs home.** The [overview](/docs) starts from your framework, shows each component group as live components, and has the homepage's look bar over a stage that changes with it. It replaces the settings card.
+
+**Shuffle a look.** The look bar on the homepage and Get started has a Shuffle button that changes every setting but density. It keeps Fabricator Icons and changes their style, and tries other packs once you pick one. The [Features](/features) page has the bar too.
+
+**Icons and spinners in Get started.** The Look step has the homepage's whole look bar, with the icon library and the spinner. The package comes with Fabricator Icons, so another library copies the components into your project, and the step says so. Any spinner works with the package.
+
+Canvas has a page for each kit and part, two new guides, [Build a canvas kit](/docs/advanced/canvas/kits) and [Commands and tools](/docs/advanced/canvas/commands), and its other six guides are rewritten.
+
+A new [AI](/docs/ai) section: how the AI components run on the AI SDK, how each message part shows, and the agent message the runtime and the client share. [Agents](/docs/ai/agents) covers the runtime, its presets, each vendor's terms for using its login from another app, and running it in a terminal, Electron or a route of your own.
+
+[Release on GitHub](https://github.com/gabrielespinheira/fabricator-ui/releases/tag/fabricator-ui%400.14.0)

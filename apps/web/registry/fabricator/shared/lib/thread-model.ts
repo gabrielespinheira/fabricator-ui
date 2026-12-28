@@ -7,17 +7,21 @@
 
 import {
   applyChainEvent,
+  type ChainPlanStep,
   type ChainRun,
   type ChainStep,
+  type ChainToolStep,
   type ChainUsage,
   createChainRun,
   flattenSteps,
+  getLatestPlan,
   isChainRequest,
   isChainRunLive,
   splitChainTurn,
 } from "./chain-of-thought-model"
 import type { CitationSource } from "./citation-model"
 import type { MessageFeedback } from "./message-actions-model"
+import { getTodoFocus, getTodoProgress } from "./todo-list-model"
 
 type ThreadAttachment = {
   id?: string
@@ -125,7 +129,13 @@ type ThreadMessage = ThreadNode & {
 type ThreadStatus = "ready" | "submitted" | "streaming" | "awaiting" | "error"
 
 type ThreadResponse =
-  | { type: "approval"; approved: boolean; always?: boolean }
+  | {
+      type: "approval"
+      approved: boolean
+      always?: boolean
+      /** Why, for the model: "Read only for now." */
+      reason?: string
+    }
   | { type: "answer"; value: unknown }
 
 type ThreadAction =
@@ -485,6 +495,8 @@ function respond(
         patch: {
           approval: response.approved ? "approved" : "denied",
           ...(response.approved ? { status: "running" } : {}),
+          // What to do instead, quoted on the call's line.
+          ...(response.reason ? { approvalReason: response.reason } : {}),
         } as Partial<ChainStep>,
       },
       now
@@ -889,6 +901,43 @@ function getThreadUsage(messages: readonly ThreadMessage[]) {
   }
 }
 
+/** What the line over the composer says about the last reply. */
+type ThreadActivity = {
+  /** The reply is on its way, or waits for an answer. */
+  isLive: boolean
+  /** The task under way, or how the plan stands. */
+  label?: string
+  /** The plan with its tasks, for the list the line opens. */
+  plan?: ChainPlanStep
+  completed: number
+  total: number
+}
+
+function getThreadActivity(messages: readonly ThreadMessage[]): ThreadActivity {
+  const head = messages.at(-1)
+  if (head?.role !== "assistant") {
+    return { isLive: false, completed: 0, total: 0 }
+  }
+  const { run } = head
+  const isLive = isChainRunLive(run.status)
+  const plan = getLatestPlan(run.steps)
+  const entries = plan?.entries
+  if (!entries?.length) return { isLive, completed: 0, total: 0 }
+  const { completed, total, isDone } = getTodoProgress(entries)
+  const next = entries.find(
+    (entry) => entry.status === "in_progress" || entry.status === "pending"
+  )
+  return {
+    isLive,
+    plan,
+    completed,
+    total,
+    label: isDone
+      ? "Plan done"
+      : (getTodoFocus(entries, !isLive)?.label ?? next?.content),
+  }
+}
+
 /**
  * A reply's sources, each once and in the order they were found, so its
  * citation marks and the chain's chips share their numbers.
@@ -912,18 +961,49 @@ function getThreadMessageText(message: ThreadNode) {
   return splitChainTurn(message.run).answer
 }
 
+const MAX_REQUEST_PARAMETERS = 4
+
+/** An argument's name in words: `party_size` and `partySize` are "Party size". */
+function getParameterLabel(name: string) {
+  const words = name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .toLowerCase()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** What a request without a command would send: its first few arguments. */
+function getThreadRequestParameters({ input }: Pick<ChainToolStep, "input">) {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return []
+  }
+  return Object.entries(input)
+    .flatMap(([name, value]) =>
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean"
+        ? [{ name, label: getParameterLabel(name), value: String(value) }]
+        : []
+    )
+    .slice(0, MAX_REQUEST_PARAMETERS)
+}
+
 export {
   createThreadState,
   createThreadTree,
   getReplySources,
+  getThreadActivity,
   getThreadMessageText,
   getThreadPath,
   getThreadPresence,
+  getThreadRequestParameters,
   getThreadStatus,
   getThreadUsage,
   isThreadBusy,
   reduceThread,
   type ThreadAction,
+  type ThreadActivity,
   type ThreadAssistantNode,
   type ThreadAttachment,
   type ThreadAuthor,

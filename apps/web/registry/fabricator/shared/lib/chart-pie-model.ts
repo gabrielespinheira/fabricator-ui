@@ -8,6 +8,7 @@
 import { arc, pie } from "d3-shape"
 
 import {
+  type ChartConfig,
   type ChartDatum,
   type ChartPaint,
   type ChartPoint,
@@ -18,6 +19,7 @@ import {
   estimateTextWidth,
   formatChartNumber,
   formatChartPercent,
+  getAwaitedSeries,
   getChartPaint,
   interpolateNumber,
   MISSING_VALUE,
@@ -603,4 +605,34 @@ export function getPieListRows(
       shareText: formatChartPercent(share),
     }
   })
+}
+
+/** The parts to expect before any arrives, no more than a pie shows. */
+export function getAwaitedPieSeries(config: ChartConfig): ChartSeries[] {
+  return getAwaitedSeries(config).slice(0, MAX_PARTS)
+}
+
+const AWAITED_ROWS = 3
+const BLANK = "\u00a0"
+
+/** The value list before its data: the expected parts, or a few without a name. */
+export function getAwaitedPieListRows(
+  series: readonly ChartSeries[]
+): PieListRow[] {
+  const rows =
+    series.length > 0
+      ? series
+      : Array.from({ length: AWAITED_ROWS }, (_, row) => ({
+          key: String(row),
+          label: BLANK,
+          paint: { token: "muted" } as const,
+        }))
+  return rows.map(({ key, label, paint }) => ({
+    id: key,
+    label,
+    paint,
+    value: BLANK,
+    share: 0,
+    shareText: BLANK,
+  }))
 }

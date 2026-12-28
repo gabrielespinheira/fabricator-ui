@@ -1,5 +1,5 @@
 import { getTokenFile } from "@/scripts/native-registry"
-import { type Registry } from "shadcn/schema"
+import { type Registry } from "@fabricator-ui/setup/schema"
 
 import { docs } from "./shared"
 
@@ -26,11 +26,26 @@ export const contentItems: Registry["items"] = [
     meta: docs("theme-toggle"),
   },
   {
+    name: "sweep",
+    type: "registry:ui",
+    title: "Sweep",
+    description:
+      "Changes the whole screen behind a light that crosses it, from an edge or from the control that was pressed. For the one step that changes everything: signing in, paying, opening the app.",
+    dependencies: ["@fabricator-ui/sweep-native", "uniwind@^1.14.1"],
+    registryDependencies: ["@fabricator/motion", "@fabricator/palette-model"],
+    files: [
+      { path: "ui/sweep.tsx", type: "registry:ui" },
+      { path: "lib/sweep-light.ts", type: "registry:lib" },
+      { path: "lib/sweep-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("sweep"),
+  },
+  {
     name: "bot-face",
     type: "registry:ui",
     title: "BotFace",
     description:
-      "An assistant face with ten fluid expressions, agent session mapping, fourteen silhouettes and subtle touch-following eyes.",
+      "An assistant's face that acts out what it is doing and feeling: twenty-six states, fourteen silhouettes, gestures, and eyes that follow a touch.",
     dependencies: [
       "cn",
       "class-variance-authority",
@@ -44,7 +59,11 @@ export const contentItems: Registry["items"] = [
       { path: "lib/bot-face-model.ts", type: "registry:lib" },
       { path: "lib/color-model.ts", type: "registry:lib" },
       { path: "lib/bot-face-motion.ts", type: "registry:lib" },
+      { path: "lib/bot-face-acting.ts", type: "registry:lib" },
+      { path: "lib/bot-face-body.ts", type: "registry:lib" },
+      { path: "lib/bot-face-contour.ts", type: "registry:lib" },
       { path: "lib/bot-face-eye-morph.ts", type: "registry:lib" },
+      { path: "lib/bot-face-marks.ts", type: "registry:lib" },
       { path: "lib/bot-face-session.ts", type: "registry:lib" },
       { path: "hooks/use-bot-face-state.ts", type: "registry:hook" },
     ],
@@ -597,11 +616,15 @@ export const contentItems: Registry["items"] = [
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "@rn-primitives/hooks",
+      "class-variance-authority",
       "cn",
+      "react-native-reanimated",
       "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/collapsible",
+      "@fabricator/feedback",
+      "@fabricator/motion",
       "@fabricator/spinner",
       "@fabricator/text",
     ],
@@ -615,18 +638,16 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Tool Call",
     description:
-      "A tool an agent ran, as a line in the reply: its work in words that pulse while it runs, the tool's name, its status and a live duration, then its arguments, streamed output, nested calls or a question for the person in a body that folds away on success. Failures stay open with Retry; consecutive calls group under one line.",
+      "A tool an agent ran, as a sentence in the reply: its work in words that pulse while it runs, then what came of it. The tool's name, its time, its arguments, streamed output, nested calls or a question for the person wait behind the line, and a failure is one red word. Consecutive calls share one line that opens onto a list.",
     dependencies: [
       "class-variance-authority",
       "@fabricator-ui/icons-react-native",
       "cn",
       "react-native-reanimated",
-      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/agent-status",
       "@fabricator/button",
-      "@fabricator/motion",
       "@fabricator/skeleton",
       "@fabricator/syntax-highlight",
       "@fabricator/text",
@@ -659,12 +680,13 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Reasoning",
     description:
-      'A model\'s thinking as one Trace line: "Thinking", or the newest summary\'s title, pulsing and ticking while it streams through Markdown, then "Thought for 8s" folded away. Hidden thinking keeps its line and says so.',
-    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+      'A model\'s thinking as one line in the reply: "Thinking", or the newest summary\'s title, pulsing while it streams, then "Thought for 8s" in the same place. The thinking waits behind the line, through Markdown, and only the person opens it. Hidden thinking keeps its line and has nothing to open.',
+    dependencies: ["class-variance-authority", "cn", "react-native-reanimated"],
     registryDependencies: [
       "@fabricator/agent-status",
       "@fabricator/markdown",
-      "@fabricator/trace",
+      "@fabricator/skeleton",
+      "@fabricator/text",
     ],
     files: [
       { path: "ui/reasoning.tsx", type: "registry:ui" },
@@ -678,12 +700,13 @@ export const contentItems: Registry["items"] = [
     title: "Chat Component",
     description:
       "The app's own components in a chat: a definition names a tool or data part, its input schema and where it shows, and a renderer draws it in every state of the call. Thread and Chain of Thought draw matching calls through it, with a line of text wherever it can't render. On a phone it opens in a sheet or full screen.",
-    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+    dependencies: ["cn", "react-native-reanimated"],
     registryDependencies: [
       "@fabricator/agent-status",
       "@fabricator/button",
       "@fabricator/sheet",
-      "@fabricator/trace",
+      "@fabricator/skeleton",
+      "@fabricator/text",
     ],
     files: [
       { path: "ui/chat-component.tsx", type: "registry:ui" },
@@ -720,7 +743,7 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Artifact",
     description:
-      'The frame a chat component draws in: a card named by its title, whose header reads the call\'s state ("Queued · 2nd in line", "Rendering · 40%"), a pager across versions, the panel and full screen, a body that keeps its size while the work runs, follow-ups, and a notice for failure, denial or a stop.',
+      "The frame a chat component draws in, named by its title: a pager across versions, the panel and full screen, follow-ups, and a content box that keeps one size from the first moment to the last. While there is nothing to draw, the box says why in its middle: its place in line, how far it is, or what failed, with Try again. A picture is its own surface; the rest sits on a card.",
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "cn",
@@ -741,8 +764,13 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Chain of Thought",
     description:
-      'One reply\'s work as a Trace that opens onto a rail: the header narrates while the agent works ("Reading chat-input.tsx", "Waiting for your approval") and sums it up after ("Worked for 2m 14s · read 4 files"). The rail holds Reasoning, Tool Calls, File Diffs, plans, sources, narration, notices, sub-agents and the app\'s own steps.',
-    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+      'One reply\'s work as lines in the reply. The turn\'s own line reads "Working for 7s", then "Worked for 7s" in the same place, and folds what\'s under it: a line per kind of work ("Explored 2 files, 1 search", "Edited composer.tsx +6 −2") with what the agent says between them as normal text. The list only grows at its end, so nothing already written moves; each line opens onto its files, diffs, output or sources.',
+    dependencies: [
+      "class-variance-authority",
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-reanimated",
+    ],
     registryDependencies: [
       "@fabricator/agent-status",
       "@fabricator/button",
@@ -750,10 +778,13 @@ export const contentItems: Registry["items"] = [
       "@fabricator/citation",
       "@fabricator/file-diff",
       "@fabricator/markdown",
+      "@fabricator/message",
+      "@fabricator/motion",
       "@fabricator/reasoning",
+      "@fabricator/skeleton",
+      "@fabricator/text",
       "@fabricator/todo-list",
       "@fabricator/tool-call",
-      "@fabricator/trace",
     ],
     files: [
       { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
@@ -766,21 +797,30 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Thread",
     description:
-      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input under it. Edits and retries keep versions with a pager, messages typed while a reply runs queue, and approvals and questions take the composer's place. On a phone an edit happens in the composer.",
-    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input under it. Edits and retries keep versions with a pager. Approvals and questions wait at the end of the reply, or are answered in words in the composer. One line over the composer says what is happening now and opens onto the plan and the queue. On a phone an edit happens in the composer.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-svg",
+      "uniwind@^1.14.1",
+    ],
     registryDependencies: [
+      "@fabricator/agent-status",
       "@fabricator/button",
       "@fabricator/chain-of-thought",
       "@fabricator/chat-component",
       "@fabricator/chat-input",
       "@fabricator/citation",
+      "@fabricator/file-diff",
       "@fabricator/message",
       "@fabricator/message-actions",
       "@fabricator/message-response",
       "@fabricator/message-scroller",
+      "@fabricator/motion",
       "@fabricator/questionnaire",
       "@fabricator/sheet",
       "@fabricator/text",
+      "@fabricator/todo-list",
       "@fabricator/tool-approval",
     ],
     files: [
@@ -790,6 +830,26 @@ export const contentItems: Registry["items"] = [
       { path: "hooks/use-local-thread.ts", type: "registry:hook" },
     ],
     meta: docs("thread"),
+  },
+  {
+    name: "agent-chat",
+    type: "registry:ui",
+    title: "Agent Chat",
+    description:
+      "A coding agent's chat on the agent runtime: Claude Code, Codex, Antigravity, Grok Build or Cursor, each on the login made in its own CLI. Thread shows the agent's work, asks for approvals at the end of the reply and queues what's sent meanwhile; Chat Input holds the agent's commands, the context meter, and the agent and its permissions, chosen before the first message. Stop cancels the turn on the runtime.",
+    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+    registryDependencies: [
+      "@fabricator/agent-client",
+      "@fabricator/button",
+      "@fabricator/chat-input",
+      "@fabricator/context-window",
+      "@fabricator/model-picker",
+      "@fabricator/popover",
+      "@fabricator/text",
+      "@fabricator/thread",
+    ],
+    files: [{ path: "ui/agent-chat.tsx", type: "registry:ui" }],
+    meta: docs("agent-chat"),
   },
   {
     name: "thread-ai-sdk",
@@ -810,6 +870,26 @@ export const contentItems: Registry["items"] = [
     title: "Chain of Thought from the AI SDK",
     registryDependencies: ["@fabricator/chain-of-thought"],
     files: [{ path: "lib/chain-of-thought-ai-sdk.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-ui-message",
+    type: "registry:lib",
+    title: "Agent UI Message",
+    files: [{ path: "lib/agent-ui-message.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-client",
+    type: "registry:lib",
+    title: "Agent Client",
+    dependencies: ["ai@^7.1.21", "@ai-sdk/react@^4.0.217"],
+    registryDependencies: [
+      "@fabricator/thread-ai-sdk",
+      "@fabricator/agent-ui-message",
+    ],
+    files: [
+      { path: "lib/agent-client.ts", type: "registry:lib" },
+      { path: "hooks/use-agent-chat.ts", type: "registry:hook" },
+    ],
   },
   {
     name: "chain-of-thought-acp",
@@ -839,19 +919,15 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Tool Approval",
     description:
-      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line.",
-    dependencies: [
-      "class-variance-authority",
-      "@fabricator-ui/icons-react-native",
-      "cn",
-    ],
+      "An agent asks before it runs a tool: a small card with the question and what would run, then Allow once, with the ways to always allow in its menu, and Deny, with a reason when asked. Risky tools hold to allow. Once answered it is one line.",
+    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
     registryDependencies: [
       "@fabricator/agent-status",
-      "@fabricator/badge",
       "@fabricator/button",
       "@fabricator/collapsible",
       "@fabricator/dropdown-menu",
       "@fabricator/hold-button",
+      "@fabricator/input",
       "@fabricator/syntax-highlight",
       "@fabricator/text",
     ],
@@ -944,6 +1020,7 @@ export const contentItems: Registry["items"] = [
     ],
     registryDependencies: [
       "@fabricator/button",
+      "@fabricator/density",
       "@fabricator/skeleton",
       "@fabricator/spinner",
       "@fabricator/text",
@@ -969,7 +1046,11 @@ export const contentItems: Registry["items"] = [
       "cn",
       "expo-clipboard",
     ],
-    registryDependencies: ["@fabricator/button", "@fabricator/text"],
+    registryDependencies: [
+      "@fabricator/button",
+      "@fabricator/density",
+      "@fabricator/text",
+    ],
     files: [
       { path: "ui/message-actions.tsx", type: "registry:ui" },
       { path: "lib/message-actions-model.ts", type: "registry:lib" },
@@ -1011,14 +1092,15 @@ export const contentItems: Registry["items"] = [
     description:
       "A test run an agent started: passed, failed and skipped counts with a word beside each dot, a bar in status colours, a filter that opens on failures, and suites that open failures first with each message, stack and Open at line. A crashed run offers Run again; a run that passes folds to one line. Reads JUnit XML and Vitest JSON.",
     dependencies: [
-      "class-variance-authority",
       "@fabricator-ui/icons-react-native",
       "cn",
       "react-native-reanimated",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/agent-status",
       "@fabricator/button",
+      "@fabricator/motion",
       "@fabricator/skeleton",
       "@fabricator/syntax-highlight",
       "@fabricator/text",
@@ -1073,7 +1155,10 @@ export const contentItems: Registry["items"] = [
       "@fabricator/spinner-model",
       "@fabricator/text",
     ],
-    files: [{ path: "ui/spinner.tsx", type: "registry:ui" }],
+    files: [
+      { path: "ui/spinner.tsx", type: "registry:ui" },
+      { path: "lib/loading-label.tsx", type: "registry:lib" },
+    ],
     meta: docs("spinner"),
   },
   {

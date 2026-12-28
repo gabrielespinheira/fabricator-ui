@@ -179,4 +179,4 @@ All other props go to the root `<div>`.
 - Every row is also in a table hidden from sight, with its value and share, folded rows included.
 - With two or more slices the legend shows, so no slice is told apart by colour alone. Its items are toggle buttons with `aria-pressed`.
 - Text never takes a slice's colour: shares and values stay in the text colours, beside a coloured key or on a card-coloured pill.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend takes its room from `config`, so nothing moves when it lands.

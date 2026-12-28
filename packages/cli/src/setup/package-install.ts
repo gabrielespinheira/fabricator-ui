@@ -247,6 +247,20 @@ export function resolveVersion(directory: string, name: string) {
     .version
 }
 
+/** Whether an installed package exports `subpath`; undefined when it isn't here. */
+export function hasPackageExport(
+  directory: string,
+  name: string,
+  subpath: string
+) {
+  const file = installedManifestPath(directory, name)
+  if (!file) return undefined
+  const manifest = z
+    .object({ exports: z.record(z.string(), z.unknown()).optional() })
+    .parse(JSON.parse(readFileSync(file, "utf8")))
+  return Object.hasOwn(manifest.exports ?? {}, subpath)
+}
+
 const componentManifest = z.object({
   version: z.string(),
   exports: z.record(z.string(), z.unknown()),

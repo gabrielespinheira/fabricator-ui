@@ -1,7 +1,7 @@
 /* MARK: Empty */
 
 .cn-empty {
-  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) border-dashed border-border p-(--density-24);
+  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) border-dashed border-border p-(--density-gap-24);
 }
 
 .cn-empty-text {

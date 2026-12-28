@@ -5,13 +5,19 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { CopyButton } from "@/components/copy-button"
 import {
+  ROLE_LIGHTNESS_RANGE,
+  type RoleColor,
+  roleLightness,
   roleLiterals,
   roleMaxChroma,
-  roleToHex,
+  roleStrength,
 } from "@/registry/fabricator/color-roles"
 import {
   NEUTRAL_TINT,
-  SURFACE_MAX_CHROMA,
+  SURFACE_LIGHTNESS_RANGE,
+  surfaceLadder,
+  surfaceMaxChroma,
+  type SurfaceTint,
   tintToHex,
 } from "@/registry/fabricator/surface-tint"
 import { Slider } from "@/styles/base-fabricator/ui/slider"
@@ -32,15 +38,44 @@ export const HUE_TRACK = hueTrack(0, 360)
 
 /**
  * A role's strength track: its hue from neutral to the most it can hold, as
- * the primary fill. Pass the theme to draw that theme's fill.
+ * the primary fill. The neutral end differs between the themes.
  */
-export function roleStrengthTrack(hue: number, mode?: "light" | "dark") {
-  const stops = [0, 0.25, 0.5, 0.75, 1].map((share) => {
-    const color = { hue, chroma: share * roleMaxChroma(hue) }
-    return mode
-      ? roleLiterals("primary", mode, color).primary
-      : roleToHex(color)
+export function roleStrengthTrack(
+  color: RoleColor,
+  mode: "light" | "dark" = "light"
+) {
+  const lightness = roleLightness(color)
+  const max = roleMaxChroma(color.hue, lightness)
+  const stops = [0, 0.25, 0.5, 0.75, 1].map(
+    (share) =>
+      roleLiterals("primary", mode, {
+        hue: color.hue,
+        chroma: share * max,
+        lightness,
+      }).primary
+  )
+  return `linear-gradient(to right, ${stops.join(", ")})`
+}
+
+const LIGHTNESS_STOPS = 9
+
+/** A role's lightness track: its hue at its strength, from dark to light. */
+export function roleLightnessTrack(color: RoleColor) {
+  const strength = roleStrength(color)
+  const [from, to] = ROLE_LIGHTNESS_RANGE
+  const stops = Array.from({ length: LIGHTNESS_STOPS }, (_, index) => {
+    const l = from + ((to - from) * index) / (LIGHTNESS_STOPS - 1)
+    const chroma = strength * roleMaxChroma(color.hue, l)
+    return `oklch(${l.toFixed(3)} ${chroma.toFixed(4)} ${color.hue})`
   })
+  return `linear-gradient(to right, ${stops.join(", ")})`
+}
+
+/** A page's lightness track: the surface's tint from its darkest to lightest. */
+export function pageTrack(mode: "light" | "dark", surface: SurfaceTint) {
+  const stops = SURFACE_LIGHTNESS_RANGE[mode].map(
+    (page) => surfaceLadder(mode, { ...surface, [mode]: page })[0]
+  )
   return `linear-gradient(to right, ${stops.join(", ")})`
 }
 
@@ -48,7 +83,7 @@ export function roleStrengthTrack(hue: number, mode?: "light" | "dark") {
 export function surfaceStrengthTrack(hue: number) {
   return `linear-gradient(to right, ${tintToHex(NEUTRAL_TINT)}, ${tintToHex({
     hue,
-    chroma: SURFACE_MAX_CHROMA,
+    chroma: surfaceMaxChroma(hue),
   })})`
 }
 
@@ -124,7 +159,10 @@ export function CssFigure({ caption, css }: { caption: string; css: string }) {
         {caption}
       </figcaption>
       <CopyButton value={css} className="top-1.5" />
-      <pre className="no-scrollbar overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-code-foreground">
+      <pre
+        tabIndex={0}
+        className="no-scrollbar overflow-x-auto p-4 font-mono type-code text-code-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+      >
         <code>{css}</code>
       </pre>
     </figure>

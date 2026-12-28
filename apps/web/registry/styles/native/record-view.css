@@ -47,7 +47,7 @@
 }
 
 .cn-record-view-content {
-  @apply mx-auto w-full max-w-5xl gap-(--density-16) px-(--density-16) pt-(--density-4) pb-(--density-24);
+  @apply mx-auto w-full max-w-5xl gap-(--density-16) px-(--density-16) pt-(--density-4) pb-(--density-gap-24);
 }
 
 /* The focal point, at the start edge of the rows below. */
@@ -60,7 +60,7 @@
 }
 
 .cn-record-view-columns {
-  @apply gap-(--density-24) data-[columns=true]:gap-(--density-48);
+  @apply gap-(--density-gap-24) data-[columns=true]:gap-(--density-gap-48);
 }
 
 .cn-record-view-aside {
@@ -68,7 +68,7 @@
 }
 
 .cn-record-view-main {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 .cn-record-view-section {
@@ -83,12 +83,14 @@
   @apply gap-(--density-8) px-(--density-16) pt-(--density-8) pb-(--density-16);
 }
 
+/* Rows on the properties' own pitch, so the fields land where they were
+     drawn. */
 .cn-record-view-state {
-  @apply gap-(--density-12) pt-(--density-4);
+  @apply gap-px;
 }
 
 .cn-record-view-skeleton {
-  @apply gap-(--density-24);
+  @apply h-(--density-32) gap-(--density-gap-24);
 }
 
 .cn-record-view-skeleton-label {
@@ -104,7 +106,7 @@
 }
 
 .cn-record-view-message {
-  @apply gap-(--density-8) py-(--density-48);
+  @apply gap-(--density-8) py-(--density-gap-48);
 }
 
 .cn-record-view-message-title {

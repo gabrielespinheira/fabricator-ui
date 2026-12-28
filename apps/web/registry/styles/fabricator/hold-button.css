@@ -19,7 +19,7 @@
 /* Sizes pin a density, as the button's do; the default follows the
      region. Icons take the density's icon size. */
 .cn-hold-button-size-sm {
-  @apply density-compact [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply control-sm [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-hold-button-size-default {
@@ -27,7 +27,7 @@
 }
 
 .cn-hold-button-size-lg {
-  @apply density-spacious [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply control-lg [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-hold-button-label {

@@ -200,7 +200,7 @@ export function ChainOfThoughtDemo() {
   const isDone = run.status === "success"
 
   return (
-    <div className="flex w-full max-w-lg flex-col items-start gap-3">
+    <div className="flex w-full max-w-lg flex-col items-start gap-(--density-gap-12)">
       <ChainOfThought className="w-full" run={run} />
       {answering ? (
         <MessageResponse streaming={!isDone}>{answer}</MessageResponse>

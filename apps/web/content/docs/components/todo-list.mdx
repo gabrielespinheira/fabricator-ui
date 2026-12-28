@@ -6,7 +6,7 @@ component: true
 
 <ComponentPreview name="todo-list-demo" previewClassName="h-auto" />
 
-A todo list shows the agent's plan for this run: what's done, what it's on and what's left. Folded, it's one row: a ring that fills like a pie as tasks finish, the title, the task the agent is on ("Porting the change to React Native") and "3 of 5". Open, each task's mark moves from a ring to a spinner to a check, and the current task is lit and shimmers by its active form. Finished tasks step back to grey, and only a cancelled task is struck through. There's no percentage, since tasks aren't equal in size. The list never reorders. When every task is done it folds to "Plan done · 5 of 5 · 3m 12s".
+A todo list shows the agent's plan for this run: what's done, what it's on and what's left. In a message it's a plain list, with `variant="plain"`: a mark and a name per task. On its own it's a card that folds. Folded, it's one row: a ring that fills like a pie as tasks finish, the title, the task the agent is on ("Porting the change to React Native") and "3 of 5". Open, each task's mark moves from a ring to a spinner to a check, and the current task shimmers by its active form. Finished tasks step back to grey, and only a cancelled task is struck through. There's no percentage, since tasks aren't equal in size. The list never reorders. When every task is done the card folds to "Plan done · 5 of 5 · 3m 12s".
 
 Todo List is part of the Fabricator style. It's built on HTML, so the same component ships for every base.
 
@@ -73,6 +73,8 @@ import { TodoList } from "@/components/ui/todo-list"
 ```
 
 `items` takes the shape the Claude Agent SDK's `TodoWrite` tool and the AI SDK's todo tools send: `content`, `status` (`pending`, `in_progress`, `completed`, `cancelled`, `failed`) and the `activeForm` shown while a task runs. Pass the latest list as it arrives; an `id` keeps a task's place when its words change.
+
+In a chat, [Thread](/docs/components/thread) keeps the plan on the line over its composer and opens the plain list from there, so a reply doesn't need the card.
 
 ## Composition
 

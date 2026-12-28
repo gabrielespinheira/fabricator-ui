@@ -10,7 +10,7 @@ const fields = [
 
 export function InputNumberSteppers() {
   return (
-    <div className="grid w-full max-w-sm grid-cols-2 gap-x-4 gap-y-6">
+    <div className="grid w-full max-w-sm grid-cols-2 gap-x-(--density-gap-16) gap-y-(--density-gap-24)">
       {fields.map((field) => (
         <Field key={field.id}>
           <FieldLabel htmlFor={`input-number-steppers-${field.id}`}>

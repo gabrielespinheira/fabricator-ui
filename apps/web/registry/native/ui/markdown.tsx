@@ -607,6 +607,8 @@ function MarkdownBlock({
         </MarkdownTextScope>
       )
     }
+    // A callout reads as a quote until native draws its own.
+    case "callout":
     case "quote":
       return (
         <View
@@ -649,12 +651,7 @@ function MarkdownBlock({
           data-size={size}
           className="cn-markdown-raw-block"
         >
-          <TextStyle
-            className={cn(
-              markdownSmallTextVariants({ size }),
-              "cn-markdown-raw-block-text"
-            )}
-          >
+          <TextStyle className="cn-markdown-raw-block-text">
             <MarkdownText selectable>{getRunsText(block.content)}</MarkdownText>
           </TextStyle>
         </View>

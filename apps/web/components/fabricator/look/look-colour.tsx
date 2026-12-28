@@ -14,12 +14,16 @@ import { useHydrated } from "@/hooks/use-hydrated"
 import {
   GradientSlider,
   HUE_TRACK,
+  roleLightnessTrack,
   roleStrengthTrack,
   SliderRow,
   surfaceStrengthTrack,
 } from "@/components/foundations/picker-parts"
 import {
   normalizeRoleColor,
+  ROLE_LIGHTNESS_RANGE,
+  type RoleColor,
+  roleLightness,
   roleMaxChroma,
   roleStrength,
   sameRoleColor,
@@ -27,7 +31,8 @@ import {
 import {
   normalizeTint,
   sameTint,
-  SURFACE_MAX_CHROMA,
+  surfaceMaxChroma,
+  type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
 import {
   FluidHoverHighlight,
@@ -57,6 +62,7 @@ const SWATCH_CLASS_NAME = "h-(--density-40) w-full"
 // Where Custom starts from a neutral choice, so the sliders move something.
 const CUSTOM_HUE = 260
 const CUSTOM_STRENGTH = 0.6
+const CUSTOM_LIGHTNESS = 0.56
 
 /**
  * One choice from a row of swatches, with one highlight gliding between
@@ -165,9 +171,12 @@ function CustomSwatch({
   )
 }
 
+const single = (value: number | readonly number[]) =>
+  typeof value === "number" ? value : value[0]
+
 /**
- * Hue and strength, the same two numbers the Colors page sets. They open
- * under the swatches while Custom is chosen.
+ * Hue and strength, and a role's lightness: the numbers the Colors page sets.
+ * They open under the swatches while Custom is chosen.
  */
 function CustomSliders({
   label,
@@ -175,6 +184,7 @@ function CustomSliders({
   hue,
   strength,
   strengthTrack,
+  lightness,
   onHueChange,
   onStrengthChange,
 }: {
@@ -184,6 +194,11 @@ function CustomSliders({
   /** From 0 to 1. */
   strength: number
   strengthTrack: string
+  lightness?: {
+    value: number
+    track: string
+    onChange: (lightness: number) => void
+  }
   onHueChange: (hue: number) => void
   onStrengthChange: (strength: number) => void
 }) {
@@ -207,9 +222,7 @@ function CustomSliders({
                 min={0}
                 max={359}
                 step={1}
-                onValueChange={(value) =>
-                  onHueChange(Array.isArray(value) ? value[0] : value)
-                }
+                onValueChange={(value) => onHueChange(single(value))}
                 track={HUE_TRACK}
               />
             )}
@@ -222,15 +235,31 @@ function CustomSliders({
                 min={0}
                 max={100}
                 step={1}
-                onValueChange={(value) =>
-                  onStrengthChange(
-                    (Array.isArray(value) ? value[0] : value) / 100
-                  )
-                }
+                onValueChange={(value) => onStrengthChange(single(value) / 100)}
                 track={strengthTrack}
               />
             )}
           </SliderRow>
+          {lightness ? (
+            <SliderRow
+              label="Lightness"
+              value={`${Math.round(lightness.value * 100)}%`}
+            >
+              {(labelId) => (
+                <GradientSlider
+                  aria-labelledby={labelId}
+                  value={[Math.round(lightness.value * 100)]}
+                  min={ROLE_LIGHTNESS_RANGE[0] * 100}
+                  max={ROLE_LIGHTNESS_RANGE[1] * 100}
+                  step={1}
+                  onValueChange={(value) =>
+                    lightness.onChange(single(value) / 100)
+                  }
+                  track={lightness.track}
+                />
+              )}
+            </SliderRow>
+          ) : null}
         </div>
       </div>
     </div>
@@ -251,9 +280,10 @@ const SURFACE_OPTIONS = SURFACE_PRESETS.map(({ value, label, tint }) => ({
 }))
 
 /**
- * The primary colour: the presets, or Custom with any hue and a strength. The
- * role keeps its own lightness, so every fill and state stays readable in
- * both themes; strength is a share of the most chroma the hue can hold.
+ * The primary colour: the presets, or Custom with any hue, strength and
+ * lightness. The fill is that colour in both themes, and its label turns white
+ * or black to stay readable; strength is a share of the most chroma the hue
+ * can hold at that lightness.
  */
 export function PrimaryField() {
   const [colors, setColors] = useSiteSetting("colors")
@@ -269,8 +299,25 @@ export function PrimaryField() {
   const isHydrated = useHydrated()
   const mode = isHydrated && resolvedTheme === "dark" ? "dark" : "light"
 
-  function setPrimary(next: { hue: number; chroma: number }) {
+  function setPrimary(next: RoleColor) {
     setColors({ ...colors, primary: normalizeRoleColor("primary", next) })
+  }
+
+  /** Moves one slider; strength holds, as each hue and lightness has its own maximum. */
+  function setCustom({
+    hue = color.hue,
+    share = strength,
+    lightness = roleLightness(color),
+  }: {
+    hue?: number
+    share?: number
+    lightness?: number
+  }) {
+    setPrimary({
+      hue,
+      chroma: share * roleMaxChroma(hue, lightness),
+      lightness,
+    })
   }
 
   return (
@@ -296,8 +343,11 @@ export function PrimaryField() {
           onClick={() => {
             setIsCustom(true)
             if (strength > 0) return
-            const hue = color.hue || CUSTOM_HUE
-            setPrimary({ hue, chroma: CUSTOM_STRENGTH * roleMaxChroma(hue) })
+            setCustom({
+              hue: color.hue || CUSTOM_HUE,
+              share: CUSTOM_STRENGTH,
+              lightness: CUSTOM_LIGHTNESS,
+            })
           }}
         />
       </SwatchGroup>
@@ -306,17 +356,14 @@ export function PrimaryField() {
         isOpen={isCustom || !preset}
         hue={color.hue}
         strength={strength}
-        strengthTrack={roleStrengthTrack(color.hue, mode)}
-        // Strength holds as the hue moves: each hue has its own maximum.
-        onHueChange={(hue) =>
-          setPrimary({ hue, chroma: strength * roleMaxChroma(hue) })
-        }
-        onStrengthChange={(share) =>
-          setPrimary({
-            hue: color.hue,
-            chroma: share * roleMaxChroma(color.hue),
-          })
-        }
+        strengthTrack={roleStrengthTrack(color, mode)}
+        lightness={{
+          value: roleLightness(color),
+          track: roleLightnessTrack(color),
+          onChange: (lightness) => setCustom({ lightness }),
+        }}
+        onHueChange={(hue) => setCustom({ hue })}
+        onStrengthChange={(share) => setCustom({ share })}
       />
     </LookField>
   )
@@ -328,8 +375,15 @@ export function SurfaceField() {
   const preset = SURFACE_PRESETS.find(({ tint }) => sameTint(tint, surface))
   const [isCustom, setIsCustom] = React.useState(!preset)
 
-  function setTint(next: { hue: number; chroma: number }) {
+  const strength = surface.chroma / surfaceMaxChroma(surface.hue)
+
+  function setTint(next: SurfaceTint) {
     setSurface(normalizeTint(next))
+  }
+
+  // The pages keep their lightness; strength holds, as some hues tint more.
+  function setCustom({ hue = surface.hue, share = strength }) {
+    setTint({ ...surface, hue, chroma: share * surfaceMaxChroma(hue) })
   }
 
   return (
@@ -355,9 +409,9 @@ export function SurfaceField() {
           onClick={() => {
             setIsCustom(true)
             if (surface.chroma > 0) return
-            setTint({
+            setCustom({
               hue: surface.hue || CUSTOM_HUE,
-              chroma: CUSTOM_STRENGTH * SURFACE_MAX_CHROMA,
+              share: CUSTOM_STRENGTH,
             })
           }}
         />
@@ -366,12 +420,10 @@ export function SurfaceField() {
         label="Custom surface tint"
         isOpen={isCustom || !preset}
         hue={surface.hue}
-        strength={surface.chroma / SURFACE_MAX_CHROMA}
+        strength={strength}
         strengthTrack={surfaceStrengthTrack(surface.hue)}
-        onHueChange={(hue) => setTint({ ...surface, hue })}
-        onStrengthChange={(share) =>
-          setTint({ ...surface, chroma: share * SURFACE_MAX_CHROMA })
-        }
+        onHueChange={(hue) => setCustom({ hue })}
+        onStrengthChange={(share) => setCustom({ share })}
       />
     </LookField>
   )
@@ -402,48 +454,5 @@ export function ThemeField() {
         options={THEMES}
       />
     </LookField>
-  )
-}
-
-/** Primary, surface and theme. Renders after hydration: the settings live in localStorage. */
-export function LookColourFields() {
-  return (
-    <>
-      <PrimaryField />
-      <SurfaceField />
-      <ThemeField />
-    </>
-  )
-}
-
-/** The colour fields' shape while the settings load. */
-export function LookColourPlaceholder() {
-  return (
-    <>
-      {/* The closed sliders below each row still take the field's gap. */}
-      <LookField label="Primary">
-        <SwatchPlaceholder count={11} />
-        <span aria-hidden="true" />
-      </LookField>
-      <LookField label="Surface">
-        <SwatchPlaceholder count={9} />
-        <span aria-hidden="true" />
-      </LookField>
-      <LookField label="Theme">
-        <span aria-hidden="true" className="block h-9 rounded-lg bg-active" />
-      </LookField>
-    </>
-  )
-}
-
-function SwatchPlaceholder({ count }: { count: number }) {
-  return (
-    <div aria-hidden="true" className={SWATCH_GROUP_CLASS_NAME}>
-      {Array.from({ length: count }, (_, index) => (
-        <span key={index} className="h-(--density-40) p-(--density-4)">
-          <span className="block size-full rounded-(--radius-inner) bg-active" />
-        </span>
-      ))}
-    </div>
   )
 }

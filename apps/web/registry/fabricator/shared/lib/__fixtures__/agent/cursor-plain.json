@@ -1,0 +1,23 @@
+{
+ "agent": "cursor",
+ "prompt": "Reply with exactly five words about notes.",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 2077,
+     "chunk": {
+      "type": "error",
+      "errorText": "Error: ACP session initialization failed: Authentication required"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -19,7 +19,7 @@ export function InputNumberForm() {
             defaultValue="Fabricator Pro seat"
           />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-(--density-gap-16)">
           <Field>
             <FieldLabel htmlFor="input-number-form-price">Price</FieldLabel>
             <Input
@@ -47,7 +47,7 @@ export function InputNumberForm() {
             />
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-(--density-gap-16)">
           <Field>
             <FieldLabel htmlFor="input-number-form-sku">SKU</FieldLabel>
             <Input

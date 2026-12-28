@@ -14,7 +14,7 @@ const SHEET_SIDES = ["top", "right", "bottom", "left"] as const
 
 export default function SheetSide() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-(--density-gap-8)">
       {SHEET_SIDES.map((side) => (
         <Sheet key={side}>
           <SheetTrigger

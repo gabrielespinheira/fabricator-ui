@@ -252,6 +252,34 @@ const COLUMN_DEFAULTS: Record<DataTableColumnType, ColumnTypeDefaults> = {
   boolean: { size: 124, minSize: 80, align: "center", sortDescFirst: false },
 }
 
+/** Types whose text has no usual length, so they take more of the room. */
+const OPEN_ENDED_TYPES: ReadonlySet<DataTableColumnType> = new Set([
+  "text",
+  "email",
+  "link",
+  "tags",
+])
+
+/**
+ * How the room left over in the table is shared between its columns: the
+ * fraction each one adds to its own size. A column grows by its size, three
+ * times as fast when its text is open-ended; one that is `fixed` (a checkbox
+ * column, or a width someone chose) stays as it is.
+ */
+export function getColumnShares(
+  columns: readonly {
+    size: number
+    type?: DataTableColumnType
+    fixed: boolean
+  }[]
+): number[] {
+  const weights = columns.map(({ size, type = "text", fixed }) =>
+    fixed ? 0 : size * (OPEN_ENDED_TYPES.has(type) ? 3 : 1)
+  )
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  return weights.map((weight) => (total > 0 ? weight / total : 0))
+}
+
 /** Width, minimum width, alignment and first sort direction for a type. */
 export function getColumnTypeDefaults(
   type: DataTableColumnType

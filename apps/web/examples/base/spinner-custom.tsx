@@ -2,7 +2,7 @@ import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function SpinnerCustom() {
   return (
-    <div className="flex items-center gap-8">
+    <div className="flex items-center gap-(--density-gap-32)">
       <Spinner
         variant="ripple"
         speed={0.6}

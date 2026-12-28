@@ -29,12 +29,12 @@ const TILES = [
 export function BlueprintDemo() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="@container flex w-full flex-col items-center gap-6 py-6 @lg:gap-8 @lg:py-12">
+    <div className="@container flex w-full flex-col items-center gap-(--density-gap-24) py-6 @lg:gap-(--density-gap-32) @lg:py-12">
       <BlueprintGroup
         key={run}
-        className="flex w-full flex-col items-center gap-6 @lg:gap-10"
+        className="flex w-full flex-col items-center gap-(--density-gap-24) @lg:gap-(--density-gap-40)"
       >
-        <div className="grid w-full max-w-lg grid-cols-4 gap-3 @lg:gap-8">
+        <div className="grid w-full max-w-lg grid-cols-4 gap-(--density-gap-12) @lg:gap-(--density-gap-32)">
           {TILES.map(({ label, icon: Icon }) => (
             <Blueprint
               key={label}
@@ -60,7 +60,7 @@ export function BlueprintDemo() {
                 They get access to every project in this workspace.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-2">
+            <CardContent className="flex flex-col gap-(--density-gap-8)">
               <Label htmlFor="blueprint-demo-email">Email</Label>
               <Input
                 id="blueprint-demo-email"
@@ -68,7 +68,7 @@ export function BlueprintDemo() {
                 placeholder="name@company.com"
               />
             </CardContent>
-            <CardFooter className="justify-end gap-2">
+            <CardFooter className="justify-end gap-(--density-gap-8)">
               <Button variant="ghost">Cancel</Button>
               <Button>Send invite</Button>
             </CardFooter>

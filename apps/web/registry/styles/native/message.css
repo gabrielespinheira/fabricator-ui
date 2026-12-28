@@ -59,7 +59,7 @@
   @apply gap-1 data-[align=end]:self-end;
 }
 
-/* The website's bubble: the surface corner (continuous in Squircle), and
+/* The website's bubble: the surface corner, and
      the corners shared with a neighbour from the same sender, on the side
      the bubble hangs from, tightened to a mark. */
 .cn-message-bubble-content {

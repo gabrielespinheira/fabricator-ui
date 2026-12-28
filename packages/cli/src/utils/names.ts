@@ -2,6 +2,9 @@ import { fabricatorItemUrl, isUrl } from "./urls"
 
 export const NAMESPACE = "@fabricator"
 
+/** The registry's `icons` param for icons that draw the theme's style. */
+export const THEMED_ICONS = "fabricator-themed"
+
 /**
  * A bare name is a plain item name such as `button`: no namespace, no path
  * separators, not a URL and not a local `.json` file. shadcn resolves bare

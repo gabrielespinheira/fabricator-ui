@@ -65,9 +65,36 @@ describe("agent session mapping", () => {
       "listening"
     )
   })
+  it("shows what kind of work it is when the session says so", () => {
+    for (const activity of [
+      "searching",
+      "reading",
+      "writing",
+      "waiting",
+    ] as const)
+      expect(getBotFaceState(snapshot(1, { activity }))).toBe(activity)
+  })
 })
 
 describe("session presentation", () => {
+  it("steadies every kind of busy, so a burst of short tools doesn't flicker", () => {
+    let session = createBotFaceSession(snapshot(1, { activity: "reading" }), 0)
+    for (const [index, activity] of (
+      ["searching", "reading", "searching", "writing"] as const
+    ).entries())
+      session = updateBotFaceSession(
+        session,
+        snapshot(index + 2, { activity }),
+        40 * (index + 1)
+      )
+    expect(session.state).toBe("reading")
+    session = updateBotFaceSession(
+      session,
+      snapshot(6, { activity: "writing" }),
+      400
+    )
+    expect(session.state).toBe("writing")
+  })
   it("suppresses short idle gaps and coalesces busy changes without starving on token updates", () => {
     let session = createBotFaceSession(snapshot(1), 0)
     session = updateBotFaceSession(
@@ -116,24 +143,27 @@ describe("session presentation", () => {
     let session = createBotFaceSession(snapshot(1), 0)
     session = updateBotFaceSession(session, success, 100)
     expect(session.state).toBe("happy")
-    session = updateBotFaceSession(session, success, 850)
+    // The cheer has time to land before the face calms down.
+    session = updateBotFaceSession(session, success, 1800)
+    expect(session.state).toBe("happy")
+    session = updateBotFaceSession(session, success, 1900)
     expect(session.state).toBe("idle")
     session = updateBotFaceSession(
       session,
       snapshot(3, { lifecycle: "succeeded" }),
-      900
+      1910
     )
     expect(session.state).toBe("idle")
     session = updateBotFaceSession(
       session,
       snapshot(4, { runId: "run-2" }),
-      910
+      1920
     )
     expect(session.state).toBe("working")
     session = updateBotFaceSession(
       session,
       snapshot(2, { lifecycle: "succeeded" }),
-      920
+      1930
     )
     expect(session.state).toBe("working")
   })

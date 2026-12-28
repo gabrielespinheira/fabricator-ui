@@ -2,9 +2,9 @@ import fs from "node:fs"
 import path from "node:path"
 import { Command } from "commander"
 
+import { exitLike, runRegistry } from "../registry/run"
 import { ensureRegistry, readComponentsJson } from "../utils/config"
 import { highlight, logger } from "../utils/logger"
-import { exitLike, runShadcn } from "../utils/shadcn"
 import { fabricatorRegistryTemplate, getBaseUrl } from "../utils/urls"
 import { fail, promptSelect, resolveCwd } from "./shared"
 
@@ -180,7 +180,7 @@ export function createMcpCommand(): Command {
       try {
         // stdout is the MCP transport: never echo anything before the server starts.
         exitLike(
-          await runShadcn(["mcp", "--cwd", resolveCwd(options.cwd)], {
+          await runRegistry(["mcp", "--cwd", resolveCwd(options.cwd)], {
             echo: false,
           })
         )

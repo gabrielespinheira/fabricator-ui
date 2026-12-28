@@ -1,5 +1,5 @@
 import "server-only"
-import { registryItemSchema } from "shadcn/schema"
+import { registryItemSchema } from "@fabricator-ui/setup/schema"
 
 import { type BaseName, BASES, getThemesForBaseColor } from "@/registry/config"
 import {

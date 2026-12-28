@@ -14,13 +14,13 @@
 }
 
 /* Code a component reports (a tool's output, a command, a stack trace): a
-     quiet well in caption mono, so it reads as part of the reply around it.
-     Copy waits in its corner. */
+     quiet well, so it reads as part of the reply around it. Copy waits in its
+     corner. */
 .cn-syntax-highlight-variant-well {
   @apply relative bg-muted;
 }
 
-/* The same caption mono with no fill and no inset, for code on a surface
+/* The same code with no fill and no inset, for code on a surface
      that already carries one (a value among a tool's details), so it lines
      up with the words beside it. Square, so the corner never clips the first
      characters. */
@@ -55,17 +55,19 @@
 }
 
 /* Each icon turns in from a quarter turn back and pops to size on the pop
-     spring, so the check lands with a bounce. Reduced motion only fades. */
+     spring, so the check lands with a bounce. The icon the button first
+     shows is simply there: the turn waits for the first copy
+     (data-swapped). Reduced motion only fades. */
 .cn-syntax-highlight-copy-icon {
-  @apply animate-in duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30 motion-reduce:zoom-in-100 motion-reduce:spin-in-0;
+  @apply duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30 [[data-swapped]>&]:animate-in;
 }
 
 /* The code scrolls both ways inside the panel and fades at the top and
-     bottom edges while there is more. 14px mono on a relaxed line height,
-     caption mono 10px in from a well's edges; wrapping breaks anywhere so a
+     bottom edges while there is more. Drawn in the code size, 10px
+     in from a well's edges; wrapping breaks anywhere so a
      long URL can't push the panel wider. */
 .cn-syntax-highlight-content {
-  @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 in-data-[variant=plain]:py-0 in-data-[variant=plain]:text-(length:--type-sm-size) in-data-[variant=plain]:leading-(--type-sm-leading) in-data-[variant=well]:py-(--density-10) in-data-[variant=well]:text-(length:--type-sm-size) in-data-[variant=well]:leading-(--type-sm-leading) data-wrap:whitespace-pre-wrap;
+  @apply scroll-fade-y py-(--density-12) font-mono type-code focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 in-data-[variant=plain]:py-0 in-data-[variant=well]:py-(--density-10) data-wrap:whitespace-pre-wrap;
 }
 
 .cn-syntax-highlight-code {
@@ -79,7 +81,7 @@
      its corner, the first line ends before the button. Plain code drops the
      edge and the inset. */
 .cn-syntax-highlight-line {
-  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) in-data-[variant=plain]:border-s-0 in-data-[variant=plain]:ps-0 in-data-[variant=plain]:pe-0 data-highlighted:border-foreground/40 data-highlighted:bg-active data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12 [[data-variant=well]:has(>[data-slot=syntax-highlight-copy])_&:first-child]:pe-(--density-40);
+  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) in-data-[variant=plain]:border-s-0 in-data-[variant=plain]:ps-0 in-data-[variant=plain]:pe-0 data-highlighted:border-foreground/40 data-highlighted:bg-active data-[diff=deleted]:border-destructive-mark data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success-mark data-[diff=inserted]:bg-success/12 [[data-variant=well]:has(>[data-slot=syntax-highlight-copy])_&:first-child]:pe-(--density-40);
 }
 
 /* Numbers sit in a column as wide as the last one, in the comment colour,
@@ -97,7 +99,7 @@
      It remounts with each character, so its delay restarts. Under reduced
      motion it appears without the fade or the breath. */
 .cn-syntax-highlight-caret {
-  @apply ms-px inline-block h-[1.1em] w-[0.55em] animate-pulse bg-foreground/50 align-text-bottom opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback [animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] motion-reduce:animate-none motion-reduce:duration-0 starting:opacity-0;
+  @apply ms-px inline-block h-[1.1em] w-[0.55em] animate-pulse bg-foreground/50 align-text-bottom opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback [animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] starting:opacity-0;
 }
 
 /* MARK: Syntax Highlight tokens */

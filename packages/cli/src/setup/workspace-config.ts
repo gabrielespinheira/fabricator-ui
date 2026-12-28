@@ -13,6 +13,8 @@ import { buildDevScripts } from "./tooling"
 const BABEL_RANGE = "^7.29.0"
 export const BUN_HOISTED_CONFIG = '[install]\nlinker = "hoisted"\n'
 
+export const REACT_TYPES_VERSION = "19.3.4"
+
 type RootPackage = Record<string, unknown> & {
   scripts?: Record<string, string>
   overrides?: Record<string, string>
@@ -56,7 +58,7 @@ export function getNativePeerPins(bundled: Record<string, unknown>) {
   )
 }
 
-/** The root of a monorepo with no web app, which shadcn's template can't make. */
+/** The root of a monorepo with no web app, for desktop and mobile projects. */
 export function buildWorkspaceRoot(name: string): RootPackage {
   return { name, private: true, workspaces: ["apps/*"] }
 }
@@ -109,6 +111,8 @@ export function buildRootPackage(
   return withPins(withScripts, packageManager, {
     react: mobileReact,
     "react-dom": mobileReact,
+    // Two copies of React's types refuse each other's refs.
+    ...(hasWebApp ? { "@types/react": REACT_TYPES_VERSION } : {}),
     "@babel/core": BABEL_RANGE,
   })
 }
@@ -159,6 +163,11 @@ export function buildNextWorkspaceTsconfig(current: unknown) {
       lib: WEB_TYPE_LIBRARIES,
     },
   }
+}
+
+/** A tsconfig's text, comments and all, with ES2022's library raised a year. */
+export function withEs2023Library(source: string) {
+  return source.replace(/("lib"\s*:\s*\[[^\]]*")ES2022(?=[".])/i, "$1ES2023")
 }
 
 const TYPESCRIPT_CONFIG_PACKAGE = "@workspace/typescript-config"

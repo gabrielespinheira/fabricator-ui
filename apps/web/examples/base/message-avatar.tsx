@@ -10,7 +10,7 @@ import {
 
 export function MessageAvatarDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-24) py-12">
       <Message>
         <MessageAvatar>
           <Avatar src="/avatars/03.png" alt="Olivia Martin" />

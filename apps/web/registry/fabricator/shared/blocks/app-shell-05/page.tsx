@@ -116,7 +116,7 @@ function MessageList({
             <button
               type="button"
               aria-pressed={selected ? isSelected : undefined}
-              className="flex w-full items-center gap-3 border-b px-4 py-3 text-start hover:bg-muted/50"
+              className="flex w-full items-center gap-(--density-gap-12) border-b px-(--density-gap-16) py-(--density-gap-12) text-start hover:bg-muted/50"
               onClick={() => {
                 if (selected) {
                   onToggle(item.id)
@@ -296,7 +296,7 @@ export default function Page() {
           <AppShellPanelClose />
           <AppShellPanelTitle>{open?.subject}</AppShellPanelTitle>
         </AppShellPanelHeader>
-        <AppShellPanelContent className="p-4">
+        <AppShellPanelContent className="p-(--density-gap-16)">
           From {open?.from}.
         </AppShellPanelContent>
       </AppShellPanel>

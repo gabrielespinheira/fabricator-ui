@@ -6,7 +6,7 @@ import {
   usesFabricatorIcons,
   withInstallFont,
 } from "./fabricator-init"
-import { DEFAULT_LOOK } from "./fabricator/look"
+import { DEFAULT_LOOK, type FabricatorLook } from "./fabricator/look"
 
 type Config = { iconLibrary: string; registries?: unknown }
 
@@ -154,7 +154,37 @@ describe("toFabricatorRegistryBase", () => {
       },
     })
     expect(base.cssVars?.theme?.["--font-heading"]).toBe("var(--font-ui)")
-    expect(base.cssVars?.light?.["font-tracking"]).toBe("0")
+    expect(base.cssVars?.light?.["font-fit"]).toBe("cap-height 0.7275")
+  })
+
+  it("tracks an installed Inter for its missing optical sizes", () => {
+    const light = (
+      dependencies: string[],
+      look: Partial<FabricatorLook> = {}
+    ) =>
+      toFabricatorRegistryBase(
+        {
+          ...payload,
+          cssVars: { light: {} as Record<string, string> },
+          registryDependencies: dependencies,
+        },
+        {
+          config: CONFIG,
+          palette: true,
+          look: { ...DEFAULT_LOOK, ...look },
+          siteUrl: SITE,
+        }
+      ).cssVars?.light ?? {}
+    expect(light(["font-inter"])["font-tracking"]).toBe("2")
+    // A heading in Inter over Geist takes the same factor, so needs no own.
+    const pairing = light(["font-geist", "font-heading-inter"], {
+      font: "geist",
+      fontHeading: "inter",
+    })
+    expect(pairing["font-tracking"]).toBe("2")
+    expect(pairing["font-heading-tracking"]).toBeUndefined()
+    // Any other shadcn font keeps the scale's tracking.
+    expect(light(["font-figtree"])["font-tracking"]).toBeUndefined()
   })
 
   it("applies a font-only payload's typefaces without the colours", () => {
@@ -184,7 +214,9 @@ describe("toFabricatorRegistryBase", () => {
       theme: { "--font-heading": "var(--font-ui)" },
       light: {
         "font-ui": "-apple-system, BlinkMacSystemFont, var(--font-sans)",
-        "font-heading-tracking": "0",
+        "font-fit": "cap-height 0.7275",
+        "font-tracking": "2",
+        "font-heading-tracking": "1",
       },
     })
     expect(pairing.css).toBeUndefined()

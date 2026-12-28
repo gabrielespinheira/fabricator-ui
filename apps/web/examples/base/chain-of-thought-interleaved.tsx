@@ -68,7 +68,7 @@ const RUN: ChainRun = createChainRun({
 export function ChainOfThoughtInterleaved() {
   const { segments = [] } = splitChainTurn(RUN, { narration: "interleaved" })
   return (
-    <div className="flex w-full max-w-lg flex-col gap-2">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-8)">
       {segments.map((segment) =>
         segment.type === "text" ? (
           <MessageResponse key={segment.id}>{segment.text}</MessageResponse>

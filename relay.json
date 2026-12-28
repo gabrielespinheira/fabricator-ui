@@ -1,22 +1,36 @@
 {
   "version": 1,
   "git": {
-    "development": "main"
-  },
-  "apps": {
-    "dev": {
-      "dev": "dev"
-    }
-  },
-  "checks": {
-    "lint": "check"
+    "development": "next",
+    "production": "main"
   },
   "sandbox": {
     "default": true
   },
-  "workflow": {
-    "ci": {
-      "kinds": ["lint", "typecheck", "test", "build"]
-    }
+  "pipeline": {
+    "setup": ["registry:build"],
+    "checks": [
+      "format:check",
+      "lint",
+      "typecheck",
+      "test",
+      "build",
+      "check-versions",
+      "rebrand:check",
+      "check-generated-output:registry:build",
+      "rebuild-icon-maps",
+      "build-component-packages",
+      "html-package",
+      "perf",
+      "native:parity"
+    ],
+    "release": [
+      { "script": "pack:npm", "runtime": "mac" },
+      { "script": "vercel:stage", "runtime": "mac" }
+    ],
+    "publish": [
+      { "npm": "dist/npm" },
+      { "script": "vercel:promote", "runtime": "mac" }
+    ]
   }
 }

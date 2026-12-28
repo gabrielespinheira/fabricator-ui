@@ -491,10 +491,38 @@ describe("quotes", () => {
     })
   })
 
-  it("keeps alerts and quotes holding other blocks raw", () => {
-    expect(parseFirst("> [!NOTE]\n> text")?.type).toBe("raw")
+  it("keeps quotes holding other blocks raw", () => {
     expect(parseFirst("> - a")?.type).toBe("raw")
     expect(parseFirst("> > nested")?.type).toBe("raw")
+  })
+})
+
+describe("callouts", () => {
+  it("reads GitHub alerts, whatever their case", () => {
+    expect(parseFirst("> [!NOTE]\n> **Read** this.")).toEqual({
+      type: "callout",
+      indent: 0,
+      content: [
+        { text: "Read", marks: [{ type: "bold" }] },
+        { text: " this." },
+      ],
+      attrs: { kind: "note" },
+    })
+    expect(parseFirst("> [!warning]\n> a\n>\n> b")).toMatchObject({
+      type: "callout",
+      content: [{ text: "a\n\nb" }],
+      attrs: { kind: "warning" },
+    })
+    expect(parseFirst("> [!TIP]")).toMatchObject({
+      type: "callout",
+      content: [],
+    })
+  })
+
+  it("keeps what isn't one of GitHub's five raw", () => {
+    expect(parseFirst("> [!ACME]\n> text")?.type).toBe("raw")
+    expect(parseFirst("> [!NOTE] same line")?.type).toBe("raw")
+    expect(parseFirst("> [!NOTE]\n> - a")?.type).toBe("raw")
   })
 })
 

@@ -18,9 +18,9 @@ export function InputToggleStates() {
   const someChecked = items.some(Boolean)
 
   return (
-    <div className="grid w-full max-w-md gap-6 sm:grid-cols-2">
+    <div className="grid w-full max-w-md gap-(--density-gap-24) sm:grid-cols-2">
       {(["checkbox", "radio", "switch"] as const).map((type) => (
-        <div key={type} className="flex flex-col gap-3">
+        <div key={type} className="flex flex-col gap-(--density-gap-12)">
           {states.map((state) => (
             <Field key={state.name} orientation="horizontal">
               <Input
@@ -39,7 +39,7 @@ export function InputToggleStates() {
           ))}
         </div>
       ))}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <Field orientation="horizontal">
           <Input
             type="checkbox"

@@ -7,6 +7,7 @@ import { Command } from "commander"
 import { z } from "zod"
 
 import pkg from "../../package.json" with { type: "json" }
+import { captureRegistry, exitLike, runRegistry } from "../registry/run"
 import { resolveVersion } from "../setup/package-install"
 import { writeSkill } from "../setup/skill"
 import { fetchLatestVersions } from "../update/npm-registry"
@@ -22,7 +23,6 @@ import { highlight, logger } from "../utils/logger"
 import { readPackageJson } from "../utils/native"
 import { detectPackageManager } from "../utils/package-manager"
 import { runLogged } from "../utils/process"
-import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
 import {
   findWorkspaceRoot,
   listPackageFolders,
@@ -92,7 +92,7 @@ function findPackageChecks(root: string): PackageCheck[] {
 }
 
 async function readInstalledItems(cwd: string) {
-  const info = await captureShadcn(["info", "--json", "--cwd", cwd])
+  const info = await captureRegistry(["info", "--json", "--cwd", cwd])
   if (info.code !== 0)
     throw new Error(`Couldn't read the components in ${cwd}.`)
   return parseInstalledItems(info.stdout)
@@ -210,7 +210,7 @@ async function update(names: string[], options: UpdateOptions) {
   }
   if (options.dryRun) {
     for (const { directory, items } of componentRuns) {
-      const result = await runShadcn(
+      const result = await runRegistry(
         buildComponentUpdateArgs(items, { cwd: directory, dryRun: true })
       )
       if (result.code !== 0 || result.signal) return exitLike(result)
@@ -240,7 +240,7 @@ async function update(names: string[], options: UpdateOptions) {
     })
   }
   for (const { directory, items } of componentRuns) {
-    const result = await runShadcn(
+    const result = await runRegistry(
       buildComponentUpdateArgs(items, { cwd: directory })
     )
     if (result.code !== 0 || result.signal) return exitLike(result)

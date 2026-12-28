@@ -15,7 +15,7 @@ import {
 
 export default function InputGroupIcon() {
   return (
-    <div className="grid w-full max-w-sm gap-6">
+    <div className="grid w-full max-w-sm gap-(--density-gap-24)">
       <InputGroup>
         <InputGroupInput placeholder="Search..." />
         <InputGroupAddon>

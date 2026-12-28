@@ -213,6 +213,8 @@ type AgentDisclosureProps = React.ComponentProps<"div"> & {
   status: AgentStatus
   /** Folds the body once the work finishes cleanly, unless opened by hand. */
   collapseOnComplete?: boolean
+  /** Opens the body when it turns true: the work needs the person. */
+  openWhen?: boolean
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -221,6 +223,7 @@ type AgentDisclosureProps = React.ComponentProps<"div"> & {
 function AgentDisclosure({
   status,
   collapseOnComplete = false,
+  openWhen = false,
   open,
   defaultOpen = true,
   onOpenChange,
@@ -252,6 +255,13 @@ function AgentDisclosure({
       setOpen(false)
     }
   }, [status, isOpen, collapseOnComplete, isOpenedByHand, setOpen])
+
+  const wantedOpenRef = React.useRef(openWhen)
+  React.useLayoutEffect(() => {
+    const wanted = wantedOpenRef.current
+    wantedOpenRef.current = openWhen
+    if (openWhen && !wanted && !isOpen) setOpen(true)
+  }, [openWhen, isOpen, setOpen])
 
   // Focus inside a body that folds moves to its header, never to the page.
   React.useLayoutEffect(() => {
@@ -310,11 +320,32 @@ function AgentDisclosureTrigger({
   )
 }
 
-/** The chevron that turns with the fold. */
+/**
+ * The chevron that turns with the fold. A card's points down from its far
+ * end; a line's (`direction="end"`) follows its words and points on.
+ */
 function AgentDisclosureChevron({
+  direction = "down",
   className,
   ...props
-}: React.ComponentProps<"svg">) {
+}: React.ComponentProps<"svg"> & { direction?: "down" | "end" }) {
+  if (direction === "end") {
+    return (
+      <IconPlaceholder
+        aria-hidden
+        className={cn(
+          "cn-agent-disclosure-chevron cn-agent-disclosure-chevron-end shrink-0",
+          className
+        )}
+        lucide="ChevronRightIcon"
+        tabler="IconChevronRight"
+        hugeicons="ArrowRight01Icon"
+        phosphor="CaretRightIcon"
+        remixicon="RiArrowRightSLine"
+        {...props}
+      />
+    )
+  }
   return (
     <IconPlaceholder
       aria-hidden

@@ -14,6 +14,7 @@ import {
   type EditorJson,
   type EditorMark,
   getBlockFingerprint,
+  getCalloutKind,
   getRunsText,
   hasMark,
   isSameMark,
@@ -800,6 +801,14 @@ function writeQuote(block: EditorBlock, lineEnding: string) {
   return lines.map((line) => (line === "" ? ">" : `> ${line}`)).join(lineEnding)
 }
 
+/** A callout as GitHub's alert: its kind on the first line of a quote. */
+function writeCallout(block: EditorBlock, lineEnding: string) {
+  const kind = getCalloutKind(block.attrs.kind).toUpperCase()
+  const head = `> [!${kind}]`
+  if (block.content.length === 0) return head
+  return head + lineEnding + writeQuote(block, lineEnding)
+}
+
 function getLongestFenceRun(text: string, character: string) {
   let longest = 0
   for (const line of text.split("\n")) {
@@ -964,6 +973,8 @@ function writeUncachedBlock(
       return writeHeading(block, lineEnding)
     case "quote":
       return writeQuote(block, lineEnding)
+    case "callout":
+      return writeCallout(block, lineEnding)
     case "code":
       return writeCode(block, context)
     case "divider":
@@ -1005,7 +1016,7 @@ function findLineEnding(document: EditorDocument) {
   if (frontmatter) return frontmatter[0]
   for (const { source } of document.blocks) {
     if (!source) continue
-    const match = newline.exec(source.before) ?? newline.exec(source.text)
+    const match = newline.exec(source.before ?? "") ?? newline.exec(source.text)
     if (match) return match[0]
   }
   return newline.exec(document.trailing ?? "")?.[0] ?? "\n"
@@ -1033,7 +1044,10 @@ function serializeMarkdown(
   for (const block of document.blocks) {
     const { source } = block
     if (source && getBlockFingerprint(block) === source.fingerprint) {
-      output += source.before + source.text
+      const before =
+        source.before ??
+        getDefaultBefore(block, context, getItemNumber(block, context.lists))
+      output += before + source.text
       if (isListBlock(block)) {
         recordSourceItem(block, source.text, context.lists)
       } else {
@@ -1046,9 +1060,7 @@ function serializeMarkdown(
       }
     } else {
       const number = getItemNumber(block, context.lists)
-      const before = source
-        ? source.before
-        : getDefaultBefore(block, context, number)
+      const before = source?.before ?? getDefaultBefore(block, context, number)
       const custom = writeWithSyntax(block, options.syntax ?? [])
       if (custom !== null) context.lists.length = 0
       output += before + (custom ?? writeBlock(block, number, context))

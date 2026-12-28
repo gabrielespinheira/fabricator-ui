@@ -63,6 +63,7 @@ function findAxisMatch(
 type GuideCoordinate = { line: number; order: number; other: CanvasRect }
 
 function indexCanvasGuides(rects: readonly CanvasRect[]) {
+  "worklet"
   function coordinates(axis: "x" | "y") {
     const first = new Map<number, GuideCoordinate>()
     rects.forEach((rect, index) => {
@@ -170,10 +171,91 @@ function getSnap(
   return { position, guides }
 }
 
+/**
+ * How far nodes dragged together shift so the box around them lines up: each
+ * keeps its place in the box. Without `others` only the grid counts, and
+ * without either nothing shifts.
+ */
+function getDragSnap(
+  moving: readonly CanvasRect[],
+  others: readonly CanvasRect[] | ReturnType<typeof indexCanvasGuides>,
+  options: { threshold?: number; grid?: number } = {}
+): { shift: CanvasPosition; guides: CanvasGuide[] } {
+  "worklet"
+  const first = moving[0]
+  if (!first) return { shift: { x: 0, y: 0 }, guides: [] }
+  let left = first.x
+  let top = first.y
+  let right = first.x + first.width
+  let bottom = first.y + first.height
+  for (const rect of moving) {
+    left = Math.min(left, rect.x)
+    top = Math.min(top, rect.y)
+    right = Math.max(right, rect.x + rect.width)
+    bottom = Math.max(bottom, rect.y + rect.height)
+  }
+  const snap = getSnap(
+    { x: left, y: top, width: right - left, height: bottom - top },
+    others,
+    options
+  )
+  return {
+    shift: { x: snap.position.x - left, y: snap.position.y - top },
+    guides: snap.guides,
+  }
+}
+
+/** A node being dragged, and the group it can't leave, both on the canvas. */
+type CanvasDragBox = CanvasRect & { within?: CanvasRect }
+
+/**
+ * How far a drag shifts from where the pointer has it: onto what it lines up
+ * with, else onto a whole pixel so text stays sharp, and never out of a group
+ * its nodes can't leave.
+ */
+function getDragShift(
+  boxes: readonly CanvasDragBox[],
+  others: readonly CanvasRect[] | ReturnType<typeof indexCanvasGuides>,
+  options: { threshold?: number; grid?: number } = {}
+): { shift: CanvasPosition; guides: CanvasGuide[] } {
+  "worklet"
+  const { shift, guides } = getDragSnap(boxes, others, options)
+  let left = Infinity
+  let top = Infinity
+  for (const box of boxes) {
+    left = Math.min(left, box.x)
+    top = Math.min(top, box.y)
+  }
+  const isHeld = (orientation: CanvasGuide["orientation"]) =>
+    guides.some((guide) => guide.orientation === orientation)
+  const wanted: CanvasPosition = {
+    x: isHeld("vertical") ? shift.x : Math.round(left + shift.x) - left,
+    y: isHeld("horizontal") ? shift.y : Math.round(top + shift.y) - top,
+  }
+  let { x, y } = wanted
+  for (const { within, ...box } of boxes) {
+    if (!within) continue
+    const right = within.x + within.width - box.width
+    const bottom = within.y + within.height - box.height
+    x = Math.max(within.x - box.x, Math.min(x, right - box.x))
+    y = Math.max(within.y - box.y, Math.min(y, bottom - box.y))
+  }
+  return {
+    shift: { x, y },
+    // A line it was held back from isn't one it's on.
+    guides: guides.filter(({ orientation }) =>
+      orientation === "vertical" ? x === wanted.x : y === wanted.y
+    ),
+  }
+}
+
 export {
-  indexCanvasGuides,
+  getDragShift,
+  getDragSnap,
   getSnap,
+  indexCanvasGuides,
   snapToGrid,
+  type CanvasDragBox,
   type CanvasGuide,
   type CanvasSnap,
 }

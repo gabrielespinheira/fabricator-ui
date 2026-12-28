@@ -25,6 +25,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/styles/base-fabricator/ui/tooltip"
+import { BLOCKS } from "@/app/(app)/blocks/_lib/block-list"
 
 export const revalidate = false
 export const dynamic = "force-static"
@@ -111,7 +112,10 @@ export default async function Page(props: {
   // On /docs the overview above holds the page title and lead, so the
   // introduction reads as one more section of the page.
   const isOverview = page.url === "/docs"
-  const overview = isOverview && getDocsOverview(getDocsExplorerPages())
+  const overview = isOverview && {
+    ...getDocsOverview(getDocsExplorerPages()),
+    blockCount: BLOCKS.length,
+  }
 
   return (
     <>
@@ -131,10 +135,18 @@ export default async function Page(props: {
           <div
             className={cn(
               "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 pb-16 text-foreground",
-              isOverview && "gap-3"
+              // The introduction's title and actions keep to a column beside
+              // its prose, which stays at a reading width.
+              isOverview &&
+                "@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_minmax(0,44rem)] @4xl:gap-x-10"
             )}
           >
-            <header className="flex flex-col gap-2">
+            <header
+              className={cn(
+                "flex flex-col gap-2",
+                isOverview && "@4xl:sticky @4xl:top-6 @4xl:self-start"
+              )}
+            >
               {changelogDate && (
                 <time
                   dateTime={changelogDate.toISOString().slice(0, 10)}
@@ -146,11 +158,11 @@ export default async function Page(props: {
               <div
                 className={cn(
                   "flex items-start justify-between gap-4",
-                  isOverview && "items-center"
+                  isOverview && "items-center @4xl:flex-col @4xl:items-start"
                 )}
               >
                 {isOverview ? (
-                  <h2 className="text-base font-semibold tracking-tight">
+                  <h2 className="text-xl font-semibold tracking-tight">
                     {doc.title}
                   </h2>
                 ) : (
@@ -207,7 +219,12 @@ export default async function Page(props: {
             <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
               <MDX components={mdxComponents} />
             </div>
-            <nav className="mt-4 hidden items-center gap-2 border-t pt-5 sm:flex">
+            <nav
+              className={cn(
+                "mt-4 hidden items-center gap-2 border-t pt-5 sm:flex",
+                isOverview && "@4xl:col-start-2"
+              )}
+            >
               {neighbours.previous && (
                 <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>
                   <ArrowLeftIcon className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] rtl:rotate-180" />

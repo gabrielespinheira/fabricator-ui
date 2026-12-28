@@ -5,15 +5,13 @@
      eases to what it holds on the move timing, so a growing draft or a row of
      attachments slides the card open rather than jumping. On a card (surface
      3 too) it steps up to surface 4, and 5's shadow on focus, so it never
-     blends into what holds it. Corners are concentric in every shape and
-     follow its curve (a squircle draws a squircle). The controls take the
-     wrap corner, a step rounder than a Button's (the control corner plus
-     4px, at most a circle: 12px in Rounded, about 16px in Squircle, round
-     in Pill), and the card is that corner plus the inset around them: 8px
-     in the pill, so Pill makes a capsule around a round send, and 10px in
-     the large card around its 32px buttons (radius.ts). */
+     blends into what holds it. Corners are concentric at every radius. The
+     controls take the wrap corner, a step rounder than a Button's (the
+     control corner plus 4px, at most one and a half of it, so Small stays
+     almost square, and at most half their height). The card is that corner plus the inset around them: 8px in the pill, and
+     10px in the large card around its 32px buttons (radius.ts). */
 .cn-chat-input {
-  @apply rounded-(--chat-input-radius) bg-surface-3 text-foreground shadow-surface-3 transition-[height,box-shadow] duration-move ease-move [--chat-input-control-radius:min(var(--radius-wrap),var(--density-36)/2)] [--chat-input-inset:var(--density-8)] [--chat-input-radius:calc(var(--chat-input-control-radius)+var(--chat-input-inset))] focus-within:shadow-surface-4 in-data-[slot=card]:bg-surface-4 in-data-[slot=card]:shadow-surface-4 in-data-[slot=card]:focus-within:shadow-surface-5 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-1 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-foreground/10 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-1 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-destructive/50 data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),var(--density-32)/2)] data-[layout=large]:[--chat-input-inset:var(--density-10)] motion-reduce:transition-[box-shadow] data-disabled:cursor-not-allowed data-disabled:opacity-60;
+  @apply rounded-(--chat-input-radius) bg-surface-3 text-foreground shadow-surface-3 transition-[height,box-shadow] duration-move ease-move [--chat-input-control-radius:min(var(--radius-wrap),calc(var(--radius-control)*1.5),var(--density-36)/2)] [--chat-input-inset:var(--density-8)] [--chat-input-radius:calc(var(--chat-input-control-radius)+var(--chat-input-inset))] focus-within:shadow-surface-4 in-data-[slot=card]:bg-surface-4 in-data-[slot=card]:shadow-surface-4 in-data-[slot=card]:focus-within:shadow-surface-5 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-1 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-foreground/10 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-1 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-destructive-mark data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),calc(var(--radius-control)*1.5),var(--density-32)/2)] data-[layout=large]:[--chat-input-inset:var(--density-10)] data-disabled:cursor-not-allowed data-disabled:opacity-60;
 }
 
 .cn-chat-input-content {
@@ -28,7 +26,7 @@
 /* "Drop to attach": the card's surface over everything, with the focus
      ring as its edge, drawn inside so the card's clip keeps it. */
 .cn-chat-input-drop {
-  @apply animate-in gap-(--density-8) rounded-[inherit] bg-surface-3/95 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground ring-1 ring-focus-ring duration-feedback ease-feedback fade-in-0 ring-inset in-data-[slot=card]:bg-surface-4/95 motion-reduce:animate-none [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply animate-in gap-(--density-8) rounded-[inherit] bg-surface-3/95 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground ring-1 ring-focus-ring duration-feedback ease-feedback fade-in-0 ring-inset in-data-[slot=card]:bg-surface-4/95 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* Voice chat's glow is voice-glow's VoiceBeam with its own colours and
@@ -47,7 +45,7 @@
 }
 
 .cn-chat-input-attachment {
-  @apply animate-in duration-move ease-enter fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none;
+  @apply animate-in duration-move ease-enter fade-in-0 slide-in-from-bottom-1;
 }
 
 /* Each tile is an Attachment, so it has Attachment's look: a 56px picture
@@ -90,7 +88,7 @@
 /* After a command, the arguments still to type, as a mono hint in the
      overlay: <required> and [optional], the next one underlined. */
 .cn-chat-input-argument-hint {
-  @apply font-mono text-[0.9em] text-muted-foreground;
+  @apply font-mono text-[0.875em] text-muted-foreground code-fit;
 }
 
 .cn-chat-input-argument {
@@ -115,11 +113,11 @@
 /* Pill: the groups sit beside the field, 8px from the pill's edge; the
      row under a stacked draft slides in. */
 .cn-chat-input-tools {
-  @apply gap-(--density-4) group-data-[layout=default]/chat-input:py-(--density-8) group-data-[layout=default]/chat-input:ps-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1 motion-reduce:animate-none;
+  @apply gap-(--density-4) group-data-[layout=default]/chat-input:py-(--density-8) group-data-[layout=default]/chat-input:ps-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1;
 }
 
 .cn-chat-input-actions {
-  @apply gap-(--density-4) group-data-[layout=default]/chat-input:p-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1 motion-reduce:animate-none;
+  @apply gap-(--density-4) group-data-[layout=default]/chat-input:p-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1;
 }
 
 /* The build puts these rules before Button's own classes, so the ones
@@ -127,7 +125,7 @@
      default (`size="icon"`); a size you pass keeps the Button's own.
      Controls: 36px in the pill (32px in the large card), on the card's
      control corner (the wrap corner, a step rounder than a Button's), so
-     they are round in Pill and squircles in Squircle, concentric with the
+     they are concentric with the
      card; with a label they widen, 8px in. A trailing icon after
      the label (a chevron) is a 14px mark, as Button's inline-end. In a tray
      they are compact: 24px squares and pills with 12px text and 14px icons,
@@ -160,7 +158,7 @@
 }
 
 .cn-chat-input-context-meter-ring {
-  @apply size-(--density-icon-14)! text-muted-foreground in-data-[level=full]:text-destructive in-data-[level=high]:text-warning;
+  @apply size-(--density-icon-14)! text-muted-foreground in-data-[level=full]:text-destructive-mark in-data-[level=high]:text-warning-mark;
 }
 
 .cn-chat-input-context-meter-track {
@@ -194,13 +192,13 @@
 }
 
 .cn-chat-input-submit-spinner {
-  @apply size-(--density-icon-16) scale-60 opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-feedback ease-feedback group-data-[state=busy]/chat-input-submit:scale-100 group-data-[state=busy]/chat-input-submit:opacity-100 group-data-[state=busy]/chat-input-submit:blur-none group-data-[state=stop]/chat-input-submit:scale-100 group-data-[state=stop]/chat-input-submit:opacity-100 group-data-[state=stop]/chat-input-submit:blur-none group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:scale-60 group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:opacity-0 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:scale-60 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:opacity-0 motion-reduce:scale-100 motion-reduce:blur-none;
+  @apply size-(--density-icon-16) scale-60 opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-feedback ease-feedback group-data-[state=busy]/chat-input-submit:scale-100 group-data-[state=busy]/chat-input-submit:opacity-100 group-data-[state=busy]/chat-input-submit:blur-none motion-reduce:scale-100 motion-reduce:blur-none;
 }
 
 /* The stop square is a filled 10px mark (14px drawn at 75%, Lucide's square
      leaving a 3px margin), so its weight matches the 16px line glyphs. */
 .cn-chat-input-submit-stop {
-  @apply size-(--density-icon-14) scale-50 fill-current opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:scale-75 group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:opacity-100 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:scale-75 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:opacity-100 motion-reduce:scale-75;
+  @apply size-(--density-icon-14) scale-50 fill-current opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=stop]/chat-input-submit:scale-100 group-data-[state=stop]/chat-input-submit:opacity-100 motion-reduce:scale-100;
 }
 
 /* Choices with a line each, in a popover from a footer pill (give it p-1
@@ -236,7 +234,7 @@
      floating 8px above it, rising in on the popup timing. A caption row
      names it and the keys; rows are 36px menu rows, muted until active. */
 .cn-chat-input-commands {
-  @apply mb-(--density-8) animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 duration-popup ease-enter fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none;
+  @apply mb-(--density-8) animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 duration-popup ease-enter fade-in-0 slide-in-from-bottom-1;
 }
 
 .cn-chat-input-commands-header {
@@ -294,7 +292,7 @@
 
 /* Commands read bold; skills mono in the skill tint, as their mentions. */
 .cn-chat-input-command-name {
-  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-sm-size) in-data-[kind=skill]:leading-(--type-sm-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))];
+  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-sm-size) in-data-[kind=skill]:leading-(--type-sm-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))] in-data-[kind=skill]:code-fit;
 }
 
 /* The highlighted row's fill lowers the muted text's contrast below
@@ -334,7 +332,7 @@
      ChatInputTrays, through its padding). They rise into place on the move
      timing. */
 .cn-chat-input-tray {
-  @apply -mb-(--density-16) animate-in rounded-t-(--radius-wrap) px-(--density-4) pt-(--density-4) pb-(--density-20) ring-1 ring-border/60 duration-move ease-enter fade-in-0 slide-in-from-bottom-2 data-[level=1]:mx-(--density-20) data-[level=1]:bg-surface-2 data-[level=2]:mx-(--density-28) data-[level=2]:bg-surface-1 data-[level=3]:mx-(--density-36) data-[level=3]:bg-surface-1 motion-reduce:animate-none data-[level=1]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-24) data-[level=2]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-32) data-[level=3]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-40);
+  @apply -mb-(--density-16) animate-in rounded-t-(--radius-wrap) px-(--density-4) pt-(--density-4) pb-(--density-20) ring-1 ring-border/60 duration-move ease-enter fade-in-0 slide-in-from-bottom-2 data-[level=1]:mx-(--density-20) data-[level=1]:bg-surface-2 data-[level=2]:mx-(--density-28) data-[level=2]:bg-surface-1 data-[level=3]:mx-(--density-36) data-[level=3]:bg-surface-1 data-[level=1]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-24) data-[level=2]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-32) data-[level=3]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-40);
 }
 
 /* A folding stack: 4px more inset before the pill, as loose trays get. */
@@ -381,5 +379,5 @@
 }
 
 .cn-chat-input-tray-content {
-  @apply animate-in px-(--density-8) pt-0.5 pb-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) duration-disclosure ease-enter fade-in-0 motion-reduce:animate-none;
+  @apply animate-in px-(--density-8) pt-0.5 pb-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) duration-disclosure ease-enter fade-in-0;
 }

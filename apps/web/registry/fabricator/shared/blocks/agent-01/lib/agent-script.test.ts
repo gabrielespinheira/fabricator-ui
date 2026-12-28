@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  AGENT_TEST_SUITES,
-  createAgentRun,
-  getTestSuitesAt,
-  TEST_RESULTS_STEP,
-} from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
+import { createAgentRun } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
 import {
   applyChainEvent,
   type ChainRun,
@@ -97,7 +92,6 @@ describe("runAgentReply", () => {
       "edit:edit",
       "terminal:dev-server",
       "terminal:tests",
-      "data:results",
       "agent:review",
       "message:answer",
     ])
@@ -109,14 +103,8 @@ describe("runAgentReply", () => {
     const tests = byId(result.steps, "tests")
     expect(tests?.type === "tool" && tests.approval).toBe("approved")
     expect(tests?.type === "tool" && String(tests.output)).toContain("6 pass")
-
-    const results = byId(result.steps, "results")
-    expect(results?.type === "data" && results.name).toBe(TEST_RESULTS_STEP)
-    expect(results?.status).toBe("success")
-    expect(results?.type === "data" && results.data).toEqual({
-      suites: AGENT_TEST_SUITES,
-      duration: 146,
-    })
+    expect(tests?.type === "tool" && tests.progress).toBe("6 of 6")
+    expect(tests?.type === "tool" && tests.result).toBe("6 passed")
 
     const review = byId(result.steps, "review")
     expect(
@@ -136,7 +124,7 @@ describe("runAgentReply", () => {
     const { run: result } = await play([user("u1", "Fix the drafts")], false)
     const tests = byId(result.steps, "tests")
     expect(tests?.type === "tool" && tests.approval).toBe("denied")
-    expect(byId(result.steps, "results")).toBeUndefined()
+    expect(tests?.type === "tool" && tests.result).toBeUndefined()
     const answer = byId(result.steps, "answer")
     expect(answer?.type === "message" && answer.text).toContain(
       "bun test composer"
@@ -160,20 +148,6 @@ describe("runAgentReply", () => {
       "push",
       "pr",
       "answer",
-    ])
-  })
-})
-
-describe("getTestSuitesAt", () => {
-  it("runs the tests in order", () => {
-    const tests = getTestSuitesAt(2).flatMap((suite) => suite.tests)
-    expect(tests.map((test) => test.status)).toEqual([
-      "passed",
-      "passed",
-      "running",
-      "pending",
-      "pending",
-      "pending",
     ])
   })
 })

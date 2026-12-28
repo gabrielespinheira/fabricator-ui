@@ -22,7 +22,7 @@ export function ImageGenerationStates() {
   const [attempts, setAttempts] = React.useState(0)
 
   return (
-    <div className="grid w-full gap-x-6 gap-y-8 sm:grid-cols-2">
+    <div className="grid w-full gap-x-(--density-gap-24) gap-y-(--density-gap-32) sm:grid-cols-2">
       <ImageGeneration
         status="queued"
         prompt={PROMPT}

@@ -212,7 +212,7 @@ function LogoRow({
                     }}
                     className={cn(
                       "rounded-(--radius-surface) border-2 p-(--density-2) active:opacity-70",
-                      isSelected ? "border-primary" : "border-transparent"
+                      isSelected ? "border-primary-mark" : "border-transparent"
                     )}
                   >
                     <SettingsLogo
@@ -421,13 +421,13 @@ function AddressIcon({ state }: { state: AddressState }) {
   if (state.kind === "checking") return <Spinner size={size} aria-label="" />
   if (state.kind === "available")
     return (
-      <TextStyle className="text-success">
+      <TextStyle className="text-success-mark">
         <CircleCheckIcon size={size} aria-hidden />
       </TextStyle>
     )
   if (state.kind === "taken")
     return (
-      <TextStyle className="text-destructive">
+      <TextStyle className="text-destructive-mark">
         <CircleAlertIcon size={size} aria-hidden />
       </TextStyle>
     )

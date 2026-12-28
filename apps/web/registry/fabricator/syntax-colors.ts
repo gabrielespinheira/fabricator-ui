@@ -16,7 +16,7 @@
 //
 // Every colour is one slot of the role recipe, the same lightness at any hue,
 // so no token outshouts another: light text sits at 0.47 (the roles' coloured
-// text is 0.45), dark at 0.78 with chroma capped at 0.11, which keeps every
+// text is 0.39), dark at 0.78 with chroma capped at 0.11, which keeps every
 // hue inside sRGB up to roleMaxChroma. __tests__/syntax-colors.test.ts checks
 // 4.5:1 on the first four surfaces, tinted or not, for any role setting.
 
@@ -26,6 +26,7 @@ import {
   colorSlotCss,
   colorSlotLiteral,
   type RoleColor,
+  roleLightness,
   roleSlotCss,
   roleSlotLiteral,
 } from "@/registry/fabricator/color-roles"
@@ -36,6 +37,9 @@ import {
 } from "@/registry/fabricator/surface-tint"
 
 type Mode = "light" | "dark"
+
+/** The lightness coloured light text sits at. */
+const LIGHT_TEXT = 0.47
 
 export const SYNTAX_COLORS = [
   "keyword",
@@ -75,7 +79,7 @@ export const SYNTAX_DEFAULTS: Record<OwnColor, RoleColor> = {
 const OWN_COLORS = Object.keys(SYNTAX_DEFAULTS) as OwnColor[]
 
 const COLOR_SLOT: Record<Mode, ColorSlot> = {
-  light: { l: [0.205, 0.47], share: 0.85 },
+  light: { l: [0.205, LIGHT_TEXT], share: 0.85 },
   dark: { l: [0.97, 0.78], share: 1, cap: 0.11 },
 }
 
@@ -87,7 +91,7 @@ const NEUTRAL_STEPS: Record<
   Record<Mode, { l: number; share: number; drop?: number }>
 > = {
   comment: {
-    light: { l: 0.51, share: 1, drop: 0.4 },
+    light: { l: 0.495, share: 1, drop: 0.4 },
     dark: { l: 0.7, share: 1 },
   },
   punctuation: {
@@ -95,6 +99,21 @@ const NEUTRAL_STEPS: Record<
     dark: { l: 0.8, share: 1 },
   },
 }
+
+// A fill lighter than the text may hold more chroma than the text can, so
+// light mode scales the role's chroma down with its lightness.
+const roleChromaCss = (role: ColorRole, mode: Mode) =>
+  mode === "light"
+    ? `(var(--${role}-chroma) * min(1, ${LIGHT_TEXT} / var(--${role}-lightness)))`
+    : `var(--${role}-chroma)`
+
+const scaledRole = (color: RoleColor, mode: Mode): RoleColor =>
+  mode === "light"
+    ? {
+        ...color,
+        chroma: color.chroma * Math.min(1, LIGHT_TEXT / roleLightness(color)),
+      }
+    : color
 
 /** The syntax tokens as CSS that follows the roles and the surface tint. */
 export function syntaxCss(mode: Mode): Record<string, string> {
@@ -106,7 +125,7 @@ export function syntaxCss(mode: Mode): Record<string, string> {
         return [
           `syntax-${name}`,
           role
-            ? roleSlotCss(role, slot)
+            ? roleSlotCss(role, slot, roleChromaCss(role, mode))
             : colorSlotCss(
                 slot,
                 `var(--syntax-${name}-hue)`,
@@ -133,7 +152,7 @@ export function syntaxLiterals(
       return [
         name,
         role
-          ? roleSlotLiteral(role, slot, roles[role])
+          ? roleSlotLiteral(role, slot, scaledRole(roles[role], mode))
           : colorSlotLiteral(slot, SYNTAX_DEFAULTS[name as OwnColor]),
       ]
     })

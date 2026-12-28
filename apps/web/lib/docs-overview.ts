@@ -17,11 +17,8 @@ const GROUP_SUMMARIES: Record<ComponentGroup, string> = {
   Advanced: "Data tables, editors, calendars, device frames and media players.",
 }
 
-const SUMMARIES = new Map<string, string>(
-  COMPONENT_GROUPS.map((group) => [
-    getGroupNavId(group),
-    GROUP_SUMMARIES[group],
-  ])
+const GROUPS_BY_ID = new Map<string, ComponentGroup>(
+  COMPONENT_GROUPS.map((group) => [getGroupNavId(group), group])
 )
 
 export class MissingGroupSummaryError extends Error {
@@ -33,27 +30,30 @@ export class MissingGroupSummaryError extends Error {
 
 export type DocsOverviewGroup = {
   id: string
+  /** Picks the tile's preview. */
+  group: ComponentGroup
   label: string
   href: string
   description: string
   count: string
 }
 
-/** The docs overview's cards, one per component group of the sidebar. */
+/** The docs overview's tiles, one per component group of the sidebar. */
 export function getDocsOverviewGroups(items: NavItem[]): DocsOverviewGroup[] {
   return items.flatMap((item) => {
     const href = item.href ?? item.children?.[0]?.href
     if (!href) return []
-    const description = SUMMARIES.get(item.id)
-    if (!description) throw new MissingGroupSummaryError(item.id)
+    const group = GROUPS_BY_ID.get(item.id)
+    if (!group) throw new MissingGroupSummaryError(item.id)
     // The same number as the sidebar's badge: the pages listed under the group.
     const total = typeof item.badge === "number" ? item.badge : 0
     return [
       {
         id: item.id,
+        group,
         label: item.label,
         href,
-        description,
+        description: GROUP_SUMMARIES[group],
         count: `${total} component${total === 1 ? "" : "s"}`,
       },
     ]

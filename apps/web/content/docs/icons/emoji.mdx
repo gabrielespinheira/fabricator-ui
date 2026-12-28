@@ -1,0 +1,116 @@
+---
+title: Emoji
+description: 1,914 flat emoji drawings for React, React Native and SVG, made to read from 14px up on light and dark.
+---
+
+<EmojiShowcase />
+
+Fabricator Emoji draws every emoji in Unicode 17, without the skin-tone variants. The drawings are original, flat and look the same on every platform, where the emoji a browser or phone draws differ from one system to the next. [Browse the set](/icons?set=emoji).
+
+## Usage
+
+```tsx
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
+<Emoji emoji="🚀" />
+<Emoji emoji={reaction.emoji} size={16} />
+```
+
+On React Native, only the import changes:
+
+```tsx
+import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
+
+;<Emoji emoji="🚀" size={20} />
+```
+
+`Emoji` takes the character, so it draws what your data already holds. A character without a drawing, such as 👍🏽 with its skin tone, shows as the system draws it, in the same box.
+
+| Prop         | Type               | Default          | Description                                                                        |
+| ------------ | ------------------ | ---------------- | ---------------------------------------------------------------------------------- |
+| `emoji`      | `string`           |                  | The character. Works with or without variation selectors.                          |
+| `size`       | `number \| string` | `24`             | Width and height. On React Native, a number that defaults to the `IconProvider`'s. |
+| `className`  | `string`           |                  | Web only. Merged after `fab-emoji fab-emoji-<name>`.                               |
+| `aria-label` | `string`           | The Unicode name | What assistive technology reads.                                                   |
+
+Any other SVG attribute passes through. The colours are part of the drawing, so `color` and `strokeWidth` do nothing.
+
+### How it loads
+
+- **On the web,** `Emoji` adds about 8 KB to your bundle and loads drawings on demand, 32 to a file of about 5 KB. All sizes are minified and gzipped. A server-rendered page includes the drawing in its HTML. Elsewhere, the space is held until it arrives. It's a Client Component.
+- **On React Native,** the app bundles the whole set, about 1.2 MB of Hermes bytecode, and draws at once, offline too.
+
+## Named emoji
+
+Each emoji is also a component of its own, for the ones you know in advance:
+
+```tsx
+import { RocketEmoji, ThumbsUpEmoji } from "@fabricator-ui/icons/emoji"
+
+<ThumbsUpEmoji size={16} />
+<RocketEmoji className="size-5" />
+```
+
+They take the same props without `emoji`, load with your code and render in Server Components. One adds about 800 bytes, and the rest are left out of your bundle.
+
+The name is the Unicode name with an `Emoji` suffix: 🚀 rocket is `RocketEmoji`, 😂 face with tears of joy is `FaceWithTearsOfJoyEmoji` and 🇧🇷 flag: Brazil is `FlagBrazilEmoji`. Your editor finds them by name and previews the drawing. The three medals spell their number out, as in `FirstPlaceMedalEmoji`.
+
+Metro bundles everything an entry exports unless tree shaking is on. To bundle only the emoji you use on React Native, import each from its own module, such as `@fabricator-ui/icons-react-native/emoji/rocket`, as a default export.
+
+## Search
+
+`searchEmojis` finds emoji by name, keyword and group, for a picker of your own. An emoji typed or pasted in finds itself, in any skin tone:
+
+```tsx
+import { searchEmojis } from "@fabricator-ui/icons/catalog"
+
+const results = searchEmojis("happy")
+```
+
+Each result has its `emoji`, `name`, `title`, `group` and `tags`, and an empty query returns the whole set in keyboard order. The keywords are Unicode's, in English. Import the catalog lazily: it lists every icon and emoji.
+
+## In components
+
+Components size an emoji as they size an icon. [Message](/docs/components/message#reactions) draws them at 16px in `MessageReactions`:
+
+```tsx
+<MessageReactions role="img" aria-label="Reactions: thumbs up, rocket">
+  <Emoji emoji="👍" />
+  <Emoji emoji="🚀" />
+</MessageReactions>
+```
+
+In a sidebar row, a menu item or a button, put it where the icon goes:
+
+```tsx
+<SidebarMenuButton>
+  <Emoji emoji={page.emoji} aria-hidden />
+  <span>{page.name}</span>
+</SidebarMenuButton>
+```
+
+## Accessibility
+
+An emoji is read by its Unicode name, as the character is: 🚀 reads "rocket, image". This differs from the icons, which are hidden until you label them.
+
+- Pass `aria-label` when the emoji means something else in your app, or in another language.
+- Pass `aria-hidden` when the text or the button around it already says it.
+
+## Your own emoji
+
+`createEmoji` turns a drawing of your own into a component with the same props:
+
+```tsx
+import { createEmoji } from "@fabricator-ui/icons/emoji"
+
+const SunEmoji = createEmoji({
+  name: "sun",
+  emoji: "☀️",
+  title: "sun",
+  node: [["circle", { cx: "12", cy: "12", r: "9", fill: "#ffc83d" }]],
+})
+```
+
+## Static files
+
+[`@fabricator-ui/icons-static`](/docs/icons/static#emoji) has each drawing as `emoji/<name>.svg`, and `emoji.json` maps characters to names.

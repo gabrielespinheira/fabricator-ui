@@ -11,6 +11,7 @@ import {
   getKanbanScrollSpeed,
   type KanbanCardBox,
 } from "@/registry/bases/__base__/lib/kanban-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   BoardDragProvider,
   type BoardPointer,
@@ -102,7 +103,7 @@ function readMotion(element: Element) {
   const duration = style.getPropertyValue("--motion-move").trim()
   const amount = Number.parseFloat(duration) || 0
   const scale = Number(style.getPropertyValue("--motion-scale").trim() || "1")
-  const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches
+  const isStill = isMotionReduced()
   return {
     duration: isStill
       ? 0
@@ -161,7 +162,7 @@ function KanbanDrag({
     let lastX = pointer.current?.x ?? 0
     let tilt = 0
     let held = 0
-    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const isStill = isMotionReduced()
     function schedule() {
       if (!frame) frame = requestAnimationFrame(step)
     }

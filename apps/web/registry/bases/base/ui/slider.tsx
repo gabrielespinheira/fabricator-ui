@@ -58,6 +58,24 @@ function Slider({
     defaultValue ?? min
   )
   const { isDragging, onPointerDown: onDragStart } = useSliderDrag()
+  // Base UI places an edge-aligned thumb after measuring it, so its first
+  // position would glide in from the start. The control holds still for the
+  // first two frames; a click or key glides from then on.
+  const controlRef = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const control = controlRef.current
+    if (!control) return
+    control.setAttribute("data-instant", "")
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() =>
+        control.removeAttribute("data-instant")
+      )
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      control.removeAttribute("data-instant")
+    }
+  }, [])
   const steps = showSteps
     ? getSliderSteps({
         min,
@@ -92,6 +110,7 @@ function Slider({
       {...props}
     >
       <SliderPrimitive.Control
+        ref={controlRef}
         data-size={size}
         data-following={isDragging || undefined}
         className="cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col"

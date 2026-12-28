@@ -15,7 +15,7 @@ export function OnboardingTopBar({
 }) {
   const isDone = step === "ready"
   return (
-    <header className="flex h-14 shrink-0 items-center gap-(--density-16) px-(--density-16) md:px-(--density-24)">
+    <header className="flex h-14 shrink-0 items-center gap-(--density-16) px-(--density-16) md:px-(--density-gap-24)">
       <a
         href="/"
         aria-label="Home"

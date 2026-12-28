@@ -6,11 +6,10 @@
 // base-nova): bare names like `button` resolve against ui.shadcn.com, and a
 // custom style id would 404 there (AGENTS.md, contract item 2).
 
-import { isPresetCode } from "shadcn/preset"
-
 import {
   DEFAULT_CONFIG,
   type DesignSystemConfig,
+  RADII,
   type RegistryBasePart,
 } from "@/registry/config"
 import {
@@ -19,6 +18,7 @@ import {
   FABRICATOR_ICONS_PARAMS,
   FABRICATOR_NAMESPACE,
   FABRICATOR_REGISTRY,
+  FABRICATOR_THEMED_ICONS_PARAMS,
   getFabricatorRegistryUrl,
   getFabricatorSiteUrl,
   LUCIDE_ICONS_PACKAGE,
@@ -30,16 +30,15 @@ import {
   lookCssVars,
 } from "@/registry/fabricator/look"
 import { FABRICATOR_REQUIRED_ITEMS } from "@/registry/fabricator/registry"
-import {
-  getSpinnerVariables,
-  type SpinnerVariant,
-} from "@/registry/fabricator/shared/lib/spinner-model"
+import { getSpinnerVariables } from "@/registry/fabricator/shared/lib/spinner-model"
+import { STATIC_INTER_TRACKING } from "@/registry/fabricator/type-scale"
 import {
   getInstallHeadingFont,
   isTypeface,
   TYPEFACE_INSTALL_FONT,
   typefaceCssVars,
 } from "@/registry/fabricator/typeface"
+import { isPresetCode } from "@/registry/preset"
 
 // Named presets accepted by `?preset=<name>`. Values fill any design-system
 // param the request leaves out; explicit params always win.
@@ -109,7 +108,7 @@ export function resolveFabricatorSearchParams(searchParams: URLSearchParams) {
  * The params shadcn reads, with a look's typefaces as the fonts it installs:
  * SF Pro installs Inter, which other systems fall back to, and a heading in
  * SF Pro or in the body's face installs nothing more. Any other shadcn font
- * passes through.
+ * passes through. So does a radius shadcn has; the look draws the corners.
  */
 export function withInstallFont(searchParams: URLSearchParams) {
   const params = new URLSearchParams(searchParams)
@@ -119,6 +118,11 @@ export function withInstallFont(searchParams: URLSearchParams) {
   if (heading) {
     const installed = params.get("font") ?? TYPEFACE_INSTALL_FONT.inter
     params.set("fontHeading", getInstallHeadingFont(installed, heading))
+  }
+  // The look sets the corners. shadcn refuses a size it doesn't know.
+  const radius = params.get("radius")
+  if (radius && !RADII.some(({ name }) => name === radius)) {
+    params.set("radius", DEFAULT_CONFIG.radius)
   }
   return params
 }
@@ -195,7 +199,6 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
     palette = false,
     look = DEFAULT_LOOK,
     icons = false,
-    spinner = "orbit",
     isPartial = false,
     parts,
     siteUrl = getFabricatorSiteUrl(),
@@ -207,7 +210,6 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
     look?: FabricatorLook
     /** Install Fabricator's icons: see usesFabricatorIcons. */
     icons?: boolean
-    spinner?: SpinnerVariant
     /** A partial payload (`only=theme`) leaves the project's registry entry alone. */
     isPartial?: boolean
     /** The parts a partial payload carries: colours come with `theme`, the
@@ -226,9 +228,12 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
   const dependencyNames = registryBase.registryDependencies
     ? [...registryBase.registryDependencies, ...FABRICATOR_REQUIRED_ITEMS]
     : undefined
-  const iconsQuery = icons
-    ? `?${new URLSearchParams(FABRICATOR_ICONS_PARAMS)}`
-    : ""
+  // Another icon style needs the icons that can draw it.
+  const iconsParams =
+    look.iconStyle === DEFAULT_LOOK.iconStyle
+      ? FABRICATOR_ICONS_PARAMS
+      : FABRICATOR_THEMED_ICONS_PARAMS
+  const iconsQuery = icons ? `?${new URLSearchParams(iconsParams)}` : ""
   const registryDependencies = dependencyNames?.map((dependency) =>
     dependency.startsWith("@") || dependency.includes("://")
       ? dependency
@@ -238,7 +243,22 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
   // The look's variables override the foundations' defaults: shadcn merges
   // an item's cssVars after its registryDependencies'.
   const lookVars = lookCssVars(look)
-  const typeface = typefaceCssVars(look.font, look.fontHeading)
+  // The installer can't ask for Inter's optical sizes, so Inter takes the
+  // tracking of its static cuts.
+  const installsInter = registryBase.registryDependencies?.some(
+    (dependency) =>
+      dependency === "font-inter" || dependency === "font-heading-inter"
+  )
+  const typeface = typefaceCssVars(
+    look.font,
+    look.fontHeading,
+    installsInter ? STATIC_INTER_TRACKING : undefined
+  )
+  const {
+    "font-tracking": _tracking,
+    "font-heading-tracking": _headingTracking,
+    ...lookLight
+  } = lookVars.light
   const withTheme = !parts || parts.includes("theme")
   const withFont = !parts || parts.includes("font")
   const cssVars =
@@ -253,9 +273,10 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
           light: {
             ...registryBase.cssVars.light,
             ...FABRICATOR_PALETTE.light,
-            ...lookVars.light,
+            ...lookLight,
+            ...typeface.light,
             ...Object.fromEntries(
-              Object.entries(getSpinnerVariables(spinner)).map(
+              Object.entries(getSpinnerVariables(look.spinner)).map(
                 ([key, value]) => [key.slice(2), value]
               )
             ),
@@ -287,7 +308,7 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
       ...(!isPartial && {
         registries: {
           [FABRICATOR_NAMESPACE]: icons
-            ? { url: registryUrl, params: FABRICATOR_ICONS_PARAMS }
+            ? { url: registryUrl, params: iconsParams }
             : registryUrl,
         },
       }),

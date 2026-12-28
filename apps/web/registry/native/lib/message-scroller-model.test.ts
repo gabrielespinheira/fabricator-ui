@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   createScrollerStore,
+  getHeldOffset,
   getMessageIndex,
   getScrollableEdges,
   getVisibility,
@@ -99,5 +100,29 @@ describe("createScrollerStore", () => {
     store.set({ start: true, end: false })
     expect(listener).toHaveBeenCalledTimes(1)
     expect(store.get()).toEqual({ start: true, end: false })
+  })
+})
+
+describe("getHeldOffset", () => {
+  const press = { offset: 0, contentSize: 1000, viewportSize: 400 }
+
+  it("grows with the body that opened, so the row stays put", () => {
+    expect(getHeldOffset({ ...press, nextContentSize: 1200 })).toBe(200)
+    expect(getHeldOffset({ ...press, offset: 50, nextContentSize: 1200 })).toBe(
+      250
+    )
+  })
+
+  it("stops at the end when a body folds", () => {
+    expect(getHeldOffset({ ...press, offset: 50, nextContentSize: 800 })).toBe(
+      0
+    )
+  })
+
+  it("counts only what no longer fits", () => {
+    // 100 of the 200 fill the room under a short conversation.
+    expect(
+      getHeldOffset({ ...press, contentSize: 300, nextContentSize: 500 })
+    ).toBe(100)
   })
 })

@@ -1,0 +1,211 @@
+---
+title: "Build a canvas kit"
+description: "Teach the canvas something new: kinds of node, shapes, tools, rules, commands, layouts and file formats, in one definition."
+---
+
+<ComponentPreview name="canvas-seating-plan" type="frame" fit={640} wide />
+
+Press T and place a table. Change its seats beside the canvas and it grows. Drag it over another and it goes back, with the reason. Export the plan from the canvas's menu. None of that is in the Canvas: it's one kit, written with what Canvas exports, and the same definition runs on React Native.
+
+A kit is a list of things the canvas can hold and do. Everything in it is optional.
+
+```tsx
+const seatingKit = defineCanvasKit({
+  name: "seating",
+  nodes: [table],
+  tools: [tableTool],
+  rules: [tablesStayApart],
+  labels: { node: "table", nodes: "Tables" },
+  empty: { title: "Place your first table" },
+})
+
+const kits = [seatingKit, exportKit]
+```
+
+Define kits outside your components. Pass several and the later one wins where two define the same thing, so a kit of yours can replace a kind that comes with another.
+
+## A kind of node
+
+One definition puts a kind in the library, the menus, the search and the inspector, gives it a name for screen readers, and checks it wherever it lands: from a click, a paste, a file or an agent.
+
+```tsx
+type TableData = { name: string; shape: "round" | "long"; seats: number }
+
+const table = defineCanvasNode<TableData>({
+  type: "table",
+  label: "Table",
+  icon: <ArmchairIcon />,
+  data: { name: "Table", shape: "round", seats: 6 },
+  color: "teal",
+  isColorable: true,
+  text: "name",
+  getDescription: ({ seats }) => `${seats} seats`,
+  validate: ({ seats }) => seats > 1 || "One guest would sit alone.",
+  fields: [
+    { type: "text", name: "name", label: "Name" },
+    { type: "number", name: "seats", label: "Seats", min: 1, max: 16 },
+  ],
+})
+```
+
+| Field                                  | Description                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `type`, `label`, `description`, `icon` | What it is, and what it's called in the library                                            |
+| `group`, `keywords`, `isListed`        | Where the library lists it, and what finds it; `isListed: false` leaves it out             |
+| `data`                                 | What a new one holds: a value, or a function that makes one                                |
+| `size`, `resize`                       | The size of a new one, and whether people can change it. A function reads it from the data |
+| `color`, `isColorable`                 | The colour of a new one, and whether people can pick it                                    |
+| `ports`                                | Where lines attach: `{ id?, kind, side, accepts?, produces?, max?, label? }`               |
+| `fields`                               | The rows in the [inspector](/docs/components/canvas-inspector#fields)                      |
+| `validate`                             | True, or what's wrong, shown on the node and in `CanvasIssues`                             |
+| `text`                                 | The field a double click edits in place                                                    |
+| `getName`, `getDescription`            | Its name everywhere, and the line under it                                                 |
+| `component`                            | Draws it. Without one it's a card with its icon, name and ports                            |
+| `outline`, `inset`, `anchors`          | Makes it a shape, below                                                                    |
+| `container`, `isCollapsible`           | Holds other nodes, which move with it                                                      |
+| `parts`                                | Things inside it people select one by one, such as a table's rows                          |
+| `edge`                                 | The type of a line that joins it to another of its kind                                    |
+| `toSvg`, `schema`, `migrate`           | Its drawing in a file, what an agent may write in it, and old data brought up to date      |
+
+Every value in `data` can be anything JSON holds. Give a kind `migrate` when its data changes shape between versions of your app; it runs on every load.
+
+## A shape
+
+A kind with an `outline` needs no component. The path, in the node's own size, is what's drawn, pressed, joined and exported, on every platform:
+
+```tsx
+const table = defineCanvasNode<TableData>({
+  // …
+  anchors: "outline",
+  size: { width: 160, height: 96 },
+  outline: ({ width, height }) => ({
+    path: `M${width / 2} 0L${width} ${height}H0Z`,
+  }),
+  inset: { top: 0.4, left: 0.25, right: 0.25 },
+})
+```
+
+`anchors: "outline"` lets a line meet the shape anywhere on its edge and slide along it as things move; `"none"` takes no lines, as in the seating plan. `inset` keeps words clear of a side, as a share of the box. When `size` is a function, the shape is always as big as its data asks, so a table grows as seats are added.
+
+## Your own component
+
+A component gets the node's `data`, `selected`, `status` and `invalid`, and draws from the [node parts](/docs/advanced/canvas/nodes). `useCanvasNode()` has the rest of its state, such as its name and whether it's locked. The ports the kind declares are added for you, unless the component draws handles of its own:
+
+```tsx
+function SensorNode({ data }: CanvasNodeProps<SensorData>) {
+  const { name } = useCanvasNode()
+  return (
+    <CanvasNode>
+      <CanvasNodeHeader>
+        <CanvasNodeTitle>{name}</CanvasNodeTitle>
+        <CanvasNodeStatus />
+      </CanvasNodeHeader>
+      <CanvasNodeContent>
+        <Sparkline values={data.readings} />
+      </CanvasNodeContent>
+    </CanvasNode>
+  )
+}
+```
+
+A component of your own needs a `toSvg` to look like itself in an exported picture. Without one the export draws the usual card.
+
+## A tool
+
+A tool says what a press or a drag on the canvas does. It names one of six gestures, and the canvas does the rest on each platform: the preview, the snapping, the key, and Enter to place it without a pointer.
+
+```tsx
+const tableTool = defineCanvasTool({
+  id: "table",
+  label: "Table",
+  icon: <ArmchairIcon />,
+  shortcut: "t",
+  gesture: "place",
+  size: { width: 140, height: 140 },
+  commit: ({ rect }, { api }) => {
+    const id = api.createId()
+    api.addNodes([
+      { id, type: "table", position: rect, data: { name: "Table", seats: 6 } },
+    ])
+    api.select({ nodeIds: [id] })
+  },
+})
+```
+
+| `gesture`       | `commit` gets                             | For                         |
+| --------------- | ----------------------------------------- | --------------------------- |
+| `place`         | `{ point, rect }`                         | Stamps, notes, comments     |
+| `rect`          | `{ rect, isDragged }`                     | Shapes, frames, screens     |
+| `line`          | `{ from, to }`, with the nodes they're on | Connectors, arrows          |
+| `stroke`        | `{ points, isPen }`                       | Pens, erasers, lassos       |
+| `select`, `pan` | nothing                                   | Another way to pick or move |
+
+`update` runs as a box or a stroke grows. `settings` and `options` give a tool choices of its own, drawn beside the toolbar. `group` puts several behind one button, `isKept` keeps a tool in use after each time, and `mode: "any"` offers it on a canvas people can only view.
+
+## A rule
+
+A rule sees every change before it lands, whoever or whatever makes it: a drag, a paste, a key, a file or an agent. Return true, or why not:
+
+```tsx
+const tablesStayApart: CanvasRule = ({ kind, nodes, graph }) => {
+  if (kind === "delete") return true
+  for (const moved of nodes) {
+    const other = findOverlap(moved, graph.nodes)
+    if (other) return `${moved.data.name} would touch ${other.data.name}.`
+  }
+  return true
+}
+```
+
+`kind` is `connect`, `add`, `move`, `edit` or `delete`. `graph` is the canvas with the change in it and `before` the one without. The reason shows at the pointer while something is dragged, in Connect to…, in a toast and in what an agent is told, so write it for a person.
+
+## A line
+
+```tsx
+const cable = defineCanvasEdge({
+  type: "cable",
+  label: "Cable",
+  route: "orthogonal",
+  defaults: { line: { width: "thick" } },
+  fields: [{ type: "number", name: "length", label: "Length", unit: "m" }],
+})
+```
+
+`route` is how it runs between its ends. `edgeDefaults` on the kit says which one a new line is, and a kind's `edge` which one joins two of them.
+
+## Commands, layouts and words
+
+```tsx
+defineCanvasKit({
+  name: "seating",
+  commands: [
+    defineCanvasCommand({
+      id: "seat-more",
+      label: "Add a seat",
+      shortcut: "shift+s",
+      kinds: ["table"],
+      surfaces: ["node-menu", "selection-bar", "search"],
+      run: ({ api, nodes }) =>
+        api.transact(() => {
+          for (const { id, data } of nodes)
+            api.updateNodeData(id, { seats: Number(data.seats) + 1 })
+        }),
+    }),
+  ],
+  layouts: [{ id: "rows", label: "Rows", engine: layoutInRows }],
+  labels: { node: "table", addNode: "Add table…", search: "Find a table" },
+  empty: { title: "Place your first table", kinds: ["table"] },
+})
+```
+
+One [command](/docs/advanced/canvas/commands) is a menu item, a button, a key and a search result. A layout with `isAutomatic` runs after each change to what's connected, as a mind map needs. `labels` changes the canvas's own words, so nobody sees "node" in a seating plan.
+
+A kit can also have a `library` of ready-made nodes, `formats` it writes and reads, an `onPaste` for what people bring from elsewhere, and a `component` that stays on the canvas while the kit is in use, for a layer or a panel of its own.
+
+## Checking it
+
+- Add one from the library, by its tool, by its key and with Enter. Each should name itself.
+- Leave a required value out, and look for the reason on the node and in the inspector.
+- Break each rule by hand, by paste and from the menu.
+- Open it at phone width: tools move behind one button, and the inspector into a sheet.
+- Export it as SVG, in light and dark.

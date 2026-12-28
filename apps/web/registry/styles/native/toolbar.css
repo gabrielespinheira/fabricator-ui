@@ -25,9 +25,10 @@
 }
 
 /* A row's items scroll inside it once they run past the bar; the viewport
-     hugs them until then and never grows past the bar. */
+     hugs them until then and never grows past the bar. Growing with nothing
+     but buttons would stretch the bar round them as wide as its parent. */
 .cn-toolbar-viewport {
-  @apply min-w-0 shrink grow;
+  @apply min-w-0 shrink data-[filled=true]:grow;
 }
 
 .cn-toolbar-content {

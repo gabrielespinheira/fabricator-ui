@@ -43,6 +43,7 @@ import {
   getAggregateOptions,
   getAggregateValue,
   getColumnDropSlot,
+  getColumnShares,
   getColumnTypeDefaults,
   getDefaultOperator,
   getEdgeScrollSpeed,
@@ -1869,6 +1870,33 @@ function useResizeGuide() {
   return { guide, onPointerDownCapture }
 }
 
+/** The width a column's head, footer and drawn rows need to show in full. */
+function measureColumnContent(head: HTMLElement) {
+  const table = head.closest("table")
+  const viewport = table?.parentElement
+  if (!table || !viewport) return 0
+  // The browser sizes the columns to their contents for one read, then the
+  // set widths come back before anything paints.
+  const { scrollLeft } = viewport
+  const { tableLayout, width, minWidth } = table.style
+  const cols = [...table.querySelectorAll("col")]
+  const colWidths = cols.map((col) => col.style.width)
+  table.style.tableLayout = "auto"
+  table.style.width = "max-content"
+  table.style.minWidth = "0"
+  for (const col of cols) col.style.width = "auto"
+  const content = Math.ceil(head.getBoundingClientRect().width)
+  table.style.tableLayout = tableLayout
+  table.style.width = width
+  table.style.minWidth = minWidth
+  cols.forEach((col, index) => (col.style.width = colWidths[index] ?? ""))
+  viewport.scrollLeft = scrollLeft
+  return content
+}
+
+/** The most of the table's width a column takes when it fits its contents. */
+const FIT_LIMIT = 0.75
+
 function DataTableResizeHandle<TData extends RowData>({
   header,
   table,
@@ -1877,9 +1905,78 @@ function DataTableResizeHandle<TData extends RowData>({
   table: DataTableTable<TData>
 }) {
   const column = header.column
+  // The width on screen, which is the column's size plus its share of the
+  // room left over. Read when the handle takes focus.
+  const [shownWidth, setShownWidth] = React.useState<number>()
   if (!column.getCanResize()) return null
   const handler = header.getResizeHandler()
   const minSize = column.columnDef.minSize ?? 40
+
+  const getHead = (handle: HTMLElement) =>
+    handle.closest<HTMLElement>('[data-slot="data-table-head"]')
+
+  // The columns before this one keep the width they show, so its edge stays
+  // under the pointer; the ones after it take up the difference.
+  const setWidth = (head: HTMLElement, width: number) => {
+    const held: Record<string, number> = {}
+    for (const other of head.parentElement?.children ?? []) {
+      if (other === head) break
+      if (!(other instanceof HTMLElement)) continue
+      const id = other.dataset.columnId
+      if (!id || other.dataset.kind) continue
+      held[id] = other.getBoundingClientRect().width
+    }
+    table.setColumnSizing((sizes) => ({
+      ...held,
+      ...sizes,
+      [column.id]: Math.max(minSize, width),
+    }))
+  }
+
+  // The resize starts with the first move, from the width on screen: a
+  // press alone sets nothing, so a double-click only fits the column.
+  const startResize = (event: React.MouseEvent | React.TouchEvent) => {
+    const head = getHead(event.currentTarget as HTMLElement)
+    if (!head) return
+    const page = head.ownerDocument
+    const waiting = new AbortController()
+    const { signal } = waiting
+    const stop = () => waiting.abort()
+    const start = (moved: MouseEvent | TouchEvent) => {
+      if (
+        "clientX" in event &&
+        "clientX" in moved &&
+        moved.clientX === event.clientX
+      ) {
+        return
+      }
+      stop()
+      const width = head.getBoundingClientRect().width
+      setWidth(head, width)
+      handler(event)
+      table.setColumnResizing((resizing) => ({
+        ...resizing,
+        startSize: width,
+        columnSizingStart: [[column.id, width]],
+      }))
+    }
+    if ("touches" in event) {
+      page.addEventListener("touchmove", start, { signal })
+      page.addEventListener("touchend", stop, { signal })
+      page.addEventListener("touchcancel", stop, { signal })
+    } else {
+      page.addEventListener("mousemove", start, { signal })
+      page.addEventListener("mouseup", stop, { signal })
+    }
+  }
+
+  const fitContent = (handle: HTMLElement) => {
+    const head = getHead(handle)
+    const viewport = head?.closest("table")?.parentElement
+    if (!head || !viewport) return
+    const limit = Math.floor(viewport.clientWidth * FIT_LIMIT)
+    setWidth(head, Math.min(measureColumnContent(head), limit))
+  }
 
   // The handle follows its column's width on its own, so a drag redraws it
   // and not every head.
@@ -1891,32 +1988,47 @@ function DataTableResizeHandle<TData extends RowData>({
         resizing: state.columnResizing.isResizingColumn === column.id,
       })}
     >
-      {() => (
+      {({ size }) => (
         <div
           role="separator"
           aria-orientation="vertical"
           aria-label={`Resize ${getColumnLabel(column)}`}
-          aria-valuenow={column.getSize()}
+          aria-valuenow={Math.round(
+            size === undefined
+              ? (shownWidth ?? column.getSize())
+              : column.getSize()
+          )}
           aria-valuemin={minSize}
           tabIndex={0}
           data-slot="data-table-resize"
           data-sortable-ignore=""
           data-resizing={column.getIsResizing() ? "" : undefined}
-          onMouseDown={handler}
-          onTouchStart={handler}
-          onDoubleClick={() => column.resetSize()}
+          onFocus={(event) =>
+            setShownWidth(
+              getHead(event.currentTarget)?.getBoundingClientRect().width
+            )
+          }
+          onMouseDown={startResize}
+          onTouchStart={startResize}
+          onDoubleClick={(event) => fitContent(event.currentTarget)}
           onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault()
+              fitContent(event.currentTarget)
+              return
+            }
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
               return
             }
             event.preventDefault()
+            const head = getHead(event.currentTarget)
+            if (!head) return
             const step = event.shiftKey ? RESIZE_STEP * 3 : RESIZE_STEP
-            const size = column.getSize()
-            const next = event.key === "ArrowLeft" ? size - step : size + step
-            table.setColumnSizing((sizes) => ({
-              ...sizes,
-              [column.id]: Math.max(minSize, next),
-            }))
+            const width = head.getBoundingClientRect().width
+            setWidth(
+              head,
+              event.key === "ArrowLeft" ? width - step : width + step
+            )
           }}
           className="cn-data-table-resize absolute inset-y-0 end-0 z-10 touch-none outline-none select-none"
         />
@@ -2954,6 +3066,32 @@ function DataTableContent<TData extends RowData>({
     pinRules += `[data-pin-scope="${pinScope}"] [data-pin-column="${getCssName(column.id)}"]{inset-inline-${pinned}:${offset}px}`
   }
 
+  // Columns fill the table: the room their sizes leave is shared out in CSS
+  // (cqw is the viewport's width), so it holds from the server's first paint
+  // and through a window resize without a render. With no room left every
+  // column is its own size and the table scrolls, which is also the only
+  // time the pinned offsets above matter.
+  const tableWidth = table.getTotalSize()
+  const shares = getColumnShares(
+    columns.map((column) => ({
+      size: column.getSize(),
+      type: column.columnDef.meta?.type,
+      fixed:
+        column.columnDef.meta?.kind !== undefined ||
+        state.columnSizing[column.id] !== undefined,
+    }))
+  )
+  const columnWidths = columns.map((column, index) => {
+    const size = column.getSize()
+    const share = shares[index]
+    if (!share) return size
+    const width = `${size}px + max(0px, 100cqw - ${tableWidth}px) * ${share.toFixed(5)}`
+    const { maxSize } = column.columnDef
+    return maxSize !== undefined && maxSize < Number.MAX_SAFE_INTEGER
+      ? `min(${maxSize}px, ${width})`
+      : `calc(${width})`
+  })
+
   const [rowHeight, setRowHeight] = React.useState(48)
   const rowMeasureRef = React.useRef<HTMLSpanElement>(null)
   React.useLayoutEffect(() => {
@@ -3342,7 +3480,10 @@ function DataTableContent<TData extends RowData>({
           ref={viewportRef}
           data-slot="data-table-viewport"
           data-empty={showEmpty || error ? "" : undefined}
-          className="cn-data-table-viewport relative min-h-0 flex-1 overflow-auto overscroll-none"
+          // A size container has no width of its own; this keeps the table's
+          // for a parent that shrinks to fit.
+          style={{ containIntrinsicInlineSize: tableWidth }}
+          className="cn-data-table-viewport @container relative min-h-0 flex-1 overflow-auto overscroll-none"
         >
           <span
             ref={rowMeasureRef}
@@ -3354,14 +3495,14 @@ function DataTableContent<TData extends RowData>({
             aria-rowcount={rowCount + 1}
             aria-busy={loading || loadingMore}
             data-pin-scope={pinScope}
-            style={{ minWidth: table.getTotalSize() }}
+            style={{ minWidth: tableWidth }}
             className="cn-data-table-table w-full table-fixed border-separate border-spacing-0"
           >
             <colgroup>
               {columns.map((column, index) => (
                 <React.Fragment key={column.id}>
                   {index === fillerIndex && <col />}
-                  <col style={{ width: column.getSize() }} />
+                  <col style={{ width: columnWidths[index] }} />
                 </React.Fragment>
               ))}
               {fillerIndex >= columns.length && <col />}

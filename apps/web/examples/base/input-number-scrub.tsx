@@ -2,7 +2,7 @@ import { Input } from "@/styles/base-fabricator/ui/input"
 
 export function InputNumberScrub() {
   return (
-    <div className="grid w-full max-w-sm grid-cols-2 gap-4">
+    <div className="grid w-full max-w-sm grid-cols-2 gap-(--density-gap-16)">
       <Input
         type="number"
         aria-label="Duration"

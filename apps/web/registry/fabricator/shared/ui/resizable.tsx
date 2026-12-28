@@ -10,6 +10,7 @@ const RESIZE_TARGET_MINIMUM_SIZE = { coarse: 32, fine: 12 }
 function ResizablePanelGroup({
   className,
   resizeTargetMinimumSize = RESIZE_TARGET_MINIMUM_SIZE,
+  style,
   ...props
 }: ResizablePrimitive.GroupProps) {
   return (
@@ -20,6 +21,9 @@ function ResizablePanelGroup({
         "cn-resizable-panel-group flex h-full w-full aria-[orientation=vertical]:flex-col",
         className
       )}
+      // The library writes 100% for both inline, which would beat a height or
+      // width in `className`. The classes above hold that default instead.
+      style={{ height: undefined, width: undefined, ...style }}
       {...props}
     />
   )

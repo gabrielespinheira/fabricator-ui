@@ -180,6 +180,8 @@ function StatusBar<TDatum extends ChartDatum>({
   }
 
   const isEmpty = data.length === 0
+  // The dates, the uptime and the legend hold their lines for the first data.
+  const isAwaiting = isEmpty && loading
   // The lift and the tooltip sit on the pill as drawn now, so during a
   // morph they travel with it instead of arriving first.
   const drawnPill = activePill
@@ -201,7 +203,7 @@ function StatusBar<TDatum extends ChartDatum>({
       <View
         ref={plotRef}
         data-slot="chart-plot"
-        data-loading={loading}
+        data-loading={loading && !isEmpty}
         onLayout={onLayout}
         className="cn-chart-plot cn-status-bar-plot relative"
       >
@@ -267,7 +269,7 @@ function StatusBar<TDatum extends ChartDatum>({
             color={getChartColor(drawnPill.paint, colors)}
           />
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}
@@ -293,7 +295,7 @@ function StatusBar<TDatum extends ChartDatum>({
           />
         )}
       </View>
-      {!isEmpty && (
+      {(!isEmpty || isAwaiting) && (
         <View
           data-slot="status-bar-footer"
           className="cn-status-bar-footer flex-row items-center"
@@ -310,7 +312,7 @@ function StatusBar<TDatum extends ChartDatum>({
             numberOfLines={1}
             className="cn-status-bar-uptime"
           >
-            {model.uptimeLabel}
+            {isAwaiting ? null : model.uptimeLabel}
           </Text>
           <Text
             data-slot="status-bar-end"
@@ -321,7 +323,7 @@ function StatusBar<TDatum extends ChartDatum>({
           </Text>
         </View>
       )}
-      {legend && model.statuses.length > 0 && (
+      {legend && (model.statuses.length > 0 || isAwaiting) && (
         <View
           data-slot="status-bar-legend"
           accessibilityLabel="Statuses"

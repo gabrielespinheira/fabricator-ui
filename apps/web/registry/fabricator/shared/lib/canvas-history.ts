@@ -2,12 +2,20 @@
 // the element before and after (null when it didn't exist) and where it sat
 // in the list, never a copy of the whole graph. Selection, measuring and the
 // drag flag are not edits, so a step that only changes them is dropped.
+//
+// Undoing gives back the fields a step changed, where they still hold what the
+// step left: a run's status, or a move by someone else on the same canvas,
+// stays as it is.
 
 import {
+  applyCanvasEdgeChanges,
+  applyCanvasNodeChanges,
   type CanvasEdge,
   type CanvasEdgeChange,
   type CanvasNode,
   type CanvasNodeChange,
+  getAbsolutePosition,
+  indexNodes,
 } from "./canvas-model"
 
 type CanvasElementDiff<TElement> = {
@@ -47,26 +55,49 @@ const TRANSIENT_FIELDS = new Set([
 /** How long after a step another with the same key still merges into it, in ms. */
 const MERGE_WINDOW = 1000
 
-function isEditDifference(before: object | null, after: object | null) {
-  if (before === after) return false
-  if (!before || !after) return true
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false
+  // A React element links to the component that made it, and on to the whole
+  // tree, so it's compared by identity.
+  if ("$$typeof" in value) return false
+  const prototype: unknown = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
+}
+
+/** Whether two field values are equal: plain data by content, anything else by identity. */
+function isSameCanvasValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return (
+      a.length === b.length &&
+      a.every((item, index) => isSameCanvasValue(item, b[index]))
+    )
+  }
+  if (!isPlainObject(a) || !isPlainObject(b)) return false
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
+  for (const key of keys) {
+    if (!isSameCanvasValue(a[key], b[key])) return false
+  }
+  return true
+}
+
+/** The fields an edit changed between two states of an element. */
+function getChangedFields(before: object, after: object): string[] {
   const keys = new Set([...Object.keys(before), ...Object.keys(after)])
+  const changed: string[] = []
   for (const key of keys) {
     if (TRANSIENT_FIELDS.has(key)) continue
     const a: unknown = Reflect.get(before, key)
     const b: unknown = Reflect.get(after, key)
-    if (a === b) continue
-    if (
-      typeof a === "object" &&
-      typeof b === "object" &&
-      a !== null &&
-      b !== null &&
-      JSON.stringify(a) === JSON.stringify(b)
-    )
-      continue
-    return true
+    if (!isSameCanvasValue(a, b)) changed.push(key)
   }
-  return false
+  return changed
+}
+
+function isEditDifference(before: object | null, after: object | null) {
+  if (before === after) return false
+  if (!before || !after) return true
+  return getChangedFields(before, after).length > 0
 }
 
 function diffElements<TElement extends { id: string }>(
@@ -175,17 +206,162 @@ function getRestoreChanges<TElement extends { id: string }>(
   return changes
 }
 
-/** The changes that take the graph back across a step, or forward again. */
-function getHistoryChanges<TNode extends CanvasNode, TEdge extends CanvasEdge>(
-  entry: CanvasHistoryEntry<TNode, TEdge>,
+type CanvasGraph<
+  TNode extends CanvasNode = CanvasNode,
+  TEdge extends CanvasEdge = CanvasEdge,
+> = { nodes: readonly TNode[]; edges: readonly TEdge[] }
+
+/**
+ * The value a field goes back to, or null when it no longer holds what the
+ * step left. `data` goes back key by key, for the same reason.
+ */
+function getRestoredField(
+  key: string,
+  from: unknown,
+  to: unknown,
+  current: unknown
+): { value: unknown } | null {
+  if (
+    key !== "data" ||
+    !isPlainObject(from) ||
+    !isPlainObject(to) ||
+    !isPlainObject(current)
+  ) {
+    return isSameCanvasValue(current, from) ? { value: to } : null
+  }
+  const next = { ...current }
+  let isRestored = false
+  for (const name of new Set([...Object.keys(from), ...Object.keys(to)])) {
+    if (isSameCanvasValue(from[name], to[name])) continue
+    if (!isSameCanvasValue(current[name], from[name])) continue
+    isRestored = true
+    if (name in to) next[name] = to[name]
+    else delete next[name]
+  }
+  return isRestored ? { value: next } : null
+}
+
+type CanvasRestoreChange<TElement> =
+  | { id: string; type: "remove" }
+  | { id: string; type: "add"; item: TElement; index: number }
+  | { id: string; type: "replace"; item: TElement }
+
+/** A step's changes against the graph as it is now. */
+function getMergedChanges<TElement extends { id: string }>(
+  diffs: CanvasElementDiff<TElement>[],
+  elements: readonly TElement[],
   direction: "undo" | "redo"
+): CanvasRestoreChange<TElement>[] {
+  const byId = new Map(elements.map((element) => [element.id, element]))
+  const changes: CanvasRestoreChange<TElement>[] = []
+  for (const diff of [...diffs].sort((a, b) => a.index - b.index)) {
+    const to = direction === "undo" ? diff.before : diff.after
+    const from = direction === "undo" ? diff.after : diff.before
+    const current = byId.get(diff.id)
+    if (to === null) {
+      if (current) changes.push({ id: diff.id, type: "remove" })
+      continue
+    }
+    if (from === null) {
+      if (!current) {
+        changes.push({
+          id: diff.id,
+          type: "add",
+          item: to,
+          index: diff.index,
+        })
+      }
+      continue
+    }
+    if (!current) continue
+    const item = { ...current }
+    let isRestored = false
+    for (const key of getChangedFields(from, to)) {
+      const restored = getRestoredField(
+        key,
+        Reflect.get(from, key),
+        Reflect.get(to, key),
+        Reflect.get(current, key)
+      )
+      if (!restored) continue
+      isRestored = true
+      Reflect.set(item, key, restored.value)
+    }
+    if (isRestored) changes.push({ id: diff.id, type: "replace", item })
+  }
+  return changes
+}
+
+/**
+ * What else has to change so the graph holds together after a step: an edge
+ * goes with an end that went, and a node whose parent went keeps its place.
+ */
+function getRepairChanges<TNode extends CanvasNode, TEdge extends CanvasEdge>(
+  before: CanvasGraph<TNode, TEdge>,
+  after: CanvasGraph<TNode, TEdge>
 ): {
   nodeChanges: CanvasNodeChange<TNode>[]
   edgeChanges: CanvasEdgeChange<TEdge>[]
 } {
+  const ids = new Set(after.nodes.map((node) => node.id))
+  const beforeById = indexNodes(before.nodes)
+  const nodeChanges: CanvasNodeChange<TNode>[] = []
+  for (const node of after.nodes) {
+    if (!node.parentId || ids.has(node.parentId)) continue
+    nodeChanges.push({
+      id: node.id,
+      type: "update",
+      item: {
+        parentId: undefined,
+        extent: undefined,
+        position: getAbsolutePosition(node, beforeById),
+      },
+    })
+  }
+  const edgeChanges: CanvasEdgeChange<TEdge>[] = after.edges
+    .filter((edge) => !ids.has(edge.source) || !ids.has(edge.target))
+    .map((edge) => ({ id: edge.id, type: "remove" }))
+  return { nodeChanges, edgeChanges }
+}
+
+/**
+ * The changes that take the graph back across a step, or forward again. With
+ * the graph as it is now, only what still holds the step's own values goes
+ * back; nothing left to give back is an empty list.
+ */
+function getHistoryChanges<TNode extends CanvasNode, TEdge extends CanvasEdge>(
+  entry: CanvasHistoryEntry<TNode, TEdge>,
+  direction: "undo" | "redo",
+  current?: CanvasGraph<TNode, TEdge>
+): {
+  nodeChanges: CanvasNodeChange<TNode>[]
+  edgeChanges: CanvasEdgeChange<TEdge>[]
+} {
+  if (!current) {
+    return {
+      nodeChanges: getRestoreChanges(entry.nodes, direction),
+      edgeChanges: getRestoreChanges(entry.edges, direction),
+    }
+  }
+  const nodeChanges: CanvasNodeChange<TNode>[] = getMergedChanges(
+    entry.nodes,
+    current.nodes,
+    direction
+  )
+  const edgeChanges: CanvasEdgeChange<TEdge>[] = getMergedChanges(
+    entry.edges,
+    current.edges,
+    direction
+  )
+  if (nodeChanges.length === 0 && edgeChanges.length === 0)
+    return { nodeChanges, edgeChanges }
+  const repair = getRepairChanges(current, {
+    nodes: applyCanvasNodeChanges([...current.nodes], nodeChanges),
+    edges: applyCanvasEdgeChanges([...current.edges], edgeChanges),
+  })
   return {
-    nodeChanges: getRestoreChanges(entry.nodes, direction),
-    edgeChanges: getRestoreChanges(entry.edges, direction),
+    nodeChanges: [...nodeChanges, ...repair.nodeChanges],
+    edgeChanges: [...edgeChanges, ...repair.edgeChanges],
   }
 }
 
@@ -216,12 +392,17 @@ const EMPTY_HISTORY: CanvasHistory<never, never> = { past: [], future: [] }
 export {
   createHistoryEntry,
   EMPTY_HISTORY,
+  getChangedFields,
   getHistoryChanges,
+  getRepairChanges,
   isEditDifference,
+  isSameCanvasValue,
+  TRANSIENT_FIELDS,
   pushHistory,
   redoHistory,
   undoHistory,
   type CanvasElementDiff,
+  type CanvasGraph,
   type CanvasHistory,
   type CanvasHistoryEntry,
 }

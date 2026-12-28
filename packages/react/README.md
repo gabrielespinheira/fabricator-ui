@@ -1,53 +1,144 @@
-# Fabricator UI for React web
+# Fabricator UI for React
 
-Install the package into the web app or the workspace that owns your design system.
+100+ accessible components for React on the web, Electron and Tauri, built on [Base UI](https://base-ui.com) and themed by one file.
+
+[Components](https://fabricator.sharphaw.com/docs/components) · [Theme](https://fabricator.sharphaw.com/docs/foundations/theme) · [Blocks](https://fabricator.sharphaw.com/blocks) · [Changelog](https://fabricator.sharphaw.com/docs/changelog)
+
+[![A finance dashboard built with Fabricator UI](https://fabricator.sharphaw.com/blocks/finance-01-light.webp)](https://fabricator.sharphaw.com/blocks)
+
+## Install
+
+The CLI installs the package, writes your theme and connects both to a Next.js App Router or Vite app:
 
 ```sh
-bun add @fabricator-ui/react
+npx fabcli@latest create my-app   # a new project
+npx fabcli@latest init            # an app you have
 ```
 
-With Tailwind CSS 4, import the theme after Tailwind in your stylesheet, so your own classes reach Fabricator's tokens:
+To do it by hand, follow the steps below. You need React 19.
+
+### 1. Add the packages
+
+```sh
+npm install @fabricator-ui/react @fabricator-ui/theme
+npm install @fontsource-variable/inter @fontsource-variable/geist-mono
+```
+
+### 2. Import the styles
+
+With Tailwind CSS 4, import the theme after Tailwind, so your own classes can use tokens such as `bg-surface-2`:
 
 ```css
 @import "tailwindcss";
 @import "@fabricator-ui/react/tailwind.css";
 ```
 
-Without Tailwind, import the compiled base once in your app entry or root layout:
+Without Tailwind, import the compiled stylesheet once, in your app entry or root layout:
 
 ```tsx
 import "@fabricator-ui/react/styles.css"
 ```
 
-Import the Base UI components you use by subpath.
+### 3. Define a theme
 
-```tsx
-import { Button } from "@fabricator-ui/react/button"
-```
-
-Wrap the app once in `FabricatorRoot` with your theme: shape, density, motion, loader, fonts and colours, with the keys of [Get started](https://fabricator.sharphaw.com/create). Next.js also renders the theme's attributes on `<html>`, so the first paint has it.
-
-```tsx
+```ts
 // fabricator.theme.ts
 import { defineTheme } from "@fabricator-ui/theme"
-export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
 
+export const theme = defineTheme({ primary: "violet", radius: "large" })
+```
+
+### 4. Wrap the app
+
+In Next.js:
+
+```tsx
 // app/layout.tsx
 import "@fontsource-variable/inter/opsz.css"
+import "@fontsource-variable/geist-mono/index.css"
+import "./globals.css"
+
+import type { ReactNode } from "react"
 import { FabricatorRoot } from "@fabricator-ui/react/fabricator-root"
-import { getThemeAttributes } from "@fabricator-ui/theme"
+import { getThemeAttributes, getThemeStyle } from "@fabricator-ui/theme"
 
 import { theme } from "../fabricator.theme"
 
-;<html lang="en" {...getThemeAttributes(theme)}>
-  <body>
-    <FabricatorRoot theme={theme}>{children}</FabricatorRoot>
-  </body>
-</html>
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" {...getThemeAttributes(theme)} style={getThemeStyle(theme)}>
+      <body>
+        <FabricatorRoot theme={theme} colorScheme="system">
+          {children}
+        </FabricatorRoot>
+      </body>
+    </html>
+  )
+}
 ```
 
-`useTheme()` returns the theme and `setTheme(patch)`, which changes only what it names, so a settings screen can switch density or colour at runtime.
+The attributes and style on `<html>` put the theme in the server's HTML, so the first paint already has your colours and corners. A Vite app needs only `FabricatorRoot` around it.
 
-Every component is a subpath, including the App Shell and its parts (`app-shell`, `app-nav`, `sidebar`, `user-menu`), with the hooks and helpers they use under `./hooks/*` and `./lib/*`. Each component imports its own compiled CSS, so your bundle carries only the styles of what you import. The styles sit in cascade layers in Tailwind's order, so any mix of components resolves the same way. Bring React 19 and React DOM 19. The package ships its CSS and maintains its implementation dependencies. Components take the theme's typeface (Inter by default) with or without Tailwind; import `@fabricator-ui/react/base.css` for Fabricator's page base too. Use the `.dark` class for dark mode, or `colorScheme` on `FabricatorRoot`.
+## Use
 
-`npx fabcli@latest create` and `init` set all of this up: the package is the CLI's default for Next.js App Router and Vite React apps. Add `--shell` to write the App Shell's two editable files into the app. To change one component's code, `npx fabcli@latest eject button` copies it into your app and lists the imports to point at it. Blocks, and editable source for every component, come with [copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods) (`--distribution source`). Run `npx fabcli@latest update` to move the package, and Fabricator Icons, to the latest version.
+Each component has its own import:
+
+```tsx
+import { Button } from "@fabricator-ui/react/button"
+import { Input } from "@fabricator-ui/react/input"
+
+export function Invite() {
+  return (
+    <form className="flex gap-2">
+      <Input type="email" placeholder="name@company.com" aria-label="Email" />
+      <Button type="submit">Send invite</Button>
+    </form>
+  )
+}
+```
+
+A component brings its own compiled CSS, so your bundle carries the styles of what you import. Hooks and helpers are under `./hooks/*` and `./lib/*`. Agent Chat also needs `ai` and `@ai-sdk/react`, which are optional peers.
+
+| `FabricatorRoot` prop | Values                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `theme`               | A theme from `defineTheme`                                                                                  |
+| `colorScheme`         | `light`, `dark` or `system`. Leave it out when something else sets the `.dark` class, such as `next-themes` |
+| `network`             | `auto` (default), `full` or `lite`, which loads media only when someone asks for it                         |
+
+`useTheme()` changes the theme while the app runs, and keeps the keys you don't name:
+
+```tsx
+import { Button } from "@fabricator-ui/react/button"
+import { useTheme } from "@fabricator-ui/react/fabricator-root"
+
+export function CompactButton() {
+  const { setTheme } = useTheme()
+  return (
+    <Button onClick={() => setTheme({ density: "compact" })}>Compact</Button>
+  )
+}
+```
+
+## Change a component
+
+Props, `className` and the theme cover most changes. When they don't, copy that component's source into your app:
+
+```sh
+npx fabcli@latest eject button
+```
+
+The CLI lists the imports to point at your copy. To own every component's source instead, install with `--distribution source`. [Blocks](https://fabricator.sharphaw.com/blocks) aren't in the package: `npx fabcli@latest add settings-01` copies one into your app. See [Package or copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods).
+
+## Update
+
+```sh
+npx fabcli@latest update
+```
+
+This moves every Fabricator UI package to its latest version together.
+
+Fabricator UI publishes the same release under two npm scopes, `@fab-js` and `@fabricator-ui`. Use one of them per app, because each installs its own copy of the components.
+
+## License
+
+[MIT](https://github.com/gabrielespinheira/fabricator-ui/blob/main/LICENSE.md). Parts derive from [shadcn/ui](https://github.com/shadcn-ui/ui); see [`NOTICE.md`](https://github.com/gabrielespinheira/fabricator-ui/blob/main/NOTICE.md).

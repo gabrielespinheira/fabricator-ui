@@ -37,7 +37,6 @@ import {
 import { FileUpload } from "@/registry/native/ui/file-upload"
 import { Input } from "@/registry/native/ui/input"
 import { Markdown } from "@/registry/native/ui/markdown"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 import { Textarea } from "@/registry/native/ui/textarea"
 
@@ -206,7 +205,9 @@ export function MailCompose({
                   defaultValue={draft.body}
                   onValueChange={(body) => update({ body })}
                   readOnly={isSending}
-                  className={errors.body ? "border-destructive/50" : undefined}
+                  className={
+                    errors.body ? "border-destructive-mark/50" : undefined
+                  }
                 >
                   <EditorToolbar>
                     {FORMATS.map((group) => (
@@ -295,9 +296,8 @@ export function MailCompose({
           >
             Discard
           </Button>
-          <Button disabled={isSending} onPress={() => void submit()}>
-            {isSending ? <Spinner /> : null}
-            {isSending ? "Sending…" : "Send"}
+          <Button loading={isSending} onPress={() => void submit()}>
+            Send
           </Button>
         </View>
       </FileUpload>

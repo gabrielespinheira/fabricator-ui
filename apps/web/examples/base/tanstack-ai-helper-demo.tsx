@@ -1,6 +1,5 @@
 "use client"
 
-import { createChat } from "@shadcn/helpers/tanstack-ai"
 import type { UIMessage } from "@tanstack/ai-client"
 import { useChat } from "@tanstack/ai-react"
 import {
@@ -14,6 +13,7 @@ import {
   TelescopeIcon,
 } from "lucide-react"
 
+import { createTanStackChat as createChat } from "@/lib/ai"
 import { MessageAnimated } from "@/components/message-animated"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
@@ -63,15 +63,10 @@ const chat = createChat()
     "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around."
   )
   .sleep(1000)
-  .assistant(({ writer }) => {
-    writer.reasoning(
-      "They are describing a streaming transcript that keeps taking control of the viewport. I should explain when auto-scroll follows and when it stops."
-    )
-    writer.sleep(1000)
-    writer.text(
-      "That's the classic streaming scroll problem. Wrap your message list in `MessageScroller` and turn on `autoScroll` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
-    )
-  })
+  .sleep(1000)
+  .assistant(
+    "That's the classic streaming scroll problem. Wrap your message list in `MessageScroller` and turn on `autoScroll` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
+  )
   .user(
     "Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top."
   )
@@ -113,9 +108,9 @@ export function TanStackAiHelperDemo() {
 
   return (
     <MessageScrollerProvider>
-      <div className="relative flex flex-col gap-4">
+      <div className="relative flex flex-col gap-(--density-gap-16)">
         <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-          <CardHeader className="gap-1 border-b">
+          <CardHeader className="gap-(--density-gap-4) border-b">
             <CardTitle>New Chat</CardTitle>
             <CardDescription>How can I help you today?</CardDescription>
             <CardAction>
@@ -173,7 +168,7 @@ export function TanStackAiHelperDemo() {
               </MessageScroller>
             )}
           </CardContent>
-          <CardFooter className="flex-col gap-2">
+          <CardFooter className="flex-col gap-(--density-gap-8)">
             <form
               onSubmit={(event) => {
                 event.preventDefault()
@@ -210,7 +205,7 @@ export function TanStackAiHelperDemo() {
                     <DropdownMenuContent
                       align="start"
                       side="top"
-                      className="w-44"
+                      className="min-w-44"
                     >
                       <DropdownMenuItem>
                         <PaperclipIcon />

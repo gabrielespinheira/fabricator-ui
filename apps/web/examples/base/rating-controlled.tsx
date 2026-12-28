@@ -8,7 +8,7 @@ import { Rating } from "@/styles/base-fabricator/ui/rating"
 export function RatingControlled() {
   const [value, setValue] = React.useState(2.5)
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-(--density-gap-16)">
       <Rating
         value={value}
         onValueChange={setValue}

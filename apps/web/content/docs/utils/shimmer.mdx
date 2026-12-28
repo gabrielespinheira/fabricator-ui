@@ -7,19 +7,11 @@ description: Utilities for adding a shimmer effect to text elements.
 
 ## Installation
 
-If your project was set up with `npx fabcli@latest init`, you already have `shimmer`. It ships with the `shadcn` package, which the CLI imports in your global CSS file.
-
-Otherwise, install the package:
-
-```bash
-npm install shadcn
-```
-
-Then import the shared utilities in your global CSS file:
+Source projects get these utilities with the Fabricator foundations. In a package app, add the Fabricator theme to your Tailwind 4 stylesheet.
 
 ```css
 @import "tailwindcss";
-@import "shadcn/tailwind.css";
+@import "@fab-js/react/tailwind.css";
 ```
 
 ## Usage

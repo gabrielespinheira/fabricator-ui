@@ -78,7 +78,7 @@ export function MessageScrollerAnimation() {
   const preset = MESSAGE_ANIMATIONS[presetId as MessageAnimationId]
 
   return (
-    <div className="relative flex flex-col gap-4">
+    <div className="relative flex flex-col gap-(--density-gap-16)">
       <Card className="mx-auto h-[36rem] w-full max-w-md">
         <CardHeader>
           <CardTitle>Animation</CardTitle>
@@ -86,7 +86,7 @@ export function MessageScrollerAnimation() {
             Choose how user messages are animated when they are added to the
             conversation.
           </CardDescription>
-          <CardAction className="flex items-center gap-2">
+          <CardAction className="flex items-center gap-(--density-gap-8)">
             <Button
               type="button"
               variant="outline"

@@ -25,8 +25,8 @@ export default function CardDemo() {
       </CardHeader>
       <CardContent>
         <form>
-          <div className="flex flex-col gap-6">
-            <div className="grid gap-2">
+          <div className="flex flex-col gap-(--density-gap-24)">
+            <div className="grid gap-(--density-gap-8)">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
@@ -35,8 +35,8 @@ export default function CardDemo() {
                 required
               />
             </div>
-            <div className="grid gap-2">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <div className="grid gap-(--density-gap-8)">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-(--density-gap-12) gap-y-(--density-gap-4)">
                 <Label htmlFor="password">Password</Label>
                 <a
                   href="#"
@@ -50,7 +50,7 @@ export default function CardDemo() {
           </div>
         </form>
       </CardContent>
-      <CardFooter className="flex-col gap-2">
+      <CardFooter className="flex-col gap-(--density-gap-8)">
         <Button type="submit" className="w-full">
           Sign in
         </Button>

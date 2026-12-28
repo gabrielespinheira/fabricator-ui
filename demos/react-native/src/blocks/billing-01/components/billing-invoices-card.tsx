@@ -7,6 +7,7 @@ import { View } from "react-native"
 
 import {
   type BillingInvoiceRecord,
+  PLACEHOLDER_INVOICES,
   SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
@@ -28,7 +29,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/registry/native/ui/empty"
-import { Skeleton } from "@/registry/native/ui/skeleton"
 import {
   Table,
   TableBody,
@@ -39,7 +39,7 @@ import {
 } from "@/registry/native/ui/table"
 
 import { reaches, useContentWidth } from "../hooks/use-content-width"
-import { BillingIconButton } from "./billing-controls"
+import { BillingIconButton, BillingLoadable } from "./billing-controls"
 import { BillingInvoiceStatusBadge } from "./billing-invoice-status"
 
 /**
@@ -64,6 +64,7 @@ export function BillingInvoicesCard({
 }) {
   const { width, onLayout } = useContentWidth()
   const columns = { status: reaches(width, "md"), id: reaches(width, "xl") }
+  const rows = isLoading ? PLACEHOLDER_INVOICES : invoices
 
   return (
     <Card className={className} onLayout={onLayout}>
@@ -71,19 +72,7 @@ export function BillingInvoicesCard({
         <CardTitle>Invoices</CardTitle>
         <CardDescription>Newest first</CardDescription>
       </CardHeader>
-      {isLoading ? (
-        <CardContent>
-          <View
-            accessible
-            role="progressbar"
-            aria-busy
-            accessibilityLabel="Loading invoices"
-          >
-            <Skeleton className="h-60" />
-          </View>
-        </CardContent>
-      ) : null}
-      {!isLoading && invoices.length === 0 ? (
+      {rows.length === 0 ? (
         <CardContent className="flex-1">
           <Empty>
             <EmptyHeader>
@@ -97,78 +86,79 @@ export function BillingInvoicesCard({
             </EmptyHeader>
           </Empty>
         </CardContent>
-      ) : null}
-      {!isLoading && invoices.length > 0 ? (
+      ) : (
         <CardContent className="-mb-(--density-8) px-(--density-8)">
-          {width > 0 ? (
-            // A new width starts the table over: its column widths only grow
-            // and are kept by position, so a column added on rotation would
-            // inherit its neighbour's.
-            <Table key={`${Math.round(width)}`} accessibilityLabel="Invoices">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="ps-(--density-8)">Date</TableHead>
-                  {columns.id ? <TableHead>Invoice</TableHead> : null}
-                  {columns.status ? <TableHead>Status</TableHead> : null}
-                  <TableHead className="text-end">Amount</TableHead>
-                  <TableHead accessibilityLabel="Download"> </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {invoices.map((invoice) => {
-                  const date = formatDay(invoice.date, SAMPLE_NOW)
-                  return (
-                    <TableRow key={invoice.id}>
-                      <TableCell className="ps-(--density-8)">
-                        <View className="items-start gap-(--density-4)">
-                          <Button
-                            variant="link"
-                            className="h-auto px-0 py-(--density-4)"
-                            accessibilityLabel={`${date}, invoice ${invoice.id}`}
-                            onPress={() => onOpen(invoice)}
-                          >
-                            {date}
-                          </Button>
-                          {/* A narrow card moves the status under the date. */}
-                          {columns.status ? null : (
+          <BillingLoadable isLoading={isLoading} label="invoices">
+            {width > 0 ? (
+              // A new width starts the table over: its column widths only grow
+              // and are kept by position, so a column added on rotation would
+              // inherit its neighbour's.
+              <Table key={`${Math.round(width)}`} accessibilityLabel="Invoices">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="ps-(--density-8)">Date</TableHead>
+                    {columns.id ? <TableHead>Invoice</TableHead> : null}
+                    {columns.status ? <TableHead>Status</TableHead> : null}
+                    <TableHead className="text-end">Amount</TableHead>
+                    <TableHead accessibilityLabel="Download"> </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((invoice) => {
+                    const date = formatDay(invoice.date, SAMPLE_NOW)
+                    return (
+                      <TableRow key={invoice.id}>
+                        <TableCell className="ps-(--density-8)">
+                          <View className="items-start gap-(--density-4)">
+                            <Button
+                              variant="link"
+                              className="h-auto px-0 py-(--density-4)"
+                              accessibilityLabel={`${date}, invoice ${invoice.id}`}
+                              onPress={() => onOpen(invoice)}
+                            >
+                              {date}
+                            </Button>
+                            {/* A narrow card moves the status under the date. */}
+                            {columns.status ? null : (
+                              <BillingInvoiceStatusBadge
+                                status={invoice.status}
+                              />
+                            )}
+                          </View>
+                        </TableCell>
+                        {columns.id ? (
+                          <TableCell className="tabular-nums">
+                            {invoice.id}
+                          </TableCell>
+                        ) : null}
+                        {columns.status ? (
+                          <TableCell>
                             <BillingInvoiceStatusBadge
                               status={invoice.status}
+                              className="self-start"
                             />
-                          )}
-                        </View>
-                      </TableCell>
-                      {columns.id ? (
-                        <TableCell className="tabular-nums">
-                          {invoice.id}
+                          </TableCell>
+                        ) : null}
+                        <TableCell className="text-end text-foreground tabular-nums">
+                          {formatMoney(invoice.total)}
                         </TableCell>
-                      ) : null}
-                      {columns.status ? (
-                        <TableCell>
-                          <BillingInvoiceStatusBadge
-                            status={invoice.status}
-                            className="self-start"
-                          />
+                        <TableCell className="pe-(--density-4)">
+                          <BillingIconButton
+                            label={`Download ${invoice.id}`}
+                            onPress={() => onDownload(invoice)}
+                          >
+                            <DownloadIcon />
+                          </BillingIconButton>
                         </TableCell>
-                      ) : null}
-                      <TableCell className="text-end text-foreground tabular-nums">
-                        {formatMoney(invoice.total)}
-                      </TableCell>
-                      <TableCell className="pe-(--density-4)">
-                        <BillingIconButton
-                          label={`Download ${invoice.id}`}
-                          onPress={() => onDownload(invoice)}
-                        >
-                          <DownloadIcon />
-                        </BillingIconButton>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          ) : null}
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            ) : null}
+          </BillingLoadable>
         </CardContent>
-      ) : null}
+      )}
     </Card>
   )
 }

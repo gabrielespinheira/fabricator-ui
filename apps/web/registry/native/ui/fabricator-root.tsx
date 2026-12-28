@@ -1,4 +1,5 @@
 import * as React from "react"
+import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { PortalHost } from "@rn-primitives/portal"
 import { useWindowDimensions } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
@@ -6,6 +7,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaListener } from "react-native-safe-area-context"
 import { ScopedVariables, Uniwind, useCSSVariable } from "uniwind"
 
+import { ICON_STYLES } from "@/registry/fabricator/icon-style"
 import {
   type Theme,
   type ThemeInput,
@@ -23,6 +25,7 @@ import {
 } from "@/registry/native/lib/density-scale"
 import { markGesture } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { type NetworkMode, setNetworkMode } from "@/registry/native/lib/network"
 
 const NO_VARIABLES = {}
 
@@ -37,9 +40,8 @@ function useTheme() {
 }
 
 /**
- * The sizes for this window: a tablet's rung where the look has a phone's base,
- * and on a phone whose look is Default, which is sized for a pointer. The
- * corners follow, so a Pill control stays a capsule at 44pt. The scope stays
+ * Resolve the theme for this window, including corners proportional to
+ * the control height. The scope stays
  * mounted with nothing in it: a wrapper that came and went with a density
  * change or a resized window would remount the whole app, and lose its state.
  */
@@ -52,6 +54,12 @@ function DeviceDensity({ children }: { children?: React.ReactNode }) {
     [base, theme.radius, width]
   )
   return <ScopedVariables variables={variables}>{children}</ScopedVariables>
+}
+
+/** Draws every icon below in the theme's style; a component's own `variant` wins. */
+function ThemeIcons({ children }: { children?: React.ReactNode }) {
+  const index = parseNumber(useCSSVariable("--icon-style"), 0)
+  return <IconProvider variant={ICON_STYLES[index]}>{children}</IconProvider>
 }
 
 /**
@@ -80,18 +88,26 @@ function useApplyTheme(theme: Theme | undefined) {
 function FabricatorRoot({
   theme,
   colorScheme,
+  network = "auto",
   children,
 }: {
   /** From `defineTheme` in fabricator.theme.ts. Leave it out to keep the stylesheet's. */
   theme?: Theme
   /** Light, dark or the system's. Leave it out to set it yourself. */
   colorScheme?: "light" | "dark" | "system"
+  /**
+   * Whether to spare the connection: `lite` fetches no media until it is
+   * asked for and stops decorative loops. `auto` is `full` here: React Native
+   * doesn't report a metered connection, so pass what your app knows.
+   */
+  network?: NetworkMode
   children?: React.ReactNode
 }) {
   useApplyTheme(theme)
   React.useEffect(() => {
     if (colorScheme) Uniwind.setTheme(colorScheme)
   }, [colorScheme])
+  React.useLayoutEffect(() => setNetworkMode(network), [network])
   return (
     <GestureHandlerRootView
       data-slot="fabricator-root"
@@ -110,8 +126,10 @@ function FabricatorRoot({
           style={{ flex: 1 }}
         >
           <DeviceDensity>
-            {children}
-            <PortalHost />
+            <ThemeIcons>
+              {children}
+              <PortalHost />
+            </ThemeIcons>
           </DeviceDensity>
         </SafeAreaListener>
       </KeyboardProvider>

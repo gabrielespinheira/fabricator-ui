@@ -109,3 +109,40 @@ describe("layoutWithDagre", () => {
     expect(byId.get("left")?.x).toBeGreaterThan(byId.get("root")?.x ?? Infinity)
   })
 })
+
+describe("engines that answer later or with more", () => {
+  it("applies container sizes and nested places, and leaves a locked node", () => {
+    const graph = [
+      node("group", { type: "group" }),
+      node("inside", { parentId: "group" }),
+      node("fixed", { locked: true }),
+    ]
+    let children: string[] = []
+    const changes = getLayoutChanges(graph, [], (input) => {
+      children = (input.children ?? []).map(({ id }) => id)
+      return {
+        positions: new Map([
+          ["group", { x: 40, y: 40 }],
+          ["inside", { x: 16, y: 32 }],
+          ["fixed", { x: 900, y: 900 }],
+        ]),
+        sizes: new Map([["group", { width: 300, height: 200 }]]),
+      }
+    })
+    expect(children).toEqual(["inside"])
+    const next = applyCanvasNodeChanges(graph, changes)
+    expect(next[0]).toMatchObject({
+      position: { x: 40, y: 40 },
+      width: 300,
+      height: 200,
+    })
+    expect(next[1]?.position).toEqual({ x: 16, y: 32 })
+    expect(next[2]).toBe(graph[2])
+  })
+
+  it("says how to run an engine that returns a promise", () => {
+    expect(() => getLayoutChanges(nodes, edges, async () => new Map())).toThrow(
+      "layout()"
+    )
+  })
+})

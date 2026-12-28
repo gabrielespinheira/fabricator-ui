@@ -3,7 +3,7 @@
 Fabricator UI is built on [shadcn/ui](https://github.com/shadcn-ui/ui) by shadcn, used under the MIT License.
 
 - The component registry (`apps/web/registry`), examples (`apps/web/examples`), style maps (`apps/web/registry/styles`), the registry build script and large parts of the documentation website are derived from `shadcn-ui/ui` (`apps/v4`), last synced at commit `295a1f114a138f23b5dfee0e0c6812394dfeb90c` (2026-10-02). Fabricator UI has been a hard fork since version 0.12.0 and no longer tracks upstream.
-- The `fabricator-ui` CLI delegates to the official [`shadcn`](https://www.npmjs.com/package/shadcn) CLI.
+- The registry schemas, icon metadata, preset codec, style expansion, Tailwind utilities and source starters adapt MIT-licensed code from [shadcn/ui 4.24.1](https://github.com/shadcn-ui/ui/tree/a3ba5d44947e53034ac124f728e20b3b5b20e53f). The Message Scroller controller and geometry come from the React primitive in the same tree. The syntax-tree transforms for icons, fonts, menus and render props adapt [4.12.0](https://github.com/shadcn-ui/ui/tree/shadcn%404.12.0). Fabricator UI maintains these implementations here.
 
 The original copyright notice is preserved in [`LICENSE.md`](LICENSE.md).
 
@@ -21,4 +21,4 @@ The Color Picker (`registry/fabricator/*/ui/color-picker.tsx`, `registry/fabrica
 
 The Video Player's demo clip (`apps/web/public/media/sintel-trailer.*`) is the trailer for [Sintel](https://durian.blender.org), Copyright (c) Blender Foundation, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). It is re-encoded, with a poster frame taken from it and captions transcribed from its dialogue, with a Portuguese translation. The Audio Player's demo (`sintel-trailer.m4a`, `sintel-trailer-cover.jpg`) is its soundtrack and a square frame from it.
 
-The file and folder icons in the `/files` entries come from [Charmed Icons](https://github.com/littensy/charmed-icons) v0.10.0 (MIT License, Copyright 2024 Littensy), vendored in `packages/icons-core/sources/files/`. Its full licence is included in each icon package's `LICENSE.md`.
+The file and folder icons in the `/files` entries are original Fabricator artwork. Some redraw the logo of the product a file belongs to; those logos are trademarks of their owners, and their use here does not imply affiliation or endorsement. The filename and folder name associations are derived from [Charmed Icons](https://github.com/littensy/charmed-icons) v0.10.0 (MIT License, Copyright 2024 Littensy) and live in `packages/icons-core/sources/files/metadata.json`. Its full licence is included in each icon package's `LICENSE.md`.

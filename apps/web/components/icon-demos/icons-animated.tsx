@@ -1,22 +1,21 @@
 "use client"
 
-import * as React from "react"
 import {
-  type AnimatedIconHandle,
   BellIcon,
   CopyIcon,
   HeartIcon,
+  LockIcon,
   SettingsIcon,
+  TrashIcon,
   UploadIcon,
 } from "@fabricator-ui/icons/animated"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 
-const ICONS = [BellIcon, HeartIcon, SettingsIcon, CopyIcon, UploadIcon]
+const ICONS = [BellIcon, HeartIcon, SettingsIcon, CopyIcon, LockIcon]
 
-/** Hover an icon by itself, or a button that plays the icon inside it. */
+/** Hover an icon by itself, or a button: the icon inside plays with it. */
 export function IconsAnimated() {
-  const icon = React.useRef<AnimatedIconHandle>(null)
   return (
     <div className="not-prose flex flex-wrap items-center justify-center gap-6 rounded-xl bg-surface-2 p-8 text-foreground shadow-surface-2">
       <div className="flex items-center gap-4">
@@ -24,14 +23,16 @@ export function IconsAnimated() {
           <Icon key={index} />
         ))}
       </div>
-      <Button
-        variant="outline"
-        onMouseEnter={() => icon.current?.startAnimation()}
-        onMouseLeave={() => icon.current?.stopAnimation()}
-      >
-        <UploadIcon ref={icon} data-icon="inline-start" />
-        Upload
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button variant="outline">
+          <UploadIcon data-icon="inline-start" />
+          Upload
+        </Button>
+        <Button variant="outline">
+          <TrashIcon data-icon="inline-start" />
+          Delete
+        </Button>
+      </div>
     </div>
   )
 }

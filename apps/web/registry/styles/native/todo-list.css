@@ -6,6 +6,12 @@
   @apply corner-curve bg-card shadow-surface-2;
 }
 
+/* In a message the list has no surface, and its marks start where the text
+     does. */
+.cn-todo-list-plain {
+  @apply min-w-0;
+}
+
 /* The 40pt header: a 32pt row 4pt inside the card, so the folded card is
      exactly the header and every part of the row shares its centre. */
 .cn-todo-list-header {
@@ -46,7 +52,7 @@
 }
 
 .cn-todo-list-progress-fill {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 .cn-todo-list-progress-track {
@@ -54,7 +60,7 @@
 }
 
 .cn-todo-list-progress-pie {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 /* The tasks under a hairline, 4pt inside the card so each row's fill sits
@@ -65,12 +71,13 @@
 
 /* Past eight rows the list scrolls inside. */
 .cn-todo-list-items {
-  @apply max-h-[calc(8*var(--density-32)+2*var(--density-4))] p-(--density-4);
+  @apply max-h-[calc(8*var(--density-32)+2*var(--density-4))] p-(--density-4) data-[plain=true]:p-0;
 }
 
-/* A row per task. The task the agent is on is lit. */
+/* A row per task. The spinner and the pulse already say which one the agent
+     is on. */
 .cn-todo-list-item {
-  @apply corner-curve min-h-(--density-32) gap-(--density-8) px-(--density-8) py-(--density-6) data-[current=true]:bg-hover;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-8) py-(--density-6) data-[plain=true]:min-h-(--density-28) data-[plain=true]:px-0 data-[plain=true]:py-(--density-4);
 }
 
 /* The mark keeps to the first line's centre. */

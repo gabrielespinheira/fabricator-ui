@@ -7,7 +7,7 @@ import { Input } from "@/styles/base-fabricator/ui/input"
 
 export function InputNumberStates() {
   return (
-    <div className="flex w-full max-w-48 flex-col gap-6">
+    <div className="flex w-full max-w-48 flex-col gap-(--density-gap-24)">
       <Field data-disabled>
         <FieldLabel htmlFor="input-number-disabled">Disabled</FieldLabel>
         <Input

@@ -245,9 +245,9 @@ function buttonVariant(element: Element) {
   if (variant) return variant
   // Base UI's Button (and the parts built on it, like AlertDialogAction)
   // doesn't set data-variant; every style gives the primary variant
-  // bg-primary and the destructive one a destructive colour.
+  // bg-primary-mark and the destructive one a destructive colour.
   const classes = ` ${element.getAttribute("class") ?? ""} `
-  if (classes.includes(" bg-primary ")) return "default"
+  if (classes.includes(" bg-primary-mark ")) return "default"
   if (/\s(bg|text)-destructive[\s/]/.test(classes)) return "destructive"
   if (classes.includes(" underline-offset-4 ")) return "link"
   return null

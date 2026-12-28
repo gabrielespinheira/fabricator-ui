@@ -1,7 +1,6 @@
+import { existsSync } from "node:fs"
 // The compiled stylesheet of the npm distributions: @fabricator-ui/react and
 // @fabricator-ui/html. Same tokens, foundations and utilities as the registry.
-
-import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import path from "node:path"
@@ -10,6 +9,7 @@ import {
   compile,
   optimize,
 } from "@tailwindcss/node"
+import postcss from "postcss"
 
 import type { CssObject } from "@/registry/fabricator/css-object"
 import {
@@ -19,14 +19,20 @@ import {
   TEXT_RENDERING,
 } from "@/registry/fabricator/foundations"
 import {
+  CODE_FAMILIES,
+  PACKAGE_CODE_FAMILY,
   PACKAGE_FONT_FAMILY,
   TYPEFACE_CSS,
   TYPEFACE_FAMILIES,
 } from "@/registry/fabricator/package-fonts"
+import { TAILWIND_CSS } from "@/registry/fabricator/tailwind"
+import { TYPEFACE_FIT } from "@/registry/fabricator/typeface"
 
+import { fastChildSelectors } from "../lib/fast-child-selectors.mjs"
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
 
 const web = path.resolve(import.meta.dirname, "..")
+const INCREASED_CONTRAST = "@media (prefers-contrast: more)"
 export const CSS_LAYER_ORDER = "@layer theme, base, components, utilities;"
 
 export function renderCss(object: CssObject): string {
@@ -47,14 +53,7 @@ function variables(values: Record<string, string>) {
 
 function getFoundations() {
   const { "@layer base": base, ...foundations } = FABRICATOR_FOUNDATIONS.css
-  const reducedMotion =
-    typeof base === "object"
-      ? base["@media (prefers-reduced-motion: reduce)"]
-      : undefined
-  const motion =
-    typeof reducedMotion === "object"
-      ? reducedMotion["*, ::before, ::after"]
-      : undefined
+  for (const name of Object.keys(TAILWIND_CSS)) delete foundations[name]
   const rules = Object.fromEntries(
     Object.entries(foundations).filter(([key]) => !key.startsWith("@utility"))
   )
@@ -64,7 +63,7 @@ function getFoundations() {
     ),
     "@utility cn-rtl-flip": { "&:dir(rtl)": { scale: "-1 1" } },
   }
-  return { base, motion, rules, utilities }
+  return { base, rules, utilities }
 }
 
 /** The `@theme inline` that maps Tailwind's namespaces onto Fabricator's tokens. */
@@ -90,7 +89,7 @@ export function getThemeCss() {
 
 /** Fabricator's own utilities (`bg-surface-2`, `motion-press`, text roles), for any Tailwind compiler. */
 export function getUtilitiesCss() {
-  return renderCss(getFoundations().utilities)
+  return renderCss({ ...TAILWIND_CSS, ...getFoundations().utilities })
 }
 
 /** Tailwind's prefixed theme, utilities and variants: the part every package stylesheet compiles. */
@@ -99,10 +98,17 @@ function utilityImports() {
     `@import "tailwindcss/theme.css" layer(theme) prefix(${PACKAGE_CLASS_PREFIX});`,
     `@import "tailwindcss/utilities.css" layer(components) prefix(${PACKAGE_CLASS_PREFIX}) source(none);`,
     '@import "tw-animate-css";',
-    '@import "shadcn/tailwind.css";',
     "@custom-variant dark (&:where(.dark, .dark *));",
     getThemeCss(),
+    // `data-font` and the app's own theme set --font-mono.
+    renderCss({ "@theme inline": { "--font-mono": PACKAGE_CODE_FAMILY } }),
   ]
+}
+
+/** Minified, with the child variants unwrapped (lib/fast-child-selectors). */
+function minify(css: string) {
+  const { code } = optimize(css, { minify: true })
+  return postcss([fastChildSelectors()]).process(code, { from: undefined }).css
 }
 
 async function compileStyles(input: string[], candidates: string[]) {
@@ -110,13 +116,13 @@ async function compileStyles(input: string[], candidates: string[]) {
     base: web,
     onDependency() {},
   })
-  return optimize(compiler.build(candidates), { minify: true }).code
+  return minify(compiler.build(candidates))
 }
 
 /** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
 function baseRules(options: { pageBase?: CssObject } = {}) {
   const { cssVars } = FABRICATOR_FOUNDATIONS
-  const { base, motion, rules } = getFoundations()
+  const { base, rules } = getFoundations()
   const scope = `:where([class^="${PACKAGE_CLASS_PREFIX}:"], [class*=" ${PACKAGE_CLASS_PREFIX}:"])`
   const pageBase =
     options.pageBase && typeof base === "object"
@@ -157,11 +163,11 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             padding: "0",
             background: "transparent",
           },
-          ...(typeof motion === "object" && {
-            "@media (prefers-reduced-motion: reduce)": {
-              [`${scope}, ${scope}::before, ${scope}::after`]: motion,
-            },
-          }),
+          // The rest of the foundations' base styles the page; this one only
+          // sets a token.
+          ...(typeof base === "object"
+            ? { [INCREASED_CONTRAST]: base[INCREASED_CONTRAST] }
+            : {}),
         }),
         ...rules,
         // Typefaces (data-font, data-font-heading).
@@ -307,10 +313,21 @@ function layerName(prefix: string, index: number) {
   return `${prefix}${index.toString(36)}`
 }
 
+// A utility this many files use ships once, in the base. A copy in every file
+// would match every element that uses it once per loaded file: `flex` alone sat
+// in 133 of them. Measured on 2026-12-25 with every component's CSS loaded,
+// moving from twelve files to four cut the style work of mounting 100
+// Checkboxes by 17%, Sliders by 18% and Skeletons by 27%. Lower, and a small
+// app downloads utilities it never draws: at four a six-component app pays
+// 7 KB (gzip), one with 15 to 30 components breaks even and one with 120 saves
+// 33 KB. Three buys a few percent more style time for another 4 KB.
+const SHARED_BY = 4
+
 /**
  * The package's stylesheets. `base` holds the tokens, modes, resets, theme
- * variables, keyframes and registered properties once; each source file gets
- * only its own utilities, so an app's CSS follows the components it imports.
+ * variables, keyframes, registered properties and the widely shared utilities
+ * once; each source file gets the rest of its own utilities, so an app's CSS
+ * follows the components it imports.
  *
  * Files load in whatever order an app imports them, and a rule repeated in a
  * later file would beat one it should lose to (`hidden` over `md:block`). So
@@ -367,9 +384,15 @@ export async function buildPackageStylesheets(
     ruleOf.set(candidate, css)
   })
 
-  const stylesheets = new Map<string, string>()
-  for (const [file, candidates] of files) {
-    const own = new Set(candidates)
+  const uses = new Map<string, number>()
+  for (const candidates of files.values())
+    for (const candidate of new Set(candidates))
+      uses.set(candidate, (uses.get(candidate) ?? 0) + 1)
+  const isInBase = (candidate: string) =>
+    (uses.get(candidate) ?? 0) >= SHARED_BY
+
+  /** The layered rules for these candidates, or "" when none has any. */
+  const toLayeredCss = (own: ReadonlySet<string>) => {
     const blocks: string[] = []
     let current = ""
     let body: string[] = []
@@ -384,11 +407,16 @@ export async function buildPackageStylesheets(
       body.push(ruleOf.get(candidate) ?? "")
     }
     if (body.length) blocks.push(`@layer ${current}{${body.join("\n")}}`)
-    if (blocks.length === 0) continue
-    const css = optimize(`@layer components{${blocks.join("\n")}}`, {
-      minify: true,
-    }).code
-    stylesheets.set(file, `${CSS_LAYER_ORDER}\n${css}`)
+    if (blocks.length === 0) return ""
+    return minify(`@layer components{${blocks.join("\n")}}`)
+  }
+
+  const stylesheets = new Map<string, string>()
+  for (const [file, candidates] of files) {
+    const css = toLayeredCss(
+      new Set(candidates.filter((candidate) => !isInBase(candidate)))
+    )
+    if (css) stylesheets.set(file, `${CSS_LAYER_ORDER}\n${css}`)
   }
 
   const shared = splitTopLevel(await buildPackageStyles(all)).filter(isShared)
@@ -410,6 +438,7 @@ export async function buildPackageStylesheets(
       `@layer components{@layer ${layers.join(",")};}`,
       ...shared,
       ...rest,
+      toLayeredCss(new Set(all.filter(isInBase))),
     ].join("\n"),
     files: stylesheets,
     layers: layers.length,
@@ -424,8 +453,6 @@ export async function buildPackageStylesheets(
  */
 export async function buildPackageTailwindTheme() {
   const require = createRequire(path.join(web, "package.json"))
-  const read = (specifier: string) =>
-    readFile(require.resolve(specifier), "utf8")
   // tw-animate-css exports its CSS under the `style` condition only.
   const animate = (require.resolve.paths("tw-animate-css") ?? [])
     .map((directory) =>
@@ -436,11 +463,15 @@ export async function buildPackageTailwindTheme() {
   return [
     '/* Fabricator UI for your app\'s Tailwind: @import "tailwindcss"; then this file. */',
     "@custom-variant dark (&:where(.dark, .dark *));",
-    await read("shadcn/tailwind.css"),
     await readFile(animate, "utf8"),
     getThemeCss(),
     // The default face for the app's own `font-sans`; data-font switches it.
-    renderCss({ "@theme": { "--font-sans": TYPEFACE_FAMILIES.inter } }),
+    renderCss({
+      "@theme": {
+        "--font-sans": TYPEFACE_FAMILIES.inter,
+        "--font-mono": CODE_FAMILIES[TYPEFACE_FIT.inter.code],
+      },
+    }),
     getUtilitiesCss(),
   ].join("\n")
 }

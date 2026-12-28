@@ -159,7 +159,7 @@ export function SettingsGeneral(props: SettingsGeneralProps) {
   if (isPhone && section) {
     const open = getSection(section)
     return (
-      <View className="gap-(--density-24)">
+      <View className="gap-(--density-gap-24)">
         <View className="gap-(--density-4)">
           <AppShellPageTitle>{open?.label}</AppShellPageTitle>
           <Text tone="muted">{open?.description}</Text>
@@ -180,7 +180,7 @@ export function SettingsGeneral(props: SettingsGeneralProps) {
   }
 
   return (
-    <View className="gap-(--density-24)">
+    <View className="gap-(--density-gap-24)">
       <View className="gap-(--density-4)">
         <AppShellPageTitle>General</AppShellPageTitle>
         <Text tone="muted" accessibilityLiveRegion="polite">

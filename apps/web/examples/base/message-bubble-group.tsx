@@ -1,3 +1,5 @@
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
 import {
   MessageBubble,
   MessageBubbleContent,
@@ -7,7 +9,7 @@ import {
 
 export function MessageBubbleGroupDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
       <MessageBubble variant="muted">
         <MessageBubbleContent>
           Can you tell me what&apos;s the issue?
@@ -24,8 +26,12 @@ export function MessageBubbleGroupDemo() {
         </MessageBubble>
         <MessageBubble align="end">
           <MessageBubbleContent>Find the bug and fix it.</MessageBubbleContent>
-          <MessageReactions aria-label="Reactions: eyes" align="start">
-            <span>👀</span>
+          <MessageReactions
+            align="start"
+            role="img"
+            aria-label="Reactions: eyes"
+          >
+            <Emoji emoji="👀" />
           </MessageReactions>
         </MessageBubble>
       </MessageBubbleGroup>

@@ -8,7 +8,7 @@ const percent = (value: number) => `${Math.round(value)}%`
 // half-circle meter.
 export function InstrumentDialShapes() {
   return (
-    <div className="grid w-full max-w-2xl gap-6 sm:grid-cols-3">
+    <div className="grid w-full max-w-2xl gap-(--density-gap-24) sm:grid-cols-3">
       <InstrumentDial
         data={[{ name: "CPU", value: 64 }]}
         label="CPU load"

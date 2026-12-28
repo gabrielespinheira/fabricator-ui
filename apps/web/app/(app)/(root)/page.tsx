@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { type Metadata } from "next"
 import Link from "next/link"
 
@@ -30,7 +31,8 @@ import { formatCount, HOMEPAGE_FACTS } from "./_lib/homepage-facts"
 export const dynamic = "force-static"
 export const revalidate = false
 
-const headline = "Make it yours. Ship it everywhere."
+const HEADLINE_SENTENCES = ["Make it yours.", "Ship it everywhere."]
+const headline = HEADLINE_SENTENCES.join(" ")
 const metadataTitle = `${siteConfig.name} - Design system for cross-platform apps`
 const description =
   "Open-source components with customizable colors, typography, icons, and built-in motion."
@@ -112,9 +114,11 @@ const ICON_SETS = [
   { value: formatCount(HOMEPAGE_FACTS.duotoneIcons), label: "Duotone" },
   { value: formatCount(HOMEPAGE_FACTS.brandIcons), label: "Brand marks" },
   { value: formatCount(HOMEPAGE_FACTS.fileIcons), label: "File and folder" },
+  { value: formatCount(HOMEPAGE_FACTS.emoji), label: "Emoji" },
 ]
 
 const RAIL_BLOCKS = getBlockCards([
+  "saas-01",
   "finance-01",
   "assistant-01",
   "messenger-01",
@@ -122,6 +126,8 @@ const RAIL_BLOCKS = getBlockCards([
   "calendar-app-01",
   "board-01",
   "automation-01",
+  "diagram-01",
+  "wireframe-01",
   "onboarding-01",
 ])
 
@@ -162,8 +168,16 @@ export default function IndexPage() {
       <section className="flex flex-col items-center px-4 pt-14 pb-10 text-center sm:pt-20 sm:pb-14">
         <Announcement />
         <TextMotionGroup className="mt-5 flex flex-col items-center gap-5">
-          <h1 className="max-w-4xl text-[42px] leading-[1.05] font-medium tracking-[-0.025em] text-balance sm:text-6xl">
-            <TextMotion effect={["fade", "rise"]}>{headline}</TextMotion>
+          {/* One sentence per line until every typeface fits both on one, so
+              the headline breaks the same way in all of them. */}
+          <h1 className="text-[clamp(2rem,10.7vw,42px)] leading-[1.05] font-medium tracking-[calc(var(--font-tracking,1)*-0.025em)] sm:text-6xl">
+            {HEADLINE_SENTENCES.map((sentence) => (
+              <Fragment key={sentence}>
+                <span className="block lg:inline-block">
+                  <TextMotion effect={["fade", "rise"]}>{sentence}</TextMotion>
+                </span>{" "}
+              </Fragment>
+            ))}
           </h1>
           <p className="max-w-[40rem] text-[17px]/relaxed text-balance text-muted-foreground sm:text-lg/relaxed">
             <TextMotion effect={["fade"]}>
@@ -282,13 +296,13 @@ export default function IndexPage() {
           <SectionHeading
             id="icons"
             isCentered
-            title={`${formatCount(HOMEPAGE_FACTS.icons)} icons, in every style`}
-            lead="Fabricator Icons are drawn for the components: Outline, Fill and Duotone, animated on the web, with brand marks and file icons beside them. React, React Native and SVG."
+            title={`${formatCount(HOMEPAGE_FACTS.icons)} icons and ${formatCount(HOMEPAGE_FACTS.emoji)} emoji`}
+            lead="Fabricator Icons come in Outline, Fill and Duotone, animated on the web, with brand marks and file icons beside them. Fabricator Emoji look the same on every platform. React, React Native and SVG."
           />
         </div>
         <IconTicker />
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-8 px-4 sm:px-6">
-          <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-5">
+          <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
             {ICON_SETS.map(({ value, label }) => (
               <div
                 key={label}
@@ -306,7 +320,7 @@ export default function IndexPage() {
             nativeButton={false}
             render={<Link href="/icons" />}
           >
-            Browse every icon
+            Browse icons and emoji
           </Button>
         </div>
       </section>
