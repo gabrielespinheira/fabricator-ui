@@ -16,7 +16,9 @@ const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]]
 const add = (a: Point, b: Point): Point => [a[0] + b[0], a[1] + b[1]]
 const times = (a: Point, n: number): Point => [a[0] * n, a[1] * n]
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1]
-const length = (a: Point) => Math.hypot(a[0], a[1])
+// These icon coordinates are small. Use the same arithmetic on every CPU:
+// rounding in Math.hypot can change which side of a symmetric curve splits.
+const length = (a: Point) => Math.sqrt(dot(a, a))
 const unit = (a: Point): Point => times(a, 1 / (length(a) || 1))
 
 function cubicAt([a, b, c, d]: Cubic, t: number): Point {
