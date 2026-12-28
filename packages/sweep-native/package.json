@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/sweep-native",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "The native half of Fabricator UI's Sweep: a photograph of the screen, and the light that opens it over the new one.",
   "keywords": [
     "expo",

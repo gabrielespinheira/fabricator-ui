@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.14.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.13.1...fabricator-ui@0.14.0) (2026-12-28)
+
+### Highlights
+
+Build a workflow, diagram, whiteboard or clickable wireframe on Canvas. Invite people to edit together or review an agent's proposed changes before applying them. Agent Chat connects a thread to a local coding agent and keeps the text you're reading in place while the reply grows.
+
+The CLI now installs Fabricator UI components directly. New projects can start with working sign-in and whole pages, and existing apps can add a resource scheduler, a settings panel or a code editor.
+
+### ⚠ BREAKING CHANGES
+
+- **CLI and MCP.** Use Node.js 26.15.1 or later for the CLI. Split Fabricator UI items and third-party items into separate requests. For an external registry or `--upstream`, run the command the CLI or MCP server returns. Keep old CSS imports until you've migrated any utilities your app still uses. ([7dd785d](https://github.com/gabrielespinheira/fabricator-ui/commit/7dd785d545c04969b9a3c2ba3164b7e49243bb78))
+- **Chat.** Thread shows approvals inline and leaves narration visible when steps fold. Use `approvals="composer"` and `chain={{ narration: "inside" }}` for the previous layout. To restore the old step behaviour, set `collapseOnComplete` and `liveEdge={3}` on Chain of Thought and `defaultOpen` on Tool Call. Update selectors for removed count and approval slots. ([ea78d65](https://github.com/gabrielespinheira/fabricator-ui/commit/ea78d65f1f371cd58f52b7d09befd3bde583371e))
+- **Themes and blocks.** Replace `data-shape` with `data-radius` and use `radius` in themes. Review compact controls and colour contrast, especially marks on light fills. Install `auth-01` for new sign-in, sign-up and password reset screens. Existing copies stay in your app. ([af992ad](https://github.com/gabrielespinheira/fabricator-ui/commit/af992ade42ac95a5163c9813b51dc399bfc6b459))
+- **File icons.** Move overrides of the retired file and folder colour variables to the ten shared colours in the [migration table](https://fabricator.sharphaw.com/docs/changelog/v0-14-0#breaking-changes). ([052ebaa](https://github.com/gabrielespinheira/fabricator-ui/commit/052ebaaf2164a27c27b4c9f7a9757853f9f8611d))
+- **Direct helper imports.** BotFace keeps its component API. Custom drawings now use `createBotFaceMotion`, `stepBotFaceMotion` and `drawBotFace`. Read the Canvas graph with `useCanvas` in place of the old context imports. See the [migration guide](https://fabricator.sharphaw.com/docs/changelog/v0-14-0#breaking-changes) for removed chat, Canvas and BotFace helpers. ([fe2c9a1](https://github.com/gabrielespinheira/fabricator-ui/commit/fe2c9a1303bba23e8fa38c1d3e69650ee7a13386))
+
+### Upgrade notes
+
+- Apps using the AI SDK need `ai` 7.1.21+ and `@ai-sdk/react` 4.0.217+ within those majors. Optional Expo integrations require at least `expo` 58.1.5, `expo-blur` 58.0.7 and `expo-file-system` 58.0.18.
+- Rebuild your React Native development client after adding Sweep. In an existing Tauri app, set `dragDropEnabled` to `false` on the window to let the page handle drops.
+
+### Features
+
+- **Canvas.** Combine four kits with a shared inspector, export tools and live collaboration. Try `diagram-01`, `whiteboard-01`, `wireframe-01` or `automation-01` for a complete editor. ([d35ddfe](https://github.com/gabrielespinheira/fabricator-ui/commit/d35ddfed3f810aa3b99c0187773a644e9ec6d75c))
+- **Agent Chat.** Stream commands, changes and approval requests from a local agent. Reload to rejoin a running turn, or use recorded turns to preview a conversation. ([cb8afc5](https://github.com/gabrielespinheira/fabricator-ui/commit/cb8afc5f68bb04464da981adbafdcf2bfe8cc10e))
+- **Scheduling and editing.** Share bookings and undo history between Resource Timeline and Event Calendar. Build settings panels with Controls and edit source files in the new web Code Editor. ([f253795](https://github.com/gabrielespinheira/fabricator-ui/commit/f25379599dec1a7fdabe3c4c05f6d1225b79b227))
+- **Project setup.** Use `--auth` with Convex or Supabase and `--blocks` to add pages. Explore a connected SaaS workspace, three landing pages and resizable App Shell panels. ([9b81607](https://github.com/gabrielespinheira/fabricator-ui/commit/9b81607710d3aa665ab0cb000ae6e47011e967b9))
+- **Themes and icons.** Set the spinner, icon style and fonts in your theme. Preview them on the site and in the native demo. Fabricator Emoji brings 1,914 drawings to messages, reactions and the searchable gallery. Animated icons respond to the controls that contain them. ([a8130b1](https://github.com/gabrielespinheira/fabricator-ui/commit/a8130b1ae643d475ea9f9592838ab159e0826cd8))
+- **Motion and loading.** Sweep opens the next screen from the control you pressed. Components respect Reduce Motion, pause off screen and defer media on slow connections. ([8dd19d5](https://github.com/gabrielespinheira/fabricator-ui/commit/8dd19d58bc632c2289161866a4cf560a5b63ec32))
+
+### Bug Fixes
+
+- Loading components and citations keep their space as content arrives. ([bb2aa64](https://github.com/gabrielespinheira/fabricator-ui/commit/bb2aa64feb0ee1f0b1727136324a51ead5f1f75f))
+- Select keeps the highlight aligned with its row as the list scrolls. ([8feefc0](https://github.com/gabrielespinheira/fabricator-ui/commit/8feefc05322657d02fd0bd5cda36e2348f850678))
+- New Tauri apps let the page handle drag and drop. The homepage's phone previews respect iPhone safe areas. ([745fbd3](https://github.com/gabrielespinheira/fabricator-ui/commit/745fbd361bdfb9aa8a9479f5abafeb40db253bb4))
+- New pnpm source workspaces use the packaged esbuild binary without prompting for script approval. ([9e5b70f](https://github.com/gabrielespinheira/fabricator-ui/commit/9e5b70fe79bc2fe2e2619795d47c0bbfcc4e2865))
+
 ## [0.13.1](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.12.0...fabricator-ui@0.13.1) (2026-12-22)
 
 ### Highlights
