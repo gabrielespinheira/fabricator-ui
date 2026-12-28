@@ -7,14 +7,14 @@
 }
 
 /* A component as one line: no renderer, invalid input, a crash, an older
-     version, or shown elsewhere. It reads as a Trace line, with its action
-     at the end. */
+     version, or shown elsewhere. It reads as any line of the work, with its
+     action after the words. */
 .cn-chat-component-line {
   @apply gap-(--density-8);
 }
 
-.cn-chat-component-line-row {
-  @apply mx-0 px-0;
+.cn-chat-component-line-description {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-chat-component-line-action {
@@ -32,7 +32,7 @@
   @apply w-full rounded-(--radius-card) border border-dashed border-border px-(--density-12);
 }
 
-/* A step component's body on the rail. */
+/* A step component's body, under its line. */
 .cn-chat-component-rail-body {
   @apply py-(--density-4);
 }

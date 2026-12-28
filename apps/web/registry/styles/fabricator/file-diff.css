@@ -160,7 +160,7 @@
   @apply font-medium text-foreground;
 }
 
-/* A group's files sit under its header as rows, a hairline apart. */
+/* A group's files sit under its header as plain rows. */
 .cn-file-diff-group-body {
-  @apply divide-y divide-border/60 border-t border-border/60;
+  @apply pb-(--density-4) [&_[data-slot=file-diff-header]]:py-0;
 }

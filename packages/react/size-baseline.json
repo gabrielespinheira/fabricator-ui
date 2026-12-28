@@ -1717,8 +1717,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/chain-of-thought-model": {
-      "minifiedBytes": 14952,
-      "gzipBytes": 5563,
+      "minifiedBytes": 21757,
+      "gzipBytes": 7694,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2543,8 +2543,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/test-results-model": {
-      "minifiedBytes": 4652,
-      "gzipBytes": 2059,
+      "minifiedBytes": 4900,
+      "gzipBytes": 2144,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2578,8 +2578,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/thread-model": {
-      "minifiedBytes": 12528,
-      "gzipBytes": 4281,
+      "minifiedBytes": 14080,
+      "gzipBytes": 4891,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2620,8 +2620,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/tool-approval-model": {
-      "minifiedBytes": 519,
-      "gzipBytes": 314,
+      "minifiedBytes": 656,
+      "gzipBytes": 373,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0

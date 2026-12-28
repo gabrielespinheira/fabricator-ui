@@ -33,6 +33,12 @@
   @apply size-(--density-icon-12) [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move in-aria-expanded:rotate-180;
 }
 
+/* A line's chevron follows its words, points on and turns down as it opens.
+     It is a step larger, to sit with body text. */
+.cn-agent-disclosure-chevron-end {
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] transition-[rotate] duration-feedback ease-feedback in-aria-expanded:rotate-90 rtl:-scale-x-100;
+}
+
 /* The body grows from no height by its grid row, so streaming content
      keeps its natural height while open. It fades as it folds, on the
      disclosure timing; reduced motion opens and closes at once. A body that
@@ -44,4 +50,36 @@
 
 .cn-agent-disclosure-panel-inner {
   @apply min-w-0;
+}
+
+/* A line of work, shared by every part that says what an agent did: a 28px
+     row of muted words, lit when hovered. It is only as wide as what it says,
+     so the chevron follows the last word, and it has no fill or padding: it
+     reads as a sentence that opens. While the work runs the chevron waits for
+     a pointer or the keyboard. */
+.cn-agent-line {
+  @apply min-h-(--density-28) max-w-full gap-(--density-6) rounded-(--radius-mark) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback ease-feedback [button]:enabled:hover:text-foreground data-live:not-hover:not-focus-visible:[&>svg:last-child]:opacity-0;
+}
+
+/* Its words. While the work runs the foreground sweeps through them. Code in
+     them, a command or a name, is monospace a step under the text. */
+.cn-agent-line-text {
+  @apply min-w-0 [--shimmer-color:var(--foreground)] [&_code]:font-mono [&_code]:text-[0.93em] [&_code]:code-fit;
+}
+
+/* What came of it, after the words, in tabular figures. A failure colours
+     its own word, never the row. */
+.cn-agent-line-result {
+  @apply gap-(--density-6) whitespace-nowrap tabular-nums data-[status=error]:text-destructive-text;
+}
+
+/* Opening a line shows its body at once and fades it in: what sits below
+     moves one time, not for a quarter of a second. */
+.cn-agent-line-panel {
+  @apply transition-opacity duration-feedback ease-feedback data-open:duration-feedback data-open:ease-feedback data-open:starting:grid-rows-[1fr];
+}
+
+/* A line that lands while the work runs fades in, in its place. */
+.cn-agent-line-enter {
+  @apply transition-opacity duration-feedback ease-feedback starting:opacity-0;
 }

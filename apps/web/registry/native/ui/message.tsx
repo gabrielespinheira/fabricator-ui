@@ -308,6 +308,7 @@ function MessageFooter({
         data-align={align}
         data-ghost={hasGhost}
         data-reveal={reveal}
+        data-revealed={isShown}
         pointerEvents={isShown ? "auto" : "none"}
         className={cn(
           "cn-message-footer max-w-full min-w-0 flex-row items-center",

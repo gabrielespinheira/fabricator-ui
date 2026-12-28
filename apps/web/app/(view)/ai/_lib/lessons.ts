@@ -245,12 +245,12 @@ const WORK: Lesson<"work"> = {
   id: "work",
   name: "Work",
   title: "Show the work as it happens",
-  lead: "When the model calls tools, each call is a step on one Chain of Thought above the answer. The header says what it's doing now, then sums it up with an icon per kind of work. Edits open as diffs, a plan as a checklist.",
+  lead: "When the model calls tools, each call is one line of the reply, in the order it happened. The line in progress shimmers, and pressing one opens it: a command's output, an edit's diff. A plan is one line over the composer, and its list opens from there.",
   parts: [
     {
       name: "Chain of Thought",
       href: docs("chain-of-thought"),
-      role: "One reply's work, on a rail",
+      role: "One reply's work, a line each",
     },
     {
       name: "Tool Call",
@@ -270,7 +270,7 @@ const WORK: Lesson<"work"> = {
     {
       name: "Trace",
       href: docs("trace"),
-      role: "The line and rail under all of them",
+      role: "One line with a fold, to build your own",
     },
   ],
   options: [
@@ -283,8 +283,8 @@ const WORK: Lesson<"work"> = {
       label: "Narration",
       type: "choice",
       choices: [
-        { value: "inside", label: "On the rail" },
-        { value: "interleaved", label: "In the reply" },
+        { value: "interleaved", label: "Stays in the reply" },
+        { value: "inside", label: "Folds with the work" },
       ],
     },
   ],
@@ -293,7 +293,7 @@ const WORK: Lesson<"work"> = {
     reads: true,
     edits: true,
     commands: true,
-    narration: "inside",
+    narration: "interleaved",
   },
   code: (options) => [getWorkCode(options)],
   prompt: "Fix the museum day in my itinerary",
@@ -303,7 +303,7 @@ const REQUEST: Lesson<"request"> = {
   id: "request",
   name: "Requests",
   title: "Ask before acting",
-  lead: "Some steps need the person: permission to book a table, or a choice only they can make. The run waits on the step, the composer turns into the question, and the answer comes back to your code.",
+  lead: "Some steps need the person: permission to book a table, or a choice only they can make. The run waits on the step, the question sits at the end of the reply, and the answer, pressed or typed, comes back to your code.",
   parts: [
     {
       name: "Tool Approval",
@@ -336,13 +336,13 @@ const REQUEST: Lesson<"request"> = {
       label: "Waits in",
       type: "choice",
       choices: [
-        { value: "composer", label: "Composer" },
         { value: "inline", label: "Reply" },
+        { value: "composer", label: "Composer" },
       ],
       isAvailable: (options) => options.request === "approval",
     },
   ],
-  defaults: { request: "approval", approvals: "composer" },
+  defaults: { request: "approval", approvals: "inline" },
   code: (options) => [getRequestCode(options)],
   prompt: "Book dinner for my first night",
 }

@@ -220,7 +220,7 @@ APAC        -3.2%     4.9%           8.8%`,
   signIn: {
     service: "Gartner",
     title: "Gartner's SaaS growth report",
-    detail: "Needs a sign-in",
+    detail: "needs a sign-in",
   },
   text: `You're ahead of the market overall, with one region behind it.
 

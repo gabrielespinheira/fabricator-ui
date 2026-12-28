@@ -6,6 +6,8 @@ import {
   getStackLocation,
   getTestCounts,
   getTestCountsSummary,
+  getTestFailures,
+  getTestLocationLabel,
   getTestRunCounts,
   getTestSuiteStatus,
   getTestSummaryStatuses,
@@ -36,6 +38,26 @@ const SUITES: TestSuite[] = [
     tests: [test("migrates", "skipped"), test("seeds", "passed")],
   },
 ]
+
+describe("getTestFailures", () => {
+  it("lists what failed with its suite, in the order it ran", () => {
+    expect(
+      getTestFailures([
+        ...SUITES,
+        { name: "Billing", tests: [test("prorates", "failed")] },
+      ]).map(({ suite, test }) => `${suite.name}: ${test.name}`)
+    ).toEqual(["User API: creates a user", "Billing: prorates"])
+  })
+})
+
+describe("getTestLocationLabel", () => {
+  it("names the file and the line, and the file alone without one", () => {
+    expect(
+      getTestLocationLabel({ file: "/repo/src/user.test.ts", line: 45 })
+    ).toBe("user.test.ts:45")
+    expect(getTestLocationLabel({ file: "user.test.ts" })).toBe("user.test.ts")
+  })
+})
 
 describe("getTestCounts", () => {
   it("counts each status and the total", () => {

@@ -1763,6 +1763,8 @@ function ChatInputSubmit({
             data-slot="chat-input-submit-end"
             className="cn-chat-input-submit-end"
           />
+          {/* Only for a send still on its way. A reply that runs shows the
+              square: pressing it stops, and a spinner says wait. */}
           <Spinner
             aria-hidden
             role="presentation"

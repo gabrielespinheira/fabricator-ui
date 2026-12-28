@@ -1520,15 +1520,15 @@ function ChatInputTextarea({
         ]
   const returnKey = getChatInputReturnKey(submitOn)
   const isPill = layout === "default"
-  const [lineToken, textToken] = useCSSVariable([
+  const [insetToken, lineToken] = useCSSVariable([
     "--density-14",
-    "--density-text-14",
+    "--type-base-leading",
   ])
   // The pill's own padding is the 14-step above and below its text.
   const oneLine = getChatInputOneLineHeight({
-    fontSize: parseNumber(textToken, 14),
-    paddingTop: parseNumber(lineToken, 14),
-    paddingBottom: parseNumber(lineToken, 14),
+    lineHeight: parseNumber(lineToken, 24),
+    paddingTop: parseNumber(insetToken, 14),
+    paddingBottom: parseNumber(insetToken, 14),
   })
   const isOneLine = isPill && !isStacked && value === ""
 

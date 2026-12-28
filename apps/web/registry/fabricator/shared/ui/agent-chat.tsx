@@ -1,7 +1,7 @@
 "use client"
 
 // Agent Chat: a coding agent's chat on the agent runtime. Thread holds the
-// transcript, each reply's work and the approvals in the composer's place;
+// transcript, each reply's work and the approvals it waits on;
 // Chat Input carries the agent's commands, the context meter and a settings
 // button for the agent and its mode. The runtime starts the agent's session
 // with both, so they're chosen before the first message and kept after it.

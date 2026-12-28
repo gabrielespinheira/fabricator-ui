@@ -1,11 +1,11 @@
 "use client"
 
-// Reasoning: one block of a model's thinking, as a Trace line with a body.
-// While it streams the line reads "Thinking" (or the newest summary's title),
-// shimmers and ticks, and the body streams the text through Markdown. Once it
-// settles the line reads "Thought for 8s" and folds. Hidden thinking keeps
-// its line and says so in one quiet sentence. A person's open or close choice
-// wins over every automatic open and fold.
+// Reasoning: one block of a model's thinking, as a line in the reply. While
+// it streams the line reads "Thinking" (or the newest summary's title) and
+// shimmers; once it settles it reads "Thought for 8s". The thinking itself
+// waits behind the line, streaming through Markdown when it is opened, so a
+// reply never opens and folds under the reader. Hidden thinking keeps its
+// line, says so in one quiet sentence, and has nothing to open.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -15,22 +15,18 @@ import {
   getReasoningLabel,
   getReasoningSummaryTitle,
   hasReasoningBody,
+  REASONING_HIDDEN_NOTE,
   REASONING_HIDDEN_TEXT,
   type ReasoningVisibility,
 } from "@/registry/bases/__base__/lib/reasoning-model"
-import { useControllable } from "@/registry/bases/__base__/ui/agent-status"
-import { Markdown } from "@/registry/bases/__base__/ui/markdown"
 import {
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceDuration,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/registry/bases/__base__/ui/trace"
-import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
+  AgentDisclosure,
+  AgentDisclosureChevron,
+  AgentDisclosurePanel,
+  AgentDisclosureTrigger,
+  useControllable,
+} from "@/registry/bases/__base__/ui/agent-status"
+import { Markdown } from "@/registry/bases/__base__/ui/markdown"
 
 type ReasoningContextValue = {
   status: AgentStatus
@@ -61,7 +57,7 @@ function useReasoning() {
 }
 
 type ReasoningProps = Omit<React.ComponentProps<"div">, "onToggle"> & {
-  /** The model is thinking now: the line shimmers and the body opens. */
+  /** The model is thinking now: the line shimmers. */
   streaming?: boolean
   /** Ends the block in a state other than done: `error`, `cancelled`. */
   status?: AgentStatus
@@ -112,30 +108,12 @@ function Reasoning({
     summaryTitle,
   })
 
-  // Opens while streaming and folds after, until the person chooses: from
-  // then on only they open or close it.
-  const [isOpen, setOpenValue] = useControllable(
+  // Only the person opens it: thinking that opened and folded by itself
+  // would move everything under it twice.
+  const [isOpen, setOpen] = useControllable(
     open,
-    defaultOpen ?? streaming,
+    defaultOpen ?? false,
     onOpenChange
-  )
-  const [isChosen, setChosen] = React.useState(false)
-  const wasStreamingRef = React.useRef(streaming)
-  React.useLayoutEffect(() => {
-    const wasStreaming = wasStreamingRef.current
-    wasStreamingRef.current = streaming
-    if (isChosen || wasStreaming === streaming) return
-    if (streaming && !isOpen) setOpenValue(true)
-    // An error keeps the thinking in view.
-    if (!streaming && isOpen && status !== "error") setOpenValue(false)
-  }, [streaming, isChosen, isOpen, status, setOpenValue])
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      setChosen(true)
-      setOpenValue(next)
-    },
-    [setOpenValue]
   )
 
   const context = React.useMemo(
@@ -169,7 +147,7 @@ function Reasoning({
     <ReasoningContext.Provider value={context}>
       <ReasoningTextContext.Provider value={setText}>
         {isCollapsible ? (
-          <TraceCollapsible
+          <AgentDisclosure
             data-slot="reasoning"
             data-visibility={visibility}
             status={status}
@@ -179,7 +157,7 @@ function Reasoning({
             {...props}
           >
             {hasChildren ? children : <ReasoningTrigger />}
-          </TraceCollapsible>
+          </AgentDisclosure>
         ) : (
           // Nothing to open: the line alone, with no chevron. The parts
           // stay mounted (and draw nothing) so the text can still arrive.
@@ -190,9 +168,9 @@ function Reasoning({
             className={cn("cn-reasoning flex min-w-0 flex-col", className)}
             {...props}
           >
-            <TraceLine status={status} kind="reasoning">
+            <span className="cn-agent-line flex min-w-0 items-center">
               <ReasoningLineParts />
-            </TraceLine>
+            </span>
             {children}
           </div>
         )}
@@ -201,40 +179,37 @@ function Reasoning({
   )
 }
 
-const brainIcon = (
-  <IconPlaceholder
-    lucide="BrainIcon"
-    tabler="IconBrain"
-    hugeicons="AiBrain01Icon"
-    phosphor="BrainIcon"
-    remixicon="RiBrainLine"
-  />
-)
-
-/** The line's parts: the icon, the label, and the clock while it thinks. */
+/** The line's words: the label, and that the thinking is hidden when it is. */
 function ReasoningLineParts({ children }: { children?: React.ReactNode }) {
-  const { label, visibility, text, streaming, startedAt, endedAt } =
-    useReasoning()
-  const isHiddenSentence = label === REASONING_HIDDEN_TEXT
+  const { label, visibility, text, streaming } = useReasoning()
+  if (children) return <>{children}</>
+  const hasNote =
+    visibility === "hidden" &&
+    !hasReasoningBody(text) &&
+    label !== REASONING_HIDDEN_TEXT &&
+    !streaming
   return (
     <>
-      <TraceIcon>{brainIcon}</TraceIcon>
-      {children ?? (
-        <>
-          <TraceTitle data-slot="reasoning-label">{label}</TraceTitle>
-          {visibility === "hidden" &&
-          !hasReasoningBody(text) &&
-          !isHiddenSentence &&
-          !streaming ? (
-            <TraceDescription data-slot="reasoning-hidden">
-              {REASONING_HIDDEN_TEXT}
-            </TraceDescription>
-          ) : null}
-          {streaming ? (
-            <TraceDuration startedAt={startedAt} endedAt={endedAt} />
-          ) : null}
-        </>
-      )}
+      <span
+        data-slot="reasoning-label"
+        data-live={streaming ? "" : undefined}
+        className={cn(
+          "cn-agent-line-text min-w-0 truncate",
+          // The note gives way first, so the time stays whole.
+          hasNote && "shrink-0",
+          streaming && "motion-shimmer"
+        )}
+      >
+        {label}
+      </span>
+      {hasNote ? (
+        <span
+          data-slot="reasoning-hidden"
+          className="cn-reasoning-hidden min-w-0 truncate"
+        >
+          {REASONING_HIDDEN_NOTE}
+        </span>
+      ) : null}
     </>
   )
 }
@@ -245,18 +220,17 @@ function ReasoningTrigger({
   children,
   ...props
 }: React.ComponentProps<"button">) {
-  const { status, isCollapsible } = useReasoning()
+  const { isCollapsible } = useReasoning()
   if (!isCollapsible) return null
   return (
-    <TraceCollapsibleTrigger
+    <AgentDisclosureTrigger
       data-slot="reasoning-trigger"
-      className={cn("cn-reasoning-trigger", className)}
+      className={cn("cn-agent-line cn-reasoning-trigger self-start", className)}
       {...props}
     >
-      <TraceLine status={status} kind="reasoning">
-        <ReasoningLineParts>{children}</ReasoningLineParts>
-      </TraceLine>
-    </TraceCollapsibleTrigger>
+      <ReasoningLineParts>{children}</ReasoningLineParts>
+      <AgentDisclosureChevron direction="end" />
+    </AgentDisclosureTrigger>
   )
 }
 
@@ -271,7 +245,7 @@ function ReasoningContent({
   children,
   ...props
 }: ReasoningContentProps) {
-  const { streaming, isCollapsible } = useReasoning()
+  const { streaming, isCollapsible, isOpen } = useReasoning()
   const setText = React.useContext(ReasoningTextContext)
   const text = children ?? ""
   React.useLayoutEffect(() => {
@@ -282,17 +256,19 @@ function ReasoningContent({
   const revealed = useStreamingText(text, streaming)
   if (!isCollapsible) return null
   return (
-    <TraceCollapsibleContent>
+    <AgentDisclosurePanel className="cn-agent-line-panel">
       <div
         data-slot="reasoning-content"
         className={cn("cn-reasoning-content min-w-0", className)}
         {...props}
       >
-        <Markdown size="sm" streaming={streaming || revealed.isRevealing}>
-          {revealed.text}
-        </Markdown>
+        {isOpen ? (
+          <Markdown size="sm" streaming={streaming || revealed.isRevealing}>
+            {revealed.text}
+          </Markdown>
+        ) : null}
       </div>
-    </TraceCollapsibleContent>
+    </AgentDisclosurePanel>
   )
 }
 

@@ -125,7 +125,7 @@ export const ANATOMY: Readonly<Record<string, AnatomyPart>> = {
   // A reply.
   "chain-of-thought": {
     name: "ChainOfThought",
-    role: "The reply's work on one rail, summed up in its header",
+    role: "The reply's work, a line for each piece, folded once you move on",
     href: docs("chain-of-thought"),
     lesson: "work",
     isLandmark: true,
@@ -191,7 +191,7 @@ export const ANATOMY: Readonly<Record<string, AnatomyPart>> = {
   // Requests.
   "thread-request": {
     name: "ThreadRequest",
-    role: "A request that takes the composer's place",
+    role: "A request, waiting at the end of the reply",
     href: docs("thread"),
     lesson: "request",
     isLandmark: true,
@@ -235,6 +235,12 @@ export const ANATOMY: Readonly<Record<string, AnatomyPart>> = {
     name: "ThreadComposer",
     role: "Docks the composer and wires it to the thread",
     href: docs("thread"),
+    lesson: "composer",
+  },
+  "thread-activity": {
+    name: "ThreadActivity",
+    role: "What's happening now: the plan's task, a request or the queue",
+    href: docs("thread", "#whats-happening-now"),
     lesson: "composer",
   },
   "chat-input": {

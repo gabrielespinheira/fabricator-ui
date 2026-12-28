@@ -29,6 +29,11 @@
   @apply data-[state=open]:rotate-180;
 }
 
+/* A line's chevron follows its words, points on and turns down as it opens. */
+.cn-agent-disclosure-chevron-end {
+  @apply data-[state=open]:rotate-90;
+}
+
 .cn-agent-disclosure-chevron-text {
   @apply text-muted-foreground;
 }
@@ -39,4 +44,32 @@
 
 .cn-agent-disclosure-panel-inner {
   @apply min-w-0;
+}
+
+/* A line of work, shared by every part that says what an agent did: a 32pt
+     row of muted words, a step taller than the website's for a thumb. It is
+     only as wide as what it says, so the chevron follows the last word, and
+     it has no fill or padding: it reads as a sentence that opens. */
+.cn-agent-line {
+  @apply min-h-(--density-32) max-w-full gap-(--density-6) self-start;
+}
+
+/* Its words. They pulse while the work runs. */
+.cn-agent-line-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+/* Code in a line, a command or a name, is monospace a step under the text. */
+.cn-agent-line-code {
+  @apply font-mono text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* What came of it, after the words, in tabular figures. A failure colours
+     its own word, never the row. */
+.cn-agent-line-result {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+}
+
+.cn-agent-line-panel {
+  @apply w-full;
 }

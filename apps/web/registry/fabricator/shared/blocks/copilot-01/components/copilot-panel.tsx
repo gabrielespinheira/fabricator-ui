@@ -9,12 +9,12 @@ import {
   AppShellPanelHeader,
   AppShellPanelTitle,
 } from "@/registry/bases/__base__/ui/app-shell"
+import { Badge } from "@/registry/bases/__base__/ui/badge"
 import {
   ChatInput,
   ChatInputActions,
-  ChatInputAttachment,
-  ChatInputAttachments,
   ChatInputFooter,
+  ChatInputHeader,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
@@ -27,23 +27,35 @@ import {
   ThreadSuggestions,
   ThreadViewport,
   useThreadComposer,
+  useThreadPlaceholder,
 } from "@/registry/bases/__base__/ui/thread"
+import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // The copilot beside the page: a small Thread in the App Shell's side panel,
-// which becomes a sheet on narrow screens. The composer carries the page as
-// context, so every question is about what's on screen.
+// which becomes a sheet on narrow screens. The composer sits at the bottom
+// from the start, so the first message doesn't move it, and carries the page
+// as context, so every question is about what's on screen.
 
 function CopilotComposer({ page }: { page: string }) {
   const composer = useThreadComposer()
+  const placeholder = useThreadPlaceholder("Ask about this page")
   return (
     <ChatInput {...composer}>
-      <ChatInputAttachments aria-label="Context">
-        <ChatInputAttachment name={`This page · ${page}`} type="text/html" />
-      </ChatInputAttachments>
-      <ChatInputTextarea
-        aria-label="Message"
-        placeholder="Ask about this page"
-      />
+      <ChatInputHeader>
+        <Badge variant="secondary" title={page}>
+          <IconPlaceholder
+            lucide="FileTextIcon"
+            tabler="IconFileText"
+            hugeicons="File02Icon"
+            phosphor="FileTextIcon"
+            remixicon="RiFileTextLine"
+            data-icon="inline-start"
+            aria-hidden="true"
+          />
+          This page
+        </Badge>
+      </ChatInputHeader>
+      <ChatInputTextarea aria-label="Message" placeholder={placeholder} />
       <ChatInputFooter>
         <ChatInputTools />
         <ChatInputActions>
@@ -78,7 +90,7 @@ export function CopilotPanel({
           className="min-h-0 flex-1"
         >
           <ThreadViewport>
-            <ThreadEmpty>
+            <ThreadEmpty placement="bottom">
               <p className="text-(length:--type-base-size) leading-(--type-base-leading) weight-semibold">
                 Ask about {page}
               </p>

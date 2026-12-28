@@ -8,6 +8,8 @@ component: true
 
 Test results show a run the agent started: the counts at a glance, suites that open, and each failure with its message and stack. The header leads with the run's status icon, then counts passed, failed and skipped tests, each number with its word and a dot. In a card narrower than 384px each count keeps a glyph in place of its word, so the header stays on one line. A bar shows the shares in status colours, filled from the left as tests finish. When anything failed, the filter opens on Failed and failing suites come first. "Fix failures" is the one primary action, for handing the failures back to the agent. A run where everything passes folds to one line.
 
+In a chat's reply, use `variant="line"`: one sentence, "Ran `bun test` 10 passed", that opens on the failures.
+
 Test Results is part of the Fabricator style. It's built on HTML, so the same component ships for every base.
 
 ## Installation
@@ -102,6 +104,12 @@ While the run goes, the counts tick, the bar fills and the test going now shimme
 
 <ComponentPreview name="test-results-states" previewClassName="h-auto" />
 
+### In a reply
+
+`variant="line"` is a step of the reply. The count goes up in place while the run goes, then the line reads "10 passed" or "2 of 7 failed". It starts closed and opens on the failures alone, each with its message and where it broke, then "Fix both" and Run again.
+
+<ComponentPreview name="test-results-line" previewClassName="h-auto" />
+
 ### From a report
 
 `parseJUnitXml` reads what `bun test --reporter=junit` writes. Suites nested inside a file's suite keep the file.
@@ -119,6 +127,8 @@ The bar's parts grow on the move timing as tests finish, and suites fold on the 
 | Prop                 | Type                                  | Default                    |
 | -------------------- | ------------------------------------- | -------------------------- |
 | `suites`             | `TestSuite[]`                         |                            |
+| `variant`            | `"card" \| "line"`                    | `"card"`                   |
+| `command`            | `string`                              |                            |
 | `status`             | `"running" \| "complete" \| "error"`  | `"complete"`               |
 | `duration`           | `number`                              |                            |
 | `currentTest`        | `string`                              |                            |
@@ -134,6 +144,8 @@ The bar's parts grow on the move timing as tests finish, and suites fold on the 
 | `open`               | `boolean`                             |                            |
 | `defaultOpen`        | `boolean`                             | `true`                     |
 | `onOpenChange`       | `(open: boolean) => void`             |                            |
+
+`command` is what ran, for the line. A line starts closed and doesn't fold by itself.
 
 ```ts
 type TestSuite = { id?: string; name: string; file?: string; tests: TestCase[] }

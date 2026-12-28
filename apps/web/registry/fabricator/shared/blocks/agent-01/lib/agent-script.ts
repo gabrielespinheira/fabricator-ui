@@ -8,22 +8,10 @@ import { type TodoItem } from "@/registry/bases/__base__/lib/todo-list-model"
 
 // A stand-in for your coding agent, on a clock. The first prompt plays a
 // whole turn: a plan, reads and a search, an edit with its diff, a dev server
-// left running in the background, the tests (after the person approves them)
-// with their output and results, a sub-agent's review, then the answer. The
-// follow-up opens a pull request. In your app, run your agent's SDK and turn
-// its events into chain events with an adapter instead.
-
-export const TEST_RESULTS_STEP = "test-results"
-
-export type AgentTestSuite = {
-  name: string
-  file: string
-  tests: {
-    name: string
-    status: "passed" | "running" | "pending"
-    duration?: number
-  }[]
-}
+// left running in the background, the tests (after the person approves them),
+// a sub-agent's review, then the answer. The follow-up opens a pull request.
+// In your app, run your agent's SDK and turn its events into chain events with
+// an adapter instead.
 
 type Wait = (ms: number, signal: AbortSignal) => Promise<void>
 
@@ -114,63 +102,8 @@ const TEST_OUTPUT = [
   "Ran 6 tests across 2 files. [146ms]",
 ]
 
-export const AGENT_TEST_SUITES: AgentTestSuite[] = [
-  {
-    name: "Composer",
-    file: "src/components/composer.test.tsx",
-    tests: [
-      {
-        name: "sends the draft with its files",
-        status: "passed",
-        duration: 18,
-      },
-      { name: "clears the field once sent", status: "passed", duration: 9 },
-      {
-        name: "keeps the draft when an upload fails",
-        status: "passed",
-        duration: 27,
-      },
-      {
-        name: "restores the caret after a failed upload",
-        status: "passed",
-        duration: 14,
-      },
-    ],
-  },
-  {
-    name: "Upload",
-    file: "src/lib/upload.test.ts",
-    tests: [
-      {
-        name: "retries a dropped connection once",
-        status: "passed",
-        duration: 41,
-      },
-      { name: "reports the file that failed", status: "passed", duration: 12 },
-    ],
-  },
-]
-
-/** The suites with the first `done` tests finished and the next one running. */
-export function getTestSuitesAt(done: number): AgentTestSuite[] {
-  let index = 0
-  return AGENT_TEST_SUITES.map((suite) => ({
-    ...suite,
-    tests: suite.tests.map((test) => {
-      const position = index++
-      if (position < done) return test
-      return {
-        name: test.name,
-        status: position === done ? "running" : "pending",
-      }
-    }),
-  }))
-}
-
-const TEST_COUNT = AGENT_TEST_SUITES.reduce(
-  (sum, suite) => sum + suite.tests.length,
-  0
-)
+/** What the call's line says once it ends, and while the tests go by. */
+const TEST_COUNT = TEST_OUTPUT.filter((line) => line.startsWith("✓")).length
 
 const ANSWER = [
   "Fixed. The composer cleared the draft before the upload finished, so a failed upload lost it. It now keeps what you typed until the files are sent, and puts it back when an upload fails.",
@@ -225,9 +158,8 @@ function emitter({ update }: Pick<Run, "update">) {
 }
 
 /**
- * Streams a message word by word. Narration is `commentary`, so it stays on
- * the rail: a bare message last in the run reads as the answer starting, and
- * the chain would fold.
+ * Streams a message word by word. Narration is `commentary`, so it stays with
+ * the work: a bare message last in the run reads as the answer.
  */
 async function streamText(
   { update, signal }: Run,
@@ -341,6 +273,7 @@ async function fixDrafts(context: Run, wait: Wait) {
       type: "tool",
       name: "Bash",
       kind: "terminal",
+      phrase: "Starting the dev server",
       input: { command: "bun run dev", description: "Dev server" },
       background: true,
     },
@@ -350,6 +283,11 @@ async function fixDrafts(context: Run, wait: Wait) {
     type: "step-delta",
     id: "dev-server",
     output: "$ bun run dev\nReady on http://localhost:3000\n",
+  })
+  emit({
+    type: "step-update",
+    id: "dev-server",
+    patch: { phrase: "Started the dev server" },
   })
   emit({ type: "step-end", id: "dev-server" })
   setUsage(context, usageAt(52_900, 2_600))
@@ -379,40 +317,29 @@ async function fixDrafts(context: Run, wait: Wait) {
     return
   }
 
+  let passed = 0
   for (const line of TEST_OUTPUT) {
-    await wait(120, signal)
+    await wait(180, signal)
     emit({ type: "step-delta", id: "tests", output: `${line}\n` })
-  }
-  emit({ type: "step-end", id: "tests" })
-
-  emit({
-    type: "step-start",
-    step: {
-      id: "results",
-      type: "data",
-      name: TEST_RESULTS_STEP,
-      data: { suites: getTestSuitesAt(0) },
-      status: "running",
-    },
-  })
-  for (let done = 1; done <= TEST_COUNT; done++) {
-    await wait(260, signal)
+    if (!line.startsWith("✓")) continue
+    passed += 1
     emit({
       type: "step-update",
-      id: "results",
-      patch: {
-        data:
-          done < TEST_COUNT
-            ? { suites: getTestSuitesAt(done) }
-            : { suites: AGENT_TEST_SUITES, duration: 146 },
-      },
+      id: "tests",
+      patch: { progress: `${passed} of ${TEST_COUNT}` },
     })
   }
-  emit({ type: "step-end", id: "results" })
+  emit({
+    type: "step-update",
+    id: "tests",
+    patch: { result: `${TEST_COUNT} passed` },
+  })
+  emit({ type: "step-end", id: "tests" })
+
   advancePlan(["find", "keep", "test"], "review")
   setUsage(context, usageAt(71_300, 4_100))
 
-  // A sub-agent works on its own rail, nested under its call.
+  // A sub-agent's steps nest under its call, and its line says what it does.
   emit({
     type: "step-start",
     step: {

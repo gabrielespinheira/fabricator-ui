@@ -32,11 +32,13 @@ A conversation with an assistant or an agent starts from `Thread`. It holds the
 transcript, each reply's work and answer, and Chat Input, and it already does
 what chat screens get wrong: edits and retries keep versions with a pager,
 messages typed while a reply runs queue, Stop keeps what streamed, approvals
-and questions take the composer's place, and the reader's place holds while
-content above changes. Drive it with a controller: `useLocalThread` for your
+and questions wait at the end of the reply while the composer stays, and
+nothing already written moves. Drive it with a controller: `useLocalThread` for your
 own backend, `useAiSdkThread` for the AI SDK's `useChat`, or your own object.
 Denying an approval in Thread asks for an optional reason, which goes back to
-the model with the denial.
+the model with the denial. What the agent is on now is one line over the
+composer; add the goal or background tasks to it with `ThreadComposer`'s
+`activity`, not with bars or cards of your own.
 
 Compose its parts (`ThreadViewport`, `ThreadMessages`, `ThreadComposer`) only
 where the screen needs something different, and the pieces below only for
@@ -108,10 +110,10 @@ Docs: `/docs/components/agent-chat`, `/docs/ai` and `/docs/ai/agents`.
 
 ## An agent's work is a ChainOfThought; the app's own UI is a chat component
 
-Inside Thread each reply's work is a `ChainOfThought` above the answer: it
-narrates while the agent works and sums up after, with Reasoning, Tool Calls,
-File Diffs, plans and sources on its rail. A reasoning model's thinking alone
-is one `Reasoning` line. Adapters turn the AI SDK, ACP, the Claude Agent SDK
+Inside Thread each reply's work is a `ChainOfThought`: one grey line per piece
+of work, in order, with the agent's own words between them. A line opens on
+press, and the work folds once the next message is sent. A reasoning model's
+thinking alone is one `Reasoning` line. Adapters turn the AI SDK, ACP, the Claude Agent SDK
 and the Codex SDK into its steps; don't map provider events to `ToolCall`s by
 hand.
 

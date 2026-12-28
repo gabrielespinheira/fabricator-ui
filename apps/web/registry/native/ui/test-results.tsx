@@ -27,6 +27,8 @@ import {
   getDefaultTestFilter,
   getTestCounts,
   getTestCountsSummary,
+  getTestFailures,
+  getTestLocationLabel,
   getTestRunCounts,
   getTestStatus,
   getTestSuiteStatus,
@@ -65,6 +67,10 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // default when anything failed). Suites open with failures first; each
 // failure keeps its message, its stack and the line it broke on. A run that
 // passes folds to one line.
+//
+// In a chat, `variant="line"` is a step of the reply: "Ran `bun test` 10
+// passed", with the count going up in place. It opens onto the failures
+// alone, each with its message and where it broke.
 
 type TestResultsStatus = "running" | "complete" | "error"
 
@@ -76,6 +82,10 @@ const RUN_STATUS: Record<TestResultsStatus, AgentStatus> = {
 
 type TestResultsProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   suites: readonly TestSuiteData[]
+  /** `line` in a chat's reply; the card with its filter and tree elsewhere. */
+  variant?: "card" | "line"
+  /** What ran, for the line: `bun test`. */
+  command?: string
   status?: TestResultsStatus
   /** The run's length in milliseconds. */
   duration?: number
@@ -90,13 +100,14 @@ type TestResultsProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   onFilterChange?: (filter: TestResultsFilter) => void
   /** Adds "Fix failures", the one primary action, when anything failed. */
   onFixFailures?: () => void
-  /** Adds "Run again" to a crashed run. */
+  /** Adds "Run again" to a crashed run, and to a line's failures. */
   onRunAgain?: () => void
   /** Adds "Open at line 45" to each failure with a location. */
   onOpenLocation?: (location: TestLocation) => void
   /** Folds to one line once every test passes, unless opened by hand. */
   collapseOnComplete?: boolean
   open?: boolean
+  /** The card starts open; a line starts closed. */
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
 }
@@ -110,8 +121,239 @@ const TestResultsContext = React.createContext<{
 // container query does.
 const NARROW_WIDTH = 384
 
-function TestResults({
+function TestResults({ variant = "card", ...props }: TestResultsProps) {
+  return variant === "line" ? (
+    <TestResultsLine {...props} />
+  ) : (
+    <TestResultsCard {...props} />
+  )
+}
+
+/** One line of the reply that counts up in place, then says how it went. */
+function TestResultsLine({
   suites,
+  command,
+  status = "complete",
+  duration,
+  currentTest: _currentTest,
+  error,
+  emptyMessage,
+  filter: _filter,
+  defaultFilter: _defaultFilter,
+  onFilterChange: _onFilterChange,
+  onFixFailures,
+  onRunAgain,
+  onOpenLocation,
+  collapseOnComplete = false,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+  ...props
+}: Omit<TestResultsProps, "variant">) {
+  const counts = React.useMemo(() => getTestRunCounts(suites), [suites])
+  const failures = React.useMemo(() => getTestFailures(suites), [suites])
+  const context = React.useMemo(() => ({ onOpenLocation }), [onOpenLocation])
+  const isRunning = status === "running"
+  const isCrashed = status === "error"
+  const isEmpty = status === "complete" && counts.total === 0
+  const finished = counts.passed + counts.failed + counts.skipped
+  const agentStatus: AgentStatus =
+    status === "complete" && counts.failed > 0 ? "error" : RUN_STATUS[status]
+  const pulseStyle = usePulse(isRunning)
+  const result = isRunning
+    ? `${finished} of ${counts.total}`
+    : isCrashed
+      ? "crashed"
+      : isEmpty
+        ? "no tests matched"
+        : counts.failed > 0
+          ? `${counts.failed} of ${counts.total} failed`
+          : `${counts.passed} passed`
+  const settledMessage = isRunning
+    ? undefined
+    : isCrashed
+      ? "The test run crashed"
+      : getTestCountsSummary(counts)
+
+  React.useEffect(() => {
+    if (settledMessage) {
+      AccessibilityInfo.announceForAccessibility(settledMessage)
+    }
+  }, [settledMessage])
+
+  return (
+    <TestResultsContext value={context}>
+      <AgentDisclosure
+        data-slot="test-results"
+        data-variant="line"
+        status={agentStatus}
+        collapseOnComplete={collapseOnComplete}
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={onOpenChange}
+        className={cn("cn-test-results-line", className)}
+        {...props}
+      >
+        <AgentDisclosureTrigger className="cn-agent-line">
+          <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+            <Text numberOfLines={1} className="cn-agent-line-text">
+              {isRunning ? "Running" : "Ran"}{" "}
+              {command ? (
+                <Text className="cn-agent-line-code">{command}</Text>
+              ) : (
+                "the tests"
+              )}
+            </Text>
+          </Animated.View>
+          <Text
+            data-status={agentStatus}
+            className="cn-agent-line-result shrink-0"
+          >
+            {result}
+          </Text>
+          <AgentDisclosureChevron direction="end" />
+        </AgentDisclosureTrigger>
+        <AgentDisclosurePanel className="cn-agent-line-panel">
+          <View
+            data-slot="test-results-body"
+            className="cn-test-results-line-body"
+          >
+            {isCrashed ? (
+              error ? (
+                <SyntaxHighlight variant="well" code={error} language="text">
+                  <SyntaxHighlightContent
+                    wrap
+                    accessibilityLabel="Crash output"
+                    className="cn-test-results-crash-content"
+                  />
+                  <SyntaxHighlightCopy accessibilityLabel="Copy error" />
+                </SyntaxHighlight>
+              ) : null
+            ) : isEmpty ? (
+              <Text className="cn-test-results-empty-message">
+                {emptyMessage ?? "The filter matched no files."}
+              </Text>
+            ) : failures.length > 0 ? (
+              <View role="list" className="cn-test-results-failures">
+                {failures.map(({ suite, test }, index) => (
+                  <TestFailureItem
+                    key={test.id ?? `${suite.name}-${test.name}-${index}`}
+                    test={test}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View role="list" className="cn-test-results-passed">
+                {suites.map((suite) => (
+                  <Text
+                    key={suite.id ?? `${suite.file}-${suite.name}`}
+                    className="cn-test-results-passed-text"
+                  >
+                    <Text className="cn-test-suite-name">{suite.name}</Text>{" "}
+                    {getTestCountsSummary(getTestCounts(suite.tests))}
+                  </Text>
+                ))}
+                {duration === undefined ? null : (
+                  <Text className="cn-test-results-passed-text">
+                    Took {formatAgentDuration(duration)}
+                  </Text>
+                )}
+              </View>
+            )}
+            {!isRunning &&
+            ((onFixFailures && failures.length > 0) ||
+              (onRunAgain && (isCrashed || failures.length > 0))) ? (
+              <View className="cn-test-results-actions flex-row flex-wrap items-center">
+                {onFixFailures && failures.length > 0 ? (
+                  <Button
+                    data-slot="test-results-fix"
+                    size="sm"
+                    onPress={onFixFailures}
+                  >
+                    {failures.length === 1
+                      ? "Fix it"
+                      : failures.length === 2
+                        ? "Fix both"
+                        : `Fix all ${failures.length}`}
+                  </Button>
+                ) : null}
+                {onRunAgain ? (
+                  <Button
+                    data-slot="test-results-run-again"
+                    variant="ghost"
+                    size="sm"
+                    onPress={onRunAgain}
+                  >
+                    Run again
+                  </Button>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        </AgentDisclosurePanel>
+      </AgentDisclosure>
+    </TestResultsContext>
+  )
+}
+
+/** A failed test by name, where it broke, and what it said. */
+function TestFailureItem({ test }: { test: TestCase }) {
+  const { onOpenLocation } = React.use(TestResultsContext)
+  const location = test.error?.location
+  const label = location ? getTestLocationLabel(location) : undefined
+  return (
+    <View data-slot="test" data-test="failed" className="cn-test-failure">
+      <View className="cn-test-failure-name min-w-0">
+        <Text numberOfLines={2} className="cn-test-failure-name-text">
+          {test.name}
+        </Text>
+        {!location ? null : onOpenLocation ? (
+          <Pressable
+            data-slot="test-error-open"
+            role="button"
+            accessibilityLabel={`Open ${label}`}
+            hitSlop={8}
+            className="self-start active:opacity-70"
+            onPress={() => onOpenLocation(location)}
+          >
+            <Text numberOfLines={1} className="cn-test-failure-location">
+              {label}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text numberOfLines={1} className="cn-test-failure-location">
+            {label}
+          </Text>
+        )}
+      </View>
+      {test.error ? (
+        <SyntaxHighlight
+          variant="well"
+          code={test.error.message}
+          language="text"
+        >
+          <SyntaxHighlightContent
+            wrap
+            accessibilityLabel="Failure"
+            className="cn-test-results-crash-content"
+          />
+          <SyntaxHighlightCopy
+            value={[test.error.message, test.error.stack]
+              .filter(Boolean)
+              .join("\n")}
+            accessibilityLabel="Copy error"
+          />
+        </SyntaxHighlight>
+      ) : null}
+    </View>
+  )
+}
+
+/** The card: counts, the bar, a filter and every suite. */
+function TestResultsCard({
+  suites,
+  command: _command,
   status = "complete",
   duration,
   currentTest,
@@ -131,7 +373,7 @@ function TestResults({
   style,
   onLayout,
   ...props
-}: TestResultsProps) {
+}: Omit<TestResultsProps, "variant">) {
   const iconSize = useIconSize()
   const corners = useAgentCardRadius()
   // Phones first: a card starts narrow until it measures wider.

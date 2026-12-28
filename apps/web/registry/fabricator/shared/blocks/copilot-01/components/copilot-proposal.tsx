@@ -8,6 +8,7 @@ import {
   PROPOSE_CHANGE,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-replies"
 import {
+  type CopilotChange,
   type CopilotTask,
   describeChange,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-tasks"
@@ -17,19 +18,17 @@ import {
 } from "@/registry/bases/__base__/lib/chat-component-model"
 import {
   Artifact,
-  ArtifactDescription,
   ArtifactFooter,
   ArtifactHeader,
-  ArtifactIcon,
   ArtifactTitle,
 } from "@/registry/bases/__base__/ui/artifact"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import type { ChatComponentPropsOf } from "@/registry/bases/__base__/ui/chat-component"
-import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // A change the copilot wants to make to the page, waiting for the person.
 // Defined once: the same definition becomes the agent's tool on the server.
-// Apply answers the call with { applied: true }, and the page changes.
+// It asks one question and its button says what will happen; answering sends
+// { applied: true } back, the page changes, and the card becomes one line.
 
 type ProposalInput = Partial<CopilotProposalInput>
 
@@ -85,6 +84,15 @@ export function CopilotTasksProvider({
   return <CopilotTasksContext value={tasks}>{children}</CopilotTasksContext>
 }
 
+/** What pressing the button does: "Move both", "Apply all 3". */
+function getApplyLabel(changes: readonly Partial<CopilotChange>[]) {
+  const verb = changes.every((change) => change.field === "owner")
+    ? "Move"
+    : "Apply"
+  if (changes.length === 1) return `${verb} it`
+  return changes.length === 2 ? `${verb} both` : `${verb} all ${changes.length}`
+}
+
 function ProposalCard(props: ChatComponentPropsOf<typeof proposeChange>) {
   const input = props.input as ProposalInput
   const output = props.output as CopilotProposalOutput | undefined
@@ -107,34 +115,22 @@ function ProposalCard(props: ChatComponentPropsOf<typeof proposeChange>) {
         ?.focus()
     })
   }
-  const outcome = output
-    ? output.applied
-      ? "Applied"
-      : "Discarded"
-    : undefined
+  const summary = input.summary ?? "Change the tasks"
+
+  if (output) {
+    return (
+      <p className="text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground">
+        {output.applied ? "You applied the change" : "You discarded the change"}
+      </p>
+    )
+  }
 
   return (
-    <Artifact {...props}>
-      <ArtifactHeader>
-        <ArtifactIcon>
-          <IconPlaceholder
-            lucide="ListChecksIcon"
-            tabler="IconListCheck"
-            hugeicons="CheckListIcon"
-            phosphor="ListChecksIcon"
-            remixicon="RiListCheck3"
-          />
-        </ArtifactIcon>
-        <ArtifactTitle>{input.summary ?? "Proposed change"}</ArtifactTitle>
-        <ArtifactDescription>
-          {outcome ??
-            `${changes.length} ${changes.length === 1 ? "task" : "tasks"}`}
-        </ArtifactDescription>
+    <Artifact {...props} className="p-(--density-16)">
+      <ArtifactHeader className="min-h-0 px-0">
+        <ArtifactTitle className="whitespace-normal">{summary}?</ArtifactTitle>
       </ArtifactHeader>
-      <ul
-        data-outcome={outcome?.toLowerCase()}
-        className="flex flex-col gap-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) data-[outcome=discarded]:text-muted-foreground"
-      >
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-(--density-16) gap-y-(--density-6)">
         {changes.map((change) => {
           if (!change?.id || !change.field || !change.to) return null
           const line = describeChange(rows, {
@@ -143,28 +139,20 @@ function ProposalCard(props: ChatComponentPropsOf<typeof proposeChange>) {
             to: change.to,
           })
           return (
-            <li
-              key={change.id}
-              className="flex min-w-0 flex-wrap items-baseline gap-x-(--density-6)"
-            >
-              <span className="min-w-0 truncate weight-medium">
-                {line.title}
-              </span>
-              <span className="text-muted-foreground">
-                <span className="sr-only">from </span>
-                {line.from}
-                <span aria-hidden="true"> → </span>
-                <span className="sr-only"> to </span>
-                <span className="text-foreground">{line.to}</span>
-              </span>
-            </li>
+            <React.Fragment key={change.id}>
+              <dt className="truncate">{line.title}</dt>
+              <dd className="text-muted-foreground">
+                <span className="sr-only">from {line.from} </span>
+                to {line.to}
+              </dd>
+            </React.Fragment>
           )
         })}
-      </ul>
-      {respond && !output ? (
-        <ArtifactFooter>
+      </dl>
+      {respond ? (
+        <ArtifactFooter className="px-0 pt-(--density-4)">
           <Button size="sm" onClick={(event) => answer(event, true)}>
-            Apply
+            {getApplyLabel(changes)}
           </Button>
           <Button
             size="sm"

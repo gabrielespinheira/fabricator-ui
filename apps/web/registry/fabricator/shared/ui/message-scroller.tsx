@@ -15,8 +15,8 @@ import {
   getPlaceShift,
   getSeenMessageId,
   getUnreadLabel,
+  shouldHoldPlace,
   shouldLoadEarlier,
-  shouldReleaseReplySpace,
 } from "@/registry/bases/__base__/lib/message-scroller-controls-model"
 import { useMotionPolicy } from "@/registry/bases/__base__/lib/motion-policy"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
@@ -24,27 +24,35 @@ import { Button } from "@/registry/bases/__base__/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // How close to the end counts as at the end, as the primitive measures it.
-const RELEASE_THRESHOLD = 8
+const END_THRESHOLD = 8
 
-// Lets the viewport pause following while the reader selects text.
-const MessageScrollerPauseContext = React.createContext<
-  ((isPaused: boolean) => void) | null
->(null)
+/** What the reader is doing that following the end would disturb. */
+type MessageScrollerReader = {
+  /** Text in the transcript is selected. */
+  setSelecting: (isSelecting: boolean) => void
+  /** They opened something, or scrolled while the last turn had space under it. */
+  setReading: (isReading: boolean) => void
+}
+
+const MessageScrollerReaderContext =
+  React.createContext<MessageScrollerReader | null>(null)
 
 function MessageScrollerProvider({
   autoScroll = false,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>) {
-  const [isPaused, setPaused] = React.useState(false)
+  const [isSelecting, setSelecting] = React.useState(false)
+  const [isReading, setReading] = React.useState(false)
+  const reader = React.useMemo(() => ({ setSelecting, setReading }), [])
   // Turning `autoScroll` off holds the view without leaving follow mode, so
   // the end is followed again, from wherever it got to, once it turns back on.
   return (
-    <MessageScrollerPauseContext value={setPaused}>
+    <MessageScrollerReaderContext value={reader}>
       <MessageScrollerPrimitive.Provider
-        autoScroll={autoScroll && !isPaused}
+        autoScroll={autoScroll && !isSelecting && !isReading}
         {...props}
       />
-    </MessageScrollerPauseContext>
+    </MessageScrollerReaderContext>
   )
 }
 
@@ -98,7 +106,7 @@ function MessageScrollerViewport({
   ref,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Viewport>) {
-  const setPaused = React.use(MessageScrollerPauseContext)
+  const reader = React.use(MessageScrollerReaderContext)
   const viewportRef = React.useRef<HTMLDivElement>(null)
   const setViewportRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -112,18 +120,20 @@ function MessageScrollerViewport({
   // A selection in a streaming reply would slide away as the end is
   // followed, so following waits until the selection clears.
   React.useEffect(() => {
-    if (!setPaused) return
-    const pause = setPaused
+    if (!reader) return
+    const { setSelecting } = reader
     function update() {
       const viewport = viewportRef.current
-      pause(viewport ? isSelectionInside(viewport) : false)
+      setSelecting(viewport ? isSelectionInside(viewport) : false)
     }
     document.addEventListener("selectionchange", update)
     return () => {
       document.removeEventListener("selectionchange", update)
-      pause(false)
+      setSelecting(false)
     }
-  }, [setPaused])
+  }, [reader])
+
+  useReaderHold(viewportRef, reader)
 
   return (
     <MessageScrollerPrimitive.Viewport
@@ -138,18 +148,62 @@ function MessageScrollerViewport({
   )
 }
 
-function readMoveMotion(element: Element) {
-  const style = getComputedStyle(element)
-  const duration = style.getPropertyValue("--motion-move").trim()
-  const amount = Number.parseFloat(duration) || 0
-  const scale = Number.parseFloat(style.getPropertyValue("--motion-scale"))
-  return {
-    duration:
-      amount *
-      (duration.endsWith("ms") ? 1 : 1000) *
-      (Number.isFinite(scale) ? scale : 1),
-    easing: style.getPropertyValue("--motion-ease-move").trim() || "ease-out",
-  }
+/**
+ * Leaves the view where it is once the reader takes over: they open a fold
+ * in the transcript, or scroll while the last turn still has space held
+ * under it, which following would take away. It lasts until they're back at
+ * the end, or send again.
+ */
+function useReaderHold(
+  viewportRef: React.RefObject<HTMLDivElement | null>,
+  reader: MessageScrollerReader | null
+) {
+  React.useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport || !reader) return
+    const target = viewport
+    const { setReading } = reader
+    let frame = 0
+
+    function read() {
+      const spacer = target.querySelector<HTMLElement>(
+        "[data-message-scroller-spacer]"
+      )
+      return {
+        spaceHeight: !spacer || spacer.hidden ? 0 : spacer.offsetHeight,
+        distanceFromEnd:
+          target.scrollHeight - target.clientHeight - target.scrollTop,
+        threshold: END_THRESHOLD,
+      }
+    }
+    function settle() {
+      if (!shouldHoldPlace(read())) setReading(false)
+    }
+    function onMove() {
+      if (read().spaceHeight > 0) setReading(true)
+    }
+    function onClick(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return
+      // A menu or a popover opens over the transcript, not in it.
+      const fold = event.target.closest("[aria-expanded]:not([aria-haspopup])")
+      if (!fold || !target.contains(fold)) return
+      setReading(true)
+      // Folding, or opening with room to spare, leaves the view at the end.
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(settle)
+    }
+    target.addEventListener("click", onClick)
+    target.addEventListener("scroll", settle, { passive: true })
+    target.addEventListener("wheel", onMove, { passive: true })
+    target.addEventListener("touchmove", onMove, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      target.removeEventListener("click", onClick)
+      target.removeEventListener("scroll", settle)
+      target.removeEventListener("wheel", onMove)
+      target.removeEventListener("touchmove", onMove)
+    }
+  }, [viewportRef, reader])
 }
 
 function MessageScrollerContent({
@@ -157,11 +211,7 @@ function MessageScrollerContent({
   ref,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Content>) {
-  const { scrollToEnd } = useMessageScroller()
-  const { still: isReducedMotion } = useMotionPolicy()
   const contentRef = React.useRef<HTMLDivElement>(null)
-  const isBusy = props["aria-busy"] === true || props["aria-busy"] === "true"
-  const wasBusyRef = React.useRef(isBusy)
   // Stable, so the primitive doesn't detach and reattach its content each render.
   const setContentRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -171,49 +221,6 @@ function MessageScrollerContent({
     },
     [ref]
   )
-
-  // A new turn scrolls to the top with space held below for its reply. Once
-  // `aria-busy` clears, the space goes and the turn glides down onto the
-  // composer, so a short reply doesn't leave an empty band under it.
-  React.useEffect(() => {
-    const wasBusy = wasBusyRef.current
-    wasBusyRef.current = isBusy
-    if (!wasBusy || isBusy) return
-    // Two frames on, so the primitive has resized the space to whatever the
-    // finished reply added (a row of actions, say).
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(releaseReplySpace)
-    })
-    function releaseReplySpace() {
-      const content = contentRef.current
-      const viewport = content?.closest<HTMLElement>(
-        "[data-slot=message-scroller-viewport]"
-      )
-      const spacer = content?.querySelector<HTMLElement>(
-        ":scope > [data-message-scroller-spacer]"
-      )
-      if (!content || !viewport || !spacer) return
-      const isReady = shouldReleaseReplySpace({
-        wasBusy,
-        isBusy,
-        spaceHeight: spacer.hidden ? 0 : spacer.offsetHeight,
-        distanceFromEnd:
-          viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop,
-        threshold: RELEASE_THRESHOLD,
-      })
-      if (!isReady) return
-      const before = viewport.scrollTop
-      scrollToEnd({ behavior: "auto" })
-      const shift = before - viewport.scrollTop
-      if (shift <= 0 || isReducedMotion) return
-      const { duration, easing } = readMoveMotion(content)
-      content.animate(
-        [{ transform: `translateY(${-shift}px)` }, { transform: "none" }],
-        { duration, easing }
-      )
-    }
-    return () => cancelAnimationFrame(frame)
-  }, [isBusy, isReducedMotion, scrollToEnd])
 
   useKeepPlace(contentRef)
 
@@ -313,7 +320,7 @@ function useKeepPlace(contentRef: React.RefObject<HTMLDivElement | null>) {
             top: row.getBoundingClientRect().top - top,
             wasAtEnd:
               target.scrollHeight - target.clientHeight - target.scrollTop <=
-              RELEASE_THRESHOLD,
+              END_THRESHOLD,
             height: body.offsetHeight,
           }
         : null
@@ -359,6 +366,11 @@ function MessageScrollerItem({
   scrollAnchor = false,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Item>) {
+  const reader = React.use(MessageScrollerReaderContext)
+  // A new turn starts over: its reply is followed again.
+  React.useEffect(() => {
+    if (scrollAnchor) reader?.setReading(false)
+  }, [scrollAnchor, reader])
   return (
     <MessageScrollerPrimitive.Item
       data-slot="message-scroller-item"

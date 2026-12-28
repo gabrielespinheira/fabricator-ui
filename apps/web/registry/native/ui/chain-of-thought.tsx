@@ -1,56 +1,72 @@
 import * as React from "react"
-import {
-  ChevronsDownIcon,
-  CircleStopIcon,
-  CircleXIcon,
-  GlobeIcon,
-  ImageIcon,
-  InfoIcon,
-  LinkIcon,
-  MessageCircleQuestionIcon,
-  RotateCcwIcon,
-  SparklesIcon,
-  TriangleAlertIcon,
-} from "@fabricator-ui/icons-react-native"
+import { CircleXIcon, SquareIcon } from "@fabricator-ui/icons-react-native"
+import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
+import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { Image, Linking, Pressable, View } from "react-native"
+import { Dimensions, Image, Linking, Pressable, View } from "react-native"
+import Animated from "react-native-reanimated"
 
 import {
   type AgentStatus,
   isAgentStatusSettled,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
-  type ChainCount,
-  type ChainHeaderTone,
+  type ChainDiff,
+  type ChainLine,
   type ChainMediaStep,
   type ChainMessageStep,
   type ChainNarration,
   type ChainNoticeSeverity,
   type ChainNoticeStep,
+  type ChainPlanStep,
   type ChainReasoningStep,
   type ChainRun,
   type ChainSourcesStep,
   type ChainStep,
+  type ChainTail,
   type ChainToolStep,
+  getAgentActivity,
+  getAgentName,
+  getAgentTask,
   getChainAgentStatus,
+  getChainChanges,
   getChainDiffLines,
-  getChainHeader,
+  getChainFailure,
+  getChainLines,
+  getChainLineTitle,
+  getChainTail,
+  getChainTurnTitle,
   getChainWindow,
-  getChainWork,
-  getOnlyReasoning,
-  getToolStepTitle,
+  getLineSources,
+  getOnlyTool,
+  getToolStepPhrase,
+  getToolStepResult,
   isChainEmpty,
   isChainRunLive,
   splitChainTurn,
   withChainTiming,
 } from "@/registry/fabricator/shared/lib/chain-of-thought-model"
-import { markChatQuestions } from "@/registry/fabricator/shared/lib/chat-component-model"
-import type { CitationSource } from "@/registry/fabricator/shared/lib/citation-model"
-import { useStreamingText } from "@/registry/fabricator/shared/lib/markdown-stream"
 import {
+  type AnyChatComponent,
+  getArtifactView,
+  getChatComponentState,
+  matchChatComponent,
+} from "@/registry/fabricator/shared/lib/chat-component-model"
+import type { CitationSource } from "@/registry/fabricator/shared/lib/citation-model"
+import { splitFilePath } from "@/registry/fabricator/shared/lib/file-diff-model"
+import { useStreamingText } from "@/registry/fabricator/shared/lib/markdown-stream"
+import { getLanguageFromFilename } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
+import { useSurfaceAnimation } from "@/registry/native/lib/motion"
+import {
+  AgentDisclosure,
+  AgentDisclosureChevron,
+  AgentDisclosurePanel,
+  AgentDisclosureTrigger,
   useAgentDisclosure,
   useAgentDuration,
-  useAuxiliaryIconSize,
+  useControllable,
+  useHasMounted,
+  useIconSize,
 } from "@/registry/native/ui/agent-status"
 import { Button } from "@/registry/native/ui/button"
 import {
@@ -62,44 +78,48 @@ import {
   useChatComponents,
 } from "@/registry/native/ui/chat-component"
 import { CitationFavicon } from "@/registry/native/ui/citation"
-import { FileDiff } from "@/registry/native/ui/file-diff"
+import { FileDiffContent, FileDiffStats } from "@/registry/native/ui/file-diff"
 import { Markdown } from "@/registry/native/ui/markdown"
+import { useMessageSize } from "@/registry/native/ui/message"
 import {
   Reasoning,
   ReasoningContent,
   ReasoningTrigger,
 } from "@/registry/native/ui/reasoning"
+import { usePulse } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 import { TodoList } from "@/registry/native/ui/todo-list"
 import {
   ToolCall,
   ToolCallApproval,
+  ToolCallArguments,
   ToolCallChildren,
-  ToolCallInput,
-  ToolCallKindIcon,
   ToolCallOutput,
   ToolCallText,
 } from "@/registry/native/ui/tool-call"
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceDuration,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/registry/native/ui/trace"
 
-// Chain of Thought: one reply's work, as a Trace collapsible. Its header
-// tells the story while the agent works and sums it up after; its rail holds
-// every step through the components that draw it. It keeps the live edge in
-// view, folds when the answer starts and stays open for an error. With `run`
-// it reads everything from data; composed by hand, it reads its own status
-// and times.
+// Chain of Thought: one reply's work, as lines in the reply. The turn's own
+// line comes first, "Working for 7s" and then "Worked for 7s" in the same
+// place, and folds everything under it. The work follows in the order it
+// happened: a line per kind of work ("Explored 2 files, 1 search", "Edited
+// composer.tsx +6 −2"), with what the agent says between them as normal text.
+//
+// The list only grows at its end. What runs now holds the last row; when it's
+// done it joins the line above or stays where it is, and the next piece of
+// work takes that row. Nothing already written folds, shrinks or moves on its
+// own: the work stays open when the run ends, and only a person folds it.
+//
+// With `run` (from an adapter or a thread controller) it reads everything
+// from data, so the components inside never have to report in. Composed by
+// hand, it reads its own status and times.
+
+// Text classes handed to plain-string children, which the compiler reaches
+// only through cva.
+const noteVariants = cva("cn-chain-of-thought-markdown")
+const requestTitleVariants = cva("cn-chain-of-thought-request-title")
 
 // ── Clock ───────────────────────────────────────────────────────────────────
+// One clock for every turn's line and countdown on the page.
 
 const clockListeners = new Set<() => void>()
 let clockTimer: ReturnType<typeof setInterval> | undefined
@@ -154,42 +174,80 @@ type ChainRenderStep = (
 ) => React.ReactNode
 
 type ChainActions = {
-  /** Answers an approval on the rail. Leave out where the composer asks. */
+  /** Answers an approval at the end of the work. Leave out where the app asks. */
   onApprove?: (step: ChainToolStep) => void
   onDeny?: (step: ChainToolStep) => void
-  /** Retries a failed step, or the run from a failed notice. */
+  /** Runs a failed step again, or the whole run once it has failed. */
   onRetry?: (step?: ChainStep) => void
-  /** Stops the run: a Stop button in the header while it works. */
+  /** Hands the message back to change, once the model declined to go on. */
+  onEdit?: () => void
+  /** Stops the run: a Stop button after the turn's line while it works. */
   onStop?: () => void
 }
 
-type ChainOfThoughtContextValue = ChainActions & {
+type ChainOfThoughtContextValue = Pick<ChainActions, "onStop"> & {
   run?: ChainRun
+  /** Running, pending while it waits, then its outcome. */
   status: AgentStatus
   isLive: boolean
   startedAt?: number
   endedAt?: number
-  work: readonly ChainStep[]
+  /** The run as lines, what holds its last row, and what ends it. */
+  body: ChainBody
   liveEdge?: number
   keepMounted: boolean
-  renderStep?: ChainRenderStep
-  openSteps: React.RefObject<Map<string, boolean>>
+  /** Someone is reading a line's body, so its line stays put. */
+  isReading?: boolean
 }
+
+/** A run ready to draw. */
+type ChainBody = {
+  lines: readonly ChainLine[]
+  tail?: ChainTail
+  /** The request under way, when the chain asks for its answer itself. */
+  request?: ChainToolStep
+  requestSlot?: React.ReactNode
+  /** Why the run ended, on a card at the end. */
+  failure?: string
+  isRefused: boolean
+}
+
+const EMPTY_BODY: ChainBody = { lines: [], isRefused: false }
 
 const ChainOfThoughtContext =
   React.createContext<ChainOfThoughtContextValue | null>(null)
 
-const STEPS_FALLBACK: ChainOfThoughtContextValue = {
+const CONTEXT_FALLBACK: ChainOfThoughtContextValue = {
   status: "success",
   isLive: false,
-  work: [],
+  body: EMPTY_BODY,
   keepMounted: false,
-  openSteps: { current: new Map() },
 }
 
 function useChainOfThoughtContext() {
-  return React.use(ChainOfThoughtContext) ?? STEPS_FALLBACK
+  return React.use(ChainOfThoughtContext) ?? CONTEXT_FALLBACK
 }
+
+/**
+ * What a step reads: nothing that changes with each delta, so a step whose
+ * own data hasn't changed skips the render (with the memo on ChainStepView).
+ * The actions call through to the latest props.
+ */
+type ChainStepContextValue = ChainActions & {
+  isLive: boolean
+  renderStep?: ChainRenderStep
+  /** Open state each step was given by hand, kept while its body unmounts. */
+  openSteps: React.RefObject<Map<string, boolean>>
+  /** The failed step a settled reply ends on: its output shows. */
+  endingStep?: string
+  /** Someone opened or folded a line. */
+  onOpenByHand?: () => void
+}
+
+const ChainStepContext = React.createContext<ChainStepContextValue>({
+  isLive: false,
+  openSteps: { current: new Map() },
+})
 
 /** The chain's state, for parts an app adds. */
 function useChainOfThought() {
@@ -205,24 +263,53 @@ function useChainOfThought() {
 
 type ChainOfThoughtProps = React.ComponentProps<typeof View> &
   ChainActions & {
+    /** The run, from an adapter or a thread controller. */
     run?: ChainRun
+    /** Composed by hand: where the work stands. */
     status?: AgentStatus
+    /** Composed by hand: when the work started and ended, for its line. */
     startedAt?: number
     endedAt?: number
+    /** With `collapseOnComplete`: folds as the answer starts. Read from `run`. */
     answering?: boolean
     open?: boolean
+    /** Open while the work runs; a run that has ended starts folded. */
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
+    /**
+     * Folds by itself when the answer starts or the run succeeds. Off by
+     * default: a fold under the reader moves the page.
+     */
     collapseOnComplete?: boolean
+    /** Folds settled work once it has scrolled out of sight. */
+    collapseOffscreen?: boolean
+    /** While the run works, shows only this many newest lines. */
     liveEdge?: number
+    /** Keeps the folded body mounted. */
     keepMounted?: boolean
+    /** With `run`: whether narration folds with the work or stays. */
     narration?: ChainNarration
+    /** With `run`: steps the app shows outside the fold. */
     isPinned?: (step: ChainStep) => boolean
+    /**
+     * Draws pinned steps and media where they happened, outside the fold.
+     * Without it they wait for ChainOfThoughtSteps.
+     */
+    showPinned?: boolean
+    /** The plan shows elsewhere, such as over the composer. */
+    hidePlan?: boolean
+    /**
+     * The run will use tools: its line is there from the first moment.
+     * Without it a reply starts as "Thinking", and the line takes that place
+     * when the first tool runs.
+     */
+    expectWork?: boolean
+    /** Drawn at the end, outside the fold: the request the run waits on. */
+    request?: React.ReactNode
     renderStep?: ChainRenderStep
     /**
      * The app's components for matching calls: `[poster.render(PosterCard)]`.
-     * A `step` component draws on the rail; a `pinned` one leaves a line
-     * there and shows under the chain, through ChainOfThoughtSteps.
+     * A `step` component draws among the work; a `pinned` one outside it.
      */
     components?: readonly ChatComponentItem[]
   }
@@ -241,6 +328,17 @@ function ChainOfThought({
   )
 }
 
+/** Steps the app's components draw among the work, each on its own line. */
+function useIsOwnStep() {
+  const components = useChatComponents()?.components
+  return React.useMemo(() => {
+    if (!components?.length) return undefined
+    return (step: ChainStep) =>
+      (step.type === "tool" || step.type === "data") &&
+      matchChatComponent(step, components) !== undefined
+  }, [components])
+}
+
 function ChainOfThoughtRoot({
   run,
   status: statusProp,
@@ -250,20 +348,27 @@ function ChainOfThoughtRoot({
   open,
   defaultOpen,
   onOpenChange,
-  collapseOnComplete = true,
-  liveEdge = 3,
+  collapseOnComplete = false,
+  collapseOffscreen = false,
+  liveEdge,
   keepMounted = false,
   narration,
   isPinned,
+  showPinned = false,
+  hidePlan = false,
+  expectWork = false,
+  request: requestSlot,
   renderStep,
   onApprove,
   onDeny,
   onRetry,
+  onEdit,
   onStop,
   className,
   children,
   ...props
 }: Omit<ChainOfThoughtProps, "components">) {
+  const isOwn = useIsOwnStep()
   const turn = React.useMemo(
     () => (run ? splitChainTurn(run, { narration, isPinned }) : undefined),
     [run, narration, isPinned]
@@ -275,8 +380,91 @@ function ChainOfThoughtRoot({
     ? isChainRunLive(run.status)
     : !isAgentStatusSettled(status)
   const answering = answeringProp ?? turn?.answering ?? false
+
+  const hasApprove = onApprove !== undefined
+  const hasDeny = onDeny !== undefined
+  const hasRetry = onRetry !== undefined
+  const hasEdit = onEdit !== undefined
+  const asksHere = hasApprove || hasDeny
+  const body = React.useMemo<ChainBody>(() => {
+    if (!run || !turn) return EMPTY_BODY
+    const { failure, isRefused, noticeId } = getChainFailure(run)
+    const flow = turn.flow.flatMap((item) => {
+      // The card at the end says it.
+      if (item.step.id === noticeId) return []
+      if (!item.isKept || item.step.type === "message") return [item]
+      if (showPinned) return [item]
+      // Shown elsewhere: a call keeps its line, a plan or a picture doesn't.
+      return item.step.type === "tool" ? [{ ...item, isKept: false }] : []
+    })
+    const lines = getChainLines(flow, { isOwn, hidePlan })
+    const [request] = turn.requests
+    return {
+      lines,
+      tail: getChainTail(run, turn, lines),
+      request:
+        asksHere && request?.approval === "requested" ? request : undefined,
+      failure,
+      isRefused,
+    }
+  }, [run, turn, isOwn, showPinned, hidePlan, asksHere])
+
+  const [isOpen, setOpen] = useControllable(
+    open,
+    defaultOpen ?? isLive,
+    onOpenChange
+  )
+  // The person's own opening outlasts every automatic fold.
+  const [isOpenedByHand, setOpenedByHand] = React.useState(false)
+  const handleOpenChange = React.useCallback(
+    (next: boolean) => {
+      if (next) setOpenedByHand(true)
+      setOpen(next)
+    },
+    [setOpen]
+  )
+
   const openSteps = React.useRef(new Map<string, boolean>())
-  const [initialOpen] = React.useState(() => defaultOpen ?? isLive)
+  const [isReading, setReading] = React.useState(false)
+  const onOpenByHand = React.useCallback(() => setReading(true), [])
+  const actions = React.useRef({ onApprove, onDeny, onRetry, onEdit })
+  React.useEffect(() => {
+    actions.current = { onApprove, onDeny, onRetry, onEdit }
+  })
+  const lastLine = body.lines.at(-1)
+  const endingStep =
+    !isLive &&
+    !turn?.answer.trim() &&
+    lastLine?.type === "step" &&
+    lastLine.step.type === "tool" &&
+    lastLine.step.status === "error"
+      ? lastLine.step.id
+      : undefined
+  const stepContext = React.useMemo<ChainStepContextValue>(
+    () => ({
+      isLive,
+      renderStep,
+      openSteps,
+      endingStep,
+      onOpenByHand,
+      onApprove: hasApprove
+        ? (step) => actions.current.onApprove?.(step)
+        : undefined,
+      onDeny: hasDeny ? (step) => actions.current.onDeny?.(step) : undefined,
+      onRetry: hasRetry ? (step) => actions.current.onRetry?.(step) : undefined,
+      onEdit: hasEdit ? () => actions.current.onEdit?.() : undefined,
+    }),
+    [
+      isLive,
+      renderStep,
+      endingStep,
+      onOpenByHand,
+      hasApprove,
+      hasDeny,
+      hasRetry,
+      hasEdit,
+    ]
+  )
 
   const context = React.useMemo<ChainOfThoughtContextValue>(
     () => ({
@@ -285,14 +473,10 @@ function ChainOfThoughtRoot({
       isLive,
       startedAt: run?.startedAt ?? startedAtProp,
       endedAt: run?.endedAt ?? endedAtProp,
-      work: turn?.work ?? [],
+      body: requestSlot ? { ...body, requestSlot } : body,
       liveEdge,
       keepMounted,
-      renderStep,
-      openSteps,
-      onApprove,
-      onDeny,
-      onRetry,
+      isReading,
       onStop,
     }),
     [
@@ -301,237 +485,125 @@ function ChainOfThoughtRoot({
       isLive,
       startedAtProp,
       endedAtProp,
-      turn,
+      body,
+      requestSlot,
       liveEdge,
       keepMounted,
-      renderStep,
-      onApprove,
-      onDeny,
-      onRetry,
+      isReading,
       onStop,
     ]
   )
 
+  // An empty run draws nothing, and neither does a reply that is only its
+  // text, unless its line was there from the start.
   if (run && !children) {
     if (isChainEmpty(run)) return null
-    // Before the first step there's nothing to open: a bare line.
-    if (run.steps.length === 0) {
-      return (
-        <ChainOfThoughtContext value={context}>
-          <View
-            data-slot="chain-of-thought"
-            data-status={status}
-            className={cn(
-              "cn-chain-of-thought cn-chain-of-thought-bare flex-row items-center",
-              className
-            )}
-            {...props}
-          >
-            <ChainBareLine />
-            <ChainStopButton />
-          </View>
-        </ChainOfThoughtContext>
-      )
-    }
-    // A reply that's only its text needs no chain once the text starts.
-    if (getChainWork(run).length === 0) return null
-    // A reply that only thinks is one Reasoning line, live or settled. Once
-    // the thinking ends with no answer under way, other work is coming, so
-    // the chain's header takes over.
-    const reasoning = getOnlyReasoning(run)
-    const only =
-      reasoning &&
-      (!isLive ||
-        answering ||
-        reasoning.status === "running" ||
-        reasoning.status === "pending")
-        ? reasoning
-        : undefined
-    if (only) {
-      return (
-        <ChainOfThoughtContext value={context}>
-          <View
-            data-slot="chain-of-thought"
-            data-status={status}
-            className={cn("cn-chain-of-thought", className)}
-            {...props}
-          >
-            <ChainReasoningStep step={only} />
-          </View>
-        </ChainOfThoughtContext>
-      )
-    }
+    const isBare =
+      body.lines.length === 0 &&
+      !body.tail &&
+      !body.failure &&
+      !body.isRefused &&
+      !requestSlot
+    if (isBare && !expectWork) return null
   }
 
-  // The answer starting folds the chain as its success would.
+  // With `collapseOnComplete`, the answer starting folds the work as its
+  // success would.
   const foldStatus: AgentStatus = answering && isLive ? "success" : status
 
   return (
     <ChainOfThoughtContext value={context}>
-      <TraceCollapsible
-        data-slot="chain-of-thought"
-        status={foldStatus}
-        open={open}
-        defaultOpen={initialOpen}
-        onOpenChange={onOpenChange}
-        collapseOnComplete={collapseOnComplete}
-        className={cn("cn-chain-of-thought", className)}
-        {...props}
-      >
-        {children ?? (
-          <>
-            <ChainOfThoughtHeader />
-            <ChainOfThoughtContent />
-          </>
-        )}
-      </TraceCollapsible>
+      <ChainStepContext value={stepContext}>
+        <AgentDisclosure
+          data-slot="chain-of-thought"
+          data-live={isLive}
+          status={foldStatus}
+          open={isOpen}
+          onOpenChange={handleOpenChange}
+          collapseOnComplete={collapseOnComplete}
+          className={cn("cn-chain-of-thought", className)}
+          {...props}
+        >
+          {collapseOffscreen && isOpen && !isLive && !isOpenedByHand ? (
+            <ChainOffscreenFold onFold={() => setOpen(false)} />
+          ) : null}
+          {children ??
+            (run ? (
+              <ChainRunBody expectWork={expectWork} />
+            ) : (
+              <>
+                <ChainOfThoughtHeader />
+                <ChainOfThoughtContent />
+              </>
+            ))}
+        </AgentDisclosure>
+      </ChainStepContext>
     </ChainOfThoughtContext>
   )
 }
 
-// ── Header ──────────────────────────────────────────────────────────────────
+/** How often a fold that waits to leave the screen looks where it is. */
+const OFFSCREEN_CHECK = 500
 
-type ChainHeaderLineProps = {
-  title?: React.ReactNode
-  description?: React.ReactNode
-  icon?: React.ReactNode
-}
-
-/**
- * The counts as icons and figures, in Tool Call's icons, so "read 4 files,
- * edited 1 file" reads at a glance. Screen readers get the words.
- */
-function ChainCounts({
-  counts,
-  label,
-  tone,
-}: {
-  counts: readonly ChainCount[]
-  label?: string
-  tone: ChainHeaderTone
-}) {
-  const size = useAuxiliaryIconSize(14)
+/** Folds the work once none of it is on screen. */
+function ChainOffscreenFold({ onFold }: { onFold: () => void }) {
+  const viewRef = React.useRef<React.ComponentRef<typeof View>>(null)
+  const onFoldRef = React.useRef(onFold)
+  React.useEffect(() => {
+    onFoldRef.current = onFold
+  })
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      viewRef.current?.measureInWindow((_x, y, _width, height) => {
+        if (height === 0) return
+        if (y + height > 0 && y < Dimensions.get("window").height) return
+        onFoldRef.current()
+      })
+    }, OFFSCREEN_CHECK)
+    return () => clearInterval(timer)
+  }, [])
   return (
     <View
-      accessible
-      accessibilityLabel={label}
-      data-slot="chain-of-thought-counts"
-      data-tone={tone}
-      className="cn-chain-of-thought-counts flex-row items-center"
-    >
-      {counts.map((count) => (
-        <View
-          key={count.kind}
-          data-slot="chain-of-thought-count"
-          data-kind={count.kind}
-          className="cn-chain-of-thought-count flex-row items-center"
-        >
-          <TextStyle
-            data-tone={count.kind === "failed" ? "destructive" : tone}
-            className="cn-chain-of-thought-count-text"
-          >
-            {count.kind === "sources" ? (
-              <LinkIcon size={size} />
-            ) : count.kind === "question" ? (
-              <MessageCircleQuestionIcon size={size} />
-            ) : count.kind === "failed" ? (
-              <CircleXIcon size={size} />
-            ) : (
-              <ToolCallKindIcon kind={count.kind} size={size} />
-            )}
-            <Text className="cn-chain-of-thought-count-figure">
-              {count.count}
-            </Text>
-          </TextStyle>
-        </View>
-      ))}
-    </View>
+      ref={viewRef}
+      collapsable={false}
+      pointerEvents="none"
+      className="absolute inset-0"
+    />
   )
 }
 
-/** The header's line, returned as the TraceLine a trigger holds directly. */
-function useChainHeaderLine({
-  title: titleProp,
-  description: descriptionProp,
-  icon,
-}: ChainHeaderLineProps) {
+// ── The turn's line ─────────────────────────────────────────────────────────
+
+type ChainOfThoughtHeaderProps = Omit<
+  React.ComponentProps<typeof AgentDisclosureTrigger>,
+  "title" | "children"
+> & {
+  /** Replaces the words the run or the status writes. */
+  title?: React.ReactNode
+  /** A few words after the title. */
+  description?: React.ReactNode
+  /** An icon before the words. None by default. */
+  icon?: React.ReactNode
+  /** Buttons after the line; Stop shows there while the run works. */
+  actions?: React.ReactNode
+  children?: React.ReactNode
+}
+
+/** "Working for 7s", then "Worked for 7s", from the run or from the status. */
+function useChainTitle() {
   const { run, status, isLive, startedAt, endedAt } = useChainOfThoughtContext()
-  const hasCountdown = run?.steps.some(
-    (step) => step.type === "notice" && step.retryAt !== undefined
-  )
-  const now = useChainClock(Boolean(hasCountdown) && isLive)
-  const settled = useAgentDuration(isLive ? undefined : startedAt, endedAt)
-  const components = useChatComponents()?.components
-  const headerSteps = React.useMemo(
-    () => run && markChatQuestions(run.steps, components),
-    [run, components]
-  )
-
-  let title: React.ReactNode
-  let description: React.ReactNode
-  let counts: React.ReactNode
-  let tone: ChainHeaderTone = "default"
-  let mark: AgentStatus = status
-  if (run) {
-    const header = getChainHeader(
-      headerSteps === run.steps ? run : { ...run, steps: headerSteps! },
-      now
-    )
-    title = header.title
-    if (header.counts) {
-      counts = (
-        <ChainCounts
-          counts={header.counts}
-          label={header.description}
-          tone={header.tone}
-        />
-      )
-    } else description = header.description
-    tone = header.tone
-    mark = header.status
-  } else {
-    title = isLive
-      ? "Working"
-      : status === "error"
-        ? settled
-          ? `Failed after ${settled}`
-          : "Failed"
-        : status === "cancelled"
-          ? settled
-            ? `Stopped after ${settled}`
-            : "Stopped"
-          : settled
-            ? `Worked for ${settled}`
-            : "Worked"
+  const now = useChainClock(isLive && run !== undefined)
+  const elapsed = useAgentDuration(run ? undefined : startedAt, endedAt)
+  if (run) return getChainTurnTitle(run, now)
+  if (isLive) return elapsed ? `Working for ${elapsed}` : "Working"
+  if (status === "error") return elapsed ? `Failed after ${elapsed}` : "Failed"
+  if (status === "cancelled") {
+    return elapsed ? `You stopped it after ${elapsed}` : "You stopped it"
   }
-
-  return (
-    <TraceLine status={mark} className="cn-chain-of-thought-line">
-      <TraceIcon>{icon ?? <SparklesIcon />}</TraceIcon>
-      <TraceTitle className="cn-chain-of-thought-title">
-        {titleProp ?? title}
-      </TraceTitle>
-      {descriptionProp === undefined && counts ? (
-        counts
-      ) : (descriptionProp ?? description) ? (
-        <TraceDescription
-          data-tone={tone}
-          className="cn-chain-of-thought-description"
-        >
-          {descriptionProp ?? description}
-        </TraceDescription>
-      ) : null}
-      {isLive && mark === "running" ? (
-        <TraceDuration startedAt={startedAt} />
-      ) : null}
-    </TraceLine>
-  )
+  return elapsed ? `Worked for ${elapsed}` : "Worked"
 }
 
-function ChainBareLine() {
-  return useChainHeaderLine({})
-}
-
+/** Stop, while the run works and the app can stop it. */
 function ChainStopButton() {
   const { isLive, onStop } = useChainOfThoughtContext()
   if (!onStop || !isLive) return null
@@ -544,24 +616,17 @@ function ChainStopButton() {
       className="cn-chain-of-thought-stop"
       onPress={onStop}
     >
-      <CircleStopIcon />
+      <SquareIcon />
     </Button>
   )
 }
 
-type ChainOfThoughtHeaderProps = Omit<
-  React.ComponentProps<typeof TraceCollapsibleTrigger>,
-  "title"
-> & {
-  title?: React.ReactNode
-  description?: React.ReactNode
-  icon?: React.ReactNode
-  actions?: React.ReactNode
-}
-
-/** The line that tells the story and opens the rail. */
+/**
+ * The turn's own line: how long it has worked, and the fold for its work. It
+ * keeps its place, height and words' start from the first moment to the last.
+ */
 function ChainOfThoughtHeader({
-  title,
+  title: titleProp,
   description,
   icon,
   actions,
@@ -569,88 +634,428 @@ function ChainOfThoughtHeader({
   children,
   ...props
 }: ChainOfThoughtHeaderProps) {
-  const { isLive, onStop } = useChainOfThoughtContext()
-  const hasStop = Boolean(onStop) && isLive
-  const line = useChainHeaderLine({ title, description, icon })
+  const { isLive } = useChainOfThoughtContext()
+  const title = useChainTitle()
   return (
-    <TraceCollapsibleTrigger
-      data-slot="chain-of-thought-header"
-      actions={
-        actions || hasStop ? (
-          <>
-            <ChainStopButton />
-            {actions}
-          </>
-        ) : undefined
-      }
-      className={cn("cn-chain-of-thought-header", className)}
-      {...props}
-    >
-      {children ?? line}
-    </TraceCollapsibleTrigger>
+    <View className="cn-chain-of-thought-header min-w-0 flex-row items-center">
+      <AgentDisclosureTrigger
+        data-slot="chain-of-thought-header"
+        data-live={isLive}
+        className={cn("cn-agent-line shrink", className)}
+        {...props}
+      >
+        {children ?? (
+          <ChainTitleWords title={titleProp ?? title} icon={icon}>
+            {description}
+          </ChainTitleWords>
+        )}
+        <AgentDisclosureChevron direction="end" />
+      </AgentDisclosureTrigger>
+      <ChainStopButton />
+      {actions}
+    </View>
   )
 }
 
-// ── Content ─────────────────────────────────────────────────────────────────
+function ChainTitleWords({
+  title,
+  icon,
+  children,
+}: {
+  title: React.ReactNode
+  icon?: React.ReactNode
+  children?: React.ReactNode
+}) {
+  return (
+    <>
+      {icon ? (
+        <View aria-hidden className="shrink-0 items-center">
+          <TextStyle className="cn-chain-of-thought-icon">{icon}</TextStyle>
+        </View>
+      ) : null}
+      <Text
+        data-slot="chain-of-thought-title"
+        numberOfLines={1}
+        className="cn-agent-line-text cn-chain-of-thought-title shrink"
+      >
+        {title}
+        {children ? "," : null}
+      </Text>
+      {children ? (
+        <Text
+          numberOfLines={1}
+          className="cn-chain-of-thought-description shrink"
+        >
+          {children}
+        </Text>
+      ) : null}
+    </>
+  )
+}
 
-/** The rail, keeping the newest `liveEdge` steps in view while it works. */
+/** The line with nothing under it to fold: words, and Stop. */
+function ChainBareHeader() {
+  const title = useChainTitle()
+  return (
+    <View className="cn-chain-of-thought-header min-w-0 flex-row items-center">
+      <View
+        data-slot="chain-of-thought-header"
+        className="cn-agent-line min-w-0 shrink flex-row items-center"
+      >
+        <ChainTitleWords title={title} />
+      </View>
+      <ChainStopButton />
+    </View>
+  )
+}
+
+// ── The work ────────────────────────────────────────────────────────────────
+
+const isThought = (line: ChainLine) =>
+  line.type === "step" && line.step.type === "reasoning"
+
+const isNotice = (line: ChainLine) =>
+  line.type === "step" && line.step.type === "notice"
+
+/**
+ * A run by itself: its line where the work starts, the work, then what it
+ * waits on or why it ended. What the agent said before its first tool stays
+ * over the line, so the line arrives under it instead of pushing it down.
+ */
+function ChainRunBody({ expectWork }: { expectWork: boolean }) {
+  const { body, isLive, isReading } = useChainOfThoughtContext()
+  const { lines } = body
+  const isWork = (line: ChainLine) =>
+    !(line.type === "step" && line.isKept) && !isThought(line)
+  const hasWork = lines.some((line) => isWork(line) && !isNotice(line))
+  const hasHeader = expectWork || hasWork
+
+  if (!hasHeader) {
+    // Thinking alone needs no line of its own. Until something follows it the
+    // row stays one row, so a finished thought gives way to the next.
+    const shown =
+      isLive && body.tail === "thinking" && !isReading
+        ? lines.filter((line) => !isThought(line))
+        : lines
+    return (
+      <View
+        data-slot="chain-of-thought-content"
+        className="cn-chain-of-thought-content"
+      >
+        <ChainLines lines={shown} isLead />
+        <ChainEnd />
+      </View>
+    )
+  }
+
+  const first = expectWork
+    ? 0
+    : lines.findIndex((line) => !(line.type === "step" && line.isKept))
+  const start = Math.max(0, first)
+  const canFold = lines
+    .slice(start)
+    .some((line) => !(line.type === "step" && line.isKept))
+  return (
+    <>
+      {start > 0 ? (
+        <View className="cn-chain-of-thought-content">
+          <ChainLines lines={lines.slice(0, start)} isLead />
+        </View>
+      ) : null}
+      {canFold ? <ChainOfThoughtHeader /> : <ChainBareHeader />}
+      <ChainFold>
+        <ChainLines lines={lines.slice(start)} isFoldable />
+        <ChainEnd />
+      </ChainFold>
+    </>
+  )
+}
+
+/** What the turn's line opens. */
+function ChainFold({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof View>) {
+  return (
+    <View
+      data-slot="chain-of-thought-content"
+      className={cn("cn-chain-of-thought-content", className)}
+      {...props}
+    >
+      {children}
+    </View>
+  )
+}
+
+/** What the agent said first starts where the reply does. */
+const ChainLeadContext = React.createContext(false)
+
+/** Lines in order; folded, only the ones that stay. */
+function ChainLines({
+  lines,
+  isFoldable = false,
+  isLead = false,
+}: {
+  lines: readonly ChainLine[]
+  isFoldable?: boolean
+  /** They come before the turn's own line. */
+  isLead?: boolean
+}) {
+  const { isLive, liveEdge, keepMounted } = useChainOfThoughtContext()
+  const { isOpen } = useAgentDisclosure()
+  const [isExpanded, setExpanded] = React.useState(false)
+  const hasMounted = useHasMounted()
+  const { entering } = useSurfaceAnimation("move", { scale: 1 })
+  const isFolded = isFoldable && !isOpen
+  const { hidden } = getChainWindow({
+    total: lines.length,
+    liveEdge,
+    isRunning: isLive,
+    isExpanded,
+  })
+  return (
+    <>
+      {hidden > 0 && !isFolded ? (
+        <ChainEarlierButton hidden={hidden} onPress={() => setExpanded(true)} />
+      ) : null}
+      {(hidden > 0 ? lines.slice(hidden) : lines).map((line, index) => {
+        const isKept = line.type === "step" && line.isKept
+        const isHidden = isFolded && !isKept
+        if (isHidden && !keepMounted) return null
+        return (
+          <Animated.View
+            key={line.id}
+            // Only what the run just added fades in.
+            entering={isLive && hasMounted ? entering : undefined}
+            data-slot="chain-of-thought-line"
+            data-kind={line.type === "step" ? line.step.type : line.type}
+            data-kept={isKept}
+            className={cn(
+              "cn-chain-of-thought-line min-w-0",
+              isHidden && "hidden"
+            )}
+          >
+            <ChainLeadContext value={isLead && index === 0}>
+              <ChainLineView line={line} />
+            </ChainLeadContext>
+          </Animated.View>
+        )
+      })}
+    </>
+  )
+}
+
+/** "3 earlier": what a live edge keeps back. */
+function ChainEarlierButton({
+  hidden,
+  onPress,
+}: {
+  hidden: number
+  onPress: () => void
+}) {
+  return (
+    <Pressable
+      role="button"
+      data-slot="chain-of-thought-earlier"
+      accessibilityLabel={`${hidden} earlier ${hidden === 1 ? "step" : "steps"}`}
+      className="cn-agent-line cn-chain-of-thought-earlier flex-row items-center"
+      onPress={onPress}
+    >
+      <Text className="cn-agent-line-text tabular-nums">{hidden} earlier</Text>
+    </Pressable>
+  )
+}
+
+/** "Thinking", pulsing, while nothing else runs. */
+function ChainThinking() {
+  const pulseStyle = usePulse()
+  return (
+    <View
+      data-slot="chain-of-thought-now"
+      className="cn-agent-line flex-row items-center"
+    >
+      <Animated.View style={pulseStyle}>
+        <Text className="cn-agent-line-text">Thinking</Text>
+      </Animated.View>
+    </View>
+  )
+}
+
+/**
+ * What holds the row under the last line: what the run is doing between two
+ * pieces of work, the request it waits on, or why it ended.
+ */
+function ChainEnd() {
+  const { body, isLive } = useChainOfThoughtContext()
+  const { onApprove, onDeny, onRetry, onEdit } = React.use(ChainStepContext)
+  const { tail, request, requestSlot, failure, isRefused } = body
+  const pending =
+    tail === "question" || tail === "approval"
+      ? !requestSlot && !request
+      : false
+  return (
+    <>
+      {tail === "thinking" ? (
+        <ChainThinking />
+      ) : pending ? (
+        <View
+          data-slot="chain-of-thought-now"
+          data-waiting
+          className="cn-agent-line flex-row items-center"
+        >
+          <Text className="cn-agent-line-text cn-chain-of-thought-waiting">
+            {tail === "question"
+              ? "Waiting for your answer"
+              : "Waiting for your approval"}
+          </Text>
+        </View>
+      ) : null}
+      {requestSlot ??
+        (request ? (
+          <ToolCallApproval
+            data-step={request.id}
+            className="cn-chain-of-thought-request"
+            onApprove={onApprove ? () => onApprove(request) : undefined}
+            onDeny={onDeny ? () => onDeny(request) : undefined}
+          >
+            <ChainRequestText step={request} />
+          </ToolCallApproval>
+        ) : null)}
+      {failure ? (
+        <ChainFailureCard onRetry={onRetry && !isLive ? onRetry : undefined}>
+          {failure}
+        </ChainFailureCard>
+      ) : null}
+      {isRefused ? (
+        <Text
+          data-slot="chain-of-thought-refusal"
+          className="cn-chain-of-thought-refusal"
+        >
+          The model declined to continue.{" "}
+          {onEdit ? (
+            <Text
+              role="link"
+              suppressHighlighting
+              className="cn-chain-of-thought-link"
+              onPress={onEdit}
+            >
+              Edit your message
+            </Text>
+          ) : null}
+        </Text>
+      ) : null}
+    </>
+  )
+}
+
+const REQUEST_QUESTIONS: Partial<Record<ChainToolStep["kind"], string>> = {
+  terminal: "Run this command?",
+  edit: "Make this change?",
+  request: "Send this request?",
+  mcp: "Allow this tool?",
+}
+
+function ChainRequestText({ step }: { step: ChainToolStep }) {
+  const { target } = getToolStepPhrase(step)
+  return (
+    <>
+      <Text className={requestTitleVariants()}>
+        {REQUEST_QUESTIONS[step.kind] ?? "Allow this call?"}
+      </Text>
+      {target ? (
+        <Text className="cn-chain-of-thought-request-target">{target}</Text>
+      ) : null}
+    </>
+  )
+}
+
+/** Why the run ended, and one way on. */
+function ChainFailureCard({
+  onRetry,
+  children,
+}: {
+  onRetry?: () => void
+  children: React.ReactNode
+}) {
+  const iconSize = useIconSize()
+  return (
+    <View
+      role="alert"
+      accessibilityLiveRegion="polite"
+      data-slot="chain-of-thought-failure"
+      className="cn-chain-of-thought-failure flex-row items-center"
+    >
+      <View aria-hidden className="shrink-0">
+        <TextStyle className="cn-chain-of-thought-failure-icon">
+          <CircleXIcon size={iconSize} />
+        </TextStyle>
+      </View>
+      <Text className="cn-chain-of-thought-failure-text min-w-0 flex-1">
+        {children}
+      </Text>
+      {onRetry ? (
+        <Button
+          data-slot="chain-of-thought-retry"
+          variant="secondary"
+          size="sm"
+          className="shrink-0"
+          onPress={() => onRetry()}
+        >
+          Try again
+        </Button>
+      ) : null}
+    </View>
+  )
+}
+
+/**
+ * What the turn's line folds, for a chain composed by hand: its children, or
+ * the run's lines when it has none.
+ */
 function ChainOfThoughtContent({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof View>) {
-  const { work, isLive, liveEdge, keepMounted } = useChainOfThoughtContext()
+  const { body, isLive, liveEdge, keepMounted } = useChainOfThoughtContext()
   const { isOpen } = useAgentDisclosure()
   const [isExpanded, setExpanded] = React.useState(false)
-  const earlierIconSize = useAuxiliaryIconSize(12)
-  // The live window outlasts the run until the fold closes, so the rail
-  // doesn't stretch to every earlier step as it folds; opened again, it
-  // shows them all. As on the website.
-  const [isWindowed, setWindowed] = React.useState(isLive)
-  const [wasOpen, setWasOpen] = React.useState(isOpen)
-  if (isLive && !isWindowed) setWindowed(true)
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen)
-    if (isOpen && !isLive && isWindowed) setWindowed(false)
+  if (children === undefined || children === null) {
+    return (
+      <ChainFold className={className} {...props}>
+        <ChainLines lines={body.lines} isFoldable />
+        <ChainEnd />
+      </ChainFold>
+    )
   }
-  const items = children
-    ? React.Children.toArray(children)
-    : work.map((step) => <ChainStepView key={step.id} step={step} />)
+  const items = React.Children.toArray(children)
   const { hidden } = getChainWindow({
     total: items.length,
     liveEdge,
-    isRunning: isWindowed,
+    isRunning: isLive,
     isExpanded,
   })
-
   return (
-    <TraceCollapsibleContent
-      data-slot="chain-of-thought-content"
-      keepMounted={keepMounted}
-      className={cn("cn-chain-of-thought-content", className)}
-      {...props}
-    >
-      {hidden > 0 ? (
-        <Pressable
-          data-slot="chain-of-thought-earlier"
-          accessibilityRole="button"
-          accessibilityLabel={`${hidden} earlier ${hidden === 1 ? "step" : "steps"}`}
-          className="cn-chain-of-thought-earlier flex-row items-center"
-          onPress={() => setExpanded(true)}
-        >
-          <View className="cn-chain-of-thought-earlier-icon items-center justify-center">
-            <TextStyle className="cn-chain-of-thought-earlier-text">
-              <ChevronsDownIcon size={earlierIconSize} />
-            </TextStyle>
-          </View>
-          <Text className="cn-chain-of-thought-earlier-text">
-            {hidden} earlier
-          </Text>
-          <View className="cn-chain-of-thought-earlier-rule flex-1" />
-        </Pressable>
-      ) : null}
-      {hidden > 0 ? items.slice(hidden) : items}
-    </TraceCollapsibleContent>
+    <AgentDisclosurePanel className="cn-agent-line-panel">
+      <View
+        data-slot="chain-of-thought-content"
+        className={cn("cn-chain-of-thought-content", className)}
+        {...props}
+      >
+        {isOpen || keepMounted ? (
+          <>
+            {hidden > 0 ? (
+              <ChainEarlierButton
+                hidden={hidden}
+                onPress={() => setExpanded(true)}
+              />
+            ) : null}
+            {hidden > 0 ? items.slice(hidden) : items}
+          </>
+        ) : null}
+      </View>
+    </AgentDisclosurePanel>
   )
 }
 
@@ -662,7 +1067,10 @@ type ChainOfThoughtStepsProps = React.ComponentProps<typeof View> & {
   components?: readonly ChatComponentItem[]
 }
 
-/** Steps as components outside a chain's fold: the pinned plan and media. */
+/**
+ * Steps as components, outside a chain's fold: a pinned plan and media under
+ * the chain. Inside a chain, its content renders the steps itself.
+ */
 function ChainOfThoughtSteps({
   steps,
   components,
@@ -692,25 +1100,104 @@ function ChainOfThoughtSteps({
   )
 }
 
-/** Where a step draws: on the rail, or pinned under the chain. */
-const ChainStepPlaceContext = React.createContext<"rail" | "pinned">("rail")
+/** Where a step draws: among the work, in a list under a line, or outside. */
+type ChainStepPlace = "rail" | "list" | "pinned"
 
-function ChainStepView({ step }: { step: ChainStep }) {
-  const { renderStep } = useChainOfThoughtContext()
-  const where = React.use(ChainStepPlaceContext)
+const ChainStepPlaceContext = React.createContext<ChainStepPlace>("rail")
+
+/** Whether two lines say the same, so a delta elsewhere skips this one. */
+function isSameLine(
+  { line: before }: { line: ChainLine },
+  { line: after }: { line: ChainLine }
+) {
+  if (before === after) return true
+  if (before.type === "step" || after.type === "step") {
+    return (
+      before.type === "step" &&
+      after.type === "step" &&
+      before.step === after.step &&
+      before.isKept === after.isKept
+    )
+  }
+  return (
+    before.type === after.type &&
+    before.id === after.id &&
+    before.isLive === after.isLive &&
+    before.steps.length === after.steps.length &&
+    before.steps.every((step, index) => step === after.steps[index])
+  )
+}
+
+const ChainLineView = React.memo(function ChainLineView({
+  line,
+}: {
+  line: ChainLine
+}) {
+  if (line.type === "step") {
+    const view = <ChainStepView step={line.step} />
+    return line.isKept && line.step.type !== "message" ? (
+      <ChainStepPlaceContext value="pinned">
+        <ChainKeptStep step={line.step}>{view}</ChainKeptStep>
+      </ChainStepPlaceContext>
+    ) : (
+      view
+    )
+  }
+  return <ChainGroupLine line={line} />
+}, isSameLine)
+
+/**
+ * A component of the reply's own among the lines, with room on both sides.
+ * One that shows itself as a line, such as data with nothing to draw it,
+ * takes a line's space.
+ */
+function ChainKeptStep({
+  step,
+  children,
+}: {
+  step: ChainStep
+  children: React.ReactNode
+}) {
+  const entry = useChatComponentEntry(step)
+  const artifacts = useChatComponents()?.artifacts
+  const version = artifacts && getArtifactView(artifacts, step.id)?.state
+  const isLine = entry
+    ? !entry.renderer ||
+      version === "merged" ||
+      version === "replaced" ||
+      ((step.type === "tool" || step.type === "data") &&
+        getChatComponentState(step, entry.definition as AnyChatComponent)
+          .invalid)
+    : step.type === "data"
+  if (isLine) return children
+  return <View className="cn-chain-of-thought-kept">{children}</View>
+}
+
+// A delta changes the step it lands in and its parents, and leaves every
+// other step the same object, so the rest of the work skips the render.
+const ChainStepView = React.memo(function ChainStepView({
+  step,
+}: {
+  step: ChainStep
+}) {
+  const { renderStep } = React.use(ChainStepContext)
+  const place = React.use(ChainStepPlaceContext)
   const entry = useChatComponentEntry(step)
   // A matched call draws as the app's component; `render` draws it too.
   const render = entry
     ? (next: ChainStep) =>
         next === step ? (
-          <ChatComponentStep step={step} where={where} />
+          <ChatComponentStep
+            step={step}
+            where={place === "pinned" ? "pinned" : "rail"}
+          />
         ) : (
           renderChainStep(next)
         )
     : renderChainStep
   if (renderStep) return <>{renderStep(step, render)}</>
   return <>{render(step)}</>
-}
+})
 
 /** A step as its component: what `renderStep` gets as `render`. */
 function renderChainStep(step: ChainStep): React.ReactNode {
@@ -724,81 +1211,177 @@ function renderChainStep(step: ChainStep): React.ReactNode {
     case "sources":
       return <ChainSourcesStepView step={step} />
     case "plan":
-      return step.entries && step.entries.length > 0 ? (
-        <TodoList
-          items={step.entries}
-          startedAt={step.startedAt}
-          endedAt={step.endedAt}
-          className="cn-chain-of-thought-plan"
-        />
-      ) : step.markdown ? (
-        <ChainOfThoughtMessage
-          step={{ text: step.markdown, status: step.status }}
-        />
-      ) : null
+      return <ChainPlanStepView step={step} />
     case "media":
       return <ChainMediaStepView step={step} />
     case "notice":
       return <ChainNoticeStepView step={step} />
     case "data":
+      // An app's data renders through `renderStep` or a chat component.
       return null
   }
 }
 
 /**
- * A tool step's body, open by itself only while it needs the person (an
- * approval, a question) or once it failed. Everything else stays one line
- * while it runs, so the rail never opens and folds back call after call. The
- * person's choice wins, and outlives the live window.
+ * Whether a line's body is open: the person's choice first, which outlives
+ * the line, then what the line asks for.
  */
-function useToolStepOpen(id: string, wantsOpen: boolean) {
-  const { openSteps } = useChainOfThoughtContext()
-  const [open, setOpen] = React.useState(
-    () => openSteps.current.get(id) ?? wantsOpen
-  )
-  const [wanted, setWanted] = React.useState(wantsOpen)
-  if (wanted !== wantsOpen) {
-    setWanted(wantsOpen)
-    if (wantsOpen && !openSteps.current.has(id)) setOpen(true)
-  }
+function useLineOpen(id: string, wantsOpen: boolean) {
+  const { openSteps, onOpenByHand } = React.use(ChainStepContext)
+  const [choice, setChoice] = React.useState(() => openSteps.current.get(id))
   const onOpenChange = React.useCallback(
     (next: boolean) => {
       openSteps.current.set(id, next)
-      setOpen(next)
+      setChoice(next)
+      onOpenByHand?.()
     },
-    [id, openSteps]
+    [id, openSteps, onOpenByHand]
   )
-  return { open, onOpenChange }
+  return { open: choice ?? wantsOpen, onOpenChange }
 }
 
-function useStepOpen(id: string, isLive: boolean) {
-  const { openSteps } = useChainOfThoughtContext()
-  const [defaultOpen] = React.useState(
-    () => openSteps.current.get(id) ?? isLive
+/** A step's words, its command or its answer set apart. */
+function ChainPhraseText({ step }: { step: ChainToolStep }) {
+  const { verb, target, isCode } = getToolStepPhrase(step)
+  if (!target) return <>{verb}</>
+  return (
+    <>
+      {verb}{" "}
+      {isCode ? <Text className="cn-agent-line-code">{target}</Text> : target}
+    </>
   )
-  const onOpenChange = React.useCallback(
-    (open: boolean) => {
-      openSteps.current.set(id, open)
-    },
-    [id, openSteps]
+}
+
+/** The lines some edits added and removed. */
+function ChainChangeCounts({ steps }: { steps: readonly ChainToolStep[] }) {
+  const { added, removed } = React.useMemo(
+    () => getChainChanges(steps),
+    [steps]
   )
-  return { defaultOpen, onOpenChange }
+  if (added === 0 && removed === 0) return null
+  return (
+    <FileDiffStats
+      added={added}
+      removed={removed}
+      showShare={false}
+      className="cn-chain-of-thought-stats"
+    />
+  )
+}
+
+/**
+ * Neighbours of a kind on one line: "Explored 2 files, 1 search", "Edited 3
+ * files +61 −14", "2 agents working". It opens onto a row per step. One step
+ * alone opens straight onto what it did, on the same element, so a second
+ * step joining it changes only the words.
+ */
+function ChainGroupLine({
+  line,
+}: {
+  line: Exclude<ChainLine, { type: "step" }>
+}) {
+  const { renderStep } = React.use(ChainStepContext)
+  const steps: readonly ChainStep[] = line.steps
+  // One call alone, with what a search found as its body.
+  const single = getOnlyTool(steps)
+  const sources = getLineSources(steps)
+  const isList = !single && steps.length > 1
+  const { open, onOpenChange } = useLineOpen(
+    line.id,
+    // Agents side by side each say what they're on, so their rows show.
+    line.type === "agents" && isList
+  )
+  const [first] = line.steps
+  if (!isList && first && (renderStep || first.type !== "tool")) {
+    return <ChainStepView step={first} />
+  }
+  const tools = steps.filter(
+    (step): step is ChainToolStep => step.type === "tool"
+  )
+  const failed = tools.filter((step) => step.status === "error").length
+  const body = single ? (
+    sources ? (
+      steps.map((step) =>
+        step.type === "sources" ? (
+          <ChainSourceRows key={step.id} step={step} />
+        ) : null
+      )
+    ) : (
+      <ChainToolBody step={single} />
+    )
+  ) : (
+    <ToolCallChildren>
+      <ChainStepPlaceContext value="list">
+        {line.steps.map((step) =>
+          step.type === "sources" && tools.length > 0 ? (
+            // The search it came from has a row of its own.
+            <ChainSourceRows key={step.id} step={step} />
+          ) : (
+            <ChainStepView key={step.id} step={step} />
+          )
+        )}
+      </ChainStepPlaceContext>
+    </ToolCallChildren>
+  )
+  const title = single ? (
+    <ChainPhraseText step={single} />
+  ) : (
+    getChainLineTitle(line)
+  )
+  return (
+    <ToolCall
+      data-slot={isList ? "tool-call-group" : "tool-call"}
+      data-step={first?.id}
+      status={line.isLive ? "running" : "success"}
+      kind={
+        line.type === "agents"
+          ? "agent"
+          : line.type === "edit"
+            ? "edit"
+            : (tools[0]?.kind ?? "web")
+      }
+      title={title}
+      progress={
+        single && line.isLive
+          ? line.type === "agents"
+            ? getAgentActivity(single)
+            : getToolStepResult(single)
+          : undefined
+      }
+      result={
+        line.isLive ? undefined : failed > 0 ? (
+          `${failed} failed`
+        ) : line.type === "edit" ? (
+          <ChainChangeCounts steps={tools} />
+        ) : (
+          (sources ?? (single ? getToolStepResult(single) : undefined))
+        )
+      }
+      startedAt={single?.startedAt}
+      endedAt={single?.endedAt}
+      tool={single && line.type !== "agents" ? single.name : undefined}
+      server={single?.server}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      {single && !sources && !hasToolBody(single) ? undefined : body}
+    </ToolCall>
+  )
 }
 
 function ChainReasoningStep({ step }: { step: ChainReasoningStep }) {
   const isStreaming = step.status === "running"
-  // The header carries the thinking's title while it streams, so the step
-  // stays one line on the rail until the person opens it.
-  const { defaultOpen, onOpenChange } = useStepOpen(step.id, false)
+  const { open, onOpenChange } = useLineOpen(step.id, false)
   const text = step.summaries?.join("\n\n") ?? step.text ?? ""
   return (
     <Reasoning
+      data-step={step.id}
       streaming={isStreaming}
       status={isStreaming ? undefined : step.status}
       startedAt={step.startedAt}
       endedAt={step.endedAt}
       visibility={step.visibility}
-      defaultOpen={defaultOpen}
+      open={open}
       onOpenChange={onOpenChange}
     >
       <ReasoningTrigger />
@@ -811,31 +1394,41 @@ type ChainOfThoughtMessageProps = Omit<
   React.ComponentProps<typeof View>,
   "children"
 > & {
+  /** The narration step; or pass the text as children. */
   step?: Pick<ChainMessageStep, "text" | "status">
   children?: string
 }
 
-/** Narration on the rail: what the agent says between its steps. */
+/**
+ * What the agent says between its steps, at the reply's own size: its words
+ * lead and the work around them is quiet. In a sub-agent's list it's a note.
+ */
 function ChainOfThoughtMessage({
   step,
   className,
   children,
   ...props
 }: ChainOfThoughtMessageProps) {
+  const place = React.use(ChainStepPlaceContext)
+  const isLead = React.use(ChainLeadContext)
+  const size = useMessageSize()
   const text = step?.text ?? children ?? ""
   // Words flow out at a steady pace rather than in the bursts they arrive in.
   const revealed = useStreamingText(text, step?.status === "running")
   if (!text) return null
+  const isNote = place === "list"
   return (
     <View
       data-slot="chain-of-thought-message"
+      data-note={isNote}
+      data-lead={isLead}
       className={cn("cn-chain-of-thought-message", className)}
       {...props}
     >
       <Markdown
-        size="sm"
+        size={isNote ? "sm" : size}
+        className={isNote ? noteVariants() : undefined}
         streaming={step?.status === "running" || revealed.isRevealing}
-        className="cn-chain-of-thought-markdown"
       >
         {revealed.text}
       </Markdown>
@@ -843,109 +1436,182 @@ function ChainOfThoughtMessage({
   )
 }
 
-const APPROVAL_QUESTIONS: Partial<Record<ChainToolStep["kind"], string>> = {
-  terminal: "Run this command?",
-  edit: "Make this change?",
-  request: "Send this request?",
-  mcp: "Allow this tool?",
-}
-
 const stringify = (value: unknown) =>
   typeof value === "string" ? value : JSON.stringify(value, null, 2)
 
-function ChainToolStepView({ step }: { step: ChainToolStep }) {
-  const { onApprove, onDeny, onRetry } = useChainOfThoughtContext()
-  const isLive = step.status === "running" || step.status === "pending"
-  const { open, onOpenChange } = useToolStepOpen(
-    step.id,
-    step.approval === "requested" ||
-      (isLive && step.question !== undefined) ||
-      step.status === "error"
-  )
-  const diffs = step.diffs?.filter(
+/** Diffs with lines to show. */
+const getShownDiffs = (step: ChainToolStep) =>
+  step.diffs?.filter(
     (diff) => diff.patch !== undefined || diff.newText !== undefined
-  )
-  const isRequest = step.approval === "requested"
-  const output =
-    step.output !== undefined && step.output !== ""
-      ? stringify(step.output)
-      : undefined
-  const showInput =
-    step.input !== undefined &&
-    step.kind !== "terminal" &&
-    step.kind !== "agent" &&
-    !diffs?.length
-  const body = [
-    step.question ? (
-      <ToolCallText key="question">{step.question.prompt}</ToolCallText>
-    ) : null,
-    step.kind === "agent" && step.steps && step.steps.length > 0 ? (
-      <ToolCallChildren key="steps">
-        <Trace className="cn-chain-of-thought-nested">
-          {step.steps.map((child) => (
-            <ChainStepView key={child.id} step={child} />
-          ))}
-        </Trace>
-      </ToolCallChildren>
-    ) : null,
-    ...(diffs ?? []).map((diff) => (
-      <FileDiff
-        key={`diff-${diff.path}`}
-        path={diff.path}
-        lines={getChainDiffLines(diff)}
-        status={
-          step.status === "error"
-            ? "error"
-            : step.status === "running" || step.status === "pending"
-              ? "streaming"
-              : "complete"
-        }
-        change={
-          diff.oldText === undefined && diff.patch === undefined
-            ? "added"
-            : "modified"
-        }
-      />
-    )),
-    showInput ? <ToolCallInput key="input" input={step.input} /> : null,
-    output && !(step.kind === "agent" && step.steps?.length) ? (
-      step.kind === "terminal" ? (
-        <ToolCallOutput key="output" output={output} />
-      ) : (
-        <ToolCallText key="output" streaming={isLive}>
-          {output}
-        </ToolCallText>
-      )
-    ) : null,
-    step.error && step.error !== output ? (
-      <ToolCallText key="error" className="cn-chain-of-thought-error">
-        {step.error}
-      </ToolCallText>
-    ) : null,
-    // What the person told the agent when they denied the call.
-    step.approval === "denied" && step.approvalReason ? (
-      <ToolCallText key="reason" className="cn-chain-of-thought-reason">
-        “{step.approvalReason}”
-      </ToolCallText>
-    ) : null,
-    isRequest && (onApprove || onDeny) ? (
-      <ToolCallApproval
-        key="approval"
-        onApprove={onApprove ? () => onApprove(step) : undefined}
-        onDeny={onDeny ? () => onDeny(step) : undefined}
-      >
-        {APPROVAL_QUESTIONS[step.kind] ?? "Allow this call?"}
-      </ToolCallApproval>
-    ) : null,
-  ].filter(Boolean)
+  ) ?? []
 
+/** Arguments the line doesn't already say. */
+const hasArguments = (step: ChainToolStep) =>
+  step.input !== undefined &&
+  (step.kind === "mcp" || step.kind === "custom" || step.kind === "request")
+
+const getOutput = (step: ChainToolStep) =>
+  step.output !== undefined && step.output !== "" && !step.question
+    ? stringify(step.output)
+    : undefined
+
+/** Whether a tool's line has anything behind it, and so a chevron. */
+function hasToolBody(step: ChainToolStep) {
+  return (
+    step.kind === "terminal" ||
+    getShownDiffs(step).length > 0 ||
+    hasArguments(step) ||
+    Boolean(step.steps?.length) ||
+    getOutput(step) !== undefined ||
+    Boolean(step.error)
+  )
+}
+
+/** One file's change, with no card around it: the line above is its header. */
+function ChainDiffView({
+  diff,
+  showPath,
+}: {
+  diff: ChainDiff
+  showPath: boolean
+}) {
+  const lines = getChainDiffLines(diff)
+  if (!lines?.length) return null
+  const { name } = splitFilePath(diff.path)
+  return (
+    <View className="cn-chain-of-thought-diff min-w-0">
+      {showPath ? (
+        <Text numberOfLines={1} className="cn-chain-of-thought-diff-path">
+          {diff.path}
+        </Text>
+      ) : null}
+      <FileDiffContent
+        lines={lines}
+        language={getLanguageFromFilename(diff.path) ?? undefined}
+        accessibilityLabel={`Changes to ${name}`}
+        className="cn-chain-of-thought-diff-content"
+      />
+    </View>
+  )
+}
+
+/** What a tool's line opens onto. */
+function ChainToolBody({ step }: { step: ChainToolStep }) {
+  const isLive = step.status === "running" || step.status === "pending"
+  const diffs = getShownDiffs(step)
+  const output = getOutput(step)
+  const command =
+    step.kind === "terminal"
+      ? typeof step.input === "object" &&
+        step.input !== null &&
+        "command" in step.input
+        ? String(step.input.command)
+        : getToolStepPhrase(step).target
+      : undefined
+  const printed = [command ? `$ ${command}` : undefined, output]
+    .filter(Boolean)
+    .join("\n")
+  return (
+    <>
+      {hasArguments(step) ? (
+        <ToolCallArguments args={step.input} label={null} />
+      ) : null}
+      {diffs.map((diff, index) => (
+        <ChainDiffView
+          key={`${diff.path}-${index}`}
+          diff={diff}
+          showPath={diffs.length > 1}
+        />
+      ))}
+      {step.steps && step.steps.length > 0 ? (
+        <ChainNestedSteps steps={step.steps} />
+      ) : null}
+      {step.kind === "terminal" ? (
+        printed ? (
+          <ToolCallOutput output={printed} streaming={isLive} />
+        ) : null
+      ) : output && !(step.kind === "agent" && step.steps?.length) ? (
+        <ToolCallText streaming={isLive}>
+          {step.kind === "agent" ? (
+            <Markdown size="sm">{output}</Markdown>
+          ) : (
+            output
+          )}
+        </ToolCallText>
+      ) : null}
+      {step.error && step.error !== output ? (
+        <ToolCallText>
+          <Text className="cn-chain-of-thought-error">{step.error}</Text>
+        </ToolCallText>
+      ) : null}
+    </>
+  )
+}
+
+/** A sub-agent's own work, as the same lines, in a list. */
+function ChainNestedSteps({ steps }: { steps: readonly ChainStep[] }) {
+  const lines = React.useMemo(
+    () => getChainLines(steps.map((step) => ({ step, isKept: false }))),
+    [steps]
+  )
+  return (
+    <ToolCallChildren>
+      <ChainStepPlaceContext value="list">
+        {lines.map((line) => (
+          <ChainLineView key={line.id} line={line} />
+        ))}
+      </ChainStepPlaceContext>
+    </ToolCallChildren>
+  )
+}
+
+function ChainToolStepView({ step }: { step: ChainToolStep }) {
+  const { onRetry, endingStep } = React.use(ChainStepContext)
+  const place = React.use(ChainStepPlaceContext)
+  const iconSize = useIconSize()
+  const isLive = step.status === "running" || step.status === "pending"
+  // A failure the agent went on from stays one line: it already knows. The
+  // one the reply ends on is for the person, so its output shows.
+  const { open, onOpenChange } = useLineOpen(step.id, endingStep === step.id)
+  const isList = place === "list"
+  const [edited] = step.kind === "edit" ? getShownDiffs(step) : []
+  const isFileRow = isList && edited !== undefined && step.diffs?.length === 1
+  const isAgentRow = isList && step.kind === "agent"
+  const { name } = splitFilePath(edited?.path ?? "")
+  const result = getToolStepResult(step)
+  const activity = isAgentRow ? getAgentActivity(step) : undefined
   return (
     <ToolCall
+      data-step={step.id}
       status={step.status}
-      title={getToolStepTitle(step)}
+      title={
+        isFileRow ? (
+          name
+        ) : isAgentRow ? (
+          getAgentName(step)
+        ) : (
+          <ChainPhraseText step={step} />
+        )
+      }
       kind={step.kind}
+      icon={
+        isFileRow ? (
+          <FileTypeIcon name={name} kind="file" size={iconSize} />
+        ) : undefined
+      }
+      tool={step.kind === "agent" || step.question ? undefined : step.name}
       server={step.server}
-      approval={step.approval}
+      progress={isLive ? (activity ?? result) : undefined}
+      result={
+        isLive || step.approval === "requested" ? undefined : step.kind ===
+            "edit" && step.status === "success" ? (
+          <ChainChangeCounts steps={[step]} />
+        ) : isAgentRow && step.status === "success" ? (
+          getAgentTask(step)
+        ) : (
+          result
+        )
+      }
       startedAt={step.startedAt}
       endedAt={step.endedAt}
       onRetry={
@@ -954,7 +1620,50 @@ function ChainToolStepView({ step }: { step: ChainToolStep }) {
       open={open}
       onOpenChange={onOpenChange}
     >
-      {body.length > 0 ? body : undefined}
+      {/* A call with nothing to show has no body, so no chevron. */}
+      {hasToolBody(step) && step.approval !== "denied" ? (
+        <ChainToolBody step={step} />
+      ) : undefined}
+    </ToolCall>
+  )
+}
+
+/** A plan where it was made: one line that opens onto its tasks. */
+function ChainPlanStepView({ step }: { step: ChainPlanStep }) {
+  const place = React.use(ChainStepPlaceContext)
+  const { open, onOpenChange } = useLineOpen(step.id, false)
+  const count = step.entries?.length ?? 0
+  if (count === 0) {
+    return step.markdown ? (
+      <ChainOfThoughtMessage
+        step={{ text: step.markdown, status: step.status }}
+      />
+    ) : null
+  }
+  const list = (
+    <TodoList
+      variant="plain"
+      items={step.entries!}
+      startedAt={step.startedAt}
+      endedAt={step.endedAt}
+    />
+  )
+  if (place === "pinned") return list
+  const done = step.entries!.filter(
+    (entry) => entry.status === "completed"
+  ).length
+  return (
+    <ToolCall
+      data-slot="chain-of-thought-plan"
+      data-step={step.id}
+      status="success"
+      kind="custom"
+      title={`Planned ${count} ${count === 1 ? "step" : "steps"}`}
+      result={`${done} of ${count} done`}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      {list}
     </ToolCall>
   )
 }
@@ -965,38 +1674,30 @@ const getHost = (url: string) => {
 }
 
 type ChainOfThoughtSourcesProps = React.ComponentProps<typeof View> & {
+  /** What was searched for, as the line's words. */
   query?: string
 }
 
-/** A search on the rail: a line, then a chip per source. */
+/** A search among the work: one line that opens onto what it found. */
 function ChainOfThoughtSources({
   query,
-  className,
   children,
   ...props
 }: ChainOfThoughtSourcesProps) {
   const count = React.Children.count(children)
   return (
-    <View
+    <ToolCall
       data-slot="chain-of-thought-sources"
-      className={cn("cn-chain-of-thought-sources", className)}
+      status="success"
+      kind="web"
+      title={query ? `Searched for “${query}”` : "Searched the web"}
+      result={`${count} ${count === 1 ? "source" : "sources"}`}
       {...props}
     >
-      <TraceLine status="success">
-        <TraceIcon>
-          <GlobeIcon />
-        </TraceIcon>
-        <TraceTitle>
-          {query ? `Searched for “${query}”` : "Searched the web"}
-        </TraceTitle>
-        <TraceDescription>
-          {count} {count === 1 ? "source" : "sources"}
-        </TraceDescription>
-      </TraceLine>
-      <View className="cn-chain-of-thought-source-list flex-row flex-wrap">
+      <View role="list" className="cn-chain-of-thought-source-list">
         {children}
       </View>
-    </View>
+    </ToolCall>
   )
 }
 
@@ -1007,21 +1708,21 @@ type ChainOfThoughtSourceProps = Omit<
   source: CitationSource
 }
 
-/** A source as a favicon chip with its host, opening in the browser. */
+/** A source as a row: its favicon, title and host, opening in the browser. */
 function ChainOfThoughtSource({
   source,
   className,
   ...props
 }: ChainOfThoughtSourceProps) {
-  const label = source.url ? getHost(source.url) : source.title
+  const host = source.url ? getHost(source.url) : undefined
   return (
     <Pressable
       data-slot="chain-of-thought-source"
       accessibilityRole="link"
-      accessibilityLabel={`${source.title}, opens in the browser`}
+      accessibilityLabel={`${source.title ?? host}, opens in the browser`}
       disabled={!source.url}
       className={cn(
-        "cn-chain-of-thought-source flex-row items-center",
+        "cn-agent-line cn-chain-of-thought-source flex-row items-center",
         className
       )}
       onPress={() => {
@@ -1031,22 +1732,52 @@ function ChainOfThoughtSource({
     >
       <CitationFavicon
         source={source}
-        className="cn-chain-of-thought-source-icon"
+        className="cn-chain-of-thought-source-icon shrink-0"
       />
-      <Text numberOfLines={1} className="cn-chain-of-thought-source-text">
-        {label}
+      <Text numberOfLines={1} className="cn-agent-line-text shrink">
+        {source.title ?? host}
       </Text>
+      {host && source.title ? (
+        <Text
+          numberOfLines={1}
+          className="cn-chain-of-thought-source-host shrink-0"
+        >
+          {host}
+        </Text>
+      ) : null}
     </Pressable>
   )
 }
 
-function ChainSourcesStepView({ step }: { step: ChainSourcesStep }) {
+function ChainSourceRows({ step }: { step: ChainSourcesStep }) {
   return (
-    <ChainOfThoughtSources query={step.query}>
+    <View
+      role="list"
+      data-step={step.id}
+      className="cn-chain-of-thought-source-list"
+    >
       {step.sources.map((source) => (
         <ChainOfThoughtSource key={source.id} source={source} />
       ))}
-    </ChainOfThoughtSources>
+    </View>
+  )
+}
+
+function ChainSourcesStepView({ step }: { step: ChainSourcesStep }) {
+  const { open, onOpenChange } = useLineOpen(step.id, false)
+  return (
+    <ToolCall
+      data-slot="chain-of-thought-sources"
+      data-step={step.id}
+      status="success"
+      kind="web"
+      title={step.query ? `Searched for “${step.query}”` : "Searched the web"}
+      result={`${step.sources.length} ${step.sources.length === 1 ? "source" : "sources"}`}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      <ChainSourceRows step={step} />
+    </ToolCall>
   )
 }
 
@@ -1093,20 +1824,17 @@ function ChainOfThoughtImage({
 function ChainMediaStepView({ step }: { step: ChainMediaStep }) {
   if (!step.mediaType.startsWith("image/")) {
     return (
-      <TraceLine
-        status="success"
-        render={
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => void Linking.openURL(step.url)}
-          />
-        }
+      <Pressable
+        data-slot="chain-of-thought-attachment"
+        accessibilityRole="link"
+        accessibilityHint="Opens in the browser"
+        className="cn-agent-line flex-row items-center"
+        onPress={() => void Linking.openURL(step.url)}
       >
-        <TraceIcon>
-          <ImageIcon />
-        </TraceIcon>
-        <TraceTitle>{step.caption ?? "Attachment"}</TraceTitle>
-      </TraceLine>
+        <Text numberOfLines={1} className="cn-agent-line-text shrink">
+          {step.caption ?? "Attachment"}
+        </Text>
+      </Pressable>
     )
   }
   return (
@@ -1118,29 +1846,29 @@ function ChainMediaStepView({ step }: { step: ChainMediaStep }) {
   )
 }
 
-const NOTICE_STATUS: Record<ChainNoticeSeverity, AgentStatus> = {
-  info: "success",
-  warning: "warning",
-  error: "error",
-}
-
 type ChainOfThoughtNoticeProps = Omit<
   React.ComponentProps<typeof View>,
   "children"
 > & {
   severity?: ChainNoticeSeverity
+  /** Shows Try again. */
   onRetry?: () => void
+  /** When an automatic retry fires: the line counts down to it. */
   retryAt?: number
+  /** Still under way, such as compacting: the line pulses. */
   live?: boolean
+  /** A few quiet words at the end: "2 of 10". */
+  detail?: React.ReactNode
   children: React.ReactNode
 }
 
-/** A provider's notice on the rail: a retry, a limit, compaction, an error. */
+/** A provider's notice, on one line: a retry, a limit, compaction. */
 function ChainOfThoughtNotice({
   severity = "info",
   onRetry,
   retryAt,
   live = false,
+  detail,
   className,
   children,
   ...props
@@ -1151,43 +1879,47 @@ function ChainOfThoughtNotice({
       ? Math.max(0, Math.ceil((retryAt - now) / 1000))
       : undefined
   const isCounting = seconds !== undefined && seconds > 0
+  const pulseStyle = usePulse(live || isCounting)
   return (
     <View
       data-slot="chain-of-thought-notice"
       data-severity={severity}
       className={cn(
-        "cn-chain-of-thought-notice flex-row items-center",
+        "cn-chain-of-thought-notice min-w-0 flex-row items-center",
         className
       )}
       {...props}
     >
-      <TraceLine
-        status={live || isCounting ? "running" : NOTICE_STATUS[severity]}
-        className="cn-chain-of-thought-notice-line flex-1"
-      >
-        <TraceIcon persistent={severity === "info" && !live && !isCounting}>
-          {severity === "info" ? <InfoIcon /> : <TriangleAlertIcon />}
-        </TraceIcon>
-        <TraceTitle
-          data-severity={severity}
-          className="cn-chain-of-thought-notice-title"
-        >
-          {children}
-        </TraceTitle>
+      <View className="cn-agent-line cn-chain-of-thought-notice-line min-w-0 shrink flex-row items-center">
+        <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+          <Text
+            numberOfLines={2}
+            data-severity={severity}
+            className="cn-agent-line-text cn-chain-of-thought-notice-title"
+          >
+            {children}
+          </Text>
+        </Animated.View>
         {isCounting ? (
-          <TraceDescription>Retrying in {seconds}s</TraceDescription>
+          <Text className="cn-chain-of-thought-countdown shrink-0">
+            Trying again in {seconds}s
+          </Text>
         ) : null}
-      </TraceLine>
+        {detail ? (
+          <Text className="cn-chain-of-thought-countdown shrink-0">
+            {detail}
+          </Text>
+        ) : null}
+      </View>
       {onRetry ? (
         <Button
           data-slot="chain-of-thought-retry"
-          variant="outline"
+          variant="ghost"
           size="xs"
           className="cn-chain-of-thought-retry"
           onPress={onRetry}
         >
-          <RotateCcwIcon />
-          Retry
+          Try again
         </Button>
       ) : null}
     </View>
@@ -1195,12 +1927,14 @@ function ChainOfThoughtNotice({
 }
 
 function ChainNoticeStepView({ step }: { step: ChainNoticeStep }) {
-  const { onRetry, isLive } = useChainOfThoughtContext()
+  const { onRetry, isLive } = React.use(ChainStepContext)
   return (
     <ChainOfThoughtNotice
+      data-step={step.id}
       severity={step.severity}
       retryAt={isLive ? step.retryAt : undefined}
       live={step.status === "running" && step.retryAt === undefined}
+      detail={step.detail}
       onRetry={
         step.severity === "error" && onRetry && !isLive
           ? () => onRetry(step)

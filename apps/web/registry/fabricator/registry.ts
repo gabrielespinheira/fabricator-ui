@@ -331,7 +331,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Call",
     description:
-      "A tool an agent ran, as a line in the reply: its work in words that shimmer while it runs, the tool's name, its status and a live duration, then its arguments, streamed output, nested calls or a question for the person in a body that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
+      "A tool an agent ran, as a sentence in the reply: its work in words that shimmer while it runs, then what came of it. The tool's name, its time, its arguments, streamed output, nested calls or a question for the person wait behind the line, and a failure is one red word. Consecutive calls share one line that opens onto a list.",
     registryDependencies: ["agent-status", "button", "syntax-highlight"],
     files: [
       { path: "ui/tool-call.tsx", type: "registry:ui" },
@@ -368,8 +368,8 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Reasoning",
     description:
-      'A model\'s thinking as one Trace line: "Thinking", or the newest summary\'s title, shimmering and ticking while it streams through Markdown, then "Thought for 8s" folded away. Hidden thinking keeps its line and says so. The person\'s open or close choice wins.',
-    registryDependencies: ["agent-status", "trace", "markdown"],
+      'A model\'s thinking as one line in the reply: "Thinking", or the newest summary\'s title, shimmering while it streams, then "Thought for 8s" in the same place. The thinking waits behind the line, through Markdown, and only the person opens it. Hidden thinking keeps its line and has nothing to open.',
+    registryDependencies: ["agent-status", "markdown"],
     files: [
       { path: "ui/reasoning.tsx", type: "registry:ui" },
       { path: "lib/reasoning-model.ts", type: "registry:lib" },
@@ -388,7 +388,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Artifact",
     description:
-      'The frame a chat component draws in: a card named by its title whose header reads the call\'s state ("Queued · 2nd in line", "Rendering · 40%"), a "v2 / 3" pager across versions, the moves its host offers (open in a panel, dock the player, full screen), a content box that keeps the call\'s aspect ratio while the work runs with a progress bar on its edge, follow-ups, and a notice for failure, denial, a stop or a wait. Spread useChatComponent() onto it and every part wires itself.',
+      "The frame a chat component draws in, named by its title: a pager across versions, the moves its host offers (open in a panel, dock the player, full screen), follow-ups, and a content box that keeps one size from the first moment to the last. While there is nothing to draw, the box says why in its middle: its place in line, how far it is, or what failed, with Try again. A picture is its own surface; the rest sits on a card. Spread useChatComponent() onto it and every part wires itself.",
     registryDependencies: ["agent-status", "button", "chat-component"],
     files: [{ path: "ui/artifact.tsx", type: "registry:ui" }],
     meta: {
@@ -405,8 +405,8 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Chat Component",
     description:
-      "The app's own UI inside an AI chat, from one definition the server and the client share: defineChatComponent gives the agent a tool (toAiSdkTools, toMcpTools) and gives Thread and Chain of Thought a renderer with every state of the call: the input as it streams, progress, approval, the person's answer, failure. Components pin under the chain, sit on its rail or ask in the composer, keep versions, open in a panel, full screen or a docked player without restarting, send and draft messages with reference chips, and fall back to a line of text wherever they can't render. Includes askUser.",
-    registryDependencies: ["agent-status", "button", "dialog", "trace"],
+      "The app's own UI inside an AI chat, from one definition the server and the client share: defineChatComponent gives the agent a tool (toAiSdkTools, toMcpTools) and gives Thread and Chain of Thought a renderer with every state of the call: the input as it streams, progress, approval, the person's answer, failure. Components pin under the work, sit among its steps or ask at the end of the reply, keep versions, open in a panel, full screen or a docked player without restarting, send and draft messages with reference chips, and fall back to a line of text wherever they can't render. Includes askUser.",
+    registryDependencies: ["agent-status", "button", "dialog"],
     files: [
       { path: "ui/chat-component.tsx", type: "registry:ui" },
       { path: "lib/chat-component-model.ts", type: "registry:lib" },
@@ -451,20 +451,19 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Chain of Thought",
     description:
-      'One reply\'s work as a Trace that opens onto a rail: the header narrates while the agent works ("Reading chat-input.tsx", "Waiting for your approval", "Retrying in 12s") and sums it up after ("Worked for 2m 14s" and an icon and count per kind of work). The rail holds Reasoning, Tool Calls, File Diffs, plans, sources, narration, notices, sub-agents and the app\'s own steps. It keeps the live edge in view, folds when the answer starts and stays open for an error. Pure adapters for the AI SDK, ACP, the Claude Agent SDK and the Codex SDK.',
+      'One reply\'s work as lines in the reply. The turn\'s own line reads "Working for 7s", then "Worked for 7s" in the same place, and folds what\'s under it: a line per kind of work ("Explored 2 files, 1 search", "Edited composer.tsx +6 −2") with what the agent says between them as normal text. The list only grows at its end, so nothing already written moves; each line opens onto its files, diffs, output or sources. Pure adapters for the AI SDK, ACP, the Claude Agent SDK and the Codex SDK.',
+    dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "agent-status",
       "button",
       "chat-component",
-      "trace",
       "reasoning",
       "tool-call",
       "file-diff",
       "todo-list",
       "citation",
       "markdown",
-      "spring-model",
-      "motion-policy",
+      "syntax-highlight",
     ],
     files: [
       { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
@@ -484,7 +483,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Thread",
     description:
-      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager, messages typed while a reply runs queue, approvals and questions take the composer's place, and the reader's place holds while chains fold. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
+      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager. Approvals and questions wait at the end of the reply, or are answered in words in the composer. One line over the composer says what is happening now and opens onto the plan and the queue. Nothing already written moves while a reply runs. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
     registryDependencies: [
       "button",
       "chain-of-thought",
@@ -492,12 +491,15 @@ export const fabricatorItems = [
       "chat-input",
       "citation",
       "message",
+      "file-diff",
       "message-actions",
       "motion-policy",
       "message-response",
       "message-scroller",
+      "popover",
       "questionnaire",
       "sheet",
+      "todo-list",
       "tool-approval",
     ],
     files: [
@@ -520,7 +522,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Agent Chat",
     description:
-      "A coding agent's chat on the agent runtime: Claude Code, Codex, Antigravity, Grok Build or Cursor, each on the login made in its own CLI. Thread shows the agent's work, asks for approvals in the composer's place and queues what's sent meanwhile; Chat Input holds the agent's commands, the context meter, and the agent and its permissions, chosen before the first message. Stop cancels the turn on the runtime.",
+      "A coding agent's chat on the agent runtime: Claude Code, Codex, Antigravity, Grok Build or Cursor, each on the login made in its own CLI. Thread shows the agent's work, asks for approvals at the end of the reply and queues what's sent meanwhile; Chat Input holds the agent's commands, the context meter, and the agent and its permissions, chosen before the first message. Stop cancels the turn on the runtime.",
     dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "agent-client",
@@ -780,7 +782,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Test Results",
     description:
-      "A test run an agent started: passed, failed and skipped counts with a word beside each dot, a bar in status colours, a filter that opens on failures, and suites that open failures first with each message, stack and Open at line. A crashed run offers Run again; a run that passes folds to one line. Reads JUnit XML and Vitest JSON.",
+      "A test run an agent started. In a chat it is one line that opens onto what failed, with Fix both and Run again. On its own it is a card: passed, failed and skipped counts, a bar in status colours, a filter that opens on failures, and suites with each message, stack and Open at line. Reads JUnit XML and Vitest JSON.",
     registryDependencies: ["agent-status", "button", "syntax-highlight"],
     files: [
       { path: "ui/test-results.tsx", type: "registry:ui" },
@@ -800,10 +802,9 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Approval",
     description:
-      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny, with a reason when asked. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
+      "An agent asks before it runs a tool: a small card with the question and what would run, then Allow once, with the ways to always allow in its menu, and Deny, with a reason when asked. Risky tools hold to allow. Once answered it is one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
     registryDependencies: [
       "agent-status",
-      "badge",
       "button",
       "dropdown-menu",
       "hold-button",

@@ -29,6 +29,7 @@ const devServer: ChainStep = {
   startedAt: 5_000,
   background: true,
   input: { command: "bun run dev", description: "Dev server" },
+  output: "Ready on http://localhost:3000",
 }
 
 describe("getAgentTasks", () => {
@@ -39,6 +40,7 @@ describe("getAgentTasks", () => {
         id: "r1:dev",
         command: "bun run dev",
         description: "Dev server",
+        output: "Ready on http://localhost:3000",
         startedAt: 5_000,
       },
     ])
@@ -88,47 +90,37 @@ describe("parseGoalCommand", () => {
   })
 })
 
-function testRun(id: string, statuses: string[], status = "success") {
+function testRun(id: string, status: ChainStep["status"]): ChainStep {
   return {
     id,
-    type: "data",
-    name: "test-results",
+    type: "tool",
+    name: "Bash",
+    kind: "terminal",
     status,
-    data: { suites: [{ tests: statuses.map((status) => ({ status })) }] },
-  } as ChainStep
+    input: { command: "bun test composer" },
+  }
 }
 
 describe("hasPassingTests", () => {
-  it("reads the latest finished run of the named step", () => {
+  it("reads the latest test command", () => {
     expect(
-      hasPassingTests(
-        [
-          reply("r1", [testRun("t1", ["failed", "passed"])]),
-          reply("r2", [testRun("t2", ["passed", "passed"])]),
-        ],
-        "test-results"
-      )
+      hasPassingTests([
+        reply("r1", [testRun("t1", "error")]),
+        reply("r2", [testRun("t2", "success"), devServer]),
+      ])
     ).toBe(true)
     expect(
-      hasPassingTests(
-        [
-          reply("r1", [testRun("t1", ["passed"])]),
-          reply("r2", [testRun("t2", ["passed", "failed"])]),
-        ],
-        "test-results"
-      )
+      hasPassingTests([
+        reply("r1", [testRun("t1", "success")]),
+        reply("r2", [testRun("t2", "error")]),
+      ])
     ).toBe(false)
   })
 
   it("waits for a run that is still going, and needs a run at all", () => {
-    expect(
-      hasPassingTests(
-        [reply("r1", [testRun("t1", ["passed"], "running")])],
-        "test-results"
-      )
-    ).toBe(false)
-    expect(hasPassingTests([reply("r1", [devServer])], "test-results")).toBe(
+    expect(hasPassingTests([reply("r1", [testRun("t1", "running")])])).toBe(
       false
     )
+    expect(hasPassingTests([reply("r1", [devServer])])).toBe(false)
   })
 })

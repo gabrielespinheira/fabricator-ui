@@ -6,8 +6,8 @@ import {
   getPlaceShift,
   getSeenMessageId,
   getUnreadLabel,
+  shouldHoldPlace,
   shouldLoadEarlier,
-  shouldReleaseReplySpace,
 } from "@/registry/fabricator/shared/lib/message-scroller-controls-model"
 
 describe("getSeenMessageId", () => {
@@ -107,43 +107,20 @@ describe("shouldLoadEarlier", () => {
   })
 })
 
-describe("shouldReleaseReplySpace", () => {
-  const settled = {
-    wasBusy: true,
-    isBusy: false,
-    spaceHeight: 180,
-    distanceFromEnd: 0,
-    threshold: 8,
-  }
+describe("shouldHoldPlace", () => {
+  const atEnd = { spaceHeight: 0, distanceFromEnd: 0, threshold: 8 }
 
-  it("releases the space held for a reply once it finishes at the end", () => {
-    expect(shouldReleaseReplySpace(settled)).toBe(true)
+  it("follows again once the reader is back at the end", () => {
+    expect(shouldHoldPlace(atEnd)).toBe(false)
+    expect(shouldHoldPlace({ ...atEnd, distanceFromEnd: 8 })).toBe(false)
   })
 
-  it("holds it while the reply is still coming", () => {
-    expect(
-      shouldReleaseReplySpace({ ...settled, wasBusy: true, isBusy: true })
-    ).toBe(false)
+  it("leaves a reader away from the end where they are", () => {
+    expect(shouldHoldPlace({ ...atEnd, distanceFromEnd: 240 })).toBe(true)
   })
 
-  it("does nothing when no reply just finished", () => {
-    expect(shouldReleaseReplySpace({ ...settled, wasBusy: false })).toBe(false)
-  })
-
-  it("does nothing when no space is held", () => {
-    expect(shouldReleaseReplySpace({ ...settled, spaceHeight: 0 })).toBe(false)
-  })
-
-  it("leaves a reader who scrolled away where they are", () => {
-    expect(shouldReleaseReplySpace({ ...settled, distanceFromEnd: 240 })).toBe(
-      false
-    )
-  })
-
-  it("counts the end within the threshold", () => {
-    expect(shouldReleaseReplySpace({ ...settled, distanceFromEnd: 8 })).toBe(
-      true
-    )
+  it("keeps the space under a short reply, even at the end", () => {
+    expect(shouldHoldPlace({ ...atEnd, spaceHeight: 180 })).toBe(true)
   })
 })
 

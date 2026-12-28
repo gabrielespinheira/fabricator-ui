@@ -1,7 +1,9 @@
 import {
   getStudioIntent,
+  MORE_POSTER_PHOTOS,
   POSTER_ASPECTS,
   POSTER_PHOTOS,
+  type PosterAspect,
   STUDIO_FILM,
 } from "@/registry/bases/__base__/blocks/studio-01/lib/studio-media"
 import {
@@ -78,6 +80,68 @@ async function renderFilm(
   emit(update, { type: "step-end", id })
 }
 
+async function makePosters(
+  update: Update,
+  signal: AbortSignal,
+  id: string,
+  aspect: PosterAspect,
+  takes: string[]
+) {
+  emit(update, {
+    type: "step-start",
+    step: {
+      id,
+      type: "tool",
+      name: "generate_posters",
+      kind: "custom",
+      status: "pending",
+      input: { count: 4, aspect },
+    },
+  })
+  // The prompt arrives as the agent writes it.
+  for (const prompt of [
+    "Fabricator launch",
+    "Fabricator launch poster, open",
+    "Fabricator launch poster, open landscapes, calm light",
+  ]) {
+    await wait(220, signal)
+    emit(update, {
+      type: "step-update",
+      id,
+      patch: { input: { prompt, count: 4, aspect } },
+    })
+  }
+  emit(update, {
+    type: "step-update",
+    id,
+    patch: {
+      status: "running",
+      input: {
+        prompt: "Fabricator launch poster, open landscapes, calm light",
+        count: 4,
+        aspect,
+      },
+      progress: { position: 2 },
+    },
+  })
+  await wait(700, signal)
+  for (const value of [0.3, 0.6, 0.9]) {
+    await wait(500, signal)
+    emit(update, {
+      type: "step-update",
+      id,
+      patch: { progress: { label: "Generating", value } },
+    })
+  }
+  await wait(400, signal)
+  emit(update, {
+    type: "step-update",
+    id,
+    patch: { progress: undefined, output: { takes } },
+  })
+  emit(update, { type: "step-end", id })
+}
+
 export async function runStudio({
   messages,
   reply,
@@ -138,11 +202,28 @@ export async function runStudio({
       return
     }
     case "chose-take": {
+      const take = text.match(/take (\d)/i)?.[1]
       await say(
         update,
         signal,
         id("answer"),
-        "Good choice. Take 2's colours lead the campaign; the headline sits in its open sky. Want the launch film next?"
+        `Good choice. ${take ? `Take ${take}'s` : "Its"} colours lead the campaign, and the headline sits in its open sky. Want the launch film next?`
+      )
+      return
+    }
+    case "more-posters": {
+      await makePosters(
+        update,
+        signal,
+        id("posters"),
+        "3:4",
+        MORE_POSTER_PHOTOS
+      )
+      await say(
+        update,
+        signal,
+        id("answer"),
+        "Four more in the same light. The first set is folded above if you want it back."
       )
       return
     }
@@ -173,65 +254,12 @@ export async function runStudio({
           ? (POSTER_ASPECTS[String(answer.value)] ?? "3:4")
           : "3:4"
 
-      const call = id("posters")
-      emit(update, {
-        type: "step-start",
-        step: {
-          id: call,
-          type: "tool",
-          name: "generate_posters",
-          kind: "custom",
-          status: "pending",
-          input: {},
-        },
-      })
-      // The prompt arrives as the agent writes it.
-      for (const prompt of [
-        "Fabricator launch",
-        "Fabricator launch poster, open",
-        "Fabricator launch poster, open landscapes, calm light",
-      ]) {
-        await wait(220, signal)
-        emit(update, {
-          type: "step-update",
-          id: call,
-          patch: { input: { prompt } },
-        })
-      }
-      emit(update, {
-        type: "step-update",
-        id: call,
-        patch: {
-          status: "running",
-          input: {
-            prompt: "Fabricator launch poster, open landscapes, calm light",
-            count: 4,
-            aspect,
-          },
-          progress: { position: 2 },
-        },
-      })
-      await wait(700, signal)
-      for (const value of [0.3, 0.6, 0.9]) {
-        await wait(500, signal)
-        emit(update, {
-          type: "step-update",
-          id: call,
-          patch: { progress: { label: "Generating", value } },
-        })
-      }
-      await wait(400, signal)
-      emit(update, {
-        type: "step-update",
-        id: call,
-        patch: { progress: undefined, output: { takes: POSTER_PHOTOS } },
-      })
-      emit(update, { type: "step-end", id: call })
+      await makePosters(update, signal, id("posters"), aspect, POSTER_PHOTOS)
       await say(
         update,
         signal,
         id("answer"),
-        "Four takes. Choose one to put it in your message, or tell me what to change."
+        "Four takes. Pick one to use, or tell me what to change."
       )
     }
   }

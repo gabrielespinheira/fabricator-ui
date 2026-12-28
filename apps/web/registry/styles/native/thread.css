@@ -17,10 +17,10 @@
   @apply px-(--density-16);
 }
 
-/* One reading column with the website's gutters. The list is inverted, so
-     the padding is even at both ends. */
+/* One reading column with the website's gutters. The rows hold their own
+     gaps. The list is inverted, so the padding is even at both ends. */
 .cn-thread-content {
-  @apply gap-(--density-8) px-(--density-16) py-(--density-16);
+  @apply gap-0 px-(--density-16) py-(--density-16);
 }
 
 /* History sits above the first message. */
@@ -68,6 +68,12 @@
   @apply min-w-0;
 }
 
+/* Copy, Edit and the versions, only once a press on the message asks for
+     them, so a hidden row leaves no hole between a message and its reply. */
+.cn-thread-user-actions {
+  @apply data-[revealed=false]:hidden;
+}
+
 /* Files ride above the bubble as quiet chips. */
 .cn-thread-attachments {
   @apply justify-end gap-(--density-6);
@@ -108,14 +114,34 @@
   @apply min-w-0;
 }
 
-/* The live plan and media stay under the chain, outside its fold. */
-.cn-thread-pinned {
+/* The work, the answer and the actions set their own space, so words that
+     turn out to be said along the way stay where they were written. */
+.cn-thread-reply {
+  @apply gap-0;
+}
+
+/* The answer sits 8pt under the work, where narration would. The work holds
+     the space, so an answer alone sits right under its question. */
+.cn-thread-work {
+  @apply mb-(--density-8);
+}
+
+.cn-thread-reply-actions {
   @apply mt-(--density-4);
 }
 
-/* The answer follows the chain with a step of space. */
-.cn-thread-answer {
-  @apply mt-(--density-8);
+/* The request the run waits on, where the work stopped. */
+.cn-thread-ask {
+  @apply my-(--density-8);
+}
+
+/* "3 files +61 −14", at the end of the reply's actions. */
+.cn-thread-changes {
+  @apply gap-(--density-8);
+}
+
+.cn-thread-changes-label {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* A system line reads as a quiet divider between turns. */
@@ -151,7 +177,7 @@
 }
 
 .cn-thread-question {
-  @apply w-full rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-12);
+  @apply w-full;
 }
 
 /* Thread-wide state: one quiet line above the input. */
@@ -163,6 +189,71 @@
   @apply text-center text-(length:--type-sm-size) text-muted-foreground data-[state=offline]:text-warning-text data-[state=rate-limited]:text-warning-text;
 }
 
+/* MARK: Activity */
+
+/* What is happening now, on one line that sits on the composer: a step back
+     in colour, its bottom edge open onto it. One height for the whole run. */
+.cn-thread-activity {
+  @apply px-(--density-12);
+}
+
+.cn-thread-activity-line {
+  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) border border-b-0 border-border/60 bg-surface-1 ps-(--density-12) pe-(--density-10) active:bg-surface-2;
+}
+
+.cn-thread-activity-waiting {
+  @apply text-warning-text;
+}
+
+.cn-thread-activity-label {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+.cn-thread-activity-count {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+.cn-thread-activity-end {
+  @apply gap-(--density-12) ps-(--density-4);
+}
+
+.cn-thread-activity-summary {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+.cn-thread-activity-chevron {
+  @apply text-muted-foreground;
+}
+
+/* The list comes up over the conversation, as tall as what it holds. */
+.cn-thread-activity-sheet {
+  @apply max-h-[75%];
+}
+
+.cn-thread-activity-list {
+  @apply gap-(--density-16) px-(--density-16) pb-(--density-16);
+}
+
+.cn-thread-activity-title {
+  @apply pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+.cn-thread-activity-group {
+  @apply min-w-0;
+}
+
+.cn-thread-activity-row {
+  @apply min-h-(--density-40) gap-(--density-8);
+}
+
+.cn-thread-activity-row-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+.cn-thread-activity-actions {
+  @apply gap-(--density-2);
+}
+
 .cn-thread-trays {
   @apply min-w-0;
 }
@@ -171,8 +262,10 @@
   @apply min-w-0;
 }
 
+/* 24pt from a message to its reply and 32pt between turns, held by the row
+     that comes after. */
 .cn-thread-row {
-  @apply min-w-0;
+  @apply min-w-0 data-[after=assistant]:mt-(--density-16) data-[after=system]:mt-(--density-gap-24) data-[after=user]:mt-(--density-gap-24) data-[role=system]:mt-(--density-gap-24) data-[role=user]:data-[after=assistant]:mt-(--density-gap-32);
 }
 
 /* MARK: Thread panel */

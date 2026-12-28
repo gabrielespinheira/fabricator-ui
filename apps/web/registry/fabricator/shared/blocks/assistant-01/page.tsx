@@ -57,7 +57,7 @@ import {
 // conversation. Thread runs each chat; runAssistantReply stands in for your
 // model. Mount your Toaster once in the app's layout.
 
-const PLACEHOLDER = ["Ask anything", "Drop a file to analyse it"]
+const PLACEHOLDER = ["Ask anything", "Drop a file to analyse it"] as const
 
 /** The conversation keeps about 560px of text before the artifact docks. */
 const MIN_MAIN_WIDTH = 616
@@ -233,6 +233,8 @@ function AssistantChatView({
                     queue={composer.queue}
                     onRecall={composer.onRecall}
                     apiRef={composer.apiRef}
+                    // The words under a running reply stay as they are.
+                    placeholder={PLACEHOLDER[0]}
                   />
                 )}
               />

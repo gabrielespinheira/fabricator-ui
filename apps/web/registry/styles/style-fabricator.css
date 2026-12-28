@@ -134,6 +134,12 @@
   @apply size-(--density-icon-12) [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move in-aria-expanded:rotate-180;
 }
 
+/* A line's chevron follows its words, points on and turns down as it opens.
+     It is a step larger, to sit with body text. */
+.cn-agent-disclosure-chevron-end {
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] transition-[rotate] duration-feedback ease-feedback in-aria-expanded:rotate-90 rtl:-scale-x-100;
+}
+
 /* The body grows from no height by its grid row, so streaming content
      keeps its natural height while open. It fades as it folds, on the
      disclosure timing; reduced motion opens and closes at once. A body that
@@ -145,6 +151,38 @@
 
 .cn-agent-disclosure-panel-inner {
   @apply min-w-0;
+}
+
+/* A line of work, shared by every part that says what an agent did: a 28px
+     row of muted words, lit when hovered. It is only as wide as what it says,
+     so the chevron follows the last word, and it has no fill or padding: it
+     reads as a sentence that opens. While the work runs the chevron waits for
+     a pointer or the keyboard. */
+.cn-agent-line {
+  @apply min-h-(--density-28) max-w-full gap-(--density-6) rounded-(--radius-mark) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback ease-feedback [button]:enabled:hover:text-foreground data-live:not-hover:not-focus-visible:[&>svg:last-child]:opacity-0;
+}
+
+/* Its words. While the work runs the foreground sweeps through them. Code in
+     them, a command or a name, is monospace a step under the text. */
+.cn-agent-line-text {
+  @apply min-w-0 [--shimmer-color:var(--foreground)] [&_code]:font-mono [&_code]:text-[0.93em] [&_code]:code-fit;
+}
+
+/* What came of it, after the words, in tabular figures. A failure colours
+     its own word, never the row. */
+.cn-agent-line-result {
+  @apply gap-(--density-6) whitespace-nowrap tabular-nums data-[status=error]:text-destructive-text;
+}
+
+/* Opening a line shows its body at once and fades it in: what sits below
+     moves one time, not for a quarter of a second. */
+.cn-agent-line-panel {
+  @apply transition-opacity duration-feedback ease-feedback data-open:duration-feedback data-open:ease-feedback data-open:starting:grid-rows-[1fr];
+}
+
+/* A line that lands while the work runs fades in, in its place. */
+.cn-agent-line-enter {
+  @apply transition-opacity duration-feedback ease-feedback starting:opacity-0;
 }
 
 /* MARK: Alert Dialog */
@@ -749,16 +787,16 @@
 /* MARK: Artifact */
 
 /* The frame a chat component draws in: a quiet surface card like Tool
-     Approval's, so the app's media reads as part of the reply. Compact cards
-     tighten for lists. */
+     Approval's, or nothing at all around a picture, which is its own surface.
+     Compact cards tighten for lists. */
 .cn-artifact {
-  @apply gap-(--density-8) rounded-(--radius-surface) bg-surface-2 p-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 data-[display=fullscreen]:h-full data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=fullscreen]:ring-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[display=panel]:ring-0 data-[display=pip]:gap-0 data-[display=pip]:rounded-none data-[display=pip]:bg-transparent data-[display=pip]:p-0 data-[display=pip]:ring-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4);
+  @apply gap-(--density-8) rounded-(--radius-surface) bg-surface-2 p-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 data-[display=fullscreen]:h-full data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=fullscreen]:ring-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[display=panel]:ring-0 data-[display=pip]:gap-0 data-[display=pip]:rounded-none data-[display=pip]:bg-transparent data-[display=pip]:p-0 data-[display=pip]:ring-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4) data-[status=skipped]:rounded-none data-[status=skipped]:bg-transparent data-[status=skipped]:p-0 data-[status=skipped]:ring-0 data-[variant=plain]:gap-(--density-4) data-[variant=plain]:rounded-none data-[variant=plain]:bg-transparent data-[variant=plain]:p-0 data-[variant=plain]:ring-0;
 }
 
 /* Title row: icon, words, then the pager and the moves. In the dock the
      card is only its content. */
 .cn-artifact-header {
-  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden in-data-[status=skipped]:px-0 in-data-[variant=plain]:px-0;
 }
 
 .cn-artifact-icon {
@@ -766,7 +804,11 @@
 }
 
 .cn-artifact-title {
-  @apply font-medium text-foreground data-live:text-muted-foreground data-live:[--shimmer-color:var(--foreground)];
+  @apply font-medium text-foreground in-data-[status=skipped]:font-normal in-data-[status=skipped]:text-muted-foreground data-live:text-muted-foreground data-live:[--shimmer-color:var(--foreground)];
+}
+
+.cn-artifact-title-note {
+  @apply font-normal text-muted-foreground;
 }
 
 .cn-artifact-description {
@@ -792,6 +834,16 @@
   @apply rounded-(--radius-card) in-data-[display=fullscreen]:min-h-0 in-data-[display=fullscreen]:flex-1 in-data-[display=pip]:rounded-(--radius-card) data-pending:bg-muted;
 }
 
+/* What it waits on or what went wrong, in the middle of the box, so every
+     state is the picture's size. */
+.cn-artifact-state {
+  @apply gap-(--density-12) p-(--density-16) text-muted-foreground;
+}
+
+.cn-artifact-state-text {
+  @apply max-w-60 text-balance [--shimmer-color:var(--foreground)] in-[[role=alert]]:text-foreground;
+}
+
 .cn-artifact-progress {
   @apply h-(--density-2) overflow-hidden bg-foreground/10;
 }
@@ -801,7 +853,7 @@
 }
 
 .cn-artifact-footer {
-  @apply gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden;
+  @apply gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden in-data-[variant=plain]:px-0 in-data-[variant=plain]:pt-(--density-8);
 }
 
 /* Failed, stopped, denied, or waiting: a line under the body. */
@@ -3296,88 +3348,94 @@
 
 /* MARK: Chain of Thought */
 
-/* A Trace collapsible in the reply: no surface of its own, so the work
-     reads as part of what's said. */
+/* The work reads as part of the reply: no surface, no rail. */
 .cn-chain-of-thought {
   @apply min-w-0 text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
-/* The header is the fold's line; Trace sizes it. */
+/* The turn's own line. The 4px under it is there from the first moment, so
+     the work never moves when the run ends. */
 .cn-chain-of-thought-header {
-  @apply min-w-0;
+  @apply mb-(--density-4) gap-(--density-4);
 }
 
-/* The story's line. A stopped run's title isn't struck through like a
-     cancelled step's: "Stopped after 42s" says it, and the line still names
-     work that happened. */
-.cn-chain-of-thought-line {
-  @apply min-w-0 flex-1 [&_[data-slot=trace-title][data-status=cancelled]]:no-underline;
+.cn-chain-of-thought-icon {
+  @apply [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
-/* Before the first step there's nothing to open, so the line stands alone.
-     It keeps the chevron's room, so its clock doesn't jump when the rail
-     arrives. */
-.cn-chain-of-thought-bare {
-  @apply *:data-[slot=trace-line]:pe-[calc(var(--density-icon-12)+var(--density-16))];
+/* A ticking clock keeps its width. */
+.cn-chain-of-thought-title {
+  @apply tabular-nums;
 }
 
-/* Counts beside the title. A failure or a wait colours the words, never
-     alone: the title says it too. */
 .cn-chain-of-thought-description {
-  @apply data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
+  @apply text-muted-foreground;
 }
 
-/* The counts as figures after Tool Call's icons, a gap apart and in tabular
-     figures, so "4" becoming "5" keeps its width. Failures take the
-     destructive text colour; a kind that arrives fades in. */
-.cn-chain-of-thought-counts {
-  @apply gap-(--density-10) tabular-nums;
-}
-
-.cn-chain-of-thought-count {
-  @apply gap-(--density-4) transition-opacity duration-move ease-move data-[kind=failed]:text-destructive-text starting:opacity-0 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
-}
-
-/* Stop sits after the row like Tool Call's, quiet until hovered. */
+/* Stop sits after the words, quiet until hovered. */
 .cn-chain-of-thought-stop {
   @apply shrink-0 text-muted-foreground hover:text-foreground;
 }
 
-/* The rail; Trace's body draws it. Steps stack without gaps, as calls do
-     in Tool Call Group, so a line's row is its spacing. A call with nothing
-     to open keeps the chevron's room, so every duration shares one
-     column. The fold that closes a finished run is the tallest move in a
-     reply, so it takes the move timing and curve, easing in and out,
-     instead of a disclosure's quick exit, which drops it in a few frames. */
+/* Lines stack with no gap: a line's row is its spacing. */
 .cn-chain-of-thought-content {
-  @apply min-w-0 not-data-open:duration-move not-data-open:ease-move [&_[data-slot=tool-call-header]:not([data-collapsible])>div]:pe-[calc(var(--density-icon-12)+var(--density-16))];
+  @apply min-w-0;
 }
 
-/* "3 earlier": Tool Call Group's quiet row with a hairline running out, for
-     the steps a running chain keeps behind its live edge. */
+.cn-chain-of-thought-line {
+  @apply min-w-0;
+}
+
 .cn-chain-of-thought-earlier {
-  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback outline-none [--agent-card-radius:min(var(--radius-card),calc(var(--density-40)/2))] [--agent-card-row-radius:calc(var(--agent-card-radius)-var(--density-4))] after:h-px after:flex-1 after:bg-border hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:mx-[calc((var(--density-icon-16)-var(--density-icon-12))/2)] [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
+  @apply cursor-pointer tabular-nums outline-none focus-visible:ring-1 focus-visible:ring-ring;
 }
 
-/* Pinned steps under the chain, a step apart like the rail's. */
+/* A component of the reply's own among the lines, such as a picture or an
+     artifact: room on both sides. One that says itself in a line takes the
+     space of a line. */
+.cn-chain-of-thought-kept {
+  @apply min-w-0 py-(--density-8) empty:hidden has-[>[data-slot=chat-component-line]]:py-0;
+}
+
+/* What the run waits on, said where the next line would be. */
+.cn-chain-of-thought-waiting {
+  @apply text-warning-text;
+}
+
+/* Pinned steps under the chain, a step apart. */
 .cn-chain-of-thought-steps {
   @apply min-w-0 gap-(--density-8);
 }
 
-/* A plan on the rail is Todo List's card. */
-.cn-chain-of-thought-plan {
-  @apply my-(--density-4);
-}
-
-/* Narration: what the agent says between steps, a caption step quieter than
-     the answer, so the reply's own words stand out below. */
+/* What the agent says between its steps, as normal text with 8px either side.
+     Said first, it starts where the reply does. In a sub-agent's list it's a
+     note, quiet like the rows around it. */
 .cn-chain-of-thought-message {
-  @apply min-w-0 py-(--density-4) text-muted-foreground [&_[data-slot=markdown]]:text-muted-foreground;
+  @apply min-w-0 py-(--density-8) data-note:py-(--density-4) data-note:text-muted-foreground data-note:[&_[data-slot=markdown]]:text-muted-foreground [[data-lead]>:first-child>&]:pt-0;
 }
 
-/* A sub-agent's steps on its own rail, inside its call. */
-.cn-chain-of-thought-nested {
-  @apply min-w-0 gap-(--density-4);
+/* Message Response's reading size, so an answer that turns out to be
+     narration keeps its look when more work follows it. */
+.cn-chain-of-thought-markdown {
+  @apply data-[size=default]:text-[length:max(1rem,var(--type-base-size))] data-[size=default]:leading-[1.65] group-data-[size=lg]/thread:data-[size=default]:text-[length:max(1.125rem,var(--type-lg-size))] group-data-[size=lg]/thread:data-[size=default]:leading-[1.7] group-data-[size=sm]/thread:data-[size=default]:text-[length:max(0.875rem,var(--type-sm-size))] group-data-[size=sm]/thread:data-[size=default]:leading-[1.6];
+}
+
+/* "+6 −2" after the words, in the line's own weight. */
+.cn-chain-of-thought-stats {
+  @apply font-normal;
+}
+
+/* A diff under its line, on Syntax Highlight's well: the line is its header. */
+.cn-chain-of-thought-diff {
+  @apply gap-(--density-4);
+}
+
+.cn-chain-of-thought-diff-content {
+  @apply rounded-(--radius-surface) border-t-0 bg-muted py-(--density-6);
+}
+
+.cn-chain-of-thought-diff-path {
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 /* A failed call's message, in the destructive text colour. */
@@ -3385,31 +3443,24 @@
   @apply text-destructive-text;
 }
 
-/* A denied call's reason, the person's own words to the agent. */
-.cn-chain-of-thought-reason {
-  @apply text-muted-foreground;
-}
-
-.cn-chain-of-thought-sources {
+.cn-chain-of-thought-source-list {
   @apply min-w-0;
 }
 
-/* The chips sit under the search's title. */
-.cn-chain-of-thought-source-list {
-  @apply ms-[calc(var(--density-icon-16)+var(--density-8))] gap-(--density-6) pb-(--density-4);
-}
-
-/* A source: favicon and host in a quiet pill that fills on hover, like a
-     citation chip. */
+/* A source: its favicon, its title and its host, a row like any other. */
 .cn-chain-of-thought-source {
-  @apply h-(--density-24) max-w-64 gap-(--density-6) rounded-full bg-muted px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+  @apply gap-(--density-8) outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
 }
 
 .cn-chain-of-thought-source-icon {
-  @apply size-(--density-icon-12);
+  @apply size-(--density-icon-16);
 }
 
-/* An image on the rail, at most half a reply wide, rounded like a card. */
+.cn-chain-of-thought-source-host {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* An image where it was made, at most half a reply wide, rounded like a card. */
 .cn-chain-of-thought-image {
   @apply my-(--density-4) max-w-80 gap-(--density-6);
 }
@@ -3428,23 +3479,54 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
-/* A notice: a line, with Retry after it once the run has failed. */
+/* A notice is a line like any other. An error reads in red; its words carry
+     the meaning. */
 .cn-chain-of-thought-notice {
-  @apply min-w-0 gap-(--density-8);
+  @apply min-w-0 gap-(--density-4);
 }
 
 .cn-chain-of-thought-notice-line {
-  @apply min-w-0;
+  @apply in-data-[severity=error]:text-destructive-text;
 }
 
-/* A notice reads as the line's words, not a title: muted unless it's an
-     error, which keeps the foreground its mark asks for. */
-.cn-chain-of-thought-notice-title {
-  @apply font-normal in-data-[severity=info]:text-muted-foreground in-data-[severity=warning]:text-foreground;
+.cn-chain-of-thought-countdown {
+  @apply tabular-nums;
 }
 
 .cn-chain-of-thought-retry {
   @apply shrink-0;
+}
+
+/* The request the run waits on, at the end of the work. */
+.cn-chain-of-thought-request {
+  @apply my-(--density-8);
+}
+
+.cn-chain-of-thought-request-title {
+  @apply font-semibold;
+}
+
+.cn-chain-of-thought-request-target {
+  @apply mt-(--density-6) font-mono type-code wrap-anywhere;
+}
+
+/* Why the run ended: the one failure that needs the person, so the one with
+     a card. Icon, message and a way on share a row. */
+.cn-chain-of-thought-failure {
+  @apply mt-(--density-8) min-h-(--density-40) gap-(--density-8) rounded-(--radius-card) bg-card py-(--density-6) ps-(--density-14) pe-(--density-6) text-pretty text-card-foreground shadow-surface-2;
+}
+
+.cn-chain-of-thought-failure-icon {
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-destructive-mark;
+}
+
+/* Nothing failed: the model said no, in the reply's own voice. */
+.cn-chain-of-thought-refusal {
+  @apply py-(--density-8) text-[length:max(1rem,var(--type-base-size))] leading-[1.65] text-foreground;
+}
+
+.cn-chain-of-thought-link {
+  @apply cursor-pointer rounded-(--radius-mark) font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-feedback ease-feedback outline-none hover:decoration-current focus-visible:ring-1 focus-visible:ring-ring;
 }
 
 /* MARK: Chart Kit */
@@ -3623,14 +3705,14 @@
 }
 
 /* A component as one line: no renderer, invalid input, a crash, an older
-     version, or shown elsewhere. It reads as a Trace line, with its action
-     at the end. */
+     version, or shown elsewhere. It reads as any line of the work, with its
+     action after the words. */
 .cn-chat-component-line {
   @apply gap-(--density-8);
 }
 
-.cn-chat-component-line-row {
-  @apply mx-0;
+.cn-chat-component-line-description {
+  @apply text-muted-foreground;
 }
 
 .cn-chat-component-line-action {
@@ -3648,7 +3730,7 @@
   @apply w-full rounded-(--radius-card) border border-dashed border-border px-(--density-12);
 }
 
-/* A step component's body on the rail. */
+/* A step component's body, under its line. */
 .cn-chat-component-rail-body {
   @apply py-(--density-4);
 }
@@ -3860,13 +3942,13 @@
 }
 
 .cn-chat-input-submit-spinner {
-  @apply size-(--density-icon-16) scale-60 opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-feedback ease-feedback group-data-[state=busy]/chat-input-submit:scale-100 group-data-[state=busy]/chat-input-submit:opacity-100 group-data-[state=busy]/chat-input-submit:blur-none group-data-[state=stop]/chat-input-submit:scale-100 group-data-[state=stop]/chat-input-submit:opacity-100 group-data-[state=stop]/chat-input-submit:blur-none group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:scale-60 group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:opacity-0 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:scale-60 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:opacity-0 motion-reduce:scale-100 motion-reduce:blur-none;
+  @apply size-(--density-icon-16) scale-60 opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-feedback ease-feedback group-data-[state=busy]/chat-input-submit:scale-100 group-data-[state=busy]/chat-input-submit:opacity-100 group-data-[state=busy]/chat-input-submit:blur-none motion-reduce:scale-100 motion-reduce:blur-none;
 }
 
 /* The stop square is a filled 10px mark (14px drawn at 75%, Lucide's square
      leaving a 3px margin), so its weight matches the 16px line glyphs. */
 .cn-chat-input-submit-stop {
-  @apply size-(--density-icon-14) scale-50 fill-current opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:scale-75 group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:opacity-100 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:scale-75 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:opacity-100 motion-reduce:scale-75;
+  @apply size-(--density-icon-14) scale-50 fill-current opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=stop]/chat-input-submit:scale-100 group-data-[state=stop]/chat-input-submit:opacity-100 motion-reduce:scale-100;
 }
 
 /* Choices with a line each, in a popover from a footer pill (give it p-1
@@ -7678,9 +7760,9 @@
   @apply font-medium text-foreground;
 }
 
-/* A group's files sit under its header as rows, a hairline apart. */
+/* A group's files sit under its header as plain rows. */
 .cn-file-diff-group-body {
-  @apply divide-y divide-border/60 border-t border-border/60;
+  @apply pb-(--density-4) [&_[data-slot=file-diff-header]]:py-0;
 }
 
 /* MARK: File Tree */
@@ -11271,16 +11353,21 @@
      follows Relay's agent questions: rows with a keycap at the start and a
      radio or checkbox mark at the end, one highlight gliding between them,
      and the free-text answer as the next row. It can dock on a chat input on
-     the same surface. Header, question and actions sit 16 apart. */
+     the same surface. Header, question and actions sit 16 apart.
+
+     Compact is for a chat, the same small card as an approval: the question
+     and "1 of 3" on one row, then a line per choice with its key. A single
+     choice is one press, so it draws no radio and no buttons; several keep
+     their boxes. */
 
 .cn-questionnaire {
-  @apply gap-(--density-16);
+  @apply gap-(--density-16) data-[variant=compact]:relative data-[variant=compact]:gap-(--density-8) data-[variant=compact]:rounded-(--radius-card) data-[variant=compact]:bg-card data-[variant=compact]:p-(--density-14) data-[variant=compact]:pb-(--density-8) data-[variant=compact]:text-card-foreground data-[variant=compact]:shadow-surface-2;
 }
 
 /* The progress at the start, actions such as Stop at the end, pulled in so
      a ghost button's padding doesn't grow the row. */
 .cn-questionnaire-header {
-  @apply -my-(--density-4) gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply -my-(--density-4) gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground in-data-[variant=compact]:absolute in-data-[variant=compact]:end-(--density-14) in-data-[variant=compact]:top-(--density-14) in-data-[variant=compact]:my-0;
 }
 
 /* "Question 1 of 3" as a quiet sm caption, after one short bar per step. */
@@ -11307,7 +11394,7 @@
 }
 
 .cn-questionnaire-title {
-  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground in-data-[variant=compact]:font-sans in-data-[variant=compact]:text-(length:--type-base-size) in-data-[variant=compact]:leading-(--type-base-leading) in-data-[variant=compact]:tracking-normal in-data-[variant=compact]:data-counted:pe-(--density-48);
 }
 
 .cn-questionnaire-description {
@@ -11316,7 +11403,7 @@
 
 /* Choices bleed 8px each side so the keycaps line up with the title. */
 .cn-questionnaire-choices {
-  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2);
+  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2) in-data-[variant=compact]:gap-0;
 }
 
 /* A row: keycap, a 14px medium label, the mark; 40px tall (48 under a
@@ -11324,7 +11411,7 @@
      the active fill. The 1px focus ring shows while its input has keyboard
      focus. Colour moves on the feedback timing. */
 .cn-questionnaire-choice {
-  @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring pointer-coarse:min-h-(--density-48) data-checked:bg-active data-checked:hover:bg-active;
+  @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent in-data-[variant=compact]:min-h-(--density-36) in-data-[variant=compact]:gap-(--density-10) in-data-[variant=compact]:py-(--density-6) in-data-[variant=compact]:font-normal has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring pointer-coarse:min-h-(--density-48) in-data-[variant=compact]:pointer-coarse:min-h-(--density-48) data-checked:bg-active data-checked:hover:bg-active;
 }
 
 /* The input covers the row; it draws nothing. */
@@ -11353,7 +11440,7 @@
      dot, and the box fills primary with its check. A press gives it the
      control's scale. */
 .cn-questionnaire-choice-indicator {
-  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback group-hover/questionnaire-choice:border-foreground/70 group-active/questionnaire-choice:scale-90 group-data-invalid/questionnaire-choice:border-destructive-mark group-data-invalid/questionnaire-input:border-destructive-mark group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-input:border-primary data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:group-data-checked/questionnaire-choice:bg-primary data-[type=checkbox]:group-data-checked/questionnaire-input:bg-primary motion-reduce:group-active/questionnaire-choice:scale-100;
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback group-hover/questionnaire-choice:border-foreground/70 group-active/questionnaire-choice:scale-90 group-data-invalid/questionnaire-choice:border-destructive-mark group-data-invalid/questionnaire-input:border-destructive-mark group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-input:border-primary data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:group-data-checked/questionnaire-choice:bg-primary data-[type=checkbox]:group-data-checked/questionnaire-input:bg-primary in-data-[variant=compact]:data-[type=radio]:hidden motion-reduce:group-active/questionnaire-choice:scale-100;
 }
 
 /* The radio's dot scales in on the move timing and out on the feedback exit. */
@@ -11373,9 +11460,10 @@
 }
 
 /* The label's first line; a second one is a caption, 12px muted, as a
-     QuestionnaireChoiceDescription is. */
+     QuestionnaireChoiceDescription is. A compact card puts it beside the
+     label where there's room, and under every label where there isn't. */
 .cn-questionnaire-choice-content {
-  @apply gap-0.5 [&>*+*]:text-(length:--type-sm-size) [&>*+*]:leading-(--type-sm-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
+  @apply gap-0.5 in-data-[variant=compact]:@md/questionnaire:flex-row in-data-[variant=compact]:@md/questionnaire:flex-wrap in-data-[variant=compact]:@md/questionnaire:items-baseline in-data-[variant=compact]:@md/questionnaire:gap-x-(--density-10) [&>*+*]:text-(length:--type-sm-size) [&>*+*]:leading-(--type-sm-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
 }
 
 /* Captions: 12px muted at the normal weight. */
@@ -11401,7 +11489,7 @@
 /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill.
      The row keeps its height while a button hides. */
 .cn-questionnaire-actions {
-  @apply mt-0 min-h-(--density-36) gap-(--density-8);
+  @apply mt-0 min-h-(--density-36) gap-(--density-8) in-data-[variant=compact]:mb-(--density-6);
 }
 
 /* The ↵ beside Next and Submit: a 20px key in the button's own colour at
@@ -11580,7 +11668,7 @@
 
 /* MARK: Reasoning */
 
-/* A Trace line in the reply: no surface of its own. */
+/* A line in the reply: no surface of its own. */
 .cn-reasoning {
   @apply min-w-0;
 }
@@ -11589,11 +11677,16 @@
   @apply min-w-0;
 }
 
+/* That the provider hides the thinking, after the line's words. */
+.cn-reasoning-hidden {
+  @apply text-muted-foreground;
+}
+
 /* The thinking reads a step quieter than the answer it leads to: caption
-     Markdown in the muted text, so the reply's own words stay first. It sits
-     under the label with the row's breathing room above. */
+     Markdown in the muted text, so the reply's own words stay first. Long
+     thinking scrolls inside itself instead of pushing the reply away. */
 .cn-reasoning-content {
-  @apply pt-(--density-2) pb-(--density-8) text-muted-foreground [&_[data-slot=markdown]]:text-muted-foreground;
+  @apply max-h-65 scroll-fade-y overflow-y-auto overscroll-y-contain pt-(--density-2) pb-(--density-8) text-muted-foreground [&_[data-slot=markdown]]:text-muted-foreground;
 }
 
 /* MARK: Record View */
@@ -13564,6 +13657,37 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
+/* In a reply: one line, no surface, like a tool call. What it opens onto
+     starts where the words do. */
+.cn-test-results-line {
+  @apply min-w-0 text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-test-results-line-body {
+  @apply gap-(--density-12) pt-(--density-4) pb-(--density-8) text-muted-foreground;
+}
+
+.cn-test-results-failures {
+  @apply gap-(--density-12) [&>li]:gap-(--density-4);
+}
+
+.cn-test-results-passed {
+  @apply gap-(--density-4);
+}
+
+/* The test's name, then the file and line it broke on, in code. */
+.cn-test-failure-name {
+  @apply gap-(--density-8) text-foreground;
+}
+
+.cn-test-failure-location {
+  @apply rounded-(--radius-mark) font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none code-fit focus-visible:ring-1 focus-visible:ring-ring [button]:cursor-pointer [button]:hover:text-foreground;
+}
+
+.cn-test-results-actions {
+  @apply gap-(--density-4);
+}
+
 /* MARK: Text Motion */
 
 /* Text Motion takes the type of the element around it, so it sits inside a
@@ -13731,17 +13855,18 @@
   @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none;
 }
 
-/* One reading column. Each message keeps a row of actions under it, so
-     turns need little gap of their own. Its bottom padding is the dock's
-     height, so the end the scroller follows sits above the composer. */
+/* One reading column. The rows hold their own gaps. Its bottom padding is the
+     dock's height, so the end the scroller follows sits above the composer. */
 .cn-thread-content {
-  @apply mx-auto w-full max-w-3xl gap-(--density-8) px-(--density-16) pt-(--density-16) pb-[calc(var(--thread-composer-height)+var(--density-8))] group-data-[empty=center]/thread:pb-(--density-16) group-data-[size=sm]/thread:px-(--density-12);
+  @apply mx-auto w-full max-w-3xl gap-0 px-(--density-16) pt-(--density-16) pb-[calc(var(--thread-composer-height)+var(--density-8))] group-data-[empty=center]/thread:pb-(--density-16) group-data-[size=sm]/thread:px-(--density-12);
 }
 
-/* Rows reach into the gutter, so focus rings on their actions aren't cut
-     at the text's edge. */
+/* 24px from a message to its reply and 32px between turns. A row paints
+     nothing outside itself, so the 24px are the person's row's own: its
+     actions float there. Rows reach into the gutter, so focus rings on their
+     actions aren't cut at the text's edge. */
 .cn-thread-row {
-  @apply -mx-(--density-8) px-(--density-8);
+  @apply relative -mx-(--density-8) px-(--density-8) data-[role=system]:pb-(--density-gap-24) not-first:data-[role=system]:mt-(--density-24) data-[role=user]:pb-(--density-gap-24) not-first:data-[role=user]:mt-(--density-gap-32) not-first:data-[role=assistant]:[[data-role=assistant]+&]:mt-(--density-16);
 }
 
 /* History sits above the first message, as tall as Message Scroller's, so a
@@ -13786,6 +13911,18 @@
   @apply min-w-0;
 }
 
+/* Copy, Edit and the versions, over the gap under the message, so a hidden
+     row leaves no hole between a message and its reply. They keep to the
+     gap's height. A finger needs more, so on touch they take their own row,
+     once a tap asks for them. */
+.cn-thread-user-actions {
+  @apply absolute end-(--density-8) bottom-0 pointer-coarse:static pointer-coarse:not-group-data-revealed/message:hidden;
+}
+
+.cn-thread-user-actions-row {
+  @apply min-h-(--density-gap-24) [--message-action-icon-stroke:var(--density-icon-stroke-14)] [--message-action-icon:var(--density-icon-14)] [--message-action-size:var(--density-gap-24)];
+}
+
 /* Files ride above the bubble as quiet chips. */
 .cn-thread-attachments {
   @apply flex flex-wrap justify-end gap-(--density-6);
@@ -13823,14 +13960,37 @@
   @apply min-w-0;
 }
 
-/* The live plan and media stay under the chain, outside its fold. */
-.cn-thread-pinned {
-  @apply mt-(--density-4);
+/* The work, the answer and the actions set their own space, so words that
+     turn out to be said along the way stay where they were written. In a
+     small thread the lines of work take the answer's 14px. */
+.cn-thread-reply {
+  @apply gap-0 group-data-[size=sm]/thread:[--type-base-leading:1.25rem] group-data-[size=sm]/thread:[--type-base-size:0.875rem];
 }
 
-/* The answer follows the chain with a step of space. */
+/* The answer sits 8px under the work, where narration would. */
 .cn-thread-answer {
   @apply mt-(--density-8) first:mt-0;
+}
+
+/* Touch has no hover, so an earlier reply keeps its actions on screen there
+     instead of an empty row. */
+.cn-thread-reply-actions {
+  @apply mt-(--density-4) data-[reveal=hover]:pointer-coarse:pointer-events-auto data-[reveal=hover]:pointer-coarse:opacity-100;
+}
+
+/* The request the run waits on, where the work stopped. */
+.cn-thread-ask {
+  @apply my-(--density-8);
+}
+
+/* "3 files changed +61 −14", at the end of the reply's actions. */
+.cn-thread-changes {
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) whitespace-nowrap text-muted-foreground;
+}
+
+/* "3 files +61 −14" says enough in a narrow reply. */
+.cn-thread-changes-label {
+  @apply @max-md/thread-actions:hidden;
 }
 
 /* A system line reads as a quiet divider between turns. */
@@ -13856,7 +14016,7 @@
 }
 
 .cn-thread-question {
-  @apply w-full rounded-(--radius-surface) bg-surface-2 p-(--density-12) ring-1 ring-border/60;
+  @apply w-full;
 }
 
 /* Thread-wide state: one quiet line above the input. */
@@ -13866,6 +14026,75 @@
 
 .cn-thread-banner-text {
   @apply min-w-0 truncate;
+}
+
+/* MARK: Activity */
+
+/* What is happening now, on one line that sits on the composer: a step back
+     in colour, its bottom edge open onto it. One height for the whole run. */
+.cn-thread-activity {
+  @apply px-(--density-12);
+}
+
+.cn-thread-activity-line {
+  @apply h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) bg-surface-1 ps-(--density-12) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 transition-colors duration-feedback ease-feedback outline-none [clip-path:inset(-1px_-1px_0)] focus-visible:ring-ring data-popup-open:bg-transparent data-popup-open:ring-transparent [button]:cursor-pointer [button]:hover:bg-surface-2;
+}
+
+/* How far the plan is, as a slice of a 14px ring. */
+.cn-thread-activity-pie {
+  @apply size-(--density-14) rounded-full bg-[conic-gradient(var(--color-foreground)_var(--progress),transparent_0)] bg-clip-content p-[3px] ring-[1.5px] ring-muted-foreground ring-inset;
+}
+
+.cn-thread-activity-waiting {
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-warning-text;
+}
+
+.cn-thread-activity-label {
+  @apply text-foreground;
+}
+
+.cn-thread-activity-count {
+  @apply text-muted-foreground;
+}
+
+.cn-thread-activity-end {
+  @apply gap-(--density-12) ps-(--density-4) text-muted-foreground;
+}
+
+/* The current step comes first in a narrow composer; the list has the rest. */
+.cn-thread-activity-summary {
+  @apply @max-sm/thread-activity:hidden;
+}
+
+.cn-thread-activity-chevron {
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* The list takes the line's place and grows up over the conversation, as
+     wide as the line. A long one scrolls in itself. */
+.cn-thread-activity-list {
+  @apply -mb-(--density-36) max-h-[min(var(--available-height),36rem)] w-(--anchor-width) gap-(--density-8) overflow-y-auto rounded-(--radius-card) p-(--density-8);
+}
+
+.cn-thread-activity-title {
+  @apply px-(--density-8) pt-(--density-4) pb-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+.cn-thread-activity-group {
+  @apply min-w-0 [&_[data-slot=todo-list]]:px-(--density-8);
+}
+
+.cn-thread-activity-row {
+  @apply min-h-(--density-32) gap-(--density-8) ps-(--density-8);
+}
+
+.cn-thread-activity-actions {
+  @apply gap-(--density-2) text-muted-foreground;
+}
+
+/* The request, on the list's own surface: a card on a card says nothing. */
+.cn-thread-activity-request {
+  @apply [&>*]:bg-transparent [&>*]:p-(--density-8) [&>*]:shadow-none;
 }
 
 /* Chat Input's trays inset themselves above the input. */
@@ -14122,6 +14351,12 @@
   @apply rounded-(--agent-card-radius) bg-card text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2;
 }
 
+/* In a message the list has no surface, and its marks start where the text
+     does. */
+.cn-todo-list-plain {
+  @apply min-w-0 text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
 /* The 40px header: a 32px row 4px inside the card, so the folded card is
      exactly the header and every part of the row shares its centre. */
 .cn-todo-list-header {
@@ -14145,12 +14380,13 @@
 }
 
 .cn-todo-list-separator {
-  @apply text-muted-foreground;
+  @apply text-muted-foreground in-data-open:invisible;
 }
 
-/* A new task fades in as the agent moves on; a failure reads in red. */
+/* The task in hand, said while the list is folded. Open, the list says it. A
+     new one fades in as the agent moves on; a failure reads in red. */
 .cn-todo-list-focus {
-  @apply animate-in text-muted-foreground duration-move ease-move fade-in-0 data-[task=failed]:text-destructive-text;
+  @apply animate-in text-muted-foreground duration-move ease-move fade-in-0 in-data-open:invisible data-[task=failed]:text-destructive-text;
 }
 
 .cn-todo-list-summary {
@@ -14184,17 +14420,18 @@
 
 /* Past eight rows the list scrolls inside and fades at its edges. */
 .cn-todo-list-items {
-  @apply max-h-[calc(8*var(--density-32)+2*var(--density-4))] scroll-fade-y overflow-y-auto scroll-smooth p-(--density-4) motion-reduce:scroll-auto;
+  @apply max-h-[calc(8*var(--density-32)+2*var(--density-4))] scroll-fade-y overflow-y-auto scroll-smooth p-(--density-4) in-data-[variant=plain]:p-0 motion-reduce:scroll-auto;
 }
 
-/* A row per task. The task the agent is on is lit; the light moves on as
-     it ticks tasks off. Marks keep to the first line's centre. */
+/* A row per task. The spinner and the shimmer already say which one the
+     agent is on. Marks keep to the first line's centre. */
 .cn-todo-list-item {
-  @apply min-h-(--density-32) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) py-(--density-6) transition-colors duration-move ease-move data-current:bg-hover *:data-[slot=agent-status-icon]:h-lh;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-8) py-(--density-6) in-data-[variant=plain]:min-h-(--density-28) in-data-[variant=plain]:px-0 in-data-[variant=plain]:py-(--density-4) *:data-[slot=agent-status-icon]:h-lh;
 }
 
+/* In a message a reason follows the task's name on its line, room allowing. */
 .cn-todo-list-text {
-  @apply gap-0;
+  @apply gap-0 in-data-[variant=plain]:flex-row in-data-[variant=plain]:flex-wrap in-data-[variant=plain]:items-baseline in-data-[variant=plain]:gap-x-(--density-8);
 }
 
 /* Each new mark pops in as the task changes, so the ring, spinner and check
@@ -14293,53 +14530,34 @@
 
 /* MARK: Tool Approval */
 
-/* A lifted card at the second surface level, like Card: the shadow is the
-     edge, no border. In the composer's place it takes the composer's large
-     corner so it reads as the box it replaces. */
+/* A small lifted card at the second surface level: the question, what would
+     run, one row of buttons. The shadow is the edge, no border. In the
+     composer's place it takes the composer's large corner so it reads as the
+     box it replaces. */
 .cn-tool-approval {
-  @apply gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 data-[placement=composer]:rounded-(--radius-panel);
+  @apply rounded-(--radius-card) bg-card p-(--density-14) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 data-[placement=composer]:rounded-(--radius-panel);
 }
 
 .cn-tool-approval-header {
   @apply gap-(--density-12);
 }
 
-/* The tool's mark on a quiet tile; a risky tool's tile takes the soft
-     destructive wash so the risk reads before the words. */
-.cn-tool-approval-icon {
-  @apply size-(--density-32) rounded-(--radius-control) bg-muted text-muted-foreground data-[risk=high]:bg-destructive/12 data-[risk=high]:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-}
-
-/* The title and its status share a row while the title keeps 10rem, room
-     for whole words; in a narrower card the status wraps under the title. */
-.cn-tool-approval-summary {
-  @apply gap-x-(--density-12) gap-y-(--density-8);
-}
-
-.cn-tool-approval-heading {
-  @apply grow basis-40 gap-(--density-2);
-}
-
 .cn-tool-approval-title {
-  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-pretty wrap-anywhere text-foreground;
+  @apply font-semibold wrap-anywhere text-foreground [&_code]:font-mono [&_code]:text-[0.93em] [&_code]:code-fit;
 }
 
-.cn-tool-approval-tool {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
-}
-
-.cn-tool-approval-badge {
-  @apply self-start;
-}
-
-.cn-tool-approval-queue {
+/* Its place in a queue, or what makes it risky, at the end of the question. */
+.cn-tool-approval-aside {
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
-/* What it will do and its details line up under the title: the icon tile
-     and the gap after it. A narrow card spends that indent on content. */
+/* What would run, right under the question. */
 .cn-tool-approval-body {
-  @apply gap-(--density-8) ps-[calc(var(--density-32)+var(--density-12))] @max-sm/tool-approval:ps-0;
+  @apply mt-(--density-6) gap-(--density-6);
+}
+
+.cn-tool-approval-tool {
+  @apply mt-(--density-6) font-mono type-code wrap-anywhere text-foreground;
 }
 
 .cn-tool-approval-description {
@@ -14360,43 +14578,35 @@
   @apply transition-transform duration-move ease-move in-aria-expanded:rotate-180;
 }
 
-/* Labels in a column as wide as the longest, values beside them, on a
-     faint well. Under the container's small width each value drops under
-     its label. */
+/* Names in a column as wide as the longest, values beside them. */
 .cn-tool-approval-parameters {
-  @apply grid-cols-[auto_minmax(0,1fr)] gap-x-(--density-16) gap-y-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-12) @max-sm/tool-approval:grid-cols-1;
+  @apply grid-cols-[auto_minmax(0,1fr)] gap-x-(--density-12) gap-y-(--density-2);
 }
 
 .cn-tool-approval-parameter {
-  @apply col-span-full grid-cols-subgrid items-baseline gap-y-(--density-4);
+  @apply col-span-full grid-cols-subgrid items-baseline;
 }
 
 .cn-tool-approval-parameter-label {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply text-muted-foreground;
 }
 
 .cn-tool-approval-parameter-value {
-  @apply font-mono type-code break-all text-foreground;
+  @apply wrap-anywhere text-foreground;
 }
 
-/* One primary, the split Always allow, then Deny pushed to the end. In a
-     narrow card every action takes a full row. */
+/* The answer first, the rest quiet beside it. */
 .cn-tool-approval-actions {
-  @apply gap-(--density-8) @max-sm/tool-approval:flex-col @max-sm/tool-approval:items-stretch @max-sm/tool-approval:*:ms-0 @max-sm/tool-approval:*:w-full;
+  @apply mt-(--density-12) gap-(--density-4);
 }
 
-/* The split button: the action and its scope menu joined, with a hairline
-     cut between them and the control corner only on the outside. Without a
-     menu the action stands alone and keeps every corner. */
+/* Allow once and its menu joined, with a hairline cut between them and the
+     control corner only on the outside. Alone, the button keeps every corner. */
 .cn-tool-approval-split {
   @apply gap-px *:not-first:rounded-s-none *:not-last:rounded-e-none;
 }
 
-.cn-tool-approval-split-main {
-  @apply @max-sm/tool-approval:flex-1;
-}
-
-.cn-tool-approval-deny {
+.cn-tool-approval-quiet {
   @apply text-muted-foreground;
 }
 
@@ -14405,60 +14615,52 @@
   @apply bg-current/12 text-current;
 }
 
-/* Once answered it folds into one muted line in the transcript. */
+/* Once answered it is one line of the transcript, like the work around it. */
 .cn-tool-approval-decided {
-  @apply min-h-(--density-28) gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
-}
-
-.cn-tool-approval-decided-icon {
-  @apply [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply gap-x-(--density-8);
 }
 
 .cn-tool-approval-decided-label {
-  @apply font-medium text-foreground;
+  @apply wrap-anywhere;
 }
 
-.cn-tool-approval-undo {
-  @apply text-muted-foreground;
-}
-
-/* The reason given with the answer, quoted under the folded line and lined
-     up with its label. */
+/* The reason given with the answer, quoted after it. */
 .cn-tool-approval-reason {
-  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty wrap-anywhere text-muted-foreground;
+  @apply text-pretty wrap-anywhere;
 }
 
-/* Deny's reason field takes the buttons' row and as much of it as it can;
-     in a narrow card every action takes a full row, the field too, at its
-     own height: the column's main axis is height, so no basis there. */
+/* Undo and Ask again: the one thing to do about a line, as a text link. */
+.cn-tool-approval-link {
+  @apply cursor-pointer rounded-(--radius-mark) font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-feedback ease-feedback outline-none hover:decoration-current focus-visible:ring-1 focus-visible:ring-ring pointer-coarse:min-h-(--density-40);
+}
+
+/* Deny's reason field takes the buttons' row and as much of it as it can. */
 .cn-tool-approval-reason-input {
-  @apply grow basis-48 @max-sm/tool-approval:basis-auto;
+  @apply grow basis-48;
 }
 
 /* MARK: Tool Call */
 
 /* A line in the reply, not a card: body text size, no surface. */
 .cn-tool-call {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading);
+  @apply min-w-0 text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
-/* The header reaches out by the row's padding, so the icon lines up with the
-     reply's text while the hover fill and focus ring have room. */
+/* The line and its Stop, a short gap apart. */
 .cn-tool-call-header {
-  @apply -mx-(--density-8);
+  @apply min-w-0 gap-(--density-4);
 }
 
-/* The agent card's 32px row, on its concentric corner: muted until hovered,
-     then a hover fill and the foreground, on the feedback timing. Icon,
-     words, meta and chevron share one vertical centre. */
+/* Agent Status's line. In a list of calls the icon stands a step off. */
 .cn-tool-call-trigger {
-  @apply min-h-(--density-32) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-muted-foreground transition-colors duration-feedback ease-feedback [button]:enabled:hover:bg-hover [button]:enabled:hover:text-foreground [button]:enabled:active:bg-active;
+  @apply in-data-in-group:gap-(--density-8);
 }
 
-/* The leading 16px slot. A new mark (the kind's icon, a spinner, a cross,
-     the approval shield) pops in on the move timing as the state changes. */
+/* The leading 16px slot, in a list of calls and in composed headers. A new
+     mark (the kind's icon, a spinner, a cross, the approval shield) fades in
+     as the state changes. */
 .cn-tool-call-icon {
-  @apply size-(--density-icon-16) animate-in items-center justify-center duration-move ease-move fade-in-0 zoom-in-75 data-[mark=approval]:text-warning-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--density-icon-16) animate-in items-center justify-center duration-feedback ease-feedback fade-in-0 data-[mark=approval]:text-warning-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* An MCP server's monogram in the icon's place: neutral, so the work keeps
@@ -14467,21 +14669,18 @@
   @apply size-(--density-icon-16) rounded-(--radius-mark) bg-muted font-mono text-(length:--type-xs-size) leading-none font-semibold text-muted-foreground code-fit;
 }
 
-/* The work in words. Running, it is muted with the foreground sweeping
-     through it, so the light reads in both themes, and it settles into the
-     foreground. Cancelled work is struck through, so the state reads without
-     the icon. */
+/* The work in words; Agent Status's line text. */
 .cn-tool-call-title {
-  @apply font-medium text-foreground data-live:text-muted-foreground data-live:[--shimmer-color:var(--foreground)] data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through data-[status=cancelled]:decoration-foreground/30;
+  @apply min-w-0;
 }
 
-/* A sentence: the verb quiet, the target in the foreground. */
+/* A sentence: the verb, then its target. */
 .cn-tool-call-phrase {
-  @apply gap-(--density-6) data-[status=cancelled]:line-through data-[status=cancelled]:decoration-foreground/30;
+  @apply gap-(--density-6);
 }
 
 .cn-tool-call-verb {
-  @apply text-muted-foreground data-live:[--shimmer-color:var(--foreground)];
+  @apply [--shimmer-color:var(--foreground)];
 }
 
 .cn-tool-call-target {
@@ -14489,39 +14688,38 @@
 }
 
 /* What it touched reads first: a file's name, a command's program, a URL's
-     host. Code is caption mono. */
+     host. Code is monospace a step under the text. */
 .cn-tool-call-target-primary {
-  @apply font-medium text-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading) in-[[data-slot=tool-call-target][data-kind=code]]:code-fit;
+  @apply in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-[0.93em] in-[[data-slot=tool-call-target][data-kind=code]]:code-fit;
 }
 
-/* Then the rest, quieter. It gives way first, and on a narrow line a
-     folder, path or aside hides; a command keeps its arguments. */
+/* Then the rest, quieter. It gives way first, and on a narrow line a folder,
+     path or aside hides; a command keeps its arguments. */
 .cn-tool-call-target-secondary {
-  @apply shrink-[100] text-muted-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading) in-[[data-slot=tool-call-target][data-kind=code]]:code-fit not-in-[[data-slot=tool-call-target][data-kind=code]]:@max-md/tool-call:hidden;
+  @apply shrink-[100] not-in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) not-in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading) in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-[0.93em] in-[[data-slot=tool-call-target][data-kind=code]]:code-fit not-in-[[data-slot=tool-call-target][data-kind=code]]:@max-md/tool-call:hidden;
 }
 
 .cn-tool-call-suffix {
   @apply shrink-[100] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums @max-md/tool-call:hidden;
 }
 
-/* In a narrow container the tool name, server and meta give way to the
-     title. */
+/* The tool's name, server and meta. In a narrow composed header they give
+     way to the title; in the body they always show. */
 .cn-tool-call-tool {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) code-fit @max-md/tool-call:hidden;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) code-fit in-data-[slot=tool-call-header]:@max-md/tool-call:hidden;
 }
 
 .cn-tool-call-server {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) before:me-(--density-6) before:content-['·'] @max-md/tool-call:hidden;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) in-data-[slot=tool-call-header]:before:me-(--density-6) in-data-[slot=tool-call-header]:before:content-['·'] in-data-[slot=tool-call-header]:@max-md/tool-call:hidden;
 }
 
 .cn-tool-call-meta {
-  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) @max-md/tool-call:hidden;
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) in-data-[slot=tool-call-header]:@max-md/tool-call:hidden;
 }
 
-/* What a long call reports while it runs: caption, shimmering like the
-     title. */
+/* What a long call reports while it runs, after its words: "3 of 6". */
 .cn-tool-call-progress {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)] @max-sm/tool-call:hidden;
+  @apply tabular-nums;
 }
 
 .cn-tool-call-method-row {
@@ -14537,21 +14735,15 @@
   @apply font-mono code-fit;
 }
 
-/* Approval, counts, result and duration at the end, in caption size and
-     tabular figures, so a ticking clock keeps its width. A failure colours
-     its text, never the row. */
+/* Agent Status's line result, after the words. */
 .cn-tool-call-status {
-  @apply gap-(--density-6) ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) whitespace-nowrap tabular-nums data-[status=error]:text-destructive-text;
+  @apply text-muted-foreground;
 }
 
 /* On a narrow line the shield says it alone; its name stays for screen
      readers. */
 .cn-tool-call-approval-label {
-  @apply font-medium in-data-[approval=requested]:text-warning-text @max-md/tool-call:in-data-[approval=requested]:sr-only;
-}
-
-.cn-tool-call-dot {
-  @apply opacity-60;
+  @apply in-data-[approval=requested]:text-warning-text;
 }
 
 .cn-tool-call-result {
@@ -14562,21 +14754,16 @@
   @apply whitespace-nowrap;
 }
 
-/* Stop's place in the row, before the chevron. Once the call settles it
-     folds to nothing on the move timing, so the meta glides to the end
-     instead of jumping. */
-.cn-tool-call-stop-space {
-  @apply -ms-(--density-8) w-0 transition-[width,margin] duration-move ease-move data-shown:ms-0 data-shown:w-(--density-24);
-}
-
-/* Stop sits over that place, centred on the row, and fades with it. */
+/* Stop follows the line and fades out as the call settles. It keeps its
+     room, so nothing beside it moves. */
 .cn-tool-call-stop {
-  @apply end-(--density-8) top-1/2 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity duration-move ease-move hover:text-foreground in-data-collapsible:end-[calc(var(--density-8)*2+var(--density-icon-12))] data-shown:opacity-100;
+  @apply text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback hover:text-foreground data-shown:opacity-100;
 }
 
-/* The body lines up under the title: the icon and the gap after it. */
+/* The body starts where the words do: at the line's own edge, or past the
+     icon in a list. */
 .cn-tool-call-body {
-  @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
+  @apply gap-(--density-8) pt-(--density-2) pb-(--density-8) in-data-in-group:ps-[calc(var(--density-icon-16)+var(--density-8))];
 }
 
 .cn-tool-call-output {
@@ -14585,11 +14772,10 @@
 
 /* Output, input and bodies sit in Syntax Highlight's well rather than its
      raised panel, so a running command reads as part of the reply; the well
-     brings the code size, the streaming caret and Copy in its corner.
-     Capped at 168px; it scrolls and fades at its edges beyond that. As lines
-     stream in, the well eases to its new height on the move timing. */
+     brings the code size, the streaming caret and Copy in its corner. Capped
+     at 260px; it scrolls and fades at its edges beyond that. */
 .cn-tool-call-output-content {
-  @apply max-h-42 transition-[height] duration-follow-spring ease-follow-spring;
+  @apply max-h-65;
 }
 
 /* Before the first line arrives: the caret and a shimmering note, at the
@@ -14659,25 +14845,24 @@
   @apply flex flex-col gap-(--density-8);
 }
 
-/* Nested calls hang from a hairline rail that drops from the parent's icon
-     centre; their own icons line up with its title. */
+/* Nested calls are a plain list; their icons line up on the body's edge. */
 .cn-tool-call-children {
-  @apply before:absolute before:inset-y-(--density-2) before:-start-[calc(var(--density-icon-16)/2+var(--density-8))] before:w-px before:bg-border;
+  @apply min-w-0;
 }
 
-/* The question in the body: what it asks, then its answers, on the well with
-     a warning hairline, so it reads as waiting on the person. In a narrow
-     container the answers take the full width. */
+/* The question: a small card with what it asks, then its answers. It's the
+     one thing in the work that waits on the person, so it's the one with a
+     surface. */
 .cn-tool-call-approval {
-  @apply gap-x-(--density-12) gap-y-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-8) ps-(--density-12) ring-1 ring-warning-mark/30 ring-inset;
+  @apply gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-14) text-card-foreground shadow-surface-2;
 }
 
 .cn-tool-call-approval-text {
-  @apply min-w-[min(100%,12rem)] text-pretty text-foreground;
+  @apply text-pretty text-foreground;
 }
 
 .cn-tool-call-approval-actions {
-  @apply ms-auto gap-(--density-6) *:whitespace-nowrap @max-sm/tool-call-approval:w-full @max-sm/tool-call-approval:*:flex-auto;
+  @apply gap-(--density-4) *:whitespace-nowrap;
 }
 
 .cn-tool-call-deny {
@@ -14685,18 +14870,24 @@
 }
 
 .cn-tool-call-summary {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
+  @apply text-muted-foreground;
 }
 
-/* Calls inside a group sit under its title, on the rail. */
+/* A list under a line stops at 260px and scrolls inside itself, so opening
+     it never pushes the reply far. It reaches out by the focus ring. */
 .cn-tool-call-group-body {
-  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+  @apply -mx-(--density-4) max-h-65 scroll-fade-y overflow-y-auto overscroll-y-contain px-(--density-4) pb-(--density-8) in-data-in-group:mx-0 in-data-in-group:max-h-none in-data-in-group:overflow-visible in-data-in-group:ps-[calc(var(--density-icon-16)+var(--density-8))] in-data-in-group:pe-0 in-data-in-group:pb-0;
 }
 
-/* "3 earlier": a quiet row with a hairline running out, that shows the
-     calls a running group keeps behind its live edge. */
+/* "3 earlier": a quiet row that shows the calls a running group keeps
+     behind its live edge. */
 .cn-tool-call-earlier {
-  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback outline-none after:h-px after:flex-1 after:bg-border hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:mx-[calc((var(--density-icon-16)-var(--density-icon-12))/2)] [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
+  @apply min-h-(--density-28) gap-(--density-8) rounded-(--radius-mark) text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+/* The call's particulars, first in its body: caption size, a dot between. */
+.cn-tool-call-details {
+  @apply gap-x-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums [&>*+*]:before:me-(--density-6) [&>*+*]:before:content-['·'];
 }
 
 /* MARK: Toolbar */

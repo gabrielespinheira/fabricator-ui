@@ -309,6 +309,7 @@ export const NATIVE_TITLES: Record<string, string> = {
 /** Demos new or updated in a recent release: the docs sidebar's badges. */
 export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "agent-chat": "new",
+  "artifact": "updated",
   "bot-face": "updated",
   "button": "updated",
   "canvas": "updated",
@@ -321,6 +322,8 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "canvas-whiteboard": "new",
   "canvas-wireframe": "new",
   "chain-of-thought": "updated",
+  "chat-component": "updated",
+  "chat-input": "updated",
   "code-editor": "new",
   "controls": "new",
   "data-table": "updated",
@@ -330,11 +333,16 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "markdown": "updated",
   "mcp-app": "updated",
   "message": "updated",
+  "message-scroller": "updated",
+  "questionnaire": "updated",
+  "reasoning": "updated",
   "resource-timeline": "new",
   "spinner": "updated",
   "sweep": "new",
   "syntax-highlight": "updated",
+  "test-results": "updated",
   "thread": "updated",
+  "todo-list": "updated",
   "tool-approval": "updated",
   "tool-call": "updated",
 }

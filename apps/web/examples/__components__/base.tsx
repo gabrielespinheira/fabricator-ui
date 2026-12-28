@@ -6448,6 +6448,14 @@ export const Components: Record<string, any> = {
       ) || "test-results-demo"
     return { default: mod.default || mod[exportName] }
   }),
+  "test-results-line": React.lazy(async () => {
+    const mod = await import("@/examples/base/test-results-line")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "test-results-line"
+    return { default: mod.default || mod[exportName] }
+  }),
   "test-results-report": React.lazy(async () => {
     const mod = await import("@/examples/base/test-results-report")
     const exportName =

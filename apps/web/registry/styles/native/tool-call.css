@@ -2,17 +2,17 @@
 
 /* A line in the reply, not a card: no surface. */
 .cn-tool-call {
-  @apply w-full;
+  @apply w-full min-w-0;
 }
 
-/* The row's hover fill reaches past the text, so its words line up with the
-     reply's. */
+/* The line and its Stop, a short gap apart. */
 .cn-tool-call-header {
-  @apply -mx-(--density-8);
+  @apply min-w-0 gap-(--density-4);
 }
 
+/* Agent Status's line. In a list of calls the icon stands a step off. */
 .cn-tool-call-trigger {
-  @apply min-h-(--density-32) gap-(--density-8) px-(--density-8);
+  @apply data-[in-group=true]:gap-(--density-8);
 }
 
 .cn-tool-call-icon {
@@ -36,30 +36,31 @@
   @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold text-muted-foreground;
 }
 
-/* The work in words; while it runs it reads quieter and pulses. Struck
-     through once cancelled, so the state reads without the icon. */
+/* The work in words; Agent Status's line text. */
 .cn-tool-call-title {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
+  @apply min-w-0;
 }
 
+/* A sentence: the verb, then its target. */
 .cn-tool-call-phrase {
-  @apply gap-(--density-6) data-[status=cancelled]:opacity-70;
+  @apply gap-(--density-6);
 }
 
 .cn-tool-call-verb {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+  @apply min-w-0;
 }
 
 .cn-tool-call-target {
   @apply gap-(--density-6);
 }
 
+/* What it acted on, in the line's own text. Code is monospace a step under it. */
 .cn-tool-call-target-primary {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size) data-[kind=code]:leading-(--type-sm-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size);
 }
 
 .cn-tool-call-target-secondary {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size) data-[kind=code]:leading-(--type-sm-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size);
 }
 
 .cn-tool-call-suffix {
@@ -95,18 +96,15 @@
   @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
+/* What a long call reports while it runs, after its words: "3 of 6". */
 .cn-tool-call-progress {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
-/* The approval, result and duration at the end, in caption size; a failure
-     colours its text, never the row. */
+/* What came of the call, after the words; a failure colours its text, never
+     the row. */
 .cn-tool-call-status {
-  @apply gap-(--density-6) ps-(--density-8);
-}
-
-.cn-tool-call-status-text {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  @apply gap-(--density-6);
 }
 
 .cn-tool-call-status-text-error {
@@ -114,7 +112,7 @@
 }
 
 .cn-tool-call-approval-label {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[approval=requested]:text-warning-text;
 }
 
 .cn-tool-call-dot {
@@ -122,26 +120,23 @@
 }
 
 .cn-tool-call-result {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
 }
 
 .cn-tool-call-duration {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
-/* The row keeps Stop's width while it runs, so the chevron and the meta keep
-     their columns when Stop leaves. */
-.cn-tool-call-stop-space {
-  @apply w-(--density-24);
-}
-
+/* Stop follows the line and keeps its room once the call settles, so nothing
+     beside it moves. */
 .cn-tool-call-stop {
-  @apply end-(--density-8) opacity-80 data-[collapsible=true]:end-[calc(var(--density-8)*2+var(--density-icon-12))];
+  @apply opacity-0 data-[shown=true]:opacity-80;
 }
 
-/* The body lines up under the title: the icon and the gap after it. */
+/* The body starts where the words do: at the line's own edge, or past the
+     icon in a list. */
 .cn-tool-call-body {
-  @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
+  @apply gap-(--density-8) pt-(--density-2) pb-(--density-8) data-[in-group=true]:ps-[calc(var(--density-icon-16)+var(--density-8))];
 }
 
 .cn-tool-call-output {
@@ -150,14 +145,14 @@
 
 /* Output sits in Syntax Highlight's well rather than its raised panel,
      with its caption mono, streaming caret and Copy in the corner. Capped at
-     168pt; it scrolls inside beyond that. */
+     260pt; it scrolls inside beyond that. */
 .cn-tool-call-output-scroll {
-  @apply max-h-42;
+  @apply max-h-65;
 }
 
-/* Arguments cap at 168pt as output does, and scroll inside. */
+/* Arguments cap at 260pt as output does, and scroll inside. */
 .cn-tool-call-output-content {
-  @apply max-h-42;
+  @apply max-h-65;
 }
 
 /* Before the first line arrives: the well at one line's height and its
@@ -226,19 +221,16 @@
   @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
-/* Nested calls hang from a rail under the parent's icon; the component
-     sets the reach back to the icon from the density tokens. */
+/* Nested calls are a plain list; their icons line up on the body's edge. */
 .cn-tool-call-children {
-  @apply gap-(--density-2);
+  @apply min-w-0;
 }
 
-.cn-tool-call-rail {
-  @apply top-(--density-2) bottom-(--density-2) w-px bg-border;
-}
-
-/* A question for the person: a quiet well with a warning edge. */
+/* The question: a small card with what it asks, then its answers. It's the
+     one thing in the work that waits on the person, so it's the one with a
+     surface. */
 .cn-tool-call-approval {
-  @apply gap-(--density-8) rounded-(--radius-surface) border border-warning-mark/30 bg-muted p-(--density-8) ps-(--density-12);
+  @apply corner-curve gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-14) shadow-surface-2;
 }
 
 .cn-tool-call-approval-text {
@@ -250,7 +242,7 @@
 }
 
 .cn-tool-call-approval-actions {
-  @apply gap-(--density-6);
+  @apply gap-(--density-4);
 }
 
 .cn-tool-call-deny {
@@ -258,17 +250,18 @@
 }
 
 .cn-tool-call-summary {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
-/* Calls inside a group sit under its title, close together. */
+/* The calls start where the line's words do. */
 .cn-tool-call-group-body {
-  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+  @apply pb-(--density-8) data-[in-group=true]:ps-[calc(var(--density-icon-16)+var(--density-8))] data-[in-group=true]:pb-0;
 }
 
-/* "N earlier": a quiet row with a hairline, before the newest calls. */
+/* "3 earlier": a quiet row that shows the calls a running group keeps
+     behind its newest ones. */
 .cn-tool-call-earlier {
-  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) px-(--density-8) active:opacity-70;
+  @apply min-h-(--density-32) gap-(--density-8) active:opacity-70;
 }
 
 .cn-tool-call-earlier-icon {
@@ -276,9 +269,10 @@
 }
 
 .cn-tool-call-earlier-text {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
-.cn-tool-call-earlier-line {
-  @apply h-px bg-border;
+/* The call's particulars, first in its body: caption size, a dot between. */
+.cn-tool-call-details {
+  @apply gap-x-(--density-6);
 }

@@ -56,6 +56,7 @@ import {
   AgentStatusIcon,
   useAgentCardRadius,
   useAuxiliaryIconSize,
+  useHasMounted,
   useIconSize,
 } from "@/registry/native/ui/agent-status"
 import { Badge } from "@/registry/native/ui/badge"
@@ -231,7 +232,9 @@ function FileDiff({
       status={AGENT_STATUS[status]}
       collapseOnComplete={collapseOnComplete}
       open={open}
-      defaultOpen={defaultOpen ?? !isInGroup}
+      // A diff written line by line pushes the page about, so it stays shut
+      // until the edit lands unless the person opens it.
+      defaultOpen={defaultOpen ?? (!isInGroup && status !== "streaming")}
       onOpenChange={onOpenChange}
       className={cn("cn-file-diff", className)}
       {...props}
@@ -239,6 +242,7 @@ function FileDiff({
     >
       <View
         data-slot="file-diff-header"
+        data-in-group={isInGroup}
         className="cn-file-diff-header min-w-0 flex-row items-center"
       >
         {hasBody ? (
@@ -627,13 +631,6 @@ function useFollowEnd(
       follow()
     },
   }
-}
-
-/** False on the first paint, so rows already there don't animate in. */
-function useHasMounted() {
-  const [hasMounted, setHasMounted] = React.useState(false)
-  React.useEffect(() => setHasMounted(true), [])
-  return hasMounted
 }
 
 function FileDiffRow({

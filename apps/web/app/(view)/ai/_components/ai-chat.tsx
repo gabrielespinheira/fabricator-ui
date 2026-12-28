@@ -70,6 +70,7 @@ import {
   ThreadSuggestions,
   ThreadViewport,
   useThreadComposer,
+  useThreadPlaceholder,
 } from "@/styles/base-fabricator/ui/thread"
 
 import { type ScenarioId, SCENARIOS } from "../_lib/anatomy"
@@ -308,6 +309,7 @@ const AppComposer = React.memo(function AppComposer({
   send: ThreadController["send"]
 }) {
   const composer = useThreadComposer()
+  const placeholder = useThreadPlaceholder()
   const files = useChatInputAttachments()
   const pickerRef = React.useRef<HTMLInputElement>(null)
   const [isSearchOn, setIsSearchOn] = React.useState(false)
@@ -328,6 +330,8 @@ const AppComposer = React.memo(function AppComposer({
         onSubmit={(text) => {
           if (!text.trim()) return
           dictation.stop()
+          // Words alone also answer a request that waits.
+          if (files.attachments.length === 0) return composer.onSubmit(text)
           send({
             text,
             attachments: files.attachments.map(({ id, name }) => ({
@@ -356,7 +360,7 @@ const AppComposer = React.memo(function AppComposer({
         ) : null}
         <ChatInputTextarea
           aria-label="Message"
-          placeholder={dictation.isDictating ? "Listening…" : "Ask anything"}
+          placeholder={dictation.isDictating ? "Listening…" : placeholder}
         />
         <ChatInputFooter>
           {hasTools ? (

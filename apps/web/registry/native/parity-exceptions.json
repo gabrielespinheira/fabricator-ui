@@ -3995,5 +3995,40 @@
     "name": "landing-03",
     "reason": "A trip planner landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.",
     "date": "2026-12-26"
+  },
+  {
+    "item": "chain-of-thought",
+    "kind": "placeholder",
+    "name": "cn-agent-line-enter",
+    "reason": "A line's fade in is a CSS animation on the website; native lines enter through Reanimated, in the source.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-answer",
+    "reason": "On the website the answer holds the gap above it and drops it as a first child. React Native has no first-child variant, so the work holds the gap under it (cn-thread-work).",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-activity-pie",
+    "reason": "The plan's progress is a conic gradient on the website; React Native draws the slice with react-native-svg.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-activity-request",
+    "reason": "The list opens in a sheet, away from the conversation. While a request waits out of sight, the line scrolls to it instead of drawing it twice.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-user-actions-row",
+    "reason": "The website floats Copy and Edit over the gap under a message for a pointer; on touch a press gives them their own row.",
+    "date": "2026-12-27"
   }
 ]

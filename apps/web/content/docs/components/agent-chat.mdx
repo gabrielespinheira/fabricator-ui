@@ -6,7 +6,7 @@ component: true
 
 <ComponentPreview name="agent-chat-demo" previewClassName="h-auto" />
 
-Agent Chat is a chat with a coding agent. [Thread](/docs/components/thread) shows the transcript and each reply's work: reasoning, reads, edits with their diffs, commands and the plan. An approval takes the composer's place. [Chat Input](/docs/components/chat-input) carries the agent's slash commands, a [context meter](/docs/components/context-window) and a settings button for the agent and how far it may go without asking.
+Agent Chat is a chat with a coding agent. [Thread](/docs/components/thread) shows the transcript and each reply's work: reasoning, reads, edits with their diffs, commands and the plan. An approval waits at the end of the reply, and the composer stays. [Chat Input](/docs/components/chat-input) carries the agent's slash commands, a [context meter](/docs/components/context-window) and a settings button for the agent and how far it may go without asking.
 
 The agents run in the [agent runtime](/docs/ai/agents), a small server on the user's machine that starts Claude Code, Codex, Antigravity, Grok Build or Cursor through the [AI SDK](/docs/ai)'s harnesses. Each agent uses the login made in its own CLI, so it runs on the user's own plan. Fabricator UI adds no sign-in and never reads a token.
 
@@ -196,7 +196,7 @@ Record a turn by saving what the runtime streams: each chunk of `toAgentUIMessag
 | `suggestions`    | `(string \| { label: string; prompt?: string })[]` |                 |
 | `assistant`      | `ThreadAuthor`                                     |                 |
 | `chain`          | `ThreadChainOptions`                               |                 |
-| `approvals`      | `"composer" \| "inline"`                           | `"composer"`    |
+| `approvals`      | `"inline" \| "composer"`                           | `"inline"`      |
 | `size`           | `"sm" \| "default" \| "lg"`                        | `"default"`     |
 | `components`     | `ChatComponentItem[]`                              |                 |
 | `scrollPosition` | `"start" \| "end" \| "last-anchor"`                | `"last-anchor"` |

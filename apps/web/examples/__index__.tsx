@@ -3225,6 +3225,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "test-results-demo",
       filePath: "examples/base/test-results-demo.tsx",
     },
+    "test-results-line": {
+      name: "test-results-line",
+      filePath: "examples/base/test-results-line.tsx",
+    },
     "test-results-report": {
       name: "test-results-report",
       filePath: "examples/base/test-results-report.tsx",
@@ -7022,6 +7026,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "test-results-demo": {
       name: "test-results-demo",
       filePath: "examples/__styles__/base-fabricator/test-results-demo.tsx",
+    },
+    "test-results-line": {
+      name: "test-results-line",
+      filePath: "examples/__styles__/base-fabricator/test-results-line.tsx",
     },
     "test-results-report": {
       name: "test-results-report",

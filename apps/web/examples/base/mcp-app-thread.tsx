@@ -59,7 +59,7 @@ function status(): McpAppCallToolResult {
 }
 
 // The server's page: the rollout by region. It can refresh itself, raise a
-// question in the composer and open the dashboard.
+// question in the chat and open the dashboard.
 const html = `<!DOCTYPE html>
 <html>
 <head>

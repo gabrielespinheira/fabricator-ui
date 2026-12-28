@@ -51,7 +51,8 @@ import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 // the start, its label, and a radio's ring or a checkbox's box at the end. A
 // chosen row holds the active fill. Among the choices the free-text answer is
 // the next row; elsewhere it takes the Input's look. A web form hands its
-// answers to `onSubmit` as form data; here they come as an object.
+// answers to `onSubmit` as form data; here they come as an object. The compact
+// variant is the small card a chat draws: a line per choice and no radios.
 
 // The row's press gives the chip the control's own: the website's `scale-90`.
 const MARK_PRESS_GIVE = 0.1
@@ -59,6 +60,9 @@ const MARK_PRESS_GIVE = 0.1
 type QuestionnaireAnswers = Record<string, string | string[] | undefined>
 
 type QuestionnaireProgressState = ReturnType<typeof getProgress>
+
+/** `compact` is a small card for a chat: one line per choice, no radios. */
+type QuestionnaireVariant = "default" | "compact"
 
 type QuestionnaireContextValue = {
   answers: Readonly<Record<string, QuestionnaireAnswer>>
@@ -70,6 +74,9 @@ type QuestionnaireContextValue = {
   progress: QuestionnaireProgressState
   shortcuts: QuestionnaireShortcutMode | undefined
   advanceOnSelect: boolean
+  /** The question showing is answered by a press alone, so it needs no buttons. */
+  isPressOnly: boolean
+  variant: QuestionnaireVariant
   /** Answers the item and moves to the next question, or submits the last. */
   answerAndAdvance: (
     name: string,
@@ -235,6 +242,7 @@ function Questionnaire({
   onReset,
   onSubmit,
   shortcuts = "numbers",
+  variant = "default",
   children,
   ...props
 }: React.ComponentProps<typeof View> & {
@@ -248,6 +256,7 @@ function Questionnaire({
   shortcuts?: QuestionnaireShortcutMode | false
   /** Picking a single choice moves to the next question, or submits the last. */
   advanceOnSelect?: boolean
+  variant?: QuestionnaireVariant
 }) {
   const [registered, setRegistered] = React.useState<
     readonly QuestionnaireItemDefinition[]
@@ -348,6 +357,15 @@ function Questionnaire({
     onSubmit?.(result)
   }
 
+  const activeDefinition = activeItem ? getDefinition(activeItem) : undefined
+  const isPressOnly =
+    variant === "compact" &&
+    advanceOnSelect &&
+    Boolean(activeDefinition?.required) &&
+    !activeDefinition?.multiple &&
+    Boolean(activeDefinition?.choices?.length) &&
+    !getAnswer(answers, activeItem ?? "").input.trim()
+
   const context: QuestionnaireContextValue = {
     answers,
     activeItem,
@@ -362,6 +380,8 @@ function Questionnaire({
     progress,
     shortcuts: shortcuts || undefined,
     advanceOnSelect,
+    isPressOnly,
+    variant,
     answerAndAdvance: (name, change) => {
       const next = { ...answers, [name]: change(getAnswer(answers, name)) }
       setAnswers(next)
@@ -402,6 +422,7 @@ function Questionnaire({
     <QuestionnaireContext value={context}>
       <View
         data-slot="questionnaire"
+        data-variant={variant}
         data-advance-on-select={advanceOnSelect}
         data-shortcuts={shortcuts || undefined}
         className={cn("cn-questionnaire w-full flex-col", className)}
@@ -419,9 +440,11 @@ function QuestionnaireHeader({
   children,
   ...props
 }: React.ComponentProps<typeof View>) {
+  const { variant } = useQuestionnaire()
   return (
     <View
       data-slot="questionnaire-header"
+      data-variant={variant}
       className={cn(
         "cn-questionnaire-header min-w-0 flex-row items-center justify-between",
         className
@@ -447,7 +470,7 @@ function QuestionnaireProgress({
         state: QuestionnaireProgressState
       ) => React.ReactNode)
 }) {
-  const { progress } = useQuestionnaire()
+  const { progress, variant } = useQuestionnaire()
   const label = progress.total
     ? `Question ${progress.current} of ${progress.total}`
     : undefined
@@ -484,7 +507,7 @@ function QuestionnaireProgress({
       tabIndex={tabIndex === 0 || tabIndex === -1 ? tabIndex : undefined}
       className={cn("flex-row items-center", rowClassName)}
     >
-      {progress.total > 1 && (
+      {progress.total > 1 && variant === "default" && (
         <View
           aria-hidden
           data-slot="questionnaire-progress-steps"
@@ -510,7 +533,9 @@ function QuestionnaireProgress({
         data-slot="questionnaire-progress-label"
         className="cn-questionnaire-progress-label"
       >
-        {label}
+        {variant === "compact" && progress.total
+          ? `${progress.current} of ${progress.total}`
+          : label}
       </Text>
     </View>
   )
@@ -612,8 +637,12 @@ function QuestionnaireTitle({
   children,
   ...props
 }: React.ComponentProps<typeof Text> & RenderProps) {
+  const { progress, variant } = useQuestionnaire()
   const shared = {
     "data-slot": "questionnaire-title",
+    "data-variant": variant,
+    // A compact card keeps room for "1 of 3" beside the title.
+    "data-counted": progress.total > 1,
     role: "heading" as const,
     className: cn("cn-questionnaire-title", className),
     ...prettyText,
@@ -653,11 +682,13 @@ function QuestionnaireChoices({
   children,
   ...props
 }: React.ComponentProps<typeof View>) {
+  const { variant } = useQuestionnaire()
   const { multiple } = useQuestionnaireItem()
   return (
     <QuestionnaireChoicesContext value={true}>
       <View
         data-slot="questionnaire-choices"
+        data-variant={variant}
         role={multiple ? "group" : "radiogroup"}
         className={cn("cn-questionnaire-choices flex-col", className)}
         {...props}
@@ -721,6 +752,7 @@ function QuestionnaireChoice({
   return (
     <Pressable
       data-slot="questionnaire-choice"
+      data-variant={root.variant}
       data-checked={isChecked}
       role={multiple ? "checkbox" : "radio"}
       aria-checked={isChecked}
@@ -769,25 +801,31 @@ function QuestionnaireChoice({
           slot="questionnaire-choice-shortcut"
         />
       ) : null}
-      <TextStyle className="cn-questionnaire-choice-text">
+      <TextStyle
+        data-variant={root.variant}
+        className="cn-questionnaire-choice-text"
+      >
         <View
           data-slot="questionnaire-choice-label"
+          data-variant={root.variant}
           className="cn-questionnaire-choice-label cn-questionnaire-choice-content flex-col"
         >
           {renderTextChildren(children)}
         </View>
       </TextStyle>
-      <Animated.View
-        data-slot="questionnaire-choice-input"
-        className="cn-questionnaire-choice-input"
-        style={markStyle}
-      >
-        <QuestionnaireMark
-          checked={isChecked}
-          invalid={item.isInvalid}
-          type={multiple ? "checkbox" : "radio"}
-        />
-      </Animated.View>
+      {root.variant === "compact" && !multiple ? null : (
+        <Animated.View
+          data-slot="questionnaire-choice-input"
+          className="cn-questionnaire-choice-input"
+          style={markStyle}
+        >
+          <QuestionnaireMark
+            checked={isChecked}
+            invalid={item.isInvalid}
+            type={multiple ? "checkbox" : "radio"}
+          />
+        </Animated.View>
+      )}
     </Pressable>
   )
 }
@@ -877,7 +915,7 @@ function QuestionnaireInput({
         {...getKeyboardProps(type)}
         {...props}
       />
-      {isInChoices ? (
+      {isInChoices && !(root.variant === "compact" && !multiple) ? (
         <QuestionnaireMark
           checked={isSelected}
           invalid={item.isInvalid}
@@ -916,6 +954,8 @@ function QuestionnaireActions({
   children,
   ...props
 }: React.ComponentProps<typeof View>) {
+  const { isPressOnly } = useQuestionnaire()
+  if (isPressOnly) return null
   return (
     <View
       data-slot="questionnaire-actions"
@@ -1075,4 +1115,5 @@ export {
   type QuestionnaireItemDefinition,
   type QuestionnaireItemStatus,
   type QuestionnaireShortcutMode,
+  type QuestionnaireVariant,
 }

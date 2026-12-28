@@ -43,15 +43,16 @@ describe("lesson code", () => {
   it("adds askUser only for a question", () => {
     const question = getRequestCode({
       request: "question",
-      approvals: "composer",
+      approvals: "inline",
     })
     const approval = getRequestCode({
       request: "approval",
-      approvals: "inline",
+      approvals: "composer",
     })
     expect(question.code).toContain("askUser.render(null)")
     expect(approval.code).not.toContain("askUser")
-    expect(approval.code).toContain(`approvals="inline"`)
+    expect(approval.code).toContain(`approvals="composer"`)
+    expect(question.code).not.toContain("approvals=")
   })
 
   it("shows the narration option it was given", () => {

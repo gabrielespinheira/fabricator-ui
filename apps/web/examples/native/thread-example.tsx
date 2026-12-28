@@ -1,7 +1,6 @@
 import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
-import { ImageIcon } from "@fabricator-ui/icons-react-native"
-import { ScrollView, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 
 import { useLocalThread } from "@/registry/fabricator/shared/hooks/use-local-thread"
 import {
@@ -17,10 +16,8 @@ import {
   Artifact,
   ArtifactActions,
   ArtifactContent,
-  ArtifactDescription,
   ArtifactFooter,
   ArtifactHeader,
-  ArtifactIcon,
   ArtifactNotice,
   ArtifactTitle,
   ArtifactVersions,
@@ -110,11 +107,49 @@ function ReasoningChat() {
   )
 }
 
-/** A coding agent: it reads, edits, asks to run the tests, then answers. */
+const PLAN = [
+  "Find where the draft is cleared",
+  "Keep it until the upload settles",
+  "Run the composer tests",
+]
+
+/** The plan, with this many of its tasks done and the next one under way. */
+const toPlan = (done: number) =>
+  PLAN.map((content, index) => ({
+    content,
+    status:
+      index < done
+        ? ("completed" as const)
+        : index === done
+          ? ("in_progress" as const)
+          : ("pending" as const),
+  }))
+
+/** A coding agent: it plans, reads, edits, asks to run the tests, then answers. */
 function AgentChat() {
   const thread = useLocalThread({
     async run({ update, signal, waitForResponse }) {
+      const plan = (done: number) =>
+        emit(update, {
+          type: "step-update",
+          id: "plan",
+          patch: { entries: toPlan(done) },
+        })
       await wait(500, signal)
+      emit(update, {
+        type: "step-start",
+        step: {
+          id: "say",
+          type: "message",
+          text: "I'll find where the draft is cleared.",
+        },
+      })
+      emit(update, { type: "step-end", id: "say" })
+      emit(update, {
+        type: "step-start",
+        step: { id: "plan", type: "plan", entries: toPlan(0) },
+      })
+      await wait(600, signal)
       emit(update, {
         type: "step-start",
         step: {
@@ -127,6 +162,7 @@ function AgentChat() {
       })
       await wait(700, signal)
       emit(update, { type: "step-end", id: "read" })
+      plan(1)
       emit(update, {
         type: "step-start",
         step: {
@@ -147,6 +183,7 @@ function AgentChat() {
       })
       await wait(900, signal)
       emit(update, { type: "step-end", id: "edit" })
+      plan(2)
       emit(update, {
         type: "step-start",
         step: {
@@ -176,6 +213,7 @@ function AgentChat() {
         emit(update, { type: "step-delta", id: "test", output: `${line}\n` })
       }
       emit(update, { type: "step-end", id: "test" })
+      plan(3)
       emit(update, {
         type: "step-start",
         step: { id: "answer", type: "message", text: "" },
@@ -188,7 +226,22 @@ function AgentChat() {
       )
     },
   })
-  return <Thread controller={thread} />
+  return (
+    <Thread controller={thread} chain={{ expectWork: true }}>
+      <ThreadViewport>
+        <ThreadEmpty>
+          <Text className="font-heading text-xl font-semibold text-foreground">
+            What should we fix?
+          </Text>
+          <ThreadSuggestions
+            suggestions={["Keep my draft when an upload fails"]}
+          />
+        </ThreadEmpty>
+        <ThreadMessages />
+      </ThreadViewport>
+      <ThreadComposer />
+    </Thread>
+  )
 }
 
 const TAKES = [
@@ -261,9 +314,13 @@ const poster = defineChatComponent({
     typeof input.prompt === "string" && input.prompt
       ? `poster:${input.prompt}`
       : undefined,
-  size: ({ input }) => ({
-    aspectRatio: String(input.aspect ?? "3:4").replace(":", " / "),
-  }),
+  // The takes side by side, so the box is their size before they're made.
+  size: ({ input }) => {
+    const [width = 3, height = 4] = String(input.aspect ?? "3:4")
+      .split(":")
+      .map(Number)
+    return { aspectRatio: `${width * Number(input.count ?? 4)} / ${height}` }
+  },
   text: ({ input, output }) =>
     output ? "Made 4 posters" : `Making posters: ${String(input.prompt ?? "")}`,
 })
@@ -277,7 +334,7 @@ const palette = defineChatComponent({
 })
 
 function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
-  const { input, artifact, draft, send } = props
+  const { artifact, draft, send } = props
   const output = props.output as { takes: Take[] } | undefined
   const reference = (take: number) =>
     artifact
@@ -292,68 +349,62 @@ function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
           },
         ]
       : []
-  const count = Number(input.count ?? 4)
+  const [chosen, setChosen] = React.useState(1)
   return (
     <Artifact {...props}>
       <ArtifactHeader>
-        <ArtifactIcon>
-          <ImageIcon />
-        </ArtifactIcon>
         <ArtifactTitle />
-        <ArtifactDescription />
         <ArtifactVersions />
         <ArtifactActions />
       </ArtifactHeader>
-      <View className="flex-row flex-wrap gap-2">
-        {Array.from({ length: count }, (_, index) => {
-          const take = output?.takes[index]
-          return (
-            <View key={index} className="w-[48%]">
-              <ArtifactContent>
-                {take ? (
+      <ArtifactContent>
+        {output ? (
+          <View
+            role="radiogroup"
+            aria-label="Takes"
+            className="size-full flex-row gap-2"
+          >
+            {output.takes.map((take, index) => {
+              const isChosen = chosen === index + 1
+              return (
+                <Pressable
+                  key={take.id}
+                  role="radio"
+                  aria-checked={isChosen}
+                  accessibilityLabel={`Take ${index + 1}`}
+                  data-chosen={isChosen}
+                  // The box's corners, so its clip never cuts the ring.
+                  className="flex-1 rounded-(--radius-card) border-2 border-transparent p-0.5 data-[chosen=true]:border-foreground"
+                  onPress={() => setChosen(index + 1)}
+                >
                   <View
-                    className="size-full flex-row items-end justify-between p-2"
+                    className="flex-1 rounded-2xl"
                     style={{ backgroundColor: take.color }}
-                  >
-                    <Text className="rounded-full bg-black/40 px-2 text-xs font-medium text-white">
-                      Take {index + 1}
-                    </Text>
-                    {draft ? (
-                      <Button
-                        size="xs"
-                        variant="secondary"
-                        accessibilityLabel={`Choose take ${index + 1}`}
-                        onPress={() =>
-                          draft("", { references: reference(index + 1) })
-                        }
-                      >
-                        Choose
-                      </Button>
-                    ) : null}
-                  </View>
-                ) : null}
-              </ArtifactContent>
-            </View>
-          )
-        })}
-      </View>
+                  />
+                </Pressable>
+              )
+            })}
+          </View>
+        ) : null}
+      </ArtifactContent>
       {output && send ? (
         <ArtifactFooter>
           <Button
             size="sm"
-            variant="outline"
             onPress={() =>
-              send("Continue with this one", { references: reference(2) })
+              send("Use this one", { references: reference(chosen) })
             }
           >
-            Continue with take 2
+            Use take {chosen}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            onPress={() => draft?.("Make them ")}
+            onPress={() =>
+              draft?.("More like this, ", { references: reference(chosen) })
+            }
           >
-            Ask for changes
+            More like this
           </Button>
         </ArtifactFooter>
       ) : null}
@@ -393,7 +444,7 @@ const ASPECTS: Record<string, string> = {
   Wide: "16:9",
 }
 
-/** An agent that asks in the composer, then makes posters to choose from. */
+/** An agent that asks a question, then makes posters to choose from. */
 function ComponentsChat() {
   const thread = useLocalThread({
     async run({ messages, reply, update, signal, waitForResponse }) {
@@ -402,14 +453,14 @@ function ComponentsChat() {
       const id = (name: string) => `${reply.id}-${name}`
       await wait(400, signal)
 
-      if (/continue|take|poster:/i.test(text)) {
+      if (/use this|like this|poster:/i.test(text)) {
         emit(update, {
           type: "step-start",
           step: { id: id("answer"), type: "message", text: "" },
         })
         await stream(
           id("answer"),
-          "Good choice. I'll build the launch page around that take: its colours lead, and the headline sits in its empty corner.",
+          "Good choice. I'll build the launch page around it: its colours lead, and the headline sits in its empty corner.",
           update,
           signal
         )
@@ -516,7 +567,7 @@ function ComponentsChat() {
       })
       await stream(
         id("answer"),
-        "Four takes. Choose one, or tell me what to change.",
+        "Four takes. Pick one to use, or tell me what to change.",
         update,
         signal
       )

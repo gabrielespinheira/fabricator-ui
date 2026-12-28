@@ -1,10 +1,12 @@
 // A turn's work as data: the steps an agent took (thinking, narration, tools,
 // sources, plans, media, notices, the app's own data), the run they belong to,
-// and what Chain of Thought reads from them: the header's story ("Reading
-// chat-input.tsx", then "Worked for 2m 14s · read 4 files, edited 1"), which
-// steps go on the rail, which are pinned, which wait for the person, and the
-// answer. Adapters turn a provider's stream into these steps; everything here
-// is pure, so React web and React Native read the same turn.
+// and what Chain of Thought reads from them: the turn's own line ("Worked for
+// 2m 14s"), one line per piece of work ("Explored 2 files, 1 search", "Edited
+// composer.tsx"), what each line says, which steps stay when the work folds,
+// which wait for the person, and the answer. Lines are only ever added at the
+// end or updated in place, so nothing already read moves. Adapters turn a
+// provider's stream into these steps; everything here is pure, so React web
+// and React Native read the same turn.
 
 import {
   type AgentStatus,
@@ -52,7 +54,7 @@ type ChainMessageStep = ChainStepBase & {
 /** A question the agent asks through a tool, answered by the person. */
 type ChainQuestion = {
   prompt: string
-  options?: readonly { id: string; label: string }[]
+  options?: readonly { id: string; label: string; description?: string }[]
 }
 
 type ChainDiff = {
@@ -86,8 +88,13 @@ type ChainToolStep = ChainStepBase & {
   background?: boolean
   /** A sub-agent's own chain. */
   steps?: readonly ChainStep[]
-  /** What a long call reports while it runs, from a preliminary output. */
+  /**
+   * What a long call reports while it runs, from a preliminary output. Text
+   * ("4 of 10") shows after its line and updates in place.
+   */
   progress?: unknown
+  /** What came of it, in a few words after its line: "6 passed". */
+  result?: string
   /** The output is a preliminary one; the final one is still to come. */
   preliminary?: boolean
   /**
@@ -130,6 +137,8 @@ type ChainNoticeStep = ChainStepBase & {
   code?: string
   /** When an automatic retry happens, for its countdown. */
   retryAt?: number
+  /** A few quiet words after it: "2 of 10". */
+  detail?: string
 }
 
 type ChainDataStep = ChainStepBase & {
@@ -529,35 +538,43 @@ function withChainTiming(
   }
 }
 
-/** How text in the reply sits against the work. */
+/**
+ * How text between steps sits against the work. It reads in order either way;
+ * `inside` folds with the work, `interleaved` stays when the work folds.
+ */
 type ChainNarration = "inside" | "interleaved"
+
+/** A step in the order it happened, and whether it stays when the work folds. */
+type ChainFlowItem = { step: ChainStep; isKept: boolean }
 
 type ChainSegment =
   | { type: "work"; id: string; steps: readonly ChainStep[] }
   | { type: "text"; id: string; text: string; status: AgentStatus }
 
 type ChainTurn = {
-  /** The steps on the chain's rail. */
+  /** Everything but the answer, in the order it happened. */
+  flow: readonly ChainFlowItem[]
+  /** The steps that fold with the work. */
   work: readonly ChainStep[]
-  /** Steps shown under the chain, outside its fold: the live plan, media. */
+  /** Steps that stay when the work folds: media, and what the app pins. */
   pinned: readonly ChainStep[]
   /** Approvals and questions waiting for the person, oldest first. */
   requests: readonly ChainToolStep[]
   /** The reply's answer, from its last text. */
   answer: string
-  /** Whether the answer has started, which folds the chain. */
+  /** Whether the answer has started. */
   answering: boolean
   /** With `interleaved`, text and work in the order they came. */
   segments?: readonly ChainSegment[]
 }
 
 /**
- * Where each step of a turn goes. Inside (the default): text that more work
- * follows is narration on the rail, and the text after the last step is the
- * answer. Interleaved: text stays in the reply between chains. A provider's
- * own `phase` wins over position either way. The latest plan is pinned while
- * the run works, media always is, and `isPinned` pins the app's own steps.
- * A pinned tool call also keeps its line on the rail.
+ * Where each step of a turn goes. Text that more work follows is narration,
+ * and the text after the last step is the answer; a provider's own `phase`
+ * wins over position. Media is always pinned, and `isPinned` pins the app's
+ * own steps. `flow` holds all of it in order, for a chain that draws pinned
+ * steps where they happened; `work` and `pinned` hold the two apart, and
+ * there a pinned tool call also keeps its line among the work.
  */
 function splitChainTurn(
   run: ChainRun,
@@ -570,7 +587,6 @@ function splitChainTurn(
   } = {}
 ): ChainTurn {
   const steps = run.steps
-  const isLive = isChainRunLive(run.status)
   // A notice after the text (the stream failed, a limit hit) ends the run;
   // it isn't more work, so the text before it stays the answer.
   let lastWork = -1
@@ -583,9 +599,7 @@ function splitChainTurn(
   const isAnswer = (step: ChainMessageStep, index: number) =>
     step.phase === "answer" || (step.phase === undefined && index > lastWork)
 
-  let latestPlan: ChainPlanStep | undefined
-  for (const step of steps) if (step.type === "plan") latestPlan = step
-
+  const flow: ChainFlowItem[] = []
   const pinned: ChainStep[] = []
   const work: ChainStep[] = []
   const answerParts: string[] = []
@@ -609,6 +623,7 @@ function splitChainTurn(
           status: step.status,
         })
         if (isAnswer(step, index)) answerParts.push(step.text)
+        else flow.push({ step, isKept: true })
         return
       }
       if (isAnswer(step, index)) {
@@ -616,10 +631,8 @@ function splitChainTurn(
         return
       }
     }
-    const pin =
-      step.type === "media" ||
-      (step.type === "plan" && isLive && step === latestPlan) ||
-      (isPinned?.(step) ?? false)
+    const pin = step.type === "media" || (isPinned?.(step) ?? false)
+    flow.push({ step, isKept: pin })
     if (pin) {
       pinned.push(step)
       // A pinned call keeps its line where it happened, so the story reads
@@ -634,6 +647,7 @@ function splitChainTurn(
   const requests = flattenSteps(steps).filter(isChainRequest)
   const answer = answerParts.join("\n\n")
   return {
+    flow,
     work,
     pinned,
     requests,
@@ -796,6 +810,14 @@ function readString(input: unknown, keys: readonly string[]) {
   return undefined
 }
 
+const PATH_KEYS = [
+  "file_path",
+  "path",
+  "filePath",
+  "file",
+  "target_file",
+] as const
+
 const basename = (path: string) =>
   path.split(/[\\/]/).filter(Boolean).pop() ?? path
 
@@ -808,15 +830,7 @@ function getToolStepTarget(step: ChainToolStep) {
   switch (step.kind) {
     case "read":
     case "edit": {
-      const path =
-        location ??
-        readString(step.input, [
-          "file_path",
-          "path",
-          "filePath",
-          "file",
-          "target_file",
-        ])
+      const path = location ?? readString(step.input, PATH_KEYS)
       return path ? basename(path) : undefined
     }
     case "terminal":
@@ -877,7 +891,7 @@ const DONE_VERBS: Readonly<Record<ToolCallKind, string>> = {
   custom: "Used",
 }
 
-/** The bare verb, for a call that waits for approval or was denied. */
+/** The bare verb, for a call that waits for approval. */
 const BASE_VERBS: Readonly<Record<ToolCallKind, string>> = {
   terminal: "run",
   request: "fetch",
@@ -891,19 +905,51 @@ const BASE_VERBS: Readonly<Record<ToolCallKind, string>> = {
   custom: "use",
 }
 
+/** A step's line as its parts, so a command can be set in monospace. */
+type ChainPhrase = {
+  /** The work, in the tense of its status: "Reading", "Read", "You denied". */
+  verb: string
+  /** What it acted on: a file's name, a command, a quoted search. */
+  target?: string
+  /** The target is a command or a name from code. */
+  isCode: boolean
+}
+
+/** What the person answered, from a question's output. */
+function getQuestionAnswer(step: ChainToolStep) {
+  if (isStepLive(step)) return undefined
+  return typeof step.output === "string" && step.output.trim()
+    ? step.output.trim()
+    : undefined
+}
+
+/** A command as one line: its first, without the shell's prompt. */
+const firstLine = (text: string) => text.trim().split("\n")[0]!.trim()
+
 /**
  * A tool step's work in words, in the tense of its status: "Reading
- * chat-input.tsx", "Ran bun test". The step's own `phrase` wins.
+ * chat-input.tsx", "Ran bun test", "You denied git push". The step's own
+ * `phrase` wins; a question reads as itself and its answer.
  */
-function getToolStepTitle(step: ChainToolStep) {
-  if (step.phrase) return step.phrase
-  const verbs = isStepLive(step) ? LIVE_VERBS : DONE_VERBS
+function getToolStepPhrase(step: ChainToolStep): ChainPhrase {
+  if (step.question) {
+    return {
+      verb: step.question.prompt,
+      target: getQuestionAnswer(step),
+      isCode: false,
+    }
+  }
+  if (step.phrase) return { verb: step.phrase, isCode: false }
+  const isLive = isStepLive(step)
   const found = getToolStepTarget(step)
+  const isCode = step.kind === "terminal"
   // What was searched for reads as a quote: Searched for “setDraft(”.
   const target =
     found && (step.kind === "search" || step.kind === "web")
       ? `“${found}”`
-      : found
+      : found && isCode
+        ? firstLine(found)
+        : found
   const mcp = getMcpToolName(step.name)
   // Without a target, an app's own tool goes by its name ("Fetched
   // getForecast"); a provider's generic tool (Read, Bash) adds nothing.
@@ -918,27 +964,508 @@ function getToolStepTitle(step: ChainToolStep) {
             inferToolKind(step.name) !== step.kind)
         ? step.name
         : undefined)
+  const phrase = (verb: string): ChainPhrase => ({
+    verb,
+    ...(object ? { target: object } : {}),
+    isCode: isCode && object !== undefined,
+  })
+  const bare = (verb: string): ChainPhrase => ({ verb, isCode: false })
+  const noun =
+    step.kind === "web"
+      ? "the web"
+      : step.kind === "agent"
+        ? "an agent"
+        : undefined
+
   // A call that waits for approval hasn't run yet, and a denied one never
-  // did: "Wants to run bun test", "Didn't run bun test".
-  const asking = step.approval === "requested"
-  const denied = step.approval === "denied"
-  if (asking || denied) {
-    const verb =
-      !object && (step.kind === "web" || step.kind === "agent")
-        ? step.kind === "web"
-          ? "search the web"
-          : "run an agent"
-        : BASE_VERBS[step.kind]
-    const phrase = object ? `${verb} ${object}` : verb
-    return asking ? `Wants to ${phrase}` : `Didn't ${phrase}`
+  // did: "Wants to run bun test", "You denied bun test".
+  if (step.approval === "requested") {
+    if (!object && noun) {
+      return bare(`Wants to ${step.kind === "web" ? "search" : "run"} ${noun}`)
+    }
+    return phrase(`Wants to ${BASE_VERBS[step.kind]}`)
   }
-  if (step.kind === "web" && !object) {
-    return isStepLive(step) ? "Searching the web" : "Searched the web"
+  const isDenied = step.approval === "denied"
+  if (isDenied || step.status === "cancelled" || step.status === "skipped") {
+    const lead = isDenied
+      ? step.autoApproved
+        ? "Blocked"
+        : "You denied"
+      : step.status === "skipped"
+        ? "Skipped"
+        : "You stopped"
+    // A denied command says itself: "You denied git push".
+    if (isDenied && isCode && object) return phrase(lead)
+    if (!object && noun) {
+      return bare(
+        `${lead} ${step.kind === "web" ? "searching" : "running"} ${noun}`
+      )
+    }
+    return phrase(`${lead} ${LIVE_VERBS[step.kind].toLowerCase()}`)
   }
-  if (step.kind === "agent" && !object) {
-    return isStepLive(step) ? "Running an agent" : "Ran an agent"
+  if (!object && noun) {
+    if (step.kind === "web") {
+      return bare(isLive ? "Searching the web" : "Searched the web")
+    }
+    return bare(isLive ? "Running an agent" : "Ran an agent")
   }
-  return object ? `${verbs[step.kind]} ${object}` : verbs[step.kind]
+  // A command left running was started, not run.
+  if (step.background && step.kind === "terminal") {
+    return phrase(isLive ? "Starting" : "Started")
+  }
+  return phrase((isLive ? LIVE_VERBS : DONE_VERBS)[step.kind])
+}
+
+/** The same words as one string, for a title or a screen reader. */
+function getToolStepTitle(step: ChainToolStep) {
+  const { verb, target } = getToolStepPhrase(step)
+  return target ? `${verb} ${target}` : verb
+}
+
+/** The few words after a step's line: progress while it runs, then its result. */
+function getToolStepResult(step: ChainToolStep) {
+  if (isStepLive(step)) {
+    return typeof step.progress === "string" && step.progress
+      ? step.progress
+      : undefined
+  }
+  if (step.status === "error") return step.result ?? "failed"
+  if (step.approval === "denied") {
+    return step.approvalReason ? `“${step.approvalReason}”` : undefined
+  }
+  return step.result
+}
+
+/** A file the turn changed, with every diff it got, oldest first. */
+type ChainFileChange = {
+  path: string
+  added: number
+  removed: number
+  diffs: readonly ChainDiff[]
+}
+
+type ChainChanges = {
+  files: readonly ChainFileChange[]
+  added: number
+  removed: number
+}
+
+/**
+ * The files some steps changed, each once, and the lines they gained and
+ * lost. Edits that failed, were denied or are still being written don't
+ * count; a sub-agent's do.
+ */
+function getChainChanges(steps: readonly ChainStep[]): ChainChanges {
+  const files = new Map<string, ChainFileChange>()
+  for (const step of flattenSteps(steps)) {
+    if (step.type !== "tool" || step.status !== "success") continue
+    for (const diff of step.diffs ?? []) {
+      const { added, removed } = countDiffLines(getChainDiffLines(diff) ?? [])
+      const before = files.get(diff.path)
+      files.set(diff.path, {
+        path: diff.path,
+        added: (before?.added ?? 0) + added,
+        removed: (before?.removed ?? 0) + removed,
+        diffs: [...(before?.diffs ?? []), diff],
+      })
+    }
+  }
+  const list = [...files.values()]
+  return {
+    files: list,
+    added: list.reduce((sum, file) => sum + file.added, 0),
+    removed: list.reduce((sum, file) => sum + file.removed, 0),
+  }
+}
+
+function countDiffLines(lines: readonly FileDiffLine[]) {
+  let added = 0
+  let removed = 0
+  for (const line of lines) {
+    if (line.kind === "added") added += 1
+    else if (line.kind === "removed") removed += 1
+  }
+  return { added, removed }
+}
+
+/** The plan as it stands: the newest one with tasks or text. */
+function getLatestPlan(steps: readonly ChainStep[]) {
+  return lastOf(
+    steps,
+    (step) =>
+      step.type === "plan" &&
+      Boolean(step.entries?.length || step.markdown?.trim())
+  ) as ChainPlanStep | undefined
+}
+
+/** Thinking shorter than this isn't worth a line once it's over. */
+const SHORT_THINKING = 2000
+
+/** Thinking with nothing to say: over in a moment, or hidden with no time. */
+function isPassingThought(step: ChainStep) {
+  if (step.type !== "reasoning" || step.status !== "success") return false
+  if (step.startedAt === undefined || step.endedAt === undefined) {
+    return (
+      step.visibility === "hidden" &&
+      !step.text?.trim() &&
+      !step.summaries?.length
+    )
+  }
+  return step.endedAt - step.startedAt < SHORT_THINKING
+}
+
+/** One line of work. A group's `id` is its first step's, so it keeps its place. */
+type ChainLine =
+  | { type: "step"; id: string; step: ChainStep; isKept: boolean }
+  | {
+      /** Looking around, merged: reads, searches, pages. */
+      type: "explore"
+      id: string
+      steps: readonly (ChainToolStep | ChainSourcesStep)[]
+      isLive: boolean
+    }
+  | {
+      type: "edit"
+      id: string
+      steps: readonly ChainToolStep[]
+      isLive: boolean
+    }
+  /** Sub-agents working side by side, a row each. */
+  | {
+      type: "agents"
+      id: string
+      steps: readonly ChainToolStep[]
+      isLive: boolean
+    }
+
+type ChainLineGroup = Exclude<ChainLine, { type: "step" }>["type"]
+
+/** Which line a step merges into, or nothing when it keeps its own. */
+function getLineGroup(step: ChainStep): ChainLineGroup | undefined {
+  if (step.type === "sources") return "explore"
+  if (step.type !== "tool" || step.question || step.awaiting) return undefined
+  if (step.kind === "agent") {
+    return step.approval === "requested" || step.approval === "denied"
+      ? undefined
+      : "agents"
+  }
+  // What went wrong, asks or was refused is worth its own line.
+  if (step.phrase || step.background) return undefined
+  if (step.approval === "requested" || step.approval === "denied") {
+    return undefined
+  }
+  if (!isStepLive(step) && step.status !== "success") return undefined
+  if (step.kind === "edit") return "edit"
+  if (step.kind === "read" || step.kind === "search" || step.kind === "web") {
+    return "explore"
+  }
+  if (step.kind === "request") {
+    const method = readString(step.input, ["method"])
+    return !method || method.toUpperCase() === "GET" ? "explore" : undefined
+  }
+  return undefined
+}
+
+/**
+ * The work as lines, in the order it happened. Neighbours of a kind share
+ * one: reads and searches ("Explored 2 files, 1 search"), edits ("Edited 3
+ * files"), agents ("2 agents working"). What is still running sits on a line
+ * of its own after the ones that are done, so finishing it adds to the line
+ * above and the next piece of work takes its place: the list grows at its
+ * end and never shifts. A request the person hasn't answered shows where it
+ * is asked, so it has no line until something follows it.
+ */
+function getChainLines(
+  flow: readonly ChainFlowItem[],
+  {
+    isOwn,
+    hidePlan = false,
+  }: {
+    /** Steps the app draws itself, each on a line of its own. */
+    isOwn?: (step: ChainStep) => boolean
+    /** The plan shows elsewhere, such as over the composer. */
+    hidePlan?: boolean
+  } = {}
+): ChainLine[] {
+  const lines: ChainLine[] = []
+  let group: ChainLineGroup | undefined
+  let members: ChainStep[] = []
+  // A plan is one line where it was first made, holding its latest version.
+  const plan = getLatestPlan(flow.map((item) => item.step))
+  let hasPlan = false
+
+  const flush = () => {
+    if (group === undefined || members.length === 0) return
+    const id = members[0]!.id
+    const type = group
+    const push = (steps: ChainStep[], prefix: string, isLive: boolean) => {
+      if (steps.length === 0) return
+      lines.push({ type, id: `${prefix}-${id}`, steps, isLive } as ChainLine)
+    }
+    if (type === "agents") push(members, type, members.some(isStepLive))
+    else {
+      push(
+        members.filter((step) => !isStepLive(step)),
+        type,
+        false
+      )
+      push(members.filter(isStepLive), "live", true)
+    }
+    group = undefined
+    members = []
+  }
+
+  flow.forEach(({ step, isKept }, index) => {
+    if (isPassingThought(step)) return
+    if (step.type === "message" && !step.text.trim()) return
+    if (step.type === "plan" && plan) {
+      const isShownElsewhere = hidePlan && Boolean(plan.entries?.length)
+      if (isShownElsewhere || hasPlan) return
+      hasPlan = true
+      flush()
+      lines.push({ type: "step", id: step.id, step: plan, isKept })
+      return
+    }
+    if (step.type === "data" && !isKept && !isOwn?.(step)) {
+      // Drawn by the app's `renderStep`, on a line of its own.
+      flush()
+      lines.push({ type: "step", id: step.id, step, isKept })
+      return
+    }
+    if (isChainRequest(step) && !isKept && index === flow.length - 1) return
+    const next = isKept || isOwn?.(step) ? undefined : getLineGroup(step)
+    const last = lines.at(-1)
+    if (
+      step.type === "sources" &&
+      members.length === 0 &&
+      last?.type === "step" &&
+      last.step.type === "tool" &&
+      last.step.kind === "web" &&
+      last.step.status === "success" &&
+      !isOwn?.(last.step)
+    ) {
+      // What a search in the app's own words found joins that search's line.
+      lines.pop()
+      members.push(last.step)
+    }
+    if (next === undefined) {
+      flush()
+      lines.push({ type: "step", id: step.id, step, isKept })
+      return
+    }
+    if (next !== group) flush()
+    group = next
+    members.push(step)
+  })
+  flush()
+  return lines
+}
+
+/**
+ * What holds the last row while a run works and no line does: "Thinking"
+ * between two pieces of work, or the request it waits on. With it the row
+ * under the last finished line is always taken, so the next piece of work
+ * replaces it instead of pushing the page.
+ */
+type ChainTail = "thinking" | "approval" | "question"
+
+function getChainTail(
+  run: ChainRun,
+  turn: Pick<ChainTurn, "requests" | "answering">,
+  lines: readonly ChainLine[]
+): ChainTail | undefined {
+  if (!isChainRunLive(run.status)) return undefined
+  const [request] = turn.requests
+  if (request) {
+    return request.approval === "requested" ? "approval" : "question"
+  }
+  if (turn.answering) return undefined
+  const last = lines.at(-1)
+  if (!last) return "thinking"
+  if (last.type !== "step") return last.isLive ? undefined : "thinking"
+  const { step } = last
+  // A retry counting down is what the run is doing.
+  if (step.type === "notice" && step.retryAt !== undefined) return undefined
+  return isStepLive(step) ? undefined : "thinking"
+}
+
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1)
+
+/** The files some steps touched, each once. */
+function countFiles(steps: readonly ChainToolStep[]) {
+  const paths = new Set<string>()
+  let unnamed = 0
+  for (const step of steps) {
+    const own = step.diffs?.length
+      ? step.diffs.map((diff) => diff.path)
+      : (step.locations ?? [])
+    const input = readString(step.input, PATH_KEYS)
+    if (own.length > 0) for (const path of own) paths.add(path)
+    else if (input) paths.add(input)
+    else unnamed += 1
+  }
+  return paths.size + unnamed
+}
+
+/**
+ * The one tool call of a line, with what a search found counted as part of
+ * the search.
+ */
+function getOnlyTool(steps: readonly ChainStep[]) {
+  const [first, ...rest] = steps
+  return first?.type === "tool" && rest.every((step) => step.type === "sources")
+    ? first
+    : undefined
+}
+
+/** How many pages a line's searches found, or nothing when none did. */
+function getLineSources(steps: readonly ChainStep[]) {
+  const count = steps.reduce(
+    (total, step) =>
+      step.type === "sources" ? total + step.sources.length : total,
+    0
+  )
+  return count > 0 ? plural(count, "source", "sources") : undefined
+}
+
+/** A merged line's words. One step alone says its own. */
+function getChainLineTitle(line: Exclude<ChainLine, { type: "step" }>) {
+  const { type, steps, isLive } = line
+  const only = getOnlyTool(steps)
+  if (only) {
+    // One edit can still touch several files.
+    const files = type === "edit" ? countFiles([only]) : 1
+    if (files <= 1) return getToolStepTitle(only)
+  }
+  if (type === "agents") {
+    const count = plural(steps.length, "agent", "agents")
+    return isLive ? `${count} working` : `${count} finished`
+  }
+  if (type === "edit") {
+    const files = countFiles(steps)
+    return `${isLive ? "Editing" : "Edited"} ${plural(files, "file", "files")}`
+  }
+  const tools = steps.filter((step) => step.type === "tool")
+  const reads = tools.filter((step) => step.kind === "read")
+  const searches = tools.filter((step) => step.kind === "search").length
+  const requests = tools.filter((step) => step.kind === "request").length
+  // A search's sources arrive as a step after it: the same search.
+  const web = Math.max(
+    tools.filter((step) => step.kind === "web").length,
+    steps.filter((step) => step.type === "sources").length
+  )
+  const parts = [
+    reads.length > 0 ? plural(countFiles(reads), "file", "files") : undefined,
+    searches > 0 ? plural(searches, "search", "searches") : undefined,
+    web > 0 ? plural(web, "web search", "web searches") : undefined,
+    requests > 0 ? plural(requests, "page", "pages") : undefined,
+  ].filter((part) => part !== undefined)
+  if (isLive) {
+    return reads.length === steps.length
+      ? `Reading ${parts[0]}`
+      : `Exploring ${parts.join(", ")}`
+  }
+  if (parts.length === 1) {
+    if (searches > 0) return `Ran ${parts[0]}`
+    if (web > 0) {
+      return web === 1 ? "Searched the web" : `Searched the web ${web} times`
+    }
+    if (requests > 0) return `Read ${parts[0]}`
+  }
+  return `Explored ${parts.join(", ")}`
+}
+
+/** What a sub-agent is doing now, or the last thing it said once it's done. */
+function getAgentActivity(step: ChainToolStep) {
+  const steps = step.steps ?? []
+  if (!isStepLive(step)) {
+    const said = lastOf(steps, (child) => child.type === "message")
+    if (said?.type === "message") return said.text
+    return typeof step.output === "string" ? step.output : undefined
+  }
+  const now =
+    lastOf(steps, (child) => isStepLive(child)) ?? steps.at(-1) ?? undefined
+  if (now?.type === "tool") return getToolStepTitle(now)
+  if (now?.type === "reasoning") return "Thinking"
+  return undefined
+}
+
+/** The kind of sub-agent, when it says more than "general". */
+function getAgentType(step: ChainToolStep) {
+  const type = readString(step.input, ["subagent_type", "agent_type", "agent"])
+  return type && !/^general\b/.test(type) ? type : undefined
+}
+
+/** A sub-agent by name: its type ("code-reviewer" → "Code reviewer"), or its task. */
+function getAgentName(step: ChainToolStep) {
+  const type = getAgentType(step)
+  if (type) return capitalize(type.replaceAll(/[-_]/g, " "))
+  const task = getToolStepTarget(step)
+  return task ? capitalize(task) : "Agent"
+}
+
+/** What a sub-agent named by its type was asked to do. */
+function getAgentTask(step: ChainToolStep) {
+  return getAgentType(step) ? getToolStepTarget(step) : undefined
+}
+
+/** A length in whole seconds, so a clock and the time it stops at agree. */
+function formatTurnDuration(milliseconds: number) {
+  return formatAgentDuration(
+    Math.max(1, Math.floor(Math.max(0, milliseconds) / 1000)) * 1000
+  )
+}
+
+/**
+ * The turn's own line, over its work: "Working for 7s", then "Worked for 7s"
+ * in the same place. `now` is the clock while it works; without times it says
+ * the word alone.
+ */
+function getChainTurnTitle(run: ChainRun, now?: number) {
+  const isLive = isChainRunLive(run.status)
+  const end = isLive ? now : run.endedAt
+  const elapsed =
+    run.startedAt !== undefined && end !== undefined
+      ? formatTurnDuration(end - run.startedAt)
+      : undefined
+  if (isLive) return elapsed ? `Working for ${elapsed}` : "Working"
+  if (run.status === "error") {
+    return elapsed ? `Failed after ${elapsed}` : "Failed"
+  }
+  if (run.status === "cancelled") {
+    return elapsed ? `You stopped it after ${elapsed}` : "You stopped it"
+  }
+  const verb = hasTools(run.steps) ? "Worked" : "Thought"
+  return elapsed ? `${verb} for ${elapsed}` : verb
+}
+
+/**
+ * Why a settled run ended before its answer: the message for a card, whether
+ * the model declined, and the notice that said it, which the card replaces.
+ */
+function getChainFailure(run: ChainRun): {
+  failure?: string
+  isRefused: boolean
+  noticeId?: string
+} {
+  if (isChainRunLive(run.status)) return { isRefused: false }
+  const isRefused = run.stopReason === "refusal"
+  if (run.status !== "error" && !isRefused) return { isRefused: false }
+  const notice = lastOf(
+    run.steps,
+    (step) =>
+      step.type === "notice" &&
+      (isRefused ? step.code === "refusal" : step.severity === "error")
+  )
+  const message = notice?.type === "notice" ? notice.message : undefined
+  return {
+    ...(isRefused
+      ? {}
+      : { failure: message ?? run.error?.message ?? "Something went wrong" }),
+    isRefused,
+    ...(notice ? { noticeId: notice.id } : {}),
+  }
 }
 
 type ChainHeaderTone = "default" | "warning" | "destructive"
@@ -988,7 +1515,7 @@ function formatCountdown(retryAt: number, now: number) {
  * "Waiting for your approval" while a request is open, a retry countdown, or
  * "Thinking" before the first step. Settled: how long it worked and what it
  * did ("Worked for 2m 14s" · "read 4 files, edited 1 file"), "Thought for 8s"
- * when it only thought, or how it ended: failed, stopped or declined.
+ * when it only thought, or how it ended: failed or stopped.
  */
 function getChainHeader(run: ChainRun, now?: number): ChainHeader {
   const steps = run.steps
@@ -1046,7 +1573,7 @@ function getChainHeader(run: ChainRun, now?: number): ChainHeader {
             "Thinking")
     } else if (live?.type === "tool") title = getToolStepTitle(live)
     else if (live?.type === "notice" && live.code === "compaction") {
-      title = "Compacting context"
+      title = "Compacting the conversation"
     } else if (live?.type === "message") {
       title = live.phase === "commentary" ? "Working" : "Writing"
     } else if (!live && steps.at(-1)?.type === "reasoning") title = "Thinking"
@@ -1110,6 +1637,10 @@ function getChainHeader(run: ChainRun, now?: number): ChainHeader {
 // removed and the new ones added, so a huge write never stalls a frame.
 const DIFF_CELL_LIMIT = 250_000
 
+// A turn's counts read every diff again with each delta, and a diff is a new
+// object only when it changes, so its lines are worked out once.
+const diffLines = new WeakMap<ChainDiff, FileDiffLine[] | undefined>()
+
 /**
  * A step's diff as File Diff's lines. A patch is parsed as it is; old and
  * new text (an Edit's strings, a Write's content) are compared by line,
@@ -1117,6 +1648,11 @@ const DIFF_CELL_LIMIT = 250_000
  * snippet's first line.
  */
 function getChainDiffLines(diff: ChainDiff): FileDiffLine[] | undefined {
+  if (!diffLines.has(diff)) diffLines.set(diff, readDiffLines(diff))
+  return diffLines.get(diff)
+}
+
+function readDiffLines(diff: ChainDiff): FileDiffLine[] | undefined {
   if (diff.patch !== undefined) {
     try {
       return parsePatch(diff.patch).flatMap((file) => file.lines)
@@ -1266,13 +1802,27 @@ export {
   createChainRun,
   findStep,
   flattenSteps,
+  getAgentActivity,
+  getAgentName,
+  getAgentTask,
   getChainAgentStatus,
+  getChainChanges,
   getChainDiffLines,
+  getChainFailure,
   getChainHeader,
+  getChainLines,
+  getChainLineTitle,
+  getLineSources,
+  getOnlyTool,
+  getChainTail,
+  getChainTurnTitle,
   getChainWindow,
   getMcpToolName,
   getChainWork,
+  getLatestPlan,
   getOnlyReasoning,
+  getToolStepPhrase,
+  getToolStepResult,
   getToolStepTarget,
   getToolStepTitle,
   inferToolKind,
@@ -1283,17 +1833,22 @@ export {
   countChainSteps,
   summarizeChainSteps,
   withChainTiming,
+  type ChainChanges,
   type ChainCount,
   type ChainDataStep,
   type ChainDiff,
   type ChainEvent,
+  type ChainFileChange,
+  type ChainFlowItem,
   type ChainHeader,
   type ChainHeaderTone,
+  type ChainLine,
   type ChainMediaStep,
   type ChainMessageStep,
   type ChainNarration,
   type ChainNoticeSeverity,
   type ChainNoticeStep,
+  type ChainPhrase,
   type ChainPlanStep,
   type ChainQuestion,
   type ChainReasoningStep,
@@ -1303,6 +1858,7 @@ export {
   type ChainSourcesStep,
   type ChainStep,
   type ChainStepInput,
+  type ChainTail,
   type ChainToolStep,
   type ChainTurn,
   type ChainUsage,

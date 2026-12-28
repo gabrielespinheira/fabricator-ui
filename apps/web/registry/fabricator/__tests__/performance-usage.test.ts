@@ -124,7 +124,6 @@ const LAYOUT_MOTION = new Set([
   "styles/fabricator/test-results.css",
   "styles/fabricator/toast.css",
   "styles/fabricator/todo-list.css",
-  "styles/fabricator/tool-call.css",
   "styles/fabricator/video-player.css",
 ])
 

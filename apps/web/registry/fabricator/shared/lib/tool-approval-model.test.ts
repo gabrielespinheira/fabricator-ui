@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  getToolApprovalDecidedLabel,
+  getToolApprovalScopeLabel,
+  getToolApprovalSentence,
   getToolApprovalShortcut,
 } from "./tool-approval-model"
 
@@ -10,43 +11,43 @@ const SCOPES = [
   { id: "project", label: "In this project" },
 ]
 
-describe("getToolApprovalDecidedLabel", () => {
-  it("says how it was allowed", () => {
-    expect(getToolApprovalDecidedLabel("approved", undefined, SCOPES)).toBe(
-      "Allowed once"
-    )
-    expect(
-      getToolApprovalDecidedLabel(
-        "approved",
-        { kind: "always", scope: "project" },
-        SCOPES
-      )
-    ).toBe("Always allowed in this project")
+describe("getToolApprovalSentence", () => {
+  it("says who decided, around the tool's name", () => {
+    expect(getToolApprovalSentence("approved", undefined, SCOPES)).toEqual({
+      before: "You allowed",
+    })
+    expect(getToolApprovalSentence("denied", undefined, SCOPES)).toEqual({
+      before: "You denied",
+    })
   })
 
-  it("falls back to a plain label for a scope it doesn't know", () => {
-    expect(
-      getToolApprovalDecidedLabel(
-        "approved",
-        { kind: "always", scope: "workspace" },
-        SCOPES
-      )
-    ).toBe("Always allowed")
-  })
-
-  it("says denied", () => {
-    expect(getToolApprovalDecidedLabel("denied", undefined, SCOPES)).toBe(
-      "Denied"
-    )
+  it("names the scope it is always allowed in", () => {
+    const always = (scope: string) =>
+      getToolApprovalSentence("approved", { kind: "always", scope }, SCOPES)
+    expect(always("project")).toEqual({
+      before: "Always allowed",
+      after: "in this project",
+    })
+    expect(always("workspace")).toEqual({ before: "Always allowed" })
   })
 
   it("says when nobody was asked", () => {
     const automatic = { kind: "automatic" } as const
-    expect(getToolApprovalDecidedLabel("approved", automatic, SCOPES)).toBe(
-      "Allowed automatically"
-    )
-    expect(getToolApprovalDecidedLabel("denied", automatic, SCOPES)).toBe(
-      "Denied automatically"
+    expect(getToolApprovalSentence("approved", automatic, SCOPES)).toEqual({
+      before: "Allowed",
+      after: "automatically",
+    })
+    expect(getToolApprovalSentence("denied", automatic, SCOPES)).toEqual({
+      before: "Denied",
+      after: "automatically",
+    })
+  })
+})
+
+describe("getToolApprovalScopeLabel", () => {
+  it("reads as the whole action", () => {
+    expect(getToolApprovalScopeLabel(SCOPES[1]!)).toBe(
+      "Always allow in this project"
     )
   })
 })

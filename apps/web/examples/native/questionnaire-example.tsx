@@ -11,6 +11,12 @@ import {
   ChatInputTextarea,
 } from "@/registry/native/ui/chat-input"
 import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/registry/native/ui/message"
+import {
   Questionnaire,
   QuestionnaireActions,
   type QuestionnaireAnswers,
@@ -65,29 +71,29 @@ type Question = {
 const CHAT_QUESTIONS: Question[] = [
   {
     name: "scope",
-    title: "Where should the agent start?",
+    title: "Where should I start?",
     required: true,
     choices: [
       {
         value: "api",
         label: "The API",
-        description: "Routes and validation first",
+        description: "Plans, prices and invoices first",
       },
       {
         value: "interface",
         label: "The interface",
-        description: "Screens and their states first",
+        description: "The billing screens and their states first",
       },
       {
         value: "slices",
-        label: "Vertical slices",
+        label: "Both, in small slices",
         description: "One feature end to end at a time",
       },
     ],
   },
   {
     name: "tests",
-    title: "How should it test the work?",
+    title: "How should I test it?",
     required: true,
     choices: [
       { value: "unit", label: "Unit tests" },
@@ -97,7 +103,7 @@ const CHAT_QUESTIONS: Question[] = [
   },
   {
     name: "checks",
-    title: "What should it check before it's done?",
+    title: "What should I check before handing it back?",
     multiple: true,
     required: false,
     choices: [
@@ -108,114 +114,146 @@ const CHAT_QUESTIONS: Question[] = [
   },
 ]
 
-function getLabel(name: string, value: string) {
-  const question = CHAT_QUESTIONS.find((entry) => entry.name === name)
-  return (
-    question?.choices.find((choice) => choice.value === value)?.label ?? value
-  )
+type ChatLine = { from: "user" | "agent" | "answer"; text: string }
+
+const CHAT_OPENING: ChatLine[] = [
+  { from: "user", text: "Add a billing page with plans and invoices." },
+  { from: "agent", text: "Before I start, three quick questions." },
+]
+
+/** "Where should I start? The API", or "Skipped" for a question left open. */
+function getAnswerLine(
+  question: Question,
+  answer: QuestionnaireAnswers[string] | undefined
+): ChatLine {
+  const values = Array.isArray(answer) ? answer : [answer]
+  const labels = question.choices
+    .filter((choice) => values.includes(choice.value))
+    .map((choice) => choice.label)
+  return {
+    from: "answer",
+    text: `${question.title} ${labels.join(", ") || "Skipped"}`,
+  }
 }
 
 /**
- * The agent's questions in a chat input's place: a single pick moves on, Stop
- * gives the input back, and so does the last answer.
+ * The agent's questions where the work stopped: a pick moves on, and the
+ * composer stays, so the person can answer in their own words instead.
  */
 function QuestionnaireChat() {
+  const [lines, setLines] = React.useState(CHAT_OPENING)
   const [isAsking, setAsking] = React.useState(true)
-  const [reply, setReply] = React.useState(
-    "Before I start, a few questions about the work."
-  )
-  const finish = (message: string) => {
-    setReply(message)
-    setAsking(false)
-  }
+  const [draft, setDraft] = React.useState("")
+  const say = (...next: ChatLine[]) => setLines((all) => [...all, ...next])
   return (
-    <View className="w-full gap-3">
-      <Text className="px-1 text-sm text-muted-foreground">{reply}</Text>
-      {isAsking ? (
-        <Questionnaire
-          items={CHAT_QUESTIONS}
-          shortcuts="numbers"
-          advanceOnSelect
-          accessibilityLabel="Questions from the agent"
-          className="rounded-2xl bg-surface-3 p-4 shadow-surface-3"
-          onSubmit={(answers) => {
-            const scope = answers.scope
-            const tests = answers.tests
-            const checks = answers.checks
-            finish(
-              [
-                typeof scope === "string" &&
-                  `Starting with ${getLabel("scope", scope).toLowerCase()}`,
-                typeof tests === "string" &&
-                  getLabel("tests", tests).toLowerCase(),
-                Array.isArray(checks) &&
-                  checks.length > 0 &&
-                  `checking ${checks.map((value) => getLabel("checks", value)).join(", ")}`,
-              ]
-                .filter(Boolean)
-                .join(", ") + "."
-            )
-          }}
-        >
-          <QuestionnaireHeader>
-            <QuestionnaireProgress />
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={() => finish("Stopped. Ask me anything.")}
+    <View className="w-full gap-4">
+      <View className="w-full">
+        {lines.map((line, index) =>
+          line.from === "user" ? (
+            <Message key={index} align="end" className="my-3">
+              <MessageContent>
+                <MessageBubble align="end">
+                  <MessageBubbleContent>{line.text}</MessageBubbleContent>
+                </MessageBubble>
+              </MessageContent>
+            </Message>
+          ) : (
+            <Text
+              key={index}
+              className={
+                line.from === "answer" ? "py-1 text-muted-foreground" : "py-2"
+              }
             >
-              Stop
-            </Button>
-          </QuestionnaireHeader>
-          {CHAT_QUESTIONS.map((question) => (
-            <QuestionnaireItem
-              key={question.name}
-              name={question.name}
-              multiple={question.multiple}
-              required={question.required}
-            >
-              <QuestionnaireTitle>{question.title}</QuestionnaireTitle>
-              <QuestionnaireChoices>
-                {question.choices.map((choice) => (
-                  <QuestionnaireChoice key={choice.value} value={choice.value}>
-                    <Text>{choice.label}</Text>
-                    {choice.description ? (
-                      <QuestionnaireChoiceDescription>
-                        {choice.description}
-                      </QuestionnaireChoiceDescription>
-                    ) : null}
-                  </QuestionnaireChoice>
-                ))}
-              </QuestionnaireChoices>
-            </QuestionnaireItem>
-          ))}
-          <QuestionnaireActions>
-            <QuestionnairePrevious>Back</QuestionnairePrevious>
-            <QuestionnaireSkip />
-            <QuestionnaireNext>Continue</QuestionnaireNext>
-            <QuestionnaireSubmit>Send answers</QuestionnaireSubmit>
-          </QuestionnaireActions>
-        </Questionnaire>
-      ) : (
-        <ChatInput onSubmit={() => setReply("On it.")}>
-          <ChatInputTextarea placeholder="Reply to the agent…" />
-          <ChatInputFooter>
-            <ChatInputActions>
+              {line.text}
+            </Text>
+          )
+        )}
+        {isAsking ? (
+          <Questionnaire
+            items={CHAT_QUESTIONS}
+            variant="compact"
+            advanceOnSelect
+            accessibilityLabel="Questions from the agent"
+            className="mt-1"
+            onSubmit={(answers) => {
+              say(
+                ...CHAT_QUESTIONS.map((question) =>
+                  getAnswerLine(question, answers[question.name])
+                ),
+                { from: "agent", text: "Got it. Starting now." }
+              )
+              setAsking(false)
+            }}
+          >
+            <QuestionnaireHeader>
+              <QuestionnaireProgress />
+            </QuestionnaireHeader>
+            {CHAT_QUESTIONS.map((question) => (
+              <QuestionnaireItem
+                key={question.name}
+                name={question.name}
+                multiple={question.multiple}
+                required={question.required}
+              >
+                <QuestionnaireTitle>{question.title}</QuestionnaireTitle>
+                <QuestionnaireChoices>
+                  {question.choices.map((choice) => (
+                    <QuestionnaireChoice
+                      key={choice.value}
+                      value={choice.value}
+                    >
+                      <Text>{choice.label}</Text>
+                      {choice.description ? (
+                        <QuestionnaireChoiceDescription>
+                          {choice.description}
+                        </QuestionnaireChoiceDescription>
+                      ) : null}
+                    </QuestionnaireChoice>
+                  ))}
+                </QuestionnaireChoices>
+              </QuestionnaireItem>
+            ))}
+            <QuestionnaireActions>
+              <QuestionnaireSkip size="sm" />
+              <QuestionnaireNext size="sm">Continue</QuestionnaireNext>
+              <QuestionnaireSubmit size="sm">Continue</QuestionnaireSubmit>
+            </QuestionnaireActions>
+          </Questionnaire>
+        ) : null}
+      </View>
+      <ChatInput
+        value={draft}
+        onValueChange={setDraft}
+        onSubmit={(text) => {
+          say({ from: "user", text })
+          if (!isAsking) return
+          say({ from: "agent", text: "Thanks, I'll go with that." })
+          setAsking(false)
+        }}
+      >
+        <ChatInputTextarea
+          placeholder={
+            isAsking ? "Or answer in your own words" : "Reply to the agent"
+          }
+        />
+        <ChatInputFooter>
+          <ChatInputActions>
+            {isAsking ? null : (
               <Button
                 variant="ghost"
                 size="sm"
                 onPress={() => {
-                  setReply("A few more questions before the next step.")
+                  setLines(CHAT_OPENING)
                   setAsking(true)
                 }}
               >
                 Ask again
               </Button>
-              <ChatInputSubmit />
-            </ChatInputActions>
-          </ChatInputFooter>
-        </ChatInput>
-      )}
+            )}
+            <ChatInputSubmit />
+          </ChatInputActions>
+        </ChatInputFooter>
+      </ChatInput>
     </View>
   )
 }

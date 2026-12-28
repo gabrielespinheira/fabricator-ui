@@ -1,16 +1,18 @@
 ---
 title: Chain of Thought
-description: One reply's work on a rail that narrates while the agent works and sums it up after.
+description: One reply's work as plain lines that stay where they were written, under one line that times it.
 component: true
 ---
 
 <ComponentPreview name="chain-of-thought-demo" previewClassName="h-auto" />
 
-Chain of Thought shows one reply's work as a [Trace](/docs/components/trace) that opens onto a rail. While the agent works, its header says what it's doing now ("Reading chat-input.tsx", "Waiting for your approval", "Retrying in 12s") and ticks. Once the run ends, the header sums it up: "Worked for 2m 14s", then each kind of work as Tool Call's icon and a count (read 4 files, edited 1 file, asked 1 question), with the words for screen readers and on hover. The rail folds as the answer starts, and an error keeps it open.
+Chain of Thought shows one reply's work in the order it happened. The first line times it: "Working for 7s", then "Worked for 7s", and pressing it folds the work away. Under it, each piece of work is one line that updates in place ("Reading chat-input.tsx", then "Read chat-input.tsx") and opens on its details when pressed.
 
-The rail holds every kind of step through the components that already draw it: [Reasoning](/docs/components/reasoning) for thinking, [Tool Call](/docs/components/tool-call) for calls, [File Diff](/docs/components/file-diff) for edits, [Todo List](/docs/components/todo-list) for plans, favicon chips for sources, narration between steps, notices for retries, limits and compaction, sub-agents on their own rail, and your app's own steps.
+New work is added at the end. A line that is already written never folds, shrinks or changes place by itself, so nothing moves under the reader. What the agent says reads as the reply's own text, the work around it is a step quieter, and only a failure is red.
 
-A chain reads a `run`: plain data that four pure adapters write from the AI SDK, ACP, the Claude Agent SDK and the Codex SDK. Nothing inside has to report in, so the header counts what happened from the data alone.
+Every kind of step has its line, through the components that already draw it: [Reasoning](/docs/components/reasoning) for thinking, [Tool Call](/docs/components/tool-call) for calls, [File Diff](/docs/components/file-diff) for edits, [Todo List](/docs/components/todo-list) for plans, favicon chips for sources, notices for retries, limits and compaction, one row for each sub-agent, and your app's own steps.
+
+A chain reads a `run`: plain data that four pure adapters write from the AI SDK, ACP, the Claude Agent SDK and the Codex SDK.
 
 ## Installation
 
@@ -95,28 +97,28 @@ function AssistantMessage({ message, status }) {
 }
 ```
 
-`splitChainTurn` decides where each step goes. The chain shows the work. The live plan and any media go under it, outside the fold, through `ChainOfThoughtSteps`. The text after the last step is the answer. `useChainTiming` stamps each step with the time it first shows up and the time it settles, for providers that send no times. Times a run already has win, so a reloaded thread keeps its durations.
+`splitChainTurn` decides where each step goes. The chain shows the work. Media and the steps you pin go under it, outside the fold, through `ChainOfThoughtSteps`; with `showPinned` the chain draws them where they happened instead. The text after the last step is the answer. `useChainTiming` stamps each step with the time it first shows up and the time it settles, for providers that send no times. Times a run already has win, so a reloaded thread keeps its durations.
 
 An empty run renders nothing, and a run that only thought renders as its one Reasoning line.
 
 ## Composition
 
-With `run` and no children, the chain draws its header and rail.
+With `run` and no children, the chain draws its line and its steps.
 
 ```text
 ChainOfThought              data-slot="chain-of-thought"
-├── ChainOfThoughtHeader    the story, as the fold's button; Stop while it works
-└── ChainOfThoughtContent   the rail, keeping the newest steps in view
+├── ChainOfThoughtHeader    "Worked for 7s", as the fold's button; Stop with onStop
+└── ChainOfThoughtContent   the steps, in order
     ├── Reasoning           thinking
-    ├── ChainOfThoughtMessage   narration between steps
-    ├── ToolCall            a call, with its diff, output or nested chain
+    ├── ChainOfThoughtMessage   what the agent says between steps
+    ├── ToolCall            a call, with its diff, output or nested steps
     ├── TodoList            a plan
     ├── ChainOfThoughtSources   a search and its favicon chips
     ├── ChainOfThoughtImage     an image the agent made or found
     └── ChainOfThoughtNotice    a retry, a limit, compaction or an error
 ```
 
-Compose it by hand for work that isn't a provider's run. The chain then reads its own `status`, `startedAt` and `endedAt` for the title, and takes the counts as `description`.
+Compose it by hand for work that isn't a provider's run. The chain then reads its own `status`, `startedAt` and `endedAt` for its line, and takes a few more words as `description`.
 
 ```tsx
 <ChainOfThought status={status} startedAt={startedAt} endedAt={endedAt}>
@@ -201,7 +203,7 @@ Gemini and Grok reach the chain through the AI SDK for their model APIs, or ACP 
 | Implementation plan     | A plan step with `markdown`, and your Proceed action beside the chain |
 | Task list               | A plan step with `entries`                                            |
 | Code diff               | A tool step with `kind: "edit"` and `diffs`                           |
-| Screenshot or recording | A media step, pinned under the chain                                  |
+| Screenshot or recording | A media step, outside the fold                                        |
 | Walkthrough             | The answer: a message step after the last step                        |
 
 ```ts
@@ -242,13 +244,13 @@ Any stream maps to `ChainEvent`s: `run-start`, `step-start` (with `parentId` to 
 
 ### States
 
-Before the first event, waiting for approval, done with tools and a failure, done after only thinking, failed, stopped, and reloaded without its times.
+Before the first event, waiting for approval, done with tools and a failure, done after only thinking, failed, stopped, and reloaded without its times. A run that has ended starts folded when the page loads.
 
 <ComponentPreview name="chain-of-thought-states" previewClassName="h-auto" />
 
 ### Tools
 
-Reads, a search, a web search, an MCP call, an edit with its diff, a failed command and its rerun.
+Reads, a search, a web search, an MCP call, an edit with its diff, a failed command and its rerun. Reads and searches next to each other share one line: "Explored 2 files, 1 search".
 
 <ComponentPreview name="chain-of-thought-tools" previewClassName="h-auto" />
 
@@ -260,7 +262,7 @@ A search shows its sources as favicon chips that open in a new tab.
 
 ### Plan and approval
 
-The live plan sits under the chain. A call that needs permission holds the chain open and says so in the header. Pass `onApprove` and `onDeny` to answer it on the rail; inside a Thread, the composer asks instead.
+A plan is one line, "Planned 4 steps", that opens on its list. A call that needs permission asks at the end of the work, as a [Tool Approval](/docs/components/tool-approval) card, when you pass `onApprove` and `onDeny`. A [Thread](/docs/components/thread) shows the plan over its composer and draws the card itself, so it passes `hidePlan` and `request`.
 
 <ComponentPreview
   name="chain-of-thought-plan-approval"
@@ -269,7 +271,7 @@ The live plan sits under the chain. A call that needs permission holds the chain
 
 ### Sub-agents
 
-An agent call's body is its own rail, with its own steps.
+Each agent is one row: its name, what it's doing now, and its time. Pressing it opens its own steps.
 
 <ComponentPreview
   name="chain-of-thought-sub-agents"
@@ -278,13 +280,13 @@ An agent call's body is its own rail, with its own steps.
 
 ### Errors
 
-An automatic retry counts down, compaction shimmers until it's done, a failed step stays open with Retry while the run goes on, and a failed run ends in a notice with Retry.
+An automatic retry counts down on its own line, and compaction shimmers until it's done. A step that failed is one line with a red word, and the run goes on. A failure that ends the run is a small card with Retry.
 
 <ComponentPreview name="chain-of-thought-errors" previewClassName="h-auto" />
 
 ### Composed by hand
 
-A chain for work that isn't a provider's run: the steps are the app's, and the header's words come from `status`, the times and `description`.
+A chain for work that isn't a provider's run: the steps are the app's, and the first line's words come from `status`, the times and `description`.
 
 <ComponentPreview name="chain-of-thought-composed" previewClassName="h-auto" />
 
@@ -299,7 +301,7 @@ A chain for work that isn't a provider's run: the steps are the app's, and the h
 
 ### Interleaved
 
-With `narration: "interleaved"`, `splitChainTurn` keeps the agent's text in the reply between stretches of work, each its own chain. The default, `"inside"`, puts text that more work follows on the rail as narration.
+What the agent says between steps reads in order either way. With `narration="interleaved"` it stays in the reply when the work folds; the default, `"inside"`, folds it too. `splitChainTurn(run, { narration: "interleaved" })` also returns the `segments`, for a reply that draws each stretch of work as its own chain.
 
 <ComponentPreview
   name="chain-of-thought-interleaved"
@@ -308,12 +310,12 @@ With `narration: "interleaved"`, `splitChainTurn` keeps the agent's text in the 
 
 ## Motion
 
-- The header and the running step shimmer (`motion-shimmer`) while the agent works, and the clock ticks once a second.
-- A running step is one line. Its body opens by itself only when it asks you something or fails, so the rail never opens and folds back call after call; open any step to see its input and output. Reasoning on the rail stays folded too, since the header already shows the thinking's title.
-- The rail opens when work starts and folds on the disclosure timing when the answer starts or the run succeeds. Each new state mark pops into the icon slot.
-- While the run works, the rail keeps its newest `liveEdge` steps in view. Its height eases to each new height on the lead spring, a new row fades in, and rows the window moves slide up rather than jump, so nothing below the chain lurches.
+- The running step shimmers (`motion-shimmer`), and the clock on the first line ticks once a second. Nothing else moves while the agent works.
+- A new line fades in at the end, in its place. A step never opens or closes by itself, so the page never grows and shrinks call after call.
+- Opening a line shows its body at once and fades it in; the line you pressed stays where it is.
+- The work stays open when the run ends. In a Thread it folds only after the next message, once it has scrolled out of sight.
 
-Reduce Motion stills the shimmer, the pop and the glide, and opens and folds at once.
+Reduce Motion stills the shimmer and the fades.
 
 ## API Reference
 
@@ -329,21 +331,33 @@ Reduce Motion stills the shimmer, the pop and the glide, and opens and folds at 
 | `open`               | `boolean`                       |             |
 | `defaultOpen`        | `boolean`                       | live        |
 | `onOpenChange`       | `(open: boolean) => void`       |             |
-| `collapseOnComplete` | `boolean`                       | `true`      |
-| `liveEdge`           | `number`                        | `3`         |
+| `collapseOnComplete` | `boolean`                       | `false`     |
+| `collapseOffscreen`  | `boolean`                       | `false`     |
+| `liveEdge`           | `number`                        |             |
 | `keepMounted`        | `boolean`                       | `false`     |
 | `narration`          | `"inside" \| "interleaved"`     | `"inside"`  |
 | `isPinned`           | `(step: ChainStep) => boolean`  |             |
+| `showPinned`         | `boolean`                       | `false`     |
+| `hidePlan`           | `boolean`                       | `false`     |
+| `expectWork`         | `boolean`                       | `false`     |
+| `request`            | `ReactNode`                     |             |
 | `renderStep`         | `(step, render) => ReactNode`   |             |
 | `components`         | `ChatComponentItem[]`           |             |
 | `onApprove`          | `(step: ChainToolStep) => void` |             |
 | `onDeny`             | `(step: ChainToolStep) => void` |             |
 | `onRetry`            | `(step?: ChainStep) => void`    |             |
+| `onEdit`             | `() => void`                    |             |
 | `onStop`             | `() => void`                    |             |
 
-`components` draws matching calls as your app's own UI ([Chat Component](/docs/components/chat-component)): a `step` component on the rail, a `pinned` one as a line on the rail and the component itself in `ChainOfThoughtSteps` under the chain. A pinned call keeps its line where it happened.
+`components` draws matching calls as your app's own UI ([Chat Component](/docs/components/chat-component)): a `step` component among the work, a `pinned` one as a line there and the component itself in `ChainOfThoughtSteps` under the chain, or in the line's place with `showPinned`.
 
-`status`, `startedAt` and `endedAt` are for a chain composed by hand; with `run` they come from it. `answering` folds the chain as the answer starts, and with `run` it's read from it. A folded body unmounts once the fold has played, unless `keepMounted`; a step's open state survives that.
+- `collapseOnComplete` folds the work as the answer starts or the run succeeds, which moves the page under the reader. `collapseOffscreen` folds settled work only once it is out of sight.
+- `liveEdge` shows only that many of the newest lines while the run works, with a button for the earlier ones. Without it every line stays.
+- `expectWork` is for agents that always use tools: "Working" is there from the first moment. Without it a reply starts as "Thinking", and the line takes that place when the first tool runs.
+- `request` draws at the end of the work, outside the fold: the approval or question the run waits on. `hidePlan` leaves out a plan you show elsewhere.
+- `onEdit` offers "Edit your message" when a provider refuses the request.
+
+`status`, `startedAt` and `endedAt` are for a chain composed by hand; with `run` they come from it. `answering` is for `collapseOnComplete`, and with `run` it's read from it. A folded body unmounts, unless `keepMounted`; a step's open state survives that.
 
 ### ChainOfThoughtHeader
 
@@ -354,11 +368,11 @@ Reduce Motion stills the shimmer, the pop and the glide, and opens and folds at 
 | `icon`        | `ReactNode` |         |
 | `actions`     | `ReactNode` |         |
 
-Trace parts as children replace the line.
+Children replace the words. There is no icon by default, and `actions` go after the line.
 
 ### ChainOfThoughtContent
 
-The rail. With `run` it renders the steps; composed by hand, its children. Either way it windows them to the live edge while the run works.
+The steps. With `run` it renders them; composed by hand, its children. With `liveEdge` it shows only the newest while the run works.
 
 ### ChainOfThoughtSteps
 
@@ -366,11 +380,11 @@ The rail. With `run` it renders the steps; composed by hand, its children. Eithe
 | ------- | ---------------------- | ------- |
 | `steps` | `readonly ChainStep[]` |         |
 
-Steps as components outside a chain's fold: the pinned plan and media.
+Steps as components outside a chain's fold: media and the ones you pin.
 
 ### ChainOfThoughtMessage
 
-Narration as Markdown. Pass the text as children, or a message `step`.
+What the agent says between steps, as Markdown in the reply's own text. Pass the text as children, or a message `step`.
 
 ### ChainOfThoughtSources and ChainOfThoughtSource
 
@@ -410,4 +424,4 @@ The picture fills a 16:9 frame, which is there before it loads. Pressing it open
 
 ## Accessibility
 
-The header is a button with `aria-expanded` that controls the rail, a region named by the header. Its words say the state ("Waiting for your approval", "Failed after 42s"), so nothing relies on the shimmer, the mark or the colour. Each step keeps its own component's semantics: Reasoning and Tool Call are disclosures, sources are links that say they open a new tab, and Stop and Retry are labelled buttons. Focus inside a body that folds moves to its header.
+The first line is a button with `aria-expanded` that controls the steps, a region named by it. Its words say the state ("Working for 7s", "Failed after 42s", "You stopped it after 9s"), and a failed step says "failed", so nothing relies on the shimmer or the colour. Each step keeps its own component's semantics: Reasoning and Tool Call are disclosures, sources are links that say they open a new tab, and Stop and Retry are labelled buttons. Focus inside a body that folds moves to its header.

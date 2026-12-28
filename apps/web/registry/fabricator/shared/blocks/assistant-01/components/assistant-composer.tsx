@@ -50,7 +50,7 @@ export function AssistantComposer({
   apiRef?: React.Ref<ChatInputApi>
   settings: AssistantModelSettings
   onSettingsChange: (settings: AssistantModelSettings) => void
-  placeholder: readonly string[]
+  placeholder: string | readonly string[]
   autoFocus?: boolean
 }) {
   const files = useChatInputAttachments()

@@ -8,7 +8,6 @@ import {
   getToolStepTitle,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import {
-  getReplySources,
   getThreadMessageText,
   getThreadPath,
   type ThreadNode,
@@ -30,14 +29,8 @@ export type AssistantSignIn = {
   service: string
   /** What the reply couldn't open: "Gartner's SaaS growth report". */
   title: string
-  /** Why: "Needs a sign-in". */
+  /** Why, after the title: "needs a sign-in". */
   detail: string
-}
-
-export type AssistantSource = {
-  title: string
-  domain: string
-  url: string
 }
 
 export type AssistantChat = {
@@ -71,30 +64,6 @@ function getArtifactSteps(message: ThreadNode) {
 /** The artifacts of a conversation, oldest first. */
 export function getChatArtifacts(messages: readonly ThreadNode[]) {
   return messages.flatMap(getArtifactSteps)
-}
-
-function getDomain(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "")
-  } catch {
-    return url
-  }
-}
-
-/** The pages a reply used, each once, with the site they came from. */
-export function getAssistantSources(message: ThreadNode): AssistantSource[] {
-  if (message.role !== "assistant") return []
-  return getReplySources(message.run).flatMap((source) =>
-    source.url
-      ? [
-          {
-            title: source.title,
-            domain: getDomain(source.url),
-            url: source.url,
-          },
-        ]
-      : []
-  )
 }
 
 /** A reply cut into words, each with the spacing after it, to stream. */

@@ -49,7 +49,7 @@ export function Chat() {
 }
 ```
 
-Thread then covers what a chat needs past the first message: versions for Retry and Edit, a queue for messages sent during a reply, approvals in the composer's place, Stop and resuming a stream. [Thread's page](/docs/components/thread#useaisdkthread) maps each of its actions to `useChat`.
+Thread then covers what a chat needs past the first message: versions for Retry and Edit, a queue for messages sent during a reply, approvals in the reply, Stop and resuming a stream. [Thread's page](/docs/components/thread#useaisdkthread) maps each of its actions to `useChat`.
 
 ## How a message shows
 
@@ -85,13 +85,13 @@ The types import nothing, so the package takes no dependency for them. The [agen
 
 ## Approvals
 
-A tool that needs permission arrives as `approval-requested`. Thread shows [Tool Approval](/docs/components/tool-approval) in the composer's place, and the answer goes back through `addToolApprovalResponse`, with the reason when the person denies with one. Pass `sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses` to `useChat` so the answer continues the turn on its own; `useAgentChat` does.
+A tool that needs permission arrives as `approval-requested`. Thread shows [Tool Approval](/docs/components/tool-approval) at the end of the reply, and the answer goes back through `addToolApprovalResponse`, with the reason when the person denies with one or types what to do instead. Pass `sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses` to `useChat` so the answer continues the turn on its own; `useAgentChat` does.
 
 ## Stop and the queue
 
 Stop calls `useChat`'s `stop()`, which ends the request. For an agent, that's not enough: the agent would keep working. `useAgentChat`'s transport also asks the runtime to stop the agent's turn. The runtime ends the stopped turn with `finishReason: "abort"` in its metadata, so Chain of Thought shows the run as Stopped and the call it cut off as cancelled, not failed.
 
-A message sent while a reply runs waits in Thread's queue above the composer, where it can be edited, removed or sent now. Send now stops the reply and sends it.
+A message sent while a reply runs waits in Thread's queue. The line over the composer counts it, and its list edits, removes or sends it now. Send now stops the reply and sends it.
 
 ## React Native
 

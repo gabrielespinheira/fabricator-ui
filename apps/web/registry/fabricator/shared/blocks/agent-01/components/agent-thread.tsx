@@ -2,16 +2,15 @@
 
 import * as React from "react"
 
+import { AgentReview } from "@/registry/bases/__base__/blocks/agent-01/components/agent-review"
 import {
-  type AgentTestSuite,
-  TEST_RESULTS_STEP,
-} from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
-import { defineChatComponent } from "@/registry/bases/__base__/lib/chat-component-model"
+  type ChainChanges,
+  getChainChanges,
+} from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import { type ThreadController } from "@/registry/bases/__base__/lib/thread-model"
-import { type ChatComponentProps } from "@/registry/bases/__base__/ui/chat-component"
-import { TestResults } from "@/registry/bases/__base__/ui/test-results"
 import {
   Thread,
+  type ThreadActivitySection,
   ThreadComposer,
   ThreadEmpty,
   ThreadMessages,
@@ -20,39 +19,13 @@ import {
   useThreadComposer,
 } from "@/registry/bases/__base__/ui/thread"
 
-// The session's conversation. Thread draws each reply's chain (the plan,
-// reads, the diff, terminal output, the sub-agent on its own rail) and its
-// answer, asks for approvals in the composer's place and queues what the
-// person sends while the agent works. The block adds one step of its own:
-// the test run's results, on the chain's rail.
+// The session's conversation. Thread writes each reply as it works (what the
+// agent says, a line per piece of work, then the answer), asks for approvals
+// in place, and keeps what is happening now on one line over the composer.
 
-type TestRun = { suites?: AgentTestSuite[]; duration?: number }
-
-const testResults = defineChatComponent({
-  name: TEST_RESULTS_STEP,
-  title: "Test results",
-  // The card carries the counts, so its line on the rail is just the name.
-  placement: "step",
-})
-
-function AgentTestResults({ input, status }: ChatComponentProps) {
-  const { suites = [], duration } = input as TestRun
-  const isRunning = status === "running" || status === "pending"
-  const current = suites
-    .flatMap((suite) => suite.tests)
-    .find((test) => test.status === "running")
-  return (
-    <TestResults
-      suites={suites}
-      status={isRunning ? "running" : "complete"}
-      duration={duration}
-      currentTest={current?.name}
-      collapseOnComplete={false}
-    />
-  )
-}
-
-const COMPONENTS = [testResults.render(AgentTestResults)]
+// The line is reserved from the start of a reply, so a plan that arrives
+// doesn't move the composer.
+const CHAIN = { expectWork: true }
 
 const SUGGESTIONS = [
   "Drafts vanish when a file upload fails. Fix it and add a test.",
@@ -75,7 +48,7 @@ export function AgentThread({
   controller,
   repository,
   isOpening,
-  trays,
+  activity,
   composer,
 }: {
   controller: ThreadController
@@ -83,18 +56,27 @@ export function AgentThread({
   repository: string
   /** The session opens on a prompt about to be sent, so nothing greets. */
   isOpening: boolean
-  /** The goal and background task trays, furthest back first. */
-  trays: React.ReactNode
+  /** The goal and the commands left running, for the line over the composer. */
+  activity: readonly ThreadActivitySection[]
   composer: (thread: ThreadComposerProps) => React.ReactNode
 }) {
+  // Kept while the sheet closes, so it doesn't empty on its way out.
+  const [review, setReview] = React.useState<ChainChanges>()
+  const [isReviewing, setReviewing] = React.useState(false)
+
   return (
     <Thread
       controller={controller}
-      components={COMPONENTS}
+      chain={CHAIN}
+      onReview={(message) => {
+        if (message.role !== "assistant") return
+        setReview(getChainChanges(message.run.steps))
+        setReviewing(true)
+      }}
       scrollPosition="end"
       className="[--thread-surface:var(--color-background)]"
     >
-      <ThreadViewport className="max-w-(--agent-column) gap-(--density-gap-24) px-(--agent-gutter) pt-(--density-gap-24)">
+      <ThreadViewport className="max-w-(--agent-column) px-(--agent-gutter) pt-(--density-gap-24)">
         {isOpening ? null : (
           <ThreadEmpty>
             <h2 className="text-center font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) weight-semibold">
@@ -107,11 +89,18 @@ export function AgentThread({
         <ThreadMessages />
       </ThreadViewport>
       <ThreadComposer
-        trays={trays}
+        activity={activity}
         className="max-w-(--agent-column) px-(--agent-gutter)"
       >
         <AgentThreadComposer>{composer}</AgentThreadComposer>
       </ThreadComposer>
+      {review ? (
+        <AgentReview
+          changes={review}
+          isOpen={isReviewing}
+          onOpenChange={setReviewing}
+        />
+      ) : null}
     </Thread>
   )
 }

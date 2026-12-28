@@ -42,12 +42,13 @@ describe("code type", () => {
     const rules = readRules("fabricator")
     const code = rules.filter(({ classes }) => classes.includes("type-code"))
     expect(code.map(({ name }) => name).sort()).toEqual([
+      "cn-chain-of-thought-request-target",
       "cn-code-editor-scroller",
       "cn-editor-code-pre",
       "cn-file-diff-content",
       "cn-markdown-raw-block",
       "cn-syntax-highlight-content",
-      "cn-tool-approval-parameter-value",
+      "cn-tool-approval-tool",
       "cn-tool-call-argument-value",
     ])
     for (const { name, classes } of code) {
@@ -71,7 +72,7 @@ describe("code type", () => {
       "cn-file-diff-content-text",
       "cn-markdown-raw-block-text",
       "cn-syntax-highlight-content-text",
-      "cn-tool-approval-parameter-value",
+      "cn-tool-approval-tool",
       "cn-tool-call-argument-value",
     ]) {
       const classes = rules.find((rule) => rule.name === name)?.classes ?? []

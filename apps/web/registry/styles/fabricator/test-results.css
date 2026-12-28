@@ -197,3 +197,34 @@
 .cn-test-results-empty-message {
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
+
+/* In a reply: one line, no surface, like a tool call. What it opens onto
+     starts where the words do. */
+.cn-test-results-line {
+  @apply min-w-0 text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-test-results-line-body {
+  @apply gap-(--density-12) pt-(--density-4) pb-(--density-8) text-muted-foreground;
+}
+
+.cn-test-results-failures {
+  @apply gap-(--density-12) [&>li]:gap-(--density-4);
+}
+
+.cn-test-results-passed {
+  @apply gap-(--density-4);
+}
+
+/* The test's name, then the file and line it broke on, in code. */
+.cn-test-failure-name {
+  @apply gap-(--density-8) text-foreground;
+}
+
+.cn-test-failure-location {
+  @apply rounded-(--radius-mark) font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none code-fit focus-visible:ring-1 focus-visible:ring-ring [button]:cursor-pointer [button]:hover:text-foreground;
+}
+
+.cn-test-results-actions {
+  @apply gap-(--density-4);
+}

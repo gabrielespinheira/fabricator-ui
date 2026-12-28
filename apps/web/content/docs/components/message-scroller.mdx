@@ -16,7 +16,7 @@ It follows a few rules:
 
 - **The reader moves the view.** Scrolling, keyboard scrolling, dragging the scrollbar or jumping to a message all release it, and new content arrives below without pulling them down.
 - **A new turn starts near the top.** The message that starts a turn settles near the top with a slice of the previous one above it, and the reply grows into the space below.
-- **Nothing moves when layout changes.** Older messages loaded above, images that load and Markdown that expands keep the row the reader is looking at in place.
+- **Nothing moves when layout changes.** Older messages loaded above, images that load and Markdown that expands keep the row the reader is looking at in place. Opening a fold pauses following, so it grows below the line that was pressed.
 - **What's out of view is visible.** The jump button appears when there's more below and counts the new messages.
 
 ## Installation

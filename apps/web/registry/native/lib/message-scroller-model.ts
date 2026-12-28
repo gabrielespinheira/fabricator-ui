@@ -78,3 +78,25 @@ export function createScrollerStore<TValue>(
     },
   }
 }
+
+/**
+ * The offset that keeps the row someone pressed where it is after its body
+ * opened or folded. The list is inverted, so what grows under a row pushes the
+ * row up unless the offset grows with it.
+ */
+export function getHeldOffset({
+  offset,
+  contentSize,
+  nextContentSize,
+  viewportSize,
+}: {
+  /** The offset and the content's size at the press. */
+  offset: number
+  contentSize: number
+  nextContentSize: number
+  viewportSize: number
+}) {
+  const room = Math.max(0, nextContentSize - viewportSize)
+  const held = offset + nextContentSize - Math.max(contentSize, viewportSize)
+  return Math.min(room, Math.max(0, held))
+}

@@ -204,3 +204,47 @@
 .cn-test-results-empty-message {
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
+
+/* In a reply: one line, no surface, like a tool call. What it opens onto
+     starts where the words do. */
+.cn-test-results-line {
+  @apply w-full min-w-0;
+}
+
+.cn-test-results-line-body {
+  @apply gap-(--density-12) pt-(--density-4) pb-(--density-8);
+}
+
+.cn-test-results-failures {
+  @apply gap-(--density-12);
+}
+
+.cn-test-results-passed {
+  @apply gap-(--density-4);
+}
+
+.cn-test-results-passed-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-test-failure {
+  @apply gap-(--density-4);
+}
+
+/* The test's name, then the file and line it broke on, in code. A phone is
+     narrow, so the place sits under the name. */
+.cn-test-failure-name {
+  @apply gap-(--density-2);
+}
+
+.cn-test-failure-name-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+.cn-test-failure-location {
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-test-results-actions {
+  @apply gap-(--density-4);
+}

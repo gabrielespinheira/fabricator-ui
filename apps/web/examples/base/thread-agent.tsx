@@ -11,7 +11,7 @@ import {
 import { Thread } from "@/styles/base-fabricator/ui/thread"
 
 // A coding agent on a clock: it reads, searches, edits with a diff, asks to
-// run the tests in the composer, streams their output, then answers.
+// run the tests, streams their output, then answers.
 type Update = (change: (run: ChainRun, now: number) => ChainRun) => void
 
 function wait(ms: number, signal: AbortSignal) {

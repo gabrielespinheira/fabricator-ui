@@ -1,6 +1,6 @@
 ---
 title: Unreleased
-description: Canvas builds workflows, diagrams, whiteboards and wireframes, alone, with an agent or with other people. Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+description: Canvas builds workflows, diagrams, whiteboards and wireframes, alone, with an agent or with other people. AI chat is redrawn, and a reply no longer moves what is already on screen. Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
   - agent-chat
   - canvas-agent
@@ -42,9 +42,18 @@ updated:
   - /docs/components/event-calendar
   - mcp-app
   - tool-approval
+  - tool-call
   - thread
   - chain-of-thought
+  - reasoning
+  - todo-list
+  - test-results
+  - questionnaire
+  - artifact
+  - chat-component
+  - chat-input
   - message
+  - message-scroller
   - /docs/foundations/colors
   - /docs/foundations/density
   - /docs/foundations/motion
@@ -74,7 +83,7 @@ return <AgentChat controller={controller} />
 
 - **On the user's own plan.** Each agent uses the login its user made in the agent's own CLI. Nothing asks for a password or a token, and an agent that isn't signed in names the command that signs it in.
 - **Five agents out of the box.** Claude Code, Codex, Antigravity, Grok Build and Cursor, through the AI SDK's harnesses and the Agent Client Protocol. Any other ACP agent is one preset.
-- **Everything the agent does, as it does it.** Reasoning, reads, edits with their diffs, commands, the plan and the answer stream into the Thread. Approvals take the composer's place, and Stop stops the agent, not just the reply.
+- **Everything the agent does, as it does it.** Reasoning, reads, edits with their diffs, commands, the plan and the answer stream into the Thread. Approvals wait at the end of the reply, and Stop stops the agent, not just the reply.
 - **What the session offers.** The agent's slash commands in the composer, a context meter that fills as the agent's window does, and a settings button for the agent and how far it may go without asking.
 - **Local by design.** The runtime listens on loopback, answers only this machine's names and refuses other sites before anything runs. It starts in Electron's main process, a terminal or a route of your own.
 - **Survives a reload.** The runtime saves the chat with the message before the reply and keeps the turn running, so a reload picks the reply up where it is. An agent's first start, which installs it, says so while it waits.
@@ -321,6 +330,24 @@ import { Emoji } from "@fabricator-ui/icons/emoji"
 - **Search.** `searchEmojis` in `@fabricator-ui/icons/catalog` finds emoji by name, keyword or character. The [icon gallery](/icons?set=emoji) has an Emoji tab with the whole set to search, preview, copy and download.
 - **In blocks.** `messenger-01`, `sidebar-10` and `sidebar-15` draw their emoji with `Emoji`, on the web and React Native.
 
+## AI chat, redrawn
+
+A reply grows at its end and nowhere else. Lines that are already written no longer fold, shrink or change places while you read, on the web and React Native.
+
+- **The work stays open.** "Working for 7s" becomes "Worked for 7s" and nothing closes under you. The work folds once the next message is sent.
+- **One line per piece of work.** Steps lost their rail, icons and timers. The line in progress shimmers, a line opens on press, and red means it failed. A step that failed and was then redone stays grey.
+- **The agent's words come first.** What it says between steps is plain text in the reply, and stays when the work folds. Thinking shorter than two seconds isn't shown, and hidden thinking says "Hidden by the provider".
+- **One line over the composer.** It shows the plan's current task with "2 of 5", or that a request waits, and opens a list with the plan, the queue and your own sections. See [What's happening now](/docs/components/thread#whats-happening-now).
+- **Approvals and questions wait where the work stopped.** They're small cards at the end of the reply, and the composer stays: type to say what to do instead, or to answer in your own words. Once answered, each is one line.
+- **Changes at the end.** A reply that edited files ends with "3 files changed +61 −14", and Thread's `onReview` adds a Review button.
+- **Artifacts keep one size.** Queued, working, failed and done are the same box, with the state in its middle. A picture or a film has no card around it.
+- **Opening a step pauses following,** so it grows below the line you pressed.
+- **Copy, Retry and Edit** show on touch screens without a hover, on every reply.
+
+The blocks `agent-01`, `studio-01`, `copilot-01` and `assistant-01` use all of it. New props: Test Results' `variant="line"` and `command`, Questionnaire's `variant="compact"`, Tool Approval's `holdLabel`, Artifact's `variant`, Thread's `onReview` and `chain.expectWork`, ThreadComposer's `activity`, and `useThreadPlaceholder`. On React Native, Chat Input no longer cuts the bottom off its placeholder.
+
+What changed in the defaults is under [Breaking changes](#breaking-changes).
+
 ## Updated components
 
 ### Rich Text Editor
@@ -333,7 +360,7 @@ The `/` menu and the handles are parts you add, on the web; existing editors loo
 
 ### Tool Approval
 
-Deny can ask why. With `askReason`, Deny opens a field first, and `onDeny` gets what the person typed; the answered line shows it as a quote. `decision={{ kind: "automatic" }}` says "Allowed automatically" for a call the agent's mode allowed without asking. In a narrow card the status badge moves under the title, so the title keeps whole words instead of breaking inside one. On the web and React Native. See [Tool Approval](/docs/components/tool-approval).
+Deny can ask why. With `askReason`, Deny opens a field first, and `onDeny` gets what the person typed; the answered line shows it as a quote. `decision={{ kind: "automatic" }}` says "Allowed automatically" for a call the agent's mode allowed without asking. On the web and React Native. See [Tool Approval](/docs/components/tool-approval).
 
 ### Thread
 
@@ -408,7 +435,7 @@ The mark behind the chosen button slides to the next one. It used to stay hidden
 A wait no longer changes the size of any component, on the web and React Native. What moved, and what it does now:
 
 - **Charts** hold their legend and list from `config` before the first data, and a skeleton fills the plot. A Donut Chart used to grow 96px when its data arrived, and an Instrument Dial appeared out of nothing. Status Bar and Heat Calendar keep the lines under them.
-- **Tool Approval** keeps its size on a phone while it approves. "Approving" is shorter than "Needs approval", so the title took one line fewer and the card shrank under the press.
+- **Tool Approval** keeps its size on a phone while it approves. The card used to shrink under the press.
 - **Buttons inside components** keep their width: Allow once in Tool Approval, "Load earlier messages", Load more in Kanban, and Bottom Nav actions. Kanban's Add button stays in the header while a page of cards loads.
 - **Context Window, Citation and Todo List** open at the size of what they are waiting for. Context Window used to double in height.
 - **Tab Strip** shows loading and errors in the icon's place, or after the title when a tab has no icon.
@@ -623,6 +650,21 @@ A desktop app the CLI creates with Tauri lets the page have drag and drop, so dr
 - `lib/bot-face-motion` drops `getBotFaceTarget`, `stepBotFacePlayback`, `BotFacePlayback`, `getBotFaceBlinkOpening`, `getBotFaceEyeContours`, `getBotFaceEyeGeometry`, `getBotFaceEyePath`, `BOT_FACE_GAZE_TRAVEL` and `BOT_FACE_MAX_TILT`. `createBotFaceMotion` and `stepBotFaceMotion` take other arguments, and `drawBotFace` turns a motion into paths.
 - `lib/bot-face-model` drops `getBotFaceIdleGaze` and `getBotFaceBlink`. The motion looks about and blinks on its own.
 - `lib/bot-face-eye-morph` drops `getBotFaceMorphedEyePath`, and works on contours in place of paths.
+
+**AI chat has new defaults.** Component names, props and exports stay the same. What draws differently, and how to get the old behaviour:
+
+| Component         | Now                                                         | Before                                         |
+| ----------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| Chain of Thought  | Stays open when the run ends                                | `collapseOnComplete`                           |
+| Chain of Thought  | Shows every step while it works                             | `liveEdge={3}`                                 |
+| Tool Call         | Starts closed, and opens on press                           | `defaultOpen`                                  |
+| Thread            | Approvals and questions wait at the end of the reply        | `approvals="composer"`                         |
+| Thread            | What the agent says between steps stays when the work folds | `chain={{ narration: "inside" }}`              |
+| Thread's composer | Queued messages are in the list the line over it opens      | `ThreadComposer`'s `trays`, or `<ThreadQueue>` |
+
+Some parts are no longer drawn, so styles or tests that look for these `data-slot`s find nothing: `chain-of-thought-count`, `chain-of-thought-counts`, `tool-approval-icon`, `tool-approval-always` and `tool-call-stop-space`. `artifact-icon` no longer sets `data-mark`.
+
+Two helpers are gone, which matters only if you import from these files yourself: `getToolApprovalDecidedLabel` in `lib/tool-approval-model` (use `getToolApprovalSentence`) and `shouldReleaseReplySpace` in `lib/message-scroller-controls-model`.
 
 **Canvas's internal files moved.** Everything the docs name still comes from `canvas`. This matters only if you import from `canvas-context`, `canvas-edge` or `canvas-commands` yourself: `CanvasStateContext`, `CanvasContextValue`, `CanvasEdgeMarkers`, `CanvasEdgeExtras`, `CanvasCommandDialog`, `getMarkerId` and `getNodeName` are gone. Read the graph with `useCanvas` instead.
 

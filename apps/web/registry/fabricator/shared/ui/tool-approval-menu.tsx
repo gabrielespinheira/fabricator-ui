@@ -1,21 +1,22 @@
 "use client"
 
-// Tool Approval's part that differs by base: the scope menu on the Always
-// allow split button. Tool Approval describes the scopes as data; this file
-// draws the menu with the base's own parts.
+// Tool Approval's part that differs by base: the menu joined to Allow once,
+// with the ways to always allow. Tool Approval describes the scopes as data;
+// this file draws the menu with the base's own parts.
 import * as React from "react"
 
+import {
+  getToolApprovalScopeLabel,
+  type ToolApprovalScope,
+} from "@/registry/bases/__base__/lib/tool-approval-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/registry/bases/__base__/ui/dropdown-menu"
-
-type ToolApprovalScope = { id: string; label: string }
 
 type ToolApprovalScopeMenuProps = {
   scopes: readonly ToolApprovalScope[]
@@ -38,7 +39,6 @@ function ToolApprovalScopeMenu({
       <DropdownMenuTrigger
         render={
           <Button
-            variant="secondary"
             size="icon-sm"
             aria-label={label}
             disabled={disabled}
@@ -48,12 +48,11 @@ function ToolApprovalScopeMenu({
       >
         {children}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="start" className="w-auto">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Always allow</DropdownMenuLabel>
           {scopes.map((scope) => (
             <DropdownMenuItem key={scope.id} onClick={() => onSelect(scope.id)}>
-              {scope.label}
+              {getToolApprovalScopeLabel(scope)}
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>

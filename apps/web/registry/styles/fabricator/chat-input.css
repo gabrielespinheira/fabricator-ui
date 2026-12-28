@@ -192,13 +192,13 @@
 }
 
 .cn-chat-input-submit-spinner {
-  @apply size-(--density-icon-16) scale-60 opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-feedback ease-feedback group-data-[state=busy]/chat-input-submit:scale-100 group-data-[state=busy]/chat-input-submit:opacity-100 group-data-[state=busy]/chat-input-submit:blur-none group-data-[state=stop]/chat-input-submit:scale-100 group-data-[state=stop]/chat-input-submit:opacity-100 group-data-[state=stop]/chat-input-submit:blur-none group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:scale-60 group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:opacity-0 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:scale-60 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:opacity-0 motion-reduce:scale-100 motion-reduce:blur-none;
+  @apply size-(--density-icon-16) scale-60 opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-feedback ease-feedback group-data-[state=busy]/chat-input-submit:scale-100 group-data-[state=busy]/chat-input-submit:opacity-100 group-data-[state=busy]/chat-input-submit:blur-none motion-reduce:scale-100 motion-reduce:blur-none;
 }
 
 /* The stop square is a filled 10px mark (14px drawn at 75%, Lucide's square
      leaving a 3px margin), so its weight matches the 16px line glyphs. */
 .cn-chat-input-submit-stop {
-  @apply size-(--density-icon-14) scale-50 fill-current opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:scale-75 group-data-[state=stop]/chat-input-submit:group-hover/chat-input-submit:opacity-100 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:scale-75 group-data-[state=stop]/chat-input-submit:group-focus-visible/chat-input-submit:opacity-100 motion-reduce:scale-75;
+  @apply size-(--density-icon-14) scale-50 fill-current opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=stop]/chat-input-submit:scale-100 group-data-[state=stop]/chat-input-submit:opacity-100 motion-reduce:scale-100;
 }
 
 /* Choices with a line each, in a popover from a footer pill (give it p-1

@@ -392,12 +392,29 @@ function parseVitestJson(report: unknown): TestSuite[] {
   return [...suites.values()]
 }
 
+/** Every failed test in the order it ran, each with its suite. */
+function getTestFailures(suites: readonly TestSuite[]) {
+  return suites.flatMap((suite) =>
+    suite.tests
+      .filter((test) => test.status === "failed")
+      .map((test) => ({ suite, test }))
+  )
+}
+
+/** Where a failure broke, short enough for its line: "user.test.ts:45". */
+function getTestLocationLabel(location: TestLocation) {
+  const name = location.file.split("/").pop() ?? location.file
+  return location.line === undefined ? name : `${name}:${location.line}`
+}
+
 export {
   filterTestSuites,
   getDefaultTestFilter,
   getStackLocation,
   getTestCounts,
   getTestCountsSummary,
+  getTestFailures,
+  getTestLocationLabel,
   getTestRunCounts,
   getTestStatus,
   getTestSummaryStatuses,

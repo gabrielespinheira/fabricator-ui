@@ -4,13 +4,16 @@ import {
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import { type ThreadMessage } from "@/registry/bases/__base__/lib/thread-model"
 
-// What the composer's trays show, from the session's messages: the commands
-// the agent left running, and the goal the person set with /goal.
+// What the line over the composer shows beside the plan, from the session's
+// messages: the commands the agent left running, and the goal the person set
+// with /goal.
 
 export type AgentTask = {
   id: string
   description: string
   command: string
+  /** What it printed so far. */
+  output?: string
   startedAt: number
 }
 
@@ -46,7 +49,7 @@ function readDescription(step: ChainToolStep, command: string) {
 /**
  * The background tasks the agent started in this session and the person
  * hasn't stopped, oldest first. A call marked `background` keeps running
- * after its turn ends, so its line on the rail settles but the task doesn't.
+ * after its turn ends, so its line in the reply settles but the task doesn't.
  */
 export function getAgentTasks(
   messages: readonly ThreadMessage[],
@@ -65,6 +68,7 @@ export function getAgentTasks(
         id,
         command,
         description: readDescription(step, command),
+        output: typeof step.output === "string" ? step.output : undefined,
         startedAt: step.startedAt ?? message.run.startedAt ?? 0,
       })
     }
@@ -78,31 +82,23 @@ export function parseGoalCommand(text: string) {
   return objective ? objective : undefined
 }
 
-type TestSuites = readonly { tests: readonly { status: string }[] }[]
+const TEST_COMMAND = /\btest\b/
 
 /**
  * Whether the session's latest test run finished with every test passing:
  * the check this stand-in agent makes against a goal once a turn ends.
- * `stepName` names the data step that carries the run's suites.
  */
-export function hasPassingTests(
-  messages: readonly ThreadMessage[],
-  stepName: string
-) {
-  for (let index = messages.length - 1; index >= 0; index--) {
-    const message = messages[index]!
-    if (message.role !== "assistant") continue
-    const steps = [...walk(message.run.steps)]
-    for (let at = steps.length - 1; at >= 0; at--) {
-      const step = steps[at]!
-      if (step.type !== "data" || step.name !== stepName) continue
-      if (step.status !== "success") return false
-      const tests =
-        (step.data as { suites?: TestSuites } | undefined)?.suites?.flatMap(
-          (suite) => suite.tests
-        ) ?? []
-      return tests.length > 0 && tests.every((test) => test.status === "passed")
-    }
-  }
-  return false
+export function hasPassingTests(messages: readonly ThreadMessage[]) {
+  const latest = messages
+    .flatMap((message) =>
+      message.role === "assistant" ? [...walk(message.run.steps)] : []
+    )
+    .findLast(
+      (step) =>
+        step.type === "tool" &&
+        step.kind === "terminal" &&
+        !step.background &&
+        TEST_COMMAND.test(readCommand(step))
+    )
+  return latest?.status === "success"
 }

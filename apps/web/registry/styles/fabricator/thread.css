@@ -14,17 +14,18 @@
   @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none;
 }
 
-/* One reading column. Each message keeps a row of actions under it, so
-     turns need little gap of their own. Its bottom padding is the dock's
-     height, so the end the scroller follows sits above the composer. */
+/* One reading column. The rows hold their own gaps. Its bottom padding is the
+     dock's height, so the end the scroller follows sits above the composer. */
 .cn-thread-content {
-  @apply mx-auto w-full max-w-3xl gap-(--density-8) px-(--density-16) pt-(--density-16) pb-[calc(var(--thread-composer-height)+var(--density-8))] group-data-[empty=center]/thread:pb-(--density-16) group-data-[size=sm]/thread:px-(--density-12);
+  @apply mx-auto w-full max-w-3xl gap-0 px-(--density-16) pt-(--density-16) pb-[calc(var(--thread-composer-height)+var(--density-8))] group-data-[empty=center]/thread:pb-(--density-16) group-data-[size=sm]/thread:px-(--density-12);
 }
 
-/* Rows reach into the gutter, so focus rings on their actions aren't cut
-     at the text's edge. */
+/* 24px from a message to its reply and 32px between turns. A row paints
+     nothing outside itself, so the 24px are the person's row's own: its
+     actions float there. Rows reach into the gutter, so focus rings on their
+     actions aren't cut at the text's edge. */
 .cn-thread-row {
-  @apply -mx-(--density-8) px-(--density-8);
+  @apply relative -mx-(--density-8) px-(--density-8) data-[role=system]:pb-(--density-gap-24) not-first:data-[role=system]:mt-(--density-24) data-[role=user]:pb-(--density-gap-24) not-first:data-[role=user]:mt-(--density-gap-32) not-first:data-[role=assistant]:[[data-role=assistant]+&]:mt-(--density-16);
 }
 
 /* History sits above the first message, as tall as Message Scroller's, so a
@@ -69,6 +70,18 @@
   @apply min-w-0;
 }
 
+/* Copy, Edit and the versions, over the gap under the message, so a hidden
+     row leaves no hole between a message and its reply. They keep to the
+     gap's height. A finger needs more, so on touch they take their own row,
+     once a tap asks for them. */
+.cn-thread-user-actions {
+  @apply absolute end-(--density-8) bottom-0 pointer-coarse:static pointer-coarse:not-group-data-revealed/message:hidden;
+}
+
+.cn-thread-user-actions-row {
+  @apply min-h-(--density-gap-24) [--message-action-icon-stroke:var(--density-icon-stroke-14)] [--message-action-icon:var(--density-icon-14)] [--message-action-size:var(--density-gap-24)];
+}
+
 /* Files ride above the bubble as quiet chips. */
 .cn-thread-attachments {
   @apply flex flex-wrap justify-end gap-(--density-6);
@@ -106,14 +119,37 @@
   @apply min-w-0;
 }
 
-/* The live plan and media stay under the chain, outside its fold. */
-.cn-thread-pinned {
-  @apply mt-(--density-4);
+/* The work, the answer and the actions set their own space, so words that
+     turn out to be said along the way stay where they were written. In a
+     small thread the lines of work take the answer's 14px. */
+.cn-thread-reply {
+  @apply gap-0 group-data-[size=sm]/thread:[--type-base-leading:1.25rem] group-data-[size=sm]/thread:[--type-base-size:0.875rem];
 }
 
-/* The answer follows the chain with a step of space. */
+/* The answer sits 8px under the work, where narration would. */
 .cn-thread-answer {
   @apply mt-(--density-8) first:mt-0;
+}
+
+/* Touch has no hover, so an earlier reply keeps its actions on screen there
+     instead of an empty row. */
+.cn-thread-reply-actions {
+  @apply mt-(--density-4) data-[reveal=hover]:pointer-coarse:pointer-events-auto data-[reveal=hover]:pointer-coarse:opacity-100;
+}
+
+/* The request the run waits on, where the work stopped. */
+.cn-thread-ask {
+  @apply my-(--density-8);
+}
+
+/* "3 files changed +61 −14", at the end of the reply's actions. */
+.cn-thread-changes {
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) whitespace-nowrap text-muted-foreground;
+}
+
+/* "3 files +61 −14" says enough in a narrow reply. */
+.cn-thread-changes-label {
+  @apply @max-md/thread-actions:hidden;
 }
 
 /* A system line reads as a quiet divider between turns. */
@@ -139,7 +175,7 @@
 }
 
 .cn-thread-question {
-  @apply w-full rounded-(--radius-surface) bg-surface-2 p-(--density-12) ring-1 ring-border/60;
+  @apply w-full;
 }
 
 /* Thread-wide state: one quiet line above the input. */
@@ -149,6 +185,75 @@
 
 .cn-thread-banner-text {
   @apply min-w-0 truncate;
+}
+
+/* MARK: Activity */
+
+/* What is happening now, on one line that sits on the composer: a step back
+     in colour, its bottom edge open onto it. One height for the whole run. */
+.cn-thread-activity {
+  @apply px-(--density-12);
+}
+
+.cn-thread-activity-line {
+  @apply h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) bg-surface-1 ps-(--density-12) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 transition-colors duration-feedback ease-feedback outline-none [clip-path:inset(-1px_-1px_0)] focus-visible:ring-ring data-popup-open:bg-transparent data-popup-open:ring-transparent [button]:cursor-pointer [button]:hover:bg-surface-2;
+}
+
+/* How far the plan is, as a slice of a 14px ring. */
+.cn-thread-activity-pie {
+  @apply size-(--density-14) rounded-full bg-[conic-gradient(var(--color-foreground)_var(--progress),transparent_0)] bg-clip-content p-[3px] ring-[1.5px] ring-muted-foreground ring-inset;
+}
+
+.cn-thread-activity-waiting {
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-warning-text;
+}
+
+.cn-thread-activity-label {
+  @apply text-foreground;
+}
+
+.cn-thread-activity-count {
+  @apply text-muted-foreground;
+}
+
+.cn-thread-activity-end {
+  @apply gap-(--density-12) ps-(--density-4) text-muted-foreground;
+}
+
+/* The current step comes first in a narrow composer; the list has the rest. */
+.cn-thread-activity-summary {
+  @apply @max-sm/thread-activity:hidden;
+}
+
+.cn-thread-activity-chevron {
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* The list takes the line's place and grows up over the conversation, as
+     wide as the line. A long one scrolls in itself. */
+.cn-thread-activity-list {
+  @apply -mb-(--density-36) max-h-[min(var(--available-height),36rem)] w-(--anchor-width) gap-(--density-8) overflow-y-auto rounded-(--radius-card) p-(--density-8);
+}
+
+.cn-thread-activity-title {
+  @apply px-(--density-8) pt-(--density-4) pb-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+.cn-thread-activity-group {
+  @apply min-w-0 [&_[data-slot=todo-list]]:px-(--density-8);
+}
+
+.cn-thread-activity-row {
+  @apply min-h-(--density-32) gap-(--density-8) ps-(--density-8);
+}
+
+.cn-thread-activity-actions {
+  @apply gap-(--density-2) text-muted-foreground;
+}
+
+/* The request, on the list's own surface: a card on a card says nothing. */
+.cn-thread-activity-request {
+  @apply [&>*]:bg-transparent [&>*]:p-(--density-8) [&>*]:shadow-none;
 }
 
 /* Chat Input's trays inset themselves above the input. */

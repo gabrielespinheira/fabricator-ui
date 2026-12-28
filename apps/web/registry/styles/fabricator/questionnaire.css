@@ -4,16 +4,21 @@
      follows Relay's agent questions: rows with a keycap at the start and a
      radio or checkbox mark at the end, one highlight gliding between them,
      and the free-text answer as the next row. It can dock on a chat input on
-     the same surface. Header, question and actions sit 16 apart. */
+     the same surface. Header, question and actions sit 16 apart.
+
+     Compact is for a chat, the same small card as an approval: the question
+     and "1 of 3" on one row, then a line per choice with its key. A single
+     choice is one press, so it draws no radio and no buttons; several keep
+     their boxes. */
 
 .cn-questionnaire {
-  @apply gap-(--density-16);
+  @apply gap-(--density-16) data-[variant=compact]:relative data-[variant=compact]:gap-(--density-8) data-[variant=compact]:rounded-(--radius-card) data-[variant=compact]:bg-card data-[variant=compact]:p-(--density-14) data-[variant=compact]:pb-(--density-8) data-[variant=compact]:text-card-foreground data-[variant=compact]:shadow-surface-2;
 }
 
 /* The progress at the start, actions such as Stop at the end, pulled in so
      a ghost button's padding doesn't grow the row. */
 .cn-questionnaire-header {
-  @apply -my-(--density-4) gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply -my-(--density-4) gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground in-data-[variant=compact]:absolute in-data-[variant=compact]:end-(--density-14) in-data-[variant=compact]:top-(--density-14) in-data-[variant=compact]:my-0;
 }
 
 /* "Question 1 of 3" as a quiet sm caption, after one short bar per step. */
@@ -40,7 +45,7 @@
 }
 
 .cn-questionnaire-title {
-  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground in-data-[variant=compact]:font-sans in-data-[variant=compact]:text-(length:--type-base-size) in-data-[variant=compact]:leading-(--type-base-leading) in-data-[variant=compact]:tracking-normal in-data-[variant=compact]:data-counted:pe-(--density-48);
 }
 
 .cn-questionnaire-description {
@@ -49,7 +54,7 @@
 
 /* Choices bleed 8px each side so the keycaps line up with the title. */
 .cn-questionnaire-choices {
-  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2);
+  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2) in-data-[variant=compact]:gap-0;
 }
 
 /* A row: keycap, a 14px medium label, the mark; 40px tall (48 under a
@@ -57,7 +62,7 @@
      the active fill. The 1px focus ring shows while its input has keyboard
      focus. Colour moves on the feedback timing. */
 .cn-questionnaire-choice {
-  @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring pointer-coarse:min-h-(--density-48) data-checked:bg-active data-checked:hover:bg-active;
+  @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent in-data-[variant=compact]:min-h-(--density-36) in-data-[variant=compact]:gap-(--density-10) in-data-[variant=compact]:py-(--density-6) in-data-[variant=compact]:font-normal has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring pointer-coarse:min-h-(--density-48) in-data-[variant=compact]:pointer-coarse:min-h-(--density-48) data-checked:bg-active data-checked:hover:bg-active;
 }
 
 /* The input covers the row; it draws nothing. */
@@ -86,7 +91,7 @@
      dot, and the box fills primary with its check. A press gives it the
      control's scale. */
 .cn-questionnaire-choice-indicator {
-  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback group-hover/questionnaire-choice:border-foreground/70 group-active/questionnaire-choice:scale-90 group-data-invalid/questionnaire-choice:border-destructive-mark group-data-invalid/questionnaire-input:border-destructive-mark group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-input:border-primary data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:group-data-checked/questionnaire-choice:bg-primary data-[type=checkbox]:group-data-checked/questionnaire-input:bg-primary motion-reduce:group-active/questionnaire-choice:scale-100;
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback group-hover/questionnaire-choice:border-foreground/70 group-active/questionnaire-choice:scale-90 group-data-invalid/questionnaire-choice:border-destructive-mark group-data-invalid/questionnaire-input:border-destructive-mark group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-input:border-primary data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:group-data-checked/questionnaire-choice:bg-primary data-[type=checkbox]:group-data-checked/questionnaire-input:bg-primary in-data-[variant=compact]:data-[type=radio]:hidden motion-reduce:group-active/questionnaire-choice:scale-100;
 }
 
 /* The radio's dot scales in on the move timing and out on the feedback exit. */
@@ -106,9 +111,10 @@
 }
 
 /* The label's first line; a second one is a caption, 12px muted, as a
-     QuestionnaireChoiceDescription is. */
+     QuestionnaireChoiceDescription is. A compact card puts it beside the
+     label where there's room, and under every label where there isn't. */
 .cn-questionnaire-choice-content {
-  @apply gap-0.5 [&>*+*]:text-(length:--type-sm-size) [&>*+*]:leading-(--type-sm-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
+  @apply gap-0.5 in-data-[variant=compact]:@md/questionnaire:flex-row in-data-[variant=compact]:@md/questionnaire:flex-wrap in-data-[variant=compact]:@md/questionnaire:items-baseline in-data-[variant=compact]:@md/questionnaire:gap-x-(--density-10) [&>*+*]:text-(length:--type-sm-size) [&>*+*]:leading-(--type-sm-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
 }
 
 /* Captions: 12px muted at the normal weight. */
@@ -134,7 +140,7 @@
 /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill.
      The row keeps its height while a button hides. */
 .cn-questionnaire-actions {
-  @apply mt-0 min-h-(--density-36) gap-(--density-8);
+  @apply mt-0 min-h-(--density-36) gap-(--density-8) in-data-[variant=compact]:mb-(--density-6);
 }
 
 /* The ↵ beside Next and Submit: a 20px key in the button's own colour at

@@ -10,7 +10,7 @@ component: true
   previewClassName="min-h-[520px] p-4 sm:p-8"
 />
 
-Here the questions dock on top of a [Chat Input](/docs/components/chat-input). Press a number to answer, or type in the chat box to answer in your own words. Escape on the first question dismisses them. Once they're answered, the answers go out as one message and focus returns to the field.
+Here an agent asks before it starts. The questions are one compact card where the work stopped, and [Chat Input](/docs/components/chat-input) stays under it, so you can press an answer, its number, or type your own words. Each answered question becomes a line of the conversation and the next takes its place.
 
 ## Installation
 
@@ -395,6 +395,7 @@ A `form`. Submitting it sends the answers as form data.
 | `item`            | `string`                          | -           | The question showing, controlled.                                                   |
 | `onItemChange`    | `(item: string) => void`          | -           | Called when the question showing changes.                                           |
 | `shortcuts`       | `"numbers" \| "letters" \| false` | `"numbers"` | The keycaps on the answers.                                                         |
+| `variant`         | `"default" \| "compact"`          | `"default"` | `compact` is a small card for a chat: no progress bar, one line per answer.         |
 | `advanceOnSelect` | `boolean`                         | `false`     | Choosing a single answer with a click or its key moves on, or submits the last one. |
 | `onSubmit`        | `React.FormEventHandler`          | -           | Called with the form once every question can continue.                              |
 

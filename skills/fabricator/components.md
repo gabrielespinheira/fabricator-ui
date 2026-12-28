@@ -194,7 +194,7 @@ How loud each is: [states.md](states.md#how-loud).
 | ------------------ | ---------------------------------------------------------------------------------------------- |
 | `thread`           | Any AI chat: transcript, each reply's chain and answer, composer, edits, versions, queue       |
 | `agent-chat`       | A coding agent (Claude Code, Codex…) on the user's machine and login; `agent-runtime` runs it  |
-| `chain-of-thought` | One reply's work above its answer: narrates live, sums up after; adapters for SDKs             |
+| `chain-of-thought` | One reply's work: a line per step, open until the next message; adapters for SDKs              |
 | `reasoning`        | A model's thinking alone: one line, "Thought for 8s", folds; hidden thinking says so           |
 | `trace`            | Lines of work with status outside chat: a deploy, a sync; the row the chain is built on        |
 | `chat-component`   | The app's own UI in the chat from one definition: the agent's tool and every call state        |
@@ -207,13 +207,13 @@ How loud each is: [states.md](states.md#how-loud).
 | `marker`           | Day dividers, system lines, tool steps                                                         |
 | `chat-input`       | The composer: attachments, commands, mentions, context meter, queue, voice, stop               |
 | `model-picker`     | Choosing a model and its effort                                                                |
-| `questionnaire`    | An assistant's clarifying questions, in the composer's place                                   |
+| `questionnaire`    | An assistant's clarifying questions; `variant="compact"` at the end of a reply                 |
 | `bot-face`         | An assistant's identity, acting out 26 states and gestures; `useBotFaceState`                  |
 | `tool-call`        | A tool the agent ran: status, live duration, streaming output; `ToolCallGroup`                 |
 | `tool-approval`    | Asking before a tool runs: allow once, always (scoped), deny with a reason; risky tools hold   |
-| `todo-list`        | An agent's plan: tasks moving ring to spinner to check, "2 of 5", folds when done              |
+| `todo-list`        | An agent's plan: tasks moving ring to spinner to check, "2 of 5"; `variant="plain"` in a chat  |
 | `file-diff`        | An agent's edit to a file: streaming rows, counts, folds; `FileDiffGroup`, `parsePatch`        |
-| `test-results`     | A test run: counts, status bar, failures first with stack; JUnit/Vitest parsers                |
+| `test-results`     | A test run: counts, failures first with stack; `variant="line"` in a chat; parsers             |
 | `message-actions`  | Under a finished reply: copy, retry, rate (asks why on a bad one), "2 / 2"; Stopped            |
 | `citation`         | Sources for a reply: grey numbered marks with previews, "4 sources", the list; Markdown `cite` |
 | `context-window`   | What fills the context window: total, bar per category, removable files, Compact               |

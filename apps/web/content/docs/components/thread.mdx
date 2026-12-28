@@ -8,7 +8,7 @@ component: true
 
 Thread puts the AI components together into one chat. The transcript runs on [Message Scroller](/docs/components/message-scroller), each reply shows its work as a [Chain of Thought](/docs/components/chain-of-thought) and its answer through [Message Response](/docs/components/message-response), and [Chat Input](/docs/components/chat-input) docks under it.
 
-It covers what a chat needs past the first message. Edits and retries keep the old versions behind a pager. Messages typed while a reply runs wait in a queue. An approval or a question takes the composer's place. The reader's place holds while chains fold above them, and following pauses while they select text.
+It covers what a chat needs past the first message. Edits and retries keep the old versions behind a pager. Messages typed while a reply runs wait in a queue. An approval or a question waits where the work stopped, and the composer stays, so the person can press a button or answer in their own words. Nothing already written moves: a reply only grows at its end, and following pauses while the person opens a step or selects text.
 
 Thread reads a controller: the messages on screen, a status, and the actions the app supports. A feature appears only when its action is there, so a controller with only `send` shows no Edit, Retry or pager. Two controllers ship with it: `useLocalThread` for your own model call, and `useAiSdkThread` for the AI SDK's `useChat`.
 
@@ -120,13 +120,13 @@ Thread                      data-slot="thread"
 │   │   └── ThreadSuggestions   starters that send, or fill the draft
 │   ├── ThreadMessages      one row per message on the branch shown
 │   │   ├── ThreadUserMessage       bubble, Copy, Edit, pager, "Not sent"
-│   │   ├── ThreadAssistantMessage  chain, answer, Copy, Retry, feedback, pager
+│   │   ├── ThreadAssistantMessage  chain, answer, actions, "3 files changed"
+│   │   │   └── ThreadRequest       an approval or a question, at the end
 │   │   └── ThreadSystemMessage     a line between turns
 │   └── ThreadScrollButton  the jump to the end, counting new replies
 └── ThreadComposer          the dock under the transcript
     ├── ThreadBanner        offline, reconnecting, rate limited
-    ├── ThreadQueue         queued messages in Chat Input's tray
-    ├── ThreadRequest       an approval or a question, in the input's place
+    ├── ThreadActivity      one line: what's happening now, and its list
     └── Chat Input
 ```
 
@@ -143,15 +143,16 @@ Thread                      data-slot="thread"
 </Thread>
 ```
 
-`ThreadComposer`'s children replace its Chat Input. `useThreadComposer()` returns Chat Input's props from the thread (status, send, stop, the queue and the draft handed back), so your own composer keeps every behaviour:
+`ThreadComposer`'s children replace its Chat Input. `useThreadComposer()` returns Chat Input's props from the thread (status, send, stop, the queue and the draft handed back), so your own composer keeps every behaviour. `useThreadPlaceholder()` returns your placeholder, or how to answer in words while a request waits:
 
 ```tsx
 function Composer() {
   const composer = useThreadComposer()
+  const placeholder = useThreadPlaceholder("Ask about this invoice")
   return (
     <ThreadComposer>
       <ChatInput {...composer}>
-        <ChatInputTextarea placeholder="Ask about this invoice" />
+        <ChatInputTextarea placeholder={placeholder} />
         <ChatInputFooter>
           <ChatInputTools>{/* your tools */}</ChatInputTools>
           <ChatInputActions>
@@ -164,24 +165,35 @@ function Composer() {
 }
 ```
 
-`ThreadComposer`'s `trays` take your own Chat Input trays, furthest back first: the goal at level 3, the run's background tasks at level 2. They fold into one stack with the queue, which Thread keeps at level 1:
+### What's happening now
+
+The line over the composer says what the agent is on: the plan's current task with "2 of 5", or "Waiting for your approval" while a request waits. Pressing it opens a list over the conversation with the plan and the queued messages, so the page under it never moves. Add your own parts, such as the goal or the tasks in the background, with `ThreadComposer`'s `activity`:
 
 ```tsx
 <ThreadComposer
-  trays={
-    <>
-      {goal && (
-        <ChatInputTray level={3} aria-label="Goal">
-          {/* … */}
-        </ChatInputTray>
-      )}
-      <ChatInputTray level={2} aria-label="Background tasks">
-        {/* … */}
-      </ChatInputTray>
-    </>
-  }
+  activity={[
+    {
+      id: "goal",
+      title: "Goal",
+      label: goal,
+      placement: "before",
+      content: <ThreadActivityRow>{goal}</ThreadActivityRow>,
+    },
+    {
+      id: "tasks",
+      title: "Running",
+      summary: "1 running",
+      content: (
+        <ThreadActivityRow actions={<StopButton />}>
+          bun test --watch
+        </ThreadActivityRow>
+      ),
+    },
+  ]}
 />
 ```
+
+Each section adds its `summary` to the end of the line. `label` is what the line says while there is no plan. `trays` still takes [Chat Input's trays](/docs/components/chat-input#goal-background-tasks-and-queue), which then replace the line.
 
 ## Controllers
 
@@ -198,7 +210,7 @@ A controller is plain data and functions, so any backend can be one.
 | `selectBranch`                                           | The version pager                                            |
 | `continue`                                               | Continue on a stopped reply                                  |
 | `respond`                                                | Answers an approval or a question                            |
-| `queue`, `removeQueued`, `sendQueuedNow`, `recallQueued` | The queue tray, and ↑ in an empty composer                   |
+| `queue`, `removeQueued`, `sendQueuedNow`, `recallQueued` | The queue over the composer, and ↑ in an empty composer      |
 | `draft`, `takeDraft`                                     | Text handed back to the composer after an edit or retry      |
 | `history`, `loadEarlier`                                 | Load earlier messages, with its loading and error states     |
 | `connection`, `retryAt`, `resume`                        | The banner: offline, reconnecting with Retry, rate limited   |
@@ -239,7 +251,7 @@ A controller is plain data and functions, so any backend can be one.
 
 ### Agent
 
-A coding agent reads, searches and edits, then asks to run the tests. The approval takes the composer's place, and the output streams once allowed.
+A coding agent reads, searches and edits, then asks to run the tests. The approval is a small card at the end of the reply; once answered it's one line, and the command runs.
 
 <ComponentPreview name="thread-agent" previewClassName="h-auto" />
 
@@ -251,7 +263,7 @@ Retry on a reply, or Edit on a message, makes a new version. The pager under eac
 
 ### Queue
 
-Send while a reply runs and the message waits in the tray above the composer. Queued messages go in order; ↑ in an empty composer takes the last back, and Send now stops the reply for it. Editing an earlier message, or Retry, puts what was queued back in the draft.
+Send while a reply runs and the line over the composer says "1 queued". Press it to edit, remove or send one now, which stops the reply for it. Queued messages go in order, and ↑ in an empty composer takes the last back. Editing an earlier message, or Retry, puts what was queued back in the draft.
 
 <ComponentPreview name="thread-queue" previewClassName="h-auto" />
 
@@ -281,7 +293,7 @@ A copilot composed by hand: `size="sm"`, the panel's surface under the composer'
 
 ### Chat components
 
-Your own UI in the reply through `components`: poster takes that ask their shape in the composer, a lookup on the rail, a film with versions, notes that land in the composer as chips, the panel beside the transcript and the dock above the composer. See [Chat Component](/docs/components/chat-component).
+Your own UI in the reply through `components`: poster takes that ask their shape in the composer, a lookup among the steps, a film with versions, notes that land in the composer as chips, the panel beside the transcript and the dock above the composer. See [Chat Component](/docs/components/chat-component).
 
 <ComponentPreview name="thread-chat-components" previewClassName="h-auto" />
 
@@ -289,7 +301,8 @@ Your own UI in the reply through `components`: poster takes that ask their shape
 
 - Sending puts the person's message at the top, with the end of the last reply peeking above, and the reply grows under it.
 - While the reader is at the end, Thread follows a streaming reply. Scrolling up stops following; the jump button counts the replies that arrived.
-- A chain folding above the reader doesn't move what they're reading, in every browser.
+- A run stays open when it ends, so the answer doesn't jump. Its work folds once the next message is sent, where nobody is reading.
+- Opening a step pauses following, and the step grows below the line that was pressed.
 - Selecting text in the transcript pauses following until the selection clears.
 - The composer's height pads the end, so the last line clears it at any composer height.
 
@@ -302,14 +315,19 @@ Your own UI in the reply through `components`: poster takes that ask their shape
 | `controller`     | `ThreadController`                  |                 |
 | `assistant`      | `ThreadAuthor`                      |                 |
 | `chain`          | `ThreadChainOptions`                |                 |
-| `approvals`      | `"composer" \| "inline"`            | `"composer"`    |
+| `approvals`      | `"inline" \| "composer"`            | `"inline"`      |
+| `onReview`       | `(message: ThreadMessage) => void`  |                 |
 | `size`           | `"sm" \| "default" \| "lg"`         | `"default"`     |
 | `components`     | `ChatComponentItem[]`               |                 |
 | `scrollPosition` | `"start" \| "end" \| "last-anchor"` | `"last-anchor"` |
 
 `scrollPosition` is where the transcript opens: at the person's last message, so a long reply reads from its top, or at the end or start.
 
-`chain` passes `narration`, `liveEdge`, `renderStep` and `isPinned` to every reply's Chain of Thought. With `narration: "interleaved"`, a reply shows the agent's text between stretches of work, each stretch its own Chain of Thought. With `approvals="inline"` the chain's own Allow and Deny answer requests and the composer stays.
+`chain` passes `narration`, `liveEdge`, `renderStep` and `isPinned` to every reply's [Chain of Thought](/docs/components/chain-of-thought). What the agent says between its steps stays in the reply when the work folds; `narration: "inside"` folds it too. Set `expectWork` when every reply uses tools, as a coding agent's does: its first line and the line over the composer are there from the first moment.
+
+`approvals` is where a request waits. `inline` puts it at the end of the reply and keeps the composer, whose words answer it: they deny an approval and say what to do instead. `composer` puts it in the composer's place, with ↵, ⌘↵ and Esc.
+
+A reply that changed files ends with "3 files changed +61 −14". `onReview` adds a Review button to it, such as to open the diffs in a panel.
 
 `components` renders matching calls as your own UI, pins them, puts `ask` components in the composer and gives them `send`, `draft` (reference chips in Chat Input), `respond`, the panel and the dock. When you compose the children yourself, add `<ThreadPanel />` after the composer.
 
@@ -362,4 +380,4 @@ The controller plus `assistant` and `presence`: per running agent, its author, a
 
 ## Accessibility
 
-The transcript is Message Scroller's polite `log`, busy while a reply streams, so a reply is read once, when it's done. Status is always in words: "Sending", "Not sent", "Stopped", "Reconnecting…", "Rate limited · try again in 40s". Every action is a labelled button, the pager names its position, and Escape cancels an edit. An approval or question in the composer's place keeps Tool Approval's and Questionnaire's own keyboard support.
+The transcript is Message Scroller's polite `log`, busy while a reply streams, so a reply is read once, when it's done. Status is always in words: "Sending", "Not sent", "Stopped", "Reconnecting…", "Rate limited · try again in 40s". Every action is a labelled button, the pager names its position, and Escape cancels an edit. The line over the composer announces what it waits for or the current task, and its list is a popover that Escape closes. An approval or question keeps Tool Approval's and Questionnaire's own keyboard support, and focus moves to the composer once it's answered.

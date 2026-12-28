@@ -5,7 +5,9 @@ import * as React from "react"
 import {
   type FilmInput,
   type FilmOutput,
+  getPosterColumns,
   getPosterPhoto,
+  getPosterRatio,
   type PosterInput,
   type PosterOutput,
   STUDIO_FILM,
@@ -19,22 +21,17 @@ import {
 import {
   Artifact,
   ArtifactActions,
+  ArtifactContent,
   ArtifactDescription,
   ArtifactFooter,
   ArtifactHeader,
-  ArtifactIcon,
   ArtifactNotice,
   ArtifactTitle,
   ArtifactVersions,
 } from "@/registry/bases/__base__/ui/artifact"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import type { ChatComponentPropsOf } from "@/registry/bases/__base__/ui/chat-component"
-import {
-  ImageGenerationGrid,
-  type ImageGenerationGridImage,
-} from "@/registry/bases/__base__/ui/image-generation"
 import { VideoPlayer } from "@/registry/bases/__base__/ui/video-player"
-import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // The studio's chat components. Each definition is shared with the server,
 // where it becomes the agent's tool; the renderers are the app's own UI.
@@ -57,9 +54,8 @@ export const posters = defineChatComponent({
   },
   displays: ["inline", "panel", "fullscreen"],
   artifact: () => "posters:launch",
-  size: ({ input }) => ({
-    aspectRatio: ((input as PosterInput).aspect ?? "3:4").replace(":", " / "),
-  }),
+  // The takes side by side, so the box is their size before they're made.
+  size: ({ input }) => ({ aspectRatio: getPosterRatio(input as PosterInput) }),
   text: ({ input, output }) => {
     const takes = (output as PosterOutput | undefined)?.takes.length
     return takes
@@ -113,65 +109,80 @@ function getTakeReference(
 }
 
 function PosterTakes(props: ChatComponentPropsOf<typeof posters>) {
-  const { artifact, draft, send, status, display } = props
+  const { artifact, draft, send } = props
   const input = props.input as PosterInput
   const output = props.output as PosterOutput | undefined
-  const count = input.count ?? 4
-  const [width, height] = (input.aspect ?? "3:4").split(":").map(Number)
-  const images: ImageGenerationGridImage[] = Array.from(
-    { length: count },
-    (_, index) => {
-      const take = output?.takes[index]
-      if (take) return { status: "complete", src: getPosterPhoto(take, 720) }
-      if (status === "error")
-        return { status: "error", error: "The render failed." }
-      return { status: "generating" }
-    }
-  )
+  const [chosen, setChosen] = React.useState(1)
 
   return (
     <Artifact {...props}>
       <ArtifactHeader>
-        <ArtifactIcon>
-          <IconPlaceholder
-            lucide="ImageIcon"
-            tabler="IconPhoto"
-            hugeicons="Image01Icon"
-            phosphor="ImageIcon"
-            remixicon="RiImageLine"
-          />
-        </ArtifactIcon>
         <ArtifactTitle>Launch posters</ArtifactTitle>
-        <ArtifactDescription>{input.aspect}</ArtifactDescription>
         <ArtifactVersions />
         <ArtifactActions />
       </ArtifactHeader>
-      <ImageGenerationGrid
-        images={images}
-        prompt={input.prompt ?? ""}
-        width={width}
-        height={height}
-        className={display === "inline" ? undefined : "w-full"}
-        onUse={
-          draft
-            ? (index) =>
-                draft("", { references: getTakeReference(artifact, index + 1) })
-            : undefined
-        }
-      />
+      <ArtifactContent>
+        {output ? (
+          <div
+            role="group"
+            aria-label="Takes"
+            className="grid size-full auto-rows-fr gap-(--density-8)"
+            style={{
+              gridTemplateColumns: `repeat(${getPosterColumns(input)}, minmax(0, 1fr))`,
+            }}
+          >
+            {output.takes.map((photo, index) => {
+              const take = index + 1
+              return (
+                <button
+                  key={photo}
+                  type="button"
+                  aria-label={`Take ${take}`}
+                  aria-pressed={take === chosen}
+                  onClick={() => setChosen(take)}
+                  className="group/take relative min-h-0 cursor-pointer overflow-hidden rounded-(--radius-card) outline-none"
+                >
+                  <img
+                    src={getPosterPhoto(photo, 480)}
+                    alt=""
+                    className="size-full object-cover"
+                  />
+                  {/* On the picture, so the row's edges never clip it. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-[inherit] ring-0 ring-foreground transition-shadow duration-feedback ease-feedback ring-inset group-focus-visible/take:ring-2 group-focus-visible/take:ring-ring group-aria-pressed/take:shadow-[inset_0_0_0_4px_var(--color-background)] group-aria-pressed/take:ring-2"
+                  />
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
+      </ArtifactContent>
       {output && send ? (
         <ArtifactFooter>
           <Button
             size="sm"
-            variant="outline"
             onClick={() =>
-              send("Continue with this one", {
-                references: getTakeReference(artifact, 2),
+              send("Use this one", {
+                references: getTakeReference(artifact, chosen),
               })
             }
           >
-            Continue with take 2
+            Use take {chosen}
           </Button>
+          {draft ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                draft("More like this, ", {
+                  references: getTakeReference(artifact, chosen),
+                })
+              }
+            >
+              More like this
+            </Button>
+          ) : null}
         </ArtifactFooter>
       ) : null}
       <ArtifactNotice />
@@ -210,15 +221,6 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
   return (
     <Artifact {...props}>
       <ArtifactHeader>
-        <ArtifactIcon>
-          <IconPlaceholder
-            lucide="VideoIcon"
-            tabler="IconVideo"
-            hugeicons="Video01Icon"
-            phosphor="VideoCameraIcon"
-            remixicon="RiVideoLine"
-          />
-        </ArtifactIcon>
         <ArtifactTitle>{`Launch film v${version}`}</ArtifactTitle>
         <ArtifactDescription>
           {output
@@ -228,23 +230,23 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
         <ArtifactVersions />
         <ArtifactActions />
       </ArtifactHeader>
-      {output ? (
-        <div ref={playerRef}>
-          <VideoPlayer
-            src={STUDIO_FILM.src}
-            poster={STUDIO_FILM.poster}
-            title={`Launch film v${version}`}
-            variant={display === "pip" ? "compact" : "default"}
-            onPlayingChange={setPlaying}
-            className="w-full"
-          />
-        </div>
-      ) : (
-        <div className="aspect-video w-full rounded-(--radius-control) bg-muted" />
-      )}
+      <ArtifactContent>
+        {output ? (
+          <div ref={playerRef} className="size-full">
+            <VideoPlayer
+              src={STUDIO_FILM.src}
+              poster={STUDIO_FILM.poster}
+              title={`Launch film v${version}`}
+              variant={display === "pip" ? "compact" : "default"}
+              onPlayingChange={setPlaying}
+              className="size-full"
+            />
+          </div>
+        ) : null}
+      </ArtifactContent>
       {output && draft && display !== "pip" ? (
         <ArtifactFooter>
-          <Button size="sm" variant="outline" onClick={note}>
+          <Button size="sm" variant="secondary" onClick={note}>
             Note at this time
           </Button>
         </ArtifactFooter>

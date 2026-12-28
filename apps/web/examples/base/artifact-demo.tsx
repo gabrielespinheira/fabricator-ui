@@ -16,8 +16,8 @@ import {
 
 const HUES = [30, 220, 140]
 
-// Every state of one card, composed by hand: queued, working, done with
-// versions, failed with Retry, and denied.
+// Every state composed by hand, all one size: queued, working, done with
+// versions, failed with Try again, waiting for approval, and denied.
 export function ArtifactDemo() {
   const [version, setVersion] = React.useState(3)
   const [failed, setFailed] = React.useState(true)
@@ -110,7 +110,7 @@ export function ArtifactDemo() {
         status="pending"
         approval="requested"
         title="Launch film"
-        aspectRatio="16 / 9"
+        aspectRatio="4 / 3"
       >
         <ArtifactHeader>
           <ArtifactIcon>

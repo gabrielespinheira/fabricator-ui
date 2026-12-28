@@ -1,12 +1,12 @@
 "use client"
 
-// Tool Call: a tool the agent ran, as a line in the reply rather than a card.
-// The header is one 32px row: the tool's icon (or its state while that
-// matters), the work in words, shimmering while it runs, the tool's name, and
-// its result and live duration at the end. The body holds what it was given
-// and what it printed, nested calls on a rail, or a question for the person,
-// and folds away once the call succeeds. Failures stay open with Retry.
-// Consecutive calls fold under one line that says what they did.
+// Tool Call: a tool the agent ran, as a sentence in the reply. The line says
+// the work in words, shimmering while it runs, then what came of it: "6
+// passed", or one red "failed". Everything else waits behind it: the tool's
+// name and time, what it was given and what it printed, nested calls, or a
+// question for the person. It stays one line until someone opens it, so a run
+// never opens and folds under the reader. Consecutive calls share one line
+// that says what they did, and there each call gets its icon.
 //
 // Pass `title` for the ready-made header, or leave it out and compose
 // ToolCallHeader and ToolCallContent from the parts.
@@ -47,8 +47,8 @@ import {
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // One icon per kind of work, shared by every AI component that names work:
-// a call's line, a chain's counts, a group's mark. Thinking is Reasoning's
-// brain; the web is a globe and a request the exchange.
+// a list of calls, a composed line, a group's mark. Thinking is a brain, the
+// web a globe and a request the exchange.
 const TOOL_CALL_ICONS: Record<ToolCallKind, React.ReactNode> = {
   terminal: (
     <IconPlaceholder
@@ -158,6 +158,8 @@ function ToolCallKindIcon({ kind }: { kind: ToolCallKind }) {
 }
 
 type ToolCallContextValue = {
+  /** The header is composed from the parts, so each shows where it's put. */
+  isComposed: boolean
   status: AgentStatus
   approval?: ToolCallApprovalState
   kind: ToolCallKind
@@ -203,13 +205,13 @@ type ToolCallProps = Omit<React.ComponentProps<"div">, "title"> & {
   kind?: ToolCallKind
   /** Replaces the kind's icon. */
   icon?: React.ReactNode
-  /** The tool's own name, in monospace: `terminal.run`, `grep`. */
+  /** The tool's own name, in monospace, in the body: `terminal.run`, `grep`. */
   tool?: string
-  /** The MCP server the call went through: "GitHub". */
+  /** The MCP server the call went through, in the body: "GitHub". */
   server?: string
-  /** Extra detail after the tool name, such as a method and a path. */
+  /** More about the call, in the body, such as a method and a path. */
   meta?: React.ReactNode
-  /** Beside the duration once it settles: "Exit 1", "200". */
+  /** What came of it, after the words: "6 passed", "Exit 1", "200". */
   result?: React.ReactNode
   /** What a long call reports while it runs: "Uploading 3 of 5". */
   progress?: React.ReactNode
@@ -226,6 +228,7 @@ type ToolCallProps = Omit<React.ComponentProps<"div">, "title"> & {
   /** Folds the body once the call succeeds, unless it was opened by hand. */
   collapseOnComplete?: boolean
   open?: boolean
+  /** Closed unless set, or while the call asks for permission. */
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
 }
@@ -247,7 +250,7 @@ function ToolCall({
   onRetry,
   collapseOnComplete = true,
   open,
-  defaultOpen = true,
+  defaultOpen = approval === "requested",
   onOpenChange,
   className,
   children,
@@ -261,6 +264,7 @@ function ToolCall({
 
   const context = React.useMemo(
     () => ({
+      isComposed,
       status,
       approval,
       kind,
@@ -273,6 +277,7 @@ function ToolCall({
       onRetry,
     }),
     [
+      isComposed,
       status,
       approval,
       kind,
@@ -295,6 +300,7 @@ function ToolCall({
       status={status}
       // A question for the person stays in view until it's answered.
       collapseOnComplete={collapseOnComplete && approval !== "requested"}
+      openWhen={approval === "requested"}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
@@ -307,29 +313,22 @@ function ToolCall({
         ) : (
           <>
             <ToolCallHeader>
-              <ToolCallIcon />
+              {isInGroup ? <ToolCallIcon persistent /> : null}
               {React.isValidElement(title) && title.type === ToolCallPhrase ? (
                 title
               ) : (
                 <ToolCallTitle>{title}</ToolCallTitle>
               )}
-              {tool ? <ToolCallTool>{tool}</ToolCallTool> : null}
-              {server ? <ToolCallServer>{server}</ToolCallServer> : null}
-              {meta ? (
-                <span
-                  data-slot="tool-call-meta"
-                  className="cn-tool-call-meta flex min-w-0 items-center"
-                >
-                  {meta}
-                </span>
-              ) : null}
               {progress ? (
                 <ToolCallProgress>{progress}</ToolCallProgress>
               ) : null}
               <ToolCallStatus result={result} />
             </ToolCallHeader>
             {isCollapsible ? (
-              <ToolCallContent>{children}</ToolCallContent>
+              <ToolCallContent>
+                <ToolCallDetails tool={tool} server={server} meta={meta} />
+                {children}
+              </ToolCallContent>
             ) : null}
           </>
         )}
@@ -347,10 +346,8 @@ type ToolCallHeaderProps = React.ComponentProps<"div"> & {
 }
 
 /**
- * The 32px row. With a body it is the fold's button and ends in the chevron.
- * Stop sits just before the chevron while the call runs, over a space the row
- * keeps for it, so the chevron and the meta keep their columns; once the call
- * settles the space folds away and the meta glides to the end.
+ * The line. With a body it is the fold's button, only as wide as its words,
+ * and its chevron follows them. Stop comes after it while the call runs.
  */
 function ToolCallHeader({
   actions,
@@ -360,34 +357,21 @@ function ToolCallHeader({
 }: ToolCallHeaderProps) {
   const { status, isCollapsible, onStop } = useToolCall()
   const isRunning = status === "running" || status === "pending"
-  const stopSpace = onStop ? (
-    <span
-      aria-hidden
-      data-slot="tool-call-stop-space"
-      data-shown={isRunning ? "" : undefined}
-      className="cn-tool-call-stop-space shrink-0"
-    />
-  ) : null
   return (
     <div
       data-slot="tool-call-header"
       data-collapsible={isCollapsible ? "" : undefined}
-      className={cn(
-        "cn-tool-call-header relative flex min-w-0 items-center",
-        className
-      )}
+      className={cn("cn-tool-call-header flex min-w-0 items-center", className)}
       {...props}
     >
       {isCollapsible ? (
-        <AgentDisclosureTrigger className="cn-tool-call-trigger flex-1">
+        <AgentDisclosureTrigger className="cn-agent-line cn-tool-call-trigger">
           {children}
-          {stopSpace}
-          <AgentDisclosureChevron />
+          <AgentDisclosureChevron direction="end" />
         </AgentDisclosureTrigger>
       ) : (
-        <div className="cn-tool-call-trigger flex min-w-0 flex-1 items-center">
+        <div className="cn-agent-line cn-tool-call-trigger flex min-w-0 items-center">
           {children}
-          {stopSpace}
         </div>
       )}
       {onStop ? (
@@ -399,16 +383,16 @@ function ToolCallHeader({
           inert={!isRunning}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon-xs" }),
-            "cn-tool-call-stop absolute"
+            "cn-tool-call-stop shrink-0"
           )}
           onClick={onStop}
         >
           <IconPlaceholder
-            lucide="CircleStopIcon"
-            tabler="IconPlayerStop"
-            hugeicons="StopCircleIcon"
-            phosphor="StopCircleIcon"
-            remixicon="RiStopCircleLine"
+            lucide="SquareIcon"
+            tabler="IconPlayerStopFilled"
+            hugeicons="StopIcon"
+            phosphor="StopIcon"
+            remixicon="RiStopFill"
           />
         </button>
       ) : null}
@@ -417,18 +401,24 @@ function ToolCallHeader({
   )
 }
 
+type ToolCallIconProps = React.ComponentProps<"span"> & {
+  /** Keeps the kind's icon whatever the state, for a list of calls. */
+  persistent?: boolean
+}
+
 /**
  * The leading 16px slot: the kind's icon, or while it matters the state
  * (waiting, running, failed, asking). Each mark is its own element, so a
  * change pops in rather than swapping in place.
  */
 function ToolCallIcon({
+  persistent = false,
   className,
   children,
   ...props
-}: React.ComponentProps<"span">) {
+}: ToolCallIconProps) {
   const { status, approval, kind, icon, server } = useToolCall()
-  const mark = getToolCallMark(status, approval)
+  const mark = persistent ? "kind" : getToolCallMark(status, approval)
   if (mark === "approval") {
     return (
       <span
@@ -485,7 +475,7 @@ function ToolCallTitle({ className, ...props }: React.ComponentProps<"span">) {
       data-status={status}
       data-live={isToolCallLive(status, approval) ? "" : undefined}
       className={cn(
-        "cn-tool-call-title min-w-0 truncate",
+        "cn-agent-line-text cn-tool-call-title min-w-0 truncate",
         isToolCallLive(status, approval) && "motion-shimmer",
         className
       )}
@@ -526,7 +516,10 @@ function ToolCallPhrase({
       <span
         data-slot="tool-call-verb"
         data-live={isLive ? "" : undefined}
-        className={cn("cn-tool-call-verb shrink-0", isLive && "motion-shimmer")}
+        className={cn(
+          "cn-agent-line-text cn-tool-call-verb shrink-0",
+          isLive && "motion-shimmer"
+        )}
       >
         {verb}
       </span>
@@ -602,7 +595,7 @@ function ToolCallServer({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-/** What a long call reports while it runs; it shimmers and gives way first. */
+/** What a long call reports while it runs; it gives way first. */
 function ToolCallProgress({
   className,
   ...props
@@ -613,7 +606,7 @@ function ToolCallProgress({
     <span
       data-slot="tool-call-progress"
       className={cn(
-        "cn-tool-call-progress min-w-0 shrink-[3] motion-shimmer truncate",
+        "cn-tool-call-progress min-w-0 shrink-[3] truncate",
         className
       )}
       {...props}
@@ -627,8 +620,9 @@ type ToolCallStatusProps = React.ComponentProps<"span"> & {
 }
 
 /**
- * The end of the row in caption size and tabular figures: the approval, any
- * counts, the result and the live duration, a dot between each.
+ * What came of the call, after its words: the approval it waits on, any
+ * counts, its result, and "failed" in red when it has none. A composed
+ * header's shows the live duration too; a ready-made one keeps it in the body.
  */
 function ToolCallStatus({
   result,
@@ -636,8 +630,9 @@ function ToolCallStatus({
   children,
   ...props
 }: ToolCallStatusProps) {
-  const { status, approval, startedAt, endedAt } = useToolCall()
-  const duration = useAgentDuration(startedAt, endedAt)
+  const { isComposed, status, approval, startedAt, endedAt } = useToolCall()
+  const duration = useAgentDuration(isComposed ? startedAt : undefined, endedAt)
+  const outcome = result ?? (status === "error" && !children ? "failed" : null)
   const items = [
     approval === "requested" ? (
       <span key="approval" className="cn-tool-call-approval-label">
@@ -651,40 +646,82 @@ function ToolCallStatus({
     children ? (
       <React.Fragment key="children">{children}</React.Fragment>
     ) : null,
-    result ? <span key="result">{result}</span> : null,
+    outcome ? <span key="result">{outcome}</span> : null,
     duration ? (
       <span key="duration" className="cn-tool-call-duration">
-        {status === "cancelled" ? `after ${duration}` : duration}
+        {duration}
       </span>
     ) : null,
   ].filter(Boolean)
-  // A settled call shows its kind's icon, so its outcome is said here.
-  const isQuiet = getToolCallMark(status, approval) === "kind"
+  const isSettled = isAgentStatusSettled(status)
+  if (items.length === 0) {
+    // Nothing to see, so nothing that takes a gap in the row.
+    return isSettled && status !== "error" ? (
+      <span data-slot="tool-call-status" className="sr-only">
+        {AGENT_STATUS_LABELS[status]}
+      </span>
+    ) : null
+  }
   return (
     <span
       data-slot="tool-call-status"
       data-status={status}
       data-approval={approval}
       className={cn(
-        "cn-tool-call-status ms-auto flex shrink-0 items-center",
+        "cn-agent-line-result cn-tool-call-status flex shrink-0 items-center",
         className
       )}
       {...props}
     >
-      {isQuiet ? (
+      {isSettled && status !== "error" ? (
         <span className="sr-only">{AGENT_STATUS_LABELS[status]}</span>
       ) : null}
-      {items.map((item, index) => (
-        <React.Fragment key={index}>
-          {index > 0 ? (
-            <span aria-hidden className="cn-tool-call-dot">
-              ·
-            </span>
-          ) : null}
-          {item}
-        </React.Fragment>
-      ))}
+      {items}
     </span>
+  )
+}
+
+/**
+ * The call's particulars, first in its body: the tool's name, the server it
+ * went through, what else the app says about it and how long it took.
+ */
+function ToolCallDetails({
+  tool,
+  server,
+  meta,
+}: {
+  tool?: string
+  server?: string
+  meta?: React.ReactNode
+}) {
+  const { startedAt, endedAt } = useToolCall()
+  const duration = useAgentDuration(startedAt, endedAt)
+  const items = [
+    tool ? <ToolCallTool key="tool">{tool}</ToolCallTool> : null,
+    server ? <ToolCallServer key="server">{server}</ToolCallServer> : null,
+    meta ? (
+      <span
+        key="meta"
+        data-slot="tool-call-meta"
+        className="cn-tool-call-meta flex min-w-0 items-center"
+      >
+        {meta}
+      </span>
+    ) : null,
+    duration ? (
+      <span key="duration" className="cn-tool-call-duration">
+        {duration}
+      </span>
+    ) : null,
+  ].filter(Boolean)
+  if (items.length === 0) return null
+  return (
+    <div
+      data-slot="tool-call-details"
+      className="cn-tool-call-details flex min-w-0 flex-wrap items-center"
+    >
+      {items}
+    </div>
   )
 }
 
@@ -747,7 +784,7 @@ function ToolCallContent({
   const { status, onRetry } = useToolCall()
   const isMounted = useBodyMounted()
   return (
-    <AgentDisclosurePanel>
+    <AgentDisclosurePanel className="cn-agent-line-panel">
       <div
         data-slot="tool-call-body"
         className={cn("cn-tool-call-body flex flex-col", className)}
@@ -759,64 +796,19 @@ function ToolCallContent({
             <button
               type="button"
               data-slot="tool-call-retry"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "xs" }),
+                "cn-tool-call-show-all"
+              )}
               onClick={onRetry}
             >
-              <IconPlaceholder
-                data-icon="inline-start"
-                lucide="RotateCcwIcon"
-                tabler="IconRotate"
-                hugeicons="RotateLeft01Icon"
-                phosphor="ArrowCounterClockwiseIcon"
-                remixicon="RiArrowGoBackLine"
-              />
-              Retry
+              Run again
             </button>
           </div>
         ) : null}
       </div>
     </AgentDisclosurePanel>
   )
-}
-
-/**
- * A well's height eases to its new size as lines stream in, on the timing
- * its own `transition` declares, instead of jumping a line at a time. It
- * stays still under reduced motion, where that transition is none.
- */
-function useGrowTransition(
-  ref: React.RefObject<HTMLElement | null>,
-  content: string
-) {
-  const heightRef = React.useRef<number | undefined>(undefined)
-  const animationRef = React.useRef<Animation | null>(null)
-  React.useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    // Mid-animation the element holds the animated height, so start from
-    // where it is now and measure the target only once that animation is gone.
-    const running = animationRef.current
-    const previous = running
-      ? element.getBoundingClientRect().height
-      : heightRef.current
-    running?.cancel()
-    animationRef.current = null
-    const next = element.getBoundingClientRect().height
-    heightRef.current = next
-    if (previous === undefined || Math.abs(previous - next) < 1) return
-    const style = getComputedStyle(element)
-    if (!style.transitionProperty.includes("height")) return
-    const duration = Number.parseFloat(style.transitionDuration) * 1000
-    if (!duration) return
-    const animation = element.animate(
-      { height: [`${previous}px`, `${next}px`] },
-      { duration, easing: style.transitionTimingFunction }
-    )
-    animationRef.current = animation
-    animation.onfinish = () => {
-      if (animationRef.current === animation) animationRef.current = null
-    }
-  }, [ref, content])
 }
 
 type ToolCallOutputProps = Omit<React.ComponentProps<"div">, "children"> & {
@@ -849,8 +841,6 @@ function ToolCallOutput({
   const isFollowingRef = React.useRef(true)
   const tail = getToolOutputTail(output, isExpanded ? undefined : maxLines)
   const isEmpty = output.trim() === ""
-  useGrowTransition(contentRef, tail.text)
-
   React.useLayoutEffect(() => {
     const content = contentRef.current
     if (!content || !isFollowingRef.current) return
@@ -964,8 +954,6 @@ function ToolCallInput({
 }: ToolCallInputProps) {
   const code =
     typeof input === "string" ? input : JSON.stringify(input, null, 2)
-  const contentRef = React.useRef<HTMLPreElement>(null)
-  useGrowTransition(contentRef, code)
   return (
     <ToolCallSection
       data-slot="tool-call-input"
@@ -979,7 +967,6 @@ function ToolCallInput({
         language={typeof input === "string" ? "text" : "json"}
       >
         <SyntaxHighlightContent
-          ref={contentRef}
           wrap
           streaming={streaming}
           className="cn-tool-call-output-content"
@@ -1057,8 +1044,8 @@ function ToolCallText({
 }
 
 /**
- * Calls made inside this one, a sub-agent's or a group's, on a rail that
- * drops from the parent's icon, so their own icons line up with its title.
+ * Calls made inside this one, a sub-agent's or a group's: a list with an icon
+ * each, which scrolls inside itself once it's long.
  */
 function ToolCallChildren({
   className,
@@ -1119,14 +1106,11 @@ function ToolCallApproval({
       aria-labelledby={children ? labelId : undefined}
       aria-label={children ? undefined : "Approval"}
       data-slot="tool-call-approval"
-      className={cn(
-        "cn-tool-call-approval @container/tool-call-approval flex flex-wrap items-center",
-        className
-      )}
+      className={cn("cn-tool-call-approval flex flex-col", className)}
       {...props}
     >
       {children ? (
-        <div id={labelId} className="cn-tool-call-approval-text min-w-0 flex-1">
+        <div id={labelId} className="cn-tool-call-approval-text min-w-0">
           {children}
         </div>
       ) : null}
@@ -1278,7 +1262,7 @@ type ToolCallGroupProps = Omit<React.ComponentProps<"div">, "title"> & {
   title?: React.ReactNode
   /** Detail after the title: "in registry/". */
   summary?: React.ReactNode
-  /** Replaces the icon of the kind most of the calls share. */
+  /** An icon before the words, where the group is itself in a list. */
   icon?: React.ReactNode
   /**
    * While the group runs, shows only this many of its newest calls under an
@@ -1297,8 +1281,8 @@ function isToolCallElement(
 }
 
 /**
- * Consecutive calls under one line that says what they did. Its icon and
- * status are its most urgent call's; failures and questions show at its end.
+ * Consecutive calls under one line that says what they did; pressed, it lists
+ * them. Its status is its most urgent call's, and failures show after it.
  */
 function ToolCallGroup({
   title,
@@ -1323,8 +1307,10 @@ function ToolCallGroup({
     isRunning,
     isExpanded,
   })
+  const isInGroup = React.useContext(ToolCallGroupContext)
   const context = React.useMemo(
     () => ({
+      isComposed: false,
       status: group.status,
       approval: group.approval,
       kind: group.kind,
@@ -1354,7 +1340,7 @@ function ToolCallGroup({
     >
       <ToolCallContext.Provider value={context}>
         <ToolCallHeader>
-          <ToolCallIcon />
+          {icon || isInGroup ? <ToolCallIcon persistent /> : null}
           <ToolCallTitle>{title ?? group.title}</ToolCallTitle>
           {summary ? (
             <span className="cn-tool-call-summary min-w-0 truncate">
@@ -1369,7 +1355,7 @@ function ToolCallGroup({
             ) : null}
           </ToolCallStatus>
         </ToolCallHeader>
-        <AgentDisclosurePanel>
+        <AgentDisclosurePanel className="cn-agent-line-panel">
           <div
             data-slot="tool-call-group-body"
             className="cn-tool-call-group-body flex flex-col"

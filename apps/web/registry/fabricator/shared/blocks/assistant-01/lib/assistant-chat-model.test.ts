@@ -4,7 +4,6 @@ import { type AssistantArtifact } from "@/registry/fabricator/shared/blocks/assi
 import {
   formatChatAsMarkdown,
   formatFileSize,
-  getAssistantSources,
   getChatArtifacts,
   getChatTitle,
   groupAssistantChats,
@@ -61,32 +60,6 @@ describe("getChatArtifacts", () => {
         reply("b", [artifactStep({ ...growth, id: "churn" })]),
       ]).map(({ id }) => id)
     ).toEqual(["growth", "churn"])
-  })
-})
-
-describe("getAssistantSources", () => {
-  it("names each page's site, and leaves out sources without a page", () => {
-    expect(
-      getAssistantSources(
-        reply("a", [
-          {
-            id: "s",
-            type: "sources",
-            status: "success",
-            sources: [
-              { id: "1", title: "Benchmarks", url: "https://www.stripe.com/a" },
-              { id: "2", title: "A note" },
-            ],
-          },
-        ])
-      )
-    ).toEqual([
-      {
-        title: "Benchmarks",
-        domain: "stripe.com",
-        url: "https://www.stripe.com/a",
-      },
-    ])
   })
 })
 

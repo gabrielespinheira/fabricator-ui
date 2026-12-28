@@ -6,7 +6,9 @@ component: true
 
 <ComponentPreview name="artifact-demo" previewClassName="h-auto" />
 
-Artifact is the card a [chat component](/docs/components/chat-component) draws in: a poster's takes, a film, a proposed change. Its header reads the call's state ("Queued · 2nd in line", "Generating · 40%") with the state's mark in the icon's place, a "v2 / 3" pager moves between versions, and its actions open the card in a panel, the dock or full screen where the component and its host have them. The content box keeps the call's aspect ratio from the first moment, so nothing shifts when the result arrives, with a progress bar on its bottom edge. A notice says when it failed (with Retry), stopped, was denied or waits for you.
+Artifact is the card a [chat component](/docs/components/chat-component) draws in: a poster's takes, a film, a proposed change. Its content box keeps the call's aspect ratio in every state, so nothing moves when the result arrives, fails or is tried again. While there's nothing to draw, the box says why in its middle: "2nd in line", "Generating 40%", or what went wrong with Try again. A "v2 / 3" pager moves between versions, and the header's actions open the card in a panel, the dock or full screen where the component and its host have them.
+
+A picture or a film is its own surface, so it's drawn without a card around it. Anything else sits on one.
 
 Spread a chat component's props onto `Artifact` and every part wires itself. Outside a chat, pass the props by hand.
 
@@ -114,7 +116,7 @@ One card never sits inside another. A player such as [Video Player](/docs/compon
 
 ### States
 
-Queued with its place in line, working with progress, failed, denied, and waiting for approval. The body keeps the call's aspect ratio while the work runs, and takes no room once there's nothing to show.
+Queued with its place in line, working with progress, failed and waiting for approval are all one size. A denied call has nothing to show, so it's one line.
 
 <ComponentPreview name="artifact-states" previewClassName="h-auto" />
 
@@ -127,6 +129,7 @@ Queued with its place in line, working with progress, failed, denied, and waitin
 | `status`                 | `AgentStatus`                                        |                  |
 | `size`                   | `"compact" \| "default"`, or a chat component's size | `"default"`      |
 | `aspectRatio`            | `string`                                             |                  |
+| `variant`                | `"card" \| "plain"`                                  | see below        |
 | `title`                  | `string`                                             | the definition's |
 | `progress`               | `{ value?, label?, position?, expectedMs? }`         |                  |
 | `error`                  | `{ message: string }`                                |                  |
@@ -136,11 +139,11 @@ Queued with its place in line, working with progress, failed, denied, and waitin
 | `displays`               | the displays it can move to                          | `["inline"]`     |
 | `open`, `close`, `retry` | functions                                            |                  |
 
-Anything else a chat component's props carry stays off the DOM.
+`variant` is `plain` with an aspect ratio, since a picture or a film is its own surface, and `card` without one. Anything else a chat component's props carry stays off the DOM.
 
 ### ArtifactDescription
 
-Without children, the progress in words: "Queued · 2nd in line", "Generating · 40%". `getArtifactProgressText` writes the same words.
+Without children, the progress in words, "2nd in line" or "Generating 40%", while the content box isn't already saying it. `getArtifactProgressText` writes the same words.
 
 ### ArtifactVersions
 
@@ -152,7 +155,7 @@ Without children: Open in panel, Dock the player and Full screen, each only wher
 
 ### ArtifactNotice
 
-Failed with the error and Retry, Stopped, Denied, "Waiting for your approval" or "Waiting for you". Children replace the words, and `action` the button, such as "Files expired" with Restore.
+For a card without a sized content box: failed with the error and Try again, stopped, "Waiting for your approval" or "Waiting for you". It shows nothing while the content box says it. Children replace the words, and `action` the button, such as "Files expired" with Restore.
 
 ### ArtifactReference
 

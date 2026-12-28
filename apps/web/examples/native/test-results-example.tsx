@@ -46,6 +46,26 @@ function TestResultsExample() {
 
   return (
     <ExampleWrapper>
+      <Example title="In a reply">
+        <View className="self-stretch">
+          <TestResults
+            variant="line"
+            command="bun test auth"
+            suites={PASSED}
+            duration={3250}
+          />
+          <TestResults
+            variant="line"
+            command="bun test chat"
+            suites={SUITES}
+            duration={412}
+            defaultOpen
+            onFixFailures={() => {}}
+            onRunAgain={() => {}}
+            onOpenLocation={() => {}}
+          />
+        </View>
+      </Example>
       <Example title="From a report">
         <View className="self-stretch">
           <TestResults

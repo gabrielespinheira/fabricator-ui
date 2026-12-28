@@ -2,14 +2,17 @@ import * as React from "react"
 import {
   BanIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   CircleCheckIcon,
   CircleXIcon,
   SkipForwardIcon,
   TriangleAlertIcon,
 } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
+import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { Pressable, View } from "react-native"
+import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -19,6 +22,7 @@ import {
   shouldFoldOnSettle,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
+import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { TextStyle } from "@/registry/native/ui/text"
@@ -191,9 +195,18 @@ function useControllable<T>(
   return [value, setValue] as const
 }
 
+/** Whether the first paint is over, so what is there already doesn't arrive. */
+function useHasMounted() {
+  const [hasMounted, setHasMounted] = React.useState(false)
+  React.useEffect(() => setHasMounted(true), [])
+  return hasMounted
+}
+
 type AgentDisclosureContextValue = {
   isOpen: boolean
   toggle: () => void
+  /** The list around it holds its place: see AgentDisclosurePressContext. */
+  isHeld: boolean
 }
 
 const AgentDisclosureContext =
@@ -207,10 +220,22 @@ function useAgentDisclosure() {
   return context
 }
 
+/**
+ * Called right before a press opens or folds a body, so the list around it can
+ * keep the pressed line in place. What it returns is called once the body has
+ * changed. In such a list a body takes its height at once and fades in: a
+ * height that travels would drag the lines above it along.
+ */
+const AgentDisclosurePressContext = React.createContext<
+  (() => () => void) | undefined
+>(undefined)
+
 type AgentDisclosureProps = React.ComponentProps<typeof View> & {
   status: AgentStatus
   /** Folds the body once the work finishes cleanly, unless opened by hand. */
   collapseOnComplete?: boolean
+  /** Opens the body when it turns true: the work needs the person. */
+  openWhen?: boolean
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -219,6 +244,7 @@ type AgentDisclosureProps = React.ComponentProps<typeof View> & {
 function AgentDisclosure({
   status,
   collapseOnComplete = false,
+  openWhen = false,
   open,
   defaultOpen = true,
   onOpenChange,
@@ -249,12 +275,30 @@ function AgentDisclosure({
     }
   }, [status, isOpen, collapseOnComplete, isOpenedByHand, setOpen])
 
+  const wantedOpenRef = React.useRef(openWhen)
+  React.useLayoutEffect(() => {
+    const wanted = wantedOpenRef.current
+    wantedOpenRef.current = openWhen
+    if (openWhen && !wanted && !isOpen) setOpen(true)
+  }, [openWhen, isOpen, setOpen])
+
+  const holdPlace = React.use(AgentDisclosurePressContext)
+  const settleRef = React.useRef<(() => void) | undefined>(undefined)
   const toggle = React.useCallback(() => {
+    settleRef.current = holdPlace?.()
     if (!isOpen) setOpenedByHand(true)
     setOpen(!isOpen)
-  }, [isOpen, setOpen])
+  }, [isOpen, setOpen, holdPlace])
+  React.useLayoutEffect(() => {
+    settleRef.current?.()
+    settleRef.current = undefined
+  }, [isOpen])
 
-  const context = React.useMemo(() => ({ isOpen, toggle }), [isOpen, toggle])
+  const isHeld = holdPlace !== undefined
+  const context = React.useMemo(
+    () => ({ isOpen, toggle, isHeld }),
+    [isOpen, toggle, isHeld]
+  )
 
   return (
     <AgentDisclosureContext value={context}>
@@ -294,18 +338,42 @@ function AgentDisclosureTrigger({
   )
 }
 
-/** The chevron that turns with the fold. */
-function AgentDisclosureChevron({ className }: { className?: string }) {
+// One class per direction, where the build reaches the placeholders.
+const disclosureChevronVariants = cva("shrink-0", {
+  variants: {
+    direction: {
+      down: "cn-agent-disclosure-chevron",
+      end: "cn-agent-disclosure-chevron-end",
+    },
+  },
+})
+
+/**
+ * The chevron that turns with the fold. A card's points down from its far
+ * end; a line's (`direction="end"`) follows its words and points on.
+ */
+function AgentDisclosureChevron({
+  direction = "down",
+  className,
+}: {
+  direction?: "down" | "end"
+  className?: string
+}) {
   const { isOpen } = useAgentDisclosure()
-  const size = useAuxiliaryIconSize(12)
+  const isEnd = direction === "end"
+  const size = useAuxiliaryIconSize(isEnd ? 14 : 12)
   return (
     <View
       aria-hidden
       data-state={isOpen ? "open" : "closed"}
-      className={cn("cn-agent-disclosure-chevron shrink-0", className)}
+      className={disclosureChevronVariants({ direction, className })}
     >
       <TextStyle className="cn-agent-disclosure-chevron-text">
-        <ChevronDownIcon size={size} />
+        {isEnd ? (
+          <ChevronRightIcon size={size} />
+        ) : (
+          <ChevronDownIcon size={size} />
+        )}
       </TextStyle>
     </View>
   )
@@ -318,7 +386,23 @@ function AgentDisclosurePanel({
   className?: string
   children?: React.ReactNode
 }) {
-  const { isOpen } = useAgentDisclosure()
+  const { isOpen, isHeld } = useAgentDisclosure()
+  const hasMounted = useHasMounted()
+  const { entering } = useSurfaceAnimation("move", { scale: 1 })
+  if (isHeld) {
+    if (!isOpen) return null
+    return (
+      <Animated.View
+        data-slot="agent-disclosure-panel"
+        role="region"
+        entering={hasMounted ? entering : undefined}
+      >
+        <View className={cn("cn-agent-disclosure-panel", className)}>
+          <View className="cn-agent-disclosure-panel-inner">{children}</View>
+        </View>
+      </Animated.View>
+    )
+  }
   return (
     <DisclosurePanel
       data-slot="agent-disclosure-panel"
@@ -335,6 +419,7 @@ export {
   AgentDisclosure,
   AgentDisclosureChevron,
   AgentDisclosurePanel,
+  AgentDisclosurePressContext,
   AgentDisclosureTrigger,
   AgentStatusIcon,
   useAgentCardRadius,
@@ -342,5 +427,6 @@ export {
   useAgentDuration,
   useAuxiliaryIconSize,
   useControllable,
+  useHasMounted,
   useIconSize,
 }

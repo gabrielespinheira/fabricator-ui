@@ -2023,9 +2023,7 @@ export const Index: Record<string, Record<string, any>> = {
         "thread",
         "chain-of-thought",
         "chat-component",
-        "message-response",
         "attachment",
-        "alert",
         "bar-chart",
         "table",
         "chat-input",
@@ -2119,11 +2117,6 @@ export const Index: Record<string, Record<string, any>> = {
           target: "",
         },
         {
-          path: "styles/base-fabricator/blocks/assistant-01/components/assistant-sources.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
           path: "styles/base-fabricator/blocks/assistant-01/components/assistant-thread.tsx",
           type: "registry:component",
           target: "",
@@ -2176,7 +2169,7 @@ export const Index: Record<string, Record<string, any>> = {
       name: "agent-01",
       title: "Coding agent",
       description:
-        "A coding agent: sessions in the sidebar, each reply's work as a chain with its plan, diffs, terminal output, test results and a sub-agent's review, approvals in the composer, and the goal and background tasks in trays above it.",
+        "A coding agent: sessions in the sidebar, replies that say what they do as they work, approvals in place, a review of the files changed, and one line over the composer for the plan, the goal, background tasks and the queue.",
       type: "registry:block",
       registryDependencies: [
         "app-shell",
@@ -2186,13 +2179,13 @@ export const Index: Record<string, Record<string, any>> = {
         "dropdown-menu",
         "thread",
         "chain-of-thought",
-        "chat-component",
         "chat-input",
         "context-window",
+        "file-diff",
         "model-picker",
         "popover",
-        "test-results",
-        "syntax-highlight",
+        "sheet",
+        "tool-call",
         "agent-status",
         "button",
       ],
@@ -2201,6 +2194,11 @@ export const Index: Record<string, Record<string, any>> = {
           path: "styles/base-fabricator/blocks/agent-01/page.tsx",
           type: "registry:page",
           target: "app/agent/page.tsx",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-activity.tsx",
+          type: "registry:component",
+          target: "",
         },
         {
           path: "styles/base-fabricator/blocks/agent-01/components/agent-composer.tsx",
@@ -2218,17 +2216,17 @@ export const Index: Record<string, Record<string, any>> = {
           target: "",
         },
         {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-review.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
           path: "styles/base-fabricator/blocks/agent-01/components/agent-sidebar.tsx",
           type: "registry:component",
           target: "",
         },
         {
           path: "styles/base-fabricator/blocks/agent-01/components/agent-thread.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "styles/base-fabricator/blocks/agent-01/components/agent-trays.tsx",
           type: "registry:component",
           target: "",
         },
@@ -2270,6 +2268,7 @@ export const Index: Record<string, Record<string, any>> = {
         "chat-component",
         "artifact",
         "chat-input",
+        "badge",
         "button",
       ],
       files: [
@@ -2319,7 +2318,6 @@ export const Index: Record<string, Record<string, any>> = {
         "chain-of-thought",
         "chat-component",
         "artifact",
-        "image-generation",
         "video-player",
         "button",
       ],

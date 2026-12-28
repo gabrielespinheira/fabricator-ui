@@ -11,7 +11,7 @@
 /* The 40pt header: a 32pt row 4pt inside the card, on the concentric
      corner, so its pressed fill sits whole inside the card. */
 .cn-file-diff-header {
-  @apply gap-(--density-2) p-(--density-4);
+  @apply gap-(--density-2) p-(--density-4) data-[in-group=true]:py-0;
 }
 
 /* The file icon lands 12pt from the card's edge, where the rows' numbers
@@ -144,6 +144,7 @@
   @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
+/* A group's files sit under its header as plain rows. */
 .cn-file-diff-group-body {
-  @apply border-t border-border/60;
+  @apply pb-(--density-4);
 }
