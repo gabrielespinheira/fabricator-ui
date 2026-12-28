@@ -31,6 +31,8 @@ bun run --cwd packages/tests test:e2e --only create-next,package-vite
 
 Apps are created in the system's temporary folder. The workspace's own packages install from local tarballs (`src/local-npm.ts`) and the rest from npm, so the tests cover this checkout, published or not.
 
+The npm and pnpm scenarios choose Biome and Turborepo because the default tooling and runner both select Bun. Backend and desktop monorepo scenarios check the lockfile before building.
+
 ## Scenarios
 
 | Name                                                          | Covers                                                                                     |

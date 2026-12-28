@@ -91,10 +91,12 @@ export function project(
         files.set(target, data)
       }
     }
+    // esbuild ships its binary as a platform package. Decline its fallback
+    // installer so pnpm can finish without an interactive build approval.
     if (mono && manager === "pnpm")
       files.set(
         path.join(root, "pnpm-workspace.yaml"),
-        "packages:\n  - apps/*\n  - packages/*\n"
+        "packages:\n  - apps/*\n  - packages/*\nallowBuilds:\n  esbuild: false\n"
       )
   }
   const read = readComponentsJson(app)

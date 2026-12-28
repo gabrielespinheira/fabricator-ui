@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import { planNativeSetup } from "../utils/native"
 import { callTool } from "./mcp"
+import { project } from "./project"
 import { executeRegistry } from "./run"
 
 const files = [
@@ -137,6 +138,18 @@ function fixture() {
   return { run, cwd, read, write }
 }
 describe("source installation", () => {
+  it("declines the optional esbuild script only in a new pnpm workspace", () => {
+    const pnpm = project(root, "next", "new-app", true, "pnpm")
+    const config = path.join(pnpm.root, "pnpm-workspace.yaml")
+    expect(pnpm.files.get(config)).toContain("allowBuilds:\n  esbuild: false")
+    expect(
+      project(root, "next", "new-app", true, "npm").files.has(config)
+    ).toBe(false)
+    expect(
+      project(fixture().cwd, undefined, undefined, true, "pnpm").files.size
+    ).toBe(0)
+  })
+
   it("previews the complete graph, respects aliases and keeps local edits on retry", async () => {
     const { run, read, write, cwd } = fixture()
     const before = readdirSync(cwd)

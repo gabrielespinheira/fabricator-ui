@@ -72,7 +72,7 @@ const env = {
   BUN_CONFIG_REGISTRY: LOCAL_NPM,
   npm_config_registry: LOCAL_NPM,
   pnpm_config_registry: LOCAL_NPM,
-  // Scaffold and install with Bun.
+  // Scaffold and install with Bun unless a scenario selects another manager.
   npm_config_user_agent: "bun/1.4.0",
   CI: "1",
 }
@@ -118,6 +118,22 @@ const USER_AGENTS = {
   npm: "npm/11.0.0",
   pnpm: "pnpm/11.25.0",
 } as const
+
+// Either Bun default overrides the package manager that ran create.
+function toolingArgs(manager: keyof typeof USER_AGENTS) {
+  return manager === "bun"
+    ? []
+    : ["--tooling", "biome", "--runner", "turborepo"]
+}
+
+function assertPackageManager(root: string, manager: keyof typeof USER_AGENTS) {
+  const lockfile = {
+    bun: "bun.lock",
+    npm: "package-lock.json",
+    pnpm: "pnpm-lock.yaml",
+  }[manager]
+  assert(fs.existsSync(path.join(root, lockfile)), `Missing ${lockfile}`)
+}
 
 type WebFramework = "next" | "vite" | "start" | "react-router" | "astro"
 
@@ -175,6 +191,7 @@ function monorepoScenario(
           desktop,
           "--agents",
           "claude,codex",
+          ...toolingArgs(packageManager),
           "--yes",
           "-c",
           dir,
@@ -183,6 +200,7 @@ function monorepoScenario(
         userAgent
       )
       const root = path.join(dir, "app")
+      assertPackageManager(root, packageManager)
       const web = path.join(root, "apps/web")
       const mobile = path.join(root, "apps/mobile")
       const desktopDir = path.join(root, "apps/desktop")
@@ -813,6 +831,7 @@ function backendScenario(
           "source",
           "--backend",
           backend,
+          ...toolingArgs(packageManager),
           ...createArgs,
           "--yes",
           "-c",
@@ -822,6 +841,7 @@ function backendScenario(
         { npm_config_user_agent: USER_AGENTS[packageManager] }
       )
       const root = path.join(dir, "app")
+      assertPackageManager(root, packageManager)
       assertBackendProject(root, backend, packageManager)
       await assertBackendRuns(root, backend, packageManager)
     },
