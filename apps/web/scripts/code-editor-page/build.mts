@@ -1,7 +1,9 @@
 // The page a React Native Code Editor draws its code in, as one offline file:
 // the website's Code Editor from the registry's own source (page.tsx) with
 // every language, its styles, its icons and the code font inside, so an app
-// needs no network and no assets for it.
+// needs no network and no assets for it. The languages are in it as text, read
+// when a file first needs one: they're over half of the page, and a phone would
+// read all of them each time an editor opens.
 
 import { existsSync } from "node:fs"
 import { readdir, readFile } from "node:fs/promises"
@@ -115,21 +117,34 @@ function getRegistryPlugin(
   }
 }
 
-async function bundle(icons: ReadonlySet<string>, isMeasured = false) {
-  const sources: string[] = []
+async function build(plugins: BunPlugin[], isMeasured = false) {
   const result = await Bun.build({
-    entrypoints: [entry],
+    entrypoints: ["entry"],
     target: "browser",
     format: "iife",
     minify: true,
     metafile: isMeasured,
     define: { "process.env.NODE_ENV": '"production"' },
-    plugins: [getRegistryPlugin(icons, (source) => sources.push(source))],
+    plugins,
   })
   if (!result.success)
     throw new Error(result.logs.map(({ message }) => message).join("\n"))
   if (result.metafile) printSizes(result.metafile)
-  return { script: await result.outputs[0].text(), sources: sources.join("\n") }
+  return result.outputs[0].text()
+}
+
+async function bundle(icons: ReadonlySet<string>, isMeasured = false) {
+  const sources: string[] = []
+  const languages = new Set<string>()
+  const script = await build(
+    [
+      getEntryPlugin(getPageEntry()),
+      getPackedPlugin(languages),
+      getRegistryPlugin(icons, (source) => sources.push(source)),
+    ],
+    isMeasured
+  )
+  return { script, languages, sources: sources.join("\n") }
 }
 
 /** What the page is made of, largest first. */
@@ -146,6 +161,122 @@ function printSizes({ outputs }: NonNullable<Bun.BuildOutput["metafile"]>) {
   for (const [name, bytes] of rows.slice(0, 40)) {
     console.log(`${String(Math.round(bytes / 1024)).padStart(6)} KB  ${name}`)
   }
+}
+
+// MARK: Languages
+
+/** What every grammar is built on. The page and the languages share one copy. */
+const SHARED = [
+  "@codemirror/autocomplete",
+  "@codemirror/language",
+  "@codemirror/state",
+  "@codemirror/view",
+  "@lezer/common",
+  "@lezer/highlight",
+  "@lezer/lr",
+]
+
+/** They read each other, and others are built on them: one piece of text. */
+const WEB = [
+  "@codemirror/lang-css",
+  "@codemirror/lang-html",
+  "@codemirror/lang-javascript",
+  "@codemirror/lang-markdown",
+]
+
+/** An entry that is written here, not read from a file. */
+const getEntryPlugin = (contents: string): BunPlugin => ({
+  name: "entry",
+  setup(build) {
+    build.onResolve({ filter: /^entry$/ }, () => ({
+      path: "entry",
+      namespace: "entry",
+    }))
+    build.onLoad({ filter: /./, namespace: "entry" }, () => ({
+      contents,
+      loader: "js",
+      resolveDir: web,
+    }))
+  },
+})
+
+/** The page, with what the languages take from it and what reads them. */
+const getPageEntry = () => `
+  ${SHARED.map((name, index) => `import * as shared${index} from "${name}"`).join("\n")}
+  import ${JSON.stringify(entry)}
+  window.codeShared = { ${SHARED.map((name, index) => `"${name}": shared${index}`).join(", ")} }
+  window.codeLanguages = {}
+  window.readCodeLanguage = (name) => {
+    if (!window.codeLanguages[name]) {
+      const text = document.querySelector(\`[data-languages~="\${name}"]\`)
+      const script = document.createElement("script")
+      script.text = text.textContent
+      text.remove()
+      document.head.append(script)
+    }
+    return window.codeLanguages[name]()
+  }`
+
+/** Takes the languages out of the page's script, and says which they are. */
+const getPackedPlugin = (languages: Set<string>): BunPlugin => ({
+  name: "packed-languages",
+  setup(build) {
+    build.onResolve(
+      { filter: /^@codemirror\/(?:lang-|legacy-modes\/)/ },
+      ({ path: specifier, kind }) => {
+        if (kind !== "dynamic-import") return undefined
+        languages.add(specifier)
+        return { path: specifier, namespace: "packed" }
+      }
+    )
+    build.onLoad({ filter: /./, namespace: "packed" }, ({ path: name }) => ({
+      contents: `module.exports = window.readCodeLanguage(${JSON.stringify(name)})`,
+      loader: "js",
+    }))
+  },
+})
+
+/** What a language takes from the page, and from the pieces it's built on. */
+const getSharedPlugin = (names: readonly string[]): BunPlugin => ({
+  name: "shared",
+  setup(build) {
+    build.onResolve(
+      { filter: /^@(?:codemirror|lezer)\// },
+      ({ path: specifier, importer }) => {
+        const isOther = WEB.includes(specifier) && !names.includes(specifier)
+        if (isOther || SHARED.includes(specifier))
+          return { path: specifier, namespace: "shared" }
+        return importer.includes("node_modules")
+          ? undefined
+          : { path: Bun.resolveSync(specifier, web) }
+      }
+    )
+    build.onLoad({ filter: /./, namespace: "shared" }, ({ path: name }) => {
+      const from = WEB.includes(name)
+        ? `window.readCodeLanguage("${name}")`
+        : `window.codeShared["${name}"]`
+      return { contents: `module.exports = ${from}`, loader: "js" }
+    })
+  },
+})
+
+/** The languages as elements the browser keeps and doesn't run. */
+async function getLanguages(languages: ReadonlySet<string>) {
+  const others = [...languages].filter((name) => !WEB.includes(name)).sort()
+  const pieces = [WEB, ...others.map((name) => [name])]
+  const elements = await Promise.all(
+    pieces.map(async (names) => {
+      const makers = names.map((name) => `"${name}": () => require("${name}")`)
+      const script = await build([
+        getEntryPlugin(
+          `Object.assign(window.codeLanguages, { ${makers.join(", ")} })`
+        ),
+        getSharedPlugin(names),
+      ])
+      return `<script type="text/plain" data-languages="${names.join(" ")}">${toInline(script)}</script>`
+    })
+  )
+  return elements.join("")
 }
 
 // MARK: Styles
@@ -273,21 +404,32 @@ export function toAscii(text: string) {
   )
 }
 
+/** A script as a page can hold it: nothing in it ends the element early. */
+const toInline = (script: string) =>
+  toAscii(script)
+    .replaceAll("</script", "<\\/script")
+    .replaceAll("<!--", "\\x3c!--")
+
 /** The page and the tokens it reads. `isMeasured` prints what it's made of. */
 export async function buildCodeEditorPage({ isMeasured = false } = {}) {
   const { sources: drawn } = await bundle(new Set())
   const icons = new Set(
     [...drawn.matchAll(/\blucide="(\w+)"/g)].map(([, name]) => name)
   )
-  const { script, sources } = await bundle(icons, isMeasured)
-  const [css, fontCss] = await Promise.all([getCss(sources), getFontCss()])
+  const { script, languages, sources } = await bundle(icons, isMeasured)
+  const [css, fontCss, grammars] = await Promise.all([
+    getCss(sources),
+    getFontCss(),
+    getLanguages(languages),
+  ])
   const html = [
     "<!doctype html><html lang=en><head><meta charset=utf-8>",
     // No zoom: a pinch over code selects or scrolls.
     '<meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">',
     `<style>${css.replaceAll("</", "<\\/")}${fontCss}</style></head>`,
     "<body><div id=root></div>",
-    `<script>${toAscii(script).replaceAll("</script", "<\\/script")}</script>`,
+    grammars,
+    `<script>${toInline(script)}</script>`,
     "</body></html>",
   ].join("")
   // The engine's own look is in the script.

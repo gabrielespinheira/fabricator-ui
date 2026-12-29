@@ -32,7 +32,7 @@ import {
 } from "@/registry/bases/__base__/ui/code-editor-marks"
 import { Kbd, KbdGroup } from "@/registry/bases/__base__/ui/kbd"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
-import { getSyntaxTokenClassName } from "@/registry/bases/__base__/ui/syntax-highlight"
+import { getSyntaxTokenClassName } from "@/registry/bases/__base__/ui/syntax-highlight-tokens"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 function useLatest<Value>(value: Value) {

@@ -130,6 +130,7 @@ Fabricator maintains the UI icon catalog, including original additions and names
 
 - The document, its undo and everything around the code belong to the app; the page holds a copy to type into. The two exchange edits, never the whole text (`registry/native/lib/code-editor-{messages,link,page}.ts`). Raise `CODE_PAGE_PROTOCOL` when a message changes meaning.
 - The build lists the theme variables the page reads, and the component sends the app's values for them. A new token in the web editor needs no list to edit; one that the native theme lacks shows up without a value, so look at the editor in the demo after adding one.
+- Each language is in the page as text, and its script runs when a file first needs it. A page that runs them all is ready a fifth later, on every mount. What the languages share with the engine is listed in `SHARED` in `build.mts`: two copies of `@codemirror/state` don't work together.
 - The system can take a page away to save memory. The component mounts another where it was, from the document it kept.
 - The page draws its code at twice the size and shows it at half, as the web one does on touch, so iOS never zooms into it. Anything the engine measures is in drawn pixels.
 - `bun registry/fabricator/__tests__/code-editor-page.browser.mjs` (in `apps/web`) drives the page and the app's side together in Chrome.

@@ -114,7 +114,7 @@
      QuestionnaireChoiceDescription is. A compact card puts it beside the
      label where there's room, and under every label where there isn't. */
 .cn-questionnaire-choice-content {
-  @apply gap-0.5 in-data-[variant=compact]:@md/questionnaire:flex-row in-data-[variant=compact]:@md/questionnaire:flex-wrap in-data-[variant=compact]:@md/questionnaire:items-baseline in-data-[variant=compact]:@md/questionnaire:gap-x-(--density-10) [&>*+*]:text-(length:--type-sm-size) [&>*+*]:leading-(--type-sm-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
+  @apply gap-0.5 in-data-[variant=compact]:@md/questionnaire:flex-row in-data-[variant=compact]:@md/questionnaire:flex-wrap in-data-[variant=compact]:@md/questionnaire:items-baseline in-data-[variant=compact]:@md/questionnaire:gap-x-(--density-10) [&>:where(:not(:first-child))]:text-(length:--type-sm-size) [&>:where(:not(:first-child))]:leading-(--type-sm-leading) [&>:where(:not(:first-child))]:font-normal [&>:where(:not(:first-child))]:text-muted-foreground;
 }
 
 /* Captions: 12px muted at the normal weight. */

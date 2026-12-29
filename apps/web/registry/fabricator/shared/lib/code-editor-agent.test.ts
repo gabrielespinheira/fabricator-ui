@@ -1,32 +1,7 @@
 import { ChangeSet, EditorState } from "@codemirror/state"
 import { describe, expect, it } from "vitest"
 
-import { completeText } from "./code-editor-proposals"
 import { readTyped } from "./code-editor-suggestions"
-
-describe("a proposal as it's written", () => {
-  const base = "one\ntwo\nthree\nfour\n"
-
-  it("is the file until a line is done", () => {
-    expect(completeText(base, "")).toBe(base)
-    expect(completeText(base, "on")).toBe(base)
-  })
-
-  it("keeps the lines it hasn't reached", () => {
-    expect(completeText(base, "one\nTWO\n")).toBe(
-      "one\nTWO\ntwo\nthree\nfour\n"
-    )
-    // Past one that is the same, what changed before it is known.
-    expect(completeText(base, "one\nTWO\nthree\nfo")).toBe(
-      "one\nTWO\nthree\nfour\n"
-    )
-  })
-
-  it("is what was written once all of it is", () => {
-    const next = "one\nthree\nfour\nfive\n"
-    expect(completeText(base, `${next}x`)).toBe("one\nthree\nfour\nfive\n")
-  })
-})
 
 describe("typing through a suggestion", () => {
   const state = EditorState.create({ doc: "const a = 1" })

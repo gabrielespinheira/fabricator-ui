@@ -29,7 +29,7 @@ const getText = (html: string) =>
     .replaceAll("&quot;", '"')
 
 describe("CodeEditor on the server", () => {
-  it("sends the first lines in colour, with no engine", () => {
+  it("sends the first lines as text, with no engine and no highlighter", () => {
     const html = render(
       <CodeEditor defaultValue={'const a = "b"\n\nlet c'} language="ts">
         <CodeEditorContent aria-label="main.ts" />
@@ -37,9 +37,22 @@ describe("CodeEditor on the server", () => {
     )
     expect(html).toContain('data-slot="code-editor"')
     expect(html).toContain("main.ts")
-    expect(html).toContain('data-token="keyword"')
-    expect(getText(html)).toContain('const a = "b"')
+    expect(getText(html)).toContain('const a = "b"\n\nlet c')
+    expect(html).not.toContain("data-token")
     expect(html).not.toContain("cm-editor")
+  })
+
+  it("sends as few elements for a tall file as for a short one", () => {
+    const count = (lines: number, wordWrap?: "on") =>
+      render(
+        <CodeEditor
+          defaultValue={"let a\n".repeat(lines)}
+          settings={{ wordWrap }}
+        />
+      ).split("<").length
+    expect(count(70)).toBe(count(2))
+    // Wrapped lines differ in height, so each keeps its number beside it.
+    expect(count(70, "on")).toBeGreaterThan(count(2, "on") + 68 * 3)
   })
 
   it("sends a long file's first lines only", () => {

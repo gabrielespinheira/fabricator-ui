@@ -333,6 +333,8 @@ function Page({ copy, options, parts }: PageState) {
       readOnly={options.isReadOnly}
       disabled={options.isDisabled}
       diagnostics={diagnostics}
+      // The app decides when there is a page at all.
+      loading="eager"
       className="page-editor"
     >
       <Content

@@ -764,6 +764,7 @@ export const fabricatorItems = [
     files: [
       { path: "ui/file-diff.tsx", type: "registry:ui" },
       { path: "lib/file-diff-model.ts", type: "registry:lib" },
+      { path: "lib/word-diff-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -2536,7 +2537,9 @@ export const fabricatorItems = [
     registryDependencies: ["button", "pointer-focus"],
     files: [
       { path: "ui/syntax-highlight.tsx", type: "registry:ui" },
+      { path: "ui/syntax-highlight-tokens.tsx", type: "registry:ui" },
       { path: "lib/syntax-highlight-model.ts", type: "registry:lib" },
+      { path: "lib/syntax-language-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -2675,6 +2678,8 @@ export const fabricatorItems = [
       { path: "lib/code-editor-decorations.ts", type: "registry:lib" },
       { path: "lib/code-editor-model.ts", type: "registry:lib" },
       { path: "lib/code-editor-overview.ts", type: "registry:lib" },
+      { path: "lib/code-editor-draft.ts", type: "registry:lib" },
+      { path: "lib/code-editor-prism.ts", type: "registry:lib" },
       { path: "lib/code-editor-diagnostics.ts", type: "registry:lib" },
       { path: "lib/code-editor-proposals.ts", type: "registry:lib" },
       { path: "lib/code-editor-search.ts", type: "registry:lib" },
@@ -2684,6 +2689,7 @@ export const fabricatorItems = [
       { path: "lib/code-editor-theme.ts", type: "registry:lib" },
       { path: "lib/code-editor-tokens.ts", type: "registry:lib" },
       { path: "lib/code-editor-types.ts", type: "registry:lib" },
+      { path: "lib/code-editor-words.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,

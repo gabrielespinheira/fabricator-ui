@@ -5,7 +5,6 @@
 // Native page share them.
 
 import type { CodeLanguage } from "./code-editor-types"
-import { highlightCode, type SyntaxLine } from "./syntax-highlight-model"
 
 function getLeadingSpace(line: string) {
   return /^[\t ]*/.exec(line)?.[0] ?? ""
@@ -43,6 +42,19 @@ function toEditedText(text: string) {
 /** Edited text as its file has it. */
 function toFileText(text: string, ending: CodeLineEnding) {
   return ending === "\n" ? text : text.replaceAll("\n", ending)
+}
+
+/** A text's lines, without a list of them. */
+function countLines(text: string) {
+  let count = 1
+  for (
+    let at = text.indexOf("\n");
+    at !== -1;
+    at = text.indexOf("\n", at + 1)
+  ) {
+    count += 1
+  }
+  return count
 }
 
 // MARK: Indenting
@@ -431,53 +443,72 @@ type CodeConflict = {
 
 type CodeConflictChoice = "current" | "incoming" | "both"
 
-const CONFLICT_MARKER = /^(<{7}|\|{7}|={7}|>{7})(?: (.*))?$/
+/** A line Git wrote between a conflict's sides. */
+type CodeConflictMarker = {
+  /** From 1. */
+  line: number
+  /** What the marker is made of: `<`, `|`, `=` or `>`. */
+  sign: string
+  label: string
+}
 
-/** A file's merge conflicts, in order. A broken one is left out. */
-function findCodeConflicts(lines: Iterable<string>): CodeConflict[] {
+const CONFLICT_MARKER = /^(?:<{7}|\|{7}|={7}|>{7})(?: (.*))?$/
+
+/** The marker a line is, or null. Most lines are told by their first letter. */
+function readConflictMarker(text: string, line: number) {
+  const sign = text.charAt(0)
+  if (!"<|=>".includes(sign)) return null
+  const marker = CONFLICT_MARKER.exec(text)
+  return marker && { line, sign, label: marker[1] ?? "" }
+}
+
+/** The conflicts between the markers of a file, in order. A broken one is left out. */
+function pairConflictMarkers(
+  markers: readonly CodeConflictMarker[],
+  /** The text of the lines from the first to the last. */
+  read: (from: number, to: number) => string
+): CodeConflict[] {
   const conflicts: CodeConflict[] = []
-  type Part = "current" | "base" | "incoming"
-  let open: { from: number; part: Part; sides: Map<Part, CodeConflictSide> }
-  let isOpen = false
-  let number = 0
-  const start = (part: Part, label = "") => {
-    open.part = part
-    open.sides.set(part, { label, from: number + 1, to: number, text: "" })
+  let sides: CodeConflictMarker[] = []
+  const readSide = (from: CodeConflictMarker, end: CodeConflictMarker) => {
+    const side = { from: from.line + 1, to: end.line - 1 }
+    const hasLines = side.to >= side.from
+    return {
+      label: from.label,
+      ...side,
+      text: hasLines ? `${read(side.from, side.to)}\n` : "",
+    }
   }
-  for (const line of lines) {
-    number += 1
-    const marker = CONFLICT_MARKER.exec(line)
-    if (marker?.[1]?.startsWith("<")) {
-      open = { from: number, part: "current", sides: new Map() }
-      isOpen = true
-      start("current", marker[2])
-    } else if (!isOpen) {
-      continue
-    } else if (marker?.[1]?.startsWith("|") && open!.part === "current") {
-      start("base", marker[2])
-    } else if (marker?.[1]?.startsWith("=") && open!.part !== "incoming") {
-      start("incoming")
-    } else if (marker?.[1]?.startsWith(">") && open!.part === "incoming") {
-      const current = open!.sides.get("current")
-      const incoming = open!.sides.get("incoming")
-      isOpen = false
-      if (!current || !incoming) continue
-      incoming.label = marker[2] ?? ""
+  for (const marker of markers) {
+    const { sign } = marker
+    const signs = sides.map((side) => side.sign).join("")
+    if (sign === "<") sides = [marker]
+    else if (sign === "|" && signs === "<") sides.push(marker)
+    else if (sign === "=" && (signs === "<" || signs === "<|")) {
+      sides.push(marker)
+    } else if (sign === ">" && signs.endsWith("=")) {
+      const [current, second, third = second] = sides
+      sides = []
+      if (!current || !second || !third) continue
       conflicts.push({
-        from: open!.from,
-        to: number,
-        current,
-        base: open!.sides.get("base") ?? null,
-        incoming,
+        from: current.line,
+        to: marker.line,
+        current: readSide(current, second),
+        base: third === second ? null : readSide(second, third),
+        incoming: { ...readSide(third, marker), label: marker.label },
       })
-    } else {
-      const side = open!.sides.get(open!.part)
-      if (!side) continue
-      side.to = number
-      side.text += `${line}\n`
     }
   }
   return conflicts
+}
+
+/** A file's merge conflicts, in order. A broken one is left out. */
+function findCodeConflicts(given: Iterable<string>): CodeConflict[] {
+  const lines = [...given]
+  return pairConflictMarkers(
+    lines.flatMap((text, index) => readConflictMarker(text, index + 1) ?? []),
+    (from, to) => lines.slice(from - 1, to).join("\n")
+  )
 }
 
 /** The lines that stay when a side is taken, each ending in a line break. */
@@ -735,24 +766,21 @@ function getMinimapLayout(
 /** Lines drawn before the engine is there, as on the server: a tall screen's worth. */
 const PREVIEW_LINES = 80
 
-/** A file's first lines in colour, one per line of text, also a last blank one. */
-function highlightCodePreview(
-  text: string,
-  language: string | null
-): SyntaxLine[] {
-  let end = -1
-  let count = 0
-  while (count < PREVIEW_LINES) {
-    count += 1
-    end = text.indexOf("\n", end + 1)
-    if (end === -1) break
+/** A file's first lines, also a last blank one. The rest of it isn't read. */
+function getPreviewLines(text: string): string[] {
+  const lines: string[] = []
+  let from = 0
+  while (lines.length < PREVIEW_LINES) {
+    const end = text.indexOf("\n", from)
+    if (end === -1) return [...lines, text.slice(from)]
+    lines.push(text.slice(from, end))
+    from = end + 1
   }
-  const lines = highlightCode(end === -1 ? text : text.slice(0, end), language)
-  while (lines.length < count) lines.push({ tokens: [], diff: null })
-  return lines.slice(0, count)
+  return lines
 }
 
 export {
+  countLines,
   findCodeConflicts,
   findIndentUnit,
   findLanguages,
@@ -765,14 +793,16 @@ export {
   getLineEnding,
   getMarkedLines,
   getMinimapLayout,
+  getPreviewLines,
   getTextEdits,
-  highlightCodePreview,
   MAP_CHARACTER,
   MAP_INSET,
   MAP_LINE,
+  pairConflictMarkers,
   parseLineQuery,
   pickLanguages,
   PREVIEW_LINES,
+  readConflictMarker,
   resolveCodeConflict,
   resolveCodeEditorSettings,
   resolveIndent,
@@ -783,6 +813,7 @@ export type {
   CodeCaret,
   CodeConflict,
   CodeConflictChoice,
+  CodeConflictMarker,
   CodeConflictSide,
   CodeEditorSettings,
   CodeHunk,

@@ -44,14 +44,20 @@ import { getScrolled, getTextLeft } from "./code-editor-theme"
 
 // MARK: Line numbers
 
+/**
+ * A line's number, as text in the engine's own cell: scrolling writes the
+ * numbers of all lines drawn again, and an element each would be styled again.
+ */
 class NumberMarker extends GutterMarker {
   readonly text: string
   readonly isActive: boolean
+  override readonly elementClass: string
 
   constructor(text: string, isActive = false) {
     super()
     this.text = text
     this.isActive = isActive
+    this.elementClass = isActive ? "cm-code-number-active" : ""
   }
 
   override eq(other: NumberMarker) {
@@ -59,16 +65,31 @@ class NumberMarker extends GutterMarker {
   }
 
   override toDOM(view: EditorView) {
-    const element = view.dom.ownerDocument.createElement("span")
-    element.textContent = this.text
-    element.dataset.slot = "code-editor-line-number"
-    if (this.isActive) {
-      element.dataset.active = ""
-      element.className = "cm-code-number-active"
-    }
-    return element
+    return view.dom.ownerDocument.createTextNode(this.text)
   }
 }
+
+/** Names the engine's cells, for styles and tests: a marker only has a class. */
+const numberSlots = ViewPlugin.define((view) => {
+  let active: HTMLElement | null = null
+  const name = () => {
+    const numbers = view.dom.querySelector(".cm-code-numbers")
+    // Cells are used again, and new ones go last.
+    let cell = numbers?.lastElementChild as HTMLElement | null
+    while (cell && !cell.dataset.slot) {
+      cell.dataset.slot = "code-editor-line-number"
+      cell = cell.previousElementSibling as HTMLElement | null
+    }
+    const next =
+      numbers?.querySelector<HTMLElement>(".cm-code-number-active") ?? null
+    if (next === active) return
+    if (active) delete active.dataset.active
+    if (next) next.dataset.active = ""
+    active = next
+  }
+  name()
+  return { update: name }
+})
 
 function getLineNumber(
   style: ResolvedCodeEditorSettings["lineNumbers"],
@@ -86,7 +107,7 @@ function lineNumbers(style: ResolvedCodeEditorSettings["lineNumbers"]) {
   if (style === "off") return []
   const getActive = (state: EditorState) =>
     state.doc.lineAt(state.selection.main.head).number
-  return gutter({
+  const numbers = gutter({
     class: "cm-code-numbers",
     lineMarker: (view, block) => {
       const { number } = view.state.doc.lineAt(block.from)
@@ -111,6 +132,7 @@ function lineNumbers(style: ResolvedCodeEditorSettings["lineNumbers"]) {
         : new NumberMarker(widest)
     },
   })
+  return [numbers, numberSlots]
 }
 
 /** Text as wide as the last number, so the gutter doesn't move as it scrolls. */

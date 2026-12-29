@@ -1,3 +1,4 @@
+import { refractor } from "refractor/core"
 import elixir from "refractor/elixir"
 import { describe, expect, it } from "vitest"
 
@@ -218,6 +219,22 @@ describe("highlightCode", () => {
 })
 
 describe("resolveLanguage", () => {
+  // The names are written out, so what needs only them comes without Prism.
+  it("knows every name the bundled grammars go by", () => {
+    const { languages } = refractor
+    const names = Object.keys(languages).filter(
+      (name) => typeof languages[name] !== "function"
+    )
+    const isPlain = (name: string) => languages[name] === languages.plain
+    for (const name of names) {
+      const first = names.find((other) => languages[other] === languages[name])
+      expect([name, resolveLanguage(name)]).toEqual([
+        name,
+        isPlain(name) ? null : first,
+      ])
+    }
+  })
+
   it("resolves names and aliases to a bundled language", () => {
     expect(resolveLanguage("ts")).toBe("typescript")
     expect(resolveLanguage("TSX")).toBe("tsx")

@@ -1,8 +1,8 @@
 // Colours on the code: where the tokens come from, and the marks they become.
 // A file is read by one of three readers. The engine's grammars read it as a
 // tree; a grammar the app brings (TextMate's, through Shiki) reads it line by
-// line; Syntax Highlight's own reads the few small formats left. Only the lines
-// near the screen become elements.
+// line; Syntax Highlight's own (code-editor-prism, loaded for them) reads the
+// few small formats left. Only the lines near the screen become elements.
 
 import { syntaxTree } from "@codemirror/language"
 import {
@@ -23,7 +23,6 @@ import {
 import type { Highlighter } from "@lezer/highlight"
 
 import { type CodeToken, readTreeTokens } from "./code-editor-tokens"
-import { highlightCode } from "./syntax-highlight-model"
 
 /** Reads a language line by line, for one the editor has no grammar for. */
 type CodeLineReader = {
@@ -205,63 +204,13 @@ const lineTokens =
   (view) =>
     new LineTokens(view, reader)
 
-/** Above this, Syntax Highlight's reader waits for typing to pause. */
-const INSTANT_LENGTH = 20_000
-/** Above this, it would hold the page up: the text stays plain. */
-const PRISM_LIMIT = 400_000
-const SETTLE_MS = 200
-
-/** Syntax Highlight's own grammars, which read the whole text each time. */
-function prismTokens(language: string): TokenSourceFactory {
-  return (view) => {
-    let doc: Text | null = null
-    let tokens: CodeToken[] = []
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const readAll = (next: Text) => {
-      doc = next
-      tokens = []
-      if (next.length > PRISM_LIMIT) return
-      let at = 0
-      for (const line of highlightCode(`${next.toString()}\n`, language)) {
-        for (const { content, kind, isStrong, isEmphasis } of line.tokens) {
-          const to = at + content.length
-          if (kind !== "plain" || isStrong || isEmphasis) {
-            tokens.push({ from: at, to, kind, isStrong, isEmphasis })
-          }
-          at = to
-        }
-        at += 1
-      }
-    }
-    readAll(view.state.doc)
-    return {
-      read: (_state, from, to) =>
-        tokens.filter((token) => token.to > from && token.from < to),
-      update: (update) => {
-        if (update.docChanged) {
-          if (update.state.doc.length < INSTANT_LENGTH) {
-            readAll(update.state.doc)
-            return true
-          }
-          tokens = tokens.flatMap((token) => {
-            const from = update.changes.mapPos(token.from, 1)
-            const to = update.changes.mapPos(token.to, -1)
-            return to > from ? [{ ...token, from, to }] : []
-          })
-          clearTimeout(timer)
-          timer = setTimeout(() => {
-            readAll(view.state.doc)
-            view.dispatch({ effects: tokensRead.of(null) })
-          }, SETTLE_MS)
-        }
-        return hasReadMore(update.transactions) && doc === update.state.doc
-      },
-      destroy: () => clearTimeout(timer),
-    }
-  }
-}
-
 // MARK: Painting
+
+/**
+ * What a token is drawn as. An element of our own: the rules a page has for its
+ * `span`s aren't tried on the thousands of these.
+ */
+const TOKEN_TAG = "code-token"
 
 /** The class a token is drawn with; empty for plain text. */
 type GetTokenClass = (token: Omit<CodeToken, "from" | "to">) => string
@@ -279,6 +228,8 @@ const tokenClass = Facet.define<GetTokenClass, GetTokenClass>({
 class Painter {
   decorations: DecorationSet
   source: TokenSource | null
+  /** Rises when tokens change, and stays as it is while lines only scroll by. */
+  version = 0
   private marks = new Map<string, Decoration>()
 
   constructor(view: EditorView) {
@@ -288,7 +239,7 @@ class Painter {
 
   update(update: ViewUpdate) {
     const { state, startState, view } = update
-    let isStale = update.docChanged || update.viewportChanged
+    let isStale = update.docChanged
     if (state.facet(tokenSource) !== startState.facet(tokenSource)) {
       this.source?.destroy?.()
       this.source = state.facet(tokenSource)?.(view) ?? null
@@ -296,11 +247,12 @@ class Painter {
     } else if (this.source?.update(update)) {
       isStale = true
     }
+    if (isStale) this.version += 1
     if (state.facet(tokenClass) !== startState.facet(tokenClass)) {
       this.marks.clear()
       isStale = true
     }
-    if (isStale) this.decorations = this.paint(view)
+    if (isStale || update.viewportChanged) this.decorations = this.paint(view)
   }
 
   private getMark(token: CodeToken, getClass: GetTokenClass) {
@@ -308,6 +260,7 @@ class Painter {
     let mark = this.marks.get(key)
     if (!mark) {
       mark = Decoration.mark({
+        tagName: TOKEN_TAG,
         class: getClass(token),
         attributes: { "data-token": token.kind },
       })
@@ -345,13 +298,19 @@ function readTokens(view: EditorView, from: number, to: number) {
   return view.plugin(painter)?.source?.read(view.state, from, to) ?? []
 }
 
+/** Another number whenever the tokens may be others than before. */
+const getTokenVersion = (view: EditorView) => view.plugin(painter)?.version ?? 0
+
 export {
+  getTokenVersion,
+  hasReadMore,
   lineTokens,
   painter,
-  prismTokens,
   readTokens,
+  TOKEN_TAG,
   tokenClass,
   tokenSource,
+  tokensRead,
   treeTokens,
 }
 export type {

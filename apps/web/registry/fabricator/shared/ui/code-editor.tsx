@@ -60,9 +60,10 @@ import {
 
 // A code editor with an editor's engine inside (CodeMirror): several carets,
 // folding, find and replace, and files of any length. The engine loads when
-// an editor mounts and this file imports none of it, so a page without one
-// pays nothing. Until it's there, and on the server, the first lines are
-// drawn at the same metrics in the same colours, so nothing moves.
+// an editor is about to be seen and this file imports none of it, nor a
+// highlighter, so a page that only might show code pays little. Until it's
+// there, and on the server, the first lines are drawn at the same metrics
+// without their colours, so nothing moves.
 //
 // The text lives in a document (lib/code-document) outside React, so typing
 // renders only the parts that show what changed.
@@ -102,6 +103,12 @@ type CodeEditorProps = Omit<
   highlighter?: CodeHighlighter
   /** CodeMirror extensions, for Vim keys or live collaboration. Keep them out of render. */
   extensions?: Extension
+  /**
+   * When the engine starts. `lazy` waits until the code is within a screen of
+   * being seen, has focus or is asked for something through `actionsRef`; until
+   * then its first lines are drawn. Default: `"lazy"`.
+   */
+  loading?: "lazy" | "eager"
   readOnly?: boolean
   disabled?: boolean
   /** ⌘S. Without it, the shortcut stays the browser's. */
@@ -160,6 +167,7 @@ function CodeEditor({
   settings: givenSettings,
   highlighter,
   extensions,
+  loading = "lazy",
   readOnly = false,
   disabled = false,
   onSave,
@@ -169,8 +177,12 @@ function CodeEditor({
   children,
   ...props
 }: CodeEditorProps) {
-  const loaded = engineLoader.useModule()
-  const { store, document, text, filename, language, settings } =
+  const [isAsked, start] = React.useReducer(() => true, false)
+  const isStarted = isAsked || loading === "eager"
+  const engineModule = engineLoader.useModule(isStarted)
+  const isEngineLoaded = engineModule !== null
+  const loaded = isStarted ? engineModule : null
+  const { store, document, text, lineCount, filename, language, settings } =
     useCodeEditorRoot<CodeEditorEngine>({
       createDocument: loaded?.createCodeDocument,
       document: givenDocument,
@@ -191,8 +203,12 @@ function CodeEditor({
   const options = React.useMemo<CodeEditorOptions>(
     () => ({
       engineModule: loaded,
+      isEngineLoaded,
+      isStarted,
+      start,
       document,
       text,
+      lineCount,
       filename,
       language,
       original,
@@ -204,8 +220,11 @@ function CodeEditor({
     }),
     [
       loaded,
+      isEngineLoaded,
+      isStarted,
       document,
       text,
+      lineCount,
       filename,
       language,
       original,
@@ -217,7 +236,7 @@ function CodeEditor({
     ]
   )
 
-  useCodeEditorActions(store, actionsRef)
+  useCodeEditorActions(store, actionsRef, start)
   useProblems(store, diagnostics)
   const isFocused = useTrackedSelector(store.store, (state) => state.isFocused)
 

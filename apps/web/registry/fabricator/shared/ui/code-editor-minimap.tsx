@@ -14,7 +14,7 @@ import {
   MAP_LINE,
 } from "@/registry/bases/__base__/lib/code-editor-model"
 import { useCodeEditor } from "@/registry/bases/__base__/ui/code-editor-context"
-import { SyntaxHighlightTokens } from "@/registry/bases/__base__/ui/syntax-highlight"
+import { SyntaxHighlightTokens } from "@/registry/bases/__base__/ui/syntax-highlight-tokens"
 
 const LEGEND_KINDS = [
   "plain",
@@ -71,36 +71,26 @@ function CodeEditorMinimap({
         ])
       )
     }
-    const draw = () => {
-      const width = map.clientWidth
-      const height = map.clientHeight
-      const ratio = window.devicePixelRatio || 1
-      const pen = canvas.getContext("2d")
-      if (!pen || width === 0) return
-      const size = [Math.round(width * ratio), Math.round(height * ratio)]
-      if (canvas.width !== size[0] || canvas.height !== size[1]) {
-        canvas.width = size[0] ?? 0
-        canvas.height = size[1] ?? 0
-      }
-      colors ??= readColors()
+    /** The lines between two heights of the map, which starts `offset` down the file's. */
+    const paintLines = (
+      pen: CanvasRenderingContext2D,
+      offset: number,
+      top: number,
+      bottom: number
+    ) => {
       const count = engine.document.lineCount
-      const layout = getMinimapLayout(engine.getScroll(), height, count)
-      pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-      pen.clearRect(0, 0, width, height)
-      pen.globalAlpha = 0.55
       const first = Math.max(
         1,
-        Math.floor((layout.offset - MAP_INSET) / MAP_LINE) + 1
+        Math.floor((offset + top - MAP_INSET) / MAP_LINE) + 1
       )
-      const last = Math.min(
-        count,
-        Math.ceil((layout.offset + height) / MAP_LINE)
-      )
+      const last = Math.min(count, Math.ceil((offset + bottom) / MAP_LINE))
+      if (last < first) return
+      pen.globalAlpha = 0.55
       const { from, text, tokens } = engine.readLines(first, last)
       let index = 0
       let start = from
       text.split("\n").forEach((line, row) => {
-        const y = (first - 1 + row) * MAP_LINE + MAP_INSET - layout.offset
+        const y = (first - 1 + row) * MAP_LINE + MAP_INSET - offset
         const end = start + Math.min(line.length, MAP_COLUMNS)
         let column = 0
         const paint = (words: string, kind: string) => {
@@ -137,6 +127,57 @@ function CodeEditorMinimap({
         if (at < end) paint(line.slice(at - start, end - start), "plain")
         start += line.length + 1
       })
+    }
+    /** What the canvas shows: how far down in its own pixels, of which text. */
+    let painted: { shift: number; version: number } | null = null
+    const draw = () => {
+      const width = map.clientWidth
+      const height = map.clientHeight
+      const ratio = window.devicePixelRatio || 1
+      const pen = canvas.getContext("2d")
+      if (!pen || width === 0) return
+      const size = [Math.round(width * ratio), Math.round(height * ratio)]
+      if (canvas.width !== size[0] || canvas.height !== size[1]) {
+        canvas.width = size[0] ?? 0
+        canvas.height = size[1] ?? 0
+        painted = null
+      }
+      if (!colors) {
+        colors = readColors()
+        painted = null
+      }
+      const version = engine.getTokenVersion()
+      if (painted?.version !== version) painted = null
+      const layout = getMinimapLayout(
+        engine.getScroll(),
+        height,
+        engine.document.lineCount
+      )
+      // By whole pixels, so what's drawn can move with the scroll. Only the
+      // lines that come in are drawn then.
+      const shift = Math.round(layout.offset * ratio)
+      const moved = painted ? shift - painted.shift : canvas.height
+      if (moved !== 0) {
+        const isKept = Math.abs(moved) < canvas.height
+        const top = isKept && moved > 0 ? canvas.height - moved : 0
+        const bottom = isKept && moved < 0 ? -moved : canvas.height
+        pen.save()
+        pen.resetTransform()
+        if (isKept) {
+          pen.globalCompositeOperation = "copy"
+          pen.drawImage(canvas, 0, -moved)
+          pen.globalCompositeOperation = "source-over"
+        } else {
+          pen.clearRect(0, 0, canvas.width, canvas.height)
+        }
+        pen.beginPath()
+        pen.rect(0, top, canvas.width, bottom - top)
+        pen.clip()
+        pen.scale(ratio, ratio)
+        paintLines(pen, shift / ratio, top / ratio, bottom / ratio)
+        pen.restore()
+        painted = { shift, version }
+      }
       const slider = sliderRef.current
       if (slider) {
         slider.style.translate = `0 ${layout.top}px`

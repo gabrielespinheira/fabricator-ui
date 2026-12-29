@@ -3766,6 +3766,13 @@
     "date": "2026-12-29"
   },
   {
+    "item": "code-editor-context",
+    "kind": "export",
+    "name": "takeTurn",
+    "reason": "The website starts the editors on a page one after another, so ten of them don't hold it up together. React Native starts each in a page of its own, which has one.",
+    "date": "2026-12-29"
+  },
+  {
     "item": "code-editor-diff",
     "kind": "component",
     "name": "code-editor-diff",
@@ -3844,6 +3851,13 @@
   },
   {
     "item": "code-editor",
+    "kind": "prop",
+    "name": "loading",
+    "reason": "The website starts an editor as it comes near the screen, which the browser reports. React Native has no such signal: an app's list decides what is mounted, and the editor starts when it is.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
     "kind": "variant",
     "name": "isDetail.true",
     "reason": "The website hides the indent and the line endings in a narrow bar with a container query. React Native measures the bar and leaves them out.",
@@ -3861,6 +3875,13 @@
     "kind": "placeholder",
     "name": "cn-code-editor-status-item",
     "reason": "The website's items are inline elements that need their own box. React Native's are Text in the bar's row.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "syntax-highlight-tokens",
+    "kind": "component",
+    "name": "syntax-highlight-tokens",
+    "reason": "A file of the web Syntax Highlight, so the Code Editor can draw tokens without its highlighter. React Native's syntax-highlight exports the same SyntaxHighlightTokens.",
     "date": "2026-12-29"
   },
   {

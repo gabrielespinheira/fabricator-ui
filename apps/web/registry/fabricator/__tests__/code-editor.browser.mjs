@@ -530,30 +530,47 @@ const tests = {
   },
 
   "draws the first paint where the engine will": async ({ show, page }, is) => {
-    for (const scene of ["first", "first-plain"]) {
+    for (const scene of ["first", "first-plain", "first-wrapped"]) {
       await show(scene)
       await page.waitForSelector("[data-slot=code-editor-preview]")
+      // The first six lines that aren't blank, by the box their text takes.
       const measure = (selector, numbers, bars) =>
         page.evaluate(
           ([lines, gutter, changes]) => {
-            const place = (element) => {
-              const range = document.createRange()
-              range.selectNodeContents(element)
+            const place = (range) => {
               const { left, top, width } = range.getBoundingClientRect()
               return [left, top, width]
             }
-            const text = [...document.querySelectorAll(lines)]
-              .filter((element) => element.textContent.trim())
+            /** Where each line of an element is, one text or many elements. */
+            const getLines = (element) => {
+              const range = document.createRange()
+              const { firstChild } = element
+              const isText = firstChild?.nodeType === Node.TEXT_NODE
+              if (!isText || !element.textContent.includes("\n")) {
+                range.selectNodeContents(element)
+                return [{ text: element.textContent, range }]
+              }
+              let at = 0
+              return element.textContent.split("\n").map((text) => {
+                const range = document.createRange()
+                range.setStart(firstChild, at)
+                range.setEnd(firstChild, at + text.length)
+                at += text.length + 1
+                return { text, range }
+              })
+            }
+            const read = (selector) =>
+              [...document.querySelectorAll(selector)].flatMap(getLines)
+            const text = read(lines)
+              .filter((line) => line.text.trim())
               .slice(0, 6)
-              .map(place)
-            const number = [...document.querySelectorAll(gutter)].find(
-              (element) => element.textContent === "3"
-            )
+              .map(({ range }) => place(range))
+            const number = read(gutter).find((line) => line.text === "3")
             const change = document.querySelector(changes)
             const bar = change?.getBoundingClientRect()
             return {
               text,
-              number: number ? place(number) : null,
+              number: number ? place(number.range) : null,
               bar: bar && [bar.left, bar.top, bar.width, bar.height],
             }
           },
@@ -574,7 +591,7 @@ const tests = {
       await wait(80)
       const after = await measure(
         ".cm-line",
-        ".cm-code-numbers span",
+        ".cm-code-numbers [data-slot=code-editor-line-number]",
         ".cm-code-change"
       )
       // Within a third of a pixel, everywhere.
@@ -1492,6 +1509,18 @@ const tests = {
       ),
       ["{0", "(1 )1 {1", "(2 )2 {2"]
     )
+    // Each depth in its own colour, over the one the syntax gives a bracket.
+    is(
+      await page.evaluate(() => {
+        const colors = [0, 1, 2].map((depth) => {
+          const mark = document.querySelector(`.cm-code-bracket-${depth}`)
+          const inner = mark.querySelector("code-token") ?? mark
+          return getComputedStyle(inner).color
+        })
+        return new Set(colors).size
+      }),
+      3
+    )
 
     is(await count(".cm-code-folds"), 1)
     await set({ folding: false })
@@ -1800,7 +1829,7 @@ const tests = {
     await page.evaluate(() => {
       document.body.style.paddingBlock = "3000px"
     })
-    await show("diff-split")
+    await show("diff-split-eager")
     await wait(200)
     for (const block of ["center", "end", "start"]) {
       await page.evaluate((to) => {
@@ -1813,6 +1842,169 @@ const tests = {
       await page.evaluate(() => window.scrollTo(0, 0))
       await wait(100)
     }
+  },
+
+  "draws the same minimap a piece at a time as in one go": async (
+    { show, page },
+    is
+  ) => {
+    await show("long")
+    await page.evaluate(() =>
+      window.page.setProps({ settings: { minimap: true } })
+    )
+    await wait(300)
+    const scroll = (by) =>
+      page.evaluate((step) => {
+        document.querySelector(".cm-scroller").scrollTop += step
+      }, by)
+    /** The picture as it is, and drawn anew: the theme may have changed. */
+    const compare = async () => {
+      const read = () =>
+        page.$eval("[data-slot=code-editor-minimap] canvas", (canvas) => {
+          const { data } = canvas
+            .getContext("2d")
+            .getImageData(0, 0, canvas.width, canvas.height)
+          window.pictures = [data, ...(window.pictures ?? [])].slice(0, 2)
+          return data.some((value) => value > 0)
+        })
+      is(await read(), true)
+      await page.evaluate(() =>
+        document.documentElement.toggleAttribute("data-again")
+      )
+      await wait(60)
+      await read()
+      return page.evaluate(() => {
+        const [now, before] = window.pictures
+        return now.filter((value, at) => Math.abs(value - before[at]) > 2)
+          .length
+      })
+    }
+    for (const steps of [
+      [40, 40, 40, 300, 7],
+      [900, 4000, 120],
+      [-60, -300, -11],
+    ]) {
+      for (const step of steps) {
+        await scroll(step)
+        await wait(40)
+      }
+      is(await compare(), 0)
+    }
+  },
+
+  "scrolls a split diff inside its own height": async (
+    { show, page, at, press },
+    is
+  ) => {
+    await show("diff-split")
+    await page.evaluate(() =>
+      window.page.setProps({ width: 960, className: "h-60 w-full" })
+    )
+    await wait(200)
+    const read = () =>
+      page.$eval("[data-slot=code-editor-scroller]", (scroller) => {
+        const box = scroller
+          .closest("[data-slot=code-editor-content]")
+          .getBoundingClientRect()
+        const carets = [...document.querySelectorAll(".cm-activeLine")]
+        const caret = carets.at(-1)?.getBoundingClientRect()
+        return {
+          isInBox: scroller.getBoundingClientRect().bottom <= box.bottom + 1,
+          scrolls: scroller.scrollHeight > scroller.clientHeight + 50,
+          isCaretInSight:
+            !!caret && caret.top >= box.top && caret.bottom <= box.bottom + 1,
+        }
+      })
+    await at(1, 1)
+    await press(...(isMac ? ["Mod", "ArrowDown"] : ["Mod", "End"]))
+    await wait(100)
+    is(await read(), { isInBox: true, scrolls: true, isCaretInSight: true })
+  },
+
+  "starts an editor as it comes near the screen": async (
+    { show, page },
+    is
+  ) => {
+    /** Which of the ten have their engine. */
+    const getStarted = () =>
+      page.evaluate(() =>
+        Array.from({ length: 10 }, (_, index) => index).filter((index) =>
+          document.querySelector(`#editor-${index} .cm-content`)
+        )
+      )
+    const getText = (index) =>
+      page.$eval(`#editor-${index}`, (element) =>
+        element.textContent.includes("File ")
+      )
+    await show("many")
+    await wait(300)
+    // The window is 900px tall, so what starts within 1800px has been started.
+    is(await getStarted(), [0, 1, 2, 3, 4, 5])
+    is(await getText(9), true)
+    // Asked for by the app, wherever it is.
+    await page.evaluate(() => window.page.many[8].focus())
+    await page.waitForSelector("#editor-8 .cm-focused")
+    is((await getStarted()).includes(9), false)
+    await show("many")
+    await wait(200)
+    // Reached with the keyboard: the code takes the focus over.
+    await page.focus("#editor-9 [tabindex='0']")
+    await page.waitForSelector("#editor-9 .cm-focused")
+    await show("many")
+    await wait(200)
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await page.waitForSelector("#editor-9 .cm-content")
+    await page.waitForSelector("#editor-7 .cm-content")
+  },
+
+  "starts at once when told to, one editor a task": async (
+    { show, page },
+    is
+  ) => {
+    // The engine's code loads with the first one.
+    await show("auto")
+    await page.evaluate(() => {
+      window.added = []
+      new MutationObserver((records) => {
+        const editors = records
+          .flatMap(({ addedNodes }) => [...addedNodes])
+          .filter((node) => node.classList?.contains("cm-editor"))
+        if (editors.length > 0) window.added.push(editors.length)
+      }).observe(document.body, { childList: true, subtree: true })
+    })
+    await show("many-eager")
+    await page.waitForFunction(
+      () => document.querySelectorAll(".cm-content").length === 10
+    )
+    is(await page.evaluate(() => window.added), Array(10).fill(1))
+  },
+
+  "colours a language the engine has no grammar for": async (
+    { show, page, type, press },
+    is
+  ) => {
+    await show("schema")
+    const read = (line) =>
+      page.evaluate((index) => {
+        const element = document.querySelectorAll(".cm-line")[index]
+        return [...element.querySelectorAll("code-token")].map(
+          (token) => token.textContent
+        )
+      }, line)
+    await page.waitForSelector(".cm-line code-token")
+    is((await read(1)).join("").trim(), "# What the customer owes")
+    is((await read(0)).includes("type"), true)
+    // Typed into, the lines below keep their colours and this one gets its own.
+    const before = await read(3)
+    await page.evaluate(() =>
+      window.page.actions?.reveal({ line: 1, column: 1 })
+    )
+    await page.focus(".cm-content")
+    await type("# Billing")
+    await press("Enter")
+    await wait(100)
+    is((await read(0)).join(""), "# Billing")
+    is(await read(4), before)
   },
 
   "tells what only a fill said in forced colours": async (

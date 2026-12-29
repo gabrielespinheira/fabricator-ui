@@ -4,10 +4,13 @@
 
 import { Change, type Chunk } from "@codemirror/merge"
 import {
+  type ChangeDesc,
   type EditorState,
   type Extension,
   Prec,
   type Range,
+  type RangeSet,
+  type RangeValue,
   type Text,
 } from "@codemirror/state"
 import {
@@ -20,7 +23,7 @@ import {
 
 import type { TextRange } from "./code-editor-drawn"
 import { getCodeHunks } from "./code-editor-model"
-import { diffWords } from "./file-diff-model"
+import { diffWords, type FileDiffRange } from "./word-diff-model"
 
 // MARK: What changed
 
@@ -66,6 +69,89 @@ function getChunkLines(chunk: Chunk, doc: Text, side: Side) {
   }
 }
 
+const getStart = (chunk: Chunk, side: Side) =>
+  side === "a" ? chunk.fromA : chunk.fromB
+const getEnd = (chunk: Chunk, side: Side) =>
+  side === "a" ? chunk.toA : chunk.toB
+
+/** The place among the chunks of the first one that ends at `from` or later. */
+function findChunkIndex(chunks: readonly Chunk[], from: number, side: Side) {
+  let [low, high] = [0, chunks.length]
+  while (low < high) {
+    const middle = (low + high) >> 1
+    const chunk = chunks[middle]
+    if (
+      chunk &&
+      Math.max(getStart(chunk, side), getEnd(chunk, side) - 1) < from
+    )
+      low = middle + 1
+    else high = middle
+  }
+  return low
+}
+
+/** The first chunk with something between two offsets. */
+function findChunk(
+  chunks: readonly Chunk[],
+  from: number,
+  to: number,
+  side: Side
+) {
+  const chunk = chunks[findChunkIndex(chunks, from, side)]
+  return chunk && getStart(chunk, side) <= to ? chunk : undefined
+}
+
+/**
+ * What is drawn for a side's chunks after an edit: only the ones it compared
+ * again are drawn again, and the rest move with their lines. The engine keeps
+ * a chunk's `changes` for as long as it leaves the chunk alone.
+ */
+function followChunks<Value extends RangeValue>(
+  drawn: RangeSet<Value>,
+  edit: ChangeDesc,
+  before: readonly Chunk[],
+  after: readonly Chunk[],
+  side: Side,
+  draw: (chunks: readonly Chunk[]) => readonly Range<Value>[]
+): RangeSet<Value> {
+  const moved = drawn.map(edit)
+  const shared = Math.min(before.length, after.length)
+  const isSame = (a: Chunk | undefined, b: Chunk | undefined) =>
+    a !== undefined && a.changes === b?.changes
+  let head = 0
+  while (head < shared && isSame(before[head], after[head])) head += 1
+  let tail = 0
+  while (
+    tail < shared - head &&
+    isSame(before.at(-1 - tail), after.at(-1 - tail))
+  ) {
+    tail += 1
+  }
+  if (head === before.length && head === after.length) return moved
+  // Between the chunks that stayed on either side, everything is new.
+  const previous = after[head - 1]
+  const next = tail > 0 ? after.at(-tail) : undefined
+  const start = previous
+    ? Math.max(getStart(previous, side), getEnd(previous, side) - 1)
+    : -1
+  // One past the last line is drawn at the end of it.
+  const end = next ? Math.min(edit.newLength, getStart(next, side)) : Infinity
+  return moved.update({
+    filterFrom: Math.max(0, start),
+    ...(next ? { filterTo: end } : {}),
+    filter: (from) => from <= start || from >= end,
+    add: draw(after.slice(head, after.length - tail)),
+  })
+}
+
+type WordPair = Record<Side, readonly TextRange[]> & {
+  before: string
+  after: string
+}
+
+/** Lines already compared, for as long as the engine leaves their chunk alone. */
+const knownWords = new WeakMap<readonly Change[], Map<number, WordPair>>()
+
 /**
  * The words that changed on a line against the one it replaced: the first
  * line that went with the first that came, as File Diff pairs them.
@@ -85,9 +171,23 @@ function getWords(
   const index = number - (side === "a" ? linesA.first : linesB.first)
   const [numberA, numberB] = [linesA.first + index, linesB.first + index]
   if (numberA > linesA.last || numberB > linesB.last) return []
-  const words = diffWords(a.line(numberA).text, b.line(numberB).text)
-  const ranges = words?.[side === "a" ? "removed" : "added"] ?? []
-  return ranges.map(({ start, end }) => ({ from: start, to: end }))
+  const [before, after] = [a.line(numberA).text, b.line(numberB).text]
+  const pairs = knownWords.get(chunk.changes) ?? new Map<number, WordPair>()
+  knownWords.set(chunk.changes, pairs)
+  let pair = pairs.get(index)
+  if (pair?.before !== before || pair.after !== after) {
+    const words = diffWords(before, after)
+    const toRanges = (found: readonly FileDiffRange[] = []) =>
+      found.map(({ start, end }) => ({ from: start, to: end }))
+    pair = {
+      before,
+      after,
+      a: toRanges(words?.removed),
+      b: toRanges(words?.added),
+    }
+    pairs.set(index, pair)
+  }
+  return pair[side]
 }
 
 /** One side of a diff, whichever layout draws it. */
@@ -115,12 +215,19 @@ function changedLines({
     const { doc } = state
     const other = getOther(state)
     const [a, b] = side === "a" ? [doc, other] : [other, doc]
-    for (const chunk of read(state)) {
-      const lines = getChunkLines(chunk, doc, side)
-      if (!lines) continue
-      const from = doc.line(lines.first).from
-      const { to } = doc.line(lines.last)
-      for (const visible of visibleRanges) {
+    const chunks = read(state)
+    for (const visible of visibleRanges) {
+      for (
+        let index = findChunkIndex(chunks, visible.from, side);
+        index < chunks.length;
+        index += 1
+      ) {
+        const chunk = chunks[index]
+        if (!chunk || getStart(chunk, side) > visible.to) break
+        const lines = getChunkLines(chunk, doc, side)
+        if (!lines) continue
+        const from = doc.line(lines.first).from
+        const { to } = doc.line(lines.last)
         if (visible.from > to || visible.to < from) continue
         const first = doc.lineAt(Math.max(from, visible.from)).number
         const last = doc.lineAt(Math.min(to, visible.to)).number
@@ -176,5 +283,14 @@ function getLineChange(
   return { from: inside(from), to: inside(end), insert }
 }
 
-export { changedLines, DIFF, diffLines, getChunkLines, getLineChange, getWords }
+export {
+  changedLines,
+  DIFF,
+  diffLines,
+  findChunk,
+  followChunks,
+  getChunkLines,
+  getLineChange,
+  getWords,
+}
 export type { DiffSide }

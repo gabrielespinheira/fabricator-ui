@@ -33,6 +33,7 @@ import {
   getLineChange,
   getWords,
 } from "./code-editor-chunks"
+import { createDraft, type Draft } from "./code-editor-draft"
 import {
   createReader,
   drawAgain,
@@ -48,7 +49,7 @@ import {
   stepToChange,
 } from "./code-editor-keymap"
 import type { LoadedLanguage } from "./code-editor-languages"
-import { getCodeHunks, getTextEdits, toEditedText } from "./code-editor-model"
+import { getTextEdits, toEditedText } from "./code-editor-model"
 import { getScroller } from "./code-editor-theme"
 import type {
   CodeProposalChoice,
@@ -62,23 +63,6 @@ type CodeProposalPart = {
   line: number
   added: number
   removed: number
-}
-
-/**
- * The file as it would be, from what's written of it so far: the lines that
- * haven't been reached yet aren't taken out.
- */
-function completeText(base: string, written: string) {
-  const [before, after] = [base.split("\n"), written.split("\n")]
-  // The last line is still being written.
-  after.pop()
-  if (after.length === 0) return base
-  const last = getCodeHunks(before, after).at(-1)
-  const isAtEnd =
-    last && last.beforeTo === before.length && last.afterTo === after.length
-  return isAtEnd
-    ? [...after, ...before.slice(last.beforeFrom)].join("\n")
-    : after.join("\n")
 }
 
 // MARK: The parts
@@ -99,7 +83,11 @@ type Proposal = {
   parts: readonly Part[]
 }
 
-const setProposed = StateEffect.define<{ proposed: Text }>()
+const setProposed = StateEffect.define<{
+  proposed: Text
+  /** What changed in the one before, when that is known. */
+  change: Draft["change"]
+}>()
 const settle = StateEffect.define<{
   ids: readonly number[]
   choice: CodeProposalChoice
@@ -138,7 +126,7 @@ function getParts(proposal: Proposal, doc: Text): readonly Part[] {
     // Typed in by hand, or by whoever wrote the file.
     const end = Math.min(doc.length, to)
     if (doc.sliceString(Math.min(from, end), end) === insert) return []
-    const live = new Chunk([], from, to, chunk.fromB, chunk.toB)
+    const live = new Chunk(chunk.changes, from, to, chunk.fromB, chunk.toB)
     const [removed, added] = [
       getChunkLines(live, doc, "a"),
       getChunkLines(live, proposed, "b"),
@@ -164,13 +152,22 @@ const proposals = StateField.define<Proposal | null>({
     let next = current
     for (const effect of transaction.effects) {
       if (effect.is(setProposed)) {
-        const { proposed } = effect.value
+        const { proposed, change } = effect.value
         // More of the same one, unless it was answered: then it's another, and
         // what was kept is in the text.
         const isSame = next !== null && next.settled.size === 0
         const base = isSame ? next!.base : transaction.startState.doc
         const since = isSame ? next!.since : ChangeSet.empty(base.length)
-        const chunks = Chunk.build(base, proposed, DIFF)
+        const chunks =
+          isSame && change
+            ? Chunk.updateB(
+                next!.chunks,
+                base,
+                proposed,
+                ChangeSet.of(change, next!.proposed.length),
+                DIFF
+              )
+            : Chunk.build(base, proposed, DIFF)
         next = { base, since, proposed, chunks, settled: new Map(), parts: [] }
       }
       if (effect.is(settle) && next) {
@@ -395,6 +392,7 @@ function showProposal(
       view.dispatch({ effects: drawAgain.of(null) })
     )
   let reader = read(base, engine.getLanguage())
+  let draft: ReturnType<typeof createDraft> | null = null
   const remove = engine.extend([
     proposals,
     removedGutter,
@@ -432,19 +430,26 @@ function showProposal(
   return {
     setText: (text, isWriting) => {
       const whole = toEditedText(text)
-      const next = isWriting ? completeText(base.toString(), whole) : whole
+      const source = reader.view
+      const show = (change: Draft["change"]) =>
+        view.dispatch({
+          effects: setProposed.of({ proposed: source.state.doc, change }),
+        })
       // By what differs, so a file that is being written isn't read from its
       // first line on every word.
-      const source = reader.view
+      if (isWriting && draft) {
+        const { change } = draft(whole)
+        if (!change) return
+        source.dispatch({ changes: change })
+        show(change)
+        return
+      }
+      draft = isWriting ? createDraft(base) : null
+      const next = draft?.(whole).text.toString() ?? whole
       source.dispatch({
         changes: getTextEdits(source.state.doc.toString(), next),
       })
-      view.dispatch({
-        effects: [
-          setProposed.of({ proposed: source.state.doc }),
-          drawAgain.of(null),
-        ],
-      })
+      show(null)
     },
     settle: (choice, ids) => settleParts(view, choice, ids),
     step: (direction) => stepToPart(view, direction),
@@ -456,5 +461,5 @@ function showProposal(
   }
 }
 
-export { completeText, showProposal }
+export { showProposal }
 export type { CodeProposalHandle, CodeProposalPart }

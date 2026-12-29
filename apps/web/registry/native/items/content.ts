@@ -394,6 +394,7 @@ export const contentItems: Registry["items"] = [
     files: [
       { path: "ui/syntax-highlight.tsx", type: "registry:ui" },
       { path: "lib/syntax-highlight-model.ts", type: "registry:lib" },
+      { path: "lib/syntax-language-model.ts", type: "registry:lib" },
     ],
     meta: docs("syntax-highlight"),
   },
@@ -1045,6 +1046,7 @@ export const contentItems: Registry["items"] = [
     files: [
       { path: "ui/file-diff.tsx", type: "registry:ui" },
       { path: "lib/file-diff-model.ts", type: "registry:lib" },
+      { path: "lib/word-diff-model.ts", type: "registry:lib" },
     ],
     meta: docs("file-diff"),
   },

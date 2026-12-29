@@ -7,6 +7,8 @@
 import type { Extension } from "@codemirror/state"
 import { EditorView } from "@codemirror/view"
 
+import { TOKEN_TAG } from "./code-editor-highlight"
+
 /**
  * A length as it's laid out. On a phone the engine is laid out at twice the
  * size and drawn at half, so tapping into 14px code doesn't zoom the page.
@@ -188,13 +190,13 @@ const codeEditorTheme: Extension = EditorView.theme({
   },
 
   // By how deep they are, in three colours the syntax already has.
-  ".cm-code-bracket-0, .cm-code-bracket-0 span": {
+  [`.cm-code-bracket-0, .cm-code-bracket-0 ${TOKEN_TAG}`]: {
     color: "var(--syntax-constant)",
   },
-  ".cm-code-bracket-1, .cm-code-bracket-1 span": {
+  [`.cm-code-bracket-1, .cm-code-bracket-1 ${TOKEN_TAG}`]: {
     color: "var(--syntax-keyword)",
   },
-  ".cm-code-bracket-2, .cm-code-bracket-2 span": {
+  [`.cm-code-bracket-2, .cm-code-bracket-2 ${TOKEN_TAG}`]: {
     color: "var(--syntax-function)",
   },
 
@@ -216,7 +218,8 @@ const codeEditorTheme: Extension = EditorView.theme({
     paddingInlineStart: density(16),
     textAlign: "end",
   },
-  "&.cm-focused .cm-code-numbers .cm-code-number-active": {
+  // Over a problem's colour, which is on the same cell.
+  "&.cm-focused .cm-code-numbers .cm-gutterElement.cm-code-number-active": {
     color: "var(--foreground)",
   },
   // On the gutter, which is there before anything is in it.
@@ -421,7 +424,7 @@ const codeEditorTheme: Extension = EditorView.theme({
     color: "var(--muted-foreground)",
     backgroundColor: "var(--code-editor-active-line)",
   },
-  ".cm-code-conflict-marker span": { color: "inherit" },
+  [`.cm-code-conflict-marker ${TOKEN_TAG}`]: { color: "inherit" },
   ".cm-code-text-mark": {
     backgroundColor: "var(--code-tone-fill)",
     borderRadius: "var(--radius-mark)",

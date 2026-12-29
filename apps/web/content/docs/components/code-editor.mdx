@@ -6,7 +6,7 @@ component: true
 
 <ComponentPreview name="code-editor-demo" previewClassName="h-auto" />
 
-Code Editor has the keys, folding, carets, find and command menu people know from VS Code, in your theme's type, colours and controls. Its engine is [CodeMirror 6](https://codemirror.net), which loads when an editor is on the page: until then, and on the server, the first lines show in the same place and colours.
+Code Editor has the keys, folding, carets, find and command menu people know from VS Code, in your theme's type, colours and controls. Its engine is [CodeMirror 6](https://codemirror.net), which loads as an editor comes near the screen: until then, and on the server, the first lines show in the same place, without their colours.
 
 Use it for files, configs, queries and snippets. To only show code, use [Syntax Highlight](/docs/components/syntax-highlight); for a change nobody edits, [File Diff](/docs/components/file-diff); for formatted writing, the [Rich Text Editor](/docs/components/editor).
 
@@ -447,11 +447,27 @@ Touch gets text at 16px or more in layout, so iOS doesn't zoom in on a tap, and 
 
 The editor is on React Native too, with a bar of code keys over the keyboard. What differs is in [React Native differences](/docs/installation/react-native-differences).
 
+## When it starts
+
+An editor starts when it's within a screen of being seen. Focusing it, or asking it for something through `actionsRef`, starts it too. Until then it's plain text at its final height, so a page with ten editors opens as if it had one or two, and nothing moves when they start.
+
+That text is the start of the file. The browser's own find can't see the rest, in a waiting editor or a running one, so people search with the editor's find.
+
+To start one right away, wherever it is, pass `loading="eager"`. Use it when your app needs `actionsRef.current.document` before anyone scrolls there.
+
+The engine is a download of its own, once for all editors. `preloadCodeEditor()`, from the same file as `CodeEditor`, fetches it before there's an editor to show. Call it when someone is likely to open a file:
+
+```tsx
+<Button onPointerEnter={() => preloadCodeEditor()} onClick={openFile}>
+  Edit
+</Button>
+```
+
 ## Long files
 
-Only the lines near the screen are drawn, and a key press costs the same in a file of 50,000 lines as in one of 500. Colours come to the whole file, a stretch at a time, without holding up typing.
+Only the lines near the screen are drawn, and a key press costs about the same in a file of 50,000 lines as in one of 5,000. Colours come to the file as you reach it, a stretch at a time, without holding up typing. Find, merge conflicts, diffs and what an agent writes keep the same pace.
 
-`preloadCodeEditor()` loads the engine ahead of time, for an app that's about to open a file.
+`value` is the exception: it's the whole file as one string, made again on every key. Past a few thousand lines, hold the file in a [document](#files-in-tabs) and read `text` when you save.
 
 ## API Reference
 
@@ -472,6 +488,7 @@ All other props go to the root `<div>`.
 | `diagnostics`      | `CodeDiagnostic[]`                                     | -                       |
 | `tabSize`          | `number`                                               | `2`                     |
 | `settings`         | [`CodeEditorSettings`](#settings)                      | -                       |
+| `loading`          | [`"lazy" \| "eager"`](#when-it-starts)                 | `"lazy"`                |
 | `highlighter`      | [`CodeHighlighter`](#more-grammars)                    | -                       |
 | `extensions`       | [`Extension`](https://codemirror.net/docs/extensions/) | -                       |
 | `readOnly`         | `boolean`                                              | `false`                 |
@@ -494,7 +511,7 @@ All other props go to the root `<div>`.
 | `run(command)`             | Runs a command by name: `"foldAll"`, `"nextChange"`, `"toggleComment"`.                         |
 | `getViewState()`           | Where someone is: carets, scroll and folds.                                                     |
 | `setViewState(state)`      | Puts them back there.                                                                           |
-| `document`                 | The open file. `null` until the engine has loaded.                                              |
+| `document`                 | The open file. `null` until the editor has started.                                             |
 
 ### CodeDocument
 

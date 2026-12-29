@@ -22,12 +22,16 @@ import {
 import { useCSSVariable, useUniwind } from "uniwind"
 
 import {
-  highlightCodePreview,
+  countLines,
+  getPreviewLines,
   type ResolvedCodeEditorSettings,
   toEditedText,
 } from "@/registry/fabricator/shared/lib/code-editor-model"
 import type { CodeDiffView } from "@/registry/fabricator/shared/lib/code-editor-types"
-import type { SyntaxToken } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
+import {
+  highlightCode,
+  type SyntaxToken,
+} from "@/registry/fabricator/shared/lib/syntax-highlight-model"
 import { useTrackedSelector } from "@/registry/fabricator/shared/lib/tracked-store"
 import { getThemeAttributes } from "@/registry/fabricator/theme"
 import {
@@ -412,12 +416,13 @@ function CodeEditorPreview({
 }) {
   const { language } = useCodeEditorOptions()
   const type = useCodeType(settings)
-  const edited = toEditedText(text)
-  const lines = React.useMemo(
-    () => highlightCodePreview(edited, language),
-    [edited, language]
-  )
-  const digits = Math.max(2, String(edited.split("\n").length).length)
+  const lines = React.useMemo(() => {
+    const first = getPreviewLines(toEditedText(text))
+    const read = highlightCode(first.join("\n"), language)
+    // It drops a last blank line, which the page draws.
+    return first.map((_, index) => read[index]?.tokens ?? [])
+  }, [text, language])
+  const digits = Math.max(2, String(countLines(text)).length)
   const hasNumbers = settings.lineNumbers !== "off"
   const { width } = useWindowDimensions()
   const isWrapped = settings.wordWrap !== "off"
@@ -470,9 +475,7 @@ function CodeEditorPreview({
                 }
               >
                 <SyntaxHighlightTokens
-                  tokens={
-                    isWrapped ? line.tokens : cutTokens(line.tokens, columns)
-                  }
+                  tokens={isWrapped ? line : cutTokens(line, columns)}
                 />
               </Text>
             </View>
@@ -511,12 +514,13 @@ function CodeEditorSurface({
   )
   const [parts] = React.useState(createPartsRegistry)
   const { height: screen } = useWindowDimensions()
-  const text = given.document ? given.document.text : given.text
   const { lineHeight } = useCodeType(given.settings)
   const [inset] = useCSSVariable(["--density-12"])
-  const [height, setHeight] = React.useState(
-    () => countLines(text) * lineHeight + 2 * parseNumber(inset, 12)
-  )
+  const [height, setHeight] = React.useState(() => {
+    const count =
+      given.document?.lineCount ?? countLines(toEditedText(given.text))
+    return count * lineHeight + 2 * parseNumber(inset, 12)
+  })
   const { pageFile, document } = given
 
   const options = React.useMemo<CodePageOptions>(
@@ -567,7 +571,7 @@ function CodeEditorSurface({
       {/* Two versions take the engine to line up: a diff waits for it. */}
       {isReady || diff ? null : (
         <CodeEditorPreview
-          text={text}
+          text={document ? document.text : given.text}
           settings={given.settings}
           showLineNumbers={showLineNumbers}
         />
@@ -575,10 +579,6 @@ function CodeEditorSurface({
       <CodeEditorPartsContext value={parts}>{children}</CodeEditorPartsContext>
     </View>
   )
-}
-
-function countLines(text: string) {
-  return toEditedText(text).split("\n").length
 }
 
 export { CodeEditorSurface }

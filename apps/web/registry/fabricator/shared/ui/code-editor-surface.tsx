@@ -15,24 +15,24 @@ import type {
 } from "@/registry/bases/__base__/lib/code-editor-engine"
 import {
   type CodeCaret,
+  type CodeLineChange,
   getCodeEditorFont,
   getCodeLineChanges,
   getHang,
-  highlightCodePreview,
+  getPreviewLines,
+  PREVIEW_LINES,
   type ResolvedCodeEditorSettings,
   toEditedText,
 } from "@/registry/bases/__base__/lib/code-editor-model"
 import type { CodeEditorViewState } from "@/registry/bases/__base__/lib/code-editor-types"
 import {
   type CodeEditorOptions,
+  takeTurn,
   useCodeEditor,
   useCodeEditorOptions,
   useCodeEditorStore,
 } from "@/registry/bases/__base__/ui/code-editor-context"
-import {
-  getSyntaxTokenClassName,
-  SyntaxHighlightTokens,
-} from "@/registry/bases/__base__/ui/syntax-highlight"
+import { getSyntaxTokenClassName } from "@/registry/bases/__base__/ui/syntax-highlight-tokens"
 
 const completionsClassName = cva("cn-code-editor-completions")()
 const completionClassName = cva("cn-code-editor-completion")()
@@ -46,6 +46,9 @@ const overviewClassName = cva(
 )()
 
 type CodeEditorEngineModule = NonNullable<CodeEditorOptions["engineModule"]>
+type LoadedLanguage = Awaited<
+  ReturnType<CodeEditorEngineModule["loadLanguage"]>
+>
 
 const ENGINE_CLASSES = {
   token: getSyntaxTokenClassName,
@@ -67,6 +70,50 @@ type CreateEngine = (
 
 const createPlainEngine: CreateEngine = (loaded, setup) =>
   loaded.createCodeEditorEngine(setup)
+
+/** Whether an element is on screen, or within a screen of it. */
+function isNearScreen(element: HTMLElement) {
+  const { top, bottom, left, right, width, height } =
+    element.getBoundingClientRect()
+  const { innerWidth, innerHeight } = window
+  return (
+    // Nothing is drawn of what sits in a closed tab.
+    (width > 0 || height > 0) &&
+    bottom > -innerHeight &&
+    top < 2 * innerHeight &&
+    right > -innerWidth &&
+    left < 2 * innerWidth
+  )
+}
+
+/** Starts the engine once the code is about to be seen, and says when it isn't. */
+function useStartNearScreen(
+  ref: React.RefObject<HTMLElement | null>,
+  { isStarted, start }: CodeEditorOptions,
+  onWait: () => void
+) {
+  React.useLayoutEffect(() => {
+    const element = ref.current
+    if (isStarted || !element) return
+    if (!("IntersectionObserver" in window) || isNearScreen(element)) {
+      start()
+      return
+    }
+    onWait()
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some(({ isIntersecting }) => isIntersecting)) start()
+      },
+      // A screen ahead, also inside what scrolls on the page where the browser
+      // can tell. That margin is the page's too, so one of them is enough.
+      "scrollMargin" in IntersectionObserver.prototype
+        ? ({ scrollMargin: "100%" } as IntersectionObserverInit)
+        : { rootMargin: "100%" }
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref, isStarted, start, onWait])
+}
 
 /** The code and what goes over it: the file alone, or against another version. */
 function CodeEditorSurface({
@@ -124,6 +171,12 @@ function CodeEditorSurface({
     language ??
     (loaded && filename ? loaded.findFileLanguage(filename, highlighter) : null)
 
+  // The first lines are drawn while there's no engine. One that is there in the
+  // same frame makes them for nothing, so they wait to be needed.
+  const [isWaiting, setIsWaiting] = React.useState(!options.isEngineLoaded)
+  const wait = React.useCallback(() => setIsWaiting(true), [])
+  useStartNearScreen(hostRef, options, wait)
+
   // The preview's scroll and focus, for the engine to take over.
   const before = React.useRef({ top: 0, isFocused: false })
   // Where someone was in each file, for when they come back to its tab.
@@ -135,10 +188,18 @@ function CodeEditorSurface({
     if (!loaded || !document || !parent || !createEngine) return
     let isOn = true
     let created: CodeEditorEngine | null = null
-    const create = (
-      language: Awaited<ReturnType<CodeEditorEngineModule["loadLanguage"]>>
-    ) => {
-      if (!isOn) return
+    let leave: (() => void) | null = null
+    const create = (language: LoadedLanguage) => {
+      // What the preview had goes over before React takes it away. Read before
+      // anything is on the page, while its layout stands.
+      const preview = previewRef.current
+      if (preview) {
+        const { activeElement } = preview.ownerDocument
+        before.current = {
+          top: preview.scrollTop,
+          isFocused: activeElement === preview,
+        }
+      }
       created = createEngine(loaded, {
         document,
         parent,
@@ -160,26 +221,26 @@ function CodeEditorSurface({
       const viewState = viewStates.get(document)
       if (viewState) created.setViewState(viewState)
       created.prepare()
-      // What the preview had goes over before React takes it away.
-      const preview = previewRef.current
-      if (preview) {
-        const { activeElement } = preview.ownerDocument
-        before.current = {
-          top: preview.scrollTop,
-          isFocused: activeElement === preview,
-        }
-      }
+      setIsWaiting(false)
       set({
         engine: created,
         languageLabel: language.label,
         caret: created.getCaret(),
       })
     }
+    const queue = (language: LoadedLanguage) => {
+      if (!isOn) return
+      leave = takeTurn(() => create(language))
+      if (!created) wait()
+    }
     const language = loaded.loadLanguage(name, highlighter)
-    if (language instanceof Promise) void language.then(create)
-    else create(language)
+    if (language instanceof Promise) {
+      wait()
+      void language.then(queue)
+    } else queue(language)
     return () => {
       isOn = false
+      leave?.()
       if (!created) return
       viewStates.set(document, created.getViewState())
       before.current = { top: 0, isFocused: created.view.hasFocus }
@@ -188,14 +249,12 @@ function CodeEditorSurface({
     }
     // The language is what the file opens with; the effect below changes it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, document, createEngine, host, set, store, viewStates])
+  }, [loaded, document, createEngine, host, set, store, viewStates, wait])
 
   React.useLayoutEffect(() => {
     if (!engine || !loaded) return
     let isOn = true
-    const apply = (
-      language: Awaited<ReturnType<CodeEditorEngineModule["loadLanguage"]>>
-    ) => {
+    const apply = (language: LoadedLanguage) => {
       if (!isOn) return
       engine.configure({ language })
       set({ languageLabel: language.label })
@@ -240,7 +299,7 @@ function CodeEditorSurface({
     return engine.subscribe(measure)
   }, [engine])
 
-  const previewText = document ? document.text : options.text
+  const lineCount = document ? document.lineCount : options.lineCount
 
   return (
     <div
@@ -263,26 +322,24 @@ function CodeEditorSurface({
           className="cn-code-editor-sizer"
           style={getCodeEditorFont(options.settings)}
         >
-          {isReady ? null : <CodeEditorSpace count={countLines(previewText)} />}
+          {isReady ? null : <div style={{ height: `${lineCount}lh` }} />}
         </div>
         <div
           ref={hostRef}
-          className={cn(
-            "cn-code-editor-host absolute start-0 top-0",
-            !isReady && "invisible"
-          )}
+          className="cn-code-editor-host absolute start-0 top-0"
         />
-        {isReady || !hasPreview ? null : (
+        {isWaiting && !isReady && hasPreview ? (
           <CodeEditorPreview
             ref={previewRef}
-            text={previewText}
-            language={name}
+            text={document ? getHead(document) : options.text}
+            count={lineCount}
             original={options.original}
             settings={options.settings}
             showLineNumbers={showLineNumbers}
             label={label}
+            onFocus={options.start}
           />
-        )}
+        ) : null}
       </div>
       {/* Out of the code, which is drawn scaled on touch. */}
       <div ref={popupsRef} className="cn-code-editor-popups absolute size-0" />
@@ -296,30 +353,18 @@ function CodeEditorSurface({
   )
 }
 
-function countLines(text: string) {
-  let count = 1
-  for (
-    let at = text.indexOf("\n");
-    at !== -1;
-    at = text.indexOf("\n", at + 1)
-  ) {
-    count += 1
-  }
-  return count
-}
-
-function CodeEditorSpace({ count }: { count: number }) {
-  return <div style={{ height: `${count}lh` }} />
+/** The start of a document, as much of it as the first paint draws. */
+function getHead({ engine }: CodeDocument) {
+  const { doc } = engine.state
+  return doc.sliceString(0, doc.line(Math.min(PREVIEW_LINES + 1, doc.lines)).to)
 }
 
 /** Wrapped rows under their line's own indent, as the engine draws them. */
 function getHangStyle(
-  { tokens }: ReturnType<typeof highlightCodePreview>[number],
-  { wordWrap, tabSize }: ResolvedCodeEditorSettings,
+  text: string,
+  tabSize: number,
   hasGutter: boolean
 ): React.CSSProperties | undefined {
-  if (wordWrap === "off") return undefined
-  const text = tokens.map(({ content }) => content).join("")
   const columns = getHang(text, tabSize)
   if (columns === 0) return undefined
   const room = hasGutter ? "0px" : "var(--density-16)"
@@ -329,41 +374,47 @@ function getHangStyle(
   }
 }
 
+/** What the gutter says beside a line, from 0, with the caret on the first. */
+function getPreviewNumber(
+  index: number,
+  style: ResolvedCodeEditorSettings["lineNumbers"]
+) {
+  if (style === "on" || index === 0) return `${index + 1}`
+  if (style === "relative") return `${index}`
+  return (index + 1) % 10 === 0 ? `${index + 1}` : ""
+}
+
 /**
  * The file's first lines where the engine will draw them: what the server
- * sends, and what shows for the moment the engine takes to load.
+ * sends, and what shows for the moment the engine takes to load. They get
+ * their colours from it, so a page doesn't load a second highlighter.
  */
 function CodeEditorPreview({
-  ref,
   text,
-  language,
+  count,
   original,
   settings,
   showLineNumbers,
   label,
-}: {
-  ref: React.Ref<HTMLDivElement>
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
   text: string
-  language: string | null
+  /** The file's lines, with those that aren't drawn. */
+  count: number
   original: string | undefined
   settings: ResolvedCodeEditorSettings
   showLineNumbers: boolean
   label: string
 }) {
-  const edited = toEditedText(text)
-  const count = countLines(edited)
-  const lines = React.useMemo(
-    () => highlightCodePreview(edited, language),
-    [edited, language]
-  )
+  const lines = React.useMemo(() => getPreviewLines(toEditedText(text)), [text])
   const changes = React.useMemo(
     () =>
       original === undefined
         ? null
-        : getCodeLineChanges(toEditedText(original), edited),
-    [original, edited]
+        : getCodeLineChanges(toEditedText(original), toEditedText(text)),
+    [original, text]
   )
-  const hasNumbers = settings.lineNumbers !== "off"
+  const isWrapped = settings.wordWrap !== "off"
   const column = `calc(${settings.wordWrapColumn}ch + var(--density-24))`
   const width =
     settings.wordWrap === "wordWrapColumn"
@@ -371,9 +422,11 @@ function CodeEditorPreview({
       : settings.wordWrap === "bounded"
         ? { maxWidth: column }
         : undefined
+  // Lines that don't wrap are all as tall as each other, so they're one text
+  // beside one column of numbers: ten elements rather than hundreds.
+  const rows = isWrapped ? lines.map((line) => [line]) : [lines]
   return (
     <div
-      ref={ref}
       role="textbox"
       aria-label={label}
       aria-multiline
@@ -383,61 +436,100 @@ function CodeEditorPreview({
       data-slot="code-editor-preview"
       className="cn-code-editor-preview absolute inset-0 overflow-auto outline-none"
       style={{ ...getCodeEditorFont(settings), tabSize: settings.tabSize }}
+      {...props}
     >
       <div
-        className={cn(
-          "min-w-full",
-          settings.wordWrap === "off" ? "w-max" : "w-full"
-        )}
+        className={cn("min-w-full", isWrapped ? "w-full" : "w-max")}
         style={{ paddingBottom: `${count - lines.length}lh` }}
       >
-        {lines.map((line, index) => (
-          <div key={index} className="flex">
+        {rows.map((row, index) => (
+          <div
+            key={index}
+            className="flex"
+            style={{ minHeight: `${row.length}lh` }}
+          >
             {showLineNumbers ? (
-              <span
-                aria-hidden
-                data-fold={settings.folding || undefined}
-                data-numbers={hasNumbers || undefined}
-                className="cn-code-editor-gutter sticky start-0 shrink-0 select-none"
-              >
-                {hasNumbers ? (
-                  <span
-                    className="block text-end"
-                    style={{ width: `${Math.max(2, `${count}`.length)}ch` }}
-                  >
-                    {settings.lineNumbers === "on" || index === 0
-                      ? index + 1
-                      : settings.lineNumbers === "relative"
-                        ? index
-                        : (index + 1) % 10 === 0
-                          ? index + 1
-                          : ""}
-                  </span>
-                ) : null}
-                <span
-                  data-change={changes?.get(index)}
-                  className="cn-code-editor-change absolute"
-                />
-              </span>
+              <PreviewGutter
+                first={index}
+                length={row.length}
+                count={count}
+                changes={changes}
+                settings={settings}
+              />
             ) : null}
             <span
               className={cn(
-                "cn-code-editor-line min-h-[1lh] flex-1",
-                settings.wordWrap === "off"
-                  ? "whitespace-pre"
-                  : "break-words whitespace-pre-wrap"
+                "cn-code-editor-line flex-1",
+                isWrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
               )}
               style={{
                 ...width,
-                ...getHangStyle(line, settings, showLineNumbers),
+                ...(isWrapped &&
+                  getHangStyle(
+                    row.join(""),
+                    settings.tabSize,
+                    showLineNumbers
+                  )),
               }}
             >
-              <SyntaxHighlightTokens tokens={line.tokens} />
+              {row.join("\n")}
             </span>
           </div>
         ))}
       </div>
     </div>
+  )
+}
+
+/** The numbers of some lines, and the marks on those that differ from the saved ones. */
+function PreviewGutter({
+  first,
+  length,
+  count,
+  changes,
+  settings,
+}: {
+  first: number
+  length: number
+  count: number
+  changes: ReadonlyMap<number, CodeLineChange> | null
+  settings: ResolvedCodeEditorSettings
+}) {
+  const hasNumbers = settings.lineNumbers !== "off"
+  const indexes = Array.from({ length }, (_, index) => first + index)
+  return (
+    <span
+      aria-hidden
+      data-fold={settings.folding || undefined}
+      data-numbers={hasNumbers || undefined}
+      className="cn-code-editor-gutter sticky start-0 shrink-0 select-none"
+    >
+      {hasNumbers ? (
+        <span
+          className="block text-end whitespace-pre"
+          style={{ width: `${Math.max(2, `${count}`.length)}ch` }}
+        >
+          {indexes
+            .map((index) => getPreviewNumber(index, settings.lineNumbers))
+            .join("\n")}
+        </span>
+      ) : null}
+      {indexes.map((index) => {
+        const change = changes?.get(index)
+        return change ? (
+          <span
+            key={index}
+            className="absolute inset-x-0 h-[1lh]"
+            style={{ top: `${index - first}lh` }}
+          >
+            <span
+              data-change={change}
+              className="cn-code-editor-change absolute"
+            />
+          </span>
+        ) : null
+      })}
+    </span>
   )
 }
 

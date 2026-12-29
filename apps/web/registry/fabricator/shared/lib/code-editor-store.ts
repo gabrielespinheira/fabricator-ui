@@ -28,21 +28,29 @@ import {
  */
 function createLoader<Module>(load: () => Promise<Module>) {
   let loaded: Module | null = null
-  const preload = async () => {
-    loaded = await load()
+  const listeners = new Set<() => void>()
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
   }
-  const useModule = () => {
-    const [found, setFound] = React.useState(loaded)
+  const preload = async () => {
+    if (loaded) return
+    loaded = await load()
+    for (const listener of listeners) listener()
+  }
+  /** The module once it's there, whoever asked for it. Asks while `isNeeded`. */
+  const useModule = (isNeeded = true) => {
+    const found = React.useSyncExternalStore(
+      subscribe,
+      () => loaded,
+      // What the server sent was drawn without it.
+      () => null
+    )
     React.useLayoutEffect(() => {
-      if (found) return
-      let isOn = true
-      void preload().then(() => {
-        if (isOn) setFound(loaded)
-      })
-      return () => {
-        isOn = false
-      }
-    }, [found])
+      if (isNeeded && !found) void preload()
+    }, [isNeeded, found])
     return found
   }
   return { preload, useModule }

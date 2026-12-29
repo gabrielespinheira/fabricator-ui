@@ -5,7 +5,7 @@
 
 import type { CodeHighlighter } from "./code-editor-highlight"
 import type { CodeToken } from "./code-editor-tokens"
-import { getNameKind, type SyntaxTokenKind } from "./syntax-highlight-model"
+import { getNameKind, type SyntaxTokenKind } from "./syntax-language-model"
 
 /** The part of a TextMate grammar this reads with. */
 type TextMateGrammar = {

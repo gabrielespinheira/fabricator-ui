@@ -204,7 +204,13 @@ function Conflicted() {
   )
 }
 
-function Diff({ view }: { view: "split" | "unified" }) {
+function Diff({
+  view,
+  loading,
+}: {
+  view: "split" | "unified"
+  loading?: "eager"
+}) {
   const [value, setValue] = React.useState(AFTER)
   const [{ width, ...props }, setProps] = React.useState<
     Record<string, unknown>
@@ -220,6 +226,7 @@ function Diff({ view }: { view: "split" | "unified" }) {
         onValueChange={setValue}
         filename="values.ts"
         className="h-120 w-full"
+        loading={loading}
         {...props}
       >
         <CodeEditorDiff view={view} aria-label="values.ts">
@@ -582,7 +589,43 @@ function FirstPaint({ settings }: { settings?: CodeEditorSettings }) {
   )
 }
 
+/** A page of ten: some near the screen, the last ones far below it. */
+function Many({ loading }: { loading?: "eager" }) {
+  const actions = React.useRef<(CodeEditorActions | null)[]>([])
+  Object.assign(page, { many: actions.current })
+  return Array.from({ length: 10 }, (_, index) => (
+    <CodeEditor
+      key={index}
+      id={`editor-${index}`}
+      actionsRef={(value) => {
+        actions.current[index] = value
+      }}
+      defaultValue={`// File ${index}\n${CODE}`}
+      filename="invoices.ts"
+      loading={loading}
+      className="mb-5 h-80 w-xl"
+    />
+  ))
+}
+
+const SCHEMA = `type Invoice {
+  # What the customer owes
+  total: Float!
+  paid: Boolean
+}
+`
+
 const SCENES: Record<string, () => React.ReactNode> = {
+  many: () => <Many />,
+  "many-eager": () => <Many loading="eager" />,
+  // A grammar the engine has none of its own for.
+  schema: () => (
+    <CodeEditor
+      defaultValue={SCHEMA}
+      filename="schema.graphql"
+      className="h-60 w-xl"
+    />
+  ),
   controlled: () => <Controlled />,
   windows: () => <Controlled text={CODE.replaceAll("\n", "\r\n")} />,
   long: () => <Controlled text={LONG} />,
@@ -596,6 +639,7 @@ const SCENES: Record<string, () => React.ReactNode> = {
   problems: () => <Checked />,
   server: () => <Connected />,
   "diff-split": () => <Diff view="split" />,
+  "diff-split-eager": () => <Diff view="split" loading="eager" />,
   "diff-unified": () => <Diff view="unified" />,
   first: () => <FirstPaint />,
   "first-plain": () => (
@@ -603,6 +647,7 @@ const SCENES: Record<string, () => React.ReactNode> = {
       settings={{ folding: false, fontSize: 18, lineNumbers: "off" }}
     />
   ),
+  "first-wrapped": () => <FirstPaint settings={{ wordWrap: "on" }} />,
   auto: () => (
     <CodeEditor defaultValue={CODE} filename="invoices.ts" className="w-xl" />
   ),

@@ -1,17 +1,17 @@
 # Code Editor performance: free until you look at it, fast at any size
 
-Status: plan, written on 29 December 2026. Nothing here is built. It follows [`code-editor.md`](./code-editor.md), whose phases are done.
+Status: built on 29 December 2026, all phases, on web and React Native. What's left needs real phones. It follows [`code-editor.md`](./code-editor.md), whose phases are done. Where this plan and the code differ, the code is right.
 
 ## The answer in short
 
-**Typing is already fast. Opening is what hurts a page.**
+**An editor costs a page nothing until it's about to be seen, and work no longer grows with the file.**
 
-- A key in a 5,000-line file costs 3.9 ms of CPU. CodeMirror's own basic setup costs 2.9 and a bare engine 1.9, and there are no long tasks. Work there would buy little.
-- Ten small editors on one page block it for about 0.2 s, and for 0.7 to 0.8 s on a processor four times slower. Three quarters of that is the browser working out styles, because each engine restyles all of its elements five times as it starts.
-- Four things grow with the file and shouldn't: find, a merge conflict, a controlled `value` and the word list.
-- A page downloads 87 KB before the engine starts to load. 37 KB of it is a second highlighter, used only for the first paint and for languages the engine lacks.
-
-A throwaway prototype of phase 1's changes took ten editors from 196 to 72 ms. **If only one phase gets built, build phase 1.**
+- Ten small editors take 50 ms to open instead of 213, and hold the page for 19 ms at most instead of 218. On a processor four times slower it's 229 ms instead of 787. The first visit, which also runs the engine's code, is 74 ms instead of 251.
+- Find in 50,000 lines takes 9 ms a key instead of 104. A merge conflict takes 4.8 instead of 14.7, and an agent's proposal 2.9 instead of 38.
+- A page downloads 49 KB before the engine instead of 87, and the engine is 175 KB instead of 211.
+- Typing in plain code was already fast. It's the same or slightly faster.
+- One target was missed: a fling costs 5.0 ms a frame, down from 7.7, where the plan asked for 4.5.
+- The work turned up a bug of its own: a split diff with a fixed height never scrolled. Its panes grew to the whole file and were cut off, so the end couldn't be reached and the browser laid all of it out. Fixed.
 
 ## Goal and scope
 
@@ -21,26 +21,37 @@ A Code Editor that costs a page nothing until it's about to be seen, opens witho
 
 **Out of scope:** another engine, new features, and any change to how it looks. Nothing here removes a prop, an export or a `data-slot`.
 
-## Today, and the targets
+## Before, targets and after
 
-CPU time on the main thread (script, style and layout), median of 2 or 3 rounds, in headless Chrome 159 on an Apple silicon Mac. "Slow" is Chrome's 4x CPU throttle. Gzipped sizes come from the built package.
+CPU time on the main thread (script, style and layout), median of 2 or 3 rounds, in headless Chrome 159 on an Apple silicon Mac. "Before" is the commit this work started from, measured again beside the new code. Rows marked † come from the repo's bench, `bun run perf code-editor --compare`; the rest from the scratch one.
 
-| What someone does                                 | Today                             | Target                   | Prototype                 |
-| ------------------------------------------------- | --------------------------------- | ------------------------ | ------------------------- |
-| Opens one 60-line editor, code already loaded     | 19 ms, 2,627 elements restyled    | 8 ms, under 950          | **7.4 ms, 918**           |
-| Opens a page with ten                             | 196 ms, in one block              | 75 ms                    | **72 ms**                 |
-| The same, with three of the ten in sight          | 196 ms                            | 40 ms                    | **38 ms**, by mounting 3  |
-| 9 ms, block of 451                                |
-| Types in 5,000 lines                              | 3.9 ms a key                      | Never slower             |                           |
-| Types in 50,000 lines with one conflict           | 12.1 ms a key, 6.8 MB of garbage  | 5 ms, under 1.5 MB       |                           |
-| Types in the find bar over 50,000 lines           | 139 ms a key, 9 long tasks        | 15 ms, no long task      |                           |
-| Watches an agent's proposal arrive in 5,000 lines | 7.0 ms an update, worst 23        | 3 ms, worst 10           |                           |
-| Types in a diff of 5,000 lines                    | 5.6 ms a key, worst task 17 to 27 | 4.5 ms, worst 12         |                           |
-| Flings through a file, a new screen every frame   | 7.7 ms a frame                    | 4.5 ms                   | **6.1 ms**, one line only |
-| Scrolls with the minimap on                       | 2.2 ms a frame, 1.5 without       | 1.8 ms                   |                           |
-| Downloads the page's part, then the engine        | 87 KB, then 212 KB                | 50 KB, then under 175 KB | **50 and 175**, by build  |
+| What someone does                                          | Before                           | Target                | After                                |
+| ---------------------------------------------------------- | -------------------------------- | --------------------- | ------------------------------------ |
+| Opens one 60-line editor, code already loaded              | 22 ms, 2,627 elements restyled   | 8 ms, under 950       | **5.2 ms, 515**                      |
+| Opens a page with ten, all at once                         | 213 ms, longest block 218        | 75 ms                 | **57 ms, longest block 16**          |
+| The same with the default: only those near the screen      | 213 ms                           | 40 ms with 3 in sight | **50 ms** with 6 near                |
+| The same, 4x slower processor                              | 787 ms, longest block 811        |                       | **229 ms**, 294 all at once          |
+| Types in 5,000 lines                                       | 4.2 ms a key                     | Never slower          | **4.0 ms**                           |
+| Types in 50,000 lines with one conflict †                  | 14.7 ms a key, 5.1 MB of garbage | 5 ms, under 1.5 MB    | **4.8 ms, 0.9 MB**                   |
+| Types in the find bar over 50,000 lines †                  | 104 ms a key, 36 MB              | 15 ms, no long task   | **9.0 ms, 4.3 MB, no long task**     |
+| Watches a proposal arrive in 5,000 lines †                 | 12.1 ms an update                | 3 ms                  | **2.9 ms**, and 2.9 in 50,000 (38.2) |
+| Types in a split diff of 5,000 lines †                     | 6.2 ms a key                     | 4.5 ms                | **4.8 ms**, and 5.8 in 50,000 (8.7)  |
+| Jumps to a far change in a one-column diff of 50,000 lines | 380 ms before anything shows     |                       | **38 ms**                            |
+| Flings through a file, a new screen every frame            | 7.7 ms a frame                   | 4.5 ms                | **5.0 ms**, missed                   |
+| Scrolls with the minimap on                                | 2.2 ms a frame, 1.5 without      | 1.8 ms                | **1.4 ms**, 1.1 without              |
+| Downloads the page's part, then the engine                 | 87 KB, then 211 KB               | 50 KB, then under 175 | **49 KB, then 175**                  |
+| Native: the page is ready to draw, 4x slower               | 503 ms                           |                       | **398 ms**                           |
 
-## What costs, and why
+The other engines gain at least as much. Ten editors at once, and the longest block:
+
+| Browser     | Before               | After            |
+| ----------- | -------------------- | ---------------- |
+| WebKit 27.2 | 486 ms, block of 387 | 146 ms, block 41 |
+| Firefox 157 | 577 ms, block of 381 | 374 ms, block 92 |
+
+## What cost, and why
+
+This is the state the work started from.
 
 ### Opening
 
@@ -72,7 +83,7 @@ Three more things add up:
 | A one-column diff                | The removed lines are built again on every key, unchanged or not                                                                                                                     | `removedLines`                                     |
 | Languages the engine lacks       | Read from the first line on every key under 20,000 characters, and 200 ms after it above that. Each scrolled frame then filters every token in the file                              | `prismTokens`                                      |
 
-### What is fine, so leave it alone
+### What was fine, and was left alone
 
 - **The optional features.** Folding, guides, bracket colours, sticky lines, overview marks, bracket closing and suggestions cost 5% of a key together. Turning them off by default would lose features and gain nothing.
 - **React.** It commits nothing while someone types. A parent that renders again costs ten editors 0.02 ms.
@@ -82,77 +93,72 @@ Three more things add up:
 
 ## Phases
 
-Each one ships by itself. Phase 0 comes first; after phase 1 the order can change.
-
 ### 0. Make it measurable
 
-The bench (`bun run perf code-editor`) only covers opening and typing in one uncontrolled editor.
-
-- [ ] Add scenes: ten editors, a conflict, `original`, both diffs, a growing proposal, a controlled `value`, find, a fling, and the minimap on and off.
-- [ ] Gate on what a busy machine can't change: elements restyled, passes over 40 elements, allocated bytes, and instructions per action. Print milliseconds, but don't fail on them. During this work the same code gave 5.5 and then 9.8 ms a key within minutes.
-- [ ] Give the fixture the same parts at HEAD and now. The minimap and the status labels have new defaults.
+- [x] Scenes for one and ten editors, a conflict, `original`, both diffs, a growing proposal, find, a scroll, a fling and the minimap, each in 5,000 and 50,000 lines.
+- [x] Gates on what a busy machine can't change: elements restyled, and memory allocated in the long file against the short one. Milliseconds are printed next to HEAD's and never fail.
+- [x] About 45 s alone, 80 with `--compare`.
 
 ### 1. Open once, and only when needed
 
-- [ ] **One pass instead of five.** Build the engine outside the page and put it in finished. Give the overview marks a box of their own that is there from the start. Cover the engine with the preview instead of hiding it.
-- [ ] **Skip the preview** when the engine is already loaded.
-- [ ] **A tag of our own for tokens.** CodeMirror's marks take a `tagName`, so tokens become `<code-token>` and the page's `span` rules stop being tried on them. Class and `data-token` stay. This one line gives a third off the style time of a fling.
-- [ ] **Start near the viewport.** The preview stands in, at the right height, until the editor is within a screen of being seen. Focus, a pointer, `actionsRef`, find and `autoFocus` start it at once. A prop starts it straight away.
-- [ ] **One engine per task.** Editors that come into sight together start one after another, so no block is longer than one engine.
-- [ ] **Count lines once** and hand the result on.
-
-**Gate:** the first three rows of the table, and the page still doesn't move when the engine arrives (the first-paint tests in `code-editor.browser.mjs`).
+- [x] **One pass instead of five.** The engine is built outside the page and put in finished. The overview marks have a box of their own from the start.
+- [x] **No preview** when the engine is already loaded.
+- [x] **A tag of our own for tokens:** `<code-token>`, with the same class and `data-token`.
+- [x] **Start near the viewport**, a screen ahead. Focus and `actionsRef` start it too, and `loading="eager"` starts it at once.
+- [x] **One engine per task.**
+- [x] **Count lines once.**
 
 ### 2. The same time at any size
 
-- [ ] **Conflicts.** Find markers in the changed lines only and move the rest with the edit. Give the parser its gaps from that list, so it never reads the file as a string.
-- [ ] **Find.** One count per search, in slices of 8 ms that a new key cancels. Keep the matches, so "3 of 120" is a lookup and a caret move counts nothing. The overview takes its marks from the same list.
-- [ ] **Words.** Collect them once in idle time, starting near the caret, and update them from edits.
-- [ ] **Proposals.** While one grows, compare only from the last line both sides agreed on.
-- [ ] **One-column diffs.** Keep the removed lines whose text and place didn't change.
-- [ ] **The Prism fallback.** Find the visible tokens by binary search instead of a filter.
-- [ ] **`value`.** Document `createCodeDocument` as the way to hold a large file. Don't delay `onValueChange`: a controlled input that lags is a bug.
-
-**Gate:** each action costs at most 1.3 times as much at 50,000 lines as at 5,000.
+- [x] **Conflicts:** only the touched lines are searched for markers, and only those in sight are drawn.
+- [x] **Find:** slices of 8 ms, one list of matches for the count, the bar and the overview.
+- [x] **Words:** nearest the caret first, at most 2,000, kept per piece of text.
+- [x] **Proposals:** compared from the last lines both sides agreed on.
+- [x] **Diffs:** the marks and removed lines of untouched changes are moved, not made again. Far into a file, removed lines are drawn plain and take their colours when the grammar gets there.
+- [x] **Split diffs** scroll in their own height.
+- [x] **The Prism fallback** finds the visible tokens by binary search.
+- [x] **`value`:** the docs send large files to `createCodeDocument`.
 
 ### 3. Download less
 
-- [ ] **Take Prism out of the first load.** 87 to 50 KB. It loads only when a file is in a language the engine lacks, which also takes the engine from 212 to 175 KB.
-- [ ] **Load what is asked for:** completion and bracket closing when the editor takes focus, search when find opens, problems when there are some. They're about 13, 6 and 6 KB.
-- [ ] **Load ahead on intent.** Hovering a file's tab, or a page that knows it will show code, calls `preloadCodeEditor()`. It exists; the docs should say when to use it.
-
-**Gate:** `react:size` budgets set to the new numbers.
+- [x] **Prism is out of the first load.** It loads for a language the engine lacks.
+- [ ] **Completion, search and problems on demand: not done.** They would save at most 12, 6 and 7 KB, and most language packages import completion, so it would come back with the first file.
+- [x] **Load ahead on intent.** The docs say when to call `preloadCodeEditor()`.
 
 ### 4. Every frame
 
-- [ ] **Fewer elements per line.** Each line number is two elements and can be one. Join neighbouring tokens of a colour across the space between them.
-- [ ] **The minimap** draws only the lines that came into it and moves the rest of its picture. Today it draws all of them on every frame.
-- [ ] **1x screens.** There, scrolling redraws the code's picture, about 1 ms a frame off the main thread, where the bare engine doesn't. An opaque background and square corners didn't fix it. Find the cause before changing anything.
+- [x] **One element for each line number,** not two.
+- [ ] **Joining neighbouring tokens: not done.** Only 5% of tokens have a neighbour of the same colour.
+- [x] **The minimap** draws only the lines that came in.
+- [x] **1x screens:** nothing to fix. The cost came from the bench, whose system font at weight 500 is drawn the slow way. With the code font it's 0.05 ms, as in the bare engine.
+- [x] **Three rules elsewhere in the library** (App Shell, Questionnaire, Tool Call) made every line that came or went restyle its neighbours. They're rewritten, and `performance-usage.test.ts` fails on that shape.
 
 ### 5. React Native
 
-The page is 2,544 KB (851 KB gzipped) with every language inside, read from the app rather than downloaded. **Nothing about its speed has been measured,** so start there: time from mount to first code on a mid-range Android phone and an iPhone 12, memory, and a key's delay. Phases 1 and 2 reach it for free because it runs the same source. Split the languages out only if reading the script turns out to matter.
+- [x] **The languages run when they're needed.** They're over half of the page, which used to run all of them on each mount. They stay in it as text, so it needs no network.
+- [x] Phases 1 and 2 arrive with the page, which starts its editor at once.
+- [ ] **On real phones:** the time from mount to first code, memory and a key's delay. The numbers above are Chrome's 4x throttle. On an iPhone simulator it was looked at, typed in and switched between languages.
 
 ## Two bets
 
-Both could make the editor faster than anything else on the web. Both can fail, so each is a prototype of its own with a rule for stopping.
+Each had a rule for stopping, and both stopped.
 
-**A. The code in a shadow root.** The page's CSS would never be tried on the code. Ten bare engines went from 62 to 11 ms of style time. The app's CSS also couldn't break the editor.
+**A. The code in a shadow root: stopped, because phase 1 met its targets.** The page's CSS would never be tried on the code. Ten bare engines went from 62 to 11 ms of style time. The app's CSS also couldn't break the editor.
 
 - What can go wrong: `data-slot` elements inside it can't be selected from outside (contract 1), labels can't point across the edge, widgets need slots, and selection in a shadow root differs between browsers.
 - Stop if phase 1 already meets its targets, or if a public `data-slot` would have to go.
 
-**B. Colours without elements.** The browser's Custom Highlight API colours ranges of text, so most of a line's elements would disappear.
+**B. Colours without elements: stopped after a prototype.** A fling took 5.2 ms instead of 5.5, 6% less, and the rule asked for 30%. The browser's Custom Highlight API colours ranges of text, so most of a line's elements would disappear.
 
 - What can go wrong: it can set colour and background but not weight or slant, so comments and bold text keep their elements. MDN lists `::highlight()` as widely new only since March 2026, so older browsers need today's way too. The cost of thousands of ranges is unknown.
 - Stop if a fling isn't 30% cheaper than after phase 4.
 
-I'd try A first. It has a measured gain; B has only a reason to expect one.
+## Decided
 
-## Decisions for you
+On 29 December 2026:
 
-1. **Should the first paint lose its colours?** Taking Prism out means that on a first visit the code shows plain until the engine arrives, then takes its colours in place. Nothing moves. I recommend yes: it's 37 KB less for every page with an editor, and the wait only happens once.
-2. **Should an editor wait until it's near the viewport by default?** I recommend yes, with a prop to start at once. An app that counts on `onValueChange` or the engine being there before anyone scrolls to it would notice.
+1. **The first paint has no colours** until the engine is there. Nothing moves when they come, and it happens once a visit.
+2. **An editor waits until it's near the screen,** with `loading="eager"` to start at once.
 
 ## Risks
 
@@ -163,13 +169,11 @@ I'd try A first. It has a measured gain; B has only a reason to expect one.
 | Someone styles or tests `span[data-token]`             | Not a public slot, but a changelog entry says it's `[data-token]` now                                                  |
 | An engine built outside the page measures zero         | It measures again when it goes in, as in the prototype. Check a hidden tab, a dialog and a resizable panel             |
 | Fixing a conflict's cost breaks its colours            | The tests for conflicts at the top, at the end and nested inside other code stay, plus one that types inside a marker  |
-| The numbers are from one Mac, in headless Chrome       | Repeat phase 1's before and after in Safari and Firefox, and on a real slow laptop, before calling it done             |
+| The numbers are from one Mac                           | WebKit and Firefox were measured too. A real slow laptop and real phones weren't                                       |
 
 ## How this was measured
 
 - **Machine:** shared with other sessions, load average 9 to 60. Times are main-thread CPU time, checked against instructions retired by the page's process. Scenes were compared inside one run.
 - **Scenes:** the registry's own source in a production build, with the site's stylesheet, on 60, 5,000 and 50,000 lines of real TypeScript.
-- **The prototype** patched the source inside the bench's bundle only. The slow row was tried without the token tag, and without the queue that is meant to break up its block. It covers the first three items of phase 1. It hasn't been through the browser tests.
-- **Scripts:** `tmp/code-editor-ui/perf/` (gitignored). Phase 0 moves the useful ones into the repo.
-- **Read, not measured:** the Prism fallback at size, the minimap's incremental drawing, and everything about React Native.
-- Two runs of the bench stopped partway and one repo bench run lost its browser. 18 later rounds, half of them on HEAD, all finished, so I put it down to the shared machine.
+- **Scripts:** the repo's bench is `apps/web/registry/fabricator/__tests__/perf/code-editor.perf.mjs`. The scratch ones are in `tmp/code-editor-ui/perf/` (gitignored).
+- **Other engines** were timed by how long the page couldn't answer a message it sent itself, so those numbers don't compare with Chrome's CPU time.

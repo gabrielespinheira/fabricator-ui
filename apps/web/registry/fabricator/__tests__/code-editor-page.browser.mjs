@@ -281,6 +281,60 @@ const tests = {
     is((await text()).split("\n")[2], "const rows = [1]")
   },
 
+  "reads its languages when a file first needs one": async (
+    { open, page, app },
+    is
+  ) => {
+    const inside = async () => (await page.$("iframe")).contentFrame()
+    /** The languages that are still only text. */
+    const getPacked = async () =>
+      (await inside()).$$eval("[data-languages]", (all) =>
+        all.flatMap(({ dataset }) => dataset.languages.split(" "))
+      )
+    const getTokens = async () =>
+      (await inside()).$$eval("code-token", (tokens) =>
+        tokens.map(({ textContent }) => textContent)
+      )
+    await open("const a = 1\n")
+    await settle()
+    is((await getTokens()).includes("const"), true)
+    const packed = await getPacked()
+    is(packed.length > 100, true)
+    is(packed.includes("@codemirror/lang-javascript"), false)
+    is(packed.includes("@codemirror/lang-python"), true)
+    for (const [name, text, token] of [
+      ["python", "def pay(total):\n  return total\n", "def"],
+      ["rust", "fn main() {}\n", "fn"],
+      ["php", "<?php\nfunction pay() {}\n", "function"],
+      ["vue", '<template><p :id="a">x</p></template>\n', "template"],
+      ["ruby", "def pay\nend\n", "def"],
+      ["sql", "select total from invoices\n", "select"],
+      ["graphql", "type Invoice { total: Float }\n", "type"],
+    ]) {
+      await open(text, { language: name })
+      await (await inside()).waitForSelector("code-token")
+      is([name, (await getTokens()).includes(token)], [name, true])
+    }
+    // Each of them can be made out of what the page shares with it.
+    const broken = await (
+      await inside()
+    ).evaluate(
+      (names) =>
+        names.flatMap((name) => {
+          try {
+            const made = window.readCodeLanguage(name)
+            return Object.keys(made).length > 0 ? [] : [name]
+          } catch (error) {
+            return [`${name}: ${error.message}`]
+          }
+        }),
+      packed
+    )
+    is(broken, [])
+    is(await getPacked(), [])
+    is(await app(() => window.app.state.languageLabel), "GraphQL")
+  },
+
   "colours lines, moved by a new render": async ({ open, page, app }, is) => {
     const mark = (lines) => ({
       id: "1",

@@ -11,8 +11,8 @@ import {
   getLineEnding,
   getMarkedLines,
   getMinimapLayout,
+  getPreviewLines,
   getTextEdits,
-  highlightCodePreview,
   parseLineQuery,
   pickLanguages,
   PREVIEW_LINES,
@@ -309,10 +309,10 @@ describe("minimap", () => {
 
 describe("first paint", () => {
   it("draws one line per line, and stops at a tall screen's worth", () => {
-    expect(highlightCodePreview("", null)).toHaveLength(1)
-    expect(highlightCodePreview("a\n", null)).toHaveLength(2)
-    const lines = highlightCodePreview("let a\n".repeat(400), "ts")
-    expect(lines).toHaveLength(PREVIEW_LINES)
-    expect(lines[0]?.tokens[0]?.kind).toBe("keyword")
+    expect(getPreviewLines("")).toEqual([""])
+    expect(getPreviewLines("a\n")).toEqual(["a", ""])
+    expect(getPreviewLines("let a\n".repeat(400))).toEqual(
+      Array.from({ length: PREVIEW_LINES }, () => "let a")
+    )
   })
 })

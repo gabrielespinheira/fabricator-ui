@@ -69,7 +69,7 @@ It applies to Syntax Highlight, Code Editor, File Diff, the Rich Text Editor, Ma
 
 ### Code Editor
 
-The editor now runs on [CodeMirror 6](https://codemirror.net), in the same frame, type and colours. It loads when an editor is on the page, and typing stays quick at 50,000 lines.
+The editor now runs on [CodeMirror 6](https://codemirror.net), in the same frame, type and colours. Typing, find and diffs stay quick at 50,000 lines.
 
 - **VS Code's keys.** Folding, several carets, moving and copying lines, matching brackets, go to line, find and replace with patterns, and every command by name on F1.
 - **Over a hundred languages,** each loaded when it's first needed. The row under the code opens a menu to change it, and `CodeEditorLanguage` puts that menu anywhere. `add code-editor-textmate` colours Svelte, Astro, Prisma, fish and anything else VS Code has a grammar for.
@@ -77,6 +77,7 @@ The editor now runs on [CodeMirror 6](https://codemirror.net), in the same frame
 - **Working with agents.** `CodeEditorProposal` puts a change inside the file, with Keep and Undo on each part. An agent that writes into the file has its own caret and name, and stays out of your undo. `CodeEditorSuggestions` offers what comes next, and `CodeEditorAsk` sends the selection to your chat.
 - **Problems.** Pass `diagnostics` for underlines and messages, list them with `CodeEditorProblems`, or connect a language server with `add code-editor-lsp`.
 - **Your own parts.** `CodeEditorMark` tints lines and `CodeEditorWidget` puts a component between them.
+- **Free until it's seen.** An editor starts as it comes near the screen, and shows its first lines as plain text until then. Pass `loading="eager"` to start it at once, or call `preloadCodeEditor()` before someone opens a file.
 - **Files that outlive the editor.** `createCodeDocument` keeps a file's text and undo while its tab is closed, and two editors can show one file.
 - **Settings and control.** `settings` takes 26 of VS Code's editor settings, with a minimap among them, and `actionsRef` reveals a line, runs a command, or puts someone back where they were.
 - **React Native.** The same editor, with a bar of code keys over the keyboard. It needs `react-native-webview`; see [what differs](/docs/installation/react-native-differences).
@@ -119,6 +120,8 @@ Each is one screen, laid out for phones and for tablets both ways, with the web 
 - **It has dependencies.** `add` brings CodeMirror's packages with the new files. Update the whole component, not `code-editor.tsx` alone.
 - **`[data-slot=code-editor-input]` is an editable element, not a `<textarea>`.** In your tests, read its text instead of `.value`, and type into it instead of filling it.
 - **These `data-slot` values are gone:** `code-editor-active-line`, `code-editor-code`, `code-editor-gutter`, `code-editor-line`, `code-editor-lines` and `code-editor-match`. Tint lines with `CodeEditorMark`, and turn line numbers, wrapping and the caret's line on and off with `settings`.
+- **Its coloured words are `<code-token>` elements,** not `<span>`. They keep `data-token`: select `[data-token]`.
+- **`actionsRef.current.document` is `null` until the editor starts,** which waits for it to come near the screen.
 - **`lib/code-editor-model.ts` has other exports.** Gone are `applyCodeEdit`, `CODE_HIGHLIGHT_LIMIT`, `findCodeMatches`, `getCodeCaret`, `getIndentEdit`, `getIndentUnit`, `getNewlineEdit`, `getNextMatch`, `getToggleCommentEdit`, `highlightCodeLines` and `reuseCodeTokens`. Edit through a `CodeDocument`, or run a command through `actionsRef`.
 
 ## Fixes
@@ -131,6 +134,7 @@ Each is one screen, laid out for phones and for tablets both ways, with the web 
 - A reply that fails before its first step shows the failure and Try again.
 - Thread's composer sends attachments and mentions, and keeps them through the queue, recall and an edit.
 - Typing in Chat Input no longer makes the browser recheck the styles of the whole page.
+- App Shell, Questionnaire and Tool Call no longer have the browser check the styles of every neighbour when something is added beside them, so everything on the page scrolls and updates with less work.
 - A long thread opens faster and scrolls with less work: it measures the messages in view, not every one.
 - Skip sits beside Next in a React Native Questionnaire, not in the middle of the row.
 - Escape on a command's menu leaves its name as text, so ↵ sends it instead of running it.

@@ -3,12 +3,11 @@
 // fill, made again a moment after what it shows changes.
 
 import { forEachDiagnostic } from "@codemirror/lint"
-import { getSearchQuery, searchPanelOpen } from "@codemirror/search"
-import type { EditorState } from "@codemirror/state"
 import type { EditorView } from "@codemirror/view"
 
 import { marks } from "./code-editor-decorations"
 import { changeSource } from "./code-editor-keymap"
+import { readMatches } from "./code-editor-search"
 
 type OverviewTone =
   "neutral" | "info" | "success" | "warning" | "destructive" | "match"
@@ -38,7 +37,8 @@ const SEVERITY_TONES: Record<string, OverviewTone> = {
 /** Past this a file has too many matches for their places to say anything. */
 const MATCH_LIMIT = 1000
 
-function getOverviewMarks(state: EditorState): OverviewMark[] {
+function getOverviewMarks(view: EditorView): OverviewMark[] {
+  const { state } = view
   const { doc } = state
   const found: OverviewMark[] = []
   for (const { getLines } of state.facet(changeSource)) {
@@ -55,18 +55,8 @@ function getOverviewMarks(state: EditorState): OverviewMark[] {
   for (const { from, to, tone, isInOverview } of state.field(marks)) {
     if (isInOverview) found.push({ from, to, tone, isChange: false })
   }
-  const query = getSearchQuery(state)
-  if (searchPanelOpen(state) && query.valid && query.search) {
-    const matches: OverviewMark[] = []
-    const cursor = query.getCursor(state)
-    for (let next = cursor.next(); !next.done; next = cursor.next()) {
-      const { from, to } = next.value
-      if (to > from) {
-        matches.push({ from, to, tone: "match", isChange: false })
-      }
-      if (matches.length > MATCH_LIMIT) break
-    }
-    if (matches.length <= MATCH_LIMIT) found.push(...matches)
+  for (const { from, to } of readMatches(view, MATCH_LIMIT) ?? []) {
+    found.push({ from, to, tone: "match", isChange: false })
   }
   forEachDiagnostic(state, ({ severity }, from, to) => {
     const tone = SEVERITY_TONES[severity] ?? "neutral"
@@ -134,7 +124,7 @@ function createOverview({
     if (scrollHeight <= clientHeight + 1) return null
     const scale = clientHeight / scrollHeight / view.scaleY
     const paths = new Map<OverviewTone, { changes: Span[]; rest: Span[] }>()
-    for (const { from, to, tone, isChange } of getOverviewMarks(view.state)) {
+    for (const { from, to, tone, isChange } of getOverviewMarks(view)) {
       const first = view.lineBlockAt(from)
       const last = to <= first.to ? first : view.lineBlockAt(to)
       const top = Math.round((first.top + view.documentPadding.top) * scale)
@@ -186,5 +176,5 @@ function createOverview({
   }
 }
 
-export { createOverview, getOverviewMarks }
+export { createOverview }
 export type { CodeOverview, OverviewMark, OverviewTone }

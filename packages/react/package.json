@@ -1171,6 +1171,10 @@
       "types": "./dist/lib/code-editor-display.d.ts",
       "default": "./dist/lib/code-editor-display.js"
     },
+    "./lib/code-editor-draft": {
+      "types": "./dist/lib/code-editor-draft.d.ts",
+      "default": "./dist/lib/code-editor-draft.js"
+    },
     "./lib/code-editor-drawn": {
       "types": "./dist/lib/code-editor-drawn.d.ts",
       "default": "./dist/lib/code-editor-drawn.js"
@@ -1207,6 +1211,10 @@
       "types": "./dist/lib/code-editor-overview.d.ts",
       "default": "./dist/lib/code-editor-overview.js"
     },
+    "./lib/code-editor-prism": {
+      "types": "./dist/lib/code-editor-prism.d.ts",
+      "default": "./dist/lib/code-editor-prism.js"
+    },
     "./lib/code-editor-proposals": {
       "types": "./dist/lib/code-editor-proposals.d.ts",
       "default": "./dist/lib/code-editor-proposals.js"
@@ -1242,6 +1250,10 @@
     "./lib/code-editor-types": {
       "types": "./dist/lib/code-editor-types.d.ts",
       "default": "./dist/lib/code-editor-types.js"
+    },
+    "./lib/code-editor-words": {
+      "types": "./dist/lib/code-editor-words.d.ts",
+      "default": "./dist/lib/code-editor-words.js"
     },
     "./lib/color-model": {
       "types": "./dist/lib/color-model.d.ts",
@@ -1651,6 +1663,10 @@
       "types": "./dist/lib/syntax-highlight-model.d.ts",
       "default": "./dist/lib/syntax-highlight-model.js"
     },
+    "./lib/syntax-language-model": {
+      "types": "./dist/lib/syntax-language-model.d.ts",
+      "default": "./dist/lib/syntax-language-model.js"
+    },
     "./lib/test-results-model": {
       "types": "./dist/lib/test-results-model.d.ts",
       "default": "./dist/lib/test-results-model.js"
@@ -1730,6 +1746,10 @@
     "./lib/video-player-model": {
       "types": "./dist/lib/video-player-model.d.ts",
       "default": "./dist/lib/video-player-model.js"
+    },
+    "./lib/word-diff-model": {
+      "types": "./dist/lib/word-diff-model.d.ts",
+      "default": "./dist/lib/word-diff-model.js"
     },
     "./line-chart": {
       "types": "./dist/ui/line-chart.d.ts",
@@ -1990,6 +2010,10 @@
     "./syntax-highlight": {
       "types": "./dist/ui/syntax-highlight.d.ts",
       "default": "./dist/ui/syntax-highlight.js"
+    },
+    "./syntax-highlight-tokens": {
+      "types": "./dist/ui/syntax-highlight-tokens.d.ts",
+      "default": "./dist/ui/syntax-highlight-tokens.js"
     },
     "./tab-strip": {
       "types": "./dist/ui/tab-strip.d.ts",

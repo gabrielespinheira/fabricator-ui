@@ -13,6 +13,7 @@ import type {
 import {
   type CodeCaret,
   type CodeEditorSettings,
+  countLines,
   getLineEnding,
   resolveCodeEditorSettings,
   resolveIndent,
@@ -31,7 +32,7 @@ import type {
 import {
   getCodeLanguage,
   getLanguageLabel,
-} from "@/registry/bases/__base__/lib/syntax-highlight-model"
+} from "@/registry/bases/__base__/lib/syntax-language-model"
 
 type CodeEditorRootOptions = {
   /** Undefined until the code that makes documents has loaded. */
@@ -262,9 +263,11 @@ function useCodeEditorRoot<Engine>({
     onLanguageChange
   )
   const text = document ? "" : (value ?? defaultValue)
+  // Until there is a document to ask.
+  const lineCount = React.useMemo(() => countLines(toEditedText(text)), [text])
 
   const [store] = React.useState<CodeEditorStore<Engine>>(() => {
-    const fileText = givenDocument ? givenDocument.text : text
+    const head = givenDocument ? getHead(givenDocument) : toEditedText(text)
     return createCodeEditorStore<Engine>({
       engine: null,
       document: givenDocument ?? null,
@@ -275,9 +278,9 @@ function useCodeEditorRoot<Engine>({
       isFocused: false,
       isReadOnly: readOnly,
       isDisabled: disabled,
-      lineCount: toEditedText(fileText).split("\n").length,
-      lineEnding: getLineEnding(fileText) ?? "\n",
-      indent: resolveIndent(toEditedText(fileText), settings),
+      lineCount: givenDocument?.lineCount ?? lineCount,
+      lineEnding: givenDocument?.lineEnding ?? getLineEnding(text) ?? "\n",
+      indent: resolveIndent(head, settings),
       settings,
       problems: [],
     })
@@ -351,7 +354,7 @@ function useCodeEditorRoot<Engine>({
     [store, givenWrap]
   )
 
-  return { store, document, text, filename, language, settings }
+  return { store, document, text, lineCount, filename, language, settings }
 }
 
 // MARK: From code
@@ -375,7 +378,9 @@ type ActionEngine = Omit<CodeEditorActions, "document"> & {
 
 function useCodeEditorActions<Engine extends ActionEngine>(
   { store }: CodeEditorStore<Engine>,
-  ref: React.Ref<CodeEditorActions> | undefined
+  ref: React.Ref<CodeEditorActions> | undefined,
+  /** Something was asked of an engine that isn't there. */
+  onWait?: () => void
 ) {
   // Opening a file at a line is asked for before the editor is there.
   const waiting = React.useRef<((engine: Engine) => void)[]>([])
@@ -394,7 +399,10 @@ function useCodeEditorActions<Engine extends ActionEngine>(
     const withEngine = (call: (engine: Engine) => void) => {
       const { engine, document: file } = store.get()
       if (engine && engine.document === file) call(engine)
-      else waiting.current.push(call)
+      else {
+        waiting.current.push(call)
+        onWait?.()
+      }
     }
     return {
       focus: () => withEngine((engine) => engine.focus()),
@@ -408,7 +416,7 @@ function useCodeEditorActions<Engine extends ActionEngine>(
         return store.get().document
       },
     }
-  }, [store])
+  }, [store, onWait])
 }
 
 export { useCodeEditorActions, useCodeEditorRoot }

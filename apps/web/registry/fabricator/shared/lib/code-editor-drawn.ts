@@ -2,7 +2,7 @@
 // change took out, what an agent would put in. Each is a block of its own, so
 // it wraps, has its number in the gutter and costs nothing off screen.
 
-import { forceParsing } from "@codemirror/language"
+import { ensureSyntaxTree, forceParsing } from "@codemirror/language"
 import {
   EditorState,
   Facet,
@@ -14,6 +14,7 @@ import {
   EditorView,
   GutterMarker,
   gutterWidgetClass,
+  ViewPlugin,
   WidgetType,
 } from "@codemirror/view"
 
@@ -21,6 +22,7 @@ import {
   type GetTokenClass,
   painter,
   readTokens,
+  TOKEN_TAG,
   tokenClass,
 } from "./code-editor-highlight"
 import type { LoadedLanguage } from "./code-editor-languages"
@@ -48,10 +50,10 @@ function drawLine(
       if (end <= at) return
       const text = line.text.slice(at, end)
       if (className) {
-        const span = ownerDocument.createElement("span")
-        span.className = className
-        span.textContent = text
-        target.append(span)
+        const token = ownerDocument.createElement(TOKEN_TAG)
+        token.className = className
+        token.textContent = text
+        target.append(token)
       } else target.append(text)
       at = end
     }
@@ -106,6 +108,40 @@ function drawIcon(document: Document, d: string) {
 
 // MARK: Where the colours come from
 
+/** How long the first line drawn from a place may wait for its colours. */
+const FIRST_TIME = 25
+/** How long a piece of the rest may take, between two frames. */
+const SLICE_TIME = 8
+
+/**
+ * Reads a text on to the lines being drawn. Near the top that takes no time.
+ * Far into a long file the lines are drawn plain first, and get their colours
+ * when the grammar is there: the page doesn't wait for it.
+ */
+const readsAhead = ViewPlugin.define((view) => {
+  let goal = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const read = () => {
+    const to = Math.min(goal, view.state.doc.length)
+    if (!ensureSyntaxTree(view.state, to, SLICE_TIME)) {
+      timer = setTimeout(read)
+      return
+    }
+    goal = 0
+    // The tree is there; this has the view, and who listens to it, take it.
+    view.dispatch({})
+  }
+  return {
+    readTo: (to: number) => {
+      // On its way already: the lines after the first one don't wait too.
+      if (goal === 0 && forceParsing(view, to, FIRST_TIME)) return
+      if (goal === 0) timer = setTimeout(read)
+      goal = Math.max(goal, to)
+    },
+    destroy: () => clearTimeout(timer),
+  }
+})
+
 /**
  * A text that is on no page, read for its colours like an open file: the
  * grammar goes over it in the background, and `onRead` says when more is known.
@@ -124,6 +160,7 @@ function createReader(
         language.extension,
         tokenClass.of(getClass),
         painter,
+        readsAhead,
         EditorView.updateListener.of(() => {
           clearTimeout(timer)
           timer = setTimeout(onRead, 40)
@@ -160,8 +197,6 @@ type DrawnLineSpec = {
   height: number
 }
 
-const PARSE_TIME = 25
-
 class DrawnLine extends WidgetType {
   readonly spec: DrawnLineSpec
 
@@ -197,7 +232,9 @@ class DrawnLine extends WidgetType {
       element.style.setProperty("--code-unit", `${unit}`)
       element.style.setProperty("--code-indent", `${Math.ceil(columns / unit)}`)
     }
-    forceParsing(source, Math.min(source.state.doc.length, line.to), PARSE_TIME)
+    source
+      .plugin(readsAhead)
+      ?.readTo(Math.min(source.state.doc.length, line.to))
     element.append(
       drawLine(source, line, source.state.facet(tokenClass), words),
       // A blank line is as tall as the others.

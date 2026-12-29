@@ -230,30 +230,45 @@ const widgets = StateField.define<{
     EditorView.decorations.from(field, ({ decorations }) => decorations),
 })
 
+type VisibleWidth = { gutter: number; width: number }
+
 /**
- * How wide the code in sight is, for components to stay in it when a long
- * line scrolls sideways.
+ * Tells components between lines how wide the code in sight is, to stay in it
+ * when a long line scrolls sideways. On each of them: a variable on the editor
+ * is every line's too, and all of them would be styled again.
  */
 const visibleWidth = ViewPlugin.define((view) => {
-  let last = ""
+  let last: VisibleWidth = { gutter: 0, width: 0 }
+  const place = (state: EditorState) => {
+    for (const { element, place } of state.field(widgets).list) {
+      if (place === "end") continue
+      element.style.setProperty("--code-editor-gutter", `${last.gutter}px`)
+      element.style.setProperty("--code-editor-width", `${last.width}px`)
+    }
+  }
   const measure = () =>
     view.requestMeasure({
       key: measure,
       read: ({ dom, scrollDOM }) => {
         const zoom = getZoom(dom)
         const left = getTextLeft(view)
-        return [left / zoom, (scrollDOM.clientWidth - left) / zoom]
+        return {
+          gutter: left / zoom,
+          width: (scrollDOM.clientWidth - left) / zoom,
+        }
       },
-      write: ([gutter, width]) => {
-        if (`${gutter} ${width}` === last) return
-        last = `${gutter} ${width}`
-        view.dom.style.setProperty("--code-editor-gutter", `${gutter}px`)
-        view.dom.style.setProperty("--code-editor-width", `${width}px`)
+      write: (next) => {
+        if (next.gutter === last.gutter && next.width === last.width) return
+        last = next
+        place(view.state)
       },
     })
   measure()
   return {
-    update: ({ geometryChanged }) => {
+    update: ({ geometryChanged, startState, state }) => {
+      if (startState.field(widgets).list !== state.field(widgets).list) {
+        place(state)
+      }
       if (geometryChanged) measure()
     },
   }

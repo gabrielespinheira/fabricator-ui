@@ -36,6 +36,35 @@ import toml from "refractor/toml"
 import tsx from "refractor/tsx"
 import yaml from "refractor/yaml"
 
+import {
+  DIFF_PREFIX,
+  getNameKind,
+  isTypedLanguage,
+  registerLanguageName,
+  resolveLanguage,
+  type SyntaxLine,
+  type SyntaxLineDiff,
+  type SyntaxToken,
+  type SyntaxTokenKind,
+} from "./syntax-language-model"
+
+// What it names things: apart, for the Code Editor, which starts without Prism.
+export {
+  getCodeLanguage,
+  getLanguageFromFilename,
+  getLanguageLabel,
+  getNameKind,
+  isTypedLanguage,
+  resolveLanguage,
+  SYNTAX_TOKEN_KINDS,
+} from "./syntax-language-model"
+export type {
+  SyntaxLine,
+  SyntaxLineDiff,
+  SyntaxToken,
+  SyntaxTokenKind,
+} from "./syntax-language-model"
+
 // The languages every install reads. tsx brings JavaScript, TypeScript, JSX
 // and HTML; regex colours the inside of JavaScript's regular expressions.
 const BUNDLED_LANGUAGES: Syntax[] = [
@@ -84,46 +113,6 @@ refractor.alias({
 })
 
 // --- Tokens ------------------------------------------------------------------
-
-export const SYNTAX_TOKEN_KINDS = [
-  "plain",
-  "comment",
-  "keyword",
-  "string",
-  "constant",
-  "function",
-  "type",
-  "tag",
-  "attribute",
-  "property",
-  "variable",
-  "regex",
-  "operator",
-  "punctuation",
-  "inserted",
-  "deleted",
-  "heading",
-  "link",
-] as const
-
-export type SyntaxTokenKind = (typeof SYNTAX_TOKEN_KINDS)[number]
-
-export type SyntaxToken = {
-  content: string
-  kind: SyntaxTokenKind
-  /** Markdown's **bold**. */
-  isStrong: boolean
-  /** Markdown's _italic_. */
-  isEmphasis: boolean
-}
-
-export type SyntaxLineDiff = "inserted" | "deleted"
-
-export type SyntaxLine = {
-  tokens: SyntaxToken[]
-  /** Set on a diff's added and removed lines. */
-  diff: SyntaxLineDiff | null
-}
 
 // Prism's token names, and the kind each one is. `plain` resets: code inside
 // a JSX expression or a template string's `${}` takes its own colours, not the
@@ -196,38 +185,7 @@ const PRISM_KINDS: Record<string, SyntaxTokenKind> = {
 const STRONG = new Set(["bold", "strong"])
 const EMPHASIS = new Set(["italic", "em"])
 
-// Languages where a bare PascalCase name is a type and a SCREAMING_CASE one
-// a constant. Prism only spots types after keywords like `class` or `new`.
-const TYPED_LANGUAGES = new Set([
-  "javascript",
-  "jsx",
-  "typescript",
-  "tsx",
-  "java",
-  "kotlin",
-  "swift",
-  "csharp",
-  "go",
-  "rust",
-  "c",
-  "cpp",
-  "python",
-  "php",
-  "ruby",
-])
-
 const NAME = /\b[A-Z][A-Za-z0-9_]*\b/g
-const SCREAMING_CASE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$|^[A-Z][A-Z0-9]{2,}$/
-
-/** Whether casing tells a type or a constant from other names in a language. */
-export function isTypedLanguage(language: string) {
-  return TYPED_LANGUAGES.has(language)
-}
-
-/** What a capitalised name is, by its casing. */
-export function getNameKind(name: string): SyntaxTokenKind {
-  return SCREAMING_CASE.test(name) ? "constant" : "type"
-}
 
 type Style = Omit<SyntaxToken, "content">
 
@@ -339,7 +297,7 @@ function tokenize(source: string, resolved: string | null): SyntaxLine[] {
     PLAIN,
     []
   )
-  if (!TYPED_LANGUAGES.has(resolved)) return toLines(tokens)
+  if (!isTypedLanguage(resolved)) return toLines(tokens)
   return toLines(
     tokens.flatMap((token) =>
       token.kind === "plain" ? splitNames(token) : [token]
@@ -348,8 +306,6 @@ function tokenize(source: string, resolved: string | null): SyntaxLine[] {
 }
 
 // --- Diffs -------------------------------------------------------------------
-
-const DIFF_PREFIX = "diff-"
 
 // A hunk's header and a file's: `@@ -1,3 +1,3 @@`, `--- a/x`, `+++ b/x`.
 const DIFF_HEADER =
@@ -407,195 +363,17 @@ function highlightDiff(source: string, language: string): SyntaxLine[] {
 /** Adds a language from refractor, e.g. `registerLanguage(elixir)`. */
 export function registerLanguage(syntax: Syntax) {
   refractor.register(syntax)
-}
-
-// Prism's own names for no highlighting.
-const PLAIN_TEXT = new Set(["plain", "plaintext", "text", "txt"])
-
-/** The registered language a name or alias stands for, or null. */
-export function resolveLanguage(language?: string | null): string | null {
-  if (!language) return null
-  const name = language.trim().toLowerCase()
-  if (name.startsWith(DIFF_PREFIX)) {
-    const inner = resolveLanguage(name.slice(DIFF_PREFIX.length))
-    return inner ? `${DIFF_PREFIX}${inner}` : "diff"
-  }
-  if (PLAIN_TEXT.has(name) || !refractor.registered(name)) return null
-  // An alias resolves to the grammar it points at; Prism keeps both names.
-  const grammar = refractor.languages[name]
-  const canonical = Object.keys(refractor.languages).find(
-    (key) => refractor.languages[key] === grammar
+  // A grammar brings the ones it builds on, and each its other names. The first
+  // of the names a grammar goes by is the language's.
+  const { languages } = refractor
+  const names = Object.keys(languages).filter(
+    (name) => typeof languages[name] !== "function"
   )
-  return canonical ?? name
-}
-
-// File names, then extensions, and the language each one is.
-const FILE_NAMES: Record<string, string> = {
-  dockerfile: "docker",
-  containerfile: "docker",
-  makefile: "makefile",
-  gnumakefile: "makefile",
-  ".gitignore": "ignore",
-  ".npmignore": "ignore",
-  ".dockerignore": "ignore",
-  ".prettierignore": "ignore",
-  ".eslintignore": "ignore",
-  ".env": "bash",
-  ".bashrc": "bash",
-  ".zshrc": "bash",
-  ".editorconfig": "ini",
-  ".npmrc": "ini",
-}
-
-const EXTENSIONS: Record<string, string> = {
-  ts: "typescript",
-  mts: "typescript",
-  cts: "typescript",
-  tsx: "tsx",
-  js: "javascript",
-  mjs: "javascript",
-  cjs: "javascript",
-  jsx: "jsx",
-  json: "json",
-  jsonc: "json",
-  json5: "json",
-  webmanifest: "json",
-  css: "css",
-  scss: "scss",
-  html: "markup",
-  htm: "markup",
-  xml: "markup",
-  svg: "markup",
-  plist: "markup",
-  md: "markdown",
-  mdx: "markdown",
-  markdown: "markdown",
-  sh: "bash",
-  bash: "bash",
-  zsh: "bash",
-  yml: "yaml",
-  yaml: "yaml",
-  toml: "toml",
-  ini: "ini",
-  cfg: "ini",
-  conf: "ini",
-  py: "python",
-  rb: "ruby",
-  go: "go",
-  rs: "rust",
-  java: "java",
-  kt: "kotlin",
-  kts: "kotlin",
-  swift: "swift",
-  c: "c",
-  h: "c",
-  cpp: "cpp",
-  cc: "cpp",
-  cxx: "cpp",
-  hpp: "cpp",
-  cs: "csharp",
-  php: "php",
-  sql: "sql",
-  graphql: "graphql",
-  gql: "graphql",
-  lua: "lua",
-  diff: "diff",
-  patch: "diff",
-  dockerfile: "docker",
-}
-
-/** The language a file is written in, from its name, or null. */
-export function getLanguageFromFilename(filename: string) {
-  const name = filename.split(/[\\/]/).pop()?.toLowerCase() ?? ""
-  if (name in FILE_NAMES) return FILE_NAMES[name]
-  if (name.startsWith(".env")) return "bash"
-  const extension = name.includes(".") ? name.split(".").pop() : undefined
-  return (extension && EXTENSIONS[extension]) || null
-}
-
-/**
- * The language to read code in: the one given, else the file's. A diff of a
- * file is read in that file's language, so its lines keep their colours.
- */
-export function getCodeLanguage(language?: string, filename?: string) {
-  const fileLanguage = filename ? getLanguageFromFilename(filename) : null
-  if (language === "diff" && fileLanguage && fileLanguage !== "diff") {
-    return `${DIFF_PREFIX}${fileLanguage}`
+  for (const name of names) {
+    if (resolveLanguage(name)) continue
+    const first = names.find((other) => languages[other] === languages[name])
+    registerLanguageName(name, first ?? name)
   }
-  return language ?? fileLanguage
-}
-
-const LABELS: Record<string, string> = {
-  ts: "TypeScript",
-  typescript: "TypeScript",
-  mts: "TypeScript",
-  cts: "TypeScript",
-  tsx: "TSX",
-  js: "JavaScript",
-  javascript: "JavaScript",
-  mjs: "JavaScript",
-  cjs: "JavaScript",
-  jsx: "JSX",
-  json: "JSON",
-  jsonc: "JSON",
-  json5: "JSON5",
-  css: "CSS",
-  scss: "SCSS",
-  html: "HTML",
-  markup: "HTML",
-  xml: "XML",
-  svg: "SVG",
-  md: "Markdown",
-  markdown: "Markdown",
-  mdx: "MDX",
-  sh: "Shell",
-  shell: "Shell",
-  bash: "Bash",
-  zsh: "Zsh",
-  console: "Terminal",
-  terminal: "Terminal",
-  env: "Env",
-  dotenv: "Env",
-  yml: "YAML",
-  yaml: "YAML",
-  toml: "TOML",
-  ini: "INI",
-  py: "Python",
-  python: "Python",
-  rb: "Ruby",
-  ruby: "Ruby",
-  go: "Go",
-  rs: "Rust",
-  rust: "Rust",
-  java: "Java",
-  kt: "Kotlin",
-  kotlin: "Kotlin",
-  swift: "Swift",
-  c: "C",
-  cpp: "C++",
-  cs: "C#",
-  csharp: "C#",
-  php: "PHP",
-  sql: "SQL",
-  graphql: "GraphQL",
-  lua: "Lua",
-  diff: "Diff",
-  docker: "Dockerfile",
-  dockerfile: "Dockerfile",
-  makefile: "Makefile",
-  ignore: "Ignore",
-  gitignore: "Ignore",
-}
-
-/** A language's name as people write it: "TypeScript", "C#", "Plain text". */
-export function getLanguageLabel(language?: string | null) {
-  if (!language) return "Plain text"
-  const name = language.trim().toLowerCase()
-  const key = name.startsWith(DIFF_PREFIX) ? "diff" : name
-  const label = key in LABELS ? LABELS[key] : undefined
-  if (label !== undefined) return label
-  if (PLAIN_TEXT.has(name)) return "Plain text"
-  return name.charAt(0).toUpperCase() + name.slice(1)
 }
 
 // --- Lines -------------------------------------------------------------------

@@ -2,36 +2,135 @@
 // edits that settle one. The markers aren't code, so the grammar is given the
 // text around them, or the rest of the file would lose its colours.
 
-import { type Language, LRLanguage } from "@codemirror/language"
+import { DocInput, type Language, LRLanguage } from "@codemirror/language"
 import {
+  type ChangeDesc,
   type EditorState,
   type Extension,
+  Prec,
   type Range,
   StateField,
+  type Text,
 } from "@codemirror/state"
-import { Decoration, type EditorView, ViewPlugin } from "@codemirror/view"
+import {
+  Decoration,
+  type DecorationSet,
+  type EditorView,
+  ViewPlugin,
+  type ViewUpdate,
+} from "@codemirror/view"
 
 import {
   type CodeConflict,
   type CodeConflictChoice,
-  findCodeConflicts,
+  type CodeConflictSide,
+  pairConflictMarkers,
+  readConflictMarker,
   resolveCodeConflict,
 } from "./code-editor-model"
 
-const MARKER = "<<<<<<<"
+/** A line Git wrote, where it is in the text. */
+type Marker = { from: number; to: number; sign: string; label: string }
 
-/** The conflicts of the text as it is, in order. */
+/** The markers in a stretch of whole lines. */
+function findMarkers(doc: Text, from: number, to: number) {
+  const found: Marker[] = []
+  let at = from
+  // Each step is a line or the break after it.
+  for (const step = doc.iterRange(from, to); !step.next().done;) {
+    const { value, lineBreak } = step
+    const marker = lineBreak ? null : readConflictMarker(value, 0)
+    if (marker) {
+      const { sign, label } = marker
+      found.push({ from: at, to: at + value.length, sign, label })
+    }
+    at += value.length
+  }
+  return found
+}
+
+/** The markers after an edit: only the lines it touched are read. */
+function followMarkers(
+  markers: readonly Marker[],
+  changes: ChangeDesc,
+  doc: Text
+) {
+  const touched: { from: number; to: number }[] = []
+  const found: Marker[] = []
+  changes.iterChangedRanges((fromA, toA, fromB, toB) => {
+    touched.push({ from: fromA, to: toA })
+    const from = doc.lineAt(fromB).from
+    if (from <= (found.at(-1)?.from ?? -1)) return
+    found.push(...findMarkers(doc, from, doc.lineAt(toB).to))
+  })
+  const kept = markers.filter(
+    ({ from, to }) =>
+      !touched.some((range) => range.from <= to && range.to >= from)
+  )
+  if (kept.length === 0 && found.length === 0) return NO_MARKERS
+  return kept
+    .map((marker) => ({
+      ...marker,
+      from: changes.mapPos(marker.from, 1),
+      to: changes.mapPos(marker.to, -1),
+    }))
+    .concat(found)
+    .sort((a, b) => a.from - b.from)
+}
+
+const NO_MARKERS: readonly Marker[] = []
+const NO_CONFLICTS: readonly CodeConflict[] = []
+
+/** The markers of a text, for the grammar: it's given the text and no state. */
+const markersOf = new WeakMap<Text, readonly Marker[]>()
+
+function remember(doc: Text, markers: readonly Marker[]) {
+  markersOf.set(doc, markers)
+  return markers
+}
+
+const markers = StateField.define<readonly Marker[]>({
+  create: ({ doc }) => remember(doc, findMarkers(doc, 0, doc.length)),
+  update: (current, { docChanged, changes, newDoc }) =>
+    docChanged
+      ? remember(newDoc, followMarkers(current, changes, newDoc))
+      : current,
+})
+
+const isSameSide = (a: CodeConflictSide | null, b: CodeConflictSide | null) =>
+  a?.from === b?.from && a?.label === b?.label && a?.text === b?.text
+
+const isSame = (a: CodeConflict, b: CodeConflict | undefined) =>
+  a.from === b?.from &&
+  a.to === b.to &&
+  isSameSide(a.current, b.current) &&
+  isSameSide(a.base, b.base) &&
+  isSameSide(a.incoming, b.incoming)
+
+function readConflicts(state: EditorState) {
+  const { doc } = state
+  const found = state.field(markers)
+  if (found.length === 0) return NO_CONFLICTS
+  return pairConflictMarkers(
+    found.map(({ from, sign, label }) => ({
+      line: doc.lineAt(from).number,
+      sign,
+      label,
+    })),
+    (from, to) => doc.sliceString(doc.line(from).from, doc.line(to).to)
+  )
+}
+
+/** The conflicts of the text as it is, in order. The same ones while nothing about them changes. */
 const conflicts = StateField.define<readonly CodeConflict[]>({
-  create: (state) => findCodeConflicts(state.doc.iterLines()),
-  update: (current, transaction) => {
-    if (!transaction.docChanged) return current
-    let isTouched = current.length > 0
-    transaction.changes.iterChanges((_fromA, _toA, _fromB, _toB, inserted) => {
-      isTouched ||= inserted.length >= 7 && inserted.toString().includes(MARKER)
-    })
-    return isTouched
-      ? findCodeConflicts(transaction.state.doc.iterLines())
-      : current
+  create: readConflicts,
+  update: (current, { docChanged, state }) => {
+    if (!docChanged) return current
+    const next = readConflicts(state)
+    return next.length === current.length &&
+      next.every((conflict, index) => isSame(conflict, current[index]))
+      ? current
+      : next
   },
 })
 
@@ -51,44 +150,56 @@ const LINES = {
   }),
 }
 
-function drawConflicts(state: EditorState) {
+/** The colours of the lines on screen. */
+function drawConflicts({ state, viewport }: EditorView) {
   const { doc } = state
+  const top = doc.lineAt(viewport.from).number
+  const bottom = doc.lineAt(viewport.to).number
   const ranges: Range<Decoration>[] = []
-  const add = (decoration: Decoration, number: number) =>
-    ranges.push(decoration.range(doc.line(number).from))
-  for (const conflict of state.field(conflicts)) {
-    const sides = [
-      ["current", conflict.current],
-      ["base", conflict.base],
-      ["incoming", conflict.incoming],
-    ] as const
-    add(LINES.marker, conflict.from)
-    add(LINES.marker, conflict.to)
-    for (const [name, side] of sides) {
-      if (!side) continue
-      if (name !== "current") add(LINES.marker, side.from - 1)
-      for (let line = side.from; line <= side.to; line += 1) {
-        add(LINES[name], line)
-      }
+  const add = (decoration: Decoration, from: number, to = from) => {
+    const last = Math.min(bottom, to)
+    for (let line = Math.max(top, from); line <= last; line += 1) {
+      ranges.push(decoration.range(doc.line(line).from))
     }
   }
-  return Decoration.set(ranges, true)
+  for (const conflict of state.field(conflicts)) {
+    if (conflict.to < top || conflict.from > bottom) continue
+    const { current, base, incoming } = conflict
+    add(LINES.marker, conflict.from)
+    add(LINES.current, current.from, current.to)
+    if (base) {
+      add(LINES.marker, base.from - 1)
+      add(LINES.base, base.from, base.to)
+    }
+    add(LINES.marker, incoming.from - 1)
+    add(LINES.incoming, incoming.from, incoming.to)
+    add(LINES.marker, conflict.to)
+  }
+  return Decoration.set(ranges)
 }
 
 const conflictLines: Extension = [
+  // Before the grammar reads on, which asks where they are.
+  Prec.highest(markers),
   conflicts,
-  ViewPlugin.define(
-    (view) => ({
-      decorations: drawConflicts(view.state),
-      update({ startState, state, docChanged }) {
+  ViewPlugin.fromClass(
+    class {
+      decorations: DecorationSet
+      constructor(view: EditorView) {
+        this.decorations = drawConflicts(view)
+      }
+      update(update: ViewUpdate) {
+        const { startState, state } = update
         if (
-          docChanged ||
+          update.viewportChanged ||
           startState.field(conflicts) !== state.field(conflicts)
         ) {
-          this.decorations = drawConflicts(state)
+          this.decorations = drawConflicts(update.view)
+        } else if (update.docChanged) {
+          this.decorations = this.decorations.map(update.changes)
         }
-      },
-    }),
+      }
+    },
     { decorations: (plugin) => plugin.decorations }
   ),
 ]
@@ -140,14 +251,9 @@ function readPastMarkers(language: Language): Language {
   const { parser } = language
   return language.configure({
     wrap: (parse, input, fragments, ranges) => {
-      const text = input.read(0, input.length)
-      if (!text.includes(MARKER)) return parse
-      const gaps: { from: number; to: number }[] = []
-      for (const { index, 0: line } of text.matchAll(
-        /^(?:<{7}|\|{7}|={7}|>{7})(?: .*)?$/gm
-      )) {
-        gaps.push({ from: index, to: index + line.length })
-      }
+      const gaps =
+        (input instanceof DocInput ? markersOf.get(input.doc) : null) ?? []
+      if (gaps.length === 0) return parse
       const pieces = ranges.flatMap((range) => {
         const kept: { from: number; to: number }[] = []
         let at = range.from

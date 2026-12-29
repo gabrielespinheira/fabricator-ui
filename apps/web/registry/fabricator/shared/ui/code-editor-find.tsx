@@ -110,30 +110,14 @@ function useCover(
 
 // MARK: Find and replace
 
-/** How long the text rests before its matches are counted again. */
-const COUNT_PAUSE = 120
-
-/** What was found, counted again when the search, the text or the caret changes. */
-function useSearchResult(engine: CodeEditorEngine, search: CodeSearch) {
+/** What is found of the search, as it's counted and as the caret moves. */
+function useSearchResult({ search }: CodeEditorEngine) {
   const [result, setResult] = React.useState<CodeSearchResult | null>(null)
-  const { caret } = useCodeEditor()
   React.useEffect(() => {
-    setResult(engine.search.getResult())
-  }, [engine, search, caret])
-  React.useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const unsubscribe = engine.subscribe(() => {
-      clearTimeout(timer)
-      timer = setTimeout(
-        () => setResult(engine.search.getResult()),
-        COUNT_PAUSE
-      )
-    })
-    return () => {
-      clearTimeout(timer)
-      unsubscribe()
-    }
-  }, [engine])
+    const read = () => setResult(search.getResult())
+    read()
+    return search.watch(read)
+  }, [search])
   return result
 }
 
@@ -194,7 +178,7 @@ function FindBar({
     engine.search.set(next)
   }, [engine, turn])
 
-  const result = useSearchResult(engine, search)
+  const result = useSearchResult(engine)
   const hasMatches = (result?.count ?? 0) > 0
 
   const step = (run: () => void) => {

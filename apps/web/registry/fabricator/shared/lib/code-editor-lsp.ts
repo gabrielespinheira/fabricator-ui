@@ -40,7 +40,7 @@ import {
   getCodeLanguage,
   highlightCode,
 } from "@/registry/bases/__base__/lib/syntax-highlight-model"
-import { getSyntaxTokenClassName } from "@/registry/bases/__base__/ui/syntax-highlight"
+import { getSyntaxTokenClassName } from "@/registry/bases/__base__/ui/syntax-highlight-tokens"
 
 /** Edits to a file that no editor has open, for the app to make. */
 type LanguageServerFileEdits = {

@@ -1,6 +1,6 @@
 # Code Editor 2: a professional editor on every platform
 
-Status: phases 0 to 5 were built on 29 December 2026. What's left needs a person or a real device: VoiceOver, TalkBack, Japanese input, and touch on a real iPhone, iPad and Android phone. Moving Relay is its own piece of work. The page readers use is [Code Editor](../../apps/web/content/docs/components/code-editor.mdx); where this plan and the code differ, the code is right. What to do about its speed is in [code-editor-performance.md](./code-editor-performance.md).
+Status: phases 0 to 5 were built on 29 December 2026. What's left needs a person or a real device: VoiceOver, TalkBack, Japanese input, and touch on a real iPhone, iPad and Android phone. Moving Relay is its own piece of work. The page readers use is [Code Editor](../../apps/web/content/docs/components/code-editor.mdx); where this plan and the code differ, the code is right. What was done about its speed is in [code-editor-performance.md](./code-editor-performance.md).
 
 ## Goal and scope
 

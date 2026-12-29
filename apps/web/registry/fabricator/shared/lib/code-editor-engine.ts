@@ -6,10 +6,6 @@
 import {
   autocompletion,
   closeBrackets,
-  completeAnyWord,
-  type CompletionContext,
-  type CompletionResult,
-  type CompletionSource,
   insertBracket,
 } from "@codemirror/autocomplete"
 import {
@@ -79,6 +75,7 @@ import {
 } from "./code-editor-display"
 import {
   type GetTokenClass,
+  getTokenVersion,
   painter,
   readTokens,
   tokenClass,
@@ -130,6 +127,7 @@ import type {
   CodeRevealTarget,
   CodeWidgetPlace,
 } from "./code-editor-types"
+import { completeWords } from "./code-editor-words"
 
 /** Class names for what the engine draws and the style map styles. */
 type CodeEditorClasses = {
@@ -175,10 +173,17 @@ type CodeEditorEngineSetup = CodeEditorEngineOptions & {
   gutter?: Extension
   /** What stays for as long as the engine does. */
   parts?: Extension
-  /** Puts the view on the page, when something larger holds it and scrolls it. */
-  mount?: (config: EditorStateConfig) => {
+  /**
+   * Makes the view, when something larger holds it and scrolls it. `dom` goes on
+   * the page in the view's place; without one, another engine puts it there.
+   */
+  mount?: (
+    config: EditorStateConfig,
+    root: Document | ShadowRoot
+  ) => {
     view: EditorView
     scroller: HTMLElement
+    dom?: HTMLElement
   }
 }
 
@@ -196,28 +201,6 @@ function getCaret(state: EditorState): CodeCaret {
 }
 
 // MARK: Settings
-
-/** The file's words, without the one being typed and what the language offers. */
-async function completeWords(
-  context: CompletionContext
-): Promise<CompletionResult | null> {
-  const words = await completeAnyWord(context)
-  if (!words) return null
-  const known = new Set([context.state.sliceDoc(words.from, context.pos)])
-  const sources = context.state.languageDataAt<
-    CompletionSource | readonly { label: string }[]
-  >("autocomplete", context.pos)
-  for (const source of sources) {
-    if (source === completeWords) continue
-    const found =
-      typeof source === "function"
-        ? await source(context)
-        : { options: source as readonly { label: string }[] }
-    for (const { label } of found?.options ?? []) known.add(label)
-  }
-  const options = words.options.filter(({ label }) => !known.has(label))
-  return options.length > 0 ? { ...words, options } : null
-}
 
 /**
  * Where popups may go. On iOS they're placed in the editor rather than on the
@@ -469,11 +452,16 @@ function createCodeEditorEngine({
       }),
     ],
   }
-  const mounted = mount?.(config)
+  // Off the page, where nothing it does on its way costs a layout. It goes on in
+  // one piece, below.
+  const root = parent.getRootNode() as Document | ShadowRoot
+  const mounted = mount?.(config, root)
   const view: EditorView =
-    mounted?.view ??
-    new EditorView({ parent, state: EditorState.create(config) })
+    mounted?.view ?? new EditorView({ root, state: EditorState.create(config) })
   const scroller = mounted?.scroller ?? view.scrollDOM
+  // The marks along the scrollbar come and go in a box of their own: beside the
+  // code, each would have all of it styled again.
+  const marks = parent.ownerDocument.createElement("div")
   const detach = file.engine.attach(view)
   applyFont(view.dom, options.settings)
   if (options.original !== undefined) {
@@ -485,7 +473,12 @@ function createCodeEditorEngine({
     if (settings.overviewMarks === (overview !== null)) return
     overview?.destroy()
     overview = settings.overviewMarks
-      ? createOverview({ view, scroller, parent, className: classes.overview })
+      ? createOverview({
+          view,
+          scroller,
+          parent: marks,
+          className: classes.overview,
+        })
       : null
   }
   setOverview(options)
@@ -504,8 +497,13 @@ function createCodeEditorEngine({
   }
 
   const search: CodeEditorSearch = createSearch(view)
+  search.watch((isFoundAnew) => {
+    if (isFoundAnew) overview?.refresh()
+  })
 
   scroller.dataset.slot = "code-editor-scroller"
+  const dom = mounted ? mounted.dom : view.dom
+  if (dom) parent.append(dom, marks)
 
   return {
     /** The file it shows. */
@@ -675,6 +673,8 @@ function createCodeEditorEngine({
         tokens: readTokens(view, from, to),
       }
     },
+    /** Changes whenever `readLines` may answer otherwise than before. */
+    getTokenVersion: () => getTokenVersion(view),
     /** Lines that differ from the original, by number, for the overview. */
     getChangedLines: () =>
       view.state
@@ -760,6 +760,7 @@ function createCodeEditorEngine({
 
     destroy: () => {
       overview?.destroy()
+      marks.remove()
       detach()
       view.destroy()
     },

@@ -162,4 +162,15 @@ describe("performance rules", () => {
       [...LAYOUT_MOTION].sort()
     )
   })
+
+  // Every insert on the page checks its neighbours against such a rule, and
+  // restyles all that is inside them. One row in a list of a thousand is enough.
+  it("ends no rule at any child of a place in a list", () => {
+    const files = [
+      ...listFiles(STYLES, [".css"]),
+      ...listFiles("bases/base/ui", [".tsx"]),
+      ...listFiles("fabricator/shared", [".tsx"]),
+    ]
+    expect(findFiles(files, /\*\+\*|-child(?:\([^)\s]*\))?>\*\]/)).toEqual([])
+  })
 })

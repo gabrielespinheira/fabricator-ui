@@ -19,7 +19,7 @@ import {
   getNameKind,
   isTypedLanguage,
   type SyntaxTokenKind,
-} from "./syntax-highlight-model"
+} from "./syntax-language-model"
 
 /** A run of characters that look alike, at offsets into the text. */
 type CodeToken = {
@@ -362,14 +362,27 @@ function createTreeHighlighters(language: Language, name: string) {
 /** What holds other pieces, and colours them too. */
 const CONTAINERS = ["heading", "string", "link"] as const
 
+type Look = Omit<CodeToken, "from" | "to" | "kind"> & {
+  kind: Exclude<TagKind, "strong" | "emphasis">
+}
+
+/** What each list of names comes to: a file has some dozens, over and over. */
+const looks = new Map<string, Look>()
+
+function getLook(classes: string) {
+  const look = looks.get(classes) ?? readClasses(classes)
+  looks.set(classes, look)
+  return look
+}
+
 /** A run's kind from its nodes' names, the outer ones first. */
-function readClasses(classes: string) {
+function readClasses(classes: string): Look {
   const names = classes.split(" ") as TagKind[]
   const isStrong = names.includes("strong")
   const isEmphasis = names.includes("emphasis")
   const kinds = names.filter(
     (name) => name !== "strong" && name !== "emphasis"
-  ) as Exclude<TagKind, "strong" | "emphasis">[]
+  ) as Look["kind"][]
   const container = CONTAINERS.find((name) => kinds.includes(name))
   const last = kinds.at(-1) ?? "plain"
   // A heading's own `#` stays apart from its words.
@@ -480,7 +493,7 @@ function readTreeTokens(
       tree,
       highlighters,
       (tokenFrom, tokenTo, classes) => {
-        const { kind, isStrong, isEmphasis } = readClasses(classes)
+        const { kind, isStrong, isEmphasis } = getLook(classes)
         // A name joins the text around it, whose rules may need it whole.
         if (kind === "name") return
         addWords(at, tokenFrom)

@@ -14,13 +14,12 @@ import { EditorState, type Extension } from "@codemirror/state"
 import {
   type CodeHighlighter,
   lineTokens,
-  prismTokens,
   tokenSource,
   treeTokens,
 } from "./code-editor-highlight"
 import { createTreeHighlighters, getNodeTags } from "./code-editor-tokens"
 import type { CodeLanguage } from "./code-editor-types"
-import { getLanguageLabel, resolveLanguage } from "./syntax-highlight-model"
+import { getLanguageLabel, resolveLanguage } from "./syntax-language-model"
 
 /** Syntax Highlight's names that the engine has under another. */
 const NAMES: Record<string, string> = {
@@ -180,11 +179,12 @@ async function readLanguage(
   }
   // Known by name, for its comments and folds, with nothing to colour it.
   if (!known && !(name in COMMENTS)) return PLAIN
+  const prism = known ? await import("./code-editor-prism") : null
   return {
     label: getLanguageLabel(given),
     language: null,
     extension: [
-      known ? tokenSource.of(prismTokens(known)) : [],
+      known && prism ? tokenSource.of(prism.prismTokens(known)) : [],
       getPlainSupport(name),
     ],
   }

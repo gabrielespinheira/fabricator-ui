@@ -34,6 +34,8 @@ import {
   changedLines,
   DIFF,
   type DiffSide,
+  findChunk,
+  followChunks,
   getChunkLines,
   getLineChange,
   getWords,
@@ -115,28 +117,32 @@ function diffGutter(
   { side, getChunks: read, getOther }: DiffSide,
   canRevert: boolean
 ): Extension {
-  const findChunk = (view: EditorView, from: number, to: number) =>
-    read(view.state).find((chunk) => {
-      const [start, end] =
-        side === "a" ? [chunk.fromA, chunk.toA] : [chunk.fromB, chunk.toB]
-      return start <= to && Math.max(start, end - 1) >= from
-    })
   const lineClasses = StateField.define<{
     chunks: readonly Chunk[]
     lines: RangeSet<GutterMarker>
   }>({
-    create: (state) => ({ chunks: read(state), lines: getLines(state) }),
-    update: (current, { state, docChanged }) => {
+    create: (state) => {
       const chunks = read(state)
-      return chunks === current.chunks && !docChanged
-        ? current
-        : { chunks, lines: getLines(state) }
+      return { chunks, lines: RangeSet.of(getLines(state, chunks)) }
+    },
+    update: (current, { state, docChanged, changes }) => {
+      const chunks = read(state)
+      if (chunks === current.chunks && !docChanged) return current
+      const lines = followChunks(
+        current.lines,
+        changes,
+        current.chunks,
+        chunks,
+        side,
+        (found) => getLines(state, found)
+      )
+      return { chunks, lines }
     },
     provide: (field) => gutterLineClass.from(field, ({ lines }) => lines),
   })
-  const getLines = (state: EditorState) => {
+  const getLines = (state: EditorState, chunks: readonly Chunk[]) => {
     const ranges: Range<GutterMarker>[] = []
-    for (const chunk of read(state)) {
+    for (const chunk of chunks) {
       const lines = getChunkLines(chunk, state.doc, side)
       if (!lines) continue
       for (let number = lines.first; number <= lines.last; number += 1) {
@@ -147,14 +153,14 @@ function diffGutter(
         )
       }
     }
-    return RangeSet.of(ranges)
+    return ranges
   }
   const isOther = (update: ViewUpdate) =>
     read(update.startState) !== read(update.state)
   const signs = gutter({
     class: "cm-code-signs",
     lineMarker: (view, block) => {
-      const chunk = findChunk(view, block.from, block.to)
+      const chunk = findChunk(read(view.state), block.from, block.to, side)
       return chunk && getChunkLines(chunk, view.state.doc, side)
         ? SIGN[side]
         : null
@@ -167,28 +173,26 @@ function diffGutter(
     initialSpacer: () => SIGN.b,
   })
   if (!canRevert) return [lineClasses, signs]
+  /** The chunk whose button goes on a line: the first that starts there. */
+  const findStart = ({ state }: EditorView, from: number) => {
+    const { to } = state.doc.lineAt(from)
+    // One past the last line has its button on that.
+    const isLast = to === state.doc.length
+    const chunk = findChunk(read(state), from, isLast ? to + 1 : to, side)
+    return chunk && getPlaceB(chunk, state.doc) >= from ? chunk : undefined
+  }
   return [
     lineClasses,
     signs,
     gutter({
       class: "cm-code-reverts",
       lineMarker: (view, block) =>
-        read(view.state).some((chunk) => {
-          const at = view.state.doc.lineAt(
-            getPlaceB(chunk, view.state.doc)
-          ).from
-          return at === block.from
-        })
-          ? REVERT
-          : null,
+        findStart(view, block.from) ? REVERT : null,
       lineMarkerChange: isOther,
       initialSpacer: () => REVERT,
       domEventHandlers: {
         click: (view, block) => {
-          const { doc } = view.state
-          const chunk = read(view.state).find(
-            (other) => doc.lineAt(getPlaceB(other, doc)).from === block.from
-          )
+          const chunk = findStart(view, block.from)
           if (!chunk || view.state.readOnly) return false
           revertChunk(view, chunk, getOther(view.state))
           return true
@@ -302,7 +306,12 @@ function foldUnchanged(
       if (transaction.docChanged || transaction.selection) {
         needed.push(transaction.newSelection.main.head)
       }
+      if (opened.size === 0 && needed.length === 0) return next
       next = next.update({
+        // An edit asks about the caret's line only, not about every row.
+        ...(opened.size === 0
+          ? { filterFrom: Math.min(...needed), filterTo: Math.max(...needed) }
+          : {}),
         filter: (from, to, { spec }) =>
           !opened.has((spec.widget as FoldedLines).id) &&
           !needed.some((at) => at >= from && at <= to),
@@ -396,21 +405,34 @@ function removedLines(
   getHeight: () => number
 ): Extension {
   return StateField.define<{ version: number; lines: DecorationSet }>({
-    create: (state) => ({ version: 0, lines: draw(state, 0) }),
-    update: (current, transaction) => {
-      const isStale = transaction.effects.some((effect) => effect.is(drawAgain))
-      const isSame =
-        transaction.startState.field(inline) === transaction.state.field(inline)
-      if (!isStale && isSame) return current
+    create: (state) => ({
+      version: 0,
+      lines: Decoration.set(draw(state, state.field(inline).chunks, 0)),
+    }),
+    update: (current, { state, startState, changes, effects }) => {
+      const isStale = effects.some((effect) => effect.is(drawAgain))
+      const [before, after] = [startState.field(inline), state.field(inline)]
+      if (!isStale && before === after) return current
       const version = current.version + (isStale ? 1 : 0)
-      return { version, lines: draw(transaction.state, version) }
+      const lines =
+        isStale || before.original !== after.original
+          ? Decoration.set(draw(state, after.chunks, version))
+          : followChunks(
+              current.lines,
+              changes,
+              before.chunks,
+              after.chunks,
+              "b",
+              (chunks) => draw(state, chunks, version)
+            )
+      return { version, lines }
     },
     provide: (field) =>
       EditorView.decorations.from(field, ({ lines }) => lines),
   })
 
-  function draw(state: EditorState, version: number) {
-    const { original, chunks } = state.field(inline)
+  function draw(state: EditorState, chunks: readonly Chunk[], version: number) {
+    const { original } = state.field(inline)
     const { doc } = state
     const source = getReader()
     const ranges: Range<Decoration>[] = []
@@ -435,7 +457,7 @@ function removedLines(
         )
       }
     }
-    return Decoration.set(ranges)
+    return ranges
   }
 }
 
@@ -638,7 +660,7 @@ function createSplitEngine({
     ...setup,
     gutter: diffGutter(sideB, !setup.isReadOnly),
     parts: [getParts(sideB, () => merge?.a ?? null), getChangeSource(sideB)],
-    mount: (configB) => {
+    mount: (configB, root) => {
       left = createCodeEditorEngine({
         ...setup,
         document: before,
@@ -656,7 +678,7 @@ function createSplitEngine({
           merge = new MergeView({
             a: configA,
             b: configB,
-            parent: setup.parent,
+            root,
             gutter: false,
             highlightChanges: false,
             diffConfig: DIFF,
@@ -665,7 +687,10 @@ function createSplitEngine({
         },
       })
       const { b, dom } = merge as unknown as MergeView
-      return { view: b, scroller: dom }
+      // It scrolls both panes, so it's as tall as its box, not as the code:
+      // taller, the rest is cut off and the engine draws all of it.
+      dom.style.height = "100%"
+      return { view: b, scroller: dom, dom }
     },
   })
   const pane = left as unknown as CodeEditorEngine

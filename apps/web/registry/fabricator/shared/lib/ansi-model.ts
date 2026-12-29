@@ -3,7 +3,7 @@
 // (a progress bar) keeps its last state. Pure, shared by React web and React
 // Native.
 
-import type { SyntaxLine, SyntaxTokenKind } from "./syntax-highlight-model"
+import type { SyntaxLine, SyntaxTokenKind } from "./syntax-language-model"
 
 type AnsiColor =
   "black" | "red" | "green" | "yellow" | "blue" | "magenta" | "cyan" | "white"

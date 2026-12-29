@@ -429,88 +429,88 @@
       "lazyGzipBytes": 0
     },
     "./code-editor": {
-      "minifiedBytes": 253144,
-      "gzipBytes": 86735,
-      "cssBytes": 339256,
-      "cssGzipBytes": 49046,
-      "lazyGzipBytes": 767500
+      "minifiedBytes": 141432,
+      "gzipBytes": 49295,
+      "cssBytes": 333847,
+      "cssGzipBytes": 48146,
+      "lazyGzipBytes": 809489
     },
     "./code-editor-agent": {
-      "minifiedBytes": 74477,
-      "gzipBytes": 27496,
-      "cssBytes": 241395,
-      "cssGzipBytes": 36558,
-      "lazyGzipBytes": 692408
+      "minifiedBytes": 74184,
+      "gzipBytes": 27457,
+      "cssBytes": 236176,
+      "cssGzipBytes": 35618,
+      "lazyGzipBytes": 695778
     },
     "./code-editor-commands": {
-      "minifiedBytes": 211851,
-      "gzipBytes": 70304,
-      "cssBytes": 256372,
-      "cssGzipBytes": 38365,
-      "lazyGzipBytes": 683260
+      "minifiedBytes": 211947,
+      "gzipBytes": 70352,
+      "cssBytes": 256386,
+      "cssGzipBytes": 38230,
+      "lazyGzipBytes": 685256
     },
     "./code-editor-context": {
-      "minifiedBytes": 7410,
-      "gzipBytes": 2944,
+      "minifiedBytes": 7552,
+      "gzipBytes": 2973,
       "cssBytes": 0,
       "cssGzipBytes": 20,
-      "lazyGzipBytes": 683733
+      "lazyGzipBytes": 685638
     },
     "./code-editor-diff": {
-      "minifiedBytes": 165801,
-      "gzipBytes": 59113,
-      "cssBytes": 245197,
-      "cssGzipBytes": 37243,
-      "lazyGzipBytes": 653643
+      "minifiedBytes": 51326,
+      "gzipBytes": 20367,
+      "cssBytes": 232844,
+      "cssGzipBytes": 35427,
+      "lazyGzipBytes": 696480
     },
     "./code-editor-find": {
-      "minifiedBytes": 91144,
-      "gzipBytes": 32065,
-      "cssBytes": 235543,
-      "cssGzipBytes": 35442,
-      "lazyGzipBytes": 681236
+      "minifiedBytes": 91035,
+      "gzipBytes": 32076,
+      "cssBytes": 235557,
+      "cssGzipBytes": 35314,
+      "lazyGzipBytes": 683348
     },
     "./code-editor-language": {
-      "minifiedBytes": 75969,
-      "gzipBytes": 28908,
-      "cssBytes": 292775,
+      "minifiedBytes": 76007,
+      "gzipBytes": 28975,
+      "cssBytes": 292780,
       "cssGzipBytes": 42321,
-      "lazyGzipBytes": 759994
+      "lazyGzipBytes": 762024
     },
     "./code-editor-language-menu": {
       "minifiedBytes": 316273,
       "gzipBytes": 102039,
-      "cssBytes": 292644,
-      "cssGzipBytes": 42251,
+      "cssBytes": 292649,
+      "cssGzipBytes": 42250,
       "lazyGzipBytes": 0
     },
     "./code-editor-marks": {
-      "minifiedBytes": 64607,
-      "gzipBytes": 24078,
-      "cssBytes": 233005,
-      "cssGzipBytes": 35253,
-      "lazyGzipBytes": 683759
+      "minifiedBytes": 65128,
+      "gzipBytes": 24282,
+      "cssBytes": 233255,
+      "cssGzipBytes": 35195,
+      "lazyGzipBytes": 685638
     },
     "./code-editor-minimap": {
-      "minifiedBytes": 44765,
-      "gzipBytes": 18209,
-      "cssBytes": 237964,
-      "cssGzipBytes": 36050,
-      "lazyGzipBytes": 681580
+      "minifiedBytes": 44940,
+      "gzipBytes": 18386,
+      "cssBytes": 225759,
+      "cssGzipBytes": 34207,
+      "lazyGzipBytes": 683771
     },
     "./code-editor-problems": {
-      "minifiedBytes": 44065,
-      "gzipBytes": 17290,
-      "cssBytes": 225150,
-      "cssGzipBytes": 34242,
-      "lazyGzipBytes": 683372
+      "minifiedBytes": 44161,
+      "gzipBytes": 17333,
+      "cssBytes": 225164,
+      "cssGzipBytes": 34106,
+      "lazyGzipBytes": 685286
     },
     "./code-editor-surface": {
-      "minifiedBytes": 165001,
-      "gzipBytes": 58629,
-      "cssBytes": 245197,
-      "cssGzipBytes": 37243,
-      "lazyGzipBytes": 641750
+      "minifiedBytes": 50536,
+      "gzipBytes": 19978,
+      "cssBytes": 232844,
+      "cssGzipBytes": 35427,
+      "lazyGzipBytes": 683813
     },
     "./collapsible": {
       "minifiedBytes": 46018,
@@ -779,11 +779,11 @@
       "lazyGzipBytes": 0
     },
     "./file-diff": {
-      "minifiedBytes": 293250,
-      "gzipBytes": 90772,
-      "cssBytes": 248579,
-      "cssGzipBytes": 37073,
-      "lazyGzipBytes": 167366
+      "minifiedBytes": 294020,
+      "gzipBytes": 91031,
+      "cssBytes": 250542,
+      "cssGzipBytes": 37597,
+      "lazyGzipBytes": 167346
     },
     "./file-tree": {
       "minifiedBytes": 190985,
@@ -870,8 +870,8 @@
       "lazyGzipBytes": 0
     },
     "./hooks/use-code-editor-root": {
-      "minifiedBytes": 118079,
-      "gzipBytes": 40488,
+      "minifiedBytes": 9597,
+      "gzipBytes": 3979,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -1997,113 +1997,127 @@
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-chunks": {
-      "minifiedBytes": 237712,
-      "gzipBytes": 76470,
+      "minifiedBytes": 238713,
+      "gzipBytes": 76865,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-conflicts": {
-      "minifiedBytes": 248817,
-      "gzipBytes": 79778,
+      "minifiedBytes": 250014,
+      "gzipBytes": 80248,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-decorations": {
-      "minifiedBytes": 226510,
-      "gzipBytes": 71364,
+      "minifiedBytes": 227879,
+      "gzipBytes": 71852,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-diagnostics": {
-      "minifiedBytes": 298155,
-      "gzipBytes": 94631,
+      "minifiedBytes": 298721,
+      "gzipBytes": 94958,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-display": {
-      "minifiedBytes": 395882,
-      "gzipBytes": 125780,
+      "minifiedBytes": 396522,
+      "gzipBytes": 126158,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/code-editor-draft": {
+      "minifiedBytes": 51601,
+      "gzipBytes": 17423,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-drawn": {
-      "minifiedBytes": 250169,
-      "gzipBytes": 80309,
+      "minifiedBytes": 250507,
+      "gzipBytes": 80420,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-engine": {
-      "minifiedBytes": 643727,
-      "gzipBytes": 211272,
+      "minifiedBytes": 534835,
+      "gzipBytes": 174697,
       "cssBytes": 0,
       "cssGzipBytes": 20,
-      "lazyGzipBytes": 474131
+      "lazyGzipBytes": 513164
     },
     "./lib/code-editor-highlight": {
-      "minifiedBytes": 373227,
-      "gzipBytes": 122508,
+      "minifiedBytes": 259294,
+      "gzipBytes": 84090,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-keymap": {
-      "minifiedBytes": 364233,
-      "gzipBytes": 116573,
+      "minifiedBytes": 364568,
+      "gzipBytes": 116710,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-languages": {
-      "minifiedBytes": 424576,
-      "gzipBytes": 138365,
+      "minifiedBytes": 311871,
+      "gzipBytes": 100741,
       "cssBytes": 0,
       "cssGzipBytes": 20,
-      "lazyGzipBytes": 477908
+      "lazyGzipBytes": 516941
     },
     "./lib/code-editor-lsp": {
-      "minifiedBytes": 507231,
-      "gzipBytes": 164663,
-      "cssBytes": 237550,
-      "cssGzipBytes": 35982,
+      "minifiedBytes": 507491,
+      "gzipBytes": 164700,
+      "cssBytes": 225243,
+      "cssGzipBytes": 34110,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-merge": {
-      "minifiedBytes": 497620,
-      "gzipBytes": 160739,
+      "minifiedBytes": 503321,
+      "gzipBytes": 162962,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-model": {
-      "minifiedBytes": 121249,
-      "gzipBytes": 41921,
+      "minifiedBytes": 7839,
+      "gzipBytes": 3649,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-overview": {
-      "minifiedBytes": 381277,
-      "gzipBytes": 121215,
+      "minifiedBytes": 385393,
+      "gzipBytes": 122977,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/code-editor-prism": {
+      "minifiedBytes": 326211,
+      "gzipBytes": 106599,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-proposals": {
-      "minifiedBytes": 396110,
-      "gzipBytes": 126879,
+      "minifiedBytes": 398124,
+      "gzipBytes": 127764,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-search": {
-      "minifiedBytes": 248518,
-      "gzipBytes": 78038,
+      "minifiedBytes": 252437,
+      "gzipBytes": 79694,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2116,8 +2130,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-store": {
-      "minifiedBytes": 2128,
-      "gzipBytes": 1019,
+      "minifiedBytes": 2183,
+      "gzipBytes": 1033,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2130,22 +2144,22 @@
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-textmate": {
-      "minifiedBytes": 112395,
-      "gzipBytes": 38258,
+      "minifiedBytes": 3137,
+      "gzipBytes": 1544,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-theme": {
-      "minifiedBytes": 223055,
-      "gzipBytes": 70130,
+      "minifiedBytes": 224226,
+      "gzipBytes": 70555,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/code-editor-tokens": {
-      "minifiedBytes": 365743,
-      "gzipBytes": 119559,
+      "minifiedBytes": 256342,
+      "gzipBytes": 83072,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2153,6 +2167,13 @@
     "./lib/code-editor-types": {
       "minifiedBytes": 0,
       "gzipBytes": 20,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/code-editor-words": {
+      "minifiedBytes": 1292,
+      "gzipBytes": 750,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2347,8 +2368,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/file-diff-model": {
-      "minifiedBytes": 119738,
-      "gzipBytes": 40929,
+      "minifiedBytes": 120446,
+      "gzipBytes": 41194,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2865,8 +2886,15 @@
       "lazyGzipBytes": 0
     },
     "./lib/syntax-highlight-model": {
-      "minifiedBytes": 117303,
-      "gzipBytes": 40024,
+      "minifiedBytes": 118242,
+      "gzipBytes": 40372,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/syntax-language-model": {
+      "minifiedBytes": 3888,
+      "gzipBytes": 1692,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -3007,6 +3035,13 @@
     "./lib/video-player-model": {
       "minifiedBytes": 4813,
       "gzipBytes": 2034,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/word-diff-model": {
+      "minifiedBytes": 838,
+      "gzipBytes": 468,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -3460,10 +3495,17 @@
       "lazyGzipBytes": 0
     },
     "./syntax-highlight": {
-      "minifiedBytes": 166654,
-      "gzipBytes": 57960,
-      "cssBytes": 235610,
-      "cssGzipBytes": 35320,
+      "minifiedBytes": 168295,
+      "gzipBytes": 58516,
+      "cssBytes": 237634,
+      "cssGzipBytes": 35858,
+      "lazyGzipBytes": 0
+    },
+    "./syntax-highlight-tokens": {
+      "minifiedBytes": 2413,
+      "gzipBytes": 1013,
+      "cssBytes": 225243,
+      "cssGzipBytes": 34110,
       "lazyGzipBytes": 0
     },
     "./tab-strip": {
