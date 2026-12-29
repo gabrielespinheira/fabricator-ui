@@ -32,9 +32,7 @@ export function getContrast(first: string, second: string) {
   const a = toRgb(first)
   const b = toRgb(second)
   if (!a || !b) return 1
-  const [light, dark] = [getLuminance(a), getLuminance(b)].toSorted(
-    (x, y) => y - x
-  )
+  const [light, dark] = [getLuminance(a), getLuminance(b)].sort((x, y) => y - x)
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
 }
 

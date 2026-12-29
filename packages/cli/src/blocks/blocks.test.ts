@@ -194,6 +194,18 @@ describe("getMissingDependencies", () => {
     expect(Object.keys(missing)).toEqual(["input-otp"])
     expect(missing["input-otp"]).not.toBe("latest")
   })
+
+  it("asks npm for the native modules this repo publishes, at this release", () => {
+    put(
+      "package.json",
+      JSON.stringify({ dependencies: { "react-native": "0.88.2" } })
+    )
+    const missing = getMissingDependencies(dir, [
+      'import { Editor } from "@fab-js/react-native/editor"',
+    ])
+    expect(missing["@fabricator-ui/editor-native"]).toMatch(/^\d+\.\d+\.\d+/)
+    expect(Object.values(missing).join()).not.toContain("workspace:")
+  })
 })
 
 describe("a block's icons", () => {

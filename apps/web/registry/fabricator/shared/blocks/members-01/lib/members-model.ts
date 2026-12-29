@@ -294,7 +294,7 @@ export function getHeirs(
     person.teams.filter((team) => teams.has(team)).length
   return people
     .filter(({ id, role }) => !leavingIds.includes(id) && role !== "viewer")
-    .toSorted(
+    .sort(
       (a, b) => score(b) - score(a) || getRoleRank(a.role) - getRoleRank(b.role)
     )
 }
@@ -363,7 +363,7 @@ export function sortRows(rows: readonly TeamRow[]) {
     row.kind === "invitation"
       ? PROBLEM_ORDER[row.status]
       : PROBLEM_ORDER.pending
-  return rows.toSorted(
+  return [...rows].sort(
     (a, b) =>
       rank(a) - rank(b) || getRowName(a).localeCompare(getRowName(b), "en")
   )

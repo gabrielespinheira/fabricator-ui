@@ -48,6 +48,21 @@ describe("formatArtifactValue", () => {
     expect(formatArtifactValue(0, "change")).toBe("0.0%")
   })
 
+  it("shortens money as Intl's compact notation does", () => {
+    const compact = (value: number, digits: number) =>
+      new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        notation: "compact",
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }).format(value)
+    for (const value of [0, 950, 12_500, 91_600, 912_300, -141_200])
+      expect(formatArtifactValue(value, "money")).toBe(compact(value, 0))
+    for (const value of [999_999, 1_617_000, 2_050_000, 1_500_000_000])
+      expect(formatArtifactValue(value, "money")).toBe(compact(value, 2))
+  })
+
   it("names a missing value", () => {
     expect(formatArtifactValue(undefined, "money")).toBe("No data")
   })

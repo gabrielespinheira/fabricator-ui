@@ -45,11 +45,9 @@ const SHARED_LIB = new Set([
   "@/lib/shuffle-theme",
 ])
 
-// The screen blocks' logic, shared with the website: the Blocks menu runs each
-// block's own models and sample data (src/blocks). They import each other, and
-// the shared models, through the website's base alias.
+// The shared modules the demo reads from source import each other through the
+// website's base alias.
 const baseAliases = {
-  "@/registry/bases/__base__/blocks/": path.join(registry, "shared/blocks"),
   "@/registry/bases/__base__/lib/": path.join(registry, "shared/lib"),
   "@/registry/bases/__base__/hooks/": path.join(registry, "shared/hooks"),
 }
@@ -94,11 +92,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       filePath: path.join(icons, "dist/esm/themed.js"),
     }
   }
-  if (
-    moduleName === "@fabricator-ui/icons-react-native/brands" ||
-    // A block's sample data names its brands from the website's icons.
-    moduleName === "@fabricator-ui/icons/brands"
-  ) {
+  if (moduleName === "@fabricator-ui/icons-react-native/brands") {
     return {
       type: "sourceFile",
       filePath: path.join(icons, "dist/esm/brands.js"),

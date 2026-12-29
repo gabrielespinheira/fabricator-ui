@@ -1,15 +1,17 @@
 // One block, run as the app: it takes the whole screen in place of the demo's
 // shell, with its own toasts, and the bubble as the way back.
-// First: the blocks' shared models need array methods Hermes doesn't have.
-import "./array-copy-methods"
 import * as React from "react"
 import { BackHandler, View } from "react-native"
 
-import { Toaster } from "@/registry/native/ui/sonner"
+import { toast, Toaster } from "@/registry/native/ui/sonner"
 
 import { ScreenBoundary } from "../screen-boundary"
 import { BlockBubble } from "./block-bubble"
-import { type BlockScreenProps, getBlockScreen } from "./block-screens"
+import {
+  type BlockScreenProps,
+  getBlockScreen,
+  getPageBlock,
+} from "./block-screens"
 import { getBlockTitle } from "./catalog"
 
 /** Loads the screen inside the boundary, so a module that throws stays here. */
@@ -50,14 +52,21 @@ export function BlockViewer({
     return () => subscription.remove()
   }, [])
 
+  const openPage = (href: string) => {
+    const block = getPageBlock(href)
+    if (block) return onOpenBlock(block)
+    toast(`${href} opens here.`)
+  }
+
   return (
     <View className="flex-1 bg-background">
       {isListening ? (
         <ScreenBoundary key={`${name}:${restartKey}`}>
           <BlockScreenHost
             name={name}
-            onExit={onBack}
-            onOpenBlock={onOpenBlock}
+            onSignOut={onBack}
+            onBack={onBack}
+            onNavigate={openPage}
           />
         </ScreenBoundary>
       ) : null}

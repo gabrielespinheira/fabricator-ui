@@ -393,7 +393,7 @@ export function getVisibleUnread(
 }
 
 export function sortConversations(conversations: Conversation[]) {
-  return conversations.toSorted(
+  return [...conversations].sort(
     (a, b) =>
       Number(b.isPinned) - Number(a.isPinned) ||
       getLastActivity(b) - getLastActivity(a)
@@ -419,7 +419,7 @@ export function filterConversations(
       .toLowerCase()
       .includes(needle)
   })
-  return matches.toSorted(
+  return matches.sort(
     (a, b) => Number(isTitleMatch(b)) - Number(isTitleMatch(a))
   )
 }
