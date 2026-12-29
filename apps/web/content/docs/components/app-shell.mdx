@@ -187,7 +187,7 @@ On phones a bar at the bottom of the screen holds the main places, and the sideb
 
 ## Surfaces
 
-The app's content sits on the page's own surface: the main column and the side panels are `surface-1`, the lowest step, on web, phones and desktop alike. The frame and the sidebar sit just below them, so the cards read apart from it; in a translucent desktop window the frame is the native material instead. Beside the inset sidebar, the main column and the panels are cards 8px from the window's edges with one edge: a light hairline in dark mode. A shell without a sidebar keeps a full-bleed main column.
+The app's content sits on the page's own surface: the main column and the side panels are `surface-1`, the lowest step, on web, phones and desktop alike. The frame and the sidebar sit just below them, so the cards read apart from it; in a translucent desktop window the frame is the native material instead. The shell paints the frame once, behind everything: the sidebar, the titlebar and the status bar are see-through on it, so a theme's surface change reaches them all in the same frame. Beside the inset sidebar, the main column and the panels are cards 8px from the window's edges with one edge: a light hairline in dark mode. A shell without a sidebar keeps a full-bleed main column.
 
 | Region                    | Token                     | Default                                   |
 | ------------------------- | ------------------------- | ----------------------------------------- |

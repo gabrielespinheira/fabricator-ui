@@ -1,6 +1,6 @@
 # Code Editor 2: a professional editor on every platform
 
-Status: decided on 29 December 2026. Phase 0 is done, except lost undo, which phase 1 fixes. A working prototype answered the risky questions; phases 1 to 5 are not started.
+Status: phases 0 to 5 were built on 29 December 2026. What's left needs a person or a real device: VoiceOver, TalkBack, Japanese input, and touch on a real iPhone, iPad and Android phone. Moving Relay is its own piece of work. The page readers use is [Code Editor](../../apps/web/content/docs/components/code-editor.mdx); where this plan and the code differ, the code is right.
 
 ## Goal and scope
 
@@ -120,7 +120,7 @@ file.subscribe(listener) // fits useSyncExternalStore
 ### The parts
 
 ```tsx
-<CodeEditor document={file} original={saved} settings={settings} ref={editor}>
+<CodeEditor document={file} original={saved} settings={settings} actionsRef={editor}>
   <CodeEditorContent aria-label={name}>
     <CodeEditorFind />
     <CodeEditorMinimap />
@@ -133,30 +133,36 @@ file.subscribe(listener) // fits useSyncExternalStore
   <CodeEditorStatus />
 </CodeEditor>
 
-<CodeEditorDiff document={file} original={head} layout="auto" />
+<CodeEditor document={file} original={head}>
+  <CodeEditorDiff view="split" />
+</CodeEditor>
 ```
 
 - **Marks and widgets are React children,** rendered into the engine by portal. Their positions follow edits.
-- **The ref controls it from code:** `focus()`, `reveal({ line, column, endColumn }, { select, align, flash })`, `getViewState()`, `setViewState()`, `run(command)`, and `nextChange()` and `previousChange()` on a diff.
+- **`actionsRef` controls it from code:** `focus()`, `reveal({ line, column, endColumn }, { select, align, flash })`, `getViewState()`, `setViewState()` and `run(command)`, with `nextChange` and `previousChange` among the commands.
 - **`settings` takes VS Code's meaning for each key:** `fontFamily`, `fontSize`, `fontWeight`, `fontLigatures`, `fontVariations`, `lineHeight`, `tabSize`, `insertSpaces`, `detectIndentation`, `rulers`, `lineHighlight`, `wordWrap`, `accessibilitySupport`, plus `stickyScroll`, `indentGuides`, `whitespace` and `scrollPastEnd`. Unset ones follow the theme: the type is `font-mono type-code` on the root, which the engine inherits, so its size is never written twice.
 - **`highlighter`** swaps the grammars. Default: the engine's own, each language loaded on first use. `createTextMateHighlighter(shiki)` covers Svelte, Astro, Prisma and fish, which the engine lacks, in the same `--syntax-*` colours.
 - **`extensions`** (web only) passes engine extensions straight in, for Vim keys or live collaboration. It's the one place the engine shows in our API, documented as such.
 
 ### Files
 
-| File                                         | Holds                                                                                              |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `ui/code-editor.tsx`                         | The parts. Imports no engine module, so server rendering and the first paint stay light            |
-| `ui/code-editor-engine.tsx`                  | The only file that draws with CodeMirror; loaded when an editor mounts                             |
-| `lib/code-document.ts`                       | The document, on the engine's state module                                                         |
-| `lib/code-editor-model.ts`                   | Pure rules: line endings, smallest edits, conflicts, settings to CSS, minimap                      |
-| `lib/code-editor-languages.ts`               | File name to language, lazy grammars, token kinds                                                  |
-| `lib/code-editor-textmate.ts`                | The Shiki adapter; Shiki is the app's dependency                                                   |
-| `registry/styles/fabricator/code-editor.css` | Variables the engine theme reads, as `canvas.css` does for React Flow, and our own bars and panels |
-| `packages/code-editor-native`                | The bundled page and its typed bridge (phase 4)                                                    |
+The web's are in `registry/fabricator/shared/`, and React Native uses the same `lib/`.
+
+| Files                                                                           | Hold                                                                                                         |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `ui/code-editor.tsx`, `ui/code-editor-*.tsx`, `hooks/use-code-editor-root.ts`   | The parts. They import no engine module, so server rendering and the first paint stay light                  |
+| `lib/code-editor-engine.ts`                                                     | Builds the view; loaded when an editor mounts, with what draws beside it (`-display`, `-drawn`, `-marks`, …) |
+| `lib/code-editor-merge.ts`, `-proposals.ts`, `-suggestions.ts`, `-conflicts.ts` | What only some editors need. The first three load with their part                                            |
+| `lib/code-document.ts`                                                          | The document, on the engine's state module                                                                   |
+| `lib/code-editor-model.ts`, `lib/code-editor-types.ts`                          | Pure rules and plain types: line endings, smallest edits, conflicts, settings, minimap                       |
+| `lib/code-editor-languages.ts`, `-highlight.ts`, `-tokens.ts`                   | File name to language, lazy grammars, token kinds                                                            |
+| `lib/code-editor-textmate.ts`, `lib/code-editor-lsp.ts`                         | Items of their own: Shiki's grammars, and a language server                                                  |
+| `registry/styles/fabricator/code-editor.css`                                    | Variables the engine's theme (`lib/code-editor-theme.ts`) reads, and our own bars and panels                 |
+| `registry/native/ui/code-editor*.tsx`, `registry/native/lib/code-editor-*.ts`   | The native parts, and the typed bridge to the page                                                           |
+| `scripts/code-editor-page/`, `packages/code-editor-native`                      | The page the native editor draws in, built from the web's parts, and the package that ships it               |
 
 - **First paint:** the server and the first frame draw the visible lines as plain text at the final metrics. The engine takes their place, then colours arrive. Nothing moves.
-- **Compatibility:** item name, exports and props stay. `data-slot` values stay on the engine's elements where there is one to carry them. `code-editor-input` becomes a `contenteditable` element, which breaks code that reads its `.value`: a breaking changelog entry.
+- **Compatibility:** item name, exports and props stay. `data-slot` values stay where an element still carries them; six had none left. `code-editor-input` is a `contenteditable` element, which breaks code that reads its `.value`. Both are breaking entries in the changelog.
 - **Accessibility changes hands.** The text area gave screen readers the whole file. The engine puts only the lines near the screen in the page, as VS Code does. Escape then Tab still leaves. VoiceOver is a gate for phase 1, not a polish item.
 
 ### What a professional editor does, and where it comes from
@@ -188,46 +194,48 @@ A patch release that doesn't wait for the engine.
 - [x] The editor keeps a file's line endings, and compares with `original` without counting them.
 - [x] No fade on the editor's scroller.
 
-Lost undo waits for phase 1. Saving the browser's history from outside changes is work that phase deletes.
+Lost undo waited for phase 1. Saving the browser's history from outside changes is work that phase deletes.
 
 ### 1. The engine and the editing core
 
-- [ ] The document, with the prototype's behaviours as its first tests.
-- [ ] The engine file and theme; every existing prop, part and example works on it.
-- [ ] Multiple carets, folding, closing brackets, moving lines, word wrap, replace, regex and whole word; keys as in VS Code on macOS, Windows and Linux.
-- [ ] The minimap reads the engine's lines. The status bar adds line endings.
-- [ ] Token kinds mapped per language, and a test that compares them with Syntax Highlight on real files. **Gate: 95% of characters get the same colour** in TypeScript, TSX, JSON, CSS, Markdown, Python, Rust, Go, Swift and shell.
-- [ ] **Gate: speed** at 50,000 lines: at most 12 ms of CPU per key once the first colouring pass is done, and no slower than today's editor at 5,000 lines on `bun run perf code-editor --compare`.
-- [ ] **Gate: reach.** VoiceOver reads and edits; Safari and Firefox; Japanese input; typing, selecting and pasting by touch on a real iPhone and iPad.
+- [x] The document, with the prototype's behaviours as its first tests.
+- [x] The engine file and theme; every existing prop, part and example works on it.
+- [x] Multiple carets, folding, closing brackets, moving lines, word wrap, replace, regex and whole word; keys as in VS Code on macOS, Windows and Linux.
+- [x] The minimap reads the engine's lines. The status bar adds line endings.
+- [x] Token kinds mapped per language, and a test that compares them with Syntax Highlight on real files. **Gate: 95% of characters get the same colour** in TypeScript, TSX, JSON, CSS, Markdown, Python, Rust, Go, Swift and shell. Met, in `code-editor-tokens.test.ts`.
+- [x] **Gate: speed** at 50,000 lines: at most 12 ms of CPU per key once the first colouring pass is done, and no slower than today's editor at 5,000 lines on `bun run perf code-editor --compare`. Measured: 6.4 ms at 50,000 lines, and 5.4 ms against 6.0 at 5,000.
+- [x] Typing, selecting and undo in WebKit and Firefox, and by touch in the iOS simulator and the Android emulator.
+- [x] Installed in new apps: copied into Vite and Next.js, and from the packages into Next.js and Expo. Each type-checks and builds, and the web ones were used in Chrome.
+- [ ] **Gate: reach.** VoiceOver reads and edits; Japanese input; typing, selecting and pasting by touch on a real iPhone and iPad.
 
 ### 2. Diffs, marks and control from code
 
-- [ ] `CodeEditorDiff`: side by side or inline by width, editable, next and previous change, folded unchanged lines, File Diff's word rule.
-- [ ] `CodeEditorMark`, `CodeEditorWidget` and `CodeEditorConflicts`, with colours that survive the markers.
-- [ ] The ref: focus, reveal, view state, commands.
+- [x] `CodeEditorDiff`: side by side or inline by width, editable, next and previous change, folded unchanged lines, File Diff's word rule.
+- [x] `CodeEditorMark`, `CodeEditorWidget` and `CodeEditorConflicts`, with colours that survive the markers.
+- [x] `actionsRef`: focus, reveal, view state, commands.
 
 ### 3. Settings and languages
 
-- [ ] Every key in `settings`, each tested against its VS Code meaning.
-- [ ] Rulers, indent guides, sticky scroll, bracket pair colours, overview marks.
-- [ ] The TextMate adapter: scopes to our token kinds, with Svelte, Astro, Prisma and fish in its tests.
+- [x] Every key in `settings`, each tested against its VS Code meaning.
+- [x] Rulers, indent guides, sticky scroll, bracket pair colours, overview marks.
+- [x] The TextMate adapter: scopes to our token kinds, with Svelte, Astro, Prisma and fish in its tests.
 
 ### 4. React Native
 
-- [ ] `packages/code-editor-native`: the page, the bridge (edits go across as changes, never the whole text) and theme variables.
-- [ ] A key bar over the keyboard: Tab, brackets, undo, find, line up and down. Find and status are native parts.
-- [ ] iPad with a hardware keyboard; Android; file, diff and conflict on a phone.
-- [ ] Replace the `code-editor` entry in `parity-exceptions.json` with the differences that remain (`extensions`, column selection by pointer).
+- [x] `packages/code-editor-native`: the page, the bridge (edits go across as changes, never the whole text) and theme variables.
+- [x] A key bar over the keyboard: Tab, brackets, undo, find, line up and down. Find and status are native parts.
+- [x] iPad with a hardware keyboard; Android; file, diff and conflict on a phone.
+- [x] The differences that remain are dated entries in `parity-exceptions.json`: `extensions`, `highlighter`, `CodeEditorWidget`, the language server, a mark's `className`, custom code fonts and column selection by pointer.
 
 ### 5. Agents and language servers
 
-- [ ] Proposals, live edits, suggestions and "Ask about this".
-- [ ] Diagnostics as props: squiggles, gutter, a problems list.
-- [ ] A language-server item on `@codemirror/lsp-client`; the app gives the connection.
+- [x] Proposals, live edits, suggestions and "Ask about this".
+- [x] Diagnostics as props: squiggles, gutter, a problems list.
+- [x] A language-server item on `@codemirror/lsp-client`; the app gives the connection.
 
 ## Moving Relay
 
-**It's possible after phase 3, and nothing that Relay uses would be lost.** Relay runs no language server, so Monaco's biggest advantage isn't in play. Its plan (`docs/features/workspace/plans/files.md`) picked Monaco because the diff, the options and the keys "would all be approximations" on CodeMirror. Phases 2 and 3 answer the diff and the options; key-by-key parity is a test in phase 1.
+**It's possible now, and nothing that Relay uses would be lost.** Relay runs no language server, so Monaco's biggest advantage isn't in play. Its plan (`docs/features/workspace/plans/files.md`) picked Monaco because the diff, the options and the keys "would all be approximations" on CodeMirror. Phases 2 and 3 answer the diff and the options; key-by-key parity is a test in phase 1.
 
 **Is it worth it?** For the desktop alone, only just: Monaco works, and typing feels the same. The case is the whole product:
 
@@ -256,7 +264,7 @@ Lost undo waits for phase 1. Saving the browser's history from outside changes i
 3. Two weeks with it as the default. Then remove Monaco, `@shikijs/monaco` and the worker build. 45 files name Monaco today, tests included; three end-to-end specs select its classes.
 4. After phase 4, the phone.
 
-**What would change for a person:** code takes Fabricator's syntax colours instead of Cursor Dark's. Diffs won't always group lines as VS Code does, because the algorithm differs. Monaco's F1 command list goes unless phase 1's command menu takes its place.
+**What would change for a person:** code takes Fabricator's syntax colours instead of Cursor Dark's. Diffs won't always group lines as VS Code does, because the algorithm differs. `CodeEditorCommands` takes the place of Monaco's F1 list.
 
 ## Risks
 
@@ -270,9 +278,8 @@ Lost undo waits for phase 1. Saving the browser's history from outside changes i
 
 ## Not checked
 
-- Touch typing: the shared iPhone simulator was in use and the iPad's didn't start. Relay's phone app edits files with the same engine, which is evidence, not a test.
-- Safari, Firefox, VoiceOver, input methods and right-to-left text.
-- Android.
-- Very large diffs, and side-by-side scrolling in long files.
-- The Shiki adapter when a line in the middle opens a comment that changes everything below it.
-- Timings on an idle Mac. Compare the rows with each other, not with a budget.
+- VoiceOver and TalkBack, by a person who uses them.
+- Japanese and other composed input.
+- Real devices. The simulator and the emulator don't show how a keyboard, a loupe or a drag feels.
+- A diff of two very large files.
+- Relay itself: nothing there has moved.

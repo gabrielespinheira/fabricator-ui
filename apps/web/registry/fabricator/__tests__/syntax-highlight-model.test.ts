@@ -198,6 +198,23 @@ describe("highlightCode", () => {
     expect(bold?.isStrong).toBe(true)
     expect(kindOf(lines, "[docs](https://fabricator.dev)")).toBe("link")
   })
+
+  it("leaves a markdown table's words plain, and a TOML table's a type", () => {
+    const table = highlightCode(
+      "| Name | Use |\n| --- | --- |\n| Tab | Indents |",
+      "md"
+    )
+    const kinds = new Set(
+      table
+        .flatMap((line) => line.tokens)
+        .filter(({ content }) => /[a-z]/i.test(content))
+        .map(({ kind }) => kind)
+    )
+    expect(kinds.has("plain") && !kinds.has("type")).toBe(true)
+    expect(kindOf(highlightCode("[server]\nport = 1", "toml"), "server")).toBe(
+      "type"
+    )
+  })
 })
 
 describe("resolveLanguage", () => {

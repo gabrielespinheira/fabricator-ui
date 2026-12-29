@@ -2,6 +2,7 @@
 
 import {
   CodeEditor,
+  CodeEditorCommands,
   CodeEditorContent,
   CodeEditorFind,
   CodeEditorMinimap,
@@ -61,6 +62,7 @@ export function CodeEditorDemo() {
       <CodeEditorContent aria-label="export-invoices.ts">
         <CodeEditorFind />
         <CodeEditorMinimap className="max-sm:hidden" />
+        <CodeEditorCommands />
       </CodeEditorContent>
       <CodeEditorStatus />
     </CodeEditor>

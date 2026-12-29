@@ -30,7 +30,7 @@ type BlockTopic = (typeof BLOCK_TOPICS)[number]["id"]
 
 // The gallery's filters: the screens of a product, and the pages that sell it.
 export const BLOCK_CATEGORIES = [
-  { id: "application", title: "Application" },
+  { id: "dashboards", title: "Dashboards" },
   { id: "marketing", title: "Marketing" },
 ] as const
 
@@ -57,7 +57,7 @@ function isBlockTopic(value: string | undefined): value is BlockTopic {
 export function getBlockCategory({ categories }: Categorized) {
   const [topic] = categories
   if (!isBlockTopic(topic)) return undefined
-  const categoryId = topic === "marketing" ? "marketing" : "application"
+  const categoryId = topic === "marketing" ? "marketing" : "dashboards"
   return BLOCK_CATEGORIES.find(({ id }) => id === categoryId)
 }
 

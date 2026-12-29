@@ -13,9 +13,11 @@
 
 /* The panel is surface 2 (bg-sidebar). Floating: a the surface corner surface
      whose shadow ring is its edge (no ring/border). Peeking: a floating card
-     one surface up (surface 3, the sheet level). */
+     one surface up (surface 3, the sheet level). Its colour never animates:
+     the surfaces around it change at once with the theme, and a panel that
+     fades after them reads as a second layer. */
 .cn-sidebar-inner {
-  @apply bg-sidebar transition-[border-radius,box-shadow,background-color] duration-move ease-move group-data-peeking:rounded-(--radius-surface) group-data-peeking:bg-surface-3 group-data-peeking:shadow-surface-3 group-data-[variant=floating]:rounded-(--radius-surface) group-data-[variant=floating]:shadow-surface-2;
+  @apply bg-sidebar transition-[border-radius,box-shadow] duration-move ease-move group-data-peeking:rounded-(--radius-surface) group-data-peeking:bg-surface-3 group-data-peeking:shadow-surface-3 group-data-[variant=floating]:rounded-(--radius-surface) group-data-[variant=floating]:shadow-surface-2;
 }
 
 /* The edge handle: drag to resize, click to collapse. A hairline on the

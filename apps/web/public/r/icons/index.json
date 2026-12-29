@@ -1848,6 +1848,13 @@
     "phosphor": "ArrowsClockwiseIcon",
     "remixicon": "RiRefreshLine"
   },
+  "RegexIcon": {
+    "lucide": "RegexIcon",
+    "tabler": "IconRegex",
+    "hugeicons": "RegexIcon",
+    "phosphor": "AsteriskIcon",
+    "remixicon": "RiAsterisk"
+  },
   "RepeatIcon": {
     "lucide": "RepeatIcon",
     "tabler": "IconRepeat",
@@ -1903,6 +1910,13 @@
     "hugeicons": "CenterFocusIcon",
     "phosphor": "FrameCornersIcon",
     "remixicon": "RiFullscreenLine"
+  },
+  "ScanTextIcon": {
+    "lucide": "ScanTextIcon",
+    "tabler": "IconListSearch",
+    "hugeicons": "TextSelectionIcon",
+    "phosphor": "SelectionIcon",
+    "remixicon": "RiMenuSearchLine"
   },
   "ScissorsIcon": {
     "lucide": "ScissorsIcon",
@@ -2414,6 +2428,13 @@
     "hugeicons": "WebhookIcon",
     "phosphor": "WebhooksLogoIcon",
     "remixicon": "RiWebhookLine"
+  },
+  "WholeWordIcon": {
+    "lucide": "WholeWordIcon",
+    "tabler": "IconSquareLetterW",
+    "hugeicons": "TextUnderlineIcon",
+    "phosphor": "TextUnderlineIcon",
+    "remixicon": "RiCharacterRecognitionLine"
   },
   "WifiOffIcon": {
     "lucide": "WifiOffIcon",

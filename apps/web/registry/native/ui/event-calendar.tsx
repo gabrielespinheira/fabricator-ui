@@ -69,6 +69,7 @@ type EventCalendarUi<TData> = {
   calendar: EventCalendarController<TData>
   variant: "card" | "flat"
   renderEvent?: (props: EventCalendarRenderEventProps<TData>) => React.ReactNode
+  dayHeaders: boolean
 }
 
 const EventCalendarContext =
@@ -94,6 +95,11 @@ type EventCalendarOwnProps<TData> = {
   renderDraftNotice?: (event: CalendarEvent<TData>) => React.ReactNode
   /** Replaces the event chip; `EventCalendarEvent` is there to reuse. */
   renderEvent?: (props: EventCalendarRenderEventProps<TData>) => React.ReactNode
+  /**
+   * The weekday and date above each day's column in Day, N days and Week. Turn
+   * it off where your screen names the day itself.
+   */
+  dayHeaders?: boolean
   /** Keyboard shortcuts; a hardware keyboard reaches no view on native yet. */
   shortcuts?: boolean
   className?: string
@@ -187,6 +193,7 @@ function EventCalendarFrame<TData>({
   size = "default",
   renderEvent,
   renderDraftNotice,
+  dayHeaders = true,
   shortcuts: _shortcuts,
   className,
   children,
@@ -199,8 +206,8 @@ function EventCalendarFrame<TData>({
   const panels = useEventPanelsUi<TData>(calendar)
   const { setCompact } = calendar
   const ui = React.useMemo<EventCalendarUi<TData>>(
-    () => ({ calendar, variant, renderEvent }),
-    [calendar, renderEvent, variant]
+    () => ({ calendar, variant, renderEvent, dayHeaders }),
+    [calendar, dayHeaders, renderEvent, variant]
   )
 
   const frame = (
@@ -326,6 +333,8 @@ function EventCalendarContent({
           draft={draft}
           onAnchor={setAnchor}
           onEventMenu={(event) => calendar.openEvent(event)}
+          dayHeaders={ui.dayHeaders}
+          isFlat={variant === "flat"}
         />
       )}
     </View>

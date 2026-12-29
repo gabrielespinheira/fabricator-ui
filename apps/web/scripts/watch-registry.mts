@@ -87,6 +87,7 @@ async function build(plan: RegistryBuildPlan) {
   }
   if (plan.native) {
     isOk &&= await run(["./scripts/build-native-registry.mts"])
+    isOk &&= await run(["./scripts/build-code-editor-page.mts"])
   }
   if (!isOk) {
     console.warn(

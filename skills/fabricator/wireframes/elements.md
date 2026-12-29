@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.14.0: 853 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.14.0: 864 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -2864,11 +2864,22 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### code-editor
 
-- `<fab-code-editor>` `value` string, `default-value` string, `language` string, `filename` string, `original` string, `tab-size` number, `read-only` boolean, `disabled` boolean. No children.
+- `<fab-code-editor>` `document` json, `value` string, `default-value` string, `language` string, `filename` string, `original` string, `diagnostics` json, `tab-size` number, `settings` json, `highlighter` json, `extensions` json, `read-only` boolean, `disabled` boolean, `actions-ref` json. No children.
+- `<fab-code-editor-ask>` `label` string.
+- `<fab-code-editor-commands>` `commands` json.
+- `<fab-code-editor-conflicts>` `current` string, `incoming` string.
 - `<fab-code-editor-content>` `show-line-numbers` boolean, `placeholder` string.
+- `<fab-code-editor-context>`
+- `<fab-code-editor-diff>` `show-line-numbers` boolean, `view` "split" | "unified", `collapse-unchanged` boolean.
 - `<fab-code-editor-find>`
 - `<fab-code-editor-minimap>`
+- `<fab-code-editor-options-context>`
+- `<fab-code-editor-problem-count>`
+- `<fab-code-editor-problems>` `empty` slot.
+- `<fab-code-editor-proposal>` `text` string (required), `author` string, `is-streaming` boolean.
 - `<fab-code-editor-status>`
+- `<fab-code-editor-surface>` `show-line-numbers` boolean, `placeholder` string, `has-preview` boolean.
+- `<fab-code-editor-widget>` `line` number (required), `place` "above" | "below" | "end".
 
 ```html
 <fab-code-editor read-only language="sql" default-value="select account, sum(total) as billed

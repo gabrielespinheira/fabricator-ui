@@ -1,51 +1,10 @@
-// The Code Editor's rules as pure functions over text and offsets: what Tab,
-// Enter and the comment key change, where the caret is, what Find matches and
-// which lines differ from the saved file. The component hands each edit to
-// the browser, whose undo history stays in charge.
+// The Code Editor's rules as pure functions over text: a file's line endings
+// and indent, the smallest edits between two texts, which lines differ from
+// the saved file, merge conflicts, what each setting means and where the
+// minimap sits. No engine, DOM or React, so the server, the web and the React
+// Native page share them.
 
-import {
-  highlightCode,
-  resolveLanguage,
-  type SyntaxLine,
-} from "./syntax-highlight-model"
-
-type CodeSelection = { start: number; end: number }
-
-/** One replacement and the selection after it. */
-type CodeEdit = {
-  start: number
-  end: number
-  text: string
-  selection: CodeSelection
-}
-
-type CodeCaret = {
-  /** From 1. */
-  line: number
-  /** From 1, in characters. */
-  column: number
-  /** Selected characters. */
-  selected: number
-}
-
-/** `removed` marks the line the missing ones came before, or the last one. */
-type CodeLineChange = "added" | "changed" | "removed"
-
-/** Past this, code shows without colours, so typing stays fast. */
-const CODE_HIGHLIGHT_LIMIT = 5000
-
-function applyCodeEdit(text: string, edit: CodeEdit) {
-  return text.slice(0, edit.start) + edit.text + text.slice(edit.end)
-}
-
-/** The whole lines a selection covers, as offsets. */
-function getLineRange(text: string, { start, end }: CodeSelection) {
-  const from = text.lastIndexOf("\n", start - 1) + 1
-  // A selection that ends at a line's start doesn't take that line in.
-  const last = end > start && text[end - 1] === "\n" ? end - 1 : end
-  const newline = text.indexOf("\n", last)
-  return { from, to: newline === -1 ? text.length : newline }
-}
+import { highlightCode, type SyntaxLine } from "./syntax-highlight-model"
 
 function getLeadingSpace(line: string) {
   return /^[\t ]*/.exec(line)?.[0] ?? ""
@@ -75,7 +34,7 @@ function getLineEnding(text: string): CodeLineEnding | null {
   return windows > unix ? "\r\n" : "\n"
 }
 
-/** The text as a text area holds it, whose lines only ever end in `\n`. */
+/** The text as it is edited, whose lines only ever end in `\n`. */
 function toEditedText(text: string) {
   return text.includes("\r") ? text.replace(/\r\n?/g, "\n") : text
 }
@@ -87,8 +46,8 @@ function toFileText(text: string, ending: CodeLineEnding) {
 
 // MARK: Indenting
 
-/** What one step in is: what the file does already, else `tabSize` spaces. */
-function getIndentUnit(text: string, tabSize: number) {
+/** What one step in is in a file, or null when nothing in it is indented. */
+function findIndentUnit(text: string): string | null {
   let smallest = Number.POSITIVE_INFINITY
   // The first lines decide; a long file is indented the same way throughout.
   for (const line of text.split("\n", 200)) {
@@ -97,210 +56,10 @@ function getIndentUnit(text: string, tabSize: number) {
     if (length > 1 && length < line.length)
       smallest = Math.min(smallest, length)
   }
-  return " ".repeat(Number.isFinite(smallest) ? smallest : tabSize)
-}
-
-/**
- * Rewrites the selected lines. The selection keeps to the text it was on:
- * each end moves with what was added or taken before it.
- */
-function getLinesEdit(
-  text: string,
-  selection: CodeSelection,
-  rewrite: (line: string) => { at: number; remove: number; insert: string }
-): CodeEdit | null {
-  const { from, to } = getLineRange(text, selection)
-  const next = { ...selection }
-  let offset = from
-  const lines = text
-    .slice(from, to)
-    .split("\n")
-    .map((line) => {
-      const { at, remove, insert } = rewrite(line)
-      const position = offset + at
-      const shift = (point: number, isStart: boolean) => {
-        if (point < position) return 0
-        // The start of a selection stays at the start of what it selects.
-        if (point === position && isStart && selection.end > selection.start) {
-          return 0
-        }
-        return insert.length - Math.min(remove, point - position)
-      }
-      next.start += shift(selection.start, true)
-      next.end += shift(selection.end, false)
-      offset += line.length + 1
-      return line.slice(0, at) + insert + line.slice(at + remove)
-    })
-    .join("\n")
-  if (lines === text.slice(from, to)) return null
-  return { start: from, end: to, text: lines, selection: next }
-}
-
-/** Tab, and Shift+Tab with `isOutdent`. */
-function getIndentEdit(
-  text: string,
-  selection: CodeSelection,
-  unit: string,
-  isOutdent = false
-): CodeEdit | null {
-  const { start, end } = selection
-  if (isOutdent) {
-    return getLinesEdit(text, selection, (line) => {
-      const space = getLeadingSpace(line)
-      const remove = space.startsWith("\t")
-        ? 1
-        : Math.min(unit === "\t" ? 4 : unit.length, space.length)
-      return { at: 0, remove, insert: "" }
-    })
-  }
-  if (!text.slice(start, end).includes("\n")) {
-    const column = start - (text.lastIndexOf("\n", start - 1) + 1)
-    const insert =
-      unit === "\t" ? unit : " ".repeat(unit.length - (column % unit.length))
-    const caret = start + insert.length
-    return { start, end, text: insert, selection: { start: caret, end: caret } }
-  }
-  return getLinesEdit(text, selection, (line) => ({
-    at: 0,
-    remove: 0,
-    insert: line.trim() === "" ? "" : unit,
-  }))
-}
-
-const CLOSERS: Record<string, string> = { "{": "}", "(": ")", "[": "]" }
-
-/** Enter: the line's indent, one step more after an opening bracket. */
-function getNewlineEdit(
-  text: string,
-  { start, end }: CodeSelection,
-  unit: string
-): CodeEdit {
-  const line = text.slice(text.lastIndexOf("\n", start - 1) + 1, start)
-  const indent = getLeadingSpace(line)
-  const opener = line.trimEnd().at(-1) ?? ""
-  const closer = CLOSERS[opener]
-  const inner = `\n${indent}${closer ? unit : ""}`
-  const isPair = closer !== undefined && text[end] === closer
-  const caret = start + inner.length
-  return {
-    start,
-    end,
-    text: isPair ? `${inner}\n${indent}` : inner,
-    selection: { start: caret, end: caret },
-  }
-}
-
-// MARK: Comments
-
-type CommentSyntax = { open: string; close?: string }
-
-const SLASHES: CommentSyntax = { open: "//" }
-const HASH: CommentSyntax = { open: "#" }
-const MARKUP: CommentSyntax = { open: "<!--", close: "-->" }
-
-const COMMENTS: Record<string, CommentSyntax> = {
-  c: SLASHES,
-  cpp: SLASHES,
-  csharp: SLASHES,
-  css: { open: "/*", close: "*/" },
-  dart: SLASHES,
-  dockerfile: HASH,
-  bash: HASH,
-  docker: HASH,
-  go: SLASHES,
-  graphql: HASH,
-  java: SLASHES,
-  javascript: SLASHES,
-  js: SLASHES,
-  jsonc: SLASHES,
-  jsx: SLASHES,
-  kotlin: SLASHES,
-  less: SLASHES,
-  lua: { open: "--" },
-  markdown: MARKUP,
-  markup: MARKUP,
-  html: MARKUP,
-  xml: MARKUP,
-  svg: MARKUP,
-  makefile: HASH,
-  objectivec: SLASHES,
-  php: SLASHES,
-  python: HASH,
-  r: HASH,
-  ruby: HASH,
-  rust: SLASHES,
-  sass: SLASHES,
-  scala: SLASHES,
-  scss: SLASHES,
-  shell: HASH,
-  sql: { open: "--" },
-  swift: SLASHES,
-  toml: HASH,
-  ts: SLASHES,
-  tsx: SLASHES,
-  typescript: SLASHES,
-  yaml: HASH,
-  yml: HASH,
-}
-
-/** Comments the selected lines, or uncomments them when they all are. */
-function getToggleCommentEdit(
-  text: string,
-  selection: CodeSelection,
-  language: string | null
-): CodeEdit | null {
-  const syntax =
-    COMMENTS[resolveLanguage(language) ?? ""] ?? COMMENTS[language ?? ""]
-  if (!syntax) return null
-  const { from, to } = getLineRange(text, selection)
-  const block = text.slice(from, to)
-
-  if (syntax.close) {
-    const { open, close } = syntax
-    const indent = getLeadingSpace(block)
-    const body = block.slice(indent.length)
-    if (body.trim() === "") return null
-    const isOn = body.startsWith(open) && body.trimEnd().endsWith(close)
-    const result = isOn
-      ? body.trimEnd().slice(open.length, -close.length).trim()
-      : `${open} ${body} ${close}`
-    const start = from + indent.length
-    const caret = start + result.length
-    const isCollapsed = selection.start === selection.end
-    return {
-      start,
-      end: to,
-      text: result,
-      selection: { start: isCollapsed ? caret : start, end: caret },
-    }
-  }
-
-  const written = block.split("\n").filter((line) => line.trim() !== "")
-  if (written.length === 0) return null
-  const { open } = syntax
-  const isOn = written.every((line) => line.trimStart().startsWith(open))
-  const column = Math.min(
-    ...written.map((line) => getLeadingSpace(line).length)
-  )
-  return getLinesEdit(text, selection, (line) => {
-    if (line.trim() === "") return { at: 0, remove: 0, insert: "" }
-    if (!isOn) return { at: column, remove: 0, insert: `${open} ` }
-    const at = getLeadingSpace(line).length
-    const hasSpace = line[at + open.length] === " "
-    return { at, remove: open.length + (hasSpace ? 1 : 0), insert: "" }
-  })
+  return Number.isFinite(smallest) ? " ".repeat(smallest) : null
 }
 
 // MARK: Measuring
-
-function getCodeCaret(text: string, selection: CodeSelection): CodeCaret {
-  const before = text.slice(0, selection.end)
-  return {
-    line: before.split("\n").length,
-    column: before.length - before.lastIndexOf("\n"),
-    selected: selection.end - selection.start,
-  }
-}
 
 /** East Asian and emoji characters take two columns in a monospace font. */
 function isWide(code: number) {
@@ -326,55 +85,256 @@ function getCodeColumns(line: string, tabSize: number) {
   return columns
 }
 
-// MARK: Finding
+// MARK: Positions
 
-/** More than anyone steps through, and what keeps a one-letter query quick. */
-const MATCH_LIMIT = 2000
+/** From 1, as people count. A column counts characters; a tab is one. */
+type CodePosition = { line: number; column?: number }
 
-function findCodeMatches(
-  text: string,
-  query: string,
-  { matchCase = false }: { matchCase?: boolean } = {}
-): CodeSelection[] {
-  if (query === "") return []
-  // A pattern, not lowercase copies, whose length can differ from the text's.
-  const pattern = new RegExp(
-    query.replace(/[$()*+.?[\\\]^{|}]/g, "\\$&"),
-    matchCase ? "gu" : "giu"
-  )
-  const matches: CodeSelection[] = []
-  for (const match of text.matchAll(pattern)) {
-    matches.push({ start: match.index, end: match.index + match[0].length })
-    if (matches.length === MATCH_LIMIT) break
-  }
-  return matches
+type CodeCaret = {
+  /** From 1. */
+  line: number
+  /** From 1, in characters. */
+  column: number
+  /** Selected characters. */
+  selected: number
+  /** Carets on the page, 1 unless there are several. */
+  count: number
 }
 
-/** The match after an offset (or before it, with -1), going round the ends. */
-function getNextMatch(
-  matches: readonly CodeSelection[],
-  offset: number,
-  step: 1 | -1
-): number | null {
-  if (matches.length === 0) return null
-  if (step === 1) {
-    const next = matches.findIndex((match) => match.start >= offset)
-    return next === -1 ? 0 : next
+/** The first and last of `line`, `[first, last]` or a range's lines. */
+function getMarkedLines(lines: number | readonly [number, number]) {
+  const [first, last] = typeof lines === "number" ? [lines, lines] : lines
+  return first <= last ? { first, last } : { first: last, last: first }
+}
+
+/** What "12", "12:4" or ":12" typed in Go to line means, inside the file. */
+function parseLineQuery(query: string, count: number): CodePosition | null {
+  const match = /^\s*:?(-?\d+)(?:[:,](\d+))?\s*$/.exec(query)
+  if (!match) return null
+  const asked = Number(match[1])
+  // As in VS Code, -1 is the last line.
+  const line = asked < 0 ? count + asked + 1 : asked
+  return {
+    line: Math.min(count, Math.max(1, line)),
+    column: match[2] ? Math.max(1, Number(match[2])) : undefined,
   }
-  const previous = matches.findLastIndex((match) => match.end <= offset)
-  return previous === -1 ? matches.length - 1 : previous
 }
 
 // MARK: Comparing
 
-/** Lines compared pair by pair before settling for "all of it changed". */
-const COMPARE_LIMIT = 400_000
+/** Lines compared pair by pair before looking for lines both sides have once. */
+const COMPARE_LIMIT = 40_000
 
-/** The ends two lists share. */
-function getSharedEnds(before: readonly string[], after: readonly string[]) {
+/** A run of lines that differs: `[beforeFrom, beforeTo)` became `[afterFrom, afterTo)`. */
+type CodeHunk = {
+  beforeFrom: number
+  beforeTo: number
+  afterFrom: number
+  afterTo: number
+}
+
+/** Which lines, from 0, differ between two texts, in order. */
+function getCodeHunks(
+  before: readonly string[],
+  after: readonly string[]
+): CodeHunk[] {
+  const hunks: CodeHunk[] = []
+  const add = (
+    beforeFrom: number,
+    beforeTo: number,
+    afterFrom: number,
+    afterTo: number
+  ) => {
+    if (beforeFrom === beforeTo && afterFrom === afterTo) return
+    const last = hunks.at(-1)
+    if (last && last.beforeTo === beforeFrom && last.afterTo === afterFrom) {
+      last.beforeTo = beforeTo
+      last.afterTo = afterTo
+    } else {
+      hunks.push({ beforeFrom, beforeTo, afterFrom, afterTo })
+    }
+  }
+
+  const compare = (
+    beforeStart: number,
+    beforeEnd: number,
+    afterStart: number,
+    afterEnd: number
+  ) => {
+    while (
+      beforeStart < beforeEnd &&
+      afterStart < afterEnd &&
+      before[beforeStart] === after[afterStart]
+    ) {
+      beforeStart += 1
+      afterStart += 1
+    }
+    while (
+      beforeEnd > beforeStart &&
+      afterEnd > afterStart &&
+      before[beforeEnd - 1] === after[afterEnd - 1]
+    ) {
+      beforeEnd -= 1
+      afterEnd -= 1
+    }
+    const removed = beforeEnd - beforeStart
+    const added = afterEnd - afterStart
+    if (removed === 0 || added === 0) {
+      add(beforeStart, beforeEnd, afterStart, afterEnd)
+    } else if (removed * added <= COMPARE_LIMIT) {
+      compareLines(beforeStart, beforeEnd, afterStart, afterEnd)
+    } else {
+      // Too many to compare with each other: lines that each side has once
+      // split the text into smaller parts.
+      const anchors = getAnchors(beforeStart, beforeEnd, afterStart, afterEnd)
+      if (anchors.length === 0) {
+        add(beforeStart, beforeEnd, afterStart, afterEnd)
+        return
+      }
+      for (const [beforeLine, afterLine] of anchors) {
+        // One the last part already ran past.
+        if (beforeLine < beforeStart || afterLine < afterStart) continue
+        compare(beforeStart, beforeLine, afterStart, afterLine)
+        beforeStart = beforeLine + 1
+        afterStart = afterLine + 1
+      }
+      compare(beforeStart, beforeEnd, afterStart, afterEnd)
+    }
+  }
+
+  /** The longest common run of lines, from the end, then read forwards. */
+  const compareLines = (
+    beforeStart: number,
+    beforeEnd: number,
+    afterStart: number,
+    afterEnd: number
+  ) => {
+    const rows = beforeEnd - beforeStart
+    const width = afterEnd - afterStart + 1
+    const lengths = new Uint32Array((rows + 1) * width)
+    for (let i = rows - 1; i >= 0; i -= 1) {
+      for (let j = width - 2; j >= 0; j -= 1) {
+        lengths[i * width + j] =
+          before[beforeStart + i] === after[afterStart + j]
+            ? (lengths[(i + 1) * width + j + 1] ?? 0) + 1
+            : Math.max(
+                lengths[(i + 1) * width + j] ?? 0,
+                lengths[i * width + j + 1] ?? 0
+              )
+      }
+    }
+    let i = beforeStart
+    let j = afterStart
+    let fromI = i
+    let fromJ = j
+    while (i < beforeEnd || j < afterEnd) {
+      if (i < beforeEnd && j < afterEnd && before[i] === after[j]) {
+        add(fromI, i, fromJ, j)
+        i += 1
+        j += 1
+        fromI = i
+        fromJ = j
+        continue
+      }
+      const at = (row: number, column: number) =>
+        lengths[(row - beforeStart) * width + column - afterStart] ?? 0
+      const down = i < beforeEnd ? at(i + 1, j) : -1
+      const across = j < afterEnd ? at(i, j + 1) : -1
+      if (down >= across) i += 1
+      else j += 1
+    }
+    add(fromI, i, fromJ, j)
+  }
+
+  /** Lines each side has exactly once, in the order both have them. */
+  const getAnchors = (
+    beforeStart: number,
+    beforeEnd: number,
+    afterStart: number,
+    afterEnd: number
+  ) => {
+    const seen = new Map<string, { before: number; after: number }>()
+    const count = (
+      lines: readonly string[],
+      start: number,
+      end: number,
+      side: "before" | "after"
+    ) => {
+      for (let index = start; index < end; index += 1) {
+        const line = lines[index] ?? ""
+        const places = seen.get(line) ?? { before: -1, after: -1 }
+        // -1 is none, -2 is several.
+        places[side] = places[side] === -1 ? index : -2
+        seen.set(line, places)
+      }
+    }
+    count(before, beforeStart, beforeEnd, "before")
+    count(after, afterStart, afterEnd, "after")
+    const pairs = [...seen.values()]
+      .filter((places) => places.before >= 0 && places.after >= 0)
+      .sort((a, b) => a.before - b.before)
+    // The longest run that also ascends on the other side.
+    const tails: number[] = []
+    const previous = new Array<number>(pairs.length).fill(-1)
+    pairs.forEach((pair, index) => {
+      let low = 0
+      let high = tails.length
+      while (low < high) {
+        const middle = (low + high) >> 1
+        const tail = pairs[tails[middle] ?? 0]
+        if (tail && tail.after < pair.after) low = middle + 1
+        else high = middle
+      }
+      previous[index] = tails[low - 1] ?? -1
+      tails[low] = index
+    })
+    const anchors: [number, number][] = []
+    for (let at = tails.at(-1) ?? -1; at !== -1; at = previous[at] ?? -1) {
+      const pair = pairs[at]
+      if (pair) anchors.push([pair.before, pair.after])
+    }
+    return anchors.reverse()
+  }
+
+  compare(0, before.length, 0, after.length)
+  return hunks
+}
+
+/** `removed` marks the line the missing ones came before, or the last one. */
+type CodeLineChange = "added" | "changed" | "removed"
+
+/** Which lines, from 0, differ from the original. */
+function getCodeLineChanges(
+  original: string | readonly string[],
+  text: string | readonly string[]
+): Map<number, CodeLineChange> {
+  const changes = new Map<number, CodeLineChange>()
+  if (original === text) return changes
+  const before = typeof original === "string" ? original.split("\n") : original
+  const after = typeof text === "string" ? text.split("\n") : text
+  for (const hunk of getCodeHunks(before, after)) {
+    const removed = hunk.beforeTo - hunk.beforeFrom
+    const added = hunk.afterTo - hunk.afterFrom
+    for (let index = 0; index < added; index += 1) {
+      changes.set(hunk.afterFrom + index, index < removed ? "changed" : "added")
+    }
+    const at = Math.min(hunk.afterFrom, after.length - 1)
+    if (added === 0 && !changes.has(at)) changes.set(at, "removed")
+  }
+  return changes
+}
+
+/** A replacement, at offsets into the text before any of them. */
+type CodeTextEdit = { from: number; to?: number; insert?: string }
+
+/** What is left of a replacement once the ends both texts share are off. */
+function trimEdit(from: number, before: string, after: string): CodeTextEdit[] {
+  if (before === after) return []
   const limit = Math.min(before.length, after.length)
   let start = 0
   while (start < limit && before[start] === after[start]) start += 1
+  // Never between the halves of an emoji.
+  if (/[\uD800-\uDBFF]/.test(before[start - 1] ?? "")) start -= 1
   let end = 0
   while (
     end < limit - start &&
@@ -382,145 +342,404 @@ function getSharedEnds(before: readonly string[], after: readonly string[]) {
   ) {
     end += 1
   }
-  return { start, end }
-}
-
-/** Which lines, from 0, differ from the original. */
-function getCodeLineChanges(
-  original: string,
-  text: string
-): Map<number, CodeLineChange> {
-  const changes = new Map<number, CodeLineChange>()
-  if (original === text) return changes
-  const before = original.split("\n")
-  const after = text.split("\n")
-  const { start, end } = getSharedEnds(before, after)
-  const left = before.slice(start, before.length - end)
-  const right = after.slice(start, after.length - end)
-
-  /** A run of replaced lines: `removed` of them became `added`. */
-  const mark = (line: number, removed: number, added: number) => {
-    for (let index = 0; index < added; index += 1) {
-      changes.set(line + index, index < removed ? "changed" : "added")
-    }
-    const at = Math.min(line, after.length - 1)
-    if (added === 0 && removed > 0 && !changes.has(at)) {
-      changes.set(at, "removed")
-    }
-  }
-
-  if (left.length * right.length > COMPARE_LIMIT) {
-    mark(start, left.length, right.length)
-    return changes
-  }
-  // The longest common run of lines, from the end, then read forwards.
-  const width = right.length + 1
-  const lengths = new Uint32Array((left.length + 1) * width)
-  for (let i = left.length - 1; i >= 0; i -= 1) {
-    for (let j = right.length - 1; j >= 0; j -= 1) {
-      lengths[i * width + j] =
-        left[i] === right[j]
-          ? (lengths[(i + 1) * width + j + 1] ?? 0) + 1
-          : Math.max(
-              lengths[(i + 1) * width + j] ?? 0,
-              lengths[i * width + j + 1] ?? 0
-            )
-    }
-  }
-  let i = 0
-  let j = 0
-  let removed = 0
-  let added = 0
-  const flush = () => {
-    mark(start + j - added, removed, added)
-    removed = 0
-    added = 0
-  }
-  while (i < left.length || j < right.length) {
-    if (i < left.length && j < right.length && left[i] === right[j]) {
-      flush()
-      i += 1
-      j += 1
-      continue
-    }
-    const down = i < left.length ? (lengths[(i + 1) * width + j] ?? 0) : -1
-    const across = j < right.length ? (lengths[i * width + j + 1] ?? 0) : -1
-    if (down >= across) {
-      i += 1
-      removed += 1
-    } else {
-      j += 1
-      added += 1
-    }
-  }
-  flush()
-  return changes
-}
-
-// MARK: Colours while typing
-
-/** A file's lines in colour, one per line of text, also a last blank one. */
-function highlightCodeLines(
-  text: string,
-  language: string | null
-): SyntaxLine[] {
-  const count = text.split("\n").length
-  const lines =
-    count > CODE_HIGHLIGHT_LIMIT
-      ? highlightCode(text, null)
-      : highlightCode(text, language)
-  while (lines.length < count) lines.push({ tokens: [], diff: null })
-  return lines
-}
-
-/**
- * The new text in the old colours until its own are ready: untouched lines
- * keep their tokens, changed ones are coloured on their own.
- */
-function reuseCodeTokens(
-  previousText: string,
-  previousLines: readonly SyntaxLine[],
-  text: string,
-  language: string | null
-): readonly SyntaxLine[] {
-  if (previousText === text) return previousLines
-  const before = previousText.split("\n")
-  const after = text.split("\n")
-  const { start, end } = getSharedEnds(before, after)
-  const changed = after.slice(start, after.length - end)
+  if (/[\uDC00-\uDFFF]/.test(before[before.length - end] ?? "")) end -= 1
   return [
-    ...previousLines.slice(0, start),
-    // A paste shows plain for a moment rather than being coloured twice.
-    ...highlightCodeLines(
-      changed.join("\n"),
-      changed.length > 50 ? null : language
-    ).slice(0, changed.length),
-    ...previousLines.slice(before.length - end, before.length),
+    {
+      from: from + start,
+      to: from + before.length - end,
+      insert: after.slice(start, after.length - end),
+    },
   ]
 }
 
+/**
+ * The smallest edits that turn one text into the other, so formatting a file
+ * or an agent's rewrite moves no caret that it didn't have to.
+ */
+function getTextEdits(before: string, after: string): CodeTextEdit[] {
+  if (before === after) return []
+  const left = before.split("\n")
+  const right = after.split("\n")
+  const edits: CodeTextEdit[] = []
+  let line = 0
+  let offset = 0
+  for (const hunk of getCodeHunks(left, right)) {
+    for (; line < hunk.beforeFrom; line += 1) {
+      offset += (left[line]?.length ?? 0) + 1
+    }
+    const removed = left.slice(hunk.beforeFrom, hunk.beforeTo)
+    const added = right.slice(hunk.afterFrom, hunk.afterTo)
+    if (removed.length === added.length) {
+      // Line by line: a new indent touches only the space before the words.
+      let at = offset
+      removed.forEach((text, index) => {
+        edits.push(...trimEdit(at, text, added[index] ?? ""))
+        at += text.length + 1
+      })
+    } else {
+      // Whole lines, with the break that comes and goes with them.
+      const isAtEnd = hunk.beforeTo === left.length
+      const lead = isAtEnd && hunk.beforeFrom > 0 ? "\n" : ""
+      const tail = isAtEnd ? "" : "\n"
+      const join = (lines: readonly string[]) =>
+        lines.length === 0 ? "" : lead + lines.join("\n") + tail
+      edits.push(...trimEdit(offset - lead.length, join(removed), join(added)))
+    }
+  }
+  return edits
+}
+
+/** Columns of space a line starts with, or null when it has nothing else. */
+function getIndentColumns(text: string, tabSize: number) {
+  let columns = 0
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index]
+    if (character === " ") columns += 1
+    else if (character === "\t") columns += tabSize - (columns % tabSize)
+    else return columns
+  }
+  return null
+}
+
+/** Past this a wrapped line would be too narrow to read. */
+const HANG_LIMIT = 40
+
+/** How far in a line's wrapped rows start: as far as the line does. */
+const getHang = (text: string, tabSize: number) =>
+  Math.min(HANG_LIMIT, getIndentColumns(text, tabSize) ?? 0)
+
+// MARK: Conflicts
+
+/** One side of a merge conflict: its lines, from 1, without the markers. */
+type CodeConflictSide = {
+  label: string
+  from: number
+  to: number
+  text: string
+}
+
+type CodeConflict = {
+  /** The first marker's line and the last one's, from 1. */
+  from: number
+  to: number
+  current: CodeConflictSide
+  /** What both sides started from, when Git wrote it (`diff3`). */
+  base: CodeConflictSide | null
+  incoming: CodeConflictSide
+}
+
+type CodeConflictChoice = "current" | "incoming" | "both"
+
+const CONFLICT_MARKER = /^(<{7}|\|{7}|={7}|>{7})(?: (.*))?$/
+
+/** A file's merge conflicts, in order. A broken one is left out. */
+function findCodeConflicts(lines: Iterable<string>): CodeConflict[] {
+  const conflicts: CodeConflict[] = []
+  type Part = "current" | "base" | "incoming"
+  let open: { from: number; part: Part; sides: Map<Part, CodeConflictSide> }
+  let isOpen = false
+  let number = 0
+  const start = (part: Part, label = "") => {
+    open.part = part
+    open.sides.set(part, { label, from: number + 1, to: number, text: "" })
+  }
+  for (const line of lines) {
+    number += 1
+    const marker = CONFLICT_MARKER.exec(line)
+    if (marker?.[1]?.startsWith("<")) {
+      open = { from: number, part: "current", sides: new Map() }
+      isOpen = true
+      start("current", marker[2])
+    } else if (!isOpen) {
+      continue
+    } else if (marker?.[1]?.startsWith("|") && open!.part === "current") {
+      start("base", marker[2])
+    } else if (marker?.[1]?.startsWith("=") && open!.part !== "incoming") {
+      start("incoming")
+    } else if (marker?.[1]?.startsWith(">") && open!.part === "incoming") {
+      const current = open!.sides.get("current")
+      const incoming = open!.sides.get("incoming")
+      isOpen = false
+      if (!current || !incoming) continue
+      incoming.label = marker[2] ?? ""
+      conflicts.push({
+        from: open!.from,
+        to: number,
+        current,
+        base: open!.sides.get("base") ?? null,
+        incoming,
+      })
+    } else {
+      const side = open!.sides.get(open!.part)
+      if (!side) continue
+      side.to = number
+      side.text += `${line}\n`
+    }
+  }
+  return conflicts
+}
+
+/** The lines that stay when a side is taken, each ending in a line break. */
+function resolveCodeConflict(
+  conflict: CodeConflict,
+  choice: CodeConflictChoice
+) {
+  if (choice === "both") return conflict.current.text + conflict.incoming.text
+  return conflict[choice].text
+}
+
+// MARK: Settings
+
+/**
+ * How the code is shown and typed, each key with its VS Code meaning. What is
+ * left out follows the theme, or the default named here.
+ */
+type CodeEditorSettings = {
+  /** A font family, or a list. Default: the theme's code font. */
+  fontFamily?: string
+  /** In pixels. Default: the density's code size. */
+  fontSize?: number
+  fontWeight?: number | string
+  /** `false` turns them off; a string is `font-feature-settings`. */
+  fontLigatures?: boolean | string
+  /** `true` follows the weight; a string is `font-variation-settings`. */
+  fontVariations?: boolean | string
+  /** 0 works it out from the size, under 8 multiplies it, else pixels. */
+  lineHeight?: number
+  /** In pixels. */
+  letterSpacing?: number
+  /** Columns a tab takes, and spaces for one step in. Default: 2. */
+  tabSize?: number
+  /** Whether Tab writes spaces. Default: true. */
+  insertSpaces?: boolean
+  /** Whether the file's own indent wins over the two above. Default: true. */
+  detectIndentation?: boolean
+  /** Columns to draw a line at. */
+  rulers?: readonly number[]
+  /** Default: `"line"`. */
+  lineHighlight?: "none" | "gutter" | "line" | "all"
+  /** Default: `"on"`. */
+  lineNumbers?: "on" | "off" | "relative" | "interval"
+  /** Default: `"off"`. `"bounded"` wraps at the column or the edge, whichever is first. */
+  wordWrap?: "off" | "on" | "wordWrapColumn" | "bounded"
+  /** Default: 80. */
+  wordWrapColumn?: number
+  /** `"on"` drops what gets in a screen reader's way: folding, wrapping, suggestions, the sticky lines. */
+  accessibilitySupport?: "auto" | "on" | "off"
+  /** Keeps the lines that open the code on screen at the top. Default: false. */
+  stickyScroll?: boolean
+  /** Default: true. */
+  indentGuides?: boolean
+  /** Colours brackets by how deep they are. Default: false. */
+  bracketPairColors?: boolean
+  /** Draws spaces and tabs. Default: `"selection"`. */
+  whitespace?: "none" | "boundary" | "selection" | "trailing" | "all"
+  /** Lets the last line scroll to the top. Default: false. */
+  scrollPastEnd?: boolean
+  /** Arrows that fold a block away. Default: true. */
+  folding?: boolean
+  /** Types the closing bracket or quote. Default: true. */
+  closeBrackets?: boolean
+  /** Offers words as you type. Default: true. */
+  suggestions?: boolean
+  /** Marks changes, matches and problems along the scrollbar. Default: true. */
+  overviewMarks?: boolean
+}
+
+const DEFAULT_SETTINGS = {
+  tabSize: 2,
+  insertSpaces: true,
+  detectIndentation: true,
+  rulers: [] as readonly number[],
+  lineHighlight: "line",
+  lineNumbers: "on",
+  wordWrap: "off",
+  wordWrapColumn: 80,
+  accessibilitySupport: "auto",
+  stickyScroll: false,
+  indentGuides: true,
+  bracketPairColors: false,
+  whitespace: "selection",
+  scrollPastEnd: false,
+  folding: true,
+  closeBrackets: true,
+  suggestions: true,
+  overviewMarks: true,
+} satisfies CodeEditorSettings
+
+type ResolvedCodeEditorSettings = CodeEditorSettings &
+  Required<Pick<CodeEditorSettings, keyof typeof DEFAULT_SETTINGS>>
+
+/** Every key with its value, and what a screen reader's mode turns off. */
+function resolveCodeEditorSettings(
+  settings: CodeEditorSettings = {}
+): ResolvedCodeEditorSettings {
+  const given = Object.fromEntries(
+    Object.entries(settings).filter(([, value]) => value !== undefined)
+  )
+  const resolved: ResolvedCodeEditorSettings = { ...DEFAULT_SETTINGS, ...given }
+  if (resolved.accessibilitySupport !== "on") return resolved
+  return {
+    ...resolved,
+    wordWrap: "off",
+    folding: false,
+    stickyScroll: false,
+    suggestions: false,
+    whitespace: "none",
+  }
+}
+
+/** The smallest line VS Code draws, and what it multiplies below it. */
+const LINE_HEIGHT_FLOOR = 8
+const AUTO_LINE_HEIGHT = 1.5
+
+/** The settings that are type, as CSS. Empty when the theme decides. */
+function getCodeEditorFont(
+  settings: CodeEditorSettings
+): Record<string, string> {
+  const style: Record<string, string> = {}
+  const { fontFamily, fontSize, lineHeight, letterSpacing } = settings
+  if (fontFamily) {
+    const list = /["',]/.test(fontFamily) ? fontFamily : `"${fontFamily}"`
+    style.fontFamily = `${list}, ui-monospace, monospace`
+  }
+  if (fontSize) style.fontSize = `${fontSize}px`
+  if (settings.fontWeight !== undefined) {
+    style.fontWeight = String(settings.fontWeight)
+  }
+  if (typeof settings.fontLigatures === "string") {
+    style.fontFeatureSettings = settings.fontLigatures
+  } else if (settings.fontLigatures === false) {
+    style.fontVariantLigatures = "none"
+    style.fontFeatureSettings = '"liga" 0, "calt" 0'
+  }
+  if (typeof settings.fontVariations === "string") {
+    style.fontVariationSettings = settings.fontVariations
+  } else if (settings.fontVariations === false) {
+    style.fontVariationSettings = "normal"
+  }
+  if (letterSpacing !== undefined) style.letterSpacing = `${letterSpacing}px`
+  if (lineHeight !== undefined) {
+    if (lineHeight >= LINE_HEIGHT_FLOOR) {
+      style.lineHeight = `${lineHeight}px`
+    } else {
+      // A whole number of pixels, so rows never drift from their numbers.
+      style.lineHeight = `max(${LINE_HEIGHT_FLOOR}px, round(${
+        lineHeight === 0 ? AUTO_LINE_HEIGHT : lineHeight
+      }em, 1px))`
+    }
+  } else if (fontSize) {
+    // The theme's proportion, for a size of the app's own.
+    style.lineHeight = `round(calc(var(--type-code-leading) * 1em), 1px)`
+  }
+  return style
+}
+
+/** What Tab writes: the file's own indent when it has one, else the settings'. */
+function resolveIndent(
+  text: string,
+  settings: Pick<
+    ResolvedCodeEditorSettings,
+    "tabSize" | "insertSpaces" | "detectIndentation"
+  >
+) {
+  const { tabSize, insertSpaces, detectIndentation } = settings
+  const own = insertSpaces ? " ".repeat(tabSize) : "\t"
+  return detectIndentation ? (findIndentUnit(text) ?? own) : own
+}
+
+// MARK: Minimap
+
+/** A line's height and a character's width in the minimap, in pixels. */
+const MAP_LINE = 3
+const MAP_CHARACTER = 1
+const MAP_INSET = 6
+
+type CodeScroll = {
+  /** How far down the code is, its whole height and the part on screen. */
+  top: number
+  height: number
+  visible: number
+}
+
+/** Where the minimap starts, and where the part on screen sits in it. */
+function getMinimapLayout(
+  scroll: CodeScroll,
+  mapHeight: number,
+  count: number
+) {
+  const total = count * MAP_LINE + MAP_INSET * 2
+  const range = scroll.height - scroll.visible
+  const progress = range > 0 ? Math.min(1, scroll.top / range) : 0
+  const offset = Math.max(0, total - mapHeight) * progress
+  // By the code's height, so wrapped and folded lines keep the two together.
+  const perPixel = (count * MAP_LINE) / Math.max(1, scroll.height)
+  return {
+    offset,
+    top: scroll.top * perPixel + MAP_INSET - offset,
+    size: Math.min(mapHeight, scroll.visible * perPixel),
+    perPixel,
+  }
+}
+
+// MARK: First paint
+
+/** Lines drawn before the engine is there, as on the server: a tall screen's worth. */
+const PREVIEW_LINES = 80
+
+/** A file's first lines in colour, one per line of text, also a last blank one. */
+function highlightCodePreview(
+  text: string,
+  language: string | null
+): SyntaxLine[] {
+  let end = -1
+  let count = 0
+  while (count < PREVIEW_LINES) {
+    count += 1
+    end = text.indexOf("\n", end + 1)
+    if (end === -1) break
+  }
+  const lines = highlightCode(end === -1 ? text : text.slice(0, end), language)
+  while (lines.length < count) lines.push({ tokens: [], diff: null })
+  return lines.slice(0, count)
+}
+
 export {
-  applyCodeEdit,
-  CODE_HIGHLIGHT_LIMIT,
-  findCodeMatches,
-  getCodeCaret,
+  findCodeConflicts,
+  findIndentUnit,
   getCodeColumns,
+  getCodeEditorFont,
+  getCodeHunks,
   getCodeLineChanges,
-  getIndentEdit,
-  getIndentUnit,
+  getHang,
+  getIndentColumns,
   getLineEnding,
-  getNewlineEdit,
-  getNextMatch,
-  getToggleCommentEdit,
-  highlightCodeLines,
-  reuseCodeTokens,
+  getMarkedLines,
+  getMinimapLayout,
+  getTextEdits,
+  highlightCodePreview,
+  MAP_CHARACTER,
+  MAP_INSET,
+  MAP_LINE,
+  parseLineQuery,
+  PREVIEW_LINES,
+  resolveCodeConflict,
+  resolveCodeEditorSettings,
+  resolveIndent,
   toEditedText,
   toFileText,
 }
 export type {
   CodeCaret,
-  CodeEdit,
+  CodeConflict,
+  CodeConflictChoice,
+  CodeConflictSide,
+  CodeEditorSettings,
+  CodeHunk,
   CodeLineChange,
   CodeLineEnding,
-  CodeSelection,
+  CodePosition,
+  CodeScroll,
+  CodeTextEdit,
+  ResolvedCodeEditorSettings,
 }

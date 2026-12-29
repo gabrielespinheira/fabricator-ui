@@ -346,6 +346,21 @@ const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, string> = {
 const strongClassName = cva("cn-syntax-highlight-token-strong")()
 const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")()
 
+/** The class a token is drawn with, for what draws code by itself: the Code Editor. */
+function getSyntaxTokenClassName({
+  kind,
+  isStrong,
+  isEmphasis,
+}: Omit<SyntaxToken, "content">) {
+  // A plain join: token classes never clash, and a long file has thousands
+  // of tokens to skip class merging for.
+  return [
+    TOKEN_CLASS_NAMES[kind],
+    isStrong ? strongClassName : "",
+    isEmphasis ? emphasisClassName : "",
+  ].join(" ")
+}
+
 function renderToken(token: SyntaxToken, index: number) {
   if (token.kind === "plain" && !token.isStrong && !token.isEmphasis) {
     return token.content
@@ -354,13 +369,7 @@ function renderToken(token: SyntaxToken, index: number) {
     <span
       key={index}
       data-token={token.kind}
-      // A plain join: token classes never clash, and a long file has
-      // thousands of tokens to skip class merging for.
-      className={[
-        TOKEN_CLASS_NAMES[token.kind],
-        token.isStrong ? strongClassName : "",
-        token.isEmphasis ? emphasisClassName : "",
-      ].join(" ")}
+      className={getSyntaxTokenClassName(token)}
     >
       {token.content}
     </span>
@@ -593,6 +602,7 @@ function SyntaxHighlightContent({
 }
 
 export {
+  getSyntaxTokenClassName,
   SyntaxHighlight,
   SyntaxHighlightContent,
   SyntaxHighlightCopy,

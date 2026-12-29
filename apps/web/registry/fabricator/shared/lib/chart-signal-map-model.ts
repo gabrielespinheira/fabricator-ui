@@ -69,8 +69,11 @@ export type SignalFrame = {
 }
 
 export class SignalMapRouteError extends Error {
-  constructor(readonly id: string) {
+  readonly id: string
+
+  constructor(id: string) {
     super(`Signal Map: a route names "${id}", which no point has.`)
+    this.id = id
     this.name = "SignalMapRouteError"
   }
 }

@@ -276,9 +276,38 @@ describe("the App Shell's tokens", () => {
     }
   })
 
+  it("paint the frame once, at the shell's root", () => {
+    // A second layer in the frame's colour shows its edge at the main card's
+    // corners when a surface change reaches the two at different times.
+    // app-shell-frame.browser.mjs looks at the pixels, and at a sidebar in the page.
+    expect(styleMap).toContain(
+      "[&>[data-slot=sidebar-wrapper]>[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-transparent"
+    )
+    const sidebar = readFileSync(
+      path.join(__dirname, "../../styles/fabricator/sidebar.css"),
+      "utf8"
+    )
+    const inner = /\.cn-sidebar-inner \{([^}]*)\}/.exec(sidebar)?.[1]
+    expect(inner).toContain("transition-[border-radius,box-shadow]")
+  })
+
+  it("paint the frame once on React Native too", () => {
+    const native = (name: string) =>
+      readFileSync(
+        path.join(__dirname, `../../styles/native/${name}.css`),
+        "utf8"
+      )
+    expect(native("app-shell").match(/bg-app-shell-frame/g)).toHaveLength(1)
+    // The sidebar says when the frame is right under it. Alone, or inside the
+    // page, it has its own surface.
+    expect(native("sidebar")).toMatch(
+      /\.cn-sidebar-inner \{[^}]*bg-sidebar[^}]*data-\[on-frame=true\]:bg-transparent/
+    )
+  })
+
   it("paint a translucent window's glass once, tinted with the surface", () => {
-    // Everything that paints the frame turns see-through; the root alone
-    // paints the glass, so the sidebar and the status bar never double it.
+    // The root alone paints the glass; whatever an app paints with the frame's
+    // colour turns see-through, so it never doubles it.
     expect(styleMap).toContain(
       "data-translucent:not-data-[size=phone]:[--app-shell-frame:transparent]"
     )

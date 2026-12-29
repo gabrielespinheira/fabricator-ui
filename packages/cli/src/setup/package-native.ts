@@ -62,14 +62,18 @@ const peersByExport: Record<string, string[]> = manifest.fabricator.peers
 
 /**
  * The tested versions an app pins: every required peer, plus the optional
- * native modules of the exports it starts with. `add` installs the rest.
+ * native modules of the exports it starts with. `add` installs the rest. The
+ * modules from this repo are `workspace:*` here and publish at one version.
  */
 export function nativePackageDependencies(exports: string[]) {
   const wanted = new Set(exports.flatMap((name) => peersByExport[name] ?? []))
   return Object.fromEntries(
-    Object.entries(manifest.devDependencies).filter(
-      ([name]) => !optionalPeers[name]?.optional || wanted.has(name)
-    )
+    Object.entries(manifest.devDependencies)
+      .filter(([name]) => !optionalPeers[name]?.optional || wanted.has(name))
+      .map(([name, version]) => [
+        name,
+        version.startsWith("workspace:") ? cliPackage.version : version,
+      ])
   )
 }
 

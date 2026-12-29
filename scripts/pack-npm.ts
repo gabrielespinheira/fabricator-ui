@@ -49,6 +49,7 @@ switch (process.argv[2]) {
       "icons-react-native",
       "icons-static",
       "editor-native",
+      "code-editor-native",
       "sweep-native",
       "theme",
       "react",

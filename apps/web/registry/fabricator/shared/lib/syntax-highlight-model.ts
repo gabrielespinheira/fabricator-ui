@@ -219,6 +219,16 @@ const TYPED_LANGUAGES = new Set([
 const NAME = /\b[A-Z][A-Za-z0-9_]*\b/g
 const SCREAMING_CASE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$|^[A-Z][A-Z0-9]{2,}$/
 
+/** Whether casing tells a type or a constant from other names in a language. */
+export function isTypedLanguage(language: string) {
+  return TYPED_LANGUAGES.has(language)
+}
+
+/** What a capitalised name is, by its casing. */
+export function getNameKind(name: string): SyntaxTokenKind {
+  return SCREAMING_CASE.test(name) ? "constant" : "type"
+}
+
 type Style = Omit<SyntaxToken, "content">
 
 type Root = ReturnType<typeof refractor.highlight>
@@ -229,6 +239,10 @@ function getStyle(node: Node, parent: Style): Style {
   // quantifier and class inside it, which reads as noise.
   if (node.type !== "element" || parent.kind === "regex") return parent
   const names = (node.properties.className ?? []) as string[]
+  // Markdown's whole table has the name of TOML's `[table]`, which is a type.
+  if (names.includes("table") && node.children[0]?.type === "element") {
+    return parent
+  }
   const kind = names.map((name) => PRISM_KINDS[name]).find(Boolean)
   return {
     kind: kind ?? parent.kind,
@@ -260,8 +274,7 @@ function splitNames(token: SyntaxToken): SyntaxToken[] {
         content: token.content.slice(index, match.index),
       })
     }
-    const kind = SCREAMING_CASE.test(name) ? "constant" : "type"
-    tokens.push({ ...token, content: name, kind })
+    tokens.push({ ...token, content: name, kind: getNameKind(name) })
     index = match.index + name.length
   }
   if (index < token.content.length) {

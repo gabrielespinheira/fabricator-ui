@@ -82,7 +82,26 @@ The demo app lists what `examples/native/__index__.ts` holds, and `registry:nati
 
 ## Blocks
 
-A block is `blocks/<name>.tsx`, exporting `function <PascalName>` (`Auth01`), with larger parts in `blocks/<name>/components/`. It's a screen composed from the library's components, with no router: it takes callbacks for navigation. Read the web block in `registry/bases/base/blocks/<name>/` or `registry/fabricator/shared/blocks/<name>/`. Declare it in `items/blocks.ts` with type `registry:block` and its file type `registry:component`, and list every item it uses in `registryDependencies`. Logic that needs no browser stays in the web block's `lib/` and `hooks/`: import it through `@/registry/bases/__base__/blocks/<name>/`, list each file in the item, and add it to `SHARED_BLOCK_FILES` in `scripts/native-registry.ts`. It keeps the web block's content and layout where a phone allows it. `bun run native:parity` lists blocks still missing.
+A block is `blocks/<name>.tsx`, exporting `function <PascalName>` (`Finance01`), with its parts in `blocks/<name>/components/`, and `hooks/` and `lib/` for what can't be shared. It's a whole screen with no router. The demo's Blocks tab runs the same files an app installs.
+
+1. **Read the web block whole** (`registry/fabricator/shared/blocks/<name>/`) and run it at `/view/base-fabricator/<name>` at 390, 820 and 1180px wide, light and dark. Note what each width shows and hides, its sample answers, toasts and flows.
+2. **Mirror its files.** `page.tsx` becomes `<name>.tsx`; `components/<file>.tsx` keeps its name. Its `lib/` and most of its `hooks/` need no browser: import them through `@/registry/bases/__base__/blocks/<name>/`, never copy them. A hook that can't run on native gets a version with the same name and API in the native block's `hooks/`, and a test if it holds logic.
+3. **Declare it** in `items/screen-blocks.ts`: its files, the shared files it imports, and every package and item it uses. `auth-01` and the App Shell and sidebar starters are in `items/blocks.ts`. Delete its deferral in `parity-exceptions.json`.
+4. **Show it in the demo:** add it to `BLOCK_SCREENS` in `demos/react-native/src/blocks/block-screens.ts` and remove it from `PENDING_BLOCKS`.
+
+**What it takes.** Callbacks for what leaves the screen, all optional: `onSignOut`, `onBack` (a full-screen editor's way out) and `onNavigate(href)` (a page of the sample app that isn't this block). Without one, the control does what the web's sample does. A block never imports another block: each installs alone.
+
+**Layout.**
+
+- The phone layout is the web block at 390px. A tablet's are the web at 820px (App Shell `tablet`) and 1180px (`desktop`). Read `useAppShell().size`, never the device type, so Split View and Android tablets follow the same rules.
+- Where the web uses a container query (`@lg:`, `@2xl:`), use `useContentWidth` (`hooks/use-content-width.ts`), not the window's width: a sidebar takes part of it.
+- Keep state above any layout switch, so rotating keeps the open item, drafts and selection.
+- Fill the screen and respect the safe areas (`pt-safe`, `pb-safe`, or the App Shell's own handling).
+- `flex-none` gives zero width, `w-full` overflows padded cards, and auto-basis rows overflow. Use `shrink-0`, `min-w-0 flex-1` and `self-stretch`.
+
+**Behaviour.** Use the web block's sample data, answers, waits, toasts and Undo. Copy uses `expo-clipboard`; an export uses React Native's `Share`; pictures and files come from a sample sheet, so no block needs a picker. `scripts/native-safety.test.ts` reads every file native items ship and fails on browser-only APIs and on what Hermes lacks (`toSorted`, `crypto.randomUUID`, `Intl.Segmenter`, compact numbers).
+
+**Checking.** Beyond the list below: `bun run demo react-native:check --scope blocks` for render and console errors, then open `fabricator-ui://blocks/<name>` on an iPhone, an iPad both ways and an Android phone, light and dark, beside the web at the same widths.
 
 ## Checking
 

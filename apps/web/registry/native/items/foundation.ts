@@ -183,6 +183,14 @@ export const foundationItems: Registry["items"] = [
     files: [{ path: "hooks/use-mobile.ts", type: "registry:hook" }],
   },
   {
+    name: "use-content-width",
+    type: "registry:hook",
+    title: "useContentWidth",
+    description:
+      "Container queries for React Native: a view's own width, compared with Tailwind's container sizes.",
+    files: [{ path: "hooks/use-content-width.ts", type: "registry:hook" }],
+  },
+  {
     name: "feedback",
     type: "registry:lib",
     title: "Feedback",

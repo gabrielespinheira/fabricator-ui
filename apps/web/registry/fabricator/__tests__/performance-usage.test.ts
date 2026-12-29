@@ -66,7 +66,7 @@ const FRAMES = new Set([
   "fabricator/shared/ui/carousel.tsx",
   "fabricator/shared/ui/chart-kit.tsx",
   "fabricator/shared/ui/chat-input.tsx",
-  "fabricator/shared/ui/code-editor.tsx",
+  "fabricator/shared/ui/code-editor-minimap.tsx",
   "fabricator/shared/ui/command.tsx",
   "fabricator/shared/ui/control-list.tsx",
   "fabricator/shared/ui/data-table.tsx",

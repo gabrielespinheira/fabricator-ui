@@ -47,7 +47,7 @@ describe("code type", () => {
     const code = rules.filter(({ classes }) => classes.includes("type-code"))
     expect(code.map(({ name }) => name).sort()).toEqual([
       "cn-chain-of-thought-request-target",
-      "cn-code-editor-scroller",
+      "cn-code-editor-frame",
       "cn-editor-code-pre",
       "cn-file-diff-content",
       "cn-markdown-raw-block",
@@ -78,6 +78,7 @@ describe("code type", () => {
     )
     expect(code.map(({ name }) => name).sort()).toEqual([
       "cn-chain-of-thought-request-target",
+      "cn-code-editor-type",
       "cn-file-diff-content-text",
       "cn-markdown-raw-block-text",
       "cn-syntax-highlight-content-text",

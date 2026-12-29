@@ -434,6 +434,7 @@ describe("getEngineBusinessHours", () => {
 describe("getEngineTheme", () => {
   const tokens: Record<string, string> = {
     "--card": "#ffffff",
+    "--background": "#f3f3f3",
     "--border": "rgba(23, 23, 23, 0.12)",
     "--hover": "rgba(0, 0, 0, 0.04)",
     "--active": "rgba(0, 0, 0, 0.08)",
@@ -464,6 +465,12 @@ describe("getEngineTheme", () => {
     expect(theme.text?.dayNumber?.fontFamily).toBe("Inter")
     expect(theme.text?.dayNumber?.fontSize).toBe(13)
     expect(theme.text?.dayNumber).toEqual(theme.text?.dateCell)
+  })
+
+  it("paints a flat calendar in the page's colour", () => {
+    const values = ENGINE_THEME_VARIABLES.map((name) => tokens[name])
+    const { surface } = getEngineTheme(values, { isFlat: true }).colors ?? {}
+    expect(surface).toBe("#f3f3f3")
   })
 
   it("keeps the engine's defaults for tokens it can't read", () => {

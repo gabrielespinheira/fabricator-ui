@@ -107,6 +107,14 @@ export async function bundleFixture(
               contents: ICON_STUB,
               loader: "tsx",
             }))
+            // One engine, wherever the source importing it is: the native
+            // tree's folder is linked to the demo app's packages.
+            build.onResolve(
+              { filter: /^@codemirror\// },
+              ({ path: specifier }) => ({
+                path: Bun.resolveSync(specifier, web),
+              })
+            )
             // The profiling build reports commits to <Profiler> in production.
             build.onResolve({ filter: /^react-dom\/client$/ }, () => ({
               path: Bun.resolveSync("react-dom/profiling", web),

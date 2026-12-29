@@ -55,7 +55,7 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 - **Platform parity (contract 9):** same exports, `variant` and `size` values, declared props, `data-slot`s and placeholder names as web. Base UI's API is the one to match. Native may add, never rename. `bun run native:parity` (in `apps/web`) compares them; CI runs it `--strict`.
 - **Sizes:** Compact, Default and Spacious use 36/40/44pt controls on phones and 34/38/42pt on tablets. Action icons are 16pt at Compact and Default, 18pt at Spacious. Small and large controls step down and up from the region. Use `getTouchSlop` to extend smaller targets to 44pt. `FabricatorRoot` picks them from the window width; Split View under 768pt counts as a phone.
 - `demos/react-native` is a private demo with its own install (React Native pins its own React). It runs every demo from the compiled registry (`apps/web/styles/native`, gitignored) through `metro.config.js`, and its shell is the library's `AppShell`. Nothing in the library imports it.
-- Its Blocks tab runs Fabricator's screen blocks full screen, each as its own app, with a floating bubble to leave, switch the theme or restart. They are demo code in `src/blocks/`, not registry items, except `auth-01`, which runs the published native block; [its README](../demos/react-native/src/blocks/README.md) is the porting guide. Their logic is the web blocks' own `lib/` and `hooks/`, imported through Metro's `@/registry/bases/__base__/*` aliases, and `native-safety.test.ts` fails when one of those modules reaches a browser-only API (`window.location`, `document`, `navigator`, object URLs, web storage).
+- Its Blocks tab runs Fabricator's screen blocks full screen, each as its own app, with a floating bubble to leave, switch the theme or restart. They are the registry's native blocks, the files `add <block>` writes; [the native registry's README](../apps/web/registry/native/README.md#blocks) is the porting guide. Their logic is the web blocks' own `lib/` and `hooks/`, and `apps/web/scripts/native-safety.test.ts` fails when a file a native item ships reaches a browser-only API (`window.location`, `document`, `navigator`, object URLs, web storage) or one Hermes lacks (`toSorted`, `crypto.randomUUID`, `Intl.Segmenter`).
 - The compiled registry follows its sources on its own: `metro.config.js` starts `apps/web/scripts/watch-registry.mts --native`, which builds before the first bundle and rebuilds when the native tree, its style maps, the shared models and tokens, the examples or the component docs change ([REGISTRY.md](REGISTRY.md#build)). Every launch command, a bare `expo start` and the screen check get it. A Metro started with `CI=1` doesn't reload, so restart it.
 
 ### Typography
@@ -123,6 +123,18 @@ Fabricator maintains the UI icon catalog, including original additions and names
 ## editor-native
 
 `packages/editor-native` is the Expo module the native `editor` item draws its document with: one TextKit 2 `UITextView`, iOS 16.4 and later. Android isn't built yet. The editor's engine is the shared TypeScript in `registry/fabricator/shared/lib/editor-*.ts` and `markdown-*.ts`. It ships with the icon packages (`release:icons`). Plan: [`plans/editor.md`](plans/editor.md).
+
+## code-editor-native
+
+`packages/code-editor-native` is the page the native `code-editor` item draws its code in: the web Code Editor with every language, its styles and the code font, in one file that needs no network. It has no native code; `react-native-webview` shows it. `bun run --cwd apps/web code-editor-page:build` writes its gitignored `dist/` from `apps/web/scripts/code-editor-page/` and the registry's web source, so a change to the web Code Editor is a change to the native one. `react-native:build` runs it, and so does the native watcher.
+
+- The document, its undo and everything around the code belong to the app; the page holds a copy to type into. The two exchange edits, never the whole text (`registry/native/lib/code-editor-{messages,link,page}.ts`). Raise `CODE_PAGE_PROTOCOL` when a message changes meaning.
+- The build lists the theme variables the page reads, and the component sends the app's values for them. A new token in the web editor needs no list to edit; one that the native theme lacks shows up without a value, so look at the editor in the demo after adding one.
+- The system can take a page away to save memory. The component mounts another where it was, from the document it kept.
+- The page draws its code at twice the size and shows it at half, as the web one does on touch, so iOS never zooms into it. Anything the engine measures is in drawn pixels.
+- `bun registry/fabricator/__tests__/code-editor-page.browser.mjs` (in `apps/web`) drives the page and the app's side together in Chrome.
+
+After a change to the page, the demo picks up the new `dist/` on a relaunch: Metro links the installed package's files to it.
 
 ## sweep-native
 
