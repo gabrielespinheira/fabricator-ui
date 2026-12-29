@@ -51,6 +51,40 @@ function getLeadingSpace(line: string) {
   return /^[\t ]*/.exec(line)?.[0] ?? ""
 }
 
+// MARK: Line endings
+
+type CodeLineEnding = "\n" | "\r\n"
+
+/**
+ * A file's line ending, or null when it has one line. A file with both kinds
+ * takes the one most of its lines have.
+ */
+function getLineEnding(text: string): CodeLineEnding | null {
+  // Nearly every file, and it runs on each keystroke.
+  if (!text.includes("\r\n")) return text.includes("\n") ? "\n" : null
+  let windows = 0
+  let unix = 0
+  for (
+    let at = text.indexOf("\n");
+    at !== -1;
+    at = text.indexOf("\n", at + 1)
+  ) {
+    if (text[at - 1] === "\r") windows += 1
+    else unix += 1
+  }
+  return windows > unix ? "\r\n" : "\n"
+}
+
+/** The text as a text area holds it, whose lines only ever end in `\n`. */
+function toEditedText(text: string) {
+  return text.includes("\r") ? text.replace(/\r\n?/g, "\n") : text
+}
+
+/** Edited text as its file has it. */
+function toFileText(text: string, ending: CodeLineEnding) {
+  return ending === "\n" ? text : text.replaceAll("\n", ending)
+}
+
 // MARK: Indenting
 
 /** What one step in is: what the file does already, else `tabSize` spaces. */
@@ -474,10 +508,19 @@ export {
   getCodeLineChanges,
   getIndentEdit,
   getIndentUnit,
+  getLineEnding,
   getNewlineEdit,
   getNextMatch,
   getToggleCommentEdit,
   highlightCodeLines,
   reuseCodeTokens,
+  toEditedText,
+  toFileText,
 }
-export type { CodeCaret, CodeEdit, CodeLineChange, CodeSelection }
+export type {
+  CodeCaret,
+  CodeEdit,
+  CodeLineChange,
+  CodeLineEnding,
+  CodeSelection,
+}

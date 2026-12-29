@@ -36,6 +36,14 @@ describe("CodeEditor", () => {
     expect(html.match(/data-change="added"/g)).toHaveLength(1)
   })
 
+  it("doesn't mark a line for its line ending", () => {
+    const html = render(
+      <CodeEditor defaultValue={"a\r\nB\r\nc"} original={"a\nb\nc"} />
+    )
+    expect(html.match(/data-change=/g)).toHaveLength(1)
+    expect(html).not.toContain("\r")
+  })
+
   it("says how to leave, unless Tab already does", () => {
     expect(render(<CodeEditor />)).toContain("Press Escape, then Tab")
     expect(render(<CodeEditor readOnly />)).not.toContain("Press Escape")

@@ -9,9 +9,10 @@
 }
 
 /* Syntax Highlight's type, for both layers, so the text area and the coloured
-     lines stay on the same pixels in every browser. */
+     lines stay on the same pixels in every browser. No scroll fade: the line
+     you type on often sits at the edge, and would dim. */
 .cn-code-editor-scroller {
-  @apply scroll-fade-y font-mono type-code;
+  @apply font-mono type-code;
 }
 
 .cn-code-editor-page {

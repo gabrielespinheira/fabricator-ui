@@ -14,6 +14,16 @@ function prefixUtilitySelectors(text: string) {
   )
 }
 
+// Elements a browser gives margins, bullets, a size or an underline. The
+// package's reset finds its own elements by their prefixed class, so one
+// without a class gets this, which no rule names.
+const BROWSER_STYLED = new Set(
+  "a blockquote dd dl fieldset figure h1 h2 h3 h4 h5 h6 hr menu ol p pre table ul".split(
+    " "
+  )
+)
+const RESET_CLASS = `${PACKAGE_CLASS_PREFIX}:reset`
+
 export function transformPackageSource(
   filename: string,
   source: string,
@@ -208,6 +218,21 @@ export function transformPackageSource(
       ts.isStringLiteral(node.initializer)
     )
       prefix(node.initializer, true)
+    if (
+      platform === "web" &&
+      ts.isJsxOpeningLikeElement(node) &&
+      BROWSER_STYLED.has(node.tagName.getText(document)) &&
+      // A spread may bring a class of its own.
+      node.attributes.properties.every(
+        (attribute) =>
+          ts.isJsxAttribute(attribute) &&
+          attribute.name.getText(document) !== "className"
+      )
+    )
+      replace(
+        node.tagName,
+        `${node.tagName.getText(document)} className="${RESET_CLASS}"`
+      )
     classExpressions(node).forEach(visitClassExpression)
     if (
       platform === "web" &&

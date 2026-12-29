@@ -10,10 +10,13 @@ import {
   getCodeLineChanges,
   getIndentEdit,
   getIndentUnit,
+  getLineEnding,
   getNewlineEdit,
   getNextMatch,
   getToggleCommentEdit,
   reuseCodeTokens,
+  toEditedText,
+  toFileText,
 } from "./code-editor-model"
 import { highlightCode } from "./syntax-highlight-model"
 
@@ -187,6 +190,24 @@ describe("findCodeMatches", () => {
     expect(getNextMatch(matches, 2, -1)).toBe(0)
     expect(getNextMatch(matches, 0, -1)).toBe(2)
     expect(getNextMatch([], 0, 1)).toBeNull()
+  })
+})
+
+describe("line endings", () => {
+  it("reads the ending most of the file has", () => {
+    expect(getLineEnding("a\r\nb\r\nc")).toBe("\r\n")
+    expect(getLineEnding("a\nb")).toBe("\n")
+    expect(getLineEnding("a\r\nb\r\nc\nd")).toBe("\r\n")
+    expect(getLineEnding("a\r\nb\nc\nd")).toBe("\n")
+    expect(getLineEnding("a")).toBeNull()
+  })
+
+  it("gives a file its own ending back after an edit", () => {
+    const file = "a\r\nb\r\n"
+    const edited = toEditedText(file)
+    expect(edited).toBe("a\nb\n")
+    expect(toFileText(`x${edited}`, "\r\n")).toBe("xa\r\nb\r\n")
+    expect(toFileText(edited, "\n")).toBe("a\nb\n")
   })
 })
 

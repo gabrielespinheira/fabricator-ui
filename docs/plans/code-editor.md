@@ -1,6 +1,6 @@
 # Code Editor 2: a professional editor on every platform
 
-Status: proposed on 29 December 2026. Nothing is built; a working prototype answered the risky questions. Three decisions are open ([Decisions](#decisions)).
+Status: decided on 29 December 2026. Phase 0 is done, except lost undo, which phase 1 fixes. A working prototype answered the risky questions; phases 1 to 5 are not started.
 
 ## Goal and scope
 
@@ -14,7 +14,7 @@ Make Code Editor good enough to be the editor inside a product like Relay: the e
 
 ## What is wrong today
 
-Checked on 29 December 2026 against `packages/react/dist` (0.14.0). _Reproduced_ means a scratch page in headless Chrome showed it. _Read_ means the code says so.
+Checked on 29 December 2026 against `packages/react/dist` (0.14.0). _Reproduced_ means a scratch page in headless Chrome showed it. _Read_ means the code says so. The first four rows and the dimmed line are fixed: the font by [code-typography.md](./code-typography.md), the rest by phase 0.
 
 | What someone hits                                                                                                                      | Cause                                                                                                                                                                   | Proof      |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -27,7 +27,7 @@ Checked on 29 December 2026 against `packages/react/dist` (0.14.0). _Reproduced_
 | No colours past 5,000 lines, or for Vue, Svelte, Astro, Prisma, Less and fish                                                          | Prism reads the whole file each time, so [code-editor-model.ts](../../apps/web/registry/fabricator/shared/lib/code-editor-model.ts) stops at a limit                    | Read       |
 | No multiple carets, folding, word wrap, code between lines, or editable diff                                                           | A text area has one selection and draws all of its text at one height. No amount of work on this approach adds them                                                     | Read       |
 
-Relay's feedback was right on every point. The font bug is wider than reported, and the 13px shift and the missing fade weren't on its list.
+Relay's feedback was right on every point. The shift and the missing fade weren't on its list, and neither stops at the editor: without Tailwind, 68 of the 146 component demos that could be compared had wrong margins, indents, bullets, text sizes, underlines or fades on our own elements.
 
 ## Decisions
 
@@ -35,7 +35,7 @@ Relay's feedback was right on every point. The font bug is wider than reported, 
 
 | Option                     | Verdict                                                                                                                                                                                                                                                                                                                      |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **CodeMirror 6**           | **Recommended.** MIT, small independent modules, takes colours from CSS variables, works on touch, and Relay's phone app already ships it. Weak spots: no built-in minimap, sticky scroll, indent guides or rulers, and a rougher word diff                                                                                  |
+| **CodeMirror 6**           | **Chosen.** MIT, small independent modules, takes colours from CSS variables, works on touch, and Relay's phone app already ships it. Weak spots: no built-in minimap, sticky scroll, indent guides or rulers, and a rougher word diff                                                                                       |
 | Monaco                     | The most complete, and VS Code's own. [Its README](https://github.com/microsoft/monaco-editor#faq) answers "No" to mobile browsers. Its theme is a JavaScript object of hex colours shared by every editor on the page, and its panels are its own DOM, so it never becomes a Fabricator component: Relay patches both today |
 | `@pierre/diffs` 1.7        | A strong diff viewer that gained an editor this year. The parts of [its docs](https://diffs.com/llms-full.txt) read for this plan mention no folding or language server, and it draws in Shadow DOM. Worth watching                                                                                                          |
 | Our own engine             | What the rich text [Editor](./editor.md) did. For code it means virtual lines, input methods, bidirectional text, selection painting and touch handles on every browser. No product gain over CodeMirror                                                                                                                     |
@@ -45,17 +45,20 @@ This breaks today's "no dependencies" line on the docs page. The precedent is Fu
 
 ### 2. Colours in Relay
 
-- **A (recommended): keep Cursor Dark through the TextMate adapter.** The same Shiki grammars and theme Relay uses now, so the code looks the same the day it moves.
-- **B: Fabricator's `--syntax-*` colours.** One look with chat and diffs, but every file changes colour at the same time as the editor does.
+**Chosen: Fabricator's `--syntax-*` colours**, over keeping Cursor Dark. Code looks the same in the editor, in chat and in diffs, and follows the app's theme. What follows from it:
+
+- The engine's own grammars cover nearly every file, so Shiki loads only for Svelte, Astro, Prisma and fish.
+- The TextMate adapter turns a grammar's scopes into our token kinds. It takes no VS Code themes.
+- The 95% colour gate in phase 1 now protects Relay too: its chat and its editor show the same file side by side.
+- Every file changes colour the day the editor moves, so Relay's step 2 ships with its own before and after.
 
 ### 3. React Native
 
-- **A (recommended): the same engine in a WebView,** packaged as one offline page behind a native component, as [mcp-app.tsx](../../apps/web/registry/native/ui/mcp-app.tsx) and Relay's phone app do. Every feature lands on iOS and Android together.
-- **B: a native text view,** like the rich text Editor's. Better system feel, but iOS only today, and folding, multiple carets, diffs and marks would each be written again per platform.
+**Chosen: the same engine in a WebView,** packaged as one offline page behind a native component, as [mcp-app.tsx](../../apps/web/registry/native/ui/mcp-app.tsx) and Relay's phone app do. Every feature lands on iOS and Android together. A native text view, like the rich text Editor's, has a better system feel, but it's iOS only today, and folding, multiple carets, diffs and marks would each be written again per platform.
 
 ## Evidence
 
-The prototype is in the gitignored `tmp/code-editor-spike` (`node serve.mjs`, then http://127.0.0.1:4391). It has a file, an editable side-by-side diff that shares the file's document, a merge conflict and an agent edit, all with package Buttons, Tabs and Toggles.
+The prototype is in the gitignored `tmp/code-editor-spike` (`node serve.mjs`, then `http://127.0.0.1:4391`). It has a file, an editable side-by-side diff that shares the file's document, a merge conflict and an agent edit, all with package Buttons, Tabs and Toggles.
 
 **Speed.** Median of three rounds in headless Chrome on a busy Mac (load average 34 to 40), typing in the middle of real TSX. CPU is main-thread time per key, background work included. At 50,000 lines the current editor shows no colours; the others do.
 
@@ -82,6 +85,7 @@ Typing in Monaco and in CodeMirror feels the same: both paint within about a fra
 - "Use main", "Use feature/decimals" and "Keep both" are Fabricator Buttons between two lines, and one undo restores the conflict.
 - Changing the theme or a colour role repaints the code through CSS, with no script.
 - Vue through the TextMate adapter shows colours at line 8,500 of 9,000.
+- **The code type carries over.** With `font-mono type-code` on the element around it and `inherit` in the engine theme, it draws Geist Mono Code at 14/24, 15/26 and 16/28, weight 500, with the real italic. Every character of the line tested is within 0.08px of today's editor and of Syntax Highlight, and the caret is on the character. Changing the density on a live page moves all of it, and a project's own `--font-mono` wins.
 
 **Traps it exposed**
 
@@ -134,8 +138,8 @@ file.subscribe(listener) // fits useSyncExternalStore
 
 - **Marks and widgets are React children,** rendered into the engine by portal. Their positions follow edits.
 - **The ref controls it from code:** `focus()`, `reveal({ line, column, endColumn }, { select, align, flash })`, `getViewState()`, `setViewState()`, `run(command)`, and `nextChange()` and `previousChange()` on a diff.
-- **`settings` takes VS Code's meaning for each key:** `fontFamily`, `fontSize`, `fontWeight`, `fontLigatures`, `fontVariations`, `lineHeight`, `tabSize`, `insertSpaces`, `detectIndentation`, `rulers`, `lineHighlight`, `wordWrap`, `accessibilitySupport`, plus `stickyScroll`, `indentGuides`, `whitespace` and `scrollPastEnd`. Unset ones follow the theme.
-- **`highlighter`** swaps the grammars. Default: the engine's own, each language loaded on first use. `createTextMateHighlighter(shiki)` covers Svelte, Astro, Prisma and fish, which the engine lacks, and any VS Code theme.
+- **`settings` takes VS Code's meaning for each key:** `fontFamily`, `fontSize`, `fontWeight`, `fontLigatures`, `fontVariations`, `lineHeight`, `tabSize`, `insertSpaces`, `detectIndentation`, `rulers`, `lineHighlight`, `wordWrap`, `accessibilitySupport`, plus `stickyScroll`, `indentGuides`, `whitespace` and `scrollPastEnd`. Unset ones follow the theme: the type is `font-mono type-code` on the root, which the engine inherits, so its size is never written twice.
+- **`highlighter`** swaps the grammars. Default: the engine's own, each language loaded on first use. `createTextMateHighlighter(shiki)` covers Svelte, Astro, Prisma and fish, which the engine lacks, in the same `--syntax-*` colours.
 - **`extensions`** (web only) passes engine extensions straight in, for Vim keys or live collaboration. It's the one place the engine shows in our API, documented as such.
 
 ### Files
@@ -174,16 +178,15 @@ This is where Fabricator can lead, since it already has Thread, Tool Approval an
 
 Each phase ships by itself and ends with the checks in [COMPONENTS.md](../../COMPONENTS.md) and the area docs.
 
-### 0. Fix what people have now
+### 0. Fix what people have now (done)
 
 A patch release that doesn't wait for the engine.
 
-[code-typography.md](./code-typography.md) is changing the code font and size in the same files, and doesn't cover these bugs. Do the two in one pass or in order. The editor takes its type from those tokens; the prototype drew 13/22.
-
-- [ ] Package fonts: elements inside a `font-mono` element inherit it. A test reads the computed font of a Syntax Highlight token, a File Diff line and a Markdown code block in the built package.
-- [ ] Package base: reset the margin of the package's own `<pre>`, and define `--spacing`. Then check every component with a `<pre>` or a scroll fade in an app that has no Tailwind.
-- [ ] The editor keeps CRLF, and compares with `original` without counting line endings.
-- [ ] No fade on the editor's scroller.
+- [x] Package fonts: elements inside a `font-mono` element inherit it (with the code typography change).
+- [x] Package reset: the package's own elements lose the browser's margins, bullets, heading sizes and link underlines, as Tailwind's preflight does for a page. An app's own elements keep theirs.
+- [x] Package spacing: Fabricator's utilities read the package's `--fab-spacing`. `--spacing` belongs to the app's Tailwind, so defining it would have overridden theirs. The scroll fades are back, and so are the HTML kit's.
+- [x] The editor keeps a file's line endings, and compares with `original` without counting them.
+- [x] No fade on the editor's scroller.
 
 Lost undo waits for phase 1. Saving the browser's history from outside changes is work that phase deletes.
 
@@ -207,7 +210,7 @@ Lost undo waits for phase 1. Saving the browser's history from outside changes i
 
 - [ ] Every key in `settings`, each tested against its VS Code meaning.
 - [ ] Rulers, indent guides, sticky scroll, bracket pair colours, overview marks.
-- [ ] The TextMate adapter, with Svelte, Astro, Prisma and fish in its tests.
+- [ ] The TextMate adapter: scopes to our token kinds, with Svelte, Astro, Prisma and fish in its tests.
 
 ### 4. React Native
 
@@ -233,18 +236,18 @@ Lost undo waits for phase 1. Saving the browser's history from outside changes i
 - The surface tint, find bar and buttons are the app's own, with no hex theme rebuilt when a colour changes.
 - Agent proposals inside the open file, which Monaco has no part for.
 
-| Relay today                                              | Becomes                                                           |
-| -------------------------------------------------------- | ----------------------------------------------------------------- |
-| `ITextModel` in `buffers.ts`, `replaceText`, version ids | `createCodeDocument`, `replaceText`, `isDirty`, `markSaved`       |
-| `monaco/code-editor.tsx`, view states                    | `<CodeEditor document>`, `getViewState`, `setViewState`           |
-| `monaco/diff-editor.tsx`, scratch models, `goToDiff`     | `<CodeEditorDiff>`, `nextChange`, `previousChange`                |
-| `editor-reveal.ts`                                       | `reveal`; the queue for editors that aren't open yet stays        |
-| `conflict-actions.ts` and its CSS                        | `<CodeEditorConflicts>`                                           |
-| `git-gutter*.ts` and their CSS                           | `original`, plus overview marks                                   |
-| `options.ts`, 14 keys                                    | `settings`, one to one                                            |
-| `setup.ts`, `theme.ts`, `language-config.ts`, the worker | `createTextMateHighlighter`, comment rules by language, no worker |
-| Secrets view reading and replacing the model             | The same document                                                 |
-| `apps/mobile/editor/editor.ts`                           | The native Code Editor                                            |
+| Relay today                                              | Becomes                                                     |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| `ITextModel` in `buffers.ts`, `replaceText`, version ids | `createCodeDocument`, `replaceText`, `isDirty`, `markSaved` |
+| `monaco/code-editor.tsx`, view states                    | `<CodeEditor document>`, `getViewState`, `setViewState`     |
+| `monaco/diff-editor.tsx`, scratch models, `goToDiff`     | `<CodeEditorDiff>`, `nextChange`, `previousChange`          |
+| `editor-reveal.ts`                                       | `reveal`; the queue for editors that aren't open yet stays  |
+| `conflict-actions.ts` and its CSS                        | `<CodeEditorConflicts>`                                     |
+| `git-gutter*.ts` and their CSS                           | `original`, plus overview marks                             |
+| `options.ts`, 14 keys                                    | `settings`, one to one                                      |
+| `setup.ts`, `theme.ts`, `language-config.ts`, the worker | Gone: the built-in grammars and `--syntax-*`, no worker     |
+| Secrets view reading and replacing the model             | The same document                                           |
+| `apps/mobile/editor/editor.ts`                           | The native Code Editor                                      |
 
 **Order, each step behind a setting and reversible until the last:**
 
@@ -253,7 +256,7 @@ Lost undo waits for phase 1. Saving the browser's history from outside changes i
 3. Two weeks with it as the default. Then remove Monaco, `@shikijs/monaco` and the worker build. 45 files name Monaco today, tests included; three end-to-end specs select its classes.
 4. After phase 4, the phone.
 
-**What would change for a person:** diffs won't always group lines as VS Code does, because the algorithm differs. Monaco's F1 command list goes unless phase 1's command menu takes its place.
+**What would change for a person:** code takes Fabricator's syntax colours instead of Cursor Dark's. Diffs won't always group lines as VS Code does, because the algorithm differs. Monaco's F1 command list goes unless phase 1's command menu takes its place.
 
 ## Risks
 

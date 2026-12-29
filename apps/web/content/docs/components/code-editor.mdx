@@ -102,6 +102,8 @@ CodeEditor                the code, its language and the caret
 
 `original` is the saved file. Lines that differ from it take a mark beside their number: green for added, blue for changed, red where lines went. `onSave` runs on ⌘S or Ctrl+S; what saving means is up to your app.
 
+The code comes back with the line endings it came with, `\n` or `\r\n`. A file that mixes them takes the one most of its lines have, at the first edit. Line endings alone never mark a line as changed.
+
 <ComponentPreview name="code-editor-save" />
 
 ### Read only

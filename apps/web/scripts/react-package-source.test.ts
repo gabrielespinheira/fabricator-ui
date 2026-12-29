@@ -43,6 +43,18 @@ export const Dialog = ({ className }) => <Button data-slot="dialog" className={c
     ])
   })
 
+  it("marks elements the browser styles, so the reset reaches them", () => {
+    const { content, candidates } = transformPackageSource(
+      "ui/thread.tsx",
+      `const list = <ul id="queue"><li><p className="flex">a</p><p {...props} /><Card /></li></ul>`,
+      new Set(["ui/thread.tsx"])
+    )
+    expect(content).toBe(
+      `const list = <ul className="fab:reset" id="queue"><li><p className={"fab:flex"}>a</p><p {...props} /><Card /></li></ul>`
+    )
+    expect(candidates).toEqual(["fab:flex"])
+  })
+
   it("rewrites a lazy import like any other", () => {
     const result = transformPackageSource(
       "ui/control-color.tsx",

@@ -8,6 +8,7 @@ import {
   type CodeCaret,
   type CodeEdit,
   type CodeLineChange,
+  type CodeLineEnding,
   type CodeSelection,
   findCodeMatches,
   getCodeCaret,
@@ -15,11 +16,14 @@ import {
   getCodeLineChanges,
   getIndentEdit,
   getIndentUnit,
+  getLineEnding,
   getNewlineEdit,
   getNextMatch,
   getToggleCommentEdit,
   highlightCodeLines,
   reuseCodeTokens,
+  toEditedText,
+  toFileText,
 } from "@/registry/bases/__base__/lib/code-editor-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
@@ -158,6 +162,19 @@ type CodeEditorProps = Omit<
   onCaretChange?: (caret: CodeCaret) => void
 }
 
+/**
+ * The text to edit, and the way back to its file's line endings: a text area
+ * turns every one into `\n`, so one key would rewrite a whole Windows file.
+ */
+function useFileText(fileText: string) {
+  const text = React.useMemo(() => toEditedText(fileText), [fileText])
+  const found = React.useMemo(() => getLineEnding(fileText), [fileText])
+  // Down to one line, the file keeps the ending it had.
+  const [ending, setEnding] = React.useState<CodeLineEnding>(found ?? "\n")
+  if (found && found !== ending) setEnding(found)
+  return { text, ending: found ?? ending }
+}
+
 const START: CodeCaret = { line: 1, column: 1, selected: 0 }
 
 function CodeEditor({
@@ -177,7 +194,8 @@ function CodeEditor({
   ...props
 }: CodeEditorProps) {
   const [ownText, setOwnText] = React.useState(defaultValue)
-  const text = value ?? ownText
+  const fileText = value ?? ownText
+  const { text, ending } = useFileText(fileText)
   const language = getCodeLanguage(languageProp, filename) ?? null
   const lines = useCodeLines(text, language)
   const [caret, setCaret] = React.useState(START)
@@ -189,7 +207,8 @@ function CodeEditor({
   const scrollerRef = React.useRef<HTMLDivElement>(null)
   const hasFindRef = React.useRef(false)
 
-  const change = (next: string) => {
+  const change = (edited: string) => {
+    const next = toFileText(edited, ending)
     if (value === undefined) setOwnText(next)
     onValueChange?.(next)
   }
@@ -241,7 +260,7 @@ function CodeEditor({
     scrollerRef,
     change,
     save: () => {
-      onSave?.(text)
+      onSave?.(fileText)
       return onSave !== undefined
     },
     setFocused,
@@ -379,9 +398,14 @@ function CodeEditorContent({
   const hintId = React.useId()
   // Escape hands the next Tab back to the page.
   const isLeavingRef = React.useRef(false)
+  // Another line ending alone is not a change to a line.
+  const saved = React.useMemo(
+    () => (original === undefined ? undefined : toEditedText(original)),
+    [original]
+  )
   const changes = React.useMemo(
-    () => (original === undefined ? null : getCodeLineChanges(original, text)),
-    [original, text]
+    () => (saved === undefined ? null : getCodeLineChanges(saved, text)),
+    [saved, text]
   )
 
   // Keeps the caret in view as it moves. The browser scrolls it in too, but

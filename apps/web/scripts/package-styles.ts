@@ -105,9 +105,16 @@ function utilityImports() {
   ]
 }
 
+// The prefix renames Tailwind's own theme variables, but not where Fabricator's
+// utilities read one, and an app without Tailwind has no `--spacing` of its own.
+const SPACING = "var(--spacing)"
+const PACKAGE_SPACING = `var(--${PACKAGE_CLASS_PREFIX}-spacing)`
+
 /** Minified, with the child variants unwrapped (lib/fast-child-selectors). */
 function minify(css: string) {
-  const { code } = optimize(css, { minify: true })
+  const { code } = optimize(css.replaceAll(SPACING, PACKAGE_SPACING), {
+    minify: true,
+  })
   return postcss([fastChildSelectors()]).process(code, { from: undefined }).css
 }
 
@@ -134,6 +141,26 @@ function scopeRules(rules: CssObject, scope: string): CssObject {
       body,
     ])
   )
+}
+
+/**
+ * The parts of Tailwind's preflight the components are drawn against. An app
+ * without Tailwind has the browser's margins, bullets and underlines instead.
+ */
+const ELEMENT_RESET: Record<string, CssObject> = {
+  "h1, h2, h3, h4, h5, h6": {
+    "font-size": "inherit",
+    "font-weight": "inherit",
+  },
+  a: { color: "inherit", "text-decoration": "inherit" },
+  "ol, ul, menu": { "list-style": "none" },
+  table: { "border-collapse": "collapse" },
+  hr: { height: "0", color: "inherit", "border-top-width": "1px" },
+  "img, svg, video, canvas, iframe": {
+    display: "block",
+    "vertical-align": "middle",
+  },
+  "img, video": { "max-width": "100%", height: "auto" },
 }
 
 /** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
@@ -169,9 +196,17 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             "font-family": PACKAGE_FONT_FAMILY,
             ...TEXT_RENDERING,
             "box-sizing": "border-box",
+            margin: "0",
+            padding: "0",
             border: "0 solid var(--border)",
             "outline-color": "var(--ring)",
           },
+          ...Object.fromEntries(
+            Object.entries(ELEMENT_RESET).map(([elements, rules]) => [
+              `:where(${elements})${scope}`,
+              rules,
+            ])
+          ),
           // A block of code sets its font once: the tokens and lines inside it
           // have classes too, and would each go back to the theme's face.
           [`${code} ${scope}, ${code} :where(code, kbd, samp, pre)`]: {
@@ -183,8 +218,6 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             "font-kerning": "normal",
             "font-optical-sizing": "auto",
             color: "inherit",
-            margin: "0",
-            padding: "0",
             background: "transparent",
           },
           // The rest of the foundations' base styles the page; this one only
