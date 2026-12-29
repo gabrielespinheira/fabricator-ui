@@ -11,7 +11,7 @@
 /* The transcript takes the room above the dock. With no messages and the
      composer centred, it shrinks to the greeting. */
 .cn-thread-viewport {
-  @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none;
+  @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none [&>[data-slot=message-scroller-viewport][data-days]]:scroll-fade-inset-t-(--density-32);
 }
 
 /* One reading column. The rows hold their own gaps. Its bottom padding is the
@@ -32,6 +32,17 @@
      load that fails doesn't move the messages. */
 .cn-thread-history {
   @apply flex min-h-(--density-48) items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* A day over its first message. It sticks while that day's messages pass and
+     the next one covers it, so its strip is the surface, edge to edge. The
+     viewport's fade starts under it. */
+.cn-thread-day {
+  @apply sticky top-0 z-1 -mx-(--density-16) flex h-(--density-32) shrink-0 items-center justify-center bg-(--thread-surface) not-first:mt-(--density-16) in-data-[size=sm]:-mx-(--density-12);
+}
+
+.cn-thread-day-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The jump to the end floats just above the composer. */
@@ -104,6 +115,44 @@
 /* Edit in place takes the bubble's width and more. */
 .cn-thread-editor {
   @apply w-full;
+}
+
+/* What rewinding drops, said before it does. */
+.cn-thread-editor-note {
+  @apply ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-warning-text;
+}
+
+/* The app's own line or card between turns. */
+.cn-thread-notice {
+  @apply min-w-0;
+}
+
+/* Which model wrote it, as quiet as the actions beside it. */
+.cn-thread-model {
+  @apply truncate ps-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-thread-author-mark {
+  @apply size-(--density-24);
+}
+
+/* A plan that waits for approval reads in place and scrolls once it's long. */
+.cn-thread-plan {
+  @apply max-h-80 min-w-0 overflow-y-auto rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+/* A word or two over a question, such as "Database". */
+.cn-thread-question-header {
+  @apply block text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+/* What an option looks like, over its words. */
+.cn-thread-question-pictured {
+  @apply flex flex-col gap-(--density-6) py-(--density-2);
+}
+
+.cn-thread-question-preview {
+  @apply aspect-video w-40 rounded-(--radius-control) bg-muted object-cover;
 }
 
 /* A group chat names each agent once per run of their replies. */
@@ -197,6 +246,16 @@
 
 .cn-thread-activity-line {
   @apply h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) bg-surface-1 ps-(--density-12) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 transition-colors duration-feedback ease-feedback outline-none [clip-path:inset(-1px_-1px_0)] focus-visible:ring-ring data-popup-open:bg-transparent data-popup-open:ring-transparent [button]:cursor-pointer [button]:hover:bg-surface-2;
+}
+
+/* Between runs, with nothing to say: the room alone. */
+.cn-thread-activity[data-resting] .cn-thread-activity-line {
+  @apply bg-transparent ring-transparent;
+}
+
+/* The app's mark holds a 20px slot, so a live face never moves the words. */
+.cn-thread-activity-mark {
+  @apply size-(--density-20);
 }
 
 /* How far the plan is, as a slice of a 14px ring. */

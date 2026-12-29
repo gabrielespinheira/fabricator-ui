@@ -1,17 +1,27 @@
 import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
+import { GitForkIcon } from "@fabricator-ui/icons-react-native"
 import { Pressable, ScrollView, View } from "react-native"
 
 import { useLocalThread } from "@/registry/fabricator/shared/hooks/use-local-thread"
+import { getBotFaceActivity } from "@/registry/fabricator/shared/lib/bot-face-session"
 import {
   applyChainEvent,
   type ChainEvent,
   type ChainRun,
+  type ChainToolStep,
+  getChainAnswerOutput,
+  isChainRunLive,
 } from "@/registry/fabricator/shared/lib/chain-of-thought-model"
 import {
   askUser,
   defineChatComponent,
 } from "@/registry/fabricator/shared/lib/chat-component-model"
+import type {
+  ThreadController,
+  ThreadMessage,
+  ThreadResponse,
+} from "@/registry/fabricator/shared/lib/thread-model"
 import {
   Artifact,
   ArtifactActions,
@@ -22,14 +32,21 @@ import {
   ArtifactTitle,
   ArtifactVersions,
 } from "@/registry/native/ui/artifact"
+import { Badge } from "@/registry/native/ui/badge"
+import { BotFace } from "@/registry/native/ui/bot-face"
 import { Button } from "@/registry/native/ui/button"
+import type { ChainToolViews } from "@/registry/native/ui/chain-of-thought"
 import type { ChatComponentPropsOf } from "@/registry/native/ui/chat-component"
+import { MessageAction } from "@/registry/native/ui/message-actions"
 import { Text } from "@/registry/native/ui/text"
 import {
   Thread,
+  ThreadActivityRow,
+  type ThreadActivitySection,
   ThreadComposer,
   ThreadEmpty,
   ThreadMessages,
+  type ThreadNotices,
   ThreadPanel,
   ThreadSuggestions,
   ThreadViewport,
@@ -590,6 +607,648 @@ function ComponentsChat() {
   )
 }
 
+// ── What a coding agent asks ────────────────────────────────────────────────
+
+const LIGHT_PICTURE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAALUlEQVR42mN48eINTRHD8LLgP5XASLCAYMgOegtGQBzgD7TRfDCILRgtrrEhANiTZpSHpd+2AAAAAElFTkSuQmCC"
+const BOLD_PICTURE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAL0lEQVR42mNQU9OmKWIYXhZER1+jChoJFhAM2UFvwQiIA/yBNpoPBrEFo8U1NgQAItMZTK/8Wj8AAAAASUVORK5CYII="
+
+type Request = Omit<ChainToolStep, "type" | "status"> &
+  Partial<Pick<ChainToolStep, "status">>
+
+const REQUESTS: readonly Request[] = [
+  {
+    id: "ask",
+    name: "AskUserQuestion",
+    kind: "custom",
+    canSkip: true,
+    questions: [
+      {
+        header: "Storage",
+        prompt: "Where should the drafts live?",
+        options: [
+          {
+            id: "local",
+            label: "On the device",
+            description: "Works offline, stays on one device",
+          },
+          {
+            id: "server",
+            label: "On the server",
+            description: "Follows the person across devices",
+          },
+        ],
+      },
+      {
+        header: "Scope",
+        prompt: "Which fields does a draft keep?",
+        multiple: true,
+        options: [
+          { id: "text", label: "The text" },
+          { id: "files", label: "Attached files" },
+          { id: "model", label: "The model picked" },
+        ],
+      },
+      {
+        header: "Look",
+        prompt: "How should a saved draft look?",
+        options: [
+          {
+            id: "quiet",
+            label: "Quiet",
+            preview: { src: LIGHT_PICTURE, alt: "A light card" },
+          },
+          {
+            id: "bold",
+            label: "Bold",
+            preview: {
+              src: BOLD_PICTURE,
+              alt: "A violet card",
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "plan",
+    name: "ExitPlanMode",
+    kind: "custom",
+    approval: "requested",
+    request: {
+      title: "Go ahead with this plan?",
+      plan: "1. Add a `drafts` table with the text and its files\n2. Save half a second after the last key\n3. Put the draft back when the page opens\n\nNothing changes for a person who never leaves a draft.",
+      scopes: [{ id: "edits", label: "Yes, and accept edits" }],
+    },
+  },
+  {
+    id: "push",
+    name: "Bash",
+    kind: "terminal",
+    input: { command: "bunx drizzle-kit push" },
+    approval: "requested",
+    request: {
+      title: "Run outside the sandbox?",
+      reason:
+        "The migration needs the network, which the sandbox blocks. First time in this project.",
+      risk: "medium",
+      scopes: [
+        { id: "session", label: "In this session" },
+        { id: "project", label: "In this project" },
+      ],
+    },
+  },
+]
+
+function describe(response: ThreadResponse) {
+  if (response.type !== "approval") return "Answered"
+  if (!response.approved) return "Denied"
+  return response.scope ? `Allowed (${response.scope})` : "Allowed"
+}
+
+/** Three questions at once, a plan to go ahead with, and a risky command. */
+function RequestsChat() {
+  const thread = useLocalThread({
+    async run({ update, waitForResponse }) {
+      const said: string[] = []
+      for (const request of REQUESTS) {
+        const step: ChainToolStep = {
+          ...request,
+          type: "tool",
+          status: "pending",
+        }
+        emit(update, { type: "step-start", step })
+        const response = await waitForResponse(request.id)
+        said.push(describe(response))
+        emit(update, {
+          type: "step-end",
+          id: request.id,
+          ...(response.type === "answers"
+            ? {
+                output: getChainAnswerOutput(
+                  step,
+                  response.answers,
+                  response.skipped
+                ),
+              }
+            : {}),
+        })
+      }
+      emit(update, {
+        type: "step-start",
+        step: {
+          id: "answer",
+          type: "message",
+          text: `Drafts are saved. What you told me: ${said.join(", ").toLowerCase()}.`,
+          status: "success",
+        },
+      })
+    },
+  })
+
+  return (
+    <Thread controller={thread}>
+      <ThreadViewport>
+        <ThreadEmpty>
+          <ThreadSuggestions suggestions={["Keep drafts in the composer"]} />
+        </ThreadEmpty>
+        <ThreadMessages />
+      </ThreadViewport>
+      <ThreadComposer />
+    </Thread>
+  )
+}
+
+// ── One line of history ─────────────────────────────────────────────────────
+
+const answered = (text: string): ChainRun => ({
+  status: "success",
+  steps: [{ id: "answer", type: "message", text, status: "success" }],
+})
+
+const canRetry = (message: ThreadMessage) =>
+  message.role !== "assistant" || message.run.status === "error"
+
+/** Edit rewinds, only a failed reply runs again, and Fork is the app's own. */
+function RewindChat() {
+  const [forked, setForked] = React.useState(false)
+  const thread = useLocalThread({
+    editMode: "rewind",
+    canRetry,
+    initial: {
+      messages: [
+        {
+          id: "q1",
+          role: "user",
+          status: "sent",
+          text: "Which jobs still run on the old queue?",
+        },
+        {
+          id: "a1",
+          role: "assistant",
+          run: answered("Two: `send-receipts` and `sync-inventory`."),
+          meta: { model: "Claude Opus 5.6", effort: "high" },
+        },
+        {
+          id: "q2",
+          role: "user",
+          status: "sent",
+          text: "Move the receipts one.",
+        },
+        {
+          id: "a2",
+          role: "assistant",
+          run: {
+            status: "error",
+            error: { message: "The agent lost its connection" },
+            steps: [],
+          },
+          meta: { model: "Claude Opus 5.6", effort: "high" },
+        },
+      ],
+    },
+    async run({ update, setMeta }) {
+      setMeta({ model: "Claude Opus 5.6", effort: "high" })
+      await new Promise((resolve) => setTimeout(resolve, 900))
+      update((run, now) =>
+        applyChainEvent(
+          run,
+          {
+            type: "step-start",
+            step: {
+              id: "answer",
+              type: "message",
+              text: "Moved. `send-receipts` now runs on the new queue, and its retries kept their schedule.",
+              status: "success",
+            },
+          },
+          now
+        )
+      )
+    },
+  })
+
+  const renderActions = React.useCallback(
+    (message: ThreadMessage) =>
+      message.role === "assistant" && message.run.status !== "error" ? (
+        <MessageAction label="Fork" onClick={() => setForked(true)}>
+          <GitForkIcon />
+        </MessageAction>
+      ) : null,
+    []
+  )
+  return (
+    <>
+      <Thread
+        controller={thread}
+        renderActions={renderActions}
+        className="h-auto flex-1"
+      />
+      {forked ? (
+        <Text role="status" className="p-2 text-center text-sm">
+          Forked into a new session
+        </Text>
+      ) : null}
+    </>
+  )
+}
+
+// ── The app's own tools and notices ─────────────────────────────────────────
+
+function CheckReport({ step }: { step: ChainToolStep }) {
+  const { checks } = step.output as {
+    checks: { name: string; passed: boolean }[]
+  }
+  return (
+    <View className="gap-1.5 rounded-xl bg-muted p-3">
+      {checks.map((check) => (
+        <View
+          key={check.name}
+          className="flex-row items-center justify-between"
+        >
+          <Text className="text-sm text-foreground">{check.name}</Text>
+          <Badge variant={check.passed ? "secondary" : "destructive"}>
+            <Text>{check.passed ? "Passed" : "Failed"}</Text>
+          </Badge>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+function Release({ step }: { step: ChainToolStep }) {
+  const { version, notes } = step.output as { version: string; notes: string }
+  return (
+    <View className="gap-1 rounded-xl border border-border p-4">
+      <Text className="font-medium text-foreground">
+        Version {version} is live
+      </Text>
+      <Text className="text-sm text-muted-foreground">{notes}</Text>
+    </View>
+  )
+}
+
+const TOOLS: ChainToolViews = {
+  run_checks: {
+    view: CheckReport,
+    phrase: () => [
+      "Checked ",
+      { text: "checkout.tsx", href: "https://fabricator.sharphaw.com" },
+      " in three browsers",
+    ],
+  },
+  mcp__releases__publish: { view: Release, isPinned: true },
+}
+
+function ModelSwitch({ message }: { message: ThreadMessage }) {
+  const { from, to } = (message.role === "system" ? message.data : {}) as {
+    from: string
+    to: string
+  }
+  return (
+    <View className="flex-row items-center gap-3">
+      <View className="h-px flex-1 bg-border" />
+      <Text className="text-sm text-muted-foreground">
+        Switched from {from} to {to}
+      </Text>
+      <View className="h-px flex-1 bg-border" />
+    </View>
+  )
+}
+
+const NOTICES: ThreadNotices = { "model-switch": ModelSwitch }
+
+const TOOLS_RUN: ChainRun = {
+  status: "success",
+  startedAt: 0,
+  endedAt: 96_000,
+  steps: [
+    {
+      id: "checks",
+      type: "tool",
+      name: "run_checks",
+      kind: "custom",
+      status: "success",
+      output: {
+        checks: [
+          { name: "Chrome", passed: true },
+          { name: "Safari", passed: true },
+          { name: "Firefox", passed: true },
+        ],
+      },
+    },
+    {
+      id: "publish",
+      type: "tool",
+      name: "mcp__releases__publish",
+      kind: "mcp",
+      server: "releases",
+      status: "success",
+      output: {
+        version: "2.4.1",
+        notes: "Fixes the total that lagged behind the cart.",
+      },
+    },
+    {
+      id: "answer",
+      type: "message",
+      text: "The fix is out. All three browsers pass.",
+      status: "success",
+    },
+  ],
+}
+
+function ToolsChat() {
+  const thread = useLocalThread({
+    initial: {
+      messages: [
+        {
+          id: "s1",
+          role: "system",
+          kind: "model-switch",
+          text: "Switched to Codex",
+          data: { from: "Claude Code", to: "Codex" },
+        },
+        {
+          id: "q1",
+          role: "user",
+          status: "sent",
+          text: "Check the cart fix and ship it.",
+        },
+        { id: "a1", role: "assistant", run: TOOLS_RUN },
+      ],
+    },
+    run() {
+      throw new Error("This example only shows a saved conversation.")
+    },
+  })
+  return <Thread controller={thread} tools={TOOLS} notices={NOTICES} />
+}
+
+// ── Two sessions in one Thread ──────────────────────────────────────────────
+
+const DAY = 86_400_000
+const TOPICS = {
+  uploads: [
+    "Why do large uploads stall?",
+    "Raise the limit to 200 MB.",
+    "Add a progress bar.",
+    "What happens offline?",
+    "Ship it to staff first.",
+  ],
+  billing: [
+    "Which invoices failed last night?",
+    "Send those two again.",
+    "Add the tax id to the receipt.",
+    "Who still pays by transfer?",
+    "Draft a note to them.",
+  ],
+} as const
+type Session = keyof typeof TOPICS
+
+function getMessages(session: Session) {
+  const now = new Date().setHours(9, 0, 0, 0)
+  return TOPICS[session].flatMap((text, index) => {
+    const createdAt = now - (TOPICS[session].length - 1 - index) * DAY * 0.5
+    return [
+      {
+        id: `${session}-q${index}`,
+        role: "user" as const,
+        status: "sent" as const,
+        text,
+        createdAt,
+      },
+      {
+        id: `${session}-a${index}`,
+        role: "assistant" as const,
+        run: answered(
+          "Done. I kept the change small, so it's easy to take back, and the tests that cover it pass. The part to watch is the first hour after it ships: errors there would show in the dashboard under the same name as before."
+        ),
+        createdAt: createdAt + 60_000,
+      },
+    ]
+  })
+}
+
+function SessionThread({ session }: { session: Session }) {
+  const uploads = useSession("uploads")
+  const billing = useSession("billing")
+  return (
+    <Thread
+      controller={session === "uploads" ? uploads : billing}
+      scrollKey={session}
+    >
+      <ThreadViewport>
+        <ThreadMessages groupBy="day" />
+      </ThreadViewport>
+      <ThreadComposer />
+    </Thread>
+  )
+}
+
+function useSession(session: Session) {
+  const [initial] = React.useState(() => ({ messages: getMessages(session) }))
+  return useLocalThread({
+    initial,
+    run({ update }) {
+      update(() => answered("Noted."))
+    },
+  })
+}
+
+/** Each session opens again where it was left, under its days. */
+function SessionsChat() {
+  const [session, setSession] = React.useState<Session>("uploads")
+  return (
+    <>
+      <View className="flex-row gap-2 p-2">
+        {(["uploads", "billing"] as const).map((id) => (
+          <Button
+            key={id}
+            size="sm"
+            variant={id === session ? "secondary" : "ghost"}
+            aria-pressed={id === session}
+            onPress={() => setSession(id)}
+          >
+            {id === "uploads" ? "Uploads" : "Billing"}
+          </Button>
+        ))}
+      </View>
+      <View className="min-h-0 flex-1">
+        <SessionThread session={session} />
+      </View>
+    </>
+  )
+}
+
+// ── The line over the composer, for hours of work ───────────────────────────
+
+const TEST_PLAN = [
+  { id: "1", content: "Read the checkout tests" },
+  { id: "2", content: "Fix the flaky timeout" },
+  { id: "3", content: "Run the suite twice" },
+]
+
+const fixedLater = (text: string): ChainRun => ({
+  status: "success",
+  startedAt: 0,
+  endedAt: 42_000,
+  steps: [
+    {
+      id: "read",
+      type: "tool",
+      name: "Read",
+      kind: "read",
+      input: { file_path: "tests/checkout.test.ts" },
+      status: "success",
+    },
+    { id: "answer", type: "message", text, status: "success" },
+  ],
+})
+
+const SECTIONS: readonly ThreadActivitySection[] = [
+  {
+    id: "goal",
+    title: "Goal",
+    placement: "before",
+    content: (
+      <ThreadActivityRow
+        actions={
+          <Button variant="ghost" size="sm">
+            Edit
+          </Button>
+        }
+      >
+        No flaky checkout tests by Friday
+      </ThreadActivityRow>
+    ),
+  },
+  {
+    id: "limit",
+    title: "Usage",
+    summary: "81% of limit",
+    content: (
+      <ThreadActivityRow
+        actions={
+          <Text className="text-sm text-muted-foreground">Resets at 18:00</Text>
+        }
+      >
+        81% of this week's limit
+      </ThreadActivityRow>
+    ),
+  },
+]
+
+/** What the face acts out: the step that runs, or rest. */
+function getActivity(thread: ThreadController) {
+  const head = thread.messages.at(-1)
+  if (head?.role !== "assistant" || !isChainRunLive(head.run.status)) {
+    return undefined
+  }
+  const step = head.run.steps.findLast((entry) => entry.type !== "plan")
+  return step ? getBotFaceActivity(step) : "thinking"
+}
+
+/** A face acts out the step, and a queued message can steer the reply. */
+function ActivityChat() {
+  const thread = useLocalThread({
+    initial: {
+      messages: [
+        {
+          id: "q1",
+          role: "user",
+          status: "sent",
+          text: "Why does the checkout suite fail on CI?",
+        },
+        {
+          id: "a1",
+          role: "assistant",
+          run: fixedLater(
+            "One test waits for a fixed second, and CI is slower than that. Send me any message and I'll fix it."
+          ),
+        },
+      ],
+    },
+    onSteer: () => {},
+    async run({ update, signal }) {
+      const plan = (done: number) =>
+        emit(update, {
+          type: "step-start",
+          step: {
+            id: "plan",
+            type: "plan",
+            status: done === TEST_PLAN.length ? "success" : "running",
+            entries: TEST_PLAN.map((entry, index) => ({
+              ...entry,
+              status:
+                index < done
+                  ? "completed"
+                  : index === done
+                    ? "in_progress"
+                    : "pending",
+            })),
+          },
+        })
+      const steps = [
+        {
+          name: "Read",
+          kind: "read",
+          input: { file_path: "checkout.test.ts" },
+        },
+        {
+          name: "Edit",
+          kind: "edit",
+          input: { file_path: "checkout.test.ts" },
+        },
+        { name: "Bash", kind: "terminal", input: { command: "bun test" } },
+      ] as const
+      for (const [index, step] of steps.entries()) {
+        plan(index)
+        const id = `step-${index}`
+        emit(update, {
+          type: "step-start",
+          step: { id, type: "tool", ...step },
+        })
+        await wait(4000, signal)
+        emit(update, { type: "step-end", id })
+      }
+      plan(TEST_PLAN.length)
+      emit(update, {
+        type: "step-start",
+        step: {
+          id: "answer",
+          type: "message",
+          text: "Fixed: the test now waits for the order itself. Two clean runs in a row.",
+          status: "success",
+        },
+      })
+    },
+  })
+  return (
+    <Thread controller={thread} chain={{ expectWork: true }}>
+      <ThreadViewport>
+        <ThreadMessages />
+      </ThreadViewport>
+      <ThreadComposer
+        activity={SECTIONS}
+        activityProps={{
+          restingLabel: "Ready to fix it",
+          mark: (
+            <BotFace
+              color="violet"
+              state={getActivity(thread) ?? "idle"}
+              frameRate={20}
+              followPointer={false}
+              style={{ width: "100%", height: "100%" }}
+            />
+          ),
+        }}
+      />
+    </Thread>
+  )
+}
+
 /**
  * A chat normally fills a screen. This demo's page scrolls too, and a list
  * warns when it finds a scrolling parent in its context.
@@ -634,6 +1293,31 @@ function ThreadExample() {
       <Example title="Versions" className="items-stretch">
         <Frame height={480}>
           <BranchesChat />
+        </Frame>
+      </Example>
+      <Example title="Questions, a plan and a risk" className="items-stretch">
+        <Frame height={640}>
+          <RequestsChat />
+        </Frame>
+      </Example>
+      <Example title="Rewind and your own actions" className="items-stretch">
+        <Frame height={560}>
+          <RewindChat />
+        </Frame>
+      </Example>
+      <Example title="Your own tools and notices" className="items-stretch">
+        <Frame height={560}>
+          <ToolsChat />
+        </Frame>
+      </Example>
+      <Example title="Sessions by day" className="items-stretch">
+        <Frame height={560}>
+          <SessionsChat />
+        </Frame>
+      </Example>
+      <Example title="Long work" className="items-stretch">
+        <Frame height={560}>
+          <ActivityChat />
         </Frame>
       </Example>
     </ExampleWrapper>

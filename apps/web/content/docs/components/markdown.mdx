@@ -93,7 +93,7 @@ One part. To change how links or images render, pass `components`; for the parse
 
 ### Tables
 
-GitHub tables, with their column alignment. Wide tables scroll sideways in their own box.
+GitHub tables, with their column alignment. Wide tables scroll sideways in their own box. Copy and Expand show over a table on hover and focus, and always on touch: Copy puts it on the clipboard as Markdown and as cells for a spreadsheet.
 
 <ComponentPreview name="markdown-table" previewClassName="h-auto" />
 
@@ -107,9 +107,58 @@ Pass `streaming` while a model's reply is still arriving. Half-written syntax st
 
 `components.a` replaces the link element, for a router's link or to open external links in a new tab. `components.img` does the same for images.
 
+Pressing an image opens it large. One inside a link stays a link, and `components.img` replaces all of it.
+
 Until an image loads, its place is held at 16:9. Markdown carries no sizes, so a picture of another shape still moves what follows it: give `components.img` the real width and height when you have them.
 
 <ComponentPreview name="markdown-components" />
+
+### Code your app draws
+
+`components.code` maps a language to a component, which gets `code`, `language` and `streaming`. Other languages draw as code. While `streaming` is true the block isn't finished, so show its source until it is.
+
+<ComponentPreview name="markdown-code" previewClassName="h-auto" />
+
+Markdown ships no diagram or math library. For Mermaid, install it and pass the component; every [Thread](/docs/components/thread) reply takes it through `markdownComponents`:
+
+```tsx
+"use client"
+
+function MermaidBlock({ code, streaming }: MarkdownCodeProps) {
+  const id = `mermaid-${React.useId().replace(/\W/g, "")}`
+  const [svg, setSvg] = React.useState<string>()
+
+  React.useEffect(() => {
+    if (streaming) return
+    let isCurrent = true
+    import("mermaid")
+      .then(({ default: mermaid }) => {
+        mermaid.initialize({ startOnLoad: false, securityLevel: "strict" })
+        return mermaid.render(id, code)
+      })
+      .then(
+        (drawn) => isCurrent && setSvg(drawn.svg),
+        () => isCurrent && setSvg(undefined)
+      )
+    return () => {
+      isCurrent = false
+    }
+  }, [code, id, streaming])
+
+  if (!svg) return <SyntaxHighlight code={code} language="mermaid" />
+  return (
+    <div
+      role="img"
+      aria-label="Diagram"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  )
+}
+
+const components = { code: { mermaid: MermaidBlock } }
+```
+
+For formulas in a `math` block, use KaTeX's `renderToString(code, { displayMode: true, throwOnError: false })` the same way. Keep Mermaid's `securityLevel` strict and KaTeX's `trust` off: a model's reply is text you didn't write.
 
 ### Citations
 
@@ -175,11 +224,13 @@ All other props go to the root `<div>`.
 | ---------------- | ----------------------------------------------- | ----------- |
 | `children`       | `string`                                        | required    |
 | `size`           | `"sm" \| "default" \| "lg"`                     | `"default"` |
-| `components`     | `{ a?, img?, cite?, mention?: ComponentType }`  | -           |
+| `components`     | `MarkdownComponents`                            | -           |
 | `mentions`       | `string[]`                                      | -           |
 | `isKnownMention` | `(label: string, { code: boolean }) => boolean` | -           |
 | `syntax`         | `MarkdownSyntax[]`                              | -           |
 | `streaming`      | `boolean`                                       | `false`     |
+
+`components` takes `a`, `img`, `cite`, `mention` and `code`, a map from a language to its component.
 
 `components.mention` receives `label` (as written), `sigil` (none for inline code), `code` and the label as `children`.
 
@@ -188,5 +239,6 @@ All other props go to the root `<div>`.
 - It renders semantic HTML: headings, lists, `blockquote`, `pre`, `table` with a header row, so screen readers navigate it as a document.
 - Task checkboxes are disabled inputs labelled "Done" or "Not done".
 - Images take their alt text from the Markdown; write it there.
+- An image is a button that says it opens larger, and the larger view is a dialog that Escape closes. Copy table and Expand table are buttons after the table's text.
 - Links keep their own text; a link with no text reads its address.
 - While `streaming`, the root carries `aria-busy`, so screen readers wait for the finished reply. The stall dot is hidden from them. Under reduced motion the words appear without the fade, and the dot appears without fading or breathing.

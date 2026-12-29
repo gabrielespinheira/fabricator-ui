@@ -257,7 +257,7 @@ type SyntaxHighlightCopyProps = Omit<
   React.ComponentProps<typeof Button>,
   "children" | "variant" | "size"
 > & {
-  /** What to copy. The code, by default. */
+  /** What to copy. The code, by default; needed outside SyntaxHighlight. */
   value?: string
   /** Called once the text is on the clipboard. */
   onCopied?: (value: string) => void
@@ -292,13 +292,14 @@ function SyntaxHighlightCopy({
   onPress,
   ...props
 }: SyntaxHighlightCopyProps) {
-  const { code, variant, setHasCornerCopy } = useSyntaxHighlight()
+  const highlight = React.use(SyntaxHighlightContext)
+  const setHasCornerCopy = highlight?.setHasCornerCopy
   const isInHeader = React.use(SyntaxHighlightHeaderContext)
-  const isCorner = variant === "well" && !isInHeader
+  const isCorner = highlight?.variant === "well" && !isInHeader
   const [isCopied, setIsCopied] = React.useState(false)
 
   React.useEffect(() => {
-    if (!isCorner) return
+    if (!isCorner || !setHasCornerCopy) return
     setHasCornerCopy(true)
     return () => setHasCornerCopy(false)
   }, [isCorner, setHasCornerCopy])
@@ -310,7 +311,7 @@ function SyntaxHighlightCopy({
   }, [isCopied])
 
   async function copy() {
-    const text = value ?? code
+    const text = value ?? highlight?.code ?? ""
     await Clipboard.setStringAsync(text)
     setIsCopied(true)
     AccessibilityInfo.announceForAccessibility("Copied to clipboard")

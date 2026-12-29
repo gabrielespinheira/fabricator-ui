@@ -877,6 +877,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chain-of-thought-errors",
       filePath: "examples/base/chain-of-thought-errors.tsx",
     },
+    "chain-of-thought-faces": {
+      name: "chain-of-thought-faces",
+      filePath: "examples/base/chain-of-thought-faces.tsx",
+    },
     "chain-of-thought-interleaved": {
       name: "chain-of-thought-interleaved",
       filePath: "examples/base/chain-of-thought-interleaved.tsx",
@@ -884,6 +888,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "chain-of-thought-plan-approval": {
       name: "chain-of-thought-plan-approval",
       filePath: "examples/base/chain-of-thought-plan-approval.tsx",
+    },
+    "chain-of-thought-results": {
+      name: "chain-of-thought-results",
+      filePath: "examples/base/chain-of-thought-results.tsx",
     },
     "chain-of-thought-sources": {
       name: "chain-of-thought-sources",
@@ -904,6 +912,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "chat-component-demo": {
       name: "chat-component-demo",
       filePath: "examples/base/chat-component-demo.tsx",
+    },
+    "chat-input-accept": {
+      name: "chat-input-accept",
+      filePath: "examples/base/chat-input-accept.tsx",
     },
     "chat-input-agent": {
       name: "chat-input-agent",
@@ -2141,6 +2153,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "loader-compare",
       filePath: "examples/base/loader-compare.tsx",
     },
+    "markdown-code": {
+      name: "markdown-code",
+      filePath: "examples/base/markdown-code.tsx",
+    },
     "markdown-components": {
       name: "markdown-components",
       filePath: "examples/base/markdown-components.tsx",
@@ -3337,6 +3353,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "theme-toggle-position",
       filePath: "examples/base/theme-toggle-position.tsx",
     },
+    "thread-actions": {
+      name: "thread-actions",
+      filePath: "examples/base/thread-actions.tsx",
+    },
+    "thread-activity": {
+      name: "thread-activity",
+      filePath: "examples/base/thread-activity.tsx",
+    },
     "thread-agent": {
       name: "thread-agent",
       filePath: "examples/base/thread-agent.tsx",
@@ -3361,6 +3385,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "thread-composition",
       filePath: "examples/base/thread-composition.tsx",
     },
+    "thread-days": {
+      name: "thread-days",
+      filePath: "examples/base/thread-days.tsx",
+    },
     "thread-demo": {
       name: "thread-demo",
       filePath: "examples/base/thread-demo.tsx",
@@ -3376,6 +3404,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "thread-queue": {
       name: "thread-queue",
       filePath: "examples/base/thread-queue.tsx",
+    },
+    "thread-requests": {
+      name: "thread-requests",
+      filePath: "examples/base/thread-requests.tsx",
+    },
+    "thread-tools": {
+      name: "thread-tools",
+      filePath: "examples/base/thread-tools.tsx",
     },
     "time-input-24-hour": {
       name: "time-input-24-hour",
@@ -4572,6 +4608,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/chain-of-thought-errors.tsx",
     },
+    "chain-of-thought-faces": {
+      name: "chain-of-thought-faces",
+      filePath:
+        "examples/__styles__/base-fabricator/chain-of-thought-faces.tsx",
+    },
     "chain-of-thought-interleaved": {
       name: "chain-of-thought-interleaved",
       filePath:
@@ -4581,6 +4622,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chain-of-thought-plan-approval",
       filePath:
         "examples/__styles__/base-fabricator/chain-of-thought-plan-approval.tsx",
+    },
+    "chain-of-thought-results": {
+      name: "chain-of-thought-results",
+      filePath:
+        "examples/__styles__/base-fabricator/chain-of-thought-results.tsx",
     },
     "chain-of-thought-sources": {
       name: "chain-of-thought-sources",
@@ -4605,6 +4651,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "chat-component-demo": {
       name: "chat-component-demo",
       filePath: "examples/__styles__/base-fabricator/chat-component-demo.tsx",
+    },
+    "chat-input-accept": {
+      name: "chat-input-accept",
+      filePath: "examples/__styles__/base-fabricator/chat-input-accept.tsx",
     },
     "chat-input-agent": {
       name: "chat-input-agent",
@@ -5886,6 +5936,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "loader-compare",
       filePath: "examples/__styles__/base-fabricator/loader-compare.tsx",
     },
+    "markdown-code": {
+      name: "markdown-code",
+      filePath: "examples/__styles__/base-fabricator/markdown-code.tsx",
+    },
     "markdown-components": {
       name: "markdown-components",
       filePath: "examples/__styles__/base-fabricator/markdown-components.tsx",
@@ -7139,6 +7193,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "theme-toggle-position",
       filePath: "examples/__styles__/base-fabricator/theme-toggle-position.tsx",
     },
+    "thread-actions": {
+      name: "thread-actions",
+      filePath: "examples/__styles__/base-fabricator/thread-actions.tsx",
+    },
+    "thread-activity": {
+      name: "thread-activity",
+      filePath: "examples/__styles__/base-fabricator/thread-activity.tsx",
+    },
     "thread-agent": {
       name: "thread-agent",
       filePath: "examples/__styles__/base-fabricator/thread-agent.tsx",
@@ -7165,6 +7227,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "thread-composition",
       filePath: "examples/__styles__/base-fabricator/thread-composition.tsx",
     },
+    "thread-days": {
+      name: "thread-days",
+      filePath: "examples/__styles__/base-fabricator/thread-days.tsx",
+    },
     "thread-demo": {
       name: "thread-demo",
       filePath: "examples/__styles__/base-fabricator/thread-demo.tsx",
@@ -7180,6 +7246,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "thread-queue": {
       name: "thread-queue",
       filePath: "examples/__styles__/base-fabricator/thread-queue.tsx",
+    },
+    "thread-requests": {
+      name: "thread-requests",
+      filePath: "examples/__styles__/base-fabricator/thread-requests.tsx",
+    },
+    "thread-tools": {
+      name: "thread-tools",
+      filePath: "examples/__styles__/base-fabricator/thread-tools.tsx",
     },
     "time-input-24-hour": {
       name: "time-input-24-hour",

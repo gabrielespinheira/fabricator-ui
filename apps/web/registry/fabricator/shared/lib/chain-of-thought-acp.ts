@@ -20,6 +20,7 @@ import {
 import type { CitationSource } from "./citation-model"
 import type { TodoItem } from "./todo-list-model"
 import type { ToolCallKind } from "./tool-call-model"
+import { getExitCode, toToolContent } from "./tool-content-model"
 
 /** A `session/update` notification's `update`. */
 type AcpUpdate = { sessionUpdate: string } & Record<string, unknown>
@@ -201,6 +202,7 @@ function addSource(
 function readToolContent(content: unknown) {
   const diffs: ChainDiff[] = []
   const texts: string[] = []
+  const blocks: unknown[] = []
   for (const item of asArray(content)) {
     const record = asRecord(item)
     if (!record) continue
@@ -218,11 +220,16 @@ function readToolContent(content: unknown) {
         })
       }
     } else if (record.type === "content") {
+      blocks.push(record.content)
       const text = getBlockText(record.content)
       if (text !== undefined) texts.push(text)
     }
   }
-  return { diffs, text: texts.length > 0 ? texts.join("\n") : undefined }
+  return {
+    diffs,
+    text: texts.length > 0 ? texts.join("\n") : undefined,
+    blocks: toToolContent(blocks),
+  }
 }
 
 function readToolFields(update: Record<string, unknown>, options: AcpOptions) {
@@ -233,7 +240,12 @@ function readToolFields(update: Record<string, unknown>, options: AcpOptions) {
   const status = asString(update.status)
     ? ACP_STATUSES[asString(update.status)!]
     : undefined
-  const { diffs, text } = readToolContent(update.content)
+  const { diffs, text, blocks } = readToolContent(update.content)
+  // Agents that run the command themselves report its end beside the update.
+  const exitCode =
+    getExitCode(update.rawOutput) ??
+    getExitCode(asRecord(update._meta)?.terminal_exit)
+  const plan = asString(asRecord(update.rawInput)?.plan)
   const locations = asArray(update.locations)
     .map((location) => asString(asRecord(location)?.path))
     .filter((path): path is string => path !== undefined)
@@ -244,6 +256,9 @@ function readToolFields(update: Record<string, unknown>, options: AcpOptions) {
   if (update.rawInput !== undefined) patch.input = update.rawInput
   if (text !== undefined) patch.output = text
   else if (update.rawOutput !== undefined) patch.output = update.rawOutput
+  if (blocks) patch.content = blocks
+  if (exitCode !== undefined) patch.exitCode = exitCode
+  if (plan && update.kind === "switch_mode") patch.request = { plan }
   if (diffs.length > 0) patch.diffs = diffs
   if (locations.length > 0) patch.locations = locations
   if (status === "error" && text !== undefined) patch.error = text
@@ -373,12 +388,24 @@ function applyAcpPermission(
       options
     )
   }
+  const step = findStep(next.steps, id)
   return applyChainEvent(
     next,
     {
       type: "step-update",
       id,
-      patch: { approval: "requested", status: "pending" },
+      patch: {
+        approval: "requested",
+        status: "pending",
+        request: {
+          ...(step?.type === "tool" ? step.request : undefined),
+          // The answer is one of the agent's options, and carries no words.
+          takesNote: false,
+          scopes: request.options
+            .filter((option) => option.kind === "allow_always")
+            .map((option) => ({ id: option.optionId, label: option.name })),
+        },
+      },
     },
     now
   )

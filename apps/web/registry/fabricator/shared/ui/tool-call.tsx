@@ -18,6 +18,11 @@ import {
   isAgentStatusSettled,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
+  getAnsiLines,
+  hasAnsi,
+  stripAnsi,
+} from "@/registry/bases/__base__/lib/ansi-model"
+import {
   getToolCallArguments,
   getToolCallGroupSummary,
   getToolCallGroupWindow,
@@ -341,6 +346,11 @@ function ToolCall({
 }
 
 type ToolCallHeaderProps = React.ComponentProps<"div"> & {
+  /**
+   * The words hold links of their own, so the fold's button lies under them
+   * instead of around them. This names it.
+   */
+  linkedLabel?: string
   /** Buttons after the row, outside its fold button. */
   actions?: React.ReactNode
 }
@@ -350,12 +360,14 @@ type ToolCallHeaderProps = React.ComponentProps<"div"> & {
  * and its chevron follows them. Stop comes after it while the call runs.
  */
 function ToolCallHeader({
+  linkedLabel,
   actions,
   className,
   children,
   ...props
 }: ToolCallHeaderProps) {
   const { status, isCollapsible, onStop } = useToolCall()
+  const { isOpen } = useAgentDisclosure()
   const isRunning = status === "running" || status === "pending"
   return (
     <div
@@ -364,7 +376,20 @@ function ToolCallHeader({
       className={cn("cn-tool-call-header flex min-w-0 items-center", className)}
       {...props}
     >
-      {isCollapsible ? (
+      {isCollapsible && linkedLabel !== undefined ? (
+        <div className="cn-agent-line cn-tool-call-trigger cn-tool-call-linked relative flex min-w-0 items-center">
+          <AgentDisclosureTrigger
+            aria-label={linkedLabel}
+            className="cn-tool-call-linked-trigger absolute inset-0"
+          />
+          {children}
+          <AgentDisclosureChevron
+            direction="end"
+            data-open={isOpen ? "" : undefined}
+            className="cn-tool-call-linked-chevron"
+          />
+        </div>
+      ) : isCollapsible ? (
         <AgentDisclosureTrigger className="cn-agent-line cn-tool-call-trigger">
           {children}
           <AgentDisclosureChevron direction="end" />
@@ -839,8 +864,17 @@ function ToolCallOutput({
   const [isExpanded, setIsExpanded] = React.useState(false)
   const contentRef = React.useRef<HTMLPreElement>(null)
   const isFollowingRef = React.useRef(true)
-  const tail = getToolOutputTail(output, isExpanded ? undefined : maxLines)
-  const isEmpty = output.trim() === ""
+  // A terminal's own colours win over the ones Bash would give its words.
+  const terminal = React.useMemo(
+    () =>
+      hasAnsi(output)
+        ? { text: stripAnsi(output), lines: getAnsiLines(output) }
+        : undefined,
+    [output]
+  )
+  const text = terminal?.text ?? output
+  const tail = getToolOutputTail(text, isExpanded ? undefined : maxLines)
+  const isEmpty = text.trim() === ""
   React.useLayoutEffect(() => {
     const content = contentRef.current
     if (!content || !isFollowingRef.current) return
@@ -862,7 +896,16 @@ function ToolCallOutput({
           <span className="motion-shimmer">Waiting for output</span>
         </p>
       ) : (
-        <SyntaxHighlight variant="well" code={tail.text} language={language}>
+        <SyntaxHighlight
+          variant="well"
+          code={tail.text}
+          tokenizedLines={
+            tail.hiddenLines > 0
+              ? terminal?.lines.slice(tail.hiddenLines)
+              : terminal?.lines
+          }
+          language={language}
+        >
           <SyntaxHighlightContent
             ref={contentRef}
             role="log"
@@ -880,7 +923,7 @@ function ToolCallOutput({
                 8
             }}
           />
-          <SyntaxHighlightCopy value={output} aria-label="Copy output" />
+          <SyntaxHighlightCopy value={text} aria-label="Copy output" />
         </SyntaxHighlight>
       )}
       {tail.hiddenLines > 0 ? (

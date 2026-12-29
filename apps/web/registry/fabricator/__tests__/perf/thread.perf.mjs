@@ -1,5 +1,6 @@
-// Thread: 200 turns with folded chains, then a reply streaming at 60 tokens
-// a second while the person types the next question. No task on the main
+// Thread: 1,000 turns with folded chains, then a reply streaming at 60 tokens
+// a second while the person types the next question, and the same with one
+// reply that has 2,000 steps behind it. No task on the main
 // thread runs past a frame, no earlier turn renders, and a keystroke reaches
 // the screen as fast as it does in an empty thread doing the same.
 export const stylesheet = true
@@ -133,6 +134,7 @@ async function typeWhileStreaming(
 export async function run(session) {
   await typeWhileStreaming(session, "empty")
   await typeWhileStreaming(session, "long")
+  await typeWhileStreaming(session, "steps")
 }
 
 // Elements restyled each time a token or a key changes the page. A rule that
@@ -147,18 +149,24 @@ export function check(results) {
       failures.push(`${name} restyles ${perPass} elements at a time`)
   }
   const empty = results["empty: type while a reply streams"]
-  const long = results["long: type while a reply streams"]
-  if (long.longTasks > 0)
-    failures.push(
-      `${long.longTasks} main-thread tasks ran over 16 ms in a 200-turn thread, the longest ${long.longestTaskMs} ms`
-    )
-  if (long.earlierRenders > 0)
-    failures.push(
-      `earlier turns rendered ${long.earlierRenders} times while a reply streamed`
-    )
-  if (long.keyMeanMs > empty.keyMeanMs * 1.1)
-    failures.push(
-      `a keystroke takes ${long.keyMeanMs} ms to reach the screen in a 200-turn thread, ${empty.keyMeanMs} ms in an empty one`
-    )
+  for (const [scene, where] of [
+    ["long", "in a 1,000-turn thread"],
+    ["steps", "after 2,000 steps"],
+  ]) {
+    const { longTasks, longestTaskMs, earlierRenders, keyMeanMs } =
+      results[`${scene}: type while a reply streams`]
+    if (longTasks > 0)
+      failures.push(
+        `${longTasks} main-thread tasks ran over 16 ms ${where}, the longest ${longestTaskMs} ms`
+      )
+    if (earlierRenders > 0)
+      failures.push(
+        `earlier turns rendered ${earlierRenders} times ${where} while a reply streamed`
+      )
+    if (keyMeanMs > empty.keyMeanMs * 1.1)
+      failures.push(
+        `a keystroke takes ${keyMeanMs} ms to reach the screen ${where}, ${empty.keyMeanMs} ms in an empty thread`
+      )
+  }
   return failures
 }

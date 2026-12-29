@@ -103,7 +103,11 @@ Type `snapshot` as `BotFaceSessionSnapshot`, exported from the hook:
 | `pendingPermissions` | Number of unresolved requests requiring manual approval                                              |
 | `pendingQuestions`   | Number of unresolved questions requiring an answer                                                   |
 
-Terminal outcomes clear obsolete blockers. During a run, permissions take priority over questions, which take priority over activity. Only explicit successful run completion produces a brief `happy` expression. Lower revisions are ignored, and duplicate completion updates do not replay it. Assign revisions at the session boundary and discard events belonging to older runs there.
+Terminal outcomes clear obsolete blockers. During a run, permissions take priority over questions, which take priority over activity. Only explicit successful run completion produces a brief `happy` expression. Lower revisions are ignored, and duplicate completion updates do not replay it. `revision` is optional: without it, a snapshot counts as new when its facts differ. A `paused` run sleeps. Assign revisions at the session boundary and discard events belonging to older runs there.
+
+`getBotFaceActivity(step)` gives the activity for a step of a [Chain of Thought](/docs/components/chain-of-thought) run: a read is `reading`, a search `searching`, an edit or the answer `writing`.
+
+The models (`bot-face-model`, `bot-face-motion` and `bot-face-session`) import neither React nor CSS, so a server can compute a face's state.
 
 With the AI SDK, map `submitted` to thinking and `streaming` to writing, and a running tool call to what it does: searching, reading or working. Use listening and speaking only for real microphone and playback activity. Count current tool parts in `approval-requested` only when `part.approval.isAutomatic` is false or absent. Do not count historical tool parts, automatically resolved approvals or already answered requests. Transport `ready` does not prove a successful run; use the application's explicit lifecycle outcome. The adapter keeps transport I/O and external validation in the application.
 
@@ -187,6 +191,8 @@ The eyes move first, the head follows them, and the body settles last. Every par
 
 `followPointer={false}` keeps idle motion and blinking while disabling pointer and touch tracking. `blink={false}` keeps the eyes open. `gaze={{ x: 0.6, y: -0.2 }}` controls the direction, with both axes normalized to -1…1 and clamped to an ellipse. `animated={false}`, Reduce Motion and the Fabricator motion-off or instant setting show a still version of the selected state, with its mark and no blinking, and gestures do nothing. Every state stays readable without motion.
 
+`frameRate={20}` draws a face that is on screen for hours 20 times a second instead of on every frame. A press, a gesture or a pointer it follows gets every frame, and faces with the same rate draw together.
+
 ```tsx
 <BotFace color="info" shape="pill" eyes="dots" blink={false} />
 <BotFace color="primary" gaze={{ x: 0.6, y: -0.2 }} />
@@ -207,6 +213,7 @@ The eyes move first, the head follows them, and the body settles last. Every par
 | `blink`         | `boolean`                                            | `true`                          |
 | `followPointer` | `boolean`                                            | `true`                          |
 | `gaze`          | `{ x: number; y: number }`                           | Idle or pointer/touch direction |
+| `frameRate`     | `number`                                             | The display's                   |
 | `voiceLevel`    | `() => number`                                       | A made-up voice while speaking  |
 | `actionsRef`    | `React.Ref<BotFaceActions>`                          |                                 |
 

@@ -276,3 +276,122 @@
 .cn-tool-call-details {
   @apply gap-x-(--density-6);
 }
+
+/* A mark before the words, such as an agent's face. */
+.cn-tool-call-title-row {
+  @apply gap-(--density-6);
+}
+
+/* A link in an app's own words for its tool. */
+.cn-tool-call-link {
+  @apply text-foreground underline;
+}
+
+/* MARK: Results */
+
+/* A result in its parts, on the same well as terminal output. */
+.cn-tool-result {
+  @apply gap-(--density-8);
+}
+
+.cn-tool-result-data {
+  @apply corner-curve overflow-hidden rounded-(--radius-surface) bg-muted;
+}
+
+/* A long or a wide table scrolls inside the well. */
+.cn-tool-result-scroll {
+  @apply max-h-80;
+}
+
+.cn-tool-result-table {
+  @apply min-w-full;
+}
+
+/* The last column ends before Copy, in the well's corner. */
+.cn-tool-result-column {
+  @apply data-[last=true]:pe-(--density-28);
+}
+
+.cn-tool-result-head {
+  @apply max-w-80 px-(--density-12) py-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground data-[numeric=true]:text-right;
+}
+
+.cn-tool-result-row {
+  @apply border-t border-border/50;
+}
+
+.cn-tool-result-cell {
+  @apply max-w-80 px-(--density-12) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground tabular-nums data-[numeric=true]:text-right;
+}
+
+.cn-tool-result-hidden {
+  @apply border-t border-border/50 px-(--density-12) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-tool-result-rows {
+  @apply gap-(--density-8) px-(--density-12) py-(--density-10) pe-(--density-40);
+}
+
+.cn-tool-result-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+/* The tree, for data too deep to lay out: keys in the code face, each branch
+     a step in. */
+.cn-tool-result-tree {
+  @apply max-h-80 px-(--density-12) py-(--density-8);
+}
+
+.cn-tool-result-node {
+  @apply min-h-(--density-32) gap-(--density-8);
+}
+
+.cn-tool-result-node-text {
+  @apply shrink font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+}
+
+.cn-tool-result-branch {
+  @apply active:opacity-70;
+}
+
+.cn-tool-result-key {
+  @apply text-syntax-property;
+}
+
+.cn-tool-result-value {
+  @apply text-foreground data-[kind=list]:text-muted-foreground data-[kind=null]:text-muted-foreground data-[kind=object]:text-muted-foreground;
+}
+
+.cn-tool-result-toggle {
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+}
+
+.cn-tool-result-children {
+  @apply ms-(--density-4) border-s border-border ps-(--density-12);
+}
+
+.cn-tool-result-more {
+  @apply -ms-(--density-8);
+}
+
+/* Copy keeps to the well's corner, over room the rows leave for it. */
+.cn-tool-result-copy {
+  @apply end-(--density-4) top-(--density-4) bg-muted;
+}
+
+/* A picture from a tool, like one the agent made. */
+.cn-tool-result-image {
+  @apply w-full max-w-80;
+}
+
+.cn-tool-result-resource {
+  @apply gap-(--density-4);
+}
+
+.cn-tool-result-name {
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+}
+
+.cn-tool-result-link {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary-text underline;
+}

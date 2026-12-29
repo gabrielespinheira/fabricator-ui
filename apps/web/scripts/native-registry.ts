@@ -88,6 +88,8 @@ const SHARED_LIB_FILES = [
   "device-model",
   "agent-status-model",
   "tool-call-model",
+  "ansi-model",
+  "tool-content-model",
   "reasoning-model",
   "chat-component-model",
   "mcp-app-model",

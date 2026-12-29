@@ -385,7 +385,7 @@ const EditorBlockElement = React.memo(function EditorBlockElement({
         data-slot="editor-void"
         className="cn-editor-void"
       >
-        <MarkdownBlock block={block} />
+        <MarkdownBlock block={block} isStatic />
       </div>
     )
   }
@@ -1257,7 +1257,7 @@ function EditorTableBlock({ block }: { block: EditorBlock }) {
               if (!readOnly) setEditingTableId(block.id)
             }}
           >
-            <MarkdownBlock block={block} />
+            <MarkdownBlock block={block} isStatic />
           </div>
           {readOnly ? null : (
             <button

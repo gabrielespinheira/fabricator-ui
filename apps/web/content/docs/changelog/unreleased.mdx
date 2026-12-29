@@ -1,0 +1,59 @@
+---
+title: Unreleased
+description: Thread takes on whole agent sessions, with your own actions, results and notices, questions with several answers, plans to approve, and a composer that keeps what it couldn't send.
+new: []
+updated:
+  - bot-face
+  - chain-of-thought
+  - chat-input
+  - markdown
+  - thread
+  - tool-approval
+  - tool-call
+---
+
+Thread, Chat Input and the parts they stand on now cover an agent that works for hours: what it asks, what its tools return, and what happens when something fails. Everything is on the web and React Native, and nothing you have changes unless you ask for it.
+
+## Updated components
+
+### Thread
+
+- **Your own actions.** `renderActions` adds buttons beside Copy, such as Fork. `canRetry` and `canEdit` say which messages they're for, and `editMode="rewind"` drops what follows an edited message, after saying how many. A reply can name its model.
+- **The activity line.** `activityProps` gives it a `mark`, such as a live Bot Face, and a `restingLabel`. A queued message can Steer the running reply.
+- **Real requests.** Several questions at once, with several answers, descriptions, pictures, Skip and an answer in your own words. Approvals carry a reason, a risk and scopes, and a plan waits with Go ahead. ↵ in an empty composer moves to the request; ⌘↵ allows and Esc denies.
+- **Your own results and notices.** `tools` and `notices` draw them with your components. A view that throws shows the plain call.
+- **Bots as authors.** An author can have a `face`, and `chain.resolveAgent` gives sub-agents theirs.
+- **Days and sessions.** `groupBy="day"` labels each day, and `scrollKey` brings a session back where it was left.
+
+See [Thread](/docs/components/thread).
+
+### Chain of Thought
+
+Commands in a row, and calls to one tool, share a line. Terminal output keeps its colours and shows its exit code. MCP results draw as tables, labelled rows or a tree instead of JSON, with their pictures and files. The Claude Agent, Codex, ACP and AI SDK adapters fill all of it. See [Results](/docs/components/chain-of-thought#results).
+
+### Chat Input
+
+`clearOn="accept"` keeps the draft until your server has it. `serializeChatInputParts` and `parseChatInputParts` store a draft with its chips. A command's row can say something other than what it writes (`label`), be found by other words (`keywords`), and with `filter={false}` keep your own order. See [Chat Input](/docs/components/chat-input#send-can-fail).
+
+### Markdown
+
+`components.code` draws a language your way, such as Mermaid. Tables have Copy and Expand, and pressing an image opens it large. See [Markdown](/docs/components/markdown#code-your-app-draws).
+
+### BotFace
+
+`frameRate` slows a face that is on screen for hours, `getBotFaceActivity` reads a chain's step, and `useBotFaceState` works without a `revision`. See [BotFace](/docs/components/bot-face).
+
+### Tool Approval and Tool Call
+
+Tool Approval takes `approveLabel` and `shortcuts`. Tool Call draws ANSI colours, and `linkedLabel` lets its first line hold links.
+
+## Fixes
+
+- The activity line says "Failed" or "Stopped" instead of "Done", and is silent over a reply with nothing to open.
+- A reply that fails before its first step shows the failure and Try again.
+- Thread's composer sends attachments and mentions, and keeps them through the queue, recall and an edit.
+- Typing in Chat Input no longer makes the browser recheck the styles of the whole page.
+- Escape on a command's menu leaves its name as text, so ↵ sends it instead of running it.
+- The command menu says nothing matches only once your search has answered too.
+- `@fab-js/react` draws its corners as squircles, as copied source does. They were rounder than designed.
+- The theme files and the web components you copy type-check under `noUncheckedIndexedAccess`.

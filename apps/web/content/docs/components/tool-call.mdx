@@ -213,9 +213,12 @@ A call starts closed, unless it asks for permission. With `defaultOpen`, it fold
 
 ### ToolCallHeader
 
-| Prop      | Type        | Default |
-| --------- | ----------- | ------- |
-| `actions` | `ReactNode` |         |
+| Prop          | Type        | Default |
+| ------------- | ----------- | ------- |
+| `actions`     | `ReactNode` |         |
+| `linkedLabel` | `boolean`   | `false` |
+
+Set `linkedLabel` when the words hold a link: the link opens, and the rest of the line still folds the call.
 
 The line, as wide as its words. With a `ToolCallContent` it is the fold's button and ends in the chevron. `actions` sit after it, outside the button.
 
@@ -265,6 +268,8 @@ Divs for the body and for the list of nested calls.
 | `maxLines`  | `number`               |                     |
 | `streaming` | `boolean`              | While the call runs |
 | `truncated` | `boolean \| ReactNode` |                     |
+
+ANSI colours show in the look's own colours, other escape codes are dropped, and Copy gives plain text.
 
 ### ToolCallInput
 

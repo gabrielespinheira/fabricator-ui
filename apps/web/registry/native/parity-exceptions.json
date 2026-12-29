@@ -4030,5 +4030,103 @@
     "name": "cn-thread-user-actions-row",
     "reason": "The website floats Copy and Edit over the gap under a message for a pointer; on touch a press gives them their own row.",
     "date": "2026-12-27"
+  },
+  {
+    "item": "markdown-table",
+    "kind": "component",
+    "name": "markdown-table",
+    "reason": "The website's table actions and their dialog, in a file of their own. React Native draws the same Copy and Expand row inside Markdown.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "chain-of-thought",
+    "kind": "placeholder",
+    "name": "cn-chain-of-thought-agent",
+    "reason": "The website wraps an agent's face and name in a span inside the line; React Native puts the face in the tool line's own title row (cn-tool-call-title-row).",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "markdown",
+    "kind": "prop",
+    "name": "isStatic",
+    "reason": "Tells the website's table wrapper to leave out its scroll container and actions. React Native has no such inner part.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "syntax-highlight",
+    "kind": "prop",
+    "name": "html",
+    "reason": "Copy also writes rich text to the web clipboard, for a table pasted into a document. The native clipboard takes one format per copy, so a table is copied as Markdown.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-editor-note",
+    "reason": "On a phone an edit happens in the composer, so the warning takes the place of its \"Editing message\" line.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-question-pictured",
+    "reason": "The website stacks an option's picture over its words in a span; a native choice already stacks its children.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-approval",
+    "kind": "prop",
+    "name": "shortcuts",
+    "reason": "Keyboard shortcuts for a request that has the focus: a phone has no keyboard to press them with.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-call",
+    "kind": "prop",
+    "name": "linkedLabel",
+    "reason": "A link inside the line's own words, beside the button that opens it. On React Native the link is text inside the line with a press of its own, and an accessibility action on it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-call",
+    "kind": "placeholder",
+    "name": "cn-tool-call-linked",
+    "reason": "Holds the website's linked label, which a native line doesn't have.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-call",
+    "kind": "placeholder",
+    "name": "cn-tool-call-linked-chevron",
+    "reason": "Holds the website's linked label, which a native line doesn't have.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-call",
+    "kind": "placeholder",
+    "name": "cn-tool-call-linked-trigger",
+    "reason": "Holds the website's linked label, which a native line doesn't have.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-result",
+    "kind": "placeholder",
+    "name": "cn-markdown-image",
+    "reason": "The website reuses Markdown's picture rule by class; React Native renders MarkdownImage itself.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-result",
+    "kind": "placeholder",
+    "name": "cn-tool-call-arguments",
+    "reason": "The website reuses Tool Call's rows by class; React Native renders its own rows with the same tokens.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "tool-result",
+    "kind": "placeholder",
+    "name": "cn-tool-result-audio",
+    "reason": "The browser plays audio with its own controls. React Native has no player without a dependency, so the file opens in the system's.",
+    "date": "2026-12-29"
   }
 ]

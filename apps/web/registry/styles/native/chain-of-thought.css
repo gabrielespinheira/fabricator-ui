@@ -184,3 +184,17 @@
 .cn-chain-of-thought-link {
   @apply font-medium text-foreground underline;
 }
+
+/* An agent by name: its face a step over the text, so its eyes read. */
+.cn-chain-of-thought-agent-mark {
+  @apply size-(--density-20);
+}
+
+/* Shared by a reply's author: a face fills it, a picture is cut to a round. */
+.cn-agent-mark {
+  @apply size-(--density-20);
+}
+
+.cn-agent-mark-picture {
+  @apply rounded-full;
+}

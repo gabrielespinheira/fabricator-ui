@@ -250,7 +250,7 @@ Before the first event, waiting for approval, done with tools and a failure, don
 
 ### Tools
 
-Reads, a search, a web search, an MCP call, an edit with its diff, a failed command and its rerun. Reads and searches next to each other share one line: "Explored 2 files, 1 search".
+Reads, a search, a web search, an MCP call, an edit with its diff, a failed command and its rerun. Reads and searches next to each other share one line: "Explored 2 files, 1 search". Commands in a row share one too, "Ran 6 commands", and so do calls to one tool, "Called get_issue ×6". A call that failed, asks or still runs keeps its own line.
 
 <ComponentPreview name="chain-of-thought-tools" previewClassName="h-auto" />
 
@@ -277,6 +277,16 @@ Each agent is one row: its name, what it's doing now, and its time. Pressing it 
   name="chain-of-thought-sub-agents"
   previewClassName="h-auto"
 />
+
+`resolveAgent` gives an agent your app knows its name and face:
+
+<ComponentPreview name="chain-of-thought-faces" previewClassName="h-auto" />
+
+### Results
+
+Terminal output keeps its colours, in the look's own, and a code other than 0 follows the line. An MCP result's `data` draws by its shape: a list of like objects is a table, one object is labelled rows, and anything deeper a tree with Copy. Its `content` blocks (text, pictures, audio, files) draw in order.
+
+<ComponentPreview name="chain-of-thought-results" previewClassName="h-auto" />
 
 ### Errors
 
@@ -321,35 +331,40 @@ Reduce Motion stills the shimmer and the fades.
 
 ### ChainOfThought
 
-| Prop                 | Type                            | Default     |
-| -------------------- | ------------------------------- | ----------- |
-| `run`                | `ChainRun`                      |             |
-| `status`             | `AgentStatus`                   | `"success"` |
-| `startedAt`          | `number`                        |             |
-| `endedAt`            | `number`                        |             |
-| `answering`          | `boolean`                       |             |
-| `open`               | `boolean`                       |             |
-| `defaultOpen`        | `boolean`                       | live        |
-| `onOpenChange`       | `(open: boolean) => void`       |             |
-| `collapseOnComplete` | `boolean`                       | `false`     |
-| `collapseOffscreen`  | `boolean`                       | `false`     |
-| `liveEdge`           | `number`                        |             |
-| `keepMounted`        | `boolean`                       | `false`     |
-| `narration`          | `"inside" \| "interleaved"`     | `"inside"`  |
-| `isPinned`           | `(step: ChainStep) => boolean`  |             |
-| `showPinned`         | `boolean`                       | `false`     |
-| `hidePlan`           | `boolean`                       | `false`     |
-| `expectWork`         | `boolean`                       | `false`     |
-| `request`            | `ReactNode`                     |             |
-| `renderStep`         | `(step, render) => ReactNode`   |             |
-| `components`         | `ChatComponentItem[]`           |             |
-| `onApprove`          | `(step: ChainToolStep) => void` |             |
-| `onDeny`             | `(step: ChainToolStep) => void` |             |
-| `onRetry`            | `(step?: ChainStep) => void`    |             |
-| `onEdit`             | `() => void`                    |             |
-| `onStop`             | `() => void`                    |             |
+| Prop                 | Type                                          | Default     |
+| -------------------- | --------------------------------------------- | ----------- |
+| `run`                | `ChainRun`                                    |             |
+| `status`             | `AgentStatus`                                 | `"success"` |
+| `startedAt`          | `number`                                      |             |
+| `endedAt`            | `number`                                      |             |
+| `answering`          | `boolean`                                     |             |
+| `open`               | `boolean`                                     |             |
+| `defaultOpen`        | `boolean`                                     | live        |
+| `onOpenChange`       | `(open: boolean) => void`                     |             |
+| `collapseOnComplete` | `boolean`                                     | `false`     |
+| `collapseOffscreen`  | `boolean`                                     | `false`     |
+| `liveEdge`           | `number`                                      |             |
+| `keepMounted`        | `boolean`                                     | `false`     |
+| `narration`          | `"inside" \| "interleaved"`                   | `"inside"`  |
+| `isPinned`           | `(step: ChainStep) => boolean`                |             |
+| `showPinned`         | `boolean`                                     | `false`     |
+| `hidePlan`           | `boolean`                                     | `false`     |
+| `expectWork`         | `boolean`                                     | `false`     |
+| `request`            | `ReactNode`                                   |             |
+| `renderStep`         | `(step, render) => ReactNode`                 |             |
+| `components`         | `ChatComponentItem[]`                         |             |
+| `tools`              | `Record<string, ChainToolView>`               |             |
+| `resolveAgent`       | `(step: ChainToolStep) => Agent \| undefined` |             |
+| `markdownComponents` | `MarkdownComponents`                          |             |
+| `onApprove`          | `(step: ChainToolStep) => void`               |             |
+| `onDeny`             | `(step: ChainToolStep) => void`               |             |
+| `onRetry`            | `(step?: ChainStep) => void`                  |             |
+| `onEdit`             | `() => void`                                  |             |
+| `onStop`             | `() => void`                                  |             |
 
 `components` draws matching calls as your app's own UI ([Chat Component](/docs/components/chat-component)): a `step` component among the work, a `pinned` one as a line there and the component itself in `ChainOfThoughtSteps` under the chain, or in the line's place with `showPinned`.
+
+`tools` draws a call's body with your component, and its first line with your words. Keys match the tool's name, then `mcp__server__*`, then its kind. See [Thread](/docs/components/thread#your-own-results-and-notices).
 
 - `collapseOnComplete` folds the work as the answer starts or the run succeeds, which moves the page under the reader. `collapseOffscreen` folds settled work only once it is out of sight.
 - `liveEdge` shows only that many of the newest lines while the run works, with a button for the earlier ones. Without it every line stays.

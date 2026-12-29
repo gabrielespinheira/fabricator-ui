@@ -137,6 +137,7 @@ import {
   GaugeIcon as FabricatorGaugeIcon,
   GiftIcon as FabricatorGiftIcon,
   GitBranchIcon as FabricatorGitBranchIcon,
+  GitForkIcon as FabricatorGitForkIcon,
   GlobeIcon as FabricatorGlobeIcon,
   GripVerticalIcon as FabricatorGripVerticalIcon,
   GroupIcon as FabricatorGroupIcon,
@@ -1306,6 +1307,9 @@ export const GitBranchIcon = createSiteIcon(FabricatorGitBranchIcon, {
   hugeicons: "GitBranchIcon",
   phosphor: "GitBranchIcon",
   remixicon: "RiGitBranchLine",
+})
+export const GitForkIcon = createSiteIcon(FabricatorGitForkIcon, {
+  lucide: "GitForkIcon",
 })
 export const GlobeIcon = createSiteIcon(FabricatorGlobeIcon, {
   lucide: "GlobeIcon",

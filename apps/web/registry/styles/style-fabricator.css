@@ -3529,6 +3529,21 @@
   @apply cursor-pointer rounded-(--radius-mark) font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-feedback ease-feedback outline-none hover:decoration-current focus-visible:ring-1 focus-visible:ring-ring;
 }
 
+/* An agent by name: its face where a word would start, a step over the text
+     so its eyes read. */
+.cn-chain-of-thought-agent {
+  @apply inline-flex items-baseline gap-(--density-6);
+}
+
+.cn-chain-of-thought-agent-mark {
+  @apply size-(--density-20) self-center;
+}
+
+/* Shared by a reply's author: a face fills it, a picture is cut to a round. */
+.cn-agent-mark {
+  @apply [&>img]:size-full [&>img]:rounded-full [&>img]:object-cover;
+}
+
 /* MARK: Chart Kit */
 
 /* The plot: its font size is the axis labels', which the layout measures
@@ -9628,6 +9643,32 @@
   @apply h-auto max-w-full rounded-(--radius-control) data-loading:aspect-[auto_16/9] data-loading:w-full data-loading:bg-muted;
 }
 
+/* Pressing a picture opens it large. The button takes the picture's box and
+     adds only the focus ring. */
+.cn-markdown-image-open {
+  @apply block w-full cursor-pointer rounded-(--radius-control) outline-none focus-visible:ring-2 focus-visible:ring-ring [&>img]:w-full;
+}
+
+/* The large view: as much of the window as the picture or the table needs,
+     clear of the close button. */
+.cn-markdown-viewer {
+  @apply w-fit p-(--density-8) pt-(--density-40) sm:max-w-[calc(100vw-2*var(--density-32))];
+}
+
+.cn-markdown-viewer-image {
+  @apply max-h-[calc(100dvh-4*var(--density-32))] w-auto max-w-full rounded-(--radius-inner) object-contain;
+}
+
+/* Never smaller than the table was in the text. */
+.cn-markdown-viewer-table {
+  @apply sm:min-w-[min(42rem,calc(100vw-6*var(--density-32)))] max-h-[calc(100dvh-4*var(--density-32))] overflow-auto text-(length:--type-base-size) outline-none focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+/* A language the app draws itself takes the code block's place. */
+.cn-markdown-code-custom {
+  @apply min-w-0;
+}
+
 .cn-markdown-list {
   @apply flex flex-col gap-[0.25em] ps-[1.5em] in-data-[slot=markdown-list-item]:mt-[0.25em] data-[ordered=false]:list-disc data-[ordered=true]:list-decimal;
 }
@@ -9660,6 +9701,21 @@
      foreground, at 0.875em with tabular figures so numbers line up. */
 .cn-markdown-table {
   @apply overflow-x-auto rounded-(--radius-surface) text-[0.875em] tabular-nums ring-1 ring-border/70 ring-inset [&_table]:w-full [&_table]:border-collapse;
+}
+
+/* Copy and Expand wait in the header row's corner, on its own fill, for a
+     hover or the keyboard. Touch has neither, so there they take a row of
+     their own under the table and cover no words. */
+.cn-markdown-table-frame {
+  @apply min-w-0;
+}
+
+.cn-markdown-table-actions {
+  @apply justify-end gap-(--density-2) pointer-coarse:mt-(--density-4) pointer-fine:absolute pointer-fine:end-(--density-4) pointer-fine:top-(--density-4) pointer-fine:rounded-(--radius-control) pointer-fine:bg-muted pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-feedback pointer-fine:ease-feedback pointer-fine:focus-within:opacity-100 [[data-slot=markdown-table-frame]:hover>&]:pointer-fine:opacity-100;
+}
+
+.cn-markdown-table-action {
+  @apply text-muted-foreground hover:text-foreground;
 }
 
 .cn-markdown-table-head {
@@ -13852,7 +13908,7 @@
 /* The transcript takes the room above the dock. With no messages and the
      composer centred, it shrinks to the greeting. */
 .cn-thread-viewport {
-  @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none;
+  @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none [&>[data-slot=message-scroller-viewport][data-days]]:scroll-fade-inset-t-(--density-32);
 }
 
 /* One reading column. The rows hold their own gaps. Its bottom padding is the
@@ -13873,6 +13929,17 @@
      load that fails doesn't move the messages. */
 .cn-thread-history {
   @apply flex min-h-(--density-48) items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* A day over its first message. It sticks while that day's messages pass and
+     the next one covers it, so its strip is the surface, edge to edge. The
+     viewport's fade starts under it. */
+.cn-thread-day {
+  @apply sticky top-0 z-1 -mx-(--density-16) flex h-(--density-32) shrink-0 items-center justify-center bg-(--thread-surface) not-first:mt-(--density-16) in-data-[size=sm]:-mx-(--density-12);
+}
+
+.cn-thread-day-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The jump to the end floats just above the composer. */
@@ -13945,6 +14012,44 @@
 /* Edit in place takes the bubble's width and more. */
 .cn-thread-editor {
   @apply w-full;
+}
+
+/* What rewinding drops, said before it does. */
+.cn-thread-editor-note {
+  @apply ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-warning-text;
+}
+
+/* The app's own line or card between turns. */
+.cn-thread-notice {
+  @apply min-w-0;
+}
+
+/* Which model wrote it, as quiet as the actions beside it. */
+.cn-thread-model {
+  @apply truncate ps-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-thread-author-mark {
+  @apply size-(--density-24);
+}
+
+/* A plan that waits for approval reads in place and scrolls once it's long. */
+.cn-thread-plan {
+  @apply max-h-80 min-w-0 overflow-y-auto rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+/* A word or two over a question, such as "Database". */
+.cn-thread-question-header {
+  @apply block text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+/* What an option looks like, over its words. */
+.cn-thread-question-pictured {
+  @apply flex flex-col gap-(--density-6) py-(--density-2);
+}
+
+.cn-thread-question-preview {
+  @apply aspect-video w-40 rounded-(--radius-control) bg-muted object-cover;
 }
 
 /* A group chat names each agent once per run of their replies. */
@@ -14038,6 +14143,16 @@
 
 .cn-thread-activity-line {
   @apply h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) bg-surface-1 ps-(--density-12) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 transition-colors duration-feedback ease-feedback outline-none [clip-path:inset(-1px_-1px_0)] focus-visible:ring-ring data-popup-open:bg-transparent data-popup-open:ring-transparent [button]:cursor-pointer [button]:hover:bg-surface-2;
+}
+
+/* Between runs, with nothing to say: the room alone. */
+.cn-thread-activity[data-resting] .cn-thread-activity-line {
+  @apply bg-transparent ring-transparent;
+}
+
+/* The app's mark holds a 20px slot, so a live face never moves the words. */
+.cn-thread-activity-mark {
+  @apply size-(--density-20);
 }
 
 /* How far the plan is, as a slice of a 14px ring. */
@@ -14760,6 +14875,24 @@
   @apply text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback hover:text-foreground data-shown:opacity-100;
 }
 
+/* Words with links of their own: the fold's button lies under them, so a
+     press anywhere but on a link opens the line. */
+.cn-tool-call-linked {
+  @apply hover:text-foreground;
+}
+
+.cn-tool-call-linked-trigger {
+  @apply rounded-(--radius-mark);
+}
+
+.cn-tool-call-linked-chevron {
+  @apply data-open:rotate-90;
+}
+
+.cn-tool-call-link {
+  @apply rounded-(--radius-mark) underline decoration-foreground/30 underline-offset-[0.2em] transition-colors duration-feedback ease-feedback outline-none hover:text-foreground hover:decoration-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
 /* The body starts where the words do: at the line's own edge, or past the
      icon in a list. */
 .cn-tool-call-body {
@@ -14888,6 +15021,107 @@
 /* The call's particulars, first in its body: caption size, a dot between. */
 .cn-tool-call-details {
   @apply gap-x-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums [&>*+*]:before:me-(--density-6) [&>*+*]:before:content-['·'];
+}
+
+/* MARK: Results */
+
+/* A result in its parts, on the same well as terminal output. */
+.cn-tool-result {
+  @apply gap-(--density-8);
+}
+
+.cn-tool-result-data {
+  @apply rounded-(--radius-surface) bg-muted;
+}
+
+/* A long or a wide table scrolls inside the well. */
+.cn-tool-result-scroll {
+  @apply max-h-80 overflow-auto rounded-(--radius-surface) outline-none focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-tool-result-table {
+  @apply w-full border-collapse text-(length:--type-sm-size) leading-(--type-sm-leading) tabular-nums;
+}
+
+/* The header stays while the rows scroll. */
+.cn-tool-result-head {
+  @apply sticky top-0 bg-muted px-(--density-12) py-(--density-8) text-start font-medium whitespace-nowrap text-muted-foreground last:pe-(--density-40) data-numeric:text-end;
+}
+
+.cn-tool-result-row {
+  @apply border-t border-border/50;
+}
+
+.cn-tool-result-cell {
+  @apply max-w-80 px-(--density-12) py-(--density-6) align-top wrap-anywhere text-foreground last:pe-(--density-40) data-numeric:text-end;
+}
+
+.cn-tool-result-hidden {
+  @apply border-t border-border/50 px-(--density-12) py-(--density-6) text-(length:--type-sm-size) text-muted-foreground;
+}
+
+.cn-tool-result-rows {
+  @apply pe-(--density-40);
+}
+
+.cn-tool-result-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+/* The tree, for data too deep to lay out: keys in the code face, each branch
+     a step in. */
+.cn-tool-result-tree {
+  @apply max-h-80 overflow-auto px-(--density-12) py-(--density-8) pe-(--density-40) font-mono type-code;
+}
+
+.cn-tool-result-node {
+  @apply min-h-(--density-24) gap-(--density-8);
+}
+
+.cn-tool-result-branch {
+  @apply cursor-pointer rounded-(--radius-mark) transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-tool-result-key {
+  @apply text-syntax-property;
+}
+
+.cn-tool-result-value {
+  @apply text-foreground data-[kind=list]:text-muted-foreground data-[kind=null]:text-muted-foreground data-[kind=object]:text-muted-foreground;
+}
+
+.cn-tool-result-children {
+  @apply ms-(--density-4) border-s border-border ps-(--density-12);
+}
+
+.cn-tool-result-more {
+  @apply -ms-(--density-8) text-muted-foreground;
+}
+
+/* Copy keeps to the well's corner, over room the rows leave for it. */
+.cn-tool-result-copy {
+  @apply absolute end-(--density-4) top-(--density-4) bg-muted;
+}
+
+/* A picture from a tool, at most half a reply wide, like one the agent made. */
+.cn-tool-result-image {
+  @apply max-w-80;
+}
+
+.cn-tool-result-audio {
+  @apply w-full max-w-md;
+}
+
+.cn-tool-result-resource {
+  @apply gap-(--density-4);
+}
+
+.cn-tool-result-name {
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
+}
+
+.cn-tool-result-link {
+  @apply rounded-(--radius-mark) text-primary-text underline decoration-primary-text/35 underline-offset-[0.2em] outline-none hover:decoration-primary-text focus-visible:ring-1 focus-visible:ring-ring;
 }
 
 /* MARK: Toolbar */

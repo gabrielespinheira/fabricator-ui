@@ -14,9 +14,9 @@ export function parseBezier(value: unknown): Bezier {
   if (typeof value !== "string") return LINEAR
   const match = /cubic-bezier\(([^)]+)\)/.exec(value)
   if (!match) return LINEAR
-  const numbers = match[1].split(",").map(Number)
+  const numbers = match[1]!.split(",").map(Number)
   if (numbers.length !== 4 || numbers.some(Number.isNaN)) return LINEAR
-  return [numbers[0], numbers[1], numbers[2], numbers[3]]
+  return numbers as unknown as Bezier
 }
 
 /** A number from a token, however the theme wrote it: `250`, `"250ms"`, `"6px"`. */

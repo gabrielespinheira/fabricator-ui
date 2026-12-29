@@ -49,7 +49,7 @@ export function pickFadeColor({
 export function getIndicatorStyle(color: string) {
   const channels = parseChannels(color)
   if (!channels) return "default"
-  const [r, g, b] = channels
+  const [r = 0, g = 0, b = 0] = channels
   return r * 0.299 + g * 0.587 + b * 0.114 >= 128 ? "black" : "white"
 }
 

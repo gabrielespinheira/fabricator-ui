@@ -3818,6 +3818,20 @@
   @apply font-medium text-foreground underline;
 }
 
+/* An agent by name: its face a step over the text, so its eyes read. */
+.cn-chain-of-thought-agent-mark {
+  @apply size-(--density-20);
+}
+
+/* Shared by a reply's author: a face fills it, a picture is cut to a round. */
+.cn-agent-mark {
+  @apply size-(--density-20);
+}
+
+.cn-agent-mark-picture {
+  @apply rounded-full;
+}
+
 /* MARK: Chart Kit */
 
 /* The plot: its font size is the axis labels', which the layout measures
@@ -9827,6 +9841,54 @@
   @apply ms-1 size-1.5 rounded-full bg-foreground/55 data-[size=lg]:size-[7px] data-[size=sm]:size-[5px];
 }
 
+/* MARK: Large view */
+
+/* Pressing a picture opens it large. */
+.cn-markdown-image-open {
+  @apply self-stretch active:opacity-90;
+}
+
+/* The large view: the picture or the table, clear of the close button. */
+.cn-markdown-viewer {
+  @apply max-w-[94%] gap-(--density-12) p-(--density-12) sm:max-w-[90%];
+}
+
+.cn-markdown-viewer-title {
+  @apply pe-(--density-40) text-(length:--type-base-size) leading-(--density-28) font-medium;
+}
+
+.cn-markdown-viewer-image {
+  @apply max-h-140 w-full;
+}
+
+.cn-markdown-viewer-table {
+  @apply max-h-140 w-full;
+}
+
+/* A language the app draws itself takes the code block's place. */
+.cn-markdown-code-custom {
+  @apply min-w-0 self-stretch;
+}
+
+/* Pictures with links of their own, one under the other. */
+.cn-markdown-linked-images {
+  @apply gap-[8px] self-stretch;
+}
+
+/* Copy and Expand take a row under the table: touch has no hover to show
+     them over it. */
+.cn-markdown-table-frame {
+  @apply min-w-0 self-stretch;
+}
+
+.cn-markdown-table-actions {
+  @apply mt-(--density-4) justify-end gap-(--density-2);
+}
+
+.cn-markdown-table-action {
+  @apply opacity-80;
+}
+
 /* MARK: Marker */
 
 /* Status and thinking lines: 13pt muted text with 1.5-stroke icons. A marker
@@ -14396,6 +14458,49 @@
   @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
+/* A day over its first message, on the surface between the rows. */
+.cn-thread-day {
+  @apply h-(--density-32) data-[first=false]:mt-(--density-16);
+}
+
+.cn-thread-day-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The app's own line or card between turns. */
+.cn-thread-notice {
+  @apply min-w-0;
+}
+
+/* Which model wrote it, as quiet as the actions beside it. */
+.cn-thread-model {
+  @apply ps-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-thread-author-mark {
+  @apply size-(--density-24);
+}
+
+/* A plan that waits for approval reads in place and scrolls once it's long. */
+.cn-thread-plan {
+  @apply max-h-80 min-w-0;
+}
+
+/* A word or two over a question, such as "Database". */
+.cn-thread-question-header {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+/* What an option looks like, over its words. */
+.cn-thread-question-preview {
+  @apply my-(--density-4) aspect-video w-40 rounded-(--radius-control) bg-muted;
+}
+
+/* The app's mark holds a 20pt slot, so a live face never moves the words. */
+.cn-thread-activity-mark {
+  @apply size-(--density-20);
+}
+
 /* A system line reads as a quiet divider between turns. */
 .cn-thread-system-message {
   @apply text-center text-(length:--type-sm-size) text-muted-foreground;
@@ -14450,7 +14555,7 @@
 }
 
 .cn-thread-activity-line {
-  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) border border-b-0 border-border/60 bg-surface-1 ps-(--density-12) pe-(--density-10) active:bg-surface-2;
+  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) border border-b-0 border-border/60 bg-surface-1 ps-(--density-12) pe-(--density-10) active:bg-surface-2 data-[resting=true]:border-transparent data-[resting=true]:bg-transparent;
 }
 
 .cn-thread-activity-waiting {
@@ -14494,16 +14599,17 @@
   @apply min-w-0;
 }
 
+/* When its buttons would leave the words no room, they go under them. */
 .cn-thread-activity-row {
-  @apply min-h-(--density-40) gap-(--density-8);
+  @apply min-h-(--density-40) flex-wrap content-center gap-x-(--density-8);
 }
 
 .cn-thread-activity-row-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+  @apply min-w-40 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-thread-activity-actions {
-  @apply gap-(--density-2);
+  @apply ms-auto gap-(--density-2);
 }
 
 .cn-thread-trays {
@@ -15248,6 +15354,125 @@
 /* The call's particulars, first in its body: caption size, a dot between. */
 .cn-tool-call-details {
   @apply gap-x-(--density-6);
+}
+
+/* A mark before the words, such as an agent's face. */
+.cn-tool-call-title-row {
+  @apply gap-(--density-6);
+}
+
+/* A link in an app's own words for its tool. */
+.cn-tool-call-link {
+  @apply text-foreground underline;
+}
+
+/* MARK: Results */
+
+/* A result in its parts, on the same well as terminal output. */
+.cn-tool-result {
+  @apply gap-(--density-8);
+}
+
+.cn-tool-result-data {
+  @apply corner-curve overflow-hidden rounded-(--radius-surface) bg-muted;
+}
+
+/* A long or a wide table scrolls inside the well. */
+.cn-tool-result-scroll {
+  @apply max-h-80;
+}
+
+.cn-tool-result-table {
+  @apply min-w-full;
+}
+
+/* The last column ends before Copy, in the well's corner. */
+.cn-tool-result-column {
+  @apply data-[last=true]:pe-(--density-28);
+}
+
+.cn-tool-result-head {
+  @apply max-w-80 px-(--density-12) py-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground data-[numeric=true]:text-right;
+}
+
+.cn-tool-result-row {
+  @apply border-t border-border/50;
+}
+
+.cn-tool-result-cell {
+  @apply max-w-80 px-(--density-12) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground tabular-nums data-[numeric=true]:text-right;
+}
+
+.cn-tool-result-hidden {
+  @apply border-t border-border/50 px-(--density-12) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-tool-result-rows {
+  @apply gap-(--density-8) px-(--density-12) py-(--density-10) pe-(--density-40);
+}
+
+.cn-tool-result-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+/* The tree, for data too deep to lay out: keys in the code face, each branch
+     a step in. */
+.cn-tool-result-tree {
+  @apply max-h-80 px-(--density-12) py-(--density-8);
+}
+
+.cn-tool-result-node {
+  @apply min-h-(--density-32) gap-(--density-8);
+}
+
+.cn-tool-result-node-text {
+  @apply shrink font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+}
+
+.cn-tool-result-branch {
+  @apply active:opacity-70;
+}
+
+.cn-tool-result-key {
+  @apply text-syntax-property;
+}
+
+.cn-tool-result-value {
+  @apply text-foreground data-[kind=list]:text-muted-foreground data-[kind=null]:text-muted-foreground data-[kind=object]:text-muted-foreground;
+}
+
+.cn-tool-result-toggle {
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+}
+
+.cn-tool-result-children {
+  @apply ms-(--density-4) border-s border-border ps-(--density-12);
+}
+
+.cn-tool-result-more {
+  @apply -ms-(--density-8);
+}
+
+/* Copy keeps to the well's corner, over room the rows leave for it. */
+.cn-tool-result-copy {
+  @apply end-(--density-4) top-(--density-4) bg-muted;
+}
+
+/* A picture from a tool, like one the agent made. */
+.cn-tool-result-image {
+  @apply w-full max-w-80;
+}
+
+.cn-tool-result-resource {
+  @apply gap-(--density-4);
+}
+
+.cn-tool-result-name {
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+}
+
+.cn-tool-result-link {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary-text underline;
 }
 
 /* MARK: Toolbar */

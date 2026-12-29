@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   type BotFaceSessionSnapshot,
   createBotFaceSession,
+  getBotFaceActivity,
   getBotFaceState,
   updateBotFaceSession,
 } from "./bot-face-session"
@@ -182,5 +183,44 @@ describe("session presentation", () => {
     )
     expect(session.state).toBe("listening")
     expect(session.deadline).toBeNull()
+  })
+})
+
+describe("without a revision", () => {
+  it("takes the newest facts given", () => {
+    const { revision: _revision, ...facts } = snapshot(1)
+    const session = createBotFaceSession(facts, 0)
+    const next = updateBotFaceSession(
+      session,
+      { ...facts, pendingQuestions: 1 },
+      10
+    )
+    expect(next.state).toBe("questioning")
+  })
+
+  it("sleeps while paused, and rests once cancelled", () => {
+    expect(getBotFaceState(snapshot(1, { lifecycle: "paused" }))).toBe(
+      "sleeping"
+    )
+    expect(getBotFaceState(snapshot(1, { lifecycle: "cancelled" }))).toBe(
+      "idle"
+    )
+  })
+})
+
+describe("getBotFaceActivity", () => {
+  it.each([
+    [{ type: "reasoning" }, "thinking"],
+    [{ type: "message" }, "writing"],
+    [{ type: "sources" }, "searching"],
+    [{ type: "tool", kind: "read" }, "reading"],
+    [{ type: "tool", kind: "search" }, "searching"],
+    [{ type: "tool", kind: "web" }, "searching"],
+    [{ type: "tool", kind: "edit" }, "writing"],
+    [{ type: "tool", kind: "terminal" }, "working"],
+    [{ type: "tool", kind: "mcp" }, "working"],
+    [{ type: "data" }, "working"],
+  ] as const)("%o is %s", (step, activity) => {
+    expect(getBotFaceActivity(step)).toBe(activity)
   })
 })

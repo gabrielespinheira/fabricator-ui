@@ -401,3 +401,69 @@ describe("createAiSdkThread", () => {
     ])
   })
 })
+
+describe("files, answers and rewinding", () => {
+  it("reads a picked file before it sends", async () => {
+    vi.stubGlobal(
+      "FileReader",
+      class {
+        result = ""
+        onload = () => {}
+        readAsDataURL(file: Blob) {
+          this.result = `data:${file.type};base64,QQ==`
+          queueMicrotask(() => this.onload())
+        }
+      }
+    )
+    const chat = createFakeChat()
+    const thread = createAiSdkThread()
+    await thread.getController(chat).send({
+      text: "Look",
+      attachments: [
+        {
+          name: "a.png",
+          mediaType: "image/png",
+          url: "blob:1",
+          file: new Blob(["A"], { type: "image/png" }),
+        },
+      ],
+    })
+    vi.unstubAllGlobals()
+    expect(chat.sendMessage).toHaveBeenCalledWith({
+      text: "Look",
+      files: [
+        {
+          type: "file",
+          mediaType: "image/png",
+          filename: "a.png",
+          url: "data:image/png;base64,QQ==",
+        },
+      ],
+    })
+  })
+
+  it("takes a queued message back whole", () => {
+    const chat = createFakeChat([user("u1", "hi")])
+    chat.status = "streaming"
+    const thread = createAiSdkThread()
+    const input = { text: "Next", attachments: [{ name: "a" }] }
+    void thread.getController(chat).send(input)
+    thread.getController(chat).recallQueued?.()
+    expect(thread.getController(chat).draftInput).toEqual(input)
+  })
+
+  it("keeps no versions when it rewinds, and reads what wrote a reply", () => {
+    const chat = createFakeChat([
+      user("u1", "hi"),
+      { ...reply("a1", "Hello"), metadata: { model: "Opus", costUsd: 0.1 } },
+    ])
+    const thread = createAiSdkThread({ editMode: "rewind" })
+    const controller = thread.getController(chat)
+    expect(controller.messages[1]).toMatchObject({
+      meta: { model: "Opus", costUsd: 0.1 },
+    })
+    expect(controller.selectBranch).toBeUndefined()
+    controller.edit?.("u1", { text: "hey" })
+    expect(thread.getState().versions).toEqual([])
+  })
+})

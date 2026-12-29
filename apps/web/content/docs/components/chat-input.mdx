@@ -156,6 +156,12 @@ A command with `args` stays in the draft when picked, and the arguments still to
 
 <ComponentPreview name="chat-input-attachments" />
 
+### Send can fail
+
+By default the draft clears as `onSubmit` is called. With `clearOn="accept"`, return a promise that resolves once your server has the message: the draft stays, send shows it's on its way, and the words and files clear only then. If the promise rejects, they stay. Resolve when the message is accepted, not when the reply ends.
+
+<ComponentPreview name="chat-input-accept" previewClassName="h-auto" />
+
 ### Voice chat
 
 With `onVoiceActiveChange`, an empty input offers voice chat in send's place; while it's on, send ends it and `ChatInputMic` sits beside it. The glow along the input's bottom edge is [voice-glow](https://libraries.dev/voice)'s `VoiceBeam`, the effect Relay uses: hand it the microphone as `voiceStream` and it analyses the voice itself, and the microphone's icon swells with the same stream, through the same noise gate, gain and attack and release as the glow. Without a stream, drive both with `voiceLevel`, a 0 to 1 getter the input reads every frame: a recording's or the reply's playback level. `voiceColor` picks its palette, and its light or dark tuning follows the page (`.dark` on the card or an ancestor) unless you pass `voiceTheme`. The mic mutes and unmutes, or stops a reply while one is speaking. The example asks for your microphone when voice chat starts (`useMicrophone` from `voice-glow`), and falls back to a stand-in level without one.
@@ -204,32 +210,35 @@ For a composer of your own, an agent's session keeps three trays tucked behind t
 
 All other props go to the `<form>`.
 
-| Prop                  | Type                                               | Default      |
-| --------------------- | -------------------------------------------------- | ------------ |
-| `value`               | `string`                                           | -            |
-| `defaultValue`        | `string`                                           | `""`         |
-| `onValueChange`       | `(value: string) => void`                          | -            |
-| `onSubmit`            | `(value: string, parts: ChatInputPart[]) => void`  | -            |
-| `onStop`              | `() => void`                                       | -            |
-| `status`              | `"ready" \| "submitted" \| "streaming" \| "error"` | `"ready"`    |
-| `layout`              | `"default" \| "large"`                             | `"default"`  |
-| `submitOn`            | `"enter" \| "mod-enter"`                           | `"enter"`    |
-| `hasContent`          | `boolean`                                          | `false`      |
-| `queue`               | `boolean`                                          | `false`      |
-| `isUploading`         | `boolean`                                          | `false`      |
-| `onAttach`            | `(files: File[]) => void`                          | -            |
-| `onRecall`            | `() => void`                                       | -            |
-| `isVoiceActive`       | `boolean`                                          | -            |
-| `defaultVoiceActive`  | `boolean`                                          | `false`      |
-| `onVoiceActiveChange` | `(active: boolean) => void`                        | -            |
-| `voiceLevel`          | `() => number` (0 to 1)                            | -            |
-| `voiceStream`         | `MediaStream \| null`                              | -            |
-| `voiceColor`          | voice-glow's `colorVariant`                        | `"colorful"` |
-| `voiceTheme`          | `"dark" \| "light"`                                | the page's   |
-| `disabled`            | `boolean`                                          | `false`      |
-| `apiRef`              | `Ref<ChatInputApi>`                                | -            |
+| Prop                  | Type                                                 | Default      |
+| --------------------- | ---------------------------------------------------- | ------------ |
+| `value`               | `string`                                             | -            |
+| `defaultValue`        | `string`                                             | `""`         |
+| `onValueChange`       | `(value: string) => void`                            | -            |
+| `onSubmit`            | `(value: string, parts: ChatInputPart[]) => unknown` | -            |
+| `clearOn`             | `"submit" \| "accept"`                               | `"submit"`   |
+| `onStop`              | `() => void`                                         | -            |
+| `status`              | `"ready" \| "submitted" \| "streaming" \| "error"`   | `"ready"`    |
+| `layout`              | `"default" \| "large"`                               | `"default"`  |
+| `submitOn`            | `"enter" \| "mod-enter"`                             | `"enter"`    |
+| `hasContent`          | `boolean`                                            | `false`      |
+| `queue`               | `boolean`                                            | `false`      |
+| `isUploading`         | `boolean`                                            | `false`      |
+| `onAttach`            | `(files: File[]) => void`                            | -            |
+| `onRecall`            | `() => void`                                         | -            |
+| `isVoiceActive`       | `boolean`                                            | -            |
+| `defaultVoiceActive`  | `boolean`                                            | `false`      |
+| `onVoiceActiveChange` | `(active: boolean) => void`                          | -            |
+| `voiceLevel`          | `() => number` (0 to 1)                              | -            |
+| `voiceStream`         | `MediaStream \| null`                                | -            |
+| `voiceColor`          | voice-glow's `colorVariant`                          | `"colorful"` |
+| `voiceTheme`          | `"dark" \| "light"`                                  | the page's   |
+| `disabled`            | `boolean`                                            | `false`      |
+| `apiRef`              | `Ref<ChatInputApi>`                                  | -            |
 
-Without `onStop`, send only spins while a reply is on its way. Without `onVoiceActiveChange`, send never offers voice chat. `apiRef` reaches the draft from outside without holding it in your state: `getValue()`, `setValue(value, caret?)` (with a caret it puts the caret there and focuses the field) and `focus()`.
+Without `onStop`, send only spins while a reply is on its way. Without `onVoiceActiveChange`, send never offers voice chat. `apiRef` reaches the draft from outside without holding it in your state: `getValue()`, `setValue(value, caret?)` (with a caret it puts the caret there and focuses the field), `getParts()`, `setParts(parts)` and `focus()`.
+
+To store a draft with its mention chips, save `serializeChatInputParts(api.getParts())` and put it back with `api.setParts(parseChatInputParts(stored))`. The text reads as Markdown, with each mention as a link.
 
 ### ChatInputTextarea
 
@@ -259,21 +268,23 @@ An `<li>`. Children replace the tile's content, for a lightbox trigger of your o
 
 Takes `{ initial?, upload? }` and returns the files and what to wire them to.
 
-| Option    | Type                               | Default |
-| --------- | ---------------------------------- | ------- |
-| `initial` | `ChatInputAttached[]`              | `[]`    |
-| `upload`  | `(file: File) => Promise<unknown>` | -       |
+| Option    | Type                                                            | Default |
+| --------- | --------------------------------------------------------------- | ------- |
+| `initial` | `ChatInputAttached[]`                                           | `[]`    |
+| `upload`  | `(file: File) => Promise<unknown>`, an address is kept as `url` | -       |
 
-| Returns       | Type                      |
-| ------------- | ------------------------- |
-| `attachments` | `ChatInputAttached[]`     |
-| `attach`      | `(files: File[]) => void` |
-| `remove`      | `(id: string) => void`    |
-| `clear`       | `() => void`              |
-| `hasContent`  | `boolean`                 |
-| `isUploading` | `boolean`                 |
+| Returns       | Type                                                                  |
+| ------------- | --------------------------------------------------------------------- |
+| `attachments` | `ChatInputAttached[]`                                                 |
+| `attach`      | `(files: File[]) => void`                                             |
+| `remove`      | `(id: string) => void`                                                |
+| `clear`       | `() => void`                                                          |
+| `take`        | `() => ChatInputAttached[]`, empties the draft and keeps the previews |
+| `restore`     | `(entries: ChatInputAttached[]) => void`                              |
+| `hasContent`  | `boolean`                                                             |
+| `isUploading` | `boolean`                                                             |
 
-A `ChatInputAttached` is `{ id, name, src?, file?, isUploading }`.
+A `ChatInputAttached` is `{ id, name, src?, url?, file?, isUploading }`.
 
 ### ChatInputCommands
 
@@ -287,6 +298,7 @@ A menu in a portal over the card, named by `title`. The field becomes its combob
 | `recent`      | `readonly string[]`                                                 | -                         |
 | `onSearch`    | `(query: string) => Promise<readonly ChatInputCommand[]>`           | -                         |
 | `searchLabel` | `string`                                                            | `"More commands"`         |
+| `filter`      | `boolean`                                                           | `true`                    |
 | `groupFilter` | `boolean`                                                           | `false`                   |
 | `onConnect`   | `(command: ChatInputCommand) => void`                               | -                         |
 | `onBrowse`    | `() => void`                                                        | -                         |
@@ -294,9 +306,13 @@ A menu in a portal over the card, named by `title`. The field becomes its combob
 | `title`       | `string`                                                            | `"Commands and skills"`   |
 | `emptyText`   | `ReactNode`                                                         | `"No matching commands."` |
 
+With `filter={false}` the menu shows `commands` in your order, for a list your own search has already ranked.
+
 ```ts
 type ChatInputCommand = {
   value: string
+  label?: string // what the row says, when it isn't the text it writes
+  keywords?: string[] // other words that find it
   description?: ReactNode
   icon?: ReactNode
   badge?: ReactNode

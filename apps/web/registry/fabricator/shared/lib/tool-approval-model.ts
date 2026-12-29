@@ -13,8 +13,12 @@ type ToolApprovalDecision =
 const lowerFirst = (text: string) =>
   text.charAt(0).toLowerCase() + text.slice(1)
 
-/** A choice in Allow's menu: "Always allow in this project". */
+/**
+ * A choice in Allow's menu: "Always allow in this project". An agent's own
+ * words for it ("Yes, and accept edits") stay as they are.
+ */
 function getToolApprovalScopeLabel(scope: ToolApprovalScope) {
+  if (/^(always|allow|yes)\b/i.test(scope.label)) return scope.label
   return `Always allow ${lowerFirst(scope.label)}`
 }
 

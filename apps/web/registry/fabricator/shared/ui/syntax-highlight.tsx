@@ -226,20 +226,23 @@ type SyntaxHighlightCopyProps = Omit<
   React.ComponentProps<"button">,
   "children"
 > & {
-  /** What to copy. The code, by default. */
+  /** What to copy. The code, by default; needed outside SyntaxHighlight. */
   value?: string
+  /** The same as HTML, for apps that paste it with its form, such as a sheet. */
+  html?: () => string
   /** Called once the text is on the clipboard. */
   onCopied?: (value: string) => void
 }
 
 function SyntaxHighlightCopy({
   value,
+  html,
   onCopied,
   className,
   onClick,
   ...props
 }: SyntaxHighlightCopyProps) {
-  const { code } = useSyntaxHighlight()
+  const code = React.useContext(SyntaxHighlightContext)?.code ?? ""
   const [isCopied, setIsCopied] = React.useState(false)
   // Set by the first copy: the icons turn in when they swap, not when the
   // button first appears.
@@ -254,7 +257,16 @@ function SyntaxHighlightCopy({
   async function copy() {
     const text = value ?? code
     try {
-      await navigator.clipboard.writeText(text)
+      if (html && typeof ClipboardItem !== "undefined") {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": new Blob([text], { type: "text/plain" }),
+            "text/html": new Blob([html()], { type: "text/html" }),
+          }),
+        ])
+      } else {
+        await navigator.clipboard.writeText(text)
+      }
     } catch {
       // No clipboard (an insecure page, a denied permission): leave the
       // button as it was rather than claim a copy that didn't happen.

@@ -25,6 +25,7 @@ import {
   TYPEFACE_CSS,
   TYPEFACE_FAMILIES,
 } from "@/registry/fabricator/package-fonts"
+import { RADIUS_BASE_CSS } from "@/registry/fabricator/radius"
 import { TAILWIND_CSS } from "@/registry/fabricator/tailwind"
 import { TYPEFACE_FIT } from "@/registry/fabricator/typeface"
 
@@ -120,6 +121,23 @@ async function compileStyles(input: string[], candidates: string[]) {
 }
 
 /** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
+/** The foundations' rules for every element, kept to the package's own. */
+function scopeRules(rules: CssObject, scope: string): CssObject {
+  return Object.fromEntries(
+    Object.entries(rules).map(([selectors, body]) => [
+      selectors
+        .split(",")
+        .map((part) => {
+          const [, element = "", pseudo = ""] =
+            /^(.*?)(::[a-z]+)?$/.exec(part.trim()) ?? []
+          return `${element === "*" ? "" : element}${scope}${pseudo}`
+        })
+        .join(", "),
+      body,
+    ])
+  )
+}
+
 function baseRules(options: { pageBase?: CssObject } = {}) {
   const { cssVars } = FABRICATOR_FOUNDATIONS
   const { base, rules } = getFoundations()
@@ -154,6 +172,7 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             border: "0 solid var(--border)",
             "outline-color": "var(--ring)",
           },
+          ...scopeRules(RADIUS_BASE_CSS, scope),
           [`:where(button, input, select, textarea)${scope}`]: {
             font: "inherit",
             "font-kerning": "normal",

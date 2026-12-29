@@ -78,10 +78,20 @@ type ToolApprovalProps = Omit<React.ComponentProps<"div">, "title"> & {
   /** This request's place in a queue: "2 of 3". */
   index?: number
   total?: number
-  /** The words beside the question for `risk="high"`: "Can't be undone". */
+  /**
+   * The words beside the question: "Can't be undone" for `risk="high"`, none
+   * otherwise.
+   */
   riskLabel?: string
   /** The held button's words for `risk="high"`: "Hold to delete". */
   holdLabel?: string
+  /** The first button's words: "Go ahead" for a plan. "Allow once" by default. */
+  approveLabel?: string
+  /**
+   * Whether ⌘↵ and Esc answer while focus is in the card. In the composer's
+   * place by default.
+   */
+  shortcuts?: boolean
   onApprove?: () => void
   onAlwaysAllow?: (scope: string) => void
   /** With `askReason`, called with the reason typed, if any. */
@@ -106,8 +116,10 @@ function ToolApproval({
   askReason = false,
   index,
   total,
-  riskLabel = "Can't be undone",
+  riskLabel = risk === "high" ? "Can't be undone" : undefined,
   holdLabel = "Hold to allow",
+  approveLabel = "Allow once",
+  shortcuts = placement === "composer",
   onApprove,
   onAlwaysAllow,
   onDeny,
@@ -208,7 +220,7 @@ function ToolApproval({
   const isQueued = total !== undefined && index !== undefined && total > 1
   const aside = [
     isQueued ? `${index} of ${total}` : undefined,
-    isHighRisk ? riskLabel : undefined,
+    riskLabel,
   ].filter(Boolean)
 
   return (
@@ -222,7 +234,7 @@ function ToolApproval({
       className={cn("cn-tool-approval flex flex-col", className)}
       onKeyDown={(event) => {
         onKeyDown?.(event)
-        if (event.defaultPrevented || !isComposer || status !== "pending") {
+        if (event.defaultPrevented || !shortcuts || status !== "pending") {
           return
         }
         const shortcut = getToolApprovalShortcut(event, {
@@ -231,6 +243,8 @@ function ToolApproval({
         })
         if (!shortcut) return
         event.preventDefault()
+        // Esc answers here; it doesn't stop the reply or close a popup too.
+        event.stopPropagation()
         if (shortcut === "deny") onDeny?.()
         else if (defaultScope) onAlwaysAllow?.(defaultScope.id)
       }}
@@ -345,7 +359,7 @@ function ToolApproval({
                   loading={isBusy}
                   onClick={onApprove}
                 >
-                  Allow once
+                  {approveLabel}
                   {isComposer ? (
                     <Kbd
                       className="cn-tool-approval-kbd"

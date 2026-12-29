@@ -121,7 +121,7 @@ With `askReason`, Deny opens a field before it denies, so the person can tell th
 
 ### In the composer's place
 
-`placement="composer"` is for a request the reply waits on, shown where the message box was, as Questionnaire is. It takes focus on Allow once and answers to ↵ (allow once), ⌘↵ (always allow) and Esc (deny), with the shortcuts on the buttons. Inline, it registers no keys.
+`placement="composer"` is for a request the reply waits on, shown where the message box was, as Questionnaire is. It takes focus on Allow once and answers to ↵ (allow once), ⌘↵ (always allow) and Esc (deny), with the shortcuts on the buttons. Inline, it registers no keys unless you set `shortcuts`; they then work while focus is in the card.
 
 <ComponentPreview name="tool-approval-composer" previewClassName="h-auto" />
 
@@ -129,27 +129,29 @@ With `askReason`, Deny opens a field before it denies, so the person can tell th
 
 ### ToolApproval
 
-| Prop            | Type                                                                             | Default                 |
-| --------------- | -------------------------------------------------------------------------------- | ----------------------- |
-| `status`        | `"pending" \| "approving" \| "approved" \| "denied" \| "expired" \| "error"`     |                         |
-| `tool`          | `string`                                                                         |                         |
-| `title`         | `ReactNode`                                                                      | "Allow `<tool>`?"       |
-| `risk`          | `"default" \| "high"`                                                            | `"default"`             |
-| `riskLabel`     | `string`                                                                         | "Can't be undone"       |
-| `holdLabel`     | `string`                                                                         | "Hold to allow"         |
-| `placement`     | `"inline" \| "composer"`                                                         | `"inline"`              |
-| `scopes`        | `{ id: string; label: string }[]`                                                | This chat, this project |
-| `decision`      | `{ kind: "once" } \| { kind: "always"; scope: string } \| { kind: "automatic" }` |                         |
-| `reason`        | `string`                                                                         |                         |
-| `askReason`     | `boolean`                                                                        | `false`                 |
-| `index`         | `number`                                                                         |                         |
-| `total`         | `number`                                                                         |                         |
-| `onApprove`     | `() => void`                                                                     |                         |
-| `onAlwaysAllow` | `(scope: string) => void`                                                        |                         |
-| `onDeny`        | `(reason?: string) => void`                                                      |                         |
-| `onApproveAll`  | `() => void`                                                                     |                         |
-| `onRetry`       | `() => void`                                                                     |                         |
-| `onUndo`        | `() => void`                                                                     |                         |
+| Prop            | Type                                                                             | Default                     |
+| --------------- | -------------------------------------------------------------------------------- | --------------------------- |
+| `status`        | `"pending" \| "approving" \| "approved" \| "denied" \| "expired" \| "error"`     |                             |
+| `tool`          | `string`                                                                         |                             |
+| `title`         | `ReactNode`                                                                      | "Allow `<tool>`?"           |
+| `risk`          | `"default" \| "high"`                                                            | `"default"`                 |
+| `riskLabel`     | `string`                                                                         | "Can't be undone" when high |
+| `approveLabel`  | `string`                                                                         | "Allow once"                |
+| `shortcuts`     | `boolean`                                                                        | In the composer's place     |
+| `holdLabel`     | `string`                                                                         | "Hold to allow"             |
+| `placement`     | `"inline" \| "composer"`                                                         | `"inline"`                  |
+| `scopes`        | `{ id: string; label: string }[]`                                                | This chat, this project     |
+| `decision`      | `{ kind: "once" } \| { kind: "always"; scope: string } \| { kind: "automatic" }` |                             |
+| `reason`        | `string`                                                                         |                             |
+| `askReason`     | `boolean`                                                                        | `false`                     |
+| `index`         | `number`                                                                         |                             |
+| `total`         | `number`                                                                         |                             |
+| `onApprove`     | `() => void`                                                                     |                             |
+| `onAlwaysAllow` | `(scope: string) => void`                                                        |                             |
+| `onDeny`        | `(reason?: string) => void`                                                      |                             |
+| `onApproveAll`  | `() => void`                                                                     |                             |
+| `onRetry`       | `() => void`                                                                     |                             |
+| `onUndo`        | `() => void`                                                                     |                             |
 
 ### ToolApprovalDetails
 

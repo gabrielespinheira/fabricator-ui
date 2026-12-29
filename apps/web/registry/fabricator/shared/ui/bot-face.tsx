@@ -154,6 +154,8 @@ type BotFaceProps = Omit<React.ComponentProps<"span">, "color" | "children"> & {
   blink?: boolean
   followPointer?: boolean
   gaze?: BotFaceGaze
+  /** Frames a second while nobody interacts with it. Default: the display's own rate. */
+  frameRate?: number
   /** The loudness, 0 to 1, of the voice it speaks with or hears, read every frame. */
   voiceLevel?: () => number
   actionsRef?: React.Ref<BotFaceActions>
@@ -171,6 +173,7 @@ function BotFace({
   blink = true,
   followPointer = true,
   gaze,
+  frameRate,
   voiceLevel,
   actionsRef,
   style,
@@ -210,6 +213,7 @@ function BotFace({
     animated,
     blink,
     followPointer,
+    frameRate,
     energy: BOT_FACE_ENERGY[energy],
     gaze: gaze ? clampBotFaceGaze(gaze) : null,
   }))
@@ -293,9 +297,19 @@ function BotFace({
       stepBotFaceMotion(
         motion,
         { ...inputs, attention, level: readLevel(), isPressed },
-        Math.min(delta, 64) * pace
+        // A slow face covers its whole frame; a stalled page doesn't leap.
+        Math.min(delta, Math.max(64, 2000 / (inputs.frameRate || 60))) * pace
       )
       paint()
+    }
+    // Every frame while someone plays with the face.
+    const rate = () => {
+      const inputs = readInputs()
+      return isPressed ||
+        motion.gesture ||
+        isWatching(inputs, performance.now())
+        ? undefined
+        : inputs.frameRate
     }
     // The look's timing where the face stands. False when it asks for none.
     const readMotion = () => {
@@ -322,7 +336,7 @@ function BotFace({
       const inputs = readInputs()
       if (inputs.animated && !isMotionReduced() && readMotion()) {
         // Runs only while the face is on screen in a visible page.
-        stopFrames ??= startFrames({ read, write: step }, element)
+        stopFrames ??= startFrames({ read, write: step, rate }, element)
         return
       }
       stopFrames?.()

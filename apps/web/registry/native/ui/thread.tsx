@@ -11,16 +11,18 @@ import {
   Trash2Icon,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
-import { Image, Pressable, View } from "react-native"
+import { Image, Keyboard, Pressable, ScrollView, View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
 import {
+  type ChainAnswer,
   type ChainNarration,
   type ChainStep,
   type ChainToolStep,
   flattenSteps,
   getChainChanges,
+  getStepQuestions,
   getToolStepTarget,
   isChainRequest,
   isChainRunLive,
@@ -33,22 +35,31 @@ import {
   getChatReferenceId,
   joinChatReferences,
   matchChatComponent,
+  parseChatReferences,
   splitChatReferences,
   toChatReferenceText,
 } from "@/registry/fabricator/shared/lib/chat-component-model"
+import { splitChatInputParts } from "@/registry/fabricator/shared/lib/chat-input-mentions-model"
 import {
+  canEditMessage,
+  canRetryMessage,
+  getDraftInput,
   getReplySources,
   getThreadActivity,
+  getThreadDay,
   getThreadMessageText,
   getThreadPresence,
   getThreadRequestParameters,
+  type ThreadAttachment,
   type ThreadAuthor,
   type ThreadController,
+  type ThreadInput,
   type ThreadMessage,
   type ThreadStatus,
 } from "@/registry/fabricator/shared/lib/thread-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
+import { AgentMark } from "@/registry/native/ui/agent-mark"
 import {
   AgentDisclosurePressContext,
   useAuxiliaryIconSize,
@@ -58,6 +69,8 @@ import { Button } from "@/registry/native/ui/button"
 import {
   ChainOfThought,
   type ChainRenderStep,
+  type ChainToolViews,
+  isToolViewPinned,
 } from "@/registry/native/ui/chain-of-thought"
 import {
   type ChatComponentHostDisplay,
@@ -72,6 +85,7 @@ import {
   ChatInput,
   ChatInputActions,
   type ChatInputApi,
+  type ChatInputAttached,
   ChatInputButton,
   ChatInputFooter,
   type ChatInputPart,
@@ -82,6 +96,7 @@ import {
   ChatInputTray,
   ChatInputTrayItem,
   ChatInputTrays,
+  type useChatInputAttachments,
 } from "@/registry/native/ui/chat-input"
 import {
   CitationGroup,
@@ -91,8 +106,11 @@ import {
 } from "@/registry/native/ui/citation"
 import { FileDiffStats } from "@/registry/native/ui/file-diff"
 import {
+  Markdown,
+  type MarkdownComponents,
+} from "@/registry/native/ui/markdown"
+import {
   Message,
-  MessageAvatar,
   MessageBubble,
   MessageBubbleContent,
   MessageContent,
@@ -128,8 +146,14 @@ import {
   QuestionnaireChoice,
   QuestionnaireChoiceDescription,
   QuestionnaireChoices,
+  QuestionnaireDescription,
+  QuestionnaireHeader,
   QuestionnaireInput,
   QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@/registry/native/ui/questionnaire"
@@ -144,6 +168,7 @@ import { TodoList } from "@/registry/native/ui/todo-list"
 import {
   ToolApproval,
   ToolApprovalCode,
+  ToolApprovalDescription,
   ToolApprovalParameter,
   ToolApprovalParameters,
 } from "@/registry/native/ui/tool-approval"
@@ -161,6 +186,8 @@ type ThreadChainOptions = {
   renderStep?: ChainRenderStep
   /** Steps that stay in the reply when the work folds. */
   isPinned?: (step: ChainStep) => boolean
+  /** Who a sub-agent call is, for its face and name on its line. */
+  resolveAgent?: (step: ChainToolStep) => ThreadAuthor | undefined
   /**
    * Every reply uses tools, as a coding agent's does: its line and the one
    * over the composer are there from the first moment, so neither arrives
@@ -170,9 +197,28 @@ type ThreadChainOptions = {
 }
 
 /** The message the composer is editing: on a phone, edits happen there. */
-type ThreadEditing = { id: string; text: string } | null
+type ThreadEditing = {
+  id: string
+  text: string
+  /** Sending would drop this many messages, and it asked: once more does it. */
+  dropped?: number
+} | null
 
-type ThreadContextValue = {
+/**
+ * Draws a system message of its `kind`, from its `data`: "Switched to Codex",
+ * a release that finished. Without one, or if it throws, its text shows.
+ */
+type ThreadNotices = Readonly<
+  Record<string, React.ComponentType<{ message: ThreadMessage }>>
+>
+
+/** Chat Input's files, from `useChatInputAttachments`. */
+type ThreadFiles = ReturnType<typeof useChatInputAttachments>
+
+type ThreadContextValue = Pick<
+  ThreadProps,
+  "renderActions" | "tools" | "notices" | "markdownComponents" | "scrollKey"
+> & {
   controller: ThreadController
   assistant?: ThreadAuthor
   chain?: ThreadChainOptions
@@ -189,6 +235,10 @@ type ThreadContextValue = {
   components?: readonly ChatComponentItem[]
   /** References a component drafted, by chip id, until the message goes. */
   references: React.RefObject<Map<string, Omit<ChatReference, "kind" | "id">>>
+  /** The composer's files, when the app takes them. */
+  files: React.RefObject<ThreadFiles | null>
+  /** Puts a message back in the draft: its words, chips and files. */
+  restoreInput: (input: ThreadInput, options?: { append?: boolean }) => void
   /** The component open in the panel. */
   panel?: string
   closeComponent: (id: string) => void
@@ -256,6 +306,28 @@ type ThreadProps = React.ComponentProps<typeof View> & {
    */
   components?: readonly ChatComponentItem[]
   /**
+   * Buttons of the app's own on a settled message, after the kit's: Fork.
+   * Keep it stable (`useCallback`), or every message draws again.
+   */
+  renderActions?: (message: ThreadMessage) => React.ReactNode
+  /**
+   * The app's own view for a tool, by its name, `mcp__server__*` or its kind:
+   * `{ run_browser: { view: BrowserRun } }`. Keep it outside the component.
+   */
+  tools?: ChainToolViews
+  /** Draws system messages by their `kind`. Keep it outside the component. */
+  notices?: ThreadNotices
+  /**
+   * How a reply's Markdown draws links, pictures and languages:
+   * `{ code: { mermaid: MermaidDiagram } }`. Keep it outside the component.
+   */
+  markdownComponents?: MarkdownComponents
+  /**
+   * The conversation's id, when one Thread shows several: each one opens
+   * again where it was left.
+   */
+  scrollKey?: string
+  /**
    * Where the transcript opens: `last-anchor` (default) at the person's
    * last message, `end` at the bottom, `start` at the top.
    */
@@ -266,6 +338,42 @@ type ThreadProps = React.ComponentProps<typeof View> & {
 function getReferenceLabel(reference: Omit<ChatReference, "kind" | "id">) {
   const [part] = splitChatReferences(toChatReferenceText(reference))
   return part?.type === "mention" ? part.label : reference.label
+}
+
+/** A message's files as the composer's own, to put them back in the draft. */
+function toChatInputAttached(
+  attachments: readonly ThreadAttachment[]
+): ChatInputAttached[] {
+  return attachments.map((attachment, index) => ({
+    id: attachment.id ?? `${Date.now().toString(36)}-restored-${index}`,
+    name: attachment.name,
+    type: attachment.mediaType,
+    size: attachment.size,
+    src: attachment.url,
+    url: attachment.url,
+    isUploading: false,
+  }))
+}
+
+// A phone's file is an address, not a Blob: it goes as the message's `url`.
+function toThreadAttachments(
+  attachments: readonly ChatInputAttached[]
+): ThreadAttachment[] {
+  return attachments.map(({ id, name, size, type, src, url }) => ({
+    id,
+    name,
+    size,
+    mediaType: type,
+    url: url ?? src,
+  }))
+}
+
+type ThreadMention = Omit<Extract<ChatInputPart, { type: "mention" }>, "type">
+
+/** The mentions a message was sent with, for its chips. */
+function getInputMentions(input: ThreadInput): ThreadMention[] {
+  const mentions = input.data?.mentions
+  return Array.isArray(mentions) ? (mentions as ThreadMention[]) : []
 }
 
 /** The host's displays: the panel, as a sheet. A phone has no dock. */
@@ -287,6 +395,11 @@ function Thread({
   onReview,
   size = "default",
   components,
+  renderActions,
+  tools,
+  notices,
+  markdownComponents,
+  scrollKey,
   scrollPosition = "last-anchor",
   className,
   children,
@@ -306,14 +419,51 @@ function Thread({
     return composer !== undefined && composer.props.trays == null
   })
 
-  const isPinned = useChatComponentPinning(chain?.isPinned, components)
+  const files = React.useRef<ThreadFiles | null>(null)
+  const restoreInput = React.useCallback(
+    (input: ThreadInput, { append = false }: { append?: boolean } = {}) => {
+      const api = composerRef.current
+      if (!api) return
+      for (const reference of parseChatReferences(input.text)) {
+        references.current.set(getChatReferenceId(reference), reference)
+      }
+      const mentions = getInputMentions(input)
+      const parts = splitChatReferences(input.text).flatMap<ChatInputPart>(
+        (part) =>
+          part.type === "text"
+            ? splitChatInputParts(part.text, mentions)
+            : [{ ...part, start: 0, end: 0 }]
+      )
+      const current = append && api.getValue().trim() ? api.getParts() : []
+      const next: ChatInputPart[] =
+        current.length > 0
+          ? [...current, { type: "text", text: "\n\n" }, ...parts]
+          : parts
+      api.setParts(next, Number.MAX_SAFE_INTEGER)
+      if (input.attachments?.length) {
+        files.current?.restore(toChatInputAttached(input.attachments))
+      }
+    },
+    []
+  )
+
+  const chainPinned = chain?.isPinned
+  const isToolPinned = React.useMemo(
+    () =>
+      tools
+        ? (step: ChainStep) =>
+            (chainPinned?.(step) ?? false) || isToolViewPinned(tools, step)
+        : chainPinned,
+    [tools, chainPinned]
+  )
+  const isPinned = useChatComponentPinning(isToolPinned, components)
   const chainOptions = React.useMemo<ThreadChainOptions>(
     () => ({
       ...chain,
       narration: chain?.narration ?? "interleaved",
-      isPinned: components ? isPinned : chain?.isPinned,
+      isPinned: components ? isPinned : isToolPinned,
     }),
-    [chain, components, isPinned]
+    [chain, components, isPinned, isToolPinned]
   )
   const { send } = controller
   const artifacts = React.useMemo(
@@ -330,7 +480,7 @@ function Thread({
     () => ({
       send: (text: string, options?: ChatComponentSendOptions) => {
         const links = options?.references?.map(toChatReferenceText) ?? []
-        send({ text: [...links, text].filter(Boolean).join(" ") })
+        void send({ text: [...links, text].filter(Boolean).join(" ") })
       },
       draft: (text: string, options?: ChatComponentSendOptions) => {
         const api = composerRef.current
@@ -376,7 +526,14 @@ function Thread({
       editing,
       setEditing,
       components,
+      renderActions,
+      tools,
+      notices,
+      markdownComponents,
+      scrollKey,
       references,
+      files,
+      restoreInput,
       panel,
       closeComponent,
     }),
@@ -390,6 +547,12 @@ function Thread({
       size,
       editing,
       components,
+      renderActions,
+      tools,
+      notices,
+      markdownComponents,
+      scrollKey,
+      restoreInput,
       panel,
       closeComponent,
     ]
@@ -442,7 +605,8 @@ function Thread({
  */
 function expandRows(
   children: React.ReactNode,
-  messages: readonly ThreadMessage[]
+  messages: readonly ThreadMessage[],
+  now?: number
 ): React.ReactNode[] {
   return React.Children.toArray(children).flatMap(
     (child): React.ReactNode[] => {
@@ -450,12 +614,13 @@ function expandRows(
       if (child.type === React.Fragment) {
         return expandRows(
           (child.props as { children?: React.ReactNode }).children,
-          messages
+          messages,
+          now
         )
       }
       if (child.type === ThreadMessages) {
-        const { children: render } = child.props as ThreadMessagesProps
-        return getRows(messages, render)
+        const { children: render, groupBy } = child.props as ThreadMessagesProps
+        return getRows(messages, render, groupBy === "day" ? now : undefined)
       }
       return [child]
     }
@@ -477,8 +642,11 @@ function ThreadViewport({
   /** The jump to the end; `null` for none. */
   scrollButton?: React.ReactNode
 }) {
-  const { controller } = useThreadContext("ThreadViewport")
+  const { controller, scrollKey } = useThreadContext("ThreadViewport")
   const { messages } = controller
+  const now = useDay(
+    findElement(children, ThreadMessages)?.props.groupBy === "day"
+  )
   const { holdPlace } = useMessageScroller()
   // Until the first message there's nothing to scroll: the greeting sits
   // in the room above the composer.
@@ -500,10 +668,11 @@ function ThreadViewport({
         <AgentDisclosurePressContext value={holdPlace}>
           <MessageScrollerContent
             aria-busy={isLive(controller.status)}
+            scrollKey={scrollKey}
             className={cn("cn-thread-content", className)}
             {...props}
           >
-            {expandRows(children, messages)}
+            {expandRows(children, messages, now)}
           </MessageScrollerContent>
         </AgentDisclosurePressContext>
       </MessageScrollerViewport>
@@ -666,7 +835,7 @@ function ThreadSuggestion({
             composerRef.current.setValue(prompt, prompt.length)
             return
           }
-          controller.send({ text: prompt })
+          void controller.send({ text: prompt })
         }}
         {...props}
       >
@@ -762,29 +931,89 @@ const ThreadRow = React.memo(
 
 function getRows(
   messages: readonly ThreadMessage[],
-  render?: ThreadMessageRender
+  render?: ThreadMessageRender,
+  now?: number
 ) {
+  let day: string | undefined
+  const labels = new Map<string, string>()
+  if (now !== undefined) {
+    for (const { id, createdAt } of messages) {
+      if (createdAt === undefined) continue
+      const next = getThreadDay(createdAt, now)
+      if (next.key !== day) labels.set(id, next.label)
+      day = next.key
+    }
+  }
   // Each row is a scroller item, so the list keys, anchors and counts it.
-  return messages.map((message, index) => (
-    <MessageScrollerItem
-      key={message.id}
-      messageId={message.id}
-      scrollAnchor={message.role === "user"}
-      data-role={message.role}
-      data-after={messages[index - 1]?.role ?? "none"}
-      className="cn-thread-row"
+  return messages.flatMap((message, index) => {
+    const label = labels.get(message.id)
+    const row = (
+      <MessageScrollerItem
+        key={message.id}
+        messageId={message.id}
+        scrollAnchor={message.role === "user"}
+        data-role={message.role}
+        data-after={messages[index - 1]?.role ?? "none"}
+        className="cn-thread-row"
+      >
+        <ThreadRow
+          message={message}
+          previous={messages[index - 1]}
+          isLast={index === messages.length - 1}
+          render={render}
+        />
+      </MessageScrollerItem>
+    )
+    return label === undefined
+      ? [row]
+      : [
+          <ThreadDay key={`day-${message.id}`} isFirst={index === 0}>
+            {label}
+          </ThreadDay>,
+          row,
+        ]
+  })
+}
+
+/** A day's label, over its first message. */
+function ThreadDay({
+  isFirst,
+  children,
+}: {
+  isFirst: boolean
+  children: string
+}) {
+  return (
+    <View
+      data-slot="thread-day"
+      data-first={isFirst}
+      className="cn-thread-day items-center justify-center"
     >
-      <ThreadRow
-        message={message}
-        previous={messages[index - 1]}
-        isLast={index === messages.length - 1}
-        render={render}
-      />
-    </MessageScrollerItem>
-  ))
+      <Text role="heading" className="cn-thread-day-label">
+        {children}
+      </Text>
+    </View>
+  )
+}
+
+const MINUTE = 60_000
+
+const getToday = () => new Date().setHours(0, 0, 0, 0)
+
+/** Today, for labels that say so: they change at midnight. */
+function useDay(isOn: boolean) {
+  const [today, setToday] = React.useState(getToday)
+  React.useEffect(() => {
+    if (!isOn) return
+    const timer = setInterval(() => setToday(getToday()), MINUTE)
+    return () => clearInterval(timer)
+  }, [isOn])
+  return isOn ? today : undefined
 }
 
 type ThreadMessagesProps = {
+  /** `day` puts a label over each day's first message. */
+  groupBy?: "day"
   /** Renders each message; the default draws the person's, the replies and system lines. */
   children?: ThreadMessageRender
 }
@@ -793,9 +1022,10 @@ type ThreadMessagesProps = {
  * The branch shown, one row per message. Inside `ThreadViewport` the list
  * opens it into its rows; on its own it renders them in place.
  */
-function ThreadMessages({ children }: ThreadMessagesProps) {
+function ThreadMessages({ children, groupBy }: ThreadMessagesProps) {
   const { controller } = useThreadContext("ThreadMessages")
-  return getRows(controller.messages, children)
+  const now = useDay(groupBy === "day")
+  return getRows(controller.messages, children, now)
 }
 
 const SENDING_DELAY = 1000
@@ -817,13 +1047,13 @@ function ThreadUserMessage({
   ...props
 }: React.ComponentProps<typeof Message>) {
   const { message, controller } = useThreadMessage()
-  const { size, editing, setEditing, composerRef } =
+  const { size, editing, setEditing, composerRef, renderActions } =
     useThreadContext("ThreadUserMessage")
   const isSlow = useIsSlow(
     message.role === "user" && message.status === "sending"
   )
   if (message.role !== "user") return null
-  const { edit, retry, selectBranch } = controller
+  const { retry, selectBranch } = controller
   const isEditing = editing?.id === message.id
 
   return (
@@ -892,7 +1122,7 @@ function ThreadUserMessage({
         <MessageFooter reveal="hover" className="cn-thread-user-actions">
           <MessageActions>
             <MessageActionCopy text={message.text} />
-            {edit ? (
+            {canEditMessage(controller, message) ? (
               <MessageAction
                 label="Edit"
                 isPressed={isEditing}
@@ -916,6 +1146,7 @@ function ThreadUserMessage({
                 onIndexChange={(index) => selectBranch(message.id, index)}
               />
             ) : null}
+            {renderActions?.(message)}
           </MessageActions>
         </MessageFooter>
       </MessageContent>
@@ -926,15 +1157,7 @@ function ThreadUserMessage({
 function ThreadAuthorHeader({ author }: { author: ThreadAuthor }) {
   return (
     <MessageHeader data-slot="thread-author" className="cn-thread-author">
-      {author.avatar ? (
-        <MessageAvatar>
-          <Image
-            source={{ uri: author.avatar }}
-            accessibilityIgnoresInvertColors
-            className="size-full"
-          />
-        </MessageAvatar>
-      ) : null}
+      <AgentMark agent={author} className="cn-thread-author-mark" />
       <Text className="cn-thread-author-name">{author.name}</Text>
     </MessageHeader>
   )
@@ -1027,10 +1250,21 @@ function ThreadAssistantMessage({
     components,
     composerRef,
     onReview,
+    renderActions,
+    tools,
+    markdownComponents,
   } = useThreadContext("ThreadAssistantMessage")
   const run = message.role === "assistant" ? message.run : undefined
   const sources = React.useMemo(() => (run ? getReplySources(run) : []), [run])
   const changes = useReplyChanges(message)
+  const hasSources = sources.length > 0
+  const responseComponents = React.useMemo(
+    () =>
+      hasSources
+        ? { ...CITE_COMPONENTS, ...markdownComponents }
+        : markdownComponents,
+    [hasSources, markdownComponents]
+  )
   // A plan followed over the composer doesn't join the reply once the next
   // message is sent: a line would push the ones under it.
   const [wasLast] = React.useState(isLast)
@@ -1044,7 +1278,13 @@ function ThreadAssistantMessage({
       previous.author?.id === message.author.id
     )
   const live = isChainRunLive(run.status)
-  const { retry, respond, feedback, selectBranch } = controller
+  const { respond, feedback, selectBranch } = controller
+  // Rewinding, an earlier reply would take the ones after it along.
+  const retry =
+    canRetryMessage(controller, message) &&
+    (isLast || controller.editMode !== "rewind")
+      ? controller.retry
+      : undefined
   const asksHere = isLast && approvals === "inline" && respond !== undefined
   const requests = asksHere ? getRequests(turn.requests, components) : []
   const asked = previous?.role === "user" ? previous.text : undefined
@@ -1064,6 +1304,9 @@ function ThreadAssistantMessage({
         liveEdge={chain?.liveEdge}
         renderStep={chain?.renderStep}
         isPinned={chain?.isPinned}
+        resolveAgent={chain?.resolveAgent}
+        tools={tools}
+        markdownComponents={markdownComponents}
         expectWork={chain?.expectWork}
         showPinned
         hidePlan={hidePlan && (isLast || wasLast)}
@@ -1087,7 +1330,7 @@ function ThreadAssistantMessage({
       {turn.answer ? (
         <MessageResponse
           streaming={live && turn.answering}
-          components={sources.length > 0 ? CITE_COMPONENTS : undefined}
+          components={responseComponents}
         >
           {turn.answer}
         </MessageResponse>
@@ -1134,7 +1377,8 @@ function ThreadAssistantMessage({
                 {turn.answer ? (
                   <MessageActionCopy text={getThreadMessageText(message)} />
                 ) : null}
-                {retry ? (
+                {/* A failure's card already says Try again. */}
+                {retry && run.status !== "error" ? (
                   <MessageActionRetry onRetry={() => retry(message.id)} />
                 ) : null}
                 {feedback ? (
@@ -1152,6 +1396,16 @@ function ThreadAssistantMessage({
                     count={message.branch.count}
                     onIndexChange={(index) => selectBranch(message.id, index)}
                   />
+                ) : null}
+                {renderActions?.(message)}
+                {message.meta?.model ? (
+                  <Text
+                    data-slot="thread-model"
+                    numberOfLines={1}
+                    className="cn-thread-model shrink"
+                  >
+                    {message.meta.model}
+                  </Text>
                 ) : null}
                 {changes ? (
                   <ThreadChanges
@@ -1207,8 +1461,13 @@ function ThreadSystemMessage({
   ...props
 }: React.ComponentProps<typeof Text>) {
   const { message } = useThreadMessage()
+  const { notices } = useThreadContext("ThreadSystemMessage")
   if (message.role !== "system") return null
-  return (
+  const Notice =
+    message.kind && notices && Object.hasOwn(notices, message.kind)
+      ? notices[message.kind]
+      : undefined
+  const line = (
     <Text
       data-slot="thread-system-message"
       className={cn("cn-thread-system-message", className)}
@@ -1217,6 +1476,34 @@ function ThreadSystemMessage({
       {message.text}
     </Text>
   )
+  if (!Notice) return line
+  return (
+    <ThreadNoticeBoundary fallback={line} resetKey={message.data}>
+      <View data-slot="thread-notice" className="cn-thread-notice">
+        <Notice message={message} />
+      </View>
+    </ThreadNoticeBoundary>
+  )
+}
+
+/** A notice that throws becomes its text; the thread carries on. */
+class ThreadNoticeBoundary extends React.Component<
+  { fallback: React.ReactNode; resetKey: unknown; children: React.ReactNode },
+  { hasFailed: boolean; key: unknown }
+> {
+  state = { hasFailed: false, key: this.props.resetKey }
+  static getDerivedStateFromError() {
+    return { hasFailed: true }
+  }
+  static getDerivedStateFromProps(
+    { resetKey }: { resetKey: unknown },
+    state: { key: unknown }
+  ) {
+    return resetKey === state.key ? null : { hasFailed: false, key: resetKey }
+  }
+  render() {
+    return this.state.hasFailed ? this.props.fallback : this.props.children
+  }
 }
 
 // ── Composer ────────────────────────────────────────────────────────────────
@@ -1240,13 +1527,21 @@ function getAsked(
   )
   if (!step) return undefined
   if (step.approval === "requested") {
+    // The agent can't be told why, so words are a message of their own.
+    if (step.request?.takesNote === false) return undefined
     return { kind: "approval" as const, replyId: head.id, stepId: step.id }
   }
   const takesWords =
     getChainQuestion(step) !== undefined ||
     !matchChatComponent(step, components)
   return takesWords
-    ? { kind: "question" as const, replyId: head.id, stepId: step.id }
+    ? {
+        kind: "question" as const,
+        replyId: head.id,
+        stepId: step.id,
+        /** Its answers go back as a list, one per question. */
+        isList: step.questions !== undefined,
+      }
     : undefined
 }
 
@@ -1269,42 +1564,59 @@ function useThreadPlaceholder(placeholder = "Ask anything") {
  * the draft handed back after an edit or retry. While a message is being
  * edited, sending saves the edit; while a request waits, what is sent
  * answers it: words deny an approval and say what to do instead.
+ *
+ * With `files`, from `useChatInputAttachments`, they go with the message and
+ * come back with its draft. With `clearOn="accept"`, the draft waits for the
+ * promise the controller's `send` returns.
  */
-function useThreadComposer() {
+function useThreadComposer({
+  files,
+  clearOn = "submit",
+}: { files?: ThreadFiles; clearOn?: "submit" | "accept" } = {}) {
   const {
     controller,
     composerRef,
+    files: filesRef,
+    restoreInput,
     editing,
     setEditing,
     references,
     components,
   } = useThreadContext("useThreadComposer")
   const asked = getAsked(controller, components)
-  const { draft, takeDraft } = controller
+  const { draft, draftInput, takeDraft } = controller
+  const saveEdit = useSaveEdit()
+  const isRewinding = editing !== null && controller.editMode === "rewind"
 
+  React.useLayoutEffect(() => {
+    filesRef.current = files ?? null
+  }, [files, filesRef])
   React.useEffect(() => {
-    if (draft === undefined || !composerRef.current) return
-    const current = composerRef.current.getValue()
-    const text = current.trim() ? `${current}\n\n${draft}` : draft
-    composerRef.current.setValue(text, text.length)
+    const input = getDraftInput({ draft, draftInput })
+    if (!input || !composerRef.current) return
+    restoreInput(input, { append: true })
     takeDraft?.()
-  }, [composerRef, draft, takeDraft])
+  }, [composerRef, draft, draftInput, restoreInput, takeDraft])
 
   return {
     status: editing ? ("ready" as const) : toChatInputStatus(controller.status),
-    onSubmit: (value: string, parts?: readonly ChatInputPart[]) => {
-      if (!value.trim()) return
-      if (editing && controller.edit) {
-        const original = controller.messages.find(
+    onSubmit: (
+      value: string,
+      parts?: readonly ChatInputPart[]
+    ): void | Promise<unknown> => {
+      const attached = files?.attachments ?? []
+      if (!value.trim() && (editing || attached.length === 0)) return
+      if (editing) {
+        const at = controller.messages.findIndex(
           (message) => message.id === editing.id
         )
-        setEditing(null)
-        controller.edit(editing.id, {
-          text: value,
-          attachments:
-            original?.role === "user" ? original.attachments : undefined,
-          data: original?.role === "user" ? original.data : undefined,
-        })
+        const after = at < 0 ? 0 : controller.messages.length - at - 1
+        if (isRewinding && after > 0 && !editing.dropped) {
+          setEditing({ ...editing, dropped: after })
+          // The draft stays while it asks.
+          return Promise.reject(new Error("Kept"))
+        }
+        saveEdit(value)
         return
       }
       // Reference chips go as links the model reads and the bubble redraws.
@@ -1315,24 +1627,66 @@ function useThreadComposer() {
         hasReferences && parts
           ? joinChatReferences(parts, references.current)
           : value
-      if (asked) {
+      if (asked && attached.length === 0) {
         controller.respond?.(
           asked.replyId,
           asked.stepId,
           asked.kind === "approval"
             ? { type: "approval", approved: false, reason: text }
-            : { type: "answer", value: text }
+            : asked.isList
+              ? { type: "answers", answers: [{ optionIds: [], text }] }
+              : { type: "answer", value: text }
         )
-      } else {
-        controller.send({ text })
+        references.current.clear()
+        return
       }
-      references.current.clear()
+      const mentions = (parts ?? []).flatMap((part) =>
+        part.type === "mention" && !references.current.has(part.id)
+          ? [{ kind: part.kind, id: part.id, label: part.label }]
+          : []
+      )
+      const accepted = controller.send({
+        text,
+        ...(attached.length > 0
+          ? { attachments: toThreadAttachments(attached) }
+          : {}),
+        ...(mentions.length > 0 ? { data: { mentions } } : {}),
+      })
+      const settle = () => {
+        references.current.clear()
+        files?.take()
+      }
+      if (clearOn === "accept" && accepted instanceof Promise) {
+        return accepted.then(settle)
+      }
+      settle()
     },
     onStop: controller.stop,
     queue: controller.queue !== undefined || asked !== undefined,
     onRecall: controller.recallQueued,
     apiRef: composerRef,
+    clearOn: isRewinding ? "accept" : clearOn,
+    hasContent: files?.hasContent,
+    isUploading: files?.isUploading,
+    onAttach: files?.attach,
   } satisfies Partial<React.ComponentProps<typeof ChatInput>>
+}
+
+/** Saves the message being edited, with the files and data it had. */
+function useSaveEdit() {
+  const { controller, editing, setEditing } = useThreadContext("ThreadEditing")
+  return (text: string) => {
+    if (!editing) return
+    const original = controller.messages.find(
+      (message) => message.id === editing.id
+    )
+    setEditing(null)
+    controller.edit?.(editing.id, {
+      text,
+      attachments: original?.role === "user" ? original.attachments : undefined,
+      data: original?.role === "user" ? original.data : undefined,
+    })
+  }
 }
 
 function useRequests() {
@@ -1357,6 +1711,8 @@ type ThreadComposerProps = React.ComponentProps<typeof View> & {
    * into one stack with the queue.
    */
   trays?: React.ReactNode
+  /** What the line over the composer takes: `mark`, `restingLabel`. */
+  activityProps?: Omit<React.ComponentProps<typeof ThreadActivity>, "sections">
 }
 
 /**
@@ -1369,6 +1725,7 @@ function ThreadComposer({
   className,
   children,
   activity,
+  activityProps,
   trays,
   ...props
 }: ThreadComposerProps) {
@@ -1390,7 +1747,7 @@ function ThreadComposer({
           {/* The line sits on the input, so an edit is named over it. */}
           <ThreadEditing />
           {trays == null ? (
-            <ThreadActivity sections={activity} />
+            <ThreadActivity sections={activity} {...activityProps} />
           ) : (
             <ThreadQueue trays={trays} />
           )}
@@ -1401,20 +1758,32 @@ function ThreadComposer({
   )
 }
 
-/** "Editing message" above the composer, with Cancel. */
+/**
+ * "Editing message" above the composer, with Cancel. When sending would drop
+ * the messages after it, the first send says so here and waits for Rewind.
+ */
 function ThreadEditing() {
   const { editing, setEditing, composerRef } = useThreadContext("ThreadEditing")
+  const saveEdit = useSaveEdit()
   if (!editing) return null
+  const { dropped = 0 } = editing
   return (
     <View
       data-slot="thread-editing"
       role="status"
       className="cn-thread-editing flex-row items-center"
     >
-      <TextStyle className="cn-thread-editing-text">
+      <TextStyle
+        className={cn(
+          "cn-thread-editing-text",
+          dropped > 0 && "text-warning-text"
+        )}
+      >
         <PencilIcon aria-hidden />
         <Text numberOfLines={1} className="flex-1">
-          Editing message
+          {dropped === 0
+            ? "Editing message"
+            : `Removes the ${dropped === 1 ? "message" : `${dropped} messages`} after it`}
         </Text>
       </TextStyle>
       <Button
@@ -1427,6 +1796,19 @@ function ThreadEditing() {
       >
         Cancel
       </Button>
+      {dropped > 0 ? (
+        <Button
+          size="xs"
+          onPress={() => {
+            const text = composerRef.current?.getValue() ?? ""
+            if (!text.trim()) return
+            saveEdit(text)
+            composerRef.current?.setValue("")
+          }}
+        >
+          Rewind
+        </Button>
+      ) : null}
     </View>
   )
 }
@@ -1507,6 +1889,7 @@ function ThreadRequest({
     onAnswer?.()
   }
   const approvals = requests.filter((step) => step.approval === "requested")
+  const { plan, risk } = request.request ?? {}
   const hasDetails =
     Boolean(getStepCommand(request)) ||
     getThreadRequestParameters(request).length > 0
@@ -1523,14 +1906,23 @@ function ThreadRequest({
           key={request.id}
           placement={placement}
           status="pending"
-          title={APPROVAL_TITLES[request.kind]}
+          title={request.request?.title ?? APPROVAL_TITLES[request.kind]}
           tool={request.name}
+          risk={risk === "high" ? "high" : "default"}
+          riskLabel={
+            risk === "high"
+              ? "High risk"
+              : risk === "medium"
+                ? "Medium risk"
+                : undefined
+          }
+          approveLabel={plan ? "Go ahead" : undefined}
           index={approvals.length > 1 ? 1 : undefined}
           total={approvals.length > 1 ? approvals.length : undefined}
-          scopes={[{ id: "thread", label: "In this chat" }]}
+          scopes={request.request?.scopes ?? DEFAULT_SCOPES}
           onApprove={() => answer({ type: "approval", approved: true })}
-          onAlwaysAllow={() =>
-            answer({ type: "approval", approved: true, always: true })
+          onAlwaysAllow={(scope) =>
+            answer({ type: "approval", approved: true, always: true, scope })
           }
           onApproveAll={
             approvals.length > 1
@@ -1546,13 +1938,42 @@ function ThreadRequest({
               : undefined
           }
           // With the composer free, the reason is typed there.
-          askReason={placement === "composer"}
+          askReason={
+            placement === "composer" && request.request?.takesNote !== false
+          }
           onDeny={(reason) =>
             answer({ type: "approval", approved: false, reason })
           }
         >
-          {hasDetails ? <ThreadRequestDetails step={request} /> : null}
+          {request.request?.reason ? (
+            <ToolApprovalDescription>
+              {request.request.reason}
+            </ToolApprovalDescription>
+          ) : null}
+          {plan ? (
+            <ScrollView
+              nestedScrollEnabled
+              accessibilityLabel="Plan"
+              className="cn-thread-plan"
+            >
+              <Markdown size="sm">{plan}</Markdown>
+            </ScrollView>
+          ) : hasDetails ? (
+            <ThreadRequestDetails step={request} />
+          ) : null}
         </ToolApproval>
+      ) : request.questions?.length ? (
+        <ThreadQuestions
+          key={request.id}
+          step={request}
+          onAnswer={(answers, skipped) =>
+            answer({
+              type: "answers",
+              answers,
+              ...(skipped ? { skipped } : {}),
+            })
+          }
+        />
       ) : getChainQuestion(request) ||
         !matchChatComponent(request, components) ? (
         <ThreadQuestion
@@ -1566,6 +1987,124 @@ function ThreadRequest({
         </ThreadReplyComponents>
       )}
     </View>
+  )
+}
+
+/** Where "always" applies when the agent doesn't say. */
+const DEFAULT_SCOPES = [{ id: "thread", label: "In this chat" }]
+
+/**
+ * Several questions at once, one on screen at a time: one answer or many,
+ * pictures beside the options, words of the person's own under them.
+ */
+function ThreadQuestions({
+  step,
+  onAnswer,
+}: {
+  step: ChainToolStep
+  onAnswer: (answers: readonly ChainAnswer[], skipped: boolean) => void
+}) {
+  const questions = getStepQuestions(step)
+  const canSkip = step.canSkip ?? false
+  const items = React.useMemo(
+    () =>
+      getStepQuestions(step).map((question, index) => ({
+        name: `question-${step.id}-${index}`,
+        required: !step.canSkip,
+        multiple: question.multiple,
+        choices: (question.options ?? []).map((option) => ({
+          value: option.id,
+        })),
+      })),
+    [step]
+  )
+  return (
+    <Questionnaire
+      items={items}
+      variant="compact"
+      advanceOnSelect
+      aria-label="Questions from the agent"
+      className="cn-thread-question"
+      onSubmit={(result) => {
+        const answers = questions.map((question, index) => {
+          const values = [result[items[index]?.name ?? ""] ?? []].flat()
+          const isOption = (value: string) =>
+            question.options?.some((option) => option.id === value) ?? false
+          const text = values.find((value) => !isOption(value))?.trim()
+          return {
+            optionIds: values.filter(isOption),
+            ...(text ? { text } : {}),
+          }
+        })
+        onAnswer(
+          answers,
+          answers.every((answer) => !answer.optionIds.length && !answer.text)
+        )
+      }}
+    >
+      {items.length > 1 ? (
+        <QuestionnaireHeader>
+          <QuestionnaireProgress />
+        </QuestionnaireHeader>
+      ) : null}
+      {questions.map((question, index) => {
+        const item = items[index]!
+        return (
+          <QuestionnaireItem
+            key={item.name}
+            name={item.name}
+            multiple={question.multiple}
+            required={!canSkip}
+          >
+            {question.header ? (
+              <Text className="cn-thread-question-header">
+                {question.header}
+              </Text>
+            ) : null}
+            <QuestionnaireTitle>{question.prompt}</QuestionnaireTitle>
+            {question.multiple ? (
+              <QuestionnaireDescription>
+                Pick as many as you like
+              </QuestionnaireDescription>
+            ) : null}
+            {question.options?.length ? (
+              <QuestionnaireChoices>
+                {question.options.map((option) => (
+                  <QuestionnaireChoice key={option.id} value={option.id}>
+                    {option.preview ? (
+                      <Image
+                        source={{ uri: option.preview.src }}
+                        accessibilityLabel={option.preview.alt}
+                        accessibilityIgnoresInvertColors
+                        className="cn-thread-question-preview"
+                      />
+                    ) : null}
+                    <Text>{option.label}</Text>
+                    {option.description ? (
+                      <QuestionnaireChoiceDescription>
+                        {option.description}
+                      </QuestionnaireChoiceDescription>
+                    ) : null}
+                  </QuestionnaireChoice>
+                ))}
+                <QuestionnaireInput
+                  aria-label="Your own answer"
+                  placeholder="Something else"
+                />
+              </QuestionnaireChoices>
+            ) : (
+              <QuestionnaireInput aria-label="Your answer" />
+            )}
+          </QuestionnaireItem>
+        )
+      })}
+      <QuestionnaireActions>
+        {items.length > 1 ? <QuestionnairePrevious size="sm" /> : null}
+        {canSkip ? <QuestionnaireSkip size="sm" /> : null}
+        {items.length > 1 ? <QuestionnaireNext size="sm" /> : null}
+        <QuestionnaireSubmit size="sm">Answer</QuestionnaireSubmit>
+      </QuestionnaireActions>
+    </Questionnaire>
   )
 }
 
@@ -1692,10 +2231,22 @@ function ThreadActivityPie({ progress }: { progress: number }) {
  */
 function ThreadActivity({
   sections = [],
+  mark,
+  restingLabel,
   className,
   ...props
 }: React.ComponentProps<typeof View> & {
   sections?: readonly ThreadActivitySection[]
+  /**
+   * At the line's start, in place of the plan's dial and the request's icon:
+   * a Bot Face that acts out the step.
+   */
+  mark?: React.ReactNode
+  /**
+   * What the line says while nothing runs. Without it the line keeps its
+   * height and says nothing.
+   */
+  restingLabel?: React.ReactNode
 }) {
   const context = useThreadContext("ThreadActivity")
   const { controller, setPlanLine, chain, approvals } = context
@@ -1717,17 +2268,23 @@ function ThreadActivity({
   const request =
     approvals === "inline" && respond !== undefined ? requests[0] : undefined
   const hasList = plan !== undefined || queue.length > 0 || sections.length > 0
-  const isReserved = chain?.expectWork === true && messages.length > 0
+  const isReserved =
+    restingLabel != null || (chain?.expectWork === true && messages.length > 0)
   if (!hasList && !request && !isReserved) return null
 
-  const label = request
+  const words = request
     ? request.approval === "requested"
       ? "Waiting for your approval"
       : "Waiting for your answer"
-    : (activity.label ??
-      sections.find((section) => section.label)?.label ??
-      queue[0]?.input.text ??
-      (isWorking ? "Working" : "Done"))
+    : activity.outcome === "failed"
+      ? "Failed"
+      : activity.outcome === "stopped"
+        ? "Stopped"
+        : (activity.label ??
+          sections.find((section) => section.label)?.label ??
+          queue[0]?.input.text ??
+          (isWorking ? "Working" : undefined))
+  const label = words ?? restingLabel
   const count =
     !request && plan ? `${activity.completed} of ${activity.total}` : undefined
   const summary = [
@@ -1737,6 +2294,8 @@ function ThreadActivity({
   // The request is the reply's last row, so the end is where it waits.
   const goesToRequest = request !== undefined && isAwayFromEnd
   const canPress = goesToRequest || hasList
+  // Nothing to say: the line's room stays, so the page doesn't move.
+  const isResting = !canPress && !isWorking && label == null && !mark
 
   const list = (placement: "before" | "after") =>
     sections
@@ -1756,9 +2315,15 @@ function ThreadActivity({
     >
       <Pressable
         data-slot="thread-activity-line"
+        data-resting={isResting}
         disabled={!canPress}
+        aria-hidden={isResting}
         role={canPress ? "button" : undefined}
-        accessibilityLabel={[label, count, summary].filter(Boolean).join(", ")}
+        accessibilityLabel={
+          [words ?? restingLabel, count, summary]
+            .filter((part) => typeof part === "string" && part)
+            .join(", ") || undefined
+        }
         accessibilityHint={
           goesToRequest ? "Goes to it" : hasList ? "Shows the list" : undefined
         }
@@ -1766,11 +2331,17 @@ function ThreadActivity({
         hitSlop={{ top: 8 }}
         className="cn-thread-activity-line min-w-0 flex-row items-center"
         onPress={() => {
-          if (goesToRequest) scrollToEnd({ behavior: "smooth" })
-          else setOpen(true)
+          if (goesToRequest) return scrollToEnd({ behavior: "smooth" })
+          // The sheet opens at the bottom, where the keyboard is.
+          Keyboard.dismiss()
+          setOpen(true)
         }}
       >
-        {request ? (
+        {mark ? (
+          <View className="cn-thread-activity-mark shrink-0 items-center justify-center">
+            {mark}
+          </View>
+        ) : request ? (
           <TextStyle className="cn-thread-activity-waiting">
             {request.approval === "requested" ? (
               <ShieldIcon aria-hidden size={iconSize} />
@@ -1783,9 +2354,11 @@ function ThreadActivity({
             progress={activity.completed / Math.max(1, activity.total)}
           />
         ) : null}
-        <Text numberOfLines={1} className="cn-thread-activity-label shrink">
-          {label}
-        </Text>
+        {label == null ? null : (
+          <Text numberOfLines={1} className="cn-thread-activity-label shrink">
+            {label}
+          </Text>
+        )}
         {count ? (
           <Text className="cn-thread-activity-count shrink-0 tabular-nums">
             {count}
@@ -1884,60 +2457,79 @@ function ThreadActivityRow({
   )
 }
 
+/** A queued message in a line: its words, or its files when it has none. */
+function getQueuedLabel({ text, attachments = [] }: ThreadInput) {
+  return text.trim() || attachments.map((file) => file.name).join(", ")
+}
+
 /** The messages that wait for this reply to end. */
 function ThreadQueuedMessages({ onEdit }: { onEdit: () => void }) {
-  const { controller, composerRef } = useThreadContext("ThreadActivity")
-  const { queue, removeQueued, sendQueuedNow } = controller
+  const { controller, restoreInput } = useThreadContext("ThreadActivity")
+  const { queue, removeQueued, sendQueuedNow, steerQueued } = controller
   if (!queue?.length) return null
   return (
     <ThreadActivityGroup title="Queued">
       <View role="list">
-        {queue.map(({ id, input: { text } }) => (
-          <ThreadActivityRow
-            key={id}
-            role="listitem"
-            actions={
-              <>
-                {removeQueued ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    accessibilityLabel={`Edit: ${text}`}
-                    onPress={() => {
-                      removeQueued(id)
-                      composerRef.current?.setValue(text, text.length)
-                      onEdit()
-                    }}
-                  >
-                    Edit
-                  </Button>
-                ) : null}
-                {sendQueuedNow ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    accessibilityLabel={`Send now, stopping the reply: ${text}`}
-                    onPress={() => sendQueuedNow(id)}
-                  >
-                    Send now
-                  </Button>
-                ) : null}
-                {removeQueued ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    accessibilityLabel={`Remove: ${text}`}
-                    onPress={() => removeQueued(id)}
-                  >
-                    <Trash2Icon />
-                  </Button>
-                ) : null}
-              </>
-            }
-          >
-            {text}
-          </ThreadActivityRow>
-        ))}
+        {queue.map(({ id, input }) => {
+          const text = getQueuedLabel(input)
+          return (
+            <ThreadActivityRow
+              key={id}
+              role="listitem"
+              actions={
+                <>
+                  {removeQueued ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      accessibilityLabel={`Edit: ${text}`}
+                      onPress={() => {
+                        removeQueued(id)
+                        restoreInput(input)
+                        onEdit()
+                      }}
+                    >
+                      Edit
+                    </Button>
+                  ) : null}
+                  {steerQueued ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      accessibilityLabel={`Steer: ${text}`}
+                      accessibilityHint="Adds it to the reply that runs"
+                      onPress={() => steerQueued(id)}
+                    >
+                      Steer
+                    </Button>
+                  ) : null}
+                  {sendQueuedNow ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      accessibilityLabel={`Send now, stopping the reply: ${text}`}
+                      onPress={() => sendQueuedNow(id)}
+                    >
+                      Send now
+                    </Button>
+                  ) : null}
+                  {removeQueued ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      accessibilityLabel={`Remove: ${text}`}
+                      onPress={() => removeQueued(id)}
+                    >
+                      <Trash2Icon />
+                    </Button>
+                  ) : null}
+                </>
+              }
+            >
+              {text}
+            </ThreadActivityRow>
+          )
+        })}
       </View>
     </ThreadActivityGroup>
   )
@@ -2035,8 +2627,8 @@ function ThreadQueue({
   /** The app's own trays, furthest back first, in the same stack. */
   trays?: React.ReactNode
 }) {
-  const { controller, composerRef } = useThreadContext("ThreadQueue")
-  const { queue, removeQueued, sendQueuedNow } = controller
+  const { controller, restoreInput } = useThreadContext("ThreadQueue")
+  const { queue, removeQueued, sendQueuedNow, steerQueued } = controller
   const appTrays = toTrayList(trays)
   if (!queue?.length && appTrays.length === 0) return null
   if (!queue?.length) {
@@ -2059,23 +2651,30 @@ function ThreadQueue({
           <ChatInputTrayItem key={queued.id} role="listitem">
             <ListEndIcon aria-hidden />
             <Text numberOfLines={1} className="min-w-0 flex-1">
-              {queued.input.text}
+              {getQueuedLabel(queued.input)}
             </Text>
             {removeQueued ? (
               <ChatInputButton
-                accessibilityLabel={`Edit: ${queued.input.text}`}
+                accessibilityLabel={`Edit: ${getQueuedLabel(queued.input)}`}
                 onPress={() => {
                   removeQueued(queued.id)
-                  const text = queued.input.text
-                  composerRef.current?.setValue(text, text.length)
+                  restoreInput(queued.input)
                 }}
               >
                 <PencilIcon />
               </ChatInputButton>
             ) : null}
+            {steerQueued ? (
+              <ChatInputButton
+                accessibilityLabel={`Steer: ${getQueuedLabel(queued.input)}`}
+                onPress={() => steerQueued(queued.id)}
+              >
+                <Text>Steer</Text>
+              </ChatInputButton>
+            ) : null}
             {sendQueuedNow ? (
               <ChatInputButton
-                accessibilityLabel={`Send now: ${queued.input.text}`}
+                accessibilityLabel={`Send now: ${getQueuedLabel(queued.input)}`}
                 onPress={() => sendQueuedNow(queued.id)}
               >
                 <CornerDownRightIcon />
@@ -2084,7 +2683,7 @@ function ThreadQueue({
             ) : null}
             {removeQueued ? (
               <ChatInputButton
-                accessibilityLabel={`Remove: ${queued.input.text}`}
+                accessibilityLabel={`Remove: ${getQueuedLabel(queued.input)}`}
                 onPress={() => removeQueued(queued.id)}
               >
                 <Trash2Icon />
@@ -2155,5 +2754,6 @@ export {
   type ThreadActivitySection,
   type ThreadChainOptions,
   type ThreadMessageRender,
+  type ThreadNotices,
   type ThreadProps,
 }

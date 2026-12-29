@@ -18,6 +18,7 @@ import {
 } from "@/registry/bases/__base__/lib/markdown-stream"
 import {
   getHeadingLevel,
+  getLinkedImage,
   getMarkdownTree,
   getStringAttribute,
   getTableAlign,
@@ -31,6 +32,7 @@ import {
   splitMentions,
 } from "@/registry/bases/__base__/lib/mention-model"
 import { MarkdownImage } from "@/registry/bases/__base__/ui/markdown-image"
+import { MarkdownTableFrame } from "@/registry/bases/__base__/ui/markdown-table"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -45,7 +47,7 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // looks like what was written. It parses with the Editor's own parser and
 // renders plain semantic HTML, with no hooks of its own, so it works in Server
 // Components as well as on the client. What needs state (an image waiting to
-// load, a code block's Copy) is a client part.
+// load or open, a table's or a code block's Copy) is a client part.
 //
 // While `streaming`, the unfinished end is repaired so blocks never reflow,
 // and the newest words fade in as they arrive (each keeps its key, so a word
@@ -53,6 +55,14 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // caret is a dot that shows only once the text stalls: it remounts with each
 // word, and its own delay hides it while words keep coming. Blocks are keyed
 // by position, so the text before the end keeps its nodes as the reply grows.
+
+/** What a language's own component gets, in place of the code. */
+type MarkdownCodeProps = {
+  code: string
+  language: string
+  /** The block is still being written, so the code may be cut anywhere. */
+  streaming: boolean
+}
 
 type MarkdownComponents = {
   /** Links, for example through the app's router. */
@@ -64,6 +74,11 @@ type MarkdownComponents = {
    * `CitationGroup`. Without it, markers stay text.
    */
   cite?: React.ComponentType<{ indexes: number[] }>
+  /**
+   * Code blocks by language: `{ mermaid: MermaidDiagram }`. The others draw
+   * as code.
+   */
+  code?: Readonly<Record<string, React.ComponentType<MarkdownCodeProps>>>
   /**
    * Mentions (`@checkout.ts`, `/review`, or inline code the app knows), for
    * example Message's `MessageMention`. Without it, they stay text.
@@ -299,6 +314,31 @@ function MarkdownInline({
   const words = isStreamingEnd ? getRunWordStarts(runs) : null
   const mentions = getMentionOptions(components)
   const rendered = runs.map((run, index) => {
+    const linked = getLinkedImage(run)
+    if (linked) {
+      const Image = components?.img
+      const image = {
+        "data-slot": "markdown-image",
+        className: "cn-markdown-image",
+        src: linked.src,
+        alt: linked.alt,
+        title: linked.title,
+      }
+      return (
+        <React.Fragment key={index}>
+          {wrapInMark(
+            // Pressing it follows the link.
+            Image ? (
+              <Image {...image} />
+            ) : (
+              <MarkdownImage {...image} canOpen={false} />
+            ),
+            linked.link,
+            components
+          )}
+        </React.Fragment>
+      )
+    }
     if (run.raw) {
       return (
         <span key={index} data-slot="markdown-raw" className="cn-markdown-raw">
@@ -371,16 +411,32 @@ function getCodeFilename(meta: string | null) {
 /** Code through Syntax Highlight: its panel, title bar, Copy and colours. */
 function MarkdownCodeBlock({
   block,
+  components,
   isStreamingEnd = false,
 }: {
   block: EditorBlock
+  components?: MarkdownComponents
   /** The end of a streaming reply: the caret follows the last line. */
   isStreamingEnd?: boolean
 }) {
+  const code = getRunsText(block.content)
+  const language = getStringAttribute(block, "language") ?? undefined
+  const languages = components?.code
+  const Code =
+    language && languages && Object.hasOwn(languages, language)
+      ? languages[language]
+      : undefined
+  if (Code && language) {
+    return (
+      <div data-slot="markdown-code-custom" className="cn-markdown-code-custom">
+        <Code code={code} language={language} streaming={isStreamingEnd} />
+      </div>
+    )
+  }
   return (
     <SyntaxHighlight
-      code={getRunsText(block.content)}
-      language={getStringAttribute(block, "language") ?? undefined}
+      code={code}
+      language={language}
       filename={getCodeFilename(getStringAttribute(block, "meta"))}
       data-slot="markdown-code-block"
       className="cn-markdown-code-block"
@@ -398,45 +454,54 @@ function MarkdownCodeBlock({
 function MarkdownTable({
   block,
   components,
+  isStatic,
 }: {
   block: EditorBlock
   components?: MarkdownComponents
+  isStatic?: boolean
 }) {
   const [header = [], ...body] = getTableRows(block)
   const align = getTableAlign(block)
-  return (
-    <div data-slot="markdown-table" className="cn-markdown-table">
-      <table>
-        <thead>
-          <tr>
-            {header.map((cell, column) => (
-              <th
+  const table = (
+    <table>
+      <thead>
+        <tr>
+          {header.map((cell, column) => (
+            <th
+              key={column}
+              data-align={align[column] ?? undefined}
+              className="cn-markdown-table-head"
+            >
+              <MarkdownInline runs={cell} components={components} />
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {body.map((row, rowIndex) => (
+          <tr key={rowIndex} className="cn-markdown-table-row">
+            {row.map((cell, column) => (
+              <td
                 key={column}
                 data-align={align[column] ?? undefined}
-                className="cn-markdown-table-head"
+                className="cn-markdown-table-cell"
               >
                 <MarkdownInline runs={cell} components={components} />
-              </th>
+              </td>
             ))}
           </tr>
-        </thead>
-        <tbody>
-          {body.map((row, rowIndex) => (
-            <tr key={rowIndex} className="cn-markdown-table-row">
-              {row.map((cell, column) => (
-                <td
-                  key={column}
-                  data-align={align[column] ?? undefined}
-                  className="cn-markdown-table-cell"
-                >
-                  <MarkdownInline runs={cell} components={components} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        ))}
+      </tbody>
+    </table>
+  )
+  return isStatic ? (
+    <div data-slot="markdown-table" className="cn-markdown-table">
+      {table}
     </div>
+  ) : (
+    <MarkdownTableFrame source={block.source?.text ?? ""}>
+      {table}
+    </MarkdownTableFrame>
   )
 }
 
@@ -540,11 +605,14 @@ function MarkdownBlock({
   block,
   components,
   isStreamingEnd = false,
+  isStatic = false,
 }: {
   block: EditorBlock
   components?: MarkdownComponents
   /** The end of a streaming reply: see `MarkdownInline`. */
   isStreamingEnd?: boolean
+  /** Draws no buttons on pictures and tables, for a host that edits them. */
+  isStatic?: boolean
 }) {
   const inline = (
     <MarkdownInline
@@ -582,23 +650,38 @@ function MarkdownBlock({
         </MarkdownCallout>
       )
     case "code":
-      return <MarkdownCodeBlock block={block} isStreamingEnd={isStreamingEnd} />
+      return (
+        <MarkdownCodeBlock
+          block={block}
+          components={components}
+          isStreamingEnd={isStreamingEnd}
+        />
+      )
     case "divider":
       return <hr data-slot="markdown-divider" className="cn-markdown-divider" />
     case "image": {
-      const Image = components?.img ?? MarkdownImage
-      return (
-        <Image
-          data-slot="markdown-image"
-          className="cn-markdown-image"
-          src={getStringAttribute(block, "src") ?? ""}
-          alt={getStringAttribute(block, "alt") ?? ""}
-          title={getStringAttribute(block, "title") ?? undefined}
-        />
+      const Image = components?.img
+      const image = {
+        "data-slot": "markdown-image",
+        className: "cn-markdown-image",
+        src: getStringAttribute(block, "src") ?? "",
+        alt: getStringAttribute(block, "alt") ?? "",
+        title: getStringAttribute(block, "title") ?? undefined,
+      }
+      return Image ? (
+        <Image {...image} />
+      ) : (
+        <MarkdownImage {...image} canOpen={!isStatic} />
       )
     }
     case "table":
-      return <MarkdownTable block={block} components={components} />
+      return (
+        <MarkdownTable
+          block={block}
+          components={components}
+          isStatic={isStatic}
+        />
+      )
     case "raw":
       return (
         <pre data-slot="markdown-raw" className="cn-markdown-raw-block">
@@ -841,4 +924,9 @@ export {
   MarkdownTaskCheck,
   markdownVariants,
 }
-export type { MarkdownComponents, MarkdownMentionProps, MarkdownSize }
+export type {
+  MarkdownCodeProps,
+  MarkdownComponents,
+  MarkdownMentionProps,
+  MarkdownSize,
+}

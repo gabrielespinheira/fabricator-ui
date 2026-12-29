@@ -80,6 +80,7 @@ function useMessageScrollerController({
     defaultScrollPositionAppliedRef,
     firstItemRef,
     itemCountRef,
+    itemsRef,
     lastScrollTopRef,
     messageElementsRef,
     modeRef,
@@ -433,17 +434,39 @@ function useMessageScrollerController({
     }
 
     const items = getMessageScrollerItems(content, spacerRef.current)
-    const previousItemCount = itemCountRef.current
     const previousFirstItem = firstItemRef.current
+    // Another transcript took this one's place: no message of it is left
+    // (a day's label may be). The rows open where a first load does,
+    // instead of anchoring to the first one as if it had just been sent.
+    const isReplaced =
+      items.length > 0 &&
+      itemsRef.current.length > 0 &&
+      !itemsRef.current.some((item) => item.isConnected)
+    const previousItemCount = isReplaced ? 0 : itemCountRef.current
 
     itemCountRef.current = items.length
+    itemsRef.current = items.filter((item) => item.dataset.messageId)
     firstItemRef.current = items[0] ?? null
+
+    if (isReplaced) {
+      streamingTurnRef.current = null
+      defaultScrollPositionAppliedRef.current = false
+    }
 
     // Reconcile the scroll position with the new content. Every path re-captures
     // the prepend anchor afterward, so each branch just returns.
     //
     // Branch order is load-bearing: first-content, prepended, appended, updated.
     const reconcileScrollPosition = () => {
+      if (previousItemCount === 0) {
+        // Rows that arrive together were never sent one by one.
+        for (const item of items) {
+          if (item.dataset.scrollAnchor === "true") {
+            handledScrollAnchorsRef.current.add(item)
+          }
+        }
+      }
+
       if (flushPendingScrollToMessage()) {
         return
       }
@@ -538,12 +561,15 @@ function useMessageScrollerController({
   }, [
     autoScrollRef,
     contentRef,
+    defaultScrollPositionAppliedRef,
     firstItemRef,
     handledScrollAnchorsRef,
     itemCountRef,
+    itemsRef,
     modeRef,
     preserveScrollOnPrependRef,
     spacerRef,
+    streamingTurnRef,
     applyDefaultScrollPosition,
     capturePrependAnchor,
     commitScrollState,

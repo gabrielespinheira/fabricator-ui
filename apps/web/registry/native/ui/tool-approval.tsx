@@ -73,10 +73,15 @@ type ToolApprovalProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   /** This request's place in a queue: "2 of 3". */
   index?: number
   total?: number
-  /** The words beside the question for `risk="high"`: "Can't be undone". */
+  /**
+   * The words beside the question: "Can't be undone" for `risk="high"`, none
+   * otherwise.
+   */
   riskLabel?: string
   /** The held button's words for `risk="high"`: "Hold to delete". */
   holdLabel?: string
+  /** The first button's words: "Go ahead" for a plan. "Allow once" by default. */
+  approveLabel?: string
   onApprove?: () => void
   onAlwaysAllow?: (scope: string) => void
   /** With `askReason`, called with the reason typed, if any. */
@@ -102,8 +107,9 @@ function ToolApproval({
   askReason = false,
   index,
   total,
-  riskLabel = "Can't be undone",
+  riskLabel = risk === "high" ? "Can't be undone" : undefined,
   holdLabel = "Hold to allow",
+  approveLabel = "Allow once",
   onApprove,
   onAlwaysAllow,
   onDeny,
@@ -184,7 +190,7 @@ function ToolApproval({
   const isQueued = total !== undefined && index !== undefined && total > 1
   const aside = [
     isQueued ? `${index} of ${total}` : undefined,
-    isHighRisk ? riskLabel : undefined,
+    riskLabel,
   ].filter(Boolean)
 
   return (
@@ -283,7 +289,7 @@ function ToolApproval({
                   className="cn-tool-approval-split-main"
                   onPress={onApprove}
                 >
-                  Allow once
+                  {approveLabel}
                 </Button>
                 {canAlwaysAllow ? (
                   <DropdownMenu>

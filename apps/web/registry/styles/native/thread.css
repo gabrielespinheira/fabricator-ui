@@ -144,6 +144,49 @@
   @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
+/* A day over its first message, on the surface between the rows. */
+.cn-thread-day {
+  @apply h-(--density-32) data-[first=false]:mt-(--density-16);
+}
+
+.cn-thread-day-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The app's own line or card between turns. */
+.cn-thread-notice {
+  @apply min-w-0;
+}
+
+/* Which model wrote it, as quiet as the actions beside it. */
+.cn-thread-model {
+  @apply ps-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-thread-author-mark {
+  @apply size-(--density-24);
+}
+
+/* A plan that waits for approval reads in place and scrolls once it's long. */
+.cn-thread-plan {
+  @apply max-h-80 min-w-0;
+}
+
+/* A word or two over a question, such as "Database". */
+.cn-thread-question-header {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+/* What an option looks like, over its words. */
+.cn-thread-question-preview {
+  @apply my-(--density-4) aspect-video w-40 rounded-(--radius-control) bg-muted;
+}
+
+/* The app's mark holds a 20pt slot, so a live face never moves the words. */
+.cn-thread-activity-mark {
+  @apply size-(--density-20);
+}
+
 /* A system line reads as a quiet divider between turns. */
 .cn-thread-system-message {
   @apply text-center text-(length:--type-sm-size) text-muted-foreground;
@@ -198,7 +241,7 @@
 }
 
 .cn-thread-activity-line {
-  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) border border-b-0 border-border/60 bg-surface-1 ps-(--density-12) pe-(--density-10) active:bg-surface-2;
+  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) border border-b-0 border-border/60 bg-surface-1 ps-(--density-12) pe-(--density-10) active:bg-surface-2 data-[resting=true]:border-transparent data-[resting=true]:bg-transparent;
 }
 
 .cn-thread-activity-waiting {
@@ -242,16 +285,17 @@
   @apply min-w-0;
 }
 
+/* When its buttons would leave the words no room, they go under them. */
 .cn-thread-activity-row {
-  @apply min-h-(--density-40) gap-(--density-8);
+  @apply min-h-(--density-40) flex-wrap content-center gap-x-(--density-8);
 }
 
 .cn-thread-activity-row-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+  @apply min-w-40 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-thread-activity-actions {
-  @apply gap-(--density-2);
+  @apply ms-auto gap-(--density-2);
 }
 
 .cn-thread-trays {

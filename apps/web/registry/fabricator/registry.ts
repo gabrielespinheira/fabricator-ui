@@ -346,6 +346,8 @@ export const fabricatorItems = [
     files: [
       { path: "ui/tool-call.tsx", type: "registry:ui" },
       { path: "lib/tool-call-model.ts", type: "registry:lib" },
+      { path: "lib/ansi-model.ts", type: "registry:lib" },
+      { path: "lib/tool-content-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -474,9 +476,12 @@ export const fabricatorItems = [
       "citation",
       "markdown",
       "syntax-highlight",
+      "bot-face",
     ],
     files: [
       { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
+      { path: "ui/agent-mark.tsx", type: "registry:ui" },
+      { path: "ui/tool-result.tsx", type: "registry:ui" },
       { path: "lib/chain-of-thought-model.ts", type: "registry:lib" },
     ],
     meta: {
@@ -495,11 +500,14 @@ export const fabricatorItems = [
     description:
       "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager. Approvals and questions wait at the end of the reply, or are answered in words in the composer. One line over the composer says what is happening now and opens onto the plan and the queue. Nothing already written moves while a reply runs. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
     registryDependencies: [
+      "bot-face",
       "button",
       "chain-of-thought",
       "chat-component",
       "chat-input",
       "citation",
+      "keyboard",
+      "markdown",
       "message",
       "file-diff",
       "message-actions",
@@ -2545,10 +2553,12 @@ export const fabricatorItems = [
     title: "Markdown",
     description:
       "Markdown drawn with the Editor's document typography in three sizes: headings, lists and tasks, quotes, code, tables, images and links, with anything it doesn't model kept as its source. Its own parser, no dependencies.",
-    registryDependencies: ["syntax-highlight"],
+    registryDependencies: ["button", "dialog", "syntax-highlight"],
     files: [
       { path: "ui/markdown.tsx", type: "registry:ui" },
       { path: "ui/markdown-image.tsx", type: "registry:ui" },
+      { path: "ui/markdown-table.tsx", type: "registry:ui" },
+      { path: "ui/markdown-viewer.tsx", type: "registry:ui" },
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },

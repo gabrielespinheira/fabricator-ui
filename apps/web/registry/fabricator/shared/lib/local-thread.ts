@@ -17,9 +17,11 @@ import {
   type ThreadAction,
   type ThreadAssistantNode,
   type ThreadAuthor,
+  type ThreadEditMode,
   type ThreadInput,
   type ThreadMessage,
   type ThreadMessageInit,
+  type ThreadReplyMeta,
   type ThreadResponse,
   type ThreadState,
   type ThreadTree,
@@ -33,6 +35,8 @@ type LocalThreadRun = {
   signal: AbortSignal
   /** Applies any chain adapter: `update((run, now) => applyAcpUpdate(run, event, now))`. */
   update: (change: (run: ChainRun, now: number) => ChainRun) => void
+  /** Says what writes the reply: its model, how hard it thinks, what it cost. */
+  setMeta: (meta: ThreadReplyMeta) => void
   /** Resolves when the person answers the approval or question on this step. */
   waitForResponse: (stepId: string) => Promise<ThreadResponse>
   /** The reply was stopped or failed and the person chose Continue. */
@@ -57,6 +61,17 @@ type LocalThreadOptions = {
   queue?: boolean
   /** Who writes the replies; a function picks per message, as `@Scout` does in a group. */
   author?: ThreadAuthor | ((input: ThreadInput) => ThreadAuthor | undefined)
+  /** Which messages offer Retry. All by default. */
+  canRetry?: (message: ThreadMessage) => boolean
+  /** Which of the person's messages offer Edit. All by default. */
+  canEdit?: (message: ThreadMessage) => boolean
+  /** `rewind` drops what follows an edit or a retry, for agents that can't branch. */
+  editMode?: ThreadEditMode
+  /**
+   * Hands a queued message to the reply that runs. With it, the queue offers
+   * Steer; the reply shows what was added.
+   */
+  onSteer?: (input: ThreadInput, replyId: string) => void
   /** Feedback on a reply, to send on. */
   onFeedback?: (messageId: string, value: MessageFeedback) => void
   /** The clock, for tests. */
@@ -158,6 +173,10 @@ function createLocalThread(initialOptions: LocalThreadOptions) {
         if (controller.signal.aborted) return
         dispatch({ type: "run-update", replyId, update: change })
       },
+      setMeta(meta) {
+        if (controller.signal.aborted) return
+        dispatch({ type: "meta", replyId, meta })
+      },
       waitForResponse(stepId) {
         return new Promise((resolve, reject) => {
           if (controller.signal.aborted) return reject(abortError())
@@ -230,7 +249,8 @@ function createLocalThread(initialOptions: LocalThreadOptions) {
           : node?.role === "user"
             ? authorFor(node)
             : authorFor()
-      dispatch({ type: "retry", messageId, replyId, author })
+      const mode = options.editMode
+      dispatch({ type: "retry", messageId, replyId, author, mode })
       void startRun(replyId)
     },
     edit(messageId: string, input: ThreadInput) {
@@ -243,6 +263,7 @@ function createLocalThread(initialOptions: LocalThreadOptions) {
         userId: createId("message"),
         replyId,
         author: authorFor(input),
+        mode: options.editMode,
       })
       void startRun(replyId)
     },
@@ -273,6 +294,13 @@ function createLocalThread(initialOptions: LocalThreadOptions) {
         author: authorFor(queued?.input),
       })
       void startRun(replyId)
+    },
+    steerQueued(id: string) {
+      const queued = state.queue.find((entry) => entry.id === id)
+      const replyId = state.tree.headId
+      if (!queued || !replyId || !isThreadBusy(state)) return
+      dispatch({ type: "queue-steer", id })
+      options.onSteer?.(queued.input, replyId)
     },
     recallQueued() {
       dispatch({ type: "queue-recall" })

@@ -256,3 +256,51 @@
 .cn-markdown-caret {
   @apply ms-1 size-1.5 rounded-full bg-foreground/55 data-[size=lg]:size-[7px] data-[size=sm]:size-[5px];
 }
+
+/* MARK: Large view */
+
+/* Pressing a picture opens it large. */
+.cn-markdown-image-open {
+  @apply self-stretch active:opacity-90;
+}
+
+/* The large view: the picture or the table, clear of the close button. */
+.cn-markdown-viewer {
+  @apply max-w-[94%] gap-(--density-12) p-(--density-12) sm:max-w-[90%];
+}
+
+.cn-markdown-viewer-title {
+  @apply pe-(--density-40) text-(length:--type-base-size) leading-(--density-28) font-medium;
+}
+
+.cn-markdown-viewer-image {
+  @apply max-h-140 w-full;
+}
+
+.cn-markdown-viewer-table {
+  @apply max-h-140 w-full;
+}
+
+/* A language the app draws itself takes the code block's place. */
+.cn-markdown-code-custom {
+  @apply min-w-0 self-stretch;
+}
+
+/* Pictures with links of their own, one under the other. */
+.cn-markdown-linked-images {
+  @apply gap-[8px] self-stretch;
+}
+
+/* Copy and Expand take a row under the table: touch has no hover to show
+     them over it. */
+.cn-markdown-table-frame {
+  @apply min-w-0 self-stretch;
+}
+
+.cn-markdown-table-actions {
+  @apply mt-(--density-4) justify-end gap-(--density-2);
+}
+
+.cn-markdown-table-action {
+  @apply opacity-80;
+}

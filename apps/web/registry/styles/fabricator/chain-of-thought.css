@@ -180,3 +180,18 @@
 .cn-chain-of-thought-link {
   @apply cursor-pointer rounded-(--radius-mark) font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-feedback ease-feedback outline-none hover:decoration-current focus-visible:ring-1 focus-visible:ring-ring;
 }
+
+/* An agent by name: its face where a word would start, a step over the text
+     so its eyes read. */
+.cn-chain-of-thought-agent {
+  @apply inline-flex items-baseline gap-(--density-6);
+}
+
+.cn-chain-of-thought-agent-mark {
+  @apply size-(--density-20) self-center;
+}
+
+/* Shared by a reply's author: a face fills it, a picture is cut to a round. */
+.cn-agent-mark {
+  @apply [&>img]:size-full [&>img]:rounded-full [&>img]:object-cover;
+}

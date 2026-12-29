@@ -11,15 +11,24 @@ import {
   fromAiSdkMessage,
   type FromAiSdkOptions,
 } from "./chain-of-thought-ai-sdk"
-import { type ChainRun, withChainTiming } from "./chain-of-thought-model"
+import {
+  type ChainRun,
+  findStep,
+  getChainAnswerOutput,
+  withChainTiming,
+} from "./chain-of-thought-model"
 import type { MessageFeedback } from "./message-actions-model"
-import type {
-  ThreadAttachment,
-  ThreadController,
-  ThreadInput,
-  ThreadMessage,
-  ThreadQueuedMessage,
-  ThreadStatus,
+import {
+  getDraftInput,
+  joinThreadInputs,
+  type ThreadAttachment,
+  type ThreadController,
+  type ThreadEditMode,
+  type ThreadInput,
+  type ThreadMessage,
+  type ThreadQueuedMessage,
+  type ThreadReplyMeta,
+  type ThreadStatus,
 } from "./thread-model"
 
 /** The parts of `useChat`'s result the thread reads, structurally. */
@@ -65,6 +74,12 @@ type AiSdkThreadOptions = Pick<FromAiSdkOptions, "kinds"> & {
   onVersionsChange?: (versions: readonly AiSdkVersion[]) => void
   /** Queue messages typed while a reply runs. Default `true`. */
   queue?: boolean
+  /** Which messages offer Retry. All by default. */
+  canRetry?: (message: ThreadMessage) => boolean
+  /** Which of the person's messages offer Edit. All by default. */
+  canEdit?: (message: ThreadMessage) => boolean
+  /** `rewind` keeps no versions of what an edit or a retry replaces. */
+  editMode?: ThreadEditMode
   onFeedback?: (messageId: string, value: MessageFeedback) => void
   loadEarlier?: () => void
   /** The message's text as the SDK should get it, with your mentions or context. */
@@ -166,6 +181,33 @@ function getAttachments(message: AiSdkMessage): ThreadAttachment[] {
     }))
 }
 
+/** What wrote a reply, from metadata that names it. */
+function getMeta(message: AiSdkMessage): ThreadReplyMeta | undefined {
+  const metadata = message.metadata as Record<string, unknown> | undefined
+  if (typeof metadata !== "object" || metadata === null) return undefined
+  const { model, provider, effort, costUsd } = metadata
+  const meta = {
+    ...(typeof model === "string" ? { model } : {}),
+    ...(typeof provider === "string" ? { provider } : {}),
+    ...(typeof effort === "string" ? { effort } : {}),
+    ...(typeof costUsd === "number" ? { costUsd } : {}),
+  }
+  return Object.keys(meta).length > 0 ? meta : undefined
+}
+
+/** A picked file as a data URL, which reaches a server; a blob URL doesn't. */
+function readFile(file: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
+}
+
+const needsReading = ({ file, url }: ThreadAttachment) =>
+  file !== undefined && (url === undefined || url.startsWith("blob:"))
+
 function getToolName(part: AiSdkPart) {
   if (part.type === "dynamic-tool") {
     return typeof part.toolName === "string" ? part.toolName : "tool"
@@ -197,6 +239,7 @@ type AiSdkThreadState = {
   versions: readonly AiSdkVersion[]
   queue: readonly ThreadQueuedMessage[]
   draft?: string
+  draftInput?: ThreadInput
   feedback: Readonly<Record<string, MessageFeedback>>
 }
 
@@ -256,15 +299,37 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         : {}),
     }
 
+  /** Sends a message, once the files picked for it are read. */
+  const sendInput = (chat: AiSdkChat, input: ThreadInput) => {
+    const { attachments } = input
+    if (options.toMessage || !attachments?.some(needsReading)) {
+      return void chat.sendMessage(toMessage(input))
+    }
+    return Promise.all(
+      attachments.map(async (attachment) =>
+        needsReading(attachment)
+          ? { ...attachment, url: await readFile(attachment.file!) }
+          : attachment
+      )
+    ).then((read) => {
+      void chat.sendMessage(toMessage({ ...input, attachments: read }))
+    })
+  }
+
+  /** Keeps what an edit or a retry replaces, unless the thread rewinds. */
+  const saveVersion = (chat: AiSdkChat) => {
+    if (options.editMode === "rewind") return
+    setState({ versions: saveAiSdkVersion(state.versions, chat.messages) })
+  }
+
   /** Stops the reply and hands queued messages back to the composer. */
   const interrupt = (chat: AiSdkChat) => {
     if (isBusy(chat.status)) void chat.stop()
     if (state.queue.length === 0) return
-    const text = state.queue.map((queued) => queued.input.text).join("\n\n")
-    setState({
-      queue: [],
-      draft: state.draft ? `${state.draft}\n\n${text}` : text,
-    })
+    const draft = getDraftInput(state)
+    const queued = state.queue.map((entry) => entry.input)
+    const input = joinThreadInputs(draft ? [draft, ...queued] : queued)
+    setState({ queue: [], draft: input.text, draftInput: input })
   }
 
   const getMessages = (chat: AiSdkChat): ThreadMessage[] => {
@@ -288,12 +353,14 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         const run = withChainTiming(runs.get(message.id), next, now())
         runs.set(message.id, run)
         const feedback = state.feedback[message.id]
+        const meta = getMeta(message)
         return {
           id: message.id,
           parentId,
           role: "assistant",
           run,
           ...(feedback ? { feedback } : {}),
+          ...(meta ? { meta } : {}),
           branch,
         }
       }
@@ -363,7 +430,12 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
     const controller: ThreadController = {
       messages,
       status,
-      ...(state.draft !== undefined ? { draft: state.draft } : {}),
+      ...(state.draft !== undefined
+        ? { draft: state.draft, draftInput: state.draftInput }
+        : {}),
+      ...(options.canRetry ? { canRetry: options.canRetry } : {}),
+      ...(options.canEdit ? { canEdit: options.canEdit } : {}),
+      ...(options.editMode ? { editMode: options.editMode } : {}),
       ...(useQueue ? { queue: state.queue } : {}),
       send: (input) => {
         if (!input.text.trim() && !input.attachments?.length) return
@@ -373,7 +445,7 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
           return
         }
         if (chat.status === "error") void chat.clearError?.()
-        void chat.sendMessage(toMessage(input))
+        return sendInput(chat, input)
       },
       stop: () => {
         if (isBusy(chat.status)) void chat.stop()
@@ -382,7 +454,7 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         const index = indexOf(messageId)
         if (index < 0) return
         interrupt(chat)
-        setState({ versions: saveAiSdkVersion(state.versions, chat.messages) })
+        saveVersion(chat)
         void chat.clearError?.()
         const message = chat.messages[index]!
         if (message.role === "user") {
@@ -396,12 +468,12 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         const index = indexOf(messageId)
         if (index < 0) return
         interrupt(chat)
-        setState({ versions: saveAiSdkVersion(state.versions, chat.messages) })
+        saveVersion(chat)
         void chat.clearError?.()
         // The edit is a new message after the same start, so the old one
         // stays as a version.
         void chat.setMessages(chat.messages.slice(0, index))
-        void chat.sendMessage(toMessage(input))
+        void sendInput(chat, input)
       },
       selectBranch: (messageId, index) => {
         const at = indexOf(messageId)
@@ -434,7 +506,14 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         void chat.addToolOutput?.({
           tool: getToolName(part),
           toolCallId: stepId,
-          output: response.value,
+          output:
+            response.type === "answers"
+              ? getChainAnswerOutput(
+                  findStep(runs.get(messageId)?.steps ?? [], stepId),
+                  response.answers,
+                  response.skipped
+                )
+              : response.value,
         })
       },
       ...(chat.resumeStream
@@ -442,7 +521,9 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         : {}),
       ...(options.loadEarlier ? { loadEarlier: options.loadEarlier } : {}),
       takeDraft: () => {
-        if (state.draft !== undefined) setState({ draft: undefined })
+        if (state.draft !== undefined) {
+          setState({ draft: undefined, draftInput: undefined })
+        }
       },
       feedback: (messageId, value) => {
         setState({ feedback: { ...state.feedback, [messageId]: value } })
@@ -461,7 +542,7 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
                 queue: state.queue.filter((entry) => entry.id !== id),
               })
               if (!isBusy(chat.status)) {
-                void chat.sendMessage(toMessage(queued.input))
+                void sendInput(chat, queued.input)
                 return
               }
               // Sent once the stopped reply settles, ahead of the queue.
@@ -474,11 +555,14 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
               setState({
                 queue: state.queue.slice(0, -1),
                 draft: last.input.text,
+                draftInput: last.input,
               })
             },
           }
         : {}),
     }
+    // Nothing is kept, so there is nothing to page through.
+    if (options.editMode === "rewind") delete controller.selectBranch
     return controller
   }
 
@@ -489,7 +573,7 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
     if (pendingAfterStop) {
       const input = pendingAfterStop
       pendingAfterStop = undefined
-      void chat.sendMessage(toMessage(input))
+      void sendInput(chat, input)
       return
     }
     // A reply that waits for the person holds the queue, unless every call
@@ -524,7 +608,7 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
     const [next, ...rest] = state.queue
     if (!next) return
     setState({ queue: rest })
-    void chat.sendMessage(toMessage(next.input))
+    void sendInput(chat, next.input)
   }
 
   return {

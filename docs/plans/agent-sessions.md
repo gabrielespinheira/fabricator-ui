@@ -4,6 +4,8 @@ Status: report and plan, written 2026-12-25. Nothing is built. Relay was read, n
 
 This plan compares Relay's session UI, and the agent runtimes behind it, with Fabricator UI's AI items. It lists what Fabricator needs before Relay, or any app that runs coding or creative agents, can build its session screen from Fabricator items. It covers every scenario Relay handles today, plus the ones an agent app will meet that neither handles yet, and it proposes the hooks and SDK layer underneath.
 
+**Narrowed by [agent-sessions-v0-15.md](agent-sessions-v0-15.md) (2026-12-29),** which checks these gaps against v0.14 and says what to build next.
+
 Related plans: [ai-thread.md](ai-thread.md) (Thread, Chain of Thought, chat components; built), [chat-expansion.md](chat-expansion.md) (tool and chat items; mostly built), [message-ai-chat.md](message-ai-chat.md), [ai-components-refinement-2026-12.md](ai-components-refinement-2026-12.md), [ai-chat-guide.md](ai-chat-guide.md).
 
 ## Summary

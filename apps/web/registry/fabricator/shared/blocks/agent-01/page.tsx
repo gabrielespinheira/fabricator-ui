@@ -225,8 +225,8 @@ function AgentSessionView({
   React.useEffect(() => {
     if (!opening || hasMessages) return
     const timer = window.setTimeout(() => {
-      send({ text: opening.prompt })
-      send({ text: opening.followUp })
+      void send({ text: opening.prompt })
+      void send({ text: opening.followUp })
     }, 400)
     return () => window.clearTimeout(timer)
     // Only on opening: the messages it sends would otherwise re-run it.

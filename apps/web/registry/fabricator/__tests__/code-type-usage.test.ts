@@ -50,6 +50,7 @@ describe("code type", () => {
       "cn-syntax-highlight-content",
       "cn-tool-approval-tool",
       "cn-tool-call-argument-value",
+      "cn-tool-result-tree",
     ])
     for (const { name, classes } of code) {
       expect(classes, name).toContain("font-mono")

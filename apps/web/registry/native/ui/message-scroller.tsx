@@ -84,6 +84,30 @@ const NOTHING_VISIBLE: MessageScrollerVisibilityState = {
   visibleMessageIds: [],
 }
 
+// Where each conversation was left: how far from its end, its last message
+// then and the first one in view.
+type ScrollPlace = { offset: number; lastId?: string; topId?: string }
+
+const scrollPlaces = new Map<string, ScrollPlace>()
+const SCROLL_PLACES_LIMIT = 100
+// How long to wait for the next rows on the way to a place. A conversation
+// that got shorter never reaches it.
+const RESTORE_MS = 600
+
+function rememberPlace(key: string, place: ScrollPlace) {
+  scrollPlaces.delete(key)
+  scrollPlaces.set(key, place)
+  const [oldest] = scrollPlaces.keys()
+  if (scrollPlaces.size > SCROLL_PLACES_LIMIT && oldest !== undefined) {
+    scrollPlaces.delete(oldest)
+  }
+}
+
+function getLastMessageId(items: readonly MessageElement[]) {
+  return items.findLast((item) => item.props.messageId !== undefined)?.props
+    .messageId
+}
+
 function createScrollerState({
   autoScroll,
   defaultScrollPosition,
@@ -101,6 +125,12 @@ function createScrollerState({
     // older messages as it nears them, so it goes again as each batch lays out,
     // until the person scrolls or a new message arrives.
     startSettle: { current: null as number | null },
+    // The place to go back to. The list renders its rows in batches, so it
+    // goes further as each one lays out.
+    restore: { current: null as ScrollPlace | null },
+    restoreTimer: {
+      current: undefined as ReturnType<typeof setTimeout> | undefined,
+    },
     // The list as it was when a row was pressed to open or fold.
     hold: {
       current: null as {
@@ -473,6 +503,38 @@ function renderItem({ item }: { item: MessageElement }) {
   return item
 }
 
+/** Shows the list where it is if no more rows come. */
+function waitForRowsIn(state: ScrollerState) {
+  clearTimeout(state.restoreTimer.current)
+  state.restoreTimer.current = setTimeout(() => {
+    state.restore.current = null
+    state.isPending.set(false)
+  }, RESTORE_MS)
+}
+
+/** Goes towards the remembered place; true once it's there. */
+function restorePlaceIn(state: ScrollerState, place: ScrollPlace) {
+  const list = state.listRef.current
+  if (!list) return false
+  // Something was said since: the distance from the end no longer holds.
+  if (
+    place.offset > 0 &&
+    place.topId !== undefined &&
+    place.lastId !== getLastMessageId(state.items)
+  ) {
+    return scrollToMessageIn(state, place.topId)
+  }
+  const furthest = Math.max(
+    0,
+    state.metrics.contentSize - state.metrics.viewportSize
+  )
+  list.scrollToOffset({
+    offset: Math.min(place.offset, furthest),
+    animated: false,
+  })
+  return place.offset <= furthest
+}
+
 function getItemKey(item: MessageElement, index: number) {
   return item.key ?? String(index)
 }
@@ -497,6 +559,7 @@ function MessageScrollerContent({
   role = "log",
   "aria-relevant": _ariaRelevant,
   spacerClassName: _spacerClassName,
+  scrollKey,
   onScroll,
   onScrollBeginDrag,
   onContentSizeChange,
@@ -511,6 +574,11 @@ function MessageScrollerContent({
   "aria-relevant"?: string
   /** Website only: nothing here needs a spacer under the last message. */
   spacerClassName?: string
+  /**
+   * The conversation's id, when one list shows several: each one opens again
+   * where it was left.
+   */
+  scrollKey?: string
 }) {
   const state = useScrollerState()
   const subscribeToHistory = React.useCallback(
@@ -577,7 +645,38 @@ function MessageScrollerContent({
     requestAnimationFrame(() => scrollToStartIn(state))
   }
 
+  // Another conversation is another list: it waits, unseen, for its place.
+  React.useLayoutEffect(() => {
+    if (scrollKey === undefined) return
+    const place = scrollPlaces.get(scrollKey) ?? null
+    state.restore.current = place
+    state.startSettle.current = null
+    state.hold.current = null
+    state.metrics.offset = 0
+    state.metrics.contentSize = 0
+    state.isPending.set(
+      place ? place.offset > 0 : state.config.defaultScrollPosition !== "end"
+    )
+    if (!place) return
+    waitForRowsIn(state)
+    return () => clearTimeout(state.restoreTimer.current)
+  }, [state, scrollKey])
+
   const applyDefaultPosition = () => {
+    const place = state.restore.current
+    if (place && items.length > 0) {
+      waitForRowsIn(state)
+      // After the frame: until then the list goes no further than the size it
+      // had before these rows.
+      requestAnimationFrame(() => {
+        if (state.restore.current !== place) return
+        if (!restorePlaceIn(state, place)) return
+        clearTimeout(state.restoreTimer.current)
+        state.restore.current = null
+        requestAnimationFrame(() => state.isPending.set(false))
+      })
+      return
+    }
     if (!state.isPending.get()) return
     const list = state.listRef.current
     if (!list || items.length === 0) return
@@ -593,6 +692,7 @@ function MessageScrollerContent({
 
   return (
     <FlatList
+      key={scrollKey}
       ref={(list) => {
         state.listRef.current = list
       }}
@@ -613,10 +713,19 @@ function MessageScrollerContent({
       onScroll={(event) => {
         state.metrics.offset = event.nativeEvent.contentOffset.y
         updateEdges()
+        if (scrollKey !== undefined && !state.isPending.get()) {
+          const isAtEnd = !state.scrollable.get().end
+          rememberPlace(scrollKey, {
+            offset: isAtEnd ? 0 : state.metrics.offset,
+            lastId: getLastMessageId(items),
+            topId: state.visibility.get().visibleMessageIds[0],
+          })
+        }
         onScroll?.(event)
       }}
       onScrollBeginDrag={(event) => {
         state.startSettle.current = null
+        state.restore.current = null
         state.hold.current = null
         onScrollBeginDrag?.(event)
       }}

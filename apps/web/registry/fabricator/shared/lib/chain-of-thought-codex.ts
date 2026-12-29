@@ -15,6 +15,7 @@ import {
   inferToolKind,
 } from "./chain-of-thought-model"
 import type { ToolCallKind } from "./tool-call-model"
+import { toToolContent } from "./tool-content-model"
 
 /** A `ThreadEvent`, read structurally. */
 type CodexEvent = { type: string } & Record<string, unknown>
@@ -108,6 +109,7 @@ function toStep(
         input: { command: asString(item.command) ?? "" },
         output: asString(item.aggregated_output) ?? "",
         status: failed && settled ? "error" : status,
+        ...(settled && exitCode !== undefined ? { exitCode } : {}),
         ...(failed && settled && exitCode !== undefined
           ? { error: `Exited with code ${exitCode}` }
           : {}),
@@ -133,6 +135,9 @@ function toStep(
       const tool = asString(item.tool) ?? "tool"
       const error = asString(asRecord(item.error)?.message)
       const output = getMcpOutput(item.result)
+      const result = asRecord(item.result)
+      const content = toToolContent(result?.content)
+      const data = result?.structured_content
       return {
         id,
         type: "tool",
@@ -142,6 +147,8 @@ function toStep(
         status,
         ...(server ? { server } : {}),
         ...(output !== undefined ? { output } : {}),
+        ...(content ? { content } : {}),
+        ...(data != null ? { data } : {}),
         ...(error ? { error } : {}),
       }
     }

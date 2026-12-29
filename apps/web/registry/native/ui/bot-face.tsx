@@ -108,6 +108,8 @@ type BotFaceProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   blink?: boolean
   followPointer?: boolean
   gaze?: BotFaceGaze
+  /** Frames a second while nobody interacts with it. Default: the display's own rate. */
+  frameRate?: number
   /** The loudness, 0 to 1, of the voice it speaks with or hears, read every frame. */
   voiceLevel?: () => number
   actionsRef?: React.Ref<BotFaceActions>
@@ -125,6 +127,7 @@ function BotFace({
   blink = true,
   followPointer = true,
   gaze,
+  frameRate,
   voiceLevel,
   actionsRef,
   style,
@@ -206,9 +209,26 @@ function BotFace({
     motion.set(still)
   }, [isAnimated, state, figure, seed, motion, frame])
 
+  const lastFrame = useSharedValue<{ slot: number; at: number | null }>({
+    slot: -1,
+    at: null,
+  })
   const frameCallback = useFrameCallback((info) => {
     const face = motion.get()
     const { x, y, until } = touch.get()
+    const isPlayedWith =
+      isPressed.get() ||
+      face.gesture !== null ||
+      (state === "idle" && face.clock < until)
+    // Faces with the same rate draw on the same frames.
+    if (frameRate && frameRate > 0 && !isPlayedWith) {
+      const slot = Math.floor(((info.timestamp + 0.5) * frameRate) / 1000)
+      if (slot === lastFrame.get().slot) return
+      lastFrame.set({ slot, at: lastFrame.get().at })
+    }
+    const { at, slot } = lastFrame.get()
+    const delta = at === null ? 0 : info.timestamp - at
+    lastFrame.set({ slot, at: info.timestamp })
     const input = {
       state,
       figure,
@@ -227,15 +247,16 @@ function BotFace({
     stepBotFaceMotion(
       face,
       input,
-      Math.min(info.timeSincePreviousFrame ?? 0, 64) * pace
+      Math.min(delta, Math.max(64, 2000 / (frameRate || 60))) * pace
     )
     frame.set(drawBotFace(face, input))
   }, false)
 
   React.useEffect(() => {
+    lastFrame.set({ slot: -1, at: null })
     frameCallback.setActive(isAnimated && isActive)
     return () => frameCallback.setActive(false)
-  }, [frameCallback, isAnimated, isActive])
+  }, [frameCallback, isAnimated, isActive, lastFrame])
 
   React.useImperativeHandle(
     actionsRef,

@@ -1751,6 +1751,14 @@ export const Components: Record<string, any> = {
       ) || "chain-of-thought-errors"
     return { default: mod.default || mod[exportName] }
   }),
+  "chain-of-thought-faces": React.lazy(async () => {
+    const mod = await import("@/examples/base/chain-of-thought-faces")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chain-of-thought-faces"
+    return { default: mod.default || mod[exportName] }
+  }),
   "chain-of-thought-interleaved": React.lazy(async () => {
     const mod = await import("@/examples/base/chain-of-thought-interleaved")
     const exportName =
@@ -1765,6 +1773,14 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "chain-of-thought-plan-approval"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "chain-of-thought-results": React.lazy(async () => {
+    const mod = await import("@/examples/base/chain-of-thought-results")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chain-of-thought-results"
     return { default: mod.default || mod[exportName] }
   }),
   "chain-of-thought-sources": React.lazy(async () => {
@@ -1805,6 +1821,14 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "chat-component-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "chat-input-accept": React.lazy(async () => {
+    const mod = await import("@/examples/base/chat-input-accept")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chat-input-accept"
     return { default: mod.default || mod[exportName] }
   }),
   "chat-input-agent": React.lazy(async () => {
@@ -4279,6 +4303,14 @@ export const Components: Record<string, any> = {
       ) || "loader-compare"
     return { default: mod.default || mod[exportName] }
   }),
+  "markdown-code": React.lazy(async () => {
+    const mod = await import("@/examples/base/markdown-code")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "markdown-code"
+    return { default: mod.default || mod[exportName] }
+  }),
   "markdown-components": React.lazy(async () => {
     const mod = await import("@/examples/base/markdown-components")
     const exportName =
@@ -6672,6 +6704,22 @@ export const Components: Record<string, any> = {
       ) || "theme-toggle-position"
     return { default: mod.default || mod[exportName] }
   }),
+  "thread-actions": React.lazy(async () => {
+    const mod = await import("@/examples/base/thread-actions")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "thread-actions"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "thread-activity": React.lazy(async () => {
+    const mod = await import("@/examples/base/thread-activity")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "thread-activity"
+    return { default: mod.default || mod[exportName] }
+  }),
   "thread-agent": React.lazy(async () => {
     const mod = await import("@/examples/base/thread-agent")
     const exportName =
@@ -6720,6 +6768,14 @@ export const Components: Record<string, any> = {
       ) || "thread-composition"
     return { default: mod.default || mod[exportName] }
   }),
+  "thread-days": React.lazy(async () => {
+    const mod = await import("@/examples/base/thread-days")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "thread-days"
+    return { default: mod.default || mod[exportName] }
+  }),
   "thread-demo": React.lazy(async () => {
     const mod = await import("@/examples/base/thread-demo")
     const exportName =
@@ -6750,6 +6806,22 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "thread-queue"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "thread-requests": React.lazy(async () => {
+    const mod = await import("@/examples/base/thread-requests")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "thread-requests"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "thread-tools": React.lazy(async () => {
+    const mod = await import("@/examples/base/thread-tools")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "thread-tools"
     return { default: mod.default || mod[exportName] }
   }),
   "time-input-24-hour": React.lazy(async () => {

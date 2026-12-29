@@ -1,10 +1,13 @@
 import type { BotFaceState } from "./bot-face-motion"
 
 export type BotFaceSessionSnapshot = {
-  /** Revisions increase across runs within this conversation. */
   sessionId: string
   runId: string
-  revision: number
+  /**
+   * Increases across runs within this conversation, so a late snapshot is
+   * ignored. Without it, the newest one given counts.
+   */
+  revision?: number
   lifecycle:
     "idle" | "running" | "paused" | "cancelled" | "failed" | "succeeded"
   activity:
@@ -20,6 +23,37 @@ export type BotFaceSessionSnapshot = {
   /** Only unresolved requests requiring a person's action. */
   pendingPermissions: number
   pendingQuestions: number
+}
+
+/** What a face reads of a chain's step, so Chain of Thought isn't needed. */
+export type BotFaceStep = {
+  type: string
+  /** A tool's kind: `read`, `terminal`. */
+  kind?: string
+}
+
+/** What a face does during a step: reads for a read, writes for an edit. */
+export function getBotFaceActivity({
+  type,
+  kind,
+}: BotFaceStep): BotFaceSessionSnapshot["activity"] {
+  if (type === "reasoning") return "thinking"
+  if (type === "message") return "writing"
+  if (type === "sources") return "searching"
+  if (type !== "tool") return "working"
+  switch (kind) {
+    case "read":
+      return "reading"
+    case "search":
+    case "web":
+      return "searching"
+    case "edit":
+      return "writing"
+    case "thinking":
+      return "thinking"
+    default:
+      return "working"
+  }
 }
 
 export type BotFaceSession = {
@@ -38,12 +72,9 @@ export function getBotFaceState(
   snapshot: BotFaceSessionSnapshot
 ): BotFaceState {
   if (snapshot.lifecycle === "failed") return "error"
-  if (
-    snapshot.lifecycle === "cancelled" ||
-    snapshot.lifecycle === "paused" ||
-    snapshot.lifecycle === "idle"
-  )
+  if (snapshot.lifecycle === "cancelled" || snapshot.lifecycle === "idle")
     return "idle"
+  if (snapshot.lifecycle === "paused") return "sleeping"
   if (snapshot.lifecycle === "succeeded") return "happy"
   if (snapshot.pendingPermissions > 0) return "awaiting-permission"
   if (snapshot.pendingQuestions > 0) return "questioning"
@@ -87,12 +118,13 @@ export function updateBotFaceSession(
 ): BotFaceSession {
   if (snapshot.sessionId !== previous.snapshot.sessionId)
     return createBotFaceSession(snapshot, now)
-  if (snapshot.revision < previous.snapshot.revision) return previous
+  const { revision } = snapshot
+  const known = previous.snapshot.revision
+  const isOrdered = revision !== undefined && known !== undefined
+  if (isOrdered && revision < known) return previous
   // Equal revisions advance presentation time, but cannot replace the snapshot.
   const accepted =
-    snapshot.revision === previous.snapshot.revision
-      ? previous.snapshot
-      : snapshot
+    isOrdered && revision === known ? previous.snapshot : snapshot
   const changedRun = accepted.runId !== previous.snapshot.runId
   let target = getBotFaceState(accepted)
   if (target === "happy" && previous.acknowledgedRun === accepted.runId) {

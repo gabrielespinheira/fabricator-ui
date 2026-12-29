@@ -11,6 +11,7 @@
 
 import {
   applyChainEvent,
+  type ChainApprovalRequest,
   type ChainDiff,
   type ChainQuestion,
   type ChainRun,
@@ -25,6 +26,7 @@ import {
 import type { CitationSource } from "./citation-model"
 import type { TodoItem } from "./todo-list-model"
 import type { ToolCallKind } from "./tool-call-model"
+import { toToolContent } from "./tool-content-model"
 
 /** An `SDKMessage`, read structurally. */
 type ClaudeAgentMessage = { type: string } & Record<string, unknown>
@@ -34,6 +36,10 @@ type ClaudeAgentPermission = {
   toolName: string
   input: Record<string, unknown>
   toolUseID: string
+  /** From its options: why it asks, such as a hook's or a rule's reason. */
+  decisionReason?: string
+  /** From its options: the rules that would stop it asking again. */
+  suggestions?: readonly unknown[]
 }
 
 type ClaudeAgentOptions = {
@@ -159,17 +165,66 @@ function getDiffs(
   return undefined
 }
 
-function getQuestion(
-  input: Record<string, unknown>
-): ChainQuestion | undefined {
-  const first = asRecord(asArray(input.questions)[0])
-  const prompt = asString(first?.question)
-  if (!first || !prompt) return undefined
-  const options = asArray(first.options)
-    .map((option) => asString(asRecord(option)?.label))
-    .filter((label): label is string => label !== undefined)
-    .map((label) => ({ id: label, label }))
-  return { prompt, ...(options.length > 0 ? { options } : {}) }
+/** Every question of an `AskUserQuestion`. Its answers go back by label. */
+function getQuestions(input: Record<string, unknown>): ChainQuestion[] {
+  return asArray(input.questions).flatMap((entry) => {
+    const record = asRecord(entry)
+    const prompt = asString(record?.question)
+    if (!record || !prompt) return []
+    const header = asString(record.header)
+    const options = asArray(record.options).flatMap((value) => {
+      const option = asRecord(value)
+      const label = asString(option?.label)
+      if (!option || !label) return []
+      const description = asString(option.description)
+      const preview = asString(option.preview)
+      return [
+        {
+          id: label,
+          label,
+          ...(description ? { description } : {}),
+          // A preview can also be Markdown or HTML, which don't draw here.
+          ...(preview && /^(https?:|data:image\/)\S+$/.test(preview)
+            ? { preview: { src: preview, alt: label } }
+            : {}),
+        },
+      ]
+    })
+    return [
+      {
+        prompt,
+        ...(header ? { header } : {}),
+        ...(options.length > 0 ? { options } : {}),
+        ...(record.multiSelect === true ? { multiple: true } : {}),
+      },
+    ]
+  })
+}
+
+// Where a rule is kept, in the person's words.
+const SCOPES: Readonly<Record<string, string>> = {
+  session: "In this session",
+  localSettings: "In this project, for me",
+  projectSettings: "In this project",
+  userSettings: "In all my projects",
+}
+
+function getRequest({
+  decisionReason,
+  suggestions,
+}: ClaudeAgentPermission): ChainApprovalRequest | undefined {
+  const places = new Set(
+    asArray(suggestions)
+      .map((suggestion) => asString(asRecord(suggestion)?.destination))
+      .filter((place): place is string => !!place && place in SCOPES)
+  )
+  if (!decisionReason && places.size === 0) return undefined
+  return {
+    ...(decisionReason ? { reason: decisionReason } : {}),
+    ...(places.size > 0
+      ? { scopes: [...places].map((id) => ({ id, label: SCOPES[id]! })) }
+      : {}),
+  }
 }
 
 function toTodos(input: Record<string, unknown>): TodoItem[] {
@@ -221,7 +276,9 @@ function toToolStep(
     (block.type === "mcp_tool_use" ? "mcp" : inferToolKind(name))
   const path = getPath(input)
   const diffs = getDiffs(name, input)
-  const question = name === "AskUserQuestion" ? getQuestion(input) : undefined
+  const questions = name === "AskUserQuestion" ? getQuestions(input) : []
+  const [question] = questions
+  const plan = name === "ExitPlanMode" ? asString(input.plan) : undefined
   return {
     id,
     type: "tool",
@@ -233,10 +290,15 @@ function toToolStep(
     ...(path ? { locations: [path] } : {}),
     ...(diffs ? { diffs } : {}),
     ...(question ? { question, status: "pending" } : {}),
+    // One question with one answer keeps the short form.
+    ...(questions.length > 1 || question?.multiple ? { questions } : {}),
     ...(input.run_in_background === true ? { background: true } : {}),
     ...(block.type === "server_tool_use" ? { providerExecuted: true } : {}),
-    ...(name === "ExitPlanMode" && asString(input.plan)
-      ? { phrase: "Proposed a plan" }
+    ...(plan
+      ? {
+          phrase: "Proposed a plan",
+          request: { title: "Go ahead with this plan?", plan },
+        }
       : {}),
   }
 }
@@ -634,8 +696,19 @@ function applyClaudeAgentMessage(
           const id = asString(block!.tool_use_id)
           const step = id ? findStep(next.steps, id) : undefined
           if (!id || step?.type !== "tool") return next
-          const text = getResultText(block!.content)
           const isError = block!.is_error === true
+          const said = getResultText(block!.content)
+          // A command that fails leads its output with the code.
+          const exit =
+            isError && step.kind === "terminal"
+              ? /^Exit code (\d+)(?:\n|$)/.exec(said ?? "")
+              : null
+          const text = exit ? said!.slice(exit[0].length) : said
+          const content = toToolContent(block!.content)
+          const data =
+            step.kind === "mcp" && results.length === 1
+              ? asRecord(message.tool_use_result)?.structuredContent
+              : undefined
           // A call the person answered or declined has already settled.
           if (step.approval === "denied") return next
           return applyChainEvent(
@@ -646,7 +719,10 @@ function applyClaudeAgentMessage(
               patch: {
                 status: isError ? "error" : "success",
                 ...(text !== undefined ? { output: text } : {}),
-                ...(isError && text ? { error: text } : {}),
+                ...(isError && said ? { error: text || said } : {}),
+                ...(exit ? { exitCode: Number(exit[1]) } : {}),
+                ...(content ? { content } : {}),
+                ...(data != null ? { data } : {}),
                 ...(step.approval === "requested"
                   ? { approval: "approved" }
                   : {}),
@@ -878,13 +954,21 @@ function applyClaudeAgentPermission(
     )
     if (step) next = startStep(next, step, now)
   }
+  const step = findStep(next.steps, id)
+  const request = getRequest(permission)
   return {
     ...applyChainEvent(
       next,
       {
         type: "step-update",
         id,
-        patch: { approval: "requested", status: "pending" },
+        patch: {
+          approval: "requested",
+          status: "pending",
+          ...(request && step?.type === "tool"
+            ? { request: { ...step.request, ...request } }
+            : {}),
+        },
       },
       now
     ),
