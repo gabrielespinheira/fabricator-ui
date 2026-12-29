@@ -96,13 +96,13 @@
 /* Syntax Highlight's type for every row; the syntax tokens read it
      from the content. */
 .cn-file-diff-content-text {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 /* Added and removed lines take their status's soft fill; the sign and the
      numbers carry the meaning, so colour is never alone. */
 .cn-file-diff-line {
-  @apply pe-(--density-12) data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12;
+  @apply pe-(--density-16) data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12;
 }
 
 .cn-file-diff-number {

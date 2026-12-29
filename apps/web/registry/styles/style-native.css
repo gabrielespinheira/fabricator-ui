@@ -3792,7 +3792,7 @@
 }
 
 .cn-chain-of-thought-request-target {
-  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 /* Why the run ended: the one failure that needs the person, so the one with
@@ -7881,13 +7881,13 @@
 /* Syntax Highlight's type for every row; the syntax tokens read it
      from the content. */
 .cn-file-diff-content-text {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 /* Added and removed lines take their status's soft fill; the sign and the
      numbers carry the meaning, so colour is never alone. */
 .cn-file-diff-line {
-  @apply pe-(--density-12) data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12;
+  @apply pe-(--density-16) data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12;
 }
 
 .cn-file-diff-number {
@@ -9826,11 +9826,11 @@
 }
 
 .cn-markdown-raw-block {
-  @apply corner-curve rounded-(--radius-inner) bg-muted p-[12px] data-[size=lg]:p-[13.5px] data-[size=sm]:p-[10.5px];
+  @apply corner-curve rounded-(--radius-surface) bg-muted px-(--density-16) py-(--density-10);
 }
 
 .cn-markdown-raw-block-text {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-muted-foreground;
 }
 
 /* MARK: Streaming */
@@ -9872,7 +9872,12 @@
 
 /* Pictures with links of their own, one under the other. */
 .cn-markdown-linked-images {
-  @apply gap-[8px] self-stretch;
+  @apply flex-row flex-wrap items-center gap-[8px] self-stretch;
+}
+
+/* What a picture that can't be drawn said it was. */
+.cn-markdown-image-alt {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Copy and Expand take a row under the table: touch has no hover to show
@@ -11727,7 +11732,7 @@
 
 /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill. */
 .cn-questionnaire-actions {
-  @apply gap-(--density-8) sm:min-h-(--density-36);
+  @apply justify-end gap-(--density-8) sm:min-h-(--density-36);
 }
 
 /* Previous sits at the start; the rest hold the end. */
@@ -11736,15 +11741,15 @@
 }
 
 .cn-questionnaire-skip {
-  @apply ms-auto;
+  @apply shrink-0;
 }
 
 .cn-questionnaire-next {
-  @apply ms-auto;
+  @apply shrink-0;
 }
 
 .cn-questionnaire-submit {
-  @apply ms-auto;
+  @apply shrink-0;
 }
 
 /* MARK: Radar Chart */
@@ -13472,9 +13477,10 @@
   @apply py-0;
 }
 
-/* The code size (CODE_SCALE) in every variant, as on the website. */
+/* The code type (CODE_SCALE) in every variant, as on the website: its size,
+     line and weight. */
 .cn-syntax-highlight-content-text {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 .cn-syntax-highlight-code {
@@ -13572,7 +13578,7 @@
 }
 
 .cn-syntax-highlight-token-heading {
-  @apply font-semibold text-syntax-keyword;
+  @apply font-bold text-syntax-keyword;
 }
 
 .cn-syntax-highlight-token-link {
@@ -13580,7 +13586,7 @@
 }
 
 .cn-syntax-highlight-token-strong {
-  @apply font-semibold;
+  @apply font-bold;
 }
 
 .cn-syntax-highlight-token-emphasis {
@@ -14972,7 +14978,7 @@
 }
 
 .cn-tool-approval-title-tool {
-  @apply font-mono text-(length:--type-code-size) font-semibold text-foreground;
+  @apply font-mono text-(length:--type-sm-size) font-semibold text-foreground;
 }
 
 /* Its place in a queue, or what makes it risky, at the end of the question. */
@@ -14986,7 +14992,7 @@
 }
 
 .cn-tool-approval-tool {
-  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 .cn-tool-approval-description {
@@ -15237,11 +15243,11 @@
 /* Before the first line arrives: the well at one line's height and its
      16pt inset, so the output takes its place without a jump. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(var(--type-sm-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
+  @apply min-h-[calc(var(--type-code-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
 }
 
 .cn-tool-call-output-waiting-text {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
 }
 
 .cn-tool-call-caret {
@@ -15287,7 +15293,7 @@
 }
 
 .cn-tool-call-argument-value {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 /* Prose in the body. While it streams only the last three lines show, the
@@ -15388,7 +15394,7 @@
 
 /* The last column ends before Copy, in the well's corner. */
 .cn-tool-result-column {
-  @apply data-[last=true]:pe-(--density-28);
+  @apply data-[last=true]:pe-(--density-40);
 }
 
 .cn-tool-result-head {
@@ -15418,7 +15424,7 @@
 /* The tree, for data too deep to lay out: keys in the code face, each branch
      a step in. */
 .cn-tool-result-tree {
-  @apply max-h-80 px-(--density-12) py-(--density-8);
+  @apply max-h-80 px-(--density-16) py-(--density-10);
 }
 
 .cn-tool-result-node {
@@ -15426,7 +15432,7 @@
 }
 
 .cn-tool-result-node-text {
-  @apply shrink font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply shrink font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 .cn-tool-result-branch {
@@ -15434,7 +15440,7 @@
 }
 
 .cn-tool-result-key {
-  @apply text-syntax-property;
+  @apply text-syntax-function;
 }
 
 .cn-tool-result-value {
@@ -15442,7 +15448,7 @@
 }
 
 .cn-tool-result-toggle {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-result-children {
@@ -15468,7 +15474,7 @@
 }
 
 .cn-tool-result-name {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-result-link {

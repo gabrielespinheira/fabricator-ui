@@ -27,6 +27,7 @@ export const TABLET_MIN_WIDTH = 768
 // insets down too. The 28 step fits inside a control with 4pt on each side.
 export const PHONE_DENSITY: DensityTokens = {
   ...CONTROL_SIZES.lg,
+  code: "default",
   unit: 4.25,
   space: {
     ...DENSITIES.default.space,
@@ -40,6 +41,13 @@ export const PHONE_DENSITY: DensityTokens = {
     48: 52,
   },
   icon: DENSITIES.default.icon,
+}
+
+// The website's Default sizes, with Compact's code: code follows the density's
+// name on every device (CODE_SCALE), and here the sizes come from another one.
+export const PHONE_SMALL_DENSITY: DensityTokens = {
+  ...DENSITIES.default,
+  code: "compact",
 }
 
 // Tablet rows match the controls. Keep the compact and spacious steps
@@ -74,6 +82,7 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
 /** One more step for a large control in a spacious region. */
 export const LARGE_DENSITY: DensityTokens = {
   typeRung: 4,
+  code: "spacious",
   unit: 5.5,
   space: {
     ...TOUCH_DENSITY.space,
@@ -93,6 +102,7 @@ export const LARGE_DENSITY: DensityTokens = {
 
 const NATIVE_DENSITIES = {
   phone: PHONE_DENSITY,
+  "phone-sm": PHONE_SMALL_DENSITY,
   large: LARGE_DENSITY,
   tablet: TABLET_DENSITY,
   "tablet-sm": TABLET_SMALL_DENSITY,
@@ -117,7 +127,10 @@ const CONTROL_HEIGHTS = new Map<number, SizeDensity>([
   [LARGE_DENSITY.space[36], "large"],
 ])
 
-/** Which density a control height belongs to: what `--density-36` says it's in. */
+/**
+ * Which density a control height belongs to: what `--density-36` says it's in.
+ * A phone's Compact reads as `default`, whose sizes it shares.
+ */
 export function getDensityName(controlHeight: number): SizeDensity {
   return CONTROL_HEIGHTS.get(controlHeight) ?? "default"
 }
@@ -129,7 +142,7 @@ const DEVICE_RUNGS: Record<
   "phone" | "tablet",
   Record<DensityName, SizeDensity>
 > = {
-  phone: { compact: "default", default: "phone", spacious: "spacious" },
+  phone: { compact: "phone-sm", default: "phone", spacious: "spacious" },
   tablet: { compact: "tablet-sm", default: "tablet", spacious: "tablet-lg" },
 }
 
@@ -151,6 +164,7 @@ export function getDeviceDensity(
 const CONTROL_STEPS: Record<SizeDensity, Record<"sm" | "lg", SizeDensity>> = {
   compact: { sm: "compact", lg: "default" },
   default: { sm: "compact", lg: "phone" },
+  "phone-sm": { sm: "compact", lg: "phone" },
   phone: { sm: "default", lg: "spacious" },
   spacious: { sm: "phone", lg: "large" },
   large: { sm: "spacious", lg: "large" },

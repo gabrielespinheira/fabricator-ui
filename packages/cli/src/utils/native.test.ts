@@ -20,6 +20,7 @@ import {
   isReactNativeProject,
   registryTemplateFor,
   usesNativeRegistry,
+  withCodeFont,
   writeNativeSetup,
 } from "./native"
 
@@ -200,7 +201,7 @@ describe("files", () => {
     ).toBe("https://x.dev/r/fabricator/native/{name}.json")
   })
 
-  it("embeds Inter through expo-font in app.json, once", () => {
+  it("embeds Inter and the code font through expo-font in app.json, once", () => {
     writeFileSync(file("app.json"), JSON.stringify({ expo: { plugins: [] } }))
     const result = writeNativeSetup(cwd, "https://x.dev")
     expect(result.needsFontConfig).toBe(false)
@@ -210,11 +211,24 @@ describe("files", () => {
     })
     const app = readFileSync(file("app.json"), "utf8")
     expect(app).toContain("@expo-google-fonts/inter/600SemiBold")
+    // Copy-in apps install the theme package under the registry's own scope.
+    expect(app).toContain("@fabricator-ui/theme/fonts/GeistMonoCode-Medium.ttf")
+    expect(readFileSync(file("global.css"), "utf8")).toContain(
+      '@theme inline {\n  --font-mono: "Geist Mono Code";\n}'
+    )
     expect(writeNativeSetup(cwd, "https://x.dev").changes).toEqual([])
     expect(readFileSync(file("app.json"), "utf8")).toBe(app)
-    // A dynamic app config is the project's to change.
+    // A dynamic app config is the project's to change, and code stays in the
+    // system's mono until it does: a font that isn't there draws proportional.
     rmSync(file("app.json"))
+    rmSync(file("global.css"))
     expect(writeNativeSetup(cwd, "https://x.dev").needsFontConfig).toBe(true)
+    expect(readFileSync(file("global.css"), "utf8")).not.toContain(
+      "--font-mono"
+    )
+    // A mono the app's own theme sets stays.
+    const own = '@import "tailwindcss";\n@theme {\n  --font-mono: Menlo;\n}\n'
+    expect(withCodeFont(own)).toBe(own)
   })
 
   it("never overwrites a project's Metro config or components.json", () => {

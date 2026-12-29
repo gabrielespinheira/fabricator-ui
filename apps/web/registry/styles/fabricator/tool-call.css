@@ -315,7 +315,7 @@
 /* The tree, for data too deep to lay out: keys in the code face, each branch
      a step in. */
 .cn-tool-result-tree {
-  @apply max-h-80 overflow-auto px-(--density-12) py-(--density-8) pe-(--density-40) font-mono type-code;
+  @apply max-h-80 overflow-auto px-(--density-16) py-(--density-10) pe-(--density-40) font-mono type-code;
 }
 
 .cn-tool-result-node {
@@ -327,7 +327,7 @@
 }
 
 .cn-tool-result-key {
-  @apply text-syntax-property;
+  @apply text-syntax-function;
 }
 
 .cn-tool-result-value {

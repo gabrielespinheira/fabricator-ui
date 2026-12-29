@@ -2,13 +2,20 @@
 // registry/fabricator: the theme API (theme.ts), the native theme
 // (native-theme.ts) and the typefaces (package-fonts.ts), with every module
 // they import, as typed ESM. The modules stay pure: an import of React, the DOM,
-// a package or the website fails the build.
+// a package or the website fails the build. The code font ships here too, for
+// projects that own their components: a stylesheet for the web and the static
+// cuts an Expo app embeds.
 
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import ts from "@typescript/typescript6"
 
 import manifest from "../../../packages/theme/package.json" with { type: "json" }
+import {
+  CODE_FONT_STACK,
+  getCodeFontFaces,
+} from "../registry/fabricator/package-fonts"
+import { copyCodeFonts } from "./code-font-files"
 
 const webRoot = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(webRoot, "../..")
@@ -24,6 +31,9 @@ const ENTRIES = {
   "./native": "native-theme.ts",
   "./fonts": "package-fonts.ts",
 } as const
+
+/** Loads the code font and draws `font-mono` in it. An unlayered `--font-mono` wins. */
+const CODE_FONT_STYLES = "code-font.css"
 
 const LOCAL = "@/registry/fabricator/"
 const LOCAL_SPECIFIER = /(["'])@\/registry\/fabricator\/([^"']+)\1/g
@@ -142,7 +152,13 @@ try {
       await readFile(path.join(repo, notice))
     )
 
-  const exports = Object.fromEntries(
+  await copyCodeFonts(path.join(output, "fonts"), "all")
+  await writeFile(
+    path.join(output, CODE_FONT_STYLES),
+    `${getCodeFontFaces("./fonts")}\n@layer base{:root{--font-mono:${CODE_FONT_STACK}}}\n`
+  )
+
+  const modules = Object.fromEntries(
     Object.entries(ENTRIES).map(([subpath, entry]) => {
       const built = entry.replace(/\.ts$/, "")
       return [
@@ -151,6 +167,11 @@ try {
       ]
     })
   )
+  const exports = {
+    ...modules,
+    [`./${CODE_FONT_STYLES}`]: `./dist/${CODE_FONT_STYLES}`,
+    "./fonts/*": "./dist/fonts/*",
+  }
   await writeFile(
     path.join(packageRoot, "package.json"),
     `${JSON.stringify({ ...manifest, exports }, null, 2)}\n`

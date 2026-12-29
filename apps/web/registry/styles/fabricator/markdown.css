@@ -182,7 +182,7 @@
 }
 
 .cn-markdown-raw-block {
-  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono type-code whitespace-pre-wrap text-muted-foreground;
+  @apply rounded-(--radius-surface) bg-muted px-(--density-16) py-(--density-10) font-mono type-code whitespace-pre-wrap text-muted-foreground;
 }
 
 /* MARK: Streaming */

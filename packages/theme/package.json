@@ -23,7 +23,9 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -39,6 +41,8 @@
     "./fonts": {
       "types": "./dist/package-fonts.d.ts",
       "default": "./dist/package-fonts.js"
-    }
+    },
+    "./code-font.css": "./dist/code-font.css",
+    "./fonts/*": "./dist/fonts/*"
   }
 }

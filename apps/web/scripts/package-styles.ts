@@ -19,7 +19,7 @@ import {
   TEXT_RENDERING,
 } from "@/registry/fabricator/foundations"
 import {
-  CODE_FAMILIES,
+  CODE_FONT_STACK,
   PACKAGE_CODE_FAMILY,
   PACKAGE_FONT_FAMILY,
   TYPEFACE_CSS,
@@ -27,7 +27,6 @@ import {
 } from "@/registry/fabricator/package-fonts"
 import { RADIUS_BASE_CSS } from "@/registry/fabricator/radius"
 import { TAILWIND_CSS } from "@/registry/fabricator/tailwind"
-import { TYPEFACE_FIT } from "@/registry/fabricator/typeface"
 
 import { fastChildSelectors } from "../lib/fast-child-selectors.mjs"
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
@@ -101,7 +100,7 @@ function utilityImports() {
     '@import "tw-animate-css";',
     "@custom-variant dark (&:where(.dark, .dark *));",
     getThemeCss(),
-    // `data-font` and the app's own theme set --font-mono.
+    // The app's own --font-mono wins.
     renderCss({ "@theme inline": { "--font-mono": PACKAGE_CODE_FAMILY } }),
   ]
 }
@@ -120,7 +119,6 @@ async function compileStyles(input: string[], candidates: string[]) {
   return minify(compiler.build(candidates))
 }
 
-/** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
 /** The foundations' rules for every element, kept to the package's own. */
 function scopeRules(rules: CssObject, scope: string): CssObject {
   return Object.fromEntries(
@@ -138,10 +136,12 @@ function scopeRules(rules: CssObject, scope: string): CssObject {
   )
 }
 
+/** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
 function baseRules(options: { pageBase?: CssObject } = {}) {
   const { cssVars } = FABRICATOR_FOUNDATIONS
   const { base, rules } = getFoundations()
   const scope = `:where([class^="${PACKAGE_CLASS_PREFIX}:"], [class*=" ${PACKAGE_CLASS_PREFIX}:"])`
+  const code = `:where(.${PACKAGE_CLASS_PREFIX}\\:font-mono)`
   const pageBase =
     options.pageBase && typeof base === "object"
       ? { ...base, ...options.pageBase }
@@ -171,6 +171,11 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             "box-sizing": "border-box",
             border: "0 solid var(--border)",
             "outline-color": "var(--ring)",
+          },
+          // A block of code sets its font once: the tokens and lines inside it
+          // have classes too, and would each go back to the theme's face.
+          [`${code} ${scope}, ${code} :where(code, kbd, samp, pre)`]: {
+            "font-family": "inherit",
           },
           ...scopeRules(RADIUS_BASE_CSS, scope),
           [`:where(button, input, select, textarea)${scope}`]: {
@@ -484,11 +489,12 @@ export async function buildPackageTailwindTheme() {
     "@custom-variant dark (&:where(.dark, .dark *));",
     await readFile(animate, "utf8"),
     getThemeCss(),
-    // The default face for the app's own `font-sans`; data-font switches it.
+    // The default faces for the app's own `font-sans`, which data-font
+    // switches, and `font-mono`.
     renderCss({
       "@theme": {
         "--font-sans": TYPEFACE_FAMILIES.inter,
-        "--font-mono": CODE_FAMILIES[TYPEFACE_FIT.inter.code],
+        "--font-mono": CODE_FONT_STACK,
       },
     }),
     getUtilitiesCss(),

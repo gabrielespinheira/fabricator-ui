@@ -593,17 +593,48 @@ function MarkdownLinkedImages({ runs }: { runs: readonly EditorInline[] }) {
         if (!linked) return null
         const { src, alt, title, link } = linked
         return (
-          <Pressable
+          <MarkdownLinkedImage
             key={index}
-            accessibilityRole="link"
-            accessibilityLabel={alt || "Image"}
-            onPress={() => openLink(link.attrs?.href ?? "")}
-          >
-            <MarkdownImage src={src} alt={alt} title={title} canOpen={false} />
-          </Pressable>
+            src={src}
+            alt={alt}
+            title={title}
+            href={link.attrs?.href ?? ""}
+          />
         )
       })}
     </View>
+  )
+}
+
+/** Its own size, up to the line's; a badge's room until it loads. */
+function MarkdownLinkedImage({
+  src,
+  alt,
+  title,
+  href,
+}: {
+  src: string
+  alt: string
+  title?: string
+  href: string
+}) {
+  const [width, setWidth] = React.useState<number | undefined>(88)
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={alt || "Image"}
+      className="max-w-full"
+      style={{ width }}
+      onPress={() => openLink(href)}
+    >
+      <MarkdownImage
+        src={src}
+        alt={alt}
+        title={title}
+        canOpen={false}
+        onWidth={setWidth}
+      />
+    </Pressable>
   )
 }
 
@@ -617,15 +648,24 @@ function MarkdownImage({
   alt,
   title,
   canOpen = true,
+  onWidth,
 }: {
   src: string
   alt: string
   title?: string
   /** Pressing it opens it large. Off inside a link, which it follows. */
   canOpen?: boolean
+  /** Its own width once it loads; none when it can't be drawn. */
+  onWidth?: (width: number | undefined) => void
 }) {
-  const [ratio, setRatio] = React.useState(16 / 9)
+  const [size, setSize] = React.useState<{ width: number; height: number }>()
+  const [hasFailed, setFailed] = React.useState(false)
   const [isOpen, setOpen] = React.useState(false)
+  const ratio = size ? size.width / size.height : canOpen ? 16 / 9 : 88 / 20
+  // An SVG badge is the common one: React Native can't draw it.
+  if (hasFailed) {
+    return <Text className="cn-markdown-image-alt">{alt || "Image"}</Text>
+  }
   const image = (
     <Image
       data-slot="markdown-image"
@@ -634,10 +674,17 @@ function MarkdownImage({
       accessibilityHint={title}
       resizeMode="contain"
       className="cn-markdown-image w-full"
-      style={{ aspectRatio: ratio }}
+      // Never larger than it is.
+      style={{ aspectRatio: ratio, maxWidth: size?.width }}
       onLoad={(event) => {
         const { width, height } = event.nativeEvent.source
-        if (width > 0 && height > 0) setRatio(width / height)
+        if (width <= 0 || height <= 0) return
+        setSize({ width, height })
+        onWidth?.(width)
+      }}
+      onError={() => {
+        setFailed(true)
+        onWidth?.(undefined)
       }}
     />
   )

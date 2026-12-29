@@ -30,6 +30,15 @@ export async function run({ page, measure, settle, results }) {
   await show("still")
   await settle()
   await measure("still for a second", second)
+  await show(null)
+
+  // `frameRate={20}`: faces with one rate draw on the same frames.
+  for (const scene of ["slow", "three slow"]) {
+    await show(scene)
+    await settle()
+    await measure(`${scene} for a second`, second)
+    await show(null)
+  }
 }
 
 export function check(results) {
@@ -48,5 +57,11 @@ export function check(results) {
       failures.push(
         `${name}: ${results[name].styleRecalcs} style recalcs and ${results[name].layouts} layouts, not 0`
       )
+  // Twenty, and the two at the edges of the second.
+  for (const name of ["slow for a second", "three slow for a second"]) {
+    const { styleRecalcs } = results[name]
+    if (styleRecalcs === 0 || styleRecalcs > 22)
+      failures.push(`${name}: ${styleRecalcs} style recalcs, not about 20`)
+  }
   return failures
 }

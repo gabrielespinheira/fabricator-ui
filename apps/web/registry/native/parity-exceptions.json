@@ -4128,5 +4128,19 @@
     "name": "cn-tool-result-audio",
     "reason": "The browser plays audio with its own controls. React Native has no player without a dependency, so the file opens in the system's.",
     "date": "2026-12-29"
+  },
+  {
+    "item": "thread",
+    "kind": "look",
+    "name": "sticky-days",
+    "reason": "A day's label scrolls with its messages. The website's stays at the top while that day passes; the native list is inverted, where FlatList can't stick a header to the top.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "thread",
+    "kind": "look",
+    "name": "edit-in-composer-rewind",
+    "reason": "With `editMode=\"rewind\"`, the first send says how many messages it removes on the line over the composer, and Rewind there does it. The website asks inside the message being edited.",
+    "date": "2026-12-29"
   }
 ]

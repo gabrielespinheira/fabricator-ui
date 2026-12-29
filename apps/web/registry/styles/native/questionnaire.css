@@ -155,7 +155,7 @@
 
 /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill. */
 .cn-questionnaire-actions {
-  @apply gap-(--density-8) sm:min-h-(--density-36);
+  @apply justify-end gap-(--density-8) sm:min-h-(--density-36);
 }
 
 /* Previous sits at the start; the rest hold the end. */
@@ -164,13 +164,13 @@
 }
 
 .cn-questionnaire-skip {
-  @apply ms-auto;
+  @apply shrink-0;
 }
 
 .cn-questionnaire-next {
-  @apply ms-auto;
+  @apply shrink-0;
 }
 
 .cn-questionnaire-submit {
-  @apply ms-auto;
+  @apply shrink-0;
 }

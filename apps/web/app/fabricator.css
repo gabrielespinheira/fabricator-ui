@@ -137,8 +137,8 @@ html:root {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.8125rem;
-  --type-code-leading: 1.5384615384615385;
+  --type-code-size: 0.9375rem;
+  --type-code-leading: 1.7333333333333334;
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.375rem;
@@ -1549,8 +1549,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.8125rem;
-  --type-code-leading: 1.5384615384615385;
+  --type-code-size: 0.875rem;
+  --type-code-leading: 1.7142857142857142;
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.3125rem;
@@ -1674,8 +1674,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.8125rem;
-  --type-code-leading: 1.5384615384615385;
+  --type-code-size: 0.9375rem;
+  --type-code-leading: 1.7333333333333334;
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.375rem;
@@ -1799,8 +1799,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.8125rem;
-  --type-code-leading: 1.5384615384615385;
+  --type-code-size: 1rem;
+  --type-code-leading: 1.75;
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.4375rem;
@@ -1932,8 +1932,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.8125rem;
-  --type-code-leading: 1.5384615384615385;
+  --type-code-size: 0.875rem;
+  --type-code-leading: 1.7142857142857142;
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.3125rem;
@@ -2057,8 +2057,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.8125rem;
-  --type-code-leading: 1.5384615384615385;
+  --type-code-size: 0.9375rem;
+  --type-code-leading: 1.7333333333333334;
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.375rem;
@@ -2182,8 +2182,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.8125rem;
-  --type-code-leading: 1.5384615384615385;
+  --type-code-size: 1rem;
+  --type-code-leading: 1.75;
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.4375rem;
@@ -2315,8 +2315,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.75rem;
-  --type-code-leading: 1.5;
+  --type-code-size: 0.875rem;
+  --type-code-leading: 1.7142857142857142;
   --density-2: 0.125rem;
   --density-4: 0.1875rem;
   --density-6: 0.25rem;
@@ -2440,8 +2440,8 @@ html.dark {
   --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
   --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
-  --type-code-size: 0.875rem;
-  --type-code-leading: 1.5714285714285714;
+  --type-code-size: 1rem;
+  --type-code-leading: 1.75;
   --density-2: 0.125rem;
   --density-4: 0.3125rem;
   --density-6: 0.5rem;
@@ -2618,11 +2618,14 @@ html.dark {
 }
 @utility type-code {
   font-size: var(--type-code-size);
-  font-size-adjust: cap-height 0.7275;
-  font-weight: 400;
+  font-size-adjust: none;
+  font-weight: 500;
   letter-spacing: 0em;
   line-height: round(calc(var(--type-code-leading) * 1em), 1px);
   tab-size: 2;
+  & :where(code, kbd, samp, pre) {
+    font-size-adjust: none;
+  }
 }
 @utility code-fit {
   font-size-adjust: cap-height 0.7275;

@@ -159,9 +159,9 @@ Every text in the library takes one of ten styles. Pick by the job the text does
 | `sm`   | 13/18               | Descriptions, helper text, captions and timestamps  |
 | `xs`   | 12/16               | Badges, counters and fine print                     |
 
-Code has a size of its own, `type-code`: 13/20 in blocks, 0.875em inline. Its font follows the typeface.
+Code has a type of its own, `type-code`: Geist Mono at weight 500 with ligatures, 15/26 in blocks (14/24 in Compact, 16/28 in Spacious), the same on every platform and under every typeface. Inline it is 0.875em.
 
-Web body text stays at 15px across densities. A control's `size` changes it (14px at `sm`, 16px at `lg`). React Native defaults to 16pt on phones and 15pt on tablets. Compact takes a point off and Spacious adds one. Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
+Web body text stays at 15px across densities; code is the one text that follows them. A control's `size` changes it (14px at `sm`, 16px at `lg`). React Native defaults to 16pt on phones and 15pt on tablets. Compact takes a point off and Spacious adds one. Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
 - **Weight follows the task.** Use 400 for reading, 500 for controls and 600 for hierarchy. Reserve 700 for occasional display emphasis.
 - **Weight is state.** Hover changes colour; weight changes only for state that lasts (checked, selected, open).
@@ -182,6 +182,7 @@ Density sizes every component and the space around it at once. It is the main wa
 | For                              | Dense dashboards, tables | Apps    | Websites, touch-first screens |
 | Controls, menu rows, table heads | 34px                     | 36px    | 38px (44px on touch)          |
 | Body text                        | 15px                     | 15px    | 15px                          |
+| Code                             | 14px                     | 15px    | 16px                          |
 | Icons                            | 16px                     | 16px    | 16px                          |
 | A card's inset                   | 14px                     | 16px    | 18px                          |
 | Between a page's bands           | 20px                     | 24px    | 28px                          |
@@ -633,14 +634,14 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 - **A chat is a `Thread`.** It holds the transcript, each reply's work and answer, and the composer, with edits, versions, the queue and stopping. Compose its parts, or the pieces below, only where the screen needs something Thread doesn't do.
 - **A reply grows at its end and nowhere else.** A line that is written never folds, shrinks or changes places by itself. The work stays open when the run ends and folds once the next message is sent; opening a step pauses following.
 - **An agent's work is a `ChainOfThought`: one grey line per piece of work**, in the order it happened, with what the agent says between them as plain text. The line in progress shimmers ("Reading chat-input.tsx"), and the turn's own line sums up ("Worked for 2m 14s"). Red means failed. A reasoning model's thinking alone is one `Reasoning` line.
-- **What's happening now has one place**, the line over the composer: the plan's current task with "2 of 5", or that a request waits. The plan, the queue, the goal and background tasks are in the list it opens over the conversation.
-- **Approvals and questions wait at the end of the reply**, as small cards, and the composer stays so the person can answer in words. Answered, each is one line.
+- **What's happening now has one place**, the line over the composer: the plan's current task with "2 of 5", or that a request waits. The plan, the queue, the goal and background tasks are in the list it opens over the conversation. Between runs it can offer the next step (`restingLabel`), and a live `BotFace` can act the step out at its start (`mark`).
+- **Approvals and questions wait at the end of the reply**, as small cards, and the composer stays so the person can answer in words. Answered, each is one line. Say why the agent asks and what could go wrong; a plan is read in the card and approved with Go ahead.
 - **What the agent makes for the person to use is a chat component**: poster takes, a film, a proposal, pinned above the answer in its own frame or an `Artifact`. It keeps its versions, opens in a panel or full screen, and talks back with reference chips. Third-party UI belongs in a sandboxed frame, never in the app's own components: an MCP server's UI is an `McpApp`.
-- **The transcript** is a `MessageScroller`: the person's messages as `MessageText` in bubbles at the end edge, the assistant's replies as `MessageResponse` (Markdown, no bubble, the row's width), files as `Attachment`s, day markers as `Marker`s.
+- **The transcript** is a `MessageScroller`: the person's messages as `MessageText` in bubbles at the end edge, the assistant's replies as `MessageResponse` (Markdown, no bubble, the row's width), files as `Attachment`s. A chat that lasts days labels each one (`groupBy="day"`), and an app that switches between chats passes `scrollKey`, so each opens where it was left.
 - **The composer is a `ChatInput`** docked under the transcript, with the `ModelPicker` and send at its end. Clarifying questions are a compact `Questionnaire` at the end of the reply; an assistant's identity is a `BotFace`, with its `state` driven by the session (`useBotFaceState`) and its feelings kept for moments that earn one. One acts at a time: a face repeated beside every message is `animated={false}`.
 - **Mentions are chips on both sides.** Files, skills, artifacts and cards the person picked in the composer, and the ones the reply names, draw as the composer's tinted chips; pass the composer's `mentions` and `isKnownMention` to both. A long paste folds past 12 lines behind Show more.
 - **A reply streams as `MessageResponse` with `streaming`**: "Thinking…" until the first token, a caret after it. Its `MessageActions` (copy, retry, rating, "2 / 2") appear once it's done: always on the last reply, on hover or focus above it.
-- **A card needs a reason:** the person has to answer (`ToolApproval`, `Questionnaire`), or came for what's in it (a chat component). The rest is lines: `ToolCall` for what the agent ran, `FileDiff` for what it changed, `TestResults` with `variant="line"` for what it checked, a plain `TodoList` for its plan. The files a reply changed are its last row, with Review.
+- **A card needs a reason:** the person has to answer (`ToolApproval`, `Questionnaire`), or came for what's in it (a chat component). The rest is lines: `ToolCall` for what the agent ran, `FileDiff` for what it changed, `TestResults` with `variant="line"` for what it checked, a plain `TodoList` for its plan. The files a reply changed are its last row, with Review. Your own tool earns a view (`tools`) only when its result reads better drawn than as the table, rows or tree Chain of Thought already makes of data.
 - **Sources are `Citation` marks**: small grey numbered pills in the line, never blue link text, with the numbered list behind a "4 sources" button under the reply.
 
 ### Cursors

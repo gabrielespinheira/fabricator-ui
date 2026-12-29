@@ -32,7 +32,7 @@ export function ChatInputAccept() {
   }
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-2">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-8)">
       <ChatInput
         apiRef={apiRef}
         clearOn="accept"
@@ -47,7 +47,7 @@ export function ChatInputAccept() {
           </ChatInputActions>
         </ChatInputFooter>
       </ChatInput>
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      <p role="status" className="min-h-5 type-sm text-muted-foreground">
         {note}
       </p>
     </div>

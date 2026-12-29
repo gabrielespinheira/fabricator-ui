@@ -159,7 +159,7 @@
 }
 
 .cn-chain-of-thought-request-target {
-  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 /* Why the run ended: the one failure that needs the person, so the one with

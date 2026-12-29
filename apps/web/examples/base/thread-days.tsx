@@ -96,7 +96,7 @@ function useSession(session: Session) {
 export function ThreadDays() {
   const [session, setSession] = React.useState<Session>("uploads")
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-12)">
       <ToggleGroup
         aria-label="Session"
         value={[session]}

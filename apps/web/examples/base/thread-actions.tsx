@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { GitForkIcon } from "@fabricator-ui/icons"
 
 import { useLocalThread } from "@/styles/base-fabricator/hooks/use-local-thread"
 import {
@@ -10,7 +11,6 @@ import {
 import type { ThreadMessage } from "@/styles/base-fabricator/lib/thread-model"
 import { MessageAction } from "@/styles/base-fabricator/ui/message-actions"
 import { Thread } from "@/styles/base-fabricator/ui/thread"
-import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // A command line agent keeps one line of history: Edit rewinds to a message
 // and drops what follows, only a failed reply runs again, and Fork is the
@@ -86,24 +86,18 @@ export function ThreadActions() {
     (message: ThreadMessage) =>
       message.role === "assistant" && message.run.status !== "error" ? (
         <MessageAction label="Fork" onClick={() => setForked(message.id)}>
-          <IconPlaceholder
-            lucide="GitForkIcon"
-            tabler="IconGitFork"
-            hugeicons="GitForkIcon"
-            phosphor="GitForkIcon"
-            remixicon="RiGitForkLine"
-          />
+          <GitForkIcon />
         </MessageAction>
       ) : null,
     []
   )
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-2">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-8)">
       <div className="h-[34rem] overflow-hidden rounded-(--radius-surface) border border-border">
         <Thread controller={thread} renderActions={renderActions} />
       </div>
-      <p role="status" className="text-sm text-muted-foreground">
+      <p role="status" className="type-sm text-muted-foreground">
         {forked ? "Forked into a new session" : "Nothing forked yet"}
       </p>
     </div>

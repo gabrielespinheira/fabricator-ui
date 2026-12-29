@@ -235,7 +235,7 @@ export const FONT_DEFINITIONS = [
     type: "mono",
     family: "'Geist Mono Variable', monospace",
     registryVariable: "--font-mono",
-    previewVariable: "--font-geist-mono",
+    previewVariable: "--font-code",
     provider: "google",
     import: "Geist_Mono",
     dependency: "@fontsource-variable/geist-mono",

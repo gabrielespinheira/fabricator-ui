@@ -12,6 +12,8 @@ import ts from "@typescript/typescript6"
 
 import manifest from "../../../packages/react/package.json" with { type: "json" }
 import web from "../package.json" with { type: "json" }
+import { getCodeFontFaces } from "../registry/fabricator/package-fonts"
+import { copyCodeFonts } from "./code-font-files"
 import { getPageBase } from "./html-package/page-css"
 import {
   OPTIONAL_PEERS,
@@ -164,7 +166,13 @@ try {
     entries.push(entry)
   }
   emitTypeScript(entries)
-  await writeFile(path.join(output, BASE_STYLES), stylesheets.base)
+  // The code font travels with the styles: an app has nothing to import, and a
+  // browser downloads it only when code is on the page.
+  await writeFile(
+    path.join(output, BASE_STYLES),
+    `${stylesheets.base}\n${getCodeFontFaces("./fonts")}\n`
+  )
+  await copyCodeFonts(path.join(output, "fonts"), "web")
   await writeFile(
     path.join(output, TAILWIND_THEME),
     await buildPackageTailwindTheme()

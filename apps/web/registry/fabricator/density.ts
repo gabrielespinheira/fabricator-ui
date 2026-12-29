@@ -21,7 +21,8 @@
 // so class merging (cn) knows them: a consumer's `h-12` still replaces
 // `h-(--density-36)`.
 //
-// Density changes room, never size. Text and icons are the same at all three,
+// Density changes room, never size, but for code: a block of it goes from 14px
+// to 16px with its line. Text and icons are the same at all three,
 // controls move by 2px (34, 36, 38) and space by about 15%: 24px between a
 // page's bands is 20 or 28. Text that changes with the density makes one look
 // too small and the other too big.
@@ -38,6 +39,7 @@
 import type { CssObject } from "@/registry/fabricator/css-object"
 import { RADIUS_ROLE_VARS } from "@/registry/fabricator/radius"
 import {
+  type CodeStep,
   getWebTypeVariables,
   type TypeRung,
 } from "@/registry/fabricator/type-scale"
@@ -78,6 +80,8 @@ export type DensityIconStep = (typeof DENSITY_ICON_STEPS)[number]
 
 export type Density = {
   typeRung: TypeRung
+  /** The step code is set in (CODE_SCALE), apart from the text's. */
+  code: CodeStep
   /** The px a 4px step of layout space becomes (`--density-gap-*`). */
   unit: number
   /** Px per spacing step. */
@@ -92,6 +96,7 @@ export const DENSITIES: Record<DensityName, Density> = {
   // The same text and icons with less room: 34px controls.
   compact: {
     typeRung: 1,
+    code: "compact",
     unit: 3.4,
     space: {
       2: 2,
@@ -117,6 +122,7 @@ export const DENSITIES: Record<DensityName, Density> = {
   // 36px controls, 15px text: Fabricator's own sizes.
   default: {
     typeRung: 1,
+    code: "default",
     unit: 4,
     space: {
       2: 2,
@@ -142,6 +148,7 @@ export const DENSITIES: Record<DensityName, Density> = {
   // The same text and icons with more room: 38px controls.
   spacious: {
     typeRung: 1,
+    code: "spacious",
     unit: 4.6,
     space: {
       2: 2,
@@ -177,6 +184,7 @@ export type ControlSize = "sm" | "lg"
 export const CONTROL_SIZES: Record<ControlSize, Density> = {
   sm: {
     typeRung: 0,
+    code: "compact",
     unit: 3,
     space: {
       // A hairline gap between joined parts: the same 2px in every density.
@@ -202,6 +210,7 @@ export const CONTROL_SIZES: Record<ControlSize, Density> = {
   },
   lg: {
     typeRung: 2,
+    code: "spacious",
     unit: 5,
     space: {
       2: 2,
@@ -233,6 +242,7 @@ export const CONTROL_SIZES: Record<ControlSize, Density> = {
  */
 export const TOUCH_DENSITY: Density = {
   typeRung: 3,
+  code: "spacious",
   unit: 5,
   space: {
     2: 2,
@@ -289,7 +299,7 @@ export function getDensityGap(
 /** A density's tokens, keyed by name without the `--`. */
 export function toDensityVars(density: Density): Record<string, string> {
   return {
-    ...getWebTypeVariables(density.typeRung),
+    ...getWebTypeVariables(density.typeRung, density.code),
     ...Object.fromEntries(
       DENSITY_SPACE_STEPS.map((step) => [
         `density-${step}`,

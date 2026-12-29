@@ -186,20 +186,34 @@ function getFirstVisibleMessageItem({
   viewport: HTMLElement
 }) {
   const viewportRect = viewport.getBoundingClientRect()
-
-  for (const item of getMessageScrollerItems(content, spacer)) {
-    if (!item.dataset.messageId) {
-      continue
-    }
-
+  const items = getMessageScrollerItems(content, spacer)
+  const isShown = (item: HTMLElement) => {
+    if (!item.dataset.messageId) return false
     const rect = item.getBoundingClientRect()
-
-    if (rect.bottom > viewportRect.top && rect.top < viewportRect.bottom) {
-      return item
-    }
+    return rect.bottom > viewportRect.top && rect.top < viewportRect.bottom
   }
 
-  return null
+  // Rows stack, so a binary search finds where the view starts. This runs on
+  // every scroll, and measuring each row of a long thread takes a frame's
+  // worth of time.
+  let low = 0
+  let high = items.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (items[middle]!.getBoundingClientRect().bottom > viewportRect.top) {
+      high = middle
+    } else {
+      low = middle + 1
+    }
+  }
+  for (let index = low; index < items.length; index++) {
+    const item = items[index]!
+    if (isShown(item)) return item
+    if (item.getBoundingClientRect().top >= viewportRect.bottom) break
+  }
+
+  // A hidden row measures as nothing, which can mislead the search.
+  return items.find(isShown) ?? null
 }
 
 function getElementScrollTop({
@@ -307,18 +321,18 @@ function getContentBottom({
   const padding = getBlockPadding(content)
   const viewportRect = viewport.getBoundingClientRect()
   const scrollTop = viewport.scrollTop
-  let contentBottom = padding.start + padding.end
-
-  for (const item of items) {
-    const rect = item.getBoundingClientRect()
-
-    contentBottom = Math.max(
-      contentBottom,
+  // The last row that takes room ends the content. This runs as a reply
+  // streams, so it doesn't measure the rows above.
+  for (let index = items.length - 1; index >= 0; index--) {
+    const rect = items[index]!.getBoundingClientRect()
+    if (rect.height === 0 && rect.width === 0) continue
+    return Math.max(
+      padding.start + padding.end,
       rect.bottom - viewportRect.top + scrollTop + padding.end
     )
   }
 
-  return contentBottom
+  return padding.start + padding.end
 }
 
 function getMaxScrollTop(viewport: HTMLElement) {

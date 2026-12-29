@@ -158,11 +158,11 @@
 /* Before the first line arrives: the well at one line's height and its
      16pt inset, so the output takes its place without a jump. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(var(--type-sm-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
+  @apply min-h-[calc(var(--type-code-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
 }
 
 .cn-tool-call-output-waiting-text {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
 }
 
 .cn-tool-call-caret {
@@ -208,7 +208,7 @@
 }
 
 .cn-tool-call-argument-value {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 /* Prose in the body. While it streams only the last three lines show, the
@@ -309,7 +309,7 @@
 
 /* The last column ends before Copy, in the well's corner. */
 .cn-tool-result-column {
-  @apply data-[last=true]:pe-(--density-28);
+  @apply data-[last=true]:pe-(--density-40);
 }
 
 .cn-tool-result-head {
@@ -339,7 +339,7 @@
 /* The tree, for data too deep to lay out: keys in the code face, each branch
      a step in. */
 .cn-tool-result-tree {
-  @apply max-h-80 px-(--density-12) py-(--density-8);
+  @apply max-h-80 px-(--density-16) py-(--density-10);
 }
 
 .cn-tool-result-node {
@@ -347,7 +347,7 @@
 }
 
 .cn-tool-result-node-text {
-  @apply shrink font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply shrink font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 .cn-tool-result-branch {
@@ -355,7 +355,7 @@
 }
 
 .cn-tool-result-key {
-  @apply text-syntax-property;
+  @apply text-syntax-function;
 }
 
 .cn-tool-result-value {
@@ -363,7 +363,7 @@
 }
 
 .cn-tool-result-toggle {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-result-children {
@@ -389,7 +389,7 @@
 }
 
 .cn-tool-result-name {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-result-link {

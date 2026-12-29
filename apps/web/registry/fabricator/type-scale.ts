@@ -115,19 +115,22 @@ export const TYPE_SCALE = {
 } as const satisfies Record<TypeStyle, Rungs>
 
 /**
- * Code blocks: every highlighted block, diff and code field. A mono character
- * is about a quarter wider than the sans's average, so code sits two pixels
- * under the text around it, the 0.875em inline code takes. The web sets it
- * with the `type-code` utility (foundations.ts).
+ * Code blocks: every highlighted block, diff and code field, as [size, line]
+ * in px. The step follows the density's name and never the device, so a
+ * browser, a phone and a tablet at one density draw the same code: `code` on
+ * each density (density.ts) names it. The web sets it with the `type-code`
+ * utility (foundations.ts).
  */
-export const CODE_SCALE = [
-  [12, 18],
-  [13, 20],
-  [14, 22],
-  [15, 22],
-  [16, 24],
-  [17, 25],
-] as const satisfies Rungs
+export const CODE_SCALE = {
+  compact: [14, 24],
+  default: [15, 26],
+  spacious: [16, 28],
+} as const satisfies Record<string, readonly [number, number]>
+
+export type CodeStep = keyof typeof CODE_SCALE
+
+/** The weight code is set in. Bold tokens take 700, since 600 barely differs. */
+export const CODE_WEIGHT = 500
 
 /**
  * Tracking per style, in em, for Inter with its optical sizes. Text sizes keep
@@ -226,8 +229,11 @@ export function getWebTrackingVariables(): Record<string, string> {
 }
 
 /** Browsers inherit a unitless line height. Native Text needs logical units. */
-export function getWebTypeVariables(rung: TypeRung): Record<string, string> {
-  const [codeSize, codeLine] = CODE_SCALE[rung]
+export function getWebTypeVariables(
+  rung: TypeRung,
+  code: CodeStep
+): Record<string, string> {
+  const [codeSize, codeLine] = CODE_SCALE[code]
   return {
     ...Object.fromEntries(
       STYLE_ENTRIES.flatMap(([name, style]) => {
@@ -248,8 +254,11 @@ export function getWebTypeVariables(rung: TypeRung): Record<string, string> {
  * React Native's letter spacing is in points, at the style's own size. Its
  * Inter has no optical sizes, so it takes the tracking twice.
  */
-export function getNativeTypeVariables(rung: TypeRung): Record<string, number> {
-  const [codeSize, codeLine] = CODE_SCALE[rung]
+export function getNativeTypeVariables(
+  rung: TypeRung,
+  code: CodeStep
+): Record<string, number> {
+  const [codeSize, codeLine] = CODE_SCALE[code]
   return {
     ...Object.fromEntries(
       STYLE_ENTRIES.flatMap(([name, style]) => {

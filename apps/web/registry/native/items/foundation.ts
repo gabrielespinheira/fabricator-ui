@@ -29,6 +29,7 @@ export const foundationItems: Registry["items"] = [
       "expo-font",
       "@expo-google-fonts/inter",
       "@fabricator-ui/icons-react-native",
+      "@fabricator-ui/theme",
       "@rn-primitives/portal",
       "@rn-primitives/slot",
     ],

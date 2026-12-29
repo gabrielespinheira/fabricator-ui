@@ -115,7 +115,8 @@ describe("densities", () => {
     }
   })
 
-  // Text that shrinks reads as too small and text that grows as too big.
+  // Text that shrinks reads as too small and text that grows as too big. A
+  // block of code is the one exception: typography.test.ts holds its steps.
   it("changes room, never the size of text or icons", () => {
     for (const { typeRung, text, icon } of Object.values(DENSITIES)) {
       expect(typeRung).toBe(DENSITIES.default.typeRung)

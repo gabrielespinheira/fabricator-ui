@@ -6,7 +6,11 @@ updated:
   - bot-face
   - chain-of-thought
   - chat-input
+  - code-editor
+  - editor
+  - file-diff
   - markdown
+  - syntax-highlight
   - thread
   - tool-approval
   - tool-call
@@ -23,7 +27,7 @@ Thread, Chat Input and the parts they stand on now cover an agent that works for
 - **Real requests.** Several questions at once, with several answers, descriptions, pictures, Skip and an answer in your own words. Approvals carry a reason, a risk and scopes, and a plan waits with Go ahead. ↵ in an empty composer moves to the request; ⌘↵ allows and Esc denies.
 - **Your own results and notices.** `tools` and `notices` draw them with your components. A view that throws shows the plain call.
 - **Bots as authors.** An author can have a `face`, and `chain.resolveAgent` gives sub-agents theirs.
-- **Days and sessions.** `groupBy="day"` labels each day, and `scrollKey` brings a session back where it was left.
+- **Days and sessions.** `groupBy="day"` labels each day, and `scrollKey` brings a session back where it was left. On React Native the labels scroll with the messages.
 
 See [Thread](/docs/components/thread).
 
@@ -47,13 +51,43 @@ Commands in a row, and calls to one tool, share a line. Terminal output keeps it
 
 Tool Approval takes `approveLabel` and `shortcuts`. Tool Call draws ANSI colours, and `linkedLabel` lets its first line hold links.
 
+### Code
+
+Every block of code now has the same type, in every component and on every platform: Geist Mono at weight 500, 15px on a 26px line. It was 13px on 20px at weight 400 on the web, and Menlo or the system's mono in React Native.
+
+- **It follows the density.** 14px on 24px in Compact and 16px on 28px in Spacious, the same on phones, tablets and desktop.
+- **Ligatures and italics.** `=>`, `!==` and `>=` draw as one shape, and comments use Geist Mono's own italic. Turn ligatures off with `font-variant-ligatures: none`.
+- **One font under every typeface.** Noto Sans and SF Pro themes used other code fonts. Your own `--font-mono` still wins.
+- **It comes with the packages.** `@fab-js/react` loads the font itself, and draws the words inside a line of code in it. They were in Inter.
+
+It applies to Syntax Highlight, Code Editor, File Diff, the Rich Text Editor, Markdown, Tool Call, Tool Approval and Chain of Thought. See [Typography](/docs/foundations/typography#code).
+
 ## Fixes
 
 - The activity line says "Failed" or "Stopped" instead of "Done", and is silent over a reply with nothing to open.
 - A reply that fails before its first step shows the failure and Try again.
 - Thread's composer sends attachments and mentions, and keeps them through the queue, recall and an edit.
 - Typing in Chat Input no longer makes the browser recheck the styles of the whole page.
+- A long thread opens faster and scrolls with less work: it measures the messages in view, not every one.
+- Skip sits beside Next in a React Native Questionnaire, not in the middle of the row.
 - Escape on a command's menu leaves its name as text, so ↵ sends it instead of running it.
 - The command menu says nothing matches only once your search has answered too.
 - `@fab-js/react` draws its corners as squircles, as copied source does. They were rounder than designed.
 - The theme files and the web components you copy type-check under `noUncheckedIndexedAccess`.
+
+## Upgrading code type
+
+**`@fab-js/react`.** Update, then remove `@fontsource-variable/geist-mono` or `@fontsource-variable/noto-sans-mono` and its import. The package has the font.
+
+**Components as source, on the web.** Update the foundations and your code components. To take the font too, install `@fab-js/theme`, import it in your global stylesheet and remove the `--font-mono` your layout sets:
+
+```css title="app/globals.css"
+@import "@fab-js/theme/code-font.css";
+```
+
+**React Native.** Add the three code fonts to `app.json`, set `--font-mono` in your stylesheet and rebuild the app, as in [Fonts](/docs/installation/react-native#fonts). Until you do, code stays in Menlo and `monospace` at the new size.
+
+**Breaking changes.**
+
+- `@fab-js/theme/fonts` no longer exports `CODE_FAMILIES`, `CODE_FONTSOURCE` and `getCodeFontsourceUrl`. Use `CODE_FONT_FAMILY` and `CODE_FONT_STACK`.
+- Syntax Highlight's `viewport` reads the height of a line from the drawn code. Remove `lineHeight` if you passed one, or the lines keep the old height.

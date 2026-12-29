@@ -13,6 +13,7 @@
   "exports": {
     "./accordion": "./dist/ui/accordion.tsx",
     "./agent-chat": "./dist/ui/agent-chat.tsx",
+    "./agent-mark": "./dist/ui/agent-mark.tsx",
     "./agent-status": "./dist/ui/agent-status.tsx",
     "./alert": "./dist/ui/alert.tsx",
     "./alert-dialog": "./dist/ui/alert-dialog.tsx",
@@ -144,6 +145,7 @@
     "./lib/agent-client": "./dist/lib/agent-client.ts",
     "./lib/agent-status-model": "./dist/lib/agent-status-model.ts",
     "./lib/agent-ui-message": "./dist/lib/agent-ui-message.ts",
+    "./lib/ansi-model": "./dist/lib/ansi-model.ts",
     "./lib/app-nav-model": "./dist/lib/app-nav-model.ts",
     "./lib/app-shell-layout-model": "./dist/lib/app-shell-layout-model.ts",
     "./lib/app-shell-model": "./dist/lib/app-shell-model.ts",
@@ -413,6 +415,7 @@
     "./lib/todo-list-model": "./dist/lib/todo-list-model.ts",
     "./lib/tool-approval-model": "./dist/lib/tool-approval-model.ts",
     "./lib/tool-call-model": "./dist/lib/tool-call-model.ts",
+    "./lib/tool-content-model": "./dist/lib/tool-content-model.ts",
     "./lib/toolbar-model": "./dist/lib/toolbar-model.ts",
     "./lib/tooltip-model": "./dist/lib/tooltip-model.ts",
     "./lib/tracked-store": "./dist/lib/tracked-store.ts",
@@ -421,6 +424,7 @@
     "./lib/video-player-model": "./dist/lib/video-player-model.ts",
     "./line-chart": "./dist/ui/line-chart.tsx",
     "./markdown": "./dist/ui/markdown.tsx",
+    "./markdown-viewer": "./dist/ui/markdown-viewer.tsx",
     "./marker": "./dist/ui/marker.tsx",
     "./mcp-app": "./dist/ui/mcp-app.tsx",
     "./message": "./dist/ui/message.tsx",
@@ -488,6 +492,7 @@
     "./toggle-group": "./dist/ui/toggle-group.tsx",
     "./tool-approval": "./dist/ui/tool-approval.tsx",
     "./tool-call": "./dist/ui/tool-call.tsx",
+    "./tool-result": "./dist/ui/tool-result.tsx",
     "./toolbar": "./dist/ui/toolbar.tsx",
     "./tooltip": "./dist/ui/tooltip.tsx",
     "./trace": "./dist/ui/trace.tsx",
@@ -822,6 +827,9 @@
         "expo-clipboard"
       ],
       "./tool-call": [
+        "expo-clipboard"
+      ],
+      "./tool-result": [
         "expo-clipboard"
       ],
       "./toolbar": [

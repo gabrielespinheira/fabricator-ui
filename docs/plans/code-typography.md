@@ -1,6 +1,6 @@
 # One code typography on every platform
 
-Status: in progress
+Status: complete on 2026-12-29, uncommitted
 
 ## Goal and scope
 
@@ -43,7 +43,7 @@ Measured on the running site on 2026-12-29, and read from the source for React N
 
 ## Expected behavior
 
-[Before and after, on the live components](code-typography-preview.png) (dark, mocked with injected CSS; the image is gitignored and local).
+[Before and after, on the live components](code-typography-preview.png) (dark, 1280px and 390px wide, one scale; the image is gitignored and local).
 
 | Property       | Every block of code                                                                                          |
 | -------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -86,7 +86,8 @@ Build Geist Mono from the 1.701 sources already in `registry/fabricator/assets/f
 | HTML runtime     | Loads the font from its own package instead of Fontsource                                                                                         |
 | Website          | `next/font/local` replaces the Google download                                                                                                    |
 | Copy-in projects | New ones import the theme package's stylesheet. Existing ones keep their `--font-mono` until they opt in                                          |
-| Expo             | `registerNativeFonts` adds the three cuts to `app.json` and sets `--fabricator-font-mono` in the app's stylesheet. Needs a native rebuild         |
+| Expo             | `registerNativeFonts` adds the three cuts to `app.json`, and `withCodeFont` sets `--font-mono` in the app's stylesheet. Needs a native rebuild    |
+| Expo demo        | Loads the cuts at runtime with its other fonts, so a build from before the font still draws it. The React demo declares them in its stylesheet    |
 
 React Native falls back to the proportional system font when a family is missing. So the package default stays Menlo and `monospace`, and only the registration step names the new family. An app that upgrades without registering gets the new size in its old font.
 
@@ -111,18 +112,18 @@ React Native falls back to the proportional system font when a family is missing
 
 ## Implementation
 
-- [ ] Change the tests first: `typography.test.ts` and `density.test.ts` expect 14/24, 15/26 and 16/28 on web, phones and tablets, and `code-type-usage.test.ts` also checks weight, padding and token styles in both style maps.
-- [ ] Add the font build script, the five font files and their README entry, with a test that shapes `=>` with default features and compares widths.
-- [ ] Set the code steps in `type-scale.ts`, `density.ts`, `density-scale.ts` and `foundations.ts`, and move code to one font in `typeface.ts`, `package-fonts.ts` and `packages/setup`.
-- [ ] Make package tokens inherit the code font, with a test that reads the computed font in the built package.
-- [ ] Align the web and native style maps with the table in Expected behavior.
-- [ ] Ship the font in the React, theme and HTML packages, and load it on the website.
-- [ ] Register the native cuts in the CLI and the Expo demo, and update the iOS Editor's font names.
-- [ ] Make `viewport.lineHeight` optional on web and native, and update its docs and the performance fixture.
-- [ ] Remove the website's ligature and colour overrides, and set directory trees to the 1.27 line.
-- [ ] Run `registry:build`, `native:differences`, `react:build`, `react-native:build` and `html-package`; review the size baseline.
-- [ ] Update `docs/STYLES.md`, `THEME.md`, `PLATFORMS.md`, `REGISTRY.md`, `DESIGN.md`, the Typography and React Native pages, and the changelog with its upgrade steps.
-- [ ] Capture before and after at matching sizes on each platform, and run the project checks.
+- [x] Change the tests first: `typography.test.ts` and `density.test.ts` expect 14/24, 15/26 and 16/28 on web, phones and tablets, and `code-type-usage.test.ts` also checks weight, padding and token styles in both style maps.
+- [x] Add the font build script, the five font files and their README entry, with a test that shapes `=>` with default features and compares widths.
+- [x] Set the code steps in `type-scale.ts`, `density.ts`, `density-scale.ts` and `foundations.ts`, and move code to one font in `typeface.ts`, `package-fonts.ts` and `packages/setup`.
+- [x] Make package tokens inherit the code font, with a test that reads the computed font in the built package.
+- [x] Align the web and native style maps with the table in Expected behavior.
+- [x] Ship the font in the React, theme and HTML packages, and load it on the website.
+- [x] Register the native cuts in the CLI and the Expo demo, and update the iOS Editor's font names.
+- [x] Make `viewport.lineHeight` optional on web and native, and update its docs and the performance fixture.
+- [x] Remove the website's ligature and colour overrides, and set directory trees to the 1.27 line.
+- [x] Run `registry:build`, `native:differences`, `react:build`, `react-native:build` and `html-package`; review the size baseline.
+- [x] Update `docs/STYLES.md`, `THEME.md`, `PLATFORMS.md`, `REGISTRY.md`, `DESIGN.md`, the Typography and React Native pages, and the changelog with its upgrade steps.
+- [x] Capture before and after at matching sizes on each platform, and run the project checks.
 
 ## Acceptance Criteria
 
@@ -143,6 +144,23 @@ React Native falls back to the proportional system font when a family is missing
 | `viewport` needs no line height                    | Omit `lineHeight` in a 5,000-line file, then scroll. At each density, rows match the text's line and none overlap                                                          |
 | Large text works                                   | At 200% browser text and the largest iOS text size, lines grow with the text and nothing is cut                                                                            |
 | Contrast and phone widths hold                     | Light and dark, at 390px and 1280px, keyboard only. axe is clean on the touched pages                                                                                      |
+
+## What changed while building
+
+- **Expo demo.** It was to embed the font. It loads it at runtime instead, as it does Geist and Noto Sans: builds already installed on simulators would have drawn code in the proportional system font until each was rebuilt.
+- **`--font-mono`, not `--fabricator-font-mono`, in Expo stylesheets.** The packages set the second one again under `@media android`, which wins over an app's `:root`.
+- **iOS Editor.** The size it reads (`codeFontSize`) reached the native module on 2026-12-27, so an older build draws its code at 14/23.
+- **Editor's Markdown example.** Its source block overflowed at the new size with no way to scroll it by keyboard, so it wraps, as it does in React Native.
+- **Directory trees.** As a block, the newline between two lines draws as a row of its own at the code's 26px. They keep the grid other blocks have.
+- **`react:size`.** Bun writes imported fonts into the CSS as base64, about 80 KB on every export. The script now leaves `.woff2` out, since Vite and Next ship them as files that a page requests only when it draws code.
+
+## Not verified
+
+- The font embedded through `app.json` in an installed build. The CLI's entry and the paths it resolves to are tested; the simulators drew the font loaded at runtime.
+- The Tauri app itself. Its engine (WKWebView) and its Vite build were checked.
+- `perf syntax-highlight --compare` had no baseline: `HEAD` doesn't compile on its own (`text-syntax-property` in `tool-call.css`). The run was within its absolute budget.
+- Two `density-usage` tests fail on committed agent-session examples (`thread-actions`, `thread-days`, `chat-input-accept`), which this change doesn't touch.
+- `bun run format:check` stops on two files from other work: `thread-ai-sdk.ts` and the generated `uniwind-types.d.ts`.
 
 ## Definition of Done
 

@@ -73,11 +73,28 @@ describe("SyntaxHighlight", () => {
     ).join("\n")
     const markup = render(
       <SyntaxHighlight code={source}>
+        <SyntaxHighlightContent viewport={{ height: 100 }} />
+      </SyntaxHighlight>
+    )
+    const mounted = tags(markup, "syntax-highlight-line").length
+    // Enough to fill 100px at Compact's 24px line, and the overscan.
+    expect(mounted).toBeGreaterThanOrEqual(5)
+    expect(mounted).toBeLessThan(30)
+    expect(markup).toContain(">0</span>")
+    // Rows and the room for the others are lines of the drawn code.
+    expect(markup).toContain("height:1lh")
+    expect(markup).toContain(`padding-block-end:calc(${500 - mounted} * 1lh)`)
+  })
+
+  it("sets the text's line with a row height of its own", () => {
+    const markup = render(
+      <SyntaxHighlight code={code}>
         <SyntaxHighlightContent viewport={{ height: 100, lineHeight: 20 }} />
       </SyntaxHighlight>
     )
-    expect(tags(markup, "syntax-highlight-line").length).toBeLessThan(30)
-    expect(markup).toContain(">0</span>")
+    expect(tags(markup, "syntax-highlight-content")[0]).toContain(
+      "line-height:20px"
+    )
   })
 
   it("reads the language from the file name and shows it in the header", () => {

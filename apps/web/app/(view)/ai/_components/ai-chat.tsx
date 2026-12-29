@@ -332,7 +332,7 @@ const AppComposer = React.memo(function AppComposer({
           dictation.stop()
           // Words alone also answer a request that waits.
           if (files.attachments.length === 0) return composer.onSubmit(text)
-          send({
+          void send({
             text,
             attachments: files.attachments.map(({ id, name }) => ({
               id,
@@ -696,7 +696,7 @@ export function AiChat({
 
   React.useEffect(() => {
     if (!prompt) return
-    const timer = window.setTimeout(() => send({ text: prompt }), 500)
+    const timer = window.setTimeout(() => void send({ text: prompt }), 500)
     return () => window.clearTimeout(timer)
   }, [prompt, send])
 

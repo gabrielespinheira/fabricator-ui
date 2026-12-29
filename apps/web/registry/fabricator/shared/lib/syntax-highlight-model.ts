@@ -615,13 +615,16 @@ export function getLineNumbers(
   return numbers
 }
 
-/** Fixed dimensions for an unwrapped, scrolling code viewer. */
-export type SyntaxViewport = { height: number; lineHeight: number }
+/**
+ * Fixed dimensions for an unwrapped, scrolling code viewer. A row is as tall
+ * as the code's own line, which follows the density; `lineHeight` replaces it.
+ */
+export type SyntaxViewport = { height: number; lineHeight?: number }
 
 export function getSyntaxWindow(
   count: number,
   topLine: number,
-  viewport?: SyntaxViewport
+  viewport?: Required<SyntaxViewport>
 ) {
   if (!viewport || !(viewport.lineHeight > 0) || !(viewport.height > 0))
     return { start: 0, end: count }

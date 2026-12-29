@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.14.0: 849 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.14.0: 853 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -2299,7 +2299,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### bot-face
 
-- `<fab-bot-face>` `shape` "blob" | "burst" | "circle" | "clover" | "droplet" | "flower" | "heart" | "hexagon" | "pentagon" | "pill" | "square" | "squircle" | "star" | "triangle", `color` json, `eyes` "dots" | "pill" | "round" | "slant" | "square", `size` "default" | "lg" | "sm" | "xl", `state` "angry" | "awaiting-permission" | "bored" | "celebrating" | "confused" | "error" | "happy" | "idle" | "laughing" | "listening" | "love" | "proud" | "questioning" | "reading" | "sad" | "scared" | "searching" | "shy" | "skeptical" | "sleeping" | "speaking" | "surprised" | "thinking" | "waiting" | "working" | "writing", `animated` boolean, `energy` "calm" | "default" | "playful", `blink` boolean, `follow-pointer` boolean, `gaze` json, `actions-ref` json. No children.
+- `<fab-bot-face>` `shape` "blob" | "burst" | "circle" | "clover" | "droplet" | "flower" | "heart" | "hexagon" | "pentagon" | "pill" | "square" | "squircle" | "star" | "triangle", `color` json, `eyes` "dots" | "pill" | "round" | "slant" | "square", `size` "default" | "lg" | "sm" | "xl", `state` "angry" | "awaiting-permission" | "bored" | "celebrating" | "confused" | "error" | "happy" | "idle" | "laughing" | "listening" | "love" | "proud" | "questioning" | "reading" | "sad" | "scared" | "searching" | "shy" | "skeptical" | "sleeping" | "speaking" | "surprised" | "thinking" | "waiting" | "working" | "writing", `animated` boolean, `energy` "calm" | "default" | "playful", `blink` boolean, `follow-pointer` boolean, `gaze` json, `frame-rate` number, `actions-ref` json. No children.
 
 ```html
 <div class="flex flex-wrap items-center justify-center gap-(--density-gap-24)">
@@ -2313,7 +2313,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### chain-of-thought
 
-- `<fab-chain-of-thought>` `run` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `started-at` number, `ended-at` number, `answering` boolean, `open` boolean, `default-open` boolean, `collapse-on-complete` boolean, `collapse-offscreen` boolean, `live-edge` number, `keep-mounted` boolean, `narration` "inside" | "interleaved", `show-pinned` boolean, `hide-plan` boolean, `expect-work` boolean, `request` slot, `components` json.
+- `<fab-agent-mark>` `agent` json (required).
+- `<fab-chain-of-thought>` `run` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `started-at` number, `ended-at` number, `answering` boolean, `open` boolean, `default-open` boolean, `collapse-on-complete` boolean, `collapse-offscreen` boolean, `live-edge` number, `keep-mounted` boolean, `narration` "inside" | "interleaved", `show-pinned` boolean, `hide-plan` boolean, `expect-work` boolean, `request` slot, `components` json, `tools` json, `markdown-components` json.
 - `<fab-chain-of-thought-content>`
 - `<fab-chain-of-thought-header>` `title` slot, `description` slot, `icon` slot, `actions` slot. No children.
 - `<fab-chain-of-thought-image>` `src` string (required), `alt` string, `caption` slot.
@@ -2321,7 +2322,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-chain-of-thought-notice>` `severity` "error" | "info" | "warning", `retry-at` number, `live` boolean, `detail` slot.
 - `<fab-chain-of-thought-source>` `source` json (required).
 - `<fab-chain-of-thought-sources>` `query` string.
-- `<fab-chain-of-thought-steps>` `steps` json (required), `components` json.
+- `<fab-chain-of-thought-steps>` `steps` json (required), `components` json, `tools` json.
+- `<fab-tool-result>` `blocks` json, `data` json.
 
 ```html
 <fab-chain-of-thought status="success" started-at="0" ended-at="134000" default-open class="w-full max-w-xl">
@@ -2348,12 +2350,12 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### chat-input
 
-- `<fab-chat-input>` `value` string, `default-value` string, `status` "error" | "ready" | "streaming" | "submitted", `layout` "default" | "large", `submit-on` "enter" | "mod-enter", `has-content` boolean, `queue` boolean, `is-uploading` boolean, `is-voice-active` boolean, `default-voice-active` boolean, `voice-stream` json, `voice-color` "candy" | "colorful" | "forest" | "gold" | "ice" | "mono" | "ocean" | "sunset", `voice-theme` "dark" | "light", `disabled` boolean, `api-ref` json.
+- `<fab-chat-input>` `value` string, `default-value` string, `clear-on` "accept" | "submit", `status` "error" | "ready" | "streaming" | "submitted", `layout` "default" | "large", `submit-on` "enter" | "mod-enter", `has-content` boolean, `queue` boolean, `is-uploading` boolean, `is-voice-active` boolean, `default-voice-active` boolean, `voice-stream` json, `voice-color` "candy" | "colorful" | "forest" | "gold" | "ice" | "mono" | "ocean" | "sunset", `voice-theme` "dark" | "light", `disabled` boolean, `api-ref` json.
 - `<fab-chat-input-actions>`
 - `<fab-chat-input-attachment>` `name` string (required), `src` string, `type` string, `size` number, `is-uploading` boolean.
 - `<fab-chat-input-attachments>`
 - `<fab-chat-input-button>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary".
-- `<fab-chat-input-commands>` `sigil` string, `commands` json (required), `recent` json, `search-label` string, `title` string, `empty-text` slot, `group-filter` boolean, `browse-label` string.
+- `<fab-chat-input-commands>` `sigil` string, `commands` json (required), `filter` boolean, `recent` json, `search-label` string, `title` string, `empty-text` slot, `group-filter` boolean, `browse-label` string.
 - `<fab-chat-input-context-meter>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `value` number (required), `label` slot.
 - `<fab-chat-input-footer>`
 - `<fab-chat-input-header>`
@@ -2641,15 +2643,15 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### thread
 
-- `<fab-thread>` `controller` json (required), `assistant` json, `chain` json, `approvals` "composer" | "inline", `size` "default" | "lg" | "sm", `components` json, `scroll-position` "end" | "last-anchor" | "start".
-- `<fab-thread-activity>` `sections` json.
+- `<fab-thread>` `controller` json (required), `assistant` json, `chain` json, `approvals` "composer" | "inline", `size` "default" | "lg" | "sm", `components` json, `tools` json, `notices` json, `markdown-components` json, `scroll-key` string, `scroll-position` "end" | "last-anchor" | "start".
+- `<fab-thread-activity>` `sections` json, `mark` slot, `resting-label` slot.
 - `<fab-thread-activity-row>` `actions` slot.
 - `<fab-thread-assistant-message>` `align` "end" | "start", `size` "default" | "lg" | "sm".
 - `<fab-thread-banner>`
-- `<fab-thread-composer>` `activity` json, `trays` slot.
+- `<fab-thread-composer>` `activity` json, `trays` slot, `activity-props` json.
 - `<fab-thread-empty>` `placement` "bottom" | "center".
 - `<fab-thread-history>` `loading` boolean, `has-more` boolean, `auto-load` boolean.
-- `<fab-thread-messages>`
+- `<fab-thread-messages>` `group-by` "day".
 - `<fab-thread-panel>`
 - `<fab-thread-pip>`
 - `<fab-thread-queue>` `level` number, `trays` slot.
@@ -2680,7 +2682,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### tool-approval
 
-- `<fab-tool-approval>` `status` "approved" | "approving" | "denied" | "error" | "expired" | "pending" (required), `title` slot, `tool` string (required), `risk` "default" | "high", `placement` "composer" | "inline", `scopes` json, `decision` json, `reason` string, `ask-reason` boolean, `index` number, `total` number, `risk-label` string, `hold-label` string.
+- `<fab-tool-approval>` `status` "approved" | "approving" | "denied" | "error" | "expired" | "pending" (required), `title` slot, `tool` string (required), `risk` "default" | "high", `placement` "composer" | "inline", `scopes` json, `decision` json, `reason` string, `ask-reason` boolean, `index` number, `total` number, `risk-label` string, `hold-label` string, `approve-label` string, `shortcuts` boolean.
 - `<fab-tool-approval-code>` `code` string (required), `language` string.
 - `<fab-tool-approval-description>`
 - `<fab-tool-approval-details>` `open` boolean, `default-open` boolean.
@@ -2696,7 +2698,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 - `<fab-tool-call-children>`
 - `<fab-tool-call-content>`
 - `<fab-tool-call-group>` `title` slot, `summary` slot, `icon` slot, `live-edge` number, `open` boolean, `default-open` boolean.
-- `<fab-tool-call-header>` `actions` slot.
+- `<fab-tool-call-header>` `linked-label` string, `actions` slot.
 - `<fab-tool-call-icon>` `persistent` boolean.
 - `<fab-tool-call-input>` `input` json (required), `label` slot, `streaming` boolean.
 - `<fab-tool-call-kind-icon>` `kind` "agent" | "custom" | "edit" | "mcp" | "read" | "request" | "search" | "terminal" | "thinking" | "web" (required).
@@ -3182,11 +3184,13 @@ export function Notes() {
 ### markdown
 
 - `<fab-markdown>` `size` "default" | "lg" | "sm", `components` json, `mentions` json, `syntax` json, `streaming` boolean.
-- `<fab-markdown-block>` `block` json (required), `components` json, `is-streaming-end` boolean.
+- `<fab-markdown-block>` `block` json (required), `components` json, `is-streaming-end` boolean, `is-static` boolean.
 - `<fab-markdown-callout>` `block` json (required).
-- `<fab-markdown-image>`
+- `<fab-markdown-image>` `can-open` boolean.
 - `<fab-markdown-inline>` `runs` json (required), `components` json, `is-streaming-end` boolean.
+- `<fab-markdown-table-frame>` `source` string (required).
 - `<fab-markdown-task-check>`
+- `<fab-markdown-viewer>` `title` string (required), `open` boolean (required).
 
 ```html
 <fab-markdown class="w-full max-w-xl">## Release notes

@@ -50,7 +50,7 @@ function getEditorTheme(theme: Theme): EditorNativeTheme {
     fontFamily: FONT.regular,
     fontFamilyMedium: FONT.medium,
     fontFamilySemibold: FONT.semibold,
-    fontFamilyMono: "Menlo-Regular",
+    fontFamilyMono: "GeistMonoCode-Medium",
     fontSize: 16,
     lineHeight: 1.65,
     headingSizes: [30, 24, 20, 18, 16, 16],

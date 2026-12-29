@@ -16,7 +16,7 @@
 }
 
 .cn-tool-approval-title-tool {
-  @apply font-mono text-(length:--type-code-size) font-semibold text-foreground;
+  @apply font-mono text-(length:--type-sm-size) font-semibold text-foreground;
 }
 
 /* Its place in a queue, or what makes it risky, at the end of the question. */
@@ -30,7 +30,7 @@
 }
 
 .cn-tool-approval-tool {
-  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply mt-(--density-6) font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 .cn-tool-approval-description {

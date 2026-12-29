@@ -76,9 +76,10 @@
   @apply py-0;
 }
 
-/* The code size (CODE_SCALE) in every variant, as on the website. */
+/* The code type (CODE_SCALE) in every variant, as on the website: its size,
+     line and weight. */
 .cn-syntax-highlight-content-text {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
 }
 
 .cn-syntax-highlight-code {
@@ -176,7 +177,7 @@
 }
 
 .cn-syntax-highlight-token-heading {
-  @apply font-semibold text-syntax-keyword;
+  @apply font-bold text-syntax-keyword;
 }
 
 .cn-syntax-highlight-token-link {
@@ -184,7 +185,7 @@
 }
 
 .cn-syntax-highlight-token-strong {
-  @apply font-semibold;
+  @apply font-bold;
 }
 
 .cn-syntax-highlight-token-emphasis {

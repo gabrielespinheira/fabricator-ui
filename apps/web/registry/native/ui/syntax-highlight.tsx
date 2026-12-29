@@ -8,12 +8,18 @@ import {
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
-import { AccessibilityInfo, ScrollView, View } from "react-native"
+import {
+  AccessibilityInfo,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
 } from "react-native-reanimated"
+import { useResolveClassNames } from "uniwind"
 
 import {
   getCodeLanguage,
@@ -29,6 +35,7 @@ import {
   type SyntaxViewport,
 } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -399,7 +406,7 @@ function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
 }
 
 type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
-  /** Fixed viewport and row height for large, unwrapped files. */
+  /** Fixed height for large, unwrapped files: only the lines on screen mount. */
   viewport?: SyntaxViewport
   /** Numbers each line. */
   showLineNumbers?: boolean
@@ -471,7 +478,22 @@ function SyntaxHighlightContent({
   ...props
 }: SyntaxHighlightContentProps) {
   const { lines, variant, hasCornerCopy } = useSyntaxHighlight()
+  const textClass = cn(contentTextClassName(), textClassName)
+  const fixed = !wrap && viewport && viewport.height > 0 ? viewport : undefined
+  const { fontScale } = useWindowDimensions()
+  const { lineHeight: leading } = useResolveClassNames(fixed ? textClass : "")
+  // A row is as tall as the text's own line, at the system's text size.
+  const lineHeight =
+    fixed && (fixed.lineHeight || parseNumber(leading, 26) * fontScale)
+  // A row height of the caller's own sets the text's line too, before the
+  // system's scale, so one line never overlaps the next.
+  const textLine = fixed?.lineHeight ? fixed.lineHeight / fontScale : undefined
   const [topLine, setTopLine] = React.useState(0)
+  const offsetRef = React.useRef(0)
+  React.useEffect(() => {
+    if (lineHeight)
+      setTopLine(Math.max(0, Math.floor(offsetRef.current / lineHeight)))
+  }, [lineHeight])
   const lastLine = lines[lines.length - 1]
   const isStalled = useStreamStalled(
     streaming,
@@ -483,12 +505,11 @@ function SyntaxHighlightContent({
           )
       : 0
   )
-  const fixed =
-    !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
-      ? viewport
-      : undefined
-  const lineHeight = fixed?.lineHeight
-  const { start, end } = getSyntaxWindow(lines.length, topLine, fixed)
+  const { start, end } = getSyntaxWindow(
+    lines.length,
+    topLine,
+    fixed && lineHeight ? { height: fixed.height, lineHeight } : undefined
+  )
   const rows = React.useMemo(() => {
     const highlighted = getLineNumbers(
       highlightLines,
@@ -558,6 +579,7 @@ function SyntaxHighlightContent({
                   aria-hidden
                   importantForAccessibility="no"
                   selectable={false}
+                  style={textLine ? { lineHeight: textLine } : undefined}
                   className="cn-syntax-highlight-line-number shrink-0"
                 >
                   {/* Padded to the last number's width: every digit and space
@@ -569,6 +591,7 @@ function SyntaxHighlightContent({
                 data-slot="syntax-highlight-line-content"
                 selectable
                 numberOfLines={wrap ? undefined : 1}
+                style={textLine ? { lineHeight: textLine } : undefined}
                 className={cn(
                   "cn-syntax-highlight-line-content",
                   wrap ? "min-w-0 flex-1" : "shrink-0"
@@ -600,6 +623,7 @@ function SyntaxHighlightContent({
     start,
     end,
     lineHeight,
+    textLine,
     showLineNumbers,
     startLine,
     highlightLines,
@@ -611,22 +635,18 @@ function SyntaxHighlightContent({
   ])
 
   return (
-    <TextStyle className={cn(contentTextClassName(), textClassName)}>
+    <TextStyle className={textClass}>
       <ScrollView
         data-slot="syntax-highlight-content"
         data-wrap={wrap}
         data-streaming={streaming}
         style={fixed ? [style, { height: fixed.height }] : style}
         onScroll={
-          fixed
+          lineHeight
             ? (event) => {
+                offsetRef.current = event.nativeEvent.contentOffset.y
                 setTopLine(
-                  Math.max(
-                    0,
-                    Math.floor(
-                      event.nativeEvent.contentOffset.y / fixed.lineHeight
-                    )
-                  )
+                  Math.max(0, Math.floor(offsetRef.current / lineHeight))
                 )
                 onScroll?.(event)
               }

@@ -9,8 +9,8 @@ import cliPackage from "../../package.json" with { type: "json" }
 import { writeNativePages } from "../mount/pages"
 import { mountNativeRoot } from "../mount/root"
 import {
+  getNativeFontNote,
   isExpoProject,
-  NATIVE_FONT_NOTE,
   readPackageJson,
   writeNativeEnvironment,
 } from "../utils/native"
@@ -139,9 +139,11 @@ export async function configureNativePackage(
   const { setup } = context
   const names = getAppPackages(directory)
   const rootModule = `${names.reactNative}/fabricator-root`
-  const { cssEntry, hasCustomMetro, needsFontConfig } =
-    writeNativeEnvironment(directory)
-  if (needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
+  const { cssEntry, hasCustomMetro, needsFontConfig } = writeNativeEnvironment(
+    directory,
+    names.theme
+  )
+  if (needsFontConfig) context.notes.push(getNativeFontNote(names.theme))
   const stylesheet = path.join(directory, cssEntry)
   const template = readFileSync(stylesheet, "utf8")
   const css = isNew ? stripTemplateFonts(template) : template

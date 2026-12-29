@@ -9,8 +9,16 @@ import { Platform } from "react-native"
 
 import { type Typeface, TYPEFACE_OPTIONS } from "@/registry/fabricator/typeface"
 
+import CodeBold from "../../../apps/web/registry/fabricator/assets/fonts/code/GeistMonoCode-Bold.ttf"
+import CodeMedium from "../../../apps/web/registry/fabricator/assets/fonts/code/GeistMonoCode-Medium.ttf"
+import CodeMediumItalic from "../../../apps/web/registry/fabricator/assets/fonts/code/GeistMonoCode-MediumItalic.ttf"
+
+const CODE_FONT = "Geist Mono Code"
+
 // Inter is embedded in the binary. The demo supplies the two other families
-// at runtime, with the same cuts available to Text in every component.
+// and the code font at runtime, with the same cuts available to Text in every
+// component, so a build from before a font was added still draws it. An app
+// the CLI sets up embeds the code font instead (registerNativeFonts).
 export const DEMO_FONTS: FontFamilyDefinition[] = [
   {
     fontFamily: "Geist",
@@ -28,7 +36,21 @@ export const DEMO_FONTS: FontFamilyDefinition[] = [
       { path: NotoSans_600SemiBold, weight: 600 },
     ],
   },
+  {
+    fontFamily: CODE_FONT,
+    fontDefinitions: [
+      { path: CodeMedium, weight: 500 },
+      { path: CodeMediumItalic, weight: 500, style: "italic" },
+      { path: CodeBold, weight: 700 },
+    ],
+  },
 ]
+
+/** Code's family once the fonts have loaded, and the packages' default before. */
+export function getCodeFamily(isLoaded: boolean) {
+  if (isLoaded) return CODE_FONT
+  return Platform.OS === "ios" ? "Menlo" : "monospace"
+}
 
 export const FONT_FAMILIES: Record<Typeface, string> = {
   inter: "Inter",

@@ -171,6 +171,24 @@ const total = lines.reduce((sum, line) => sum + line.price, 0)
 function MarkdownExample() {
   return (
     <ExampleWrapper>
+      <Example title="Default">
+        <Markdown>{notes}</Markdown>
+      </Example>
+      <Example title="Size sm">
+        <Markdown size="sm">{sizes}</Markdown>
+      </Example>
+      <Example title="Size lg">
+        <Markdown size="lg">{sizes}</Markdown>
+      </Example>
+      <Example title="Tables, dividers and raw Markdown">
+        <Markdown>{table}</Markdown>
+      </Example>
+      <Example title="Streaming">
+        <MarkdownStreaming />
+      </Example>
+      <Example title="Custom links">
+        <Markdown components={components}>{links}</Markdown>
+      </Example>
       <Example title="Your own code blocks">
         <Markdown components={CODE_COMPONENTS}>{CODE_TEXT}</Markdown>
       </Example>

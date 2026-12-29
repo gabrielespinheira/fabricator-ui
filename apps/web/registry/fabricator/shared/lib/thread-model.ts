@@ -395,12 +395,25 @@ function updateNode<Node extends ThreadNode>(
   return { ...tree, nodes: { ...tree.nodes, [id]: update(node) } }
 }
 
-/** A linear tree from stored messages, oldest first. */
-function createThreadTree(messages: readonly ThreadMessageInit[] = []) {
-  return messages.reduce<ThreadTree>(
-    (tree, message) => addNode(tree, { ...message, parentId: tree.headId }),
-    EMPTY_TREE
-  )
+/**
+ * A linear tree from stored messages, oldest first. Filled in place: adding
+ * them one by one would copy the tree for each.
+ */
+function createThreadTree(
+  messages: readonly ThreadMessageInit[] = []
+): ThreadTree {
+  const nodes: Record<string, ThreadNode> = {}
+  const children: Record<string, string[]> = {}
+  const lastViewed: Record<string, string> = {}
+  let headId: string | null = null
+  for (const message of messages) {
+    const key = headId ?? ROOT
+    nodes[message.id] = { ...message, parentId: headId }
+    ;(children[key] ??= []).push(message.id)
+    lastViewed[key] = message.id
+    headId = message.id
+  }
+  return { nodes, children, lastViewed, headId }
 }
 
 function createThreadState({

@@ -160,7 +160,7 @@ const isScalar = (value: unknown) => value === null || typeof value !== "object"
 function formatScalar(value: unknown) {
   if (value === null || value === undefined) return "–"
   if (typeof value === "boolean") return value ? "Yes" : "No"
-  return String(value)
+  return String(value as string | number | bigint)
 }
 
 /** `created_at` and `createdAt` read "Created at". */
@@ -279,7 +279,7 @@ function getToolDataNode(value: unknown, key?: string): ToolDataNode {
   return {
     ...name,
     kind: typeof value === "boolean" ? "boolean" : "number",
-    preview: String(value),
+    preview: String(value as string | number | bigint | boolean),
   }
 }
 

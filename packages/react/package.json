@@ -19,6 +19,10 @@
       "types": "./dist/ui/agent-chat.d.ts",
       "default": "./dist/ui/agent-chat.js"
     },
+    "./agent-mark": {
+      "types": "./dist/ui/agent-mark.d.ts",
+      "default": "./dist/ui/agent-mark.js"
+    },
     "./agent-status": {
       "types": "./dist/ui/agent-status.d.ts",
       "default": "./dist/ui/agent-status.js"
@@ -662,6 +666,10 @@
     "./lib/agent-ui-message": {
       "types": "./dist/lib/agent-ui-message.d.ts",
       "default": "./dist/lib/agent-ui-message.js"
+    },
+    "./lib/ansi-model": {
+      "types": "./dist/lib/ansi-model.d.ts",
+      "default": "./dist/lib/ansi-model.js"
     },
     "./lib/app-shell-model": {
       "types": "./dist/lib/app-shell-model.d.ts",
@@ -1551,6 +1559,10 @@
       "types": "./dist/lib/tool-call-model.d.ts",
       "default": "./dist/lib/tool-call-model.js"
     },
+    "./lib/tool-content-model": {
+      "types": "./dist/lib/tool-content-model.d.ts",
+      "default": "./dist/lib/tool-content-model.js"
+    },
     "./lib/toolbar-model": {
       "types": "./dist/lib/toolbar-model.d.ts",
       "default": "./dist/lib/toolbar-model.js"
@@ -1586,6 +1598,14 @@
     "./markdown-image": {
       "types": "./dist/ui/markdown-image.d.ts",
       "default": "./dist/ui/markdown-image.js"
+    },
+    "./markdown-table": {
+      "types": "./dist/ui/markdown-table.d.ts",
+      "default": "./dist/ui/markdown-table.js"
+    },
+    "./markdown-viewer": {
+      "types": "./dist/ui/markdown-viewer.d.ts",
+      "default": "./dist/ui/markdown-viewer.js"
     },
     "./marker": {
       "types": "./dist/ui/marker.d.ts",
@@ -1898,6 +1918,10 @@
     "./tool-call": {
       "types": "./dist/ui/tool-call.d.ts",
       "default": "./dist/ui/tool-call.js"
+    },
+    "./tool-result": {
+      "types": "./dist/ui/tool-result.d.ts",
+      "default": "./dist/ui/tool-result.js"
     },
     "./toolbar": {
       "types": "./dist/ui/toolbar.d.ts",

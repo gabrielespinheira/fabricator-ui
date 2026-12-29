@@ -43,6 +43,15 @@ mountFixture({
   roster: () => <Roster />,
   happy: () => <Roster state="happy" />,
   still: () => <Roster animated={false} />,
+  // On screen for hours, so held to twenty frames a second.
+  slow: () => <BotFace state="working" frameRate={20} />,
+  "three slow": () => (
+    <>
+      <BotFace state="working" frameRate={20} />
+      <BotFace state="thinking" frameRate={20} />
+      <BotFace state="speaking" frameRate={20} />
+    </>
+  ),
   below: () => (
     <div style={{ paddingTop: 3000 }}>
       <Roster />

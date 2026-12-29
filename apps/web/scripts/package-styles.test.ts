@@ -14,6 +14,29 @@ it("applies text rendering inside React components without resetting the host do
   expect(css).not.toMatch(/html\s*\{[^}]*font-smoothing/)
 }, 30000)
 
+it("draws the radius scale's corners on the package's own elements only", async () => {
+  const css = await buildPackageStyles(["fab:rounded-md"])
+  const rules = css.match(/[^{}]+\{[^{}]*corner-shape:[^{}]*\}/g) ?? []
+  expect(rules.length).toBeGreaterThan(0)
+  for (const rule of rules) {
+    expect(rule.split("{")[0]).toContain("[class^=fab\\:]")
+  }
+}, 30000)
+
+it("lets text inside a mono element inherit its font", async () => {
+  // The package sets the sans font on each of its elements, so a token's span
+  // inside a line of code would draw in Inter without this rule.
+  const css = await buildPackageStyles(["fab:font-mono", "fab:font-medium"])
+  const sans = css.search(
+    /\}:where\(\[class\^=fab[^{]*\{[^}]*font-family:var\(--font-sans/
+  )
+  const inherit = css.search(
+    /:where\(\.fab\\:font-mono\)[^{]*\{font-family:inherit\}/
+  )
+  expect(inherit).toBeGreaterThan(-1)
+  expect(sans).toBeLessThan(inherit)
+}, 30000)
+
 it("splits one stylesheet per file and keeps shared rules in the base", async () => {
   const { base, files } = await buildPackageStylesheets(
     new Map([

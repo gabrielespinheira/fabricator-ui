@@ -149,6 +149,40 @@ try {
   )
   assert.ok(selection.resumed, `resumes after: ${JSON.stringify(selection)}`)
   console.log("✓ following pauses while text is selected, then resumes")
+  // Swapping the transcript with a `scrollKey`: each one keeps its own place.
+  await page.goto(url.replace("message-scroller-demo", "thread-days"), {
+    waitUntil: "networkidle2",
+  })
+  await page.waitForSelector(`${CONTENT} > [data-message-id]`)
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  const show = async (label) => {
+    await page.evaluate((name) => {
+      ;[...document.querySelectorAll("[data-slot=toggle-group-item]")]
+        .find((item) => item.textContent === name)
+        .click()
+    }, label)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+  }
+  const place = () => page.$eval(VIEWPORT, (element) => element.scrollTop)
+  const end = await place()
+  await page.hover(VIEWPORT)
+  await page.mouse.wheel({ deltaY: -240 })
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  const left = await place()
+  assert.ok(left < end - 100, `scrolled up: ${JSON.stringify({ end, left })}`)
+  await show("Billing")
+  const other = await place()
+  assert.ok(
+    Math.abs(other - left) > 1,
+    `the other transcript opens at its own place: ${JSON.stringify({ left, other })}`
+  )
+  await show("Uploads")
+  const back = await place()
+  assert.ok(
+    Math.abs(back - left) <= 1,
+    `returns to its place: ${JSON.stringify({ left, back })}`
+  )
+  console.log("✓ a swapped transcript comes back where it was left")
 } finally {
   await browser.close()
 }

@@ -30,7 +30,9 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
     minify: true,
     splitting: true,
     // Every app includes React. Measure the component and the additional code it brings.
-    external: ["react", "react/*", "react-dom", "react-dom/*"],
+    // The code font ships as files a page asks for when it draws code. Bun
+    // would write them into every stylesheet instead.
+    external: ["react", "react/*", "react-dom", "react-dom/*", "*.woff2"],
     define: { "process.env.NODE_ENV": '"production"' },
   })
   const output = outputs.find(({ kind }) => kind === "entry-point")

@@ -3836,7 +3836,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         code={SAVE_BUTTON_CODE}
         filename="components/save-button.tsx"
         variant={props.variant}
-        className="w-full max-w-xl"
+        className="w-full max-w-2xl"
       >
         {values.header ? (
           <SyntaxHighlightHeader>

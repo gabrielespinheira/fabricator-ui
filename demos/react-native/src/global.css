@@ -10,9 +10,11 @@
   :root {
     --demo-font: Inter;
     --demo-heading: Inter;
+    --demo-mono: Menlo;
   }
 }
 @theme {
   --font-sans: var(--demo-font);
   --font-heading: var(--demo-heading);
+  --font-mono: var(--demo-mono);
 }

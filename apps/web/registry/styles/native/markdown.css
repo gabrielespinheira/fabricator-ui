@@ -242,11 +242,11 @@
 }
 
 .cn-markdown-raw-block {
-  @apply corner-curve rounded-(--radius-inner) bg-muted p-[12px] data-[size=lg]:p-[13.5px] data-[size=sm]:p-[10.5px];
+  @apply corner-curve rounded-(--radius-surface) bg-muted px-(--density-16) py-(--density-10);
 }
 
 .cn-markdown-raw-block-text {
-  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-muted-foreground;
 }
 
 /* MARK: Streaming */
@@ -288,7 +288,12 @@
 
 /* Pictures with links of their own, one under the other. */
 .cn-markdown-linked-images {
-  @apply gap-[8px] self-stretch;
+  @apply flex-row flex-wrap items-center gap-[8px] self-stretch;
+}
+
+/* What a picture that can't be drawn said it was. */
+.cn-markdown-image-alt {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Copy and Expand take a row under the table: touch has no hover to show

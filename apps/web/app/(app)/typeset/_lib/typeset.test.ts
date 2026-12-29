@@ -83,7 +83,6 @@ describe("getPairingStyle", () => {
     expect(getPairingStyle({ heading: "geist", body: "inter" })).toEqual({
       "--font-sans": "var(--font-inter)",
       "--font-heading": "var(--font-geist)",
-      "--font-mono": "var(--font-geist-mono)",
       "--font-fit": "cap-height 0.7275",
       "--font-tracking": "1",
       "--font-heading-tracking": "2",

@@ -23,6 +23,7 @@ import {
   DEMO_FONTS,
   FONT_FAMILIES,
   FONT_OPTIONS,
+  getCodeFamily,
 } from "./look-fonts"
 
 export type Theme = NativeTheme
@@ -89,10 +90,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const variables = {
       "--demo-font": family(look.font),
       "--demo-heading": family(heading),
+      "--demo-mono": getCodeFamily(fontsLoaded),
     }
     Uniwind.updateCSSVariables("light", variables)
     Uniwind.updateCSSVariables("dark", variables)
-  }, [look.font, look.fontHeading, fonts])
+  }, [look.font, look.fontHeading, fonts, fontsLoaded])
 
   // A browser's settings can't reach the app; a link carries them.
   React.useEffect(() => {

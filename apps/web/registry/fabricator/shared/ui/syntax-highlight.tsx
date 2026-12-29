@@ -372,8 +372,46 @@ function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
   return <>{tokens.map(renderToken)}</>
 }
 
+/** Compact's line, the shortest: the first page never comes up short. */
+const UNMEASURED_LINE_HEIGHT = 24
+
+/**
+ * The first line on screen and how tall a line is, read from the drawn code:
+ * its line follows the density and the page's text size.
+ */
+function useDrawnLines(isWindowed: boolean, givenLineHeight?: number) {
+  const codeRef = React.useRef<HTMLElement>(null)
+  const [view, setView] = React.useState({
+    topLine: 0,
+    lineHeight: givenLineHeight || UNMEASURED_LINE_HEIGHT,
+  })
+  const readView = React.useCallback(() => {
+    const code = codeRef.current
+    const scroller = code?.parentElement
+    if (!code || !scroller) return
+    const lineHeight =
+      Number.parseFloat(getComputedStyle(code).lineHeight) ||
+      UNMEASURED_LINE_HEIGHT
+    const topLine = Math.floor(scroller.scrollTop / lineHeight)
+    setView((last) =>
+      last.topLine === topLine && last.lineHeight === lineHeight
+        ? last
+        : { topLine, lineHeight }
+    )
+  }, [])
+  React.useLayoutEffect(() => {
+    if (!isWindowed || !codeRef.current) return
+    readView()
+    // Another line height resizes the code, whatever changed it.
+    const observer = new ResizeObserver(readView)
+    observer.observe(codeRef.current)
+    return () => observer.disconnect()
+  }, [isWindowed, readView])
+  return { codeRef, readView, ...view }
+}
+
 type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
-  /** Fixed viewport and row height for large, unwrapped files. */
+  /** Fixed height for large, unwrapped files: only the lines on screen mount. */
   viewport?: SyntaxViewport
   /** Numbers each line, out of the way of selection and copy. */
   showLineNumbers?: boolean
@@ -407,13 +445,17 @@ function SyntaxHighlightContent({
 }: SyntaxHighlightContentProps) {
   usePointerFocus()
   const { lines } = useSyntaxHighlight()
-  const [topLine, setTopLine] = React.useState(0)
-  const fixed =
-    !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
-      ? viewport
-      : undefined
-  const lineHeight = fixed?.lineHeight
-  const { start, end } = getSyntaxWindow(lines.length, topLine, fixed)
+  const fixed = !wrap && viewport && viewport.height > 0 ? viewport : undefined
+  const isWindowed = fixed !== undefined
+  const { codeRef, readView, topLine, lineHeight } = useDrawnLines(
+    isWindowed,
+    fixed?.lineHeight
+  )
+  const { start, end } = getSyntaxWindow(
+    lines.length,
+    topLine,
+    fixed && { height: fixed.height, lineHeight }
+  )
   const lastLine = startLine + lines.length - 1
   const rows = React.useMemo(() => {
     const highlighted = getLineNumbers(
@@ -450,7 +492,7 @@ function SyntaxHighlightContent({
         <span
           key={number}
           data-slot="syntax-highlight-line"
-          style={lineHeight ? { height: lineHeight } : undefined}
+          style={isWindowed ? { height: "1lh" } : undefined}
           data-highlighted={highlighted.has(number) ? "" : undefined}
           data-diff={diff}
           className="cn-syntax-highlight-line flex"
@@ -491,7 +533,7 @@ function SyntaxHighlightContent({
     lines,
     start,
     end,
-    lineHeight,
+    isWindowed,
     showLineNumbers,
     startLine,
     highlightLines,
@@ -509,9 +551,7 @@ function SyntaxHighlightContent({
       onScroll={
         fixed
           ? (event) => {
-              setTopLine(
-                Math.floor(event.currentTarget.scrollTop / fixed.lineHeight)
-              )
+              readView()
               onScroll?.(event)
             }
           : onScroll
@@ -526,18 +566,22 @@ function SyntaxHighlightContent({
           "--syntax-highlight-gutter": `${String(lastLine).length}ch`,
           ...style,
           ...(fixed && { height: fixed.height }),
+          // The text's own line too, so a shorter row never overlaps the next.
+          ...(fixed?.lineHeight && { lineHeight: `${fixed.lineHeight}px` }),
         } as React.CSSProperties
       }
       {...props}
     >
       <code
+        ref={codeRef}
         data-slot="syntax-highlight-code"
         className="cn-syntax-highlight-code grid"
+        // In lines rather than pixels, so the height is right before a measure.
         style={
-          lineHeight
+          isWindowed
             ? {
-                paddingBlockStart: start * lineHeight,
-                paddingBlockEnd: (lines.length - end) * lineHeight,
+                paddingBlockStart: `calc(${start} * 1lh)`,
+                paddingBlockEnd: `calc(${lines.length - end} * 1lh)`,
               }
             : undefined
         }

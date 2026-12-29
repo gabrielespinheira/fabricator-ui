@@ -84,6 +84,9 @@ describe("Expo package setup", () => {
     const dependencies = JSON.parse(firstPass[2] ?? "{}").dependencies
     expect(dependencies).toHaveProperty("expo-font")
     expect(dependencies).toHaveProperty("@expo-google-fonts/inter")
+    expect(firstPass[3]).toContain("@fab-js/theme/fonts/GeistMonoCode-Bold.ttf")
+    expect(dependencies).toHaveProperty("@fab-js/theme")
+    expect(firstPass[1]).toContain('--font-mono: "Geist Mono Code"')
     const page = path.join(root, "src/app/index.tsx")
     expect(readFileSync(page, "utf8")).toContain(
       `${REACT_NATIVE_PACKAGE}/button`

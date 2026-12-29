@@ -105,7 +105,13 @@ export default function Layout() {
    ```
 
 4. Import the stylesheet in the root layout and mount `FabricatorRoot`, as [above](#theme).
-5. Embed Inter with the `expo-font` plugin, and rebuild the app.
+5. Embed Inter and the code font with the `expo-font` plugin, name the code font in the stylesheet, and rebuild the app:
+
+   ```css
+   @theme inline {
+     --font-mono: "Geist Mono Code";
+   }
+   ```
 
 <details>
 <summary>The <code>expo-font</code> entry for <code>plugins</code> in <code>app.json</code></summary>
@@ -119,7 +125,10 @@ export default function Layout() {
         "@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
         "@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
         "@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
-        "@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+        "@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
+        "@fabricator-ui/theme/fonts/GeistMonoCode-Medium.ttf",
+        "@fabricator-ui/theme/fonts/GeistMonoCode-MediumItalic.ttf",
+        "@fabricator-ui/theme/fonts/GeistMonoCode-Bold.ttf"
       ]
     },
     "android": {
@@ -144,6 +153,24 @@ export default function Layout() {
               "weight": 700
             }
           ]
+        },
+        {
+          "fontFamily": "Geist Mono Code",
+          "fontDefinitions": [
+            {
+              "path": "@fabricator-ui/theme/fonts/GeistMonoCode-Medium.ttf",
+              "weight": 500
+            },
+            {
+              "path": "@fabricator-ui/theme/fonts/GeistMonoCode-MediumItalic.ttf",
+              "weight": 500,
+              "style": "italic"
+            },
+            {
+              "path": "@fabricator-ui/theme/fonts/GeistMonoCode-Bold.ttf",
+              "weight": 700
+            }
+          ]
         }
       ]
     }
@@ -151,7 +178,7 @@ export default function Layout() {
 ]
 ```
 
-Embedding the fonts keeps the four weights in one family. Loading them with `useFonts` registers each as its own family, and medium and semibold text then draws at regular weight.
+Embedding the fonts keeps each family's weights together. Loading them with `useFonts` registers each as its own family, and medium and semibold text then draws at regular weight.
 
 </details>
 

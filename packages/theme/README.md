@@ -66,6 +66,16 @@ Buttons use exactly the colour you give, in light and dark. The theme picks a wh
 
 Two more entries serve renderers and tools: `@fabricator-ui/theme/native` holds the React Native tokens, and `@fabricator-ui/theme/fonts` each typeface's font stack and Fontsource stylesheet.
 
+## The code font
+
+Code is Geist Mono with ligatures, under every typeface. `@fabricator-ui/react` already loads it. A project with the components' source imports it in its global stylesheet:
+
+```css
+@import "@fabricator-ui/theme/code-font.css";
+```
+
+That sets `--font-mono`, and a `--font-mono` of your own wins. Expo apps embed the cuts in `@fabricator-ui/theme/fonts/*.ttf` with `expo-font`; the CLI writes the entry. The font is Geist Mono under the [SIL Open Font License](https://openfontlicense.org), renamed `Geist Mono Code`.
+
 When you render on the server, put the theme's attributes and style on `<html>`, so the first paint has it:
 
 ```tsx

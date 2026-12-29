@@ -1,6 +1,7 @@
 // Expo's template names the app after its folder ("mobile" in a monorepo) and
 // leaves the store ids to a prompt on the first native build.
 
+import { CODE_FONT_FAMILY } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 const appJsonSchema = z.looseObject({
@@ -37,6 +38,8 @@ export function nameExpoApp(appJson: unknown, appName: string) {
 // draws as 400; expo-font's config plugin embeds them in the binary under one
 // family instead. expo-font resolves a path it can't find from the project
 // root as a module, so the paths work wherever the package manager put them.
+// Code draws in one more family, from the theme package. Its cuts are the ones
+// code uses: medium, its italic for comments, and bold.
 
 export const NATIVE_FONT_FAMILY = "Inter"
 export const NATIVE_FONT_PACKAGE = "@expo-google-fonts/inter"
@@ -53,6 +56,22 @@ export const NATIVE_FONT_FILES = [
   { weight: 700, path: `${NATIVE_FONT_PACKAGE}/700Bold/Inter_700Bold.ttf` },
 ] as const
 
+type NativeFontFile = { path: string; weight: number; style?: "italic" }
+
+/** The code font's cuts, in the theme package the app installs. */
+export function getNativeCodeFontFiles(themePackage: string): NativeFontFile[] {
+  const directory = `${themePackage}/fonts`
+  return [
+    { weight: 500, path: `${directory}/GeistMonoCode-Medium.ttf` },
+    {
+      weight: 500,
+      style: "italic",
+      path: `${directory}/GeistMonoCode-MediumItalic.ttf`,
+    },
+    { weight: 700, path: `${directory}/GeistMonoCode-Bold.ttf` },
+  ]
+}
+
 const fontPropsSchema = z.looseObject({
   ios: z.looseObject({ fonts: z.array(z.string()).optional() }).optional(),
   android: z.looseObject({ fonts: z.array(z.unknown()).optional() }).optional(),
@@ -63,12 +82,14 @@ const appPluginsSchema = z.looseObject({
 })
 
 /**
- * The app.json with Inter registered through expo-font, merged into an
- * existing `expo-font` entry (the plugin runs once per app). "present" when
- * the app already embeds Inter, and "unknown" for an app.json it can't read.
+ * The app.json with Inter and the code font registered through expo-font,
+ * merged into an existing `expo-font` entry (the plugin runs once per app). An
+ * app that already embeds one gets the other, "present" when it has both, and
+ * "unknown" is an app.json this can't read.
  */
 export function registerNativeFonts(
-  appJson: unknown
+  appJson: unknown,
+  themePackage: string
 ):
   | { status: "added"; appJson: Record<string, unknown> }
   | { status: "present" | "unknown" } {
@@ -82,8 +103,20 @@ export function registerNativeFonts(
       (Array.isArray(entry) && entry[0] === "expo-font")
   )
   const current = index === -1 ? undefined : plugins[index]
-  if (JSON.stringify(current ?? "").includes("Inter_400Regular"))
-    return { status: "present" }
+  const registered = JSON.stringify(current ?? "")
+  const families = [
+    {
+      name: NATIVE_FONT_FAMILY,
+      file: "Inter_400Regular",
+      files: NATIVE_FONT_FILES as readonly NativeFontFile[],
+    },
+    {
+      name: CODE_FONT_FAMILY,
+      file: "GeistMonoCode-Medium",
+      files: getNativeCodeFontFiles(themePackage),
+    },
+  ].filter((family) => !registered.includes(family.file))
+  if (families.length === 0) return { status: "present" }
   const props = fontPropsSchema.safeParse(
     Array.isArray(current) ? (current[1] ?? {}) : {}
   )
@@ -96,20 +129,21 @@ export function registerNativeFonts(
         ...props.data.ios,
         fonts: [
           ...(props.data.ios?.fonts ?? []),
-          ...NATIVE_FONT_FILES.map((font) => font.path),
+          ...families.flatMap(({ files }) => files.map((font) => font.path)),
         ],
       },
       android: {
         ...props.data.android,
         fonts: [
           ...(props.data.android?.fonts ?? []),
-          {
-            fontFamily: NATIVE_FONT_FAMILY,
-            fontDefinitions: NATIVE_FONT_FILES.map(({ path, weight }) => ({
+          ...families.map(({ name, files }) => ({
+            fontFamily: name,
+            fontDefinitions: files.map(({ path, weight, style }) => ({
               path,
               weight,
+              ...(style && { style }),
             })),
-          },
+          })),
         ],
       },
     },

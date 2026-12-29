@@ -21,10 +21,28 @@
     format("truetype");
 }
 
+@font-face {
+  font-family: "Geist Mono Code";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../../apps/web/registry/fabricator/assets/fonts/code/GeistMonoCode.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono Code";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../../apps/web/registry/fabricator/assets/fonts/code/GeistMonoCode-Italic.woff2")
+    format("woff2");
+}
+
 :root {
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "Geist Mono Code", ui-monospace, SFMono-Regular, monospace;
   font-family: var(--font-sans);
 }
 

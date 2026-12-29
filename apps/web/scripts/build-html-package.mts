@@ -31,13 +31,14 @@ import {
   getComponentGroup,
   UngroupedComponentError,
 } from "../lib/component-groups"
+import { getCodeFontFaces } from "../registry/fabricator/package-fonts"
 import { DEFAULT_THEME, getThemeAttributes } from "../registry/fabricator/theme"
+import { copyCodeFonts } from "./code-font-files"
 import {
   convertExample,
   type ResolvedImport,
 } from "./html-package/example-to-html"
 import {
-  CODE_FONT_STYLESHEET,
   FONT_STYLESHEET,
   getFidelityCss,
   getPageBase,
@@ -428,7 +429,7 @@ async function main() {
       `  loadToaster: () => items.toast().then((item) => ({ Toaster: item.Toaster, show: (title, type) => item.toast.add({ title, type: type === "default" ? undefined : type }) })),`,
       `  loadAuthorStyles: () => Promise.all([import(${JSON.stringify(path.join(runtime, "tailwind/author.ts"))}), import("./author-css.ts")]).then(([author, css]) => () => author.startAuthorStyles(css.default)),`,
       `  stylesheetHref: ${stylesheet},`,
-      `  fontHrefs: ${JSON.stringify([FONT_STYLESHEET, CODE_FONT_STYLESHEET])},`,
+      `  fontHrefs: ${JSON.stringify([FONT_STYLESHEET])},`,
       `  loadTheme: () => import(${JSON.stringify(path.join(web, "scripts/html-package/read-theme.ts"))}).then((module) => module.readTheme),`,
       `  defaultAttributes: ${JSON.stringify(getThemeAttributes(DEFAULT_THEME))},`,
       `})`,
@@ -506,8 +507,9 @@ async function main() {
   })
   await writeFile(
     path.join(output, "fabricator.css"),
-    `${vendorCss}\n${stylesheet}\n${getFidelityCss()}\n`
+    `${vendorCss}\n${stylesheet}\n${getCodeFontFaces("./fonts")}\n${getFidelityCss()}\n`
   )
+  await copyCodeFonts(path.join(output, "fonts"), "web")
 
   await writeIconData(iconModules, path.join(output, "icons"))
 

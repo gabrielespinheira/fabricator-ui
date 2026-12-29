@@ -6,7 +6,6 @@ import type { CssObject } from "@/registry/fabricator/css-object"
 import { getWebTrackingVariables } from "@/registry/fabricator/type-scale"
 import {
   APPLE_SYSTEM_FONTS,
-  type CodeFace,
   DEFAULT_TYPEFACE,
   getTypefaceFitVars,
   type Typeface,
@@ -26,32 +25,36 @@ export const TYPEFACE_FAMILIES: Record<Typeface, string> = {
   "sf-pro": `${APPLE_SYSTEM_FONTS}, "Inter Variable", "Inter", ${FALLBACK}`,
 }
 
-const MONO_FALLBACK =
-  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
+/**
+ * The font every block of code draws in, beside any typeface and on every
+ * platform: Geist Mono with its ligatures on by default
+ * (scripts/build-code-font.py). React Native reads this one name.
+ */
+export const CODE_FONT_FAMILY = "Geist Mono Code"
 
-/** Each code face's font stack. `ui-monospace` is SF Mono in Safari only. */
-export const CODE_FAMILIES: Record<CodeFace, string> = {
-  "geist-mono": `"Geist Mono Variable", "Geist Mono", ${MONO_FALLBACK}`,
-  "noto-sans-mono": `"Noto Sans Mono Variable", "Noto Sans Mono", ${MONO_FALLBACK}`,
-  "system-mono": MONO_FALLBACK,
+/** Code's font stack. `ui-monospace` is SF Mono in Safari only. */
+export const CODE_FONT_STACK = `"${CODE_FONT_FAMILY}", "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace`
+
+/** The variable files browsers load, in assets/fonts/code. */
+export const CODE_FONT_WEB_FILES = {
+  normal: "GeistMonoCode.woff2",
+  italic: "GeistMonoCode-Italic.woff2",
+} as const
+
+/**
+ * The `@font-face` rules that load the code font from `directory`, relative to
+ * the stylesheet. A browser downloads a file only once a page draws code in it.
+ */
+export function getCodeFontFaces(directory: string) {
+  return Object.entries(CODE_FONT_WEB_FILES)
+    .map(
+      ([style, file]) =>
+        `@font-face{font-family:"${CODE_FONT_FAMILY}";font-style:${style};font-weight:100 900;font-display:swap;src:url("${directory}/${file}") format("woff2")}`
+    )
+    .join("\n")
 }
 
 type FontsourceFont = { package: string; version: string; stylesheet: string }
-
-/** The Fontsource package that loads a code face; the system's needs none. */
-export const CODE_FONTSOURCE: Record<CodeFace, FontsourceFont | null> = {
-  "geist-mono": {
-    package: "@fontsource-variable/geist-mono",
-    version: "5.3.1",
-    stylesheet: "index.css",
-  },
-  "noto-sans-mono": {
-    package: "@fontsource-variable/noto-sans-mono",
-    version: "5.3.1",
-    stylesheet: "index.css",
-  },
-  "system-mono": null,
-}
 
 /**
  * The Fontsource package and stylesheet that load a typeface. SF Pro is the
@@ -89,28 +92,15 @@ export function getFontsourceImport(typeface: Typeface) {
 
 /** The same stylesheet from jsDelivr, for a page with no bundler. */
 export function getFontsourceUrl(typeface: Typeface) {
-  return toFontsourceUrl(TYPEFACE_FONTSOURCE[typeface])
-}
-
-/** The code face's stylesheet from jsDelivr, or null for the system's. */
-export function getCodeFontsourceUrl(code: CodeFace) {
-  const font = CODE_FONTSOURCE[code]
-  return font && toFontsourceUrl(font)
-}
-
-function toFontsourceUrl({
-  package: name,
-  version,
-  stylesheet,
-}: FontsourceFont) {
+  const { package: name, version, stylesheet } = TYPEFACE_FONTSOURCE[typeface]
   return `https://cdn.jsdelivr.net/npm/${name}@${version}/${stylesheet}`
 }
 
 /**
  * The font switch: `data-font` (and `data-font-heading`) on <html> or any
  * element sets the faces inside it, with the fit each needs on the shared
- * scale and the code face that goes with it. Without one, text takes the
- * project's `--font-sans`, or Inter where nothing sets it.
+ * scale. Without one, text takes the project's `--font-sans`, or Inter where
+ * nothing sets it. Code keeps its own font under all of them.
  */
 export const TYPEFACE_CSS: CssObject = {
   // The type scale's tracking reads the face's factor where it is declared.
@@ -126,7 +116,6 @@ export const TYPEFACE_CSS: CssObject = {
       {
         "--font-sans": TYPEFACE_FAMILIES[typeface],
         "--font-heading": "var(--font-sans)",
-        "--font-mono": CODE_FAMILIES[TYPEFACE_FIT[typeface].code],
         ...getTypefaceFitVars(typeface),
         "font-size-adjust": "var(--font-fit)",
       },
@@ -151,5 +140,5 @@ export const TYPEFACE_CSS: CssObject = {
 /** What package elements draw in: the project's sans, or the default face. */
 export const PACKAGE_FONT_FAMILY = `var(--font-sans, ${TYPEFACE_FAMILIES[DEFAULT_TYPEFACE]})`
 
-/** What package code draws in: the project's mono, or the default face's. */
-export const PACKAGE_CODE_FAMILY = `var(--font-mono, ${CODE_FAMILIES[TYPEFACE_FIT[DEFAULT_TYPEFACE].code]})`
+/** What package code draws in: the project's mono, or the code font. */
+export const PACKAGE_CODE_FAMILY = `var(--font-mono, ${CODE_FONT_STACK})`

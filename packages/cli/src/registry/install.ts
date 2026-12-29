@@ -9,7 +9,7 @@ import {
 import { devNull } from "node:os"
 import path from "node:path"
 import { confirm, isCancel } from "@clack/prompts"
-import type { PackageManager } from "@fabricator-ui/setup"
+import { CODE_FONT_STYLES, type PackageManager } from "@fabricator-ui/setup"
 import { resolveMenuClasses } from "@fabricator-ui/setup/menu"
 import type {
   RegistryItem,
@@ -237,6 +237,28 @@ export async function install(args: string[], options: RunOptions = {}) {
     [...(base?.registryDependencies ?? []), ...requested],
     config
   )
+  const cssFile =
+    typeof config.tailwind?.css === "string" && config.tailwind.css
+      ? inside(ui ?? app, path.resolve(app, config.tailwind.css))
+      : undefined
+  const stylesheet =
+    cssFile &&
+    (files.get(cssFile) ?? read(cssFile) ?? '@import "tailwindcss";\n')
+  // The first `init` gives code its font, unless the project already sets a
+  // mono. A React Native app embeds it instead (registerNativeFonts).
+  if (
+    base &&
+    op === "init" &&
+    !ctx.configured &&
+    stylesheet &&
+    !/--font-mono\s*:/.test(stylesheet)
+  )
+    items.push({
+      name: "code-font",
+      type: "registry:lib",
+      dependencies: ["@fabricator-ui/theme"],
+      css: { [`@import "${CODE_FONT_STYLES}"`]: {} },
+    })
   if (base) {
     if (
       base.dependencies?.some((d) => /^shadcn(@|$)/.test(d)) ||
@@ -304,19 +326,12 @@ export async function install(args: string[], options: RunOptions = {}) {
     }
   }
   if (changed) files.set(pkgFile, JSON.stringify(pkg, null, 2) + "\n")
-  if (
-    typeof config.tailwind?.css === "string" &&
-    config.tailwind.css &&
-    items.some((i) => i.css || i.cssVars)
-  ) {
-    const cssFile = inside(ui ?? app, path.resolve(app, config.tailwind.css))
-    const original =
-      files.get(cssFile) ?? read(cssFile) ?? '@import "tailwindcss";\n'
+  if (cssFile && stylesheet && items.some((i) => i.css || i.cssVars)) {
     if (generated.has(cssFile) || !cssFile.endsWith(".css"))
       throw new Error("Invalid stylesheet target.")
     const css = installSourceCss(
-      original,
-      config.tailwind.cssVariables === false
+      stylesheet,
+      config.tailwind?.cssVariables === false
         ? items.map((item) => ({ ...item, cssVars: undefined }))
         : items,
       !!base

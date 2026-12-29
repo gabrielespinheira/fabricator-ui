@@ -1,12 +1,11 @@
 import {
   Geist as FontGeist,
-  Geist_Mono as FontMono,
   Inter as FontSans,
   Noto_Sans as FontNotoSans,
   Noto_Sans_Arabic as FontNotoSansArabic,
   Noto_Sans_Hebrew as FontNotoSansHebrew,
-  Noto_Sans_Mono as FontNotoSansMono,
 } from "next/font/google"
+import localFont from "next/font/local"
 import { cn } from "cn"
 
 // Keep the optical axis available for UI labels and display sizes.
@@ -46,16 +45,24 @@ const fontNotoSans = FontNotoSans({
   preload: false,
 })
 
-const fontMono = FontMono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-})
-
-// Code beside Noto Sans (TYPEFACE_FIT in registry/fabricator/typeface.ts).
-const fontNotoSansMono = FontNotoSansMono({
-  subsets: ["latin"],
-  variable: "--font-noto-sans-mono",
-  preload: false,
+// Every block of code, under every typeface (CODE_FONT_FAMILY in
+// registry/fabricator/package-fonts.ts), from the files the packages ship.
+const fontCode = localFont({
+  src: [
+    {
+      path: "../registry/fabricator/assets/fonts/code/GeistMonoCode.woff2",
+      style: "normal",
+      weight: "100 900",
+    },
+    {
+      path: "../registry/fabricator/assets/fonts/code/GeistMonoCode-Italic.woff2",
+      style: "italic",
+      weight: "100 900",
+    },
+  ],
+  variable: "--font-code",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 })
 
 const fontNotoSansArabic = FontNotoSansArabic({
@@ -74,8 +81,7 @@ export const fontVariables = cn(
   fontInter.variable,
   fontGeist.variable,
   fontNotoSans.variable,
-  fontMono.variable,
-  fontNotoSansMono.variable,
+  fontCode.variable,
   fontNotoSansArabic.variable,
   fontNotoSansHebrew.variable
 )

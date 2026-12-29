@@ -25,6 +25,7 @@ The CLI sees that this is an Expo project and does the following:
 - Writes `components.json`, pointing the `@fabricator` registry at the React Native components.
 - Adds Tailwind and Uniwind to your stylesheet, and writes `metro.config.js`. If you already have a Metro config, it tells you what to add instead of changing it.
 - Installs the theme as `fabricator.css`, and everything the components build on.
+- Embeds Inter and the code font through `expo-font` in `app.json`.
 - Matches the native packages to your Expo SDK with `expo install --fix`.
 
 To carry a look over from the [setup page](/create), pass its colours, surface, radius, motion and density in the init URL:
@@ -53,9 +54,9 @@ export default function RootLayout() {
 }
 ```
 
-## Use Inter
+## Fonts
 
-The theme sets its text in Inter. Without the font, text falls back to the system's. Embed it through `expo-font` in `app.json`:
+Text is set in Inter and code in Geist Mono, both embedded in the app. The CLI adds them to `app.json`. If your config is `app.config.ts`, or you set the app up by hand, add them yourself:
 
 ```json title="app.json"
 {
@@ -68,7 +69,10 @@ The theme sets its text in Inter. Without the font, text falls back to the syste
             "fonts": [
               "node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
               "node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
-              "node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf"
+              "node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+              "@fabricator-ui/theme/fonts/GeistMonoCode-Medium.ttf",
+              "@fabricator-ui/theme/fonts/GeistMonoCode-MediumItalic.ttf",
+              "@fabricator-ui/theme/fonts/GeistMonoCode-Bold.ttf"
             ]
           },
           "android": {
@@ -89,6 +93,24 @@ The theme sets its text in Inter. Without the font, text falls back to the syste
                     "weight": 600
                   }
                 ]
+              },
+              {
+                "fontFamily": "Geist Mono Code",
+                "fontDefinitions": [
+                  {
+                    "path": "@fabricator-ui/theme/fonts/GeistMonoCode-Medium.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "@fabricator-ui/theme/fonts/GeistMonoCode-MediumItalic.ttf",
+                    "weight": 500,
+                    "style": "italic"
+                  },
+                  {
+                    "path": "@fabricator-ui/theme/fonts/GeistMonoCode-Bold.ttf",
+                    "weight": 700
+                  }
+                ]
               }
             ]
           }
@@ -99,7 +121,15 @@ The theme sets its text in Inter. Without the font, text falls back to the syste
 }
 ```
 
-Then build a development client, since native modules were added, and start Metro with a clean cache:
+Then name the code font after the imports in your stylesheet. Do both or neither: React Native draws a font the app doesn't have in the system's proportional one.
+
+```css title="global.css"
+@theme inline {
+  --font-mono: "Geist Mono Code";
+}
+```
+
+Then build a development client, since native modules and fonts were added, and start Metro with a clean cache:
 
 ```bash
 npx expo run:ios

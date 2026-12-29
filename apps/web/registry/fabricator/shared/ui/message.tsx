@@ -379,7 +379,11 @@ function MessageText({
     if (!body || !canFold || isExpanded) return
     const measure = () =>
       setClipped(isMessageTextClipped(body.scrollHeight, body.clientHeight))
-    measure()
+    // In a long thread the browser skips rows out of view. Measuring one would
+    // lay it out, so the observer does it when the row is about to be seen.
+    if (body.checkVisibility?.({ contentVisibilityAuto: true }) ?? true) {
+      measure()
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(body)
     return () => observer.disconnect()

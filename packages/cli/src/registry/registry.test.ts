@@ -186,6 +186,22 @@ describe("source installation", () => {
     expect(read("client/kit/card.tsx")).toContain("model")
     expect(read("client/kit/custom.tsx")).toBe("app-owned")
   })
+  it("loads the code font on the first init, unless the project has its own mono", async () => {
+    const { cwd, run, write } = fixture()
+    rmSync(path.join(cwd, "components.json"))
+    mkdirSync(path.join(cwd, "src"))
+    write("src/index.css", '@import "tailwindcss";\n')
+    const url = process.env.FABRICATOR_REGISTRY_URL + "/init"
+    const plan = () => run("init", url, "--template", "vite", "--view")
+    const first = await plan()
+    expect(first).toContain('@import "@fabricator-ui/theme/code-font.css";')
+    expect(first).toContain('"@fabricator-ui/theme": "latest"')
+    write(
+      "src/index.css",
+      '@import "tailwindcss";\n@theme {\n  --font-mono: Fira Code;\n}\n'
+    )
+    expect(await plan()).not.toContain("code-font.css")
+  })
   it("stages Expo setup until every requested item is valid", async () => {
     const cwd = mkdtempSync(path.join(root, "native-"))
     mkdirSync(path.join(cwd, "node_modules"))

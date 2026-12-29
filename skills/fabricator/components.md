@@ -192,7 +192,7 @@ How loud each is: [states.md](states.md#how-loud).
 
 | Component          | Reach for it when                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------------- |
-| `thread`           | Any AI chat: transcript, each reply's chain and answer, composer, edits, versions, queue       |
+| `thread`           | Any AI chat: transcript, chain and answer, composer, edits, queue; your tools, notices, days   |
 | `agent-chat`       | A coding agent (Claude Code, Codex…) on the user's machine and login; `agent-runtime` runs it  |
 | `chain-of-thought` | One reply's work: a line per step, open until the next message; adapters for SDKs              |
 | `reasoning`        | A model's thinking alone: one line, "Thought for 8s", folds; hidden thinking says so           |

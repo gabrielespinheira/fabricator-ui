@@ -2,7 +2,8 @@
 // a second while the person types the next question, and the same with one
 // reply that has 2,000 steps behind it. No task on the main
 // thread runs past a frame, no earlier turn renders, and a keystroke reaches
-// the screen as fast as it does in an empty thread doing the same.
+// the screen within half a frame of an empty thread doing the same: React and
+// layout still pass 2,000 settled rows, and the profiling build adds to it.
 export const stylesheet = true
 
 const QUESTION = "Why does upload retry once?"
@@ -117,6 +118,9 @@ async function typeWhileStreaming(
   await watchKeys(page)
   const name = `${scene}: type while a reply streams`
   const before = await sumRenders(page)
+  const readStatus = () =>
+    page.$eval("[data-slot=thread]", (thread) => thread.dataset.status)
+  const statusAtStart = await readStatus()
   let tasks
   await measure(name, async () => {
     tasks = await traceTasks(
@@ -127,6 +131,7 @@ async function typeWhileStreaming(
   })
   Object.assign(results[name], tasks, await readKeys(page), {
     earlierRenders: (await sumRenders(page)) - before,
+    streamed: statusAtStart === "streaming",
   })
   await page.waitForFunction(() => window.__perf.streamed, { timeout: 20000 })
 }
@@ -140,10 +145,17 @@ export async function run(session) {
 // Elements restyled each time a token or a key changes the page. A rule that
 // asks `:has()` of the message restyles all of it, and adds half as many again.
 const RESTYLED_PER_PASS = 28
+const HALF_FRAME_MS = 8
 
 export function check(results) {
   const failures = []
-  for (const [name, { restyled, styleRecalcs }] of Object.entries(results)) {
+  for (const [name, { restyled, styleRecalcs, streamed }] of Object.entries(
+    results
+  )) {
+    if (!streamed)
+      failures.push(
+        `${name}: the reply ended before the typing began, so this measured nothing; run it on a quieter machine`
+      )
     const perPass = Math.round(restyled / styleRecalcs)
     if (perPass > RESTYLED_PER_PASS)
       failures.push(`${name} restyles ${perPass} elements at a time`)
@@ -163,7 +175,7 @@ export function check(results) {
       failures.push(
         `earlier turns rendered ${earlierRenders} times ${where} while a reply streamed`
       )
-    if (keyMeanMs > empty.keyMeanMs * 1.1)
+    if (keyMeanMs > empty.keyMeanMs + HALF_FRAME_MS)
       failures.push(
         `a keystroke takes ${keyMeanMs} ms to reach the screen ${where}, ${empty.keyMeanMs} ms in an empty thread`
       )

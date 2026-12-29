@@ -80,6 +80,20 @@ describe("getDeviceDensity", () => {
     }
   })
 
+  // Its code is Compact's (typography.test.ts); every size is Default's.
+  it("draws a phone's Compact in the website's Default sizes", () => {
+    expect(getDeviceDensity("compact", PHONE)).toBe("phone-sm")
+    const { code, ...sizes } = getDensityTokens("phone-sm")
+    const { code: _code, ...base } = getDensityTokens("default")
+    expect(code).toBe("compact")
+    expect(sizes).toEqual(base)
+    for (const size of ["sm", "lg"] as const) {
+      expect(getSizeDensity(size, "phone-sm")).toBe(
+        getSizeDensity(size, "default")
+      )
+    }
+  })
+
   it("changes rung where the App Shell changes layout", () => {
     expect(TABLET_MIN_WIDTH).toBe(SHELL_BREAKPOINTS.tablet)
     expect(getDeviceDensity("default", 767)).toBe("phone")

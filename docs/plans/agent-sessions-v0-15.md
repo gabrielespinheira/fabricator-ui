@@ -1,6 +1,6 @@
 # Agent sessions on Thread: what v0.14 still lacks
 
-Status: proposed, 2026-12-29. Nothing here is built. Checked against the v0.14.0 source and the built web package the same day.
+Status: built 2026-12-29 on web and native, for the next release. [What is left](#what-is-left) lists the rest. The defects and gaps below describe v0.14.0, checked in its source and the built web package the same day.
 
 This plan narrows [agent-sessions.md](agent-sessions.md) to what an agent app still can't build on v0.14. That plan predates the Thread redesign of 2026-12-27, which closed or replaced many of its gaps. Where the two disagree about Thread, Chat Input or Bot Face, this one wins. [agent-sessions-ai-sdk.md](agent-sessions-ai-sdk.md) still decides the transport.
 
@@ -391,10 +391,16 @@ v0.14 also ships `agent-chat`, `use-agent-chat` and `agent-runtime`, which the o
 ## Done when
 
 - [ ] Relay's prototype runs with no DOM query and no portal into kit markup.
-- [ ] Each part has a docs example drawn from its scenario, on web and native.
-- [ ] Models have tests; `bun run check`, `bun run test` and `bun run registry:build` pass.
-- [ ] The Thread perf fixture grows from 200 turns to 1,000, plus a reply of 2,000 steps, and still meets the budgets in [ai-thread.md](ai-thread.md).
-- [ ] Approvals, questions, queue rows and the activity list work from the keyboard alone.
+- [x] Each part has a docs example drawn from its scenario, on web and native.
+- [x] Models have tests; `bun run check`, `bun run test` and `bun run registry:build` pass.
+- [x] The Thread perf fixture grows from 200 turns to 1,000, plus a reply of 2,000 steps, and still meets the budgets in [ai-thread.md](ai-thread.md), with one changed: at that length a key may take up to 8 ms more than in an empty thread, where it was 10%.
+- [x] Approvals, questions, queue rows and the activity list work from the keyboard alone.
+
+## What is left
+
+- **Relay on the kit.** Its prototype still has to move to these props, in Relay's repository.
+- **D5 in native components.** `check` type-checks the shared files with `noUncheckedIndexedAccess` (`apps/web/tsconfig.copied.json`). About 230 errors remain in about 48 native component files, which matter to an app that sets the flag and copies native source or installs the native package, since that ships TSX.
+- **Native exceptions.** Day labels scroll with the messages instead of sticking, and a rewind asks on the composer's "Editing message" line. Each has a dated entry in `apps/web/registry/native/parity-exceptions.json`.
 
 ## Decisions
 

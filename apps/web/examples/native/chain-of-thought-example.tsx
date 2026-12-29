@@ -361,6 +361,149 @@ function ChainOfThoughtExample() {
 
   return (
     <ExampleWrapper>
+      <Example title="An agent turn">
+        <View className="gap-3 self-stretch">
+          <ChainOfThought key={take} run={run} />
+          {answering ? (
+            <MessageResponse streaming={!isDone}>{answer}</MessageResponse>
+          ) : null}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!isDone}
+            className="self-start"
+            onPress={() => setTake((value) => value + 1)}
+          >
+            Run again
+          </Button>
+        </View>
+      </Example>
+      <Example title="Plan and approval">
+        <View className="gap-3 self-stretch">
+          <ChainOfThought
+            run={approval}
+            defaultOpen
+            onApprove={(step) => answerApproval(step, true)}
+            onDeny={(step) => answerApproval(step, false)}
+          />
+          <ChainOfThoughtSteps steps={splitChainTurn(approval).pinned} />
+        </View>
+      </Example>
+      <Example title="Errors">
+        <View className="gap-4 self-stretch">
+          <ChainOfThought
+            run={createChainRun({
+              status: "running",
+              startedAt: now - 6_000,
+              steps: [
+                {
+                  id: "r",
+                  type: "tool",
+                  name: "Read",
+                  kind: "read",
+                  status: "success",
+                  locations: ["README.md"],
+                },
+                {
+                  id: "retry",
+                  type: "notice",
+                  severity: "warning",
+                  code: "retry",
+                  status: "running",
+                  message: "The model is overloaded.",
+                  detail: "2 of 10",
+                  retryAt: now + 30_000,
+                },
+              ],
+            })}
+            defaultOpen
+          />
+          <ChainOfThought
+            run={createChainRun({
+              status: "error",
+              startedAt: now - 42_000,
+              endedAt: now,
+              steps: [
+                {
+                  id: "g",
+                  type: "tool",
+                  name: "Grep",
+                  kind: "search",
+                  status: "success",
+                  input: { pattern: "draft" },
+                },
+                {
+                  id: "limit",
+                  type: "notice",
+                  severity: "error",
+                  code: "rate_limit",
+                  status: "success",
+                  message: "Usage limit reached",
+                },
+              ],
+            })}
+            onRetry={() => {}}
+          />
+        </View>
+      </Example>
+      <Example title="Sub-agents and sources">
+        <View className="self-stretch">
+          <ChainOfThought
+            defaultOpen
+            run={createChainRun({
+              status: "success",
+              startedAt: 0,
+              endedAt: 31_000,
+              steps: [
+                {
+                  id: "explore",
+                  type: "tool",
+                  name: "Task",
+                  kind: "agent",
+                  phrase: "Explored the upload code",
+                  status: "success",
+                  startedAt: 0,
+                  endedAt: 29_000,
+                  steps: [
+                    {
+                      id: "e1",
+                      type: "tool",
+                      name: "Glob",
+                      kind: "search",
+                      status: "success",
+                      input: { pattern: "src/**/upload*" },
+                    },
+                    {
+                      id: "e2",
+                      type: "message",
+                      status: "success",
+                      text: "Retries live in `upload.ts:42`.",
+                    },
+                  ],
+                },
+                {
+                  id: "sources",
+                  type: "sources",
+                  status: "success",
+                  query: "exponential backoff",
+                  sources: [
+                    {
+                      id: "mdn",
+                      title: "MDN",
+                      url: "https://developer.mozilla.org",
+                    },
+                    {
+                      id: "aws",
+                      title: "Exponential backoff and jitter",
+                      url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+                    },
+                  ],
+                },
+              ],
+            })}
+          />
+        </View>
+      </Example>
       <Example title="What tools give back">
         <View className="self-stretch">
           <ChainOfThought defaultOpen run={RESULTS_RUN} />

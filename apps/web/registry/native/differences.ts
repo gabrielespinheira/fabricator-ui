@@ -435,7 +435,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "syntax-highlight": {
     tier: "same",
-    note: "The same tokenizer and colours. Lines scroll sideways in their own `ScrollView`, and Copy writes through `expo-clipboard` and announces the copy to VoiceOver and TalkBack. Android draws the code in its `monospace` font, as it has no Menlo. React Native text doesn't inherit from a view, so `SyntaxHighlightContent` takes `textClassName` for a caption-size block where the website sets the size on `className`.",
+    note: "The same tokenizer and colours. Lines scroll sideways in their own `ScrollView`, and Copy writes through `expo-clipboard` and announces the copy to VoiceOver and TalkBack. The CLI embeds the code font in the app; without it, code draws in Menlo on iOS and `monospace` on Android. React Native text doesn't inherit from a view, so `SyntaxHighlightContent` takes `textClassName` for a caption-size block where the website sets the size on `className`.",
   },
   switch: {
     tier: "same",
