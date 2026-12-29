@@ -3780,6 +3780,20 @@
     "date": "2026-12-29"
   },
   {
+    "item": "code-editor-language",
+    "kind": "placeholder",
+    "name": "cn-code-editor-status-item",
+    "reason": "The website's items are inline elements that need their own box. React Native's are Text in the bar's row.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-language-menu",
+    "kind": "component",
+    "name": "code-editor-language-menu",
+    "reason": "The website loads its list of languages with the first press. React Native's code-editor-language draws it on the native Combobox, which the app already has.",
+    "date": "2026-12-29"
+  },
+  {
     "item": "code-editor-marks",
     "kind": "component",
     "name": "code-editor-marks",

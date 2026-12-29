@@ -2617,7 +2617,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Code Editor",
     description:
-      "An editor for code with VS Code's keys: over a hundred languages in Syntax Highlight's colours, folding, several carets, find and replace, a diff, merge conflicts, problems, a minimap and a status bar. Agents get their own carets, changes to keep or undo, and suggestions as you type. Built on CodeMirror, loaded when an editor is on the page.",
+      "An editor for code with VS Code's keys: over a hundred languages in Syntax Highlight's colours, folding, several carets, find and replace, a diff, merge conflicts, problems, a language picker and an optional minimap. Agents get their own carets, changes to keep or undo, and suggestions as you type. Built on CodeMirror, loaded when an editor is on the page.",
     dependencies: [
       "@codemirror/autocomplete@^6.20.4",
       "@codemirror/commands@^6.11.2",
@@ -2637,6 +2637,7 @@ export const fabricatorItems = [
     ],
     registryDependencies: [
       "button",
+      "combobox",
       "command",
       "file-diff",
       "kbd",
@@ -2653,6 +2654,8 @@ export const fabricatorItems = [
       { path: "ui/code-editor-context.tsx", type: "registry:ui" },
       { path: "ui/code-editor-diff.tsx", type: "registry:ui" },
       { path: "ui/code-editor-find.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-language.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-language-menu.tsx", type: "registry:ui" },
       { path: "ui/code-editor-marks.tsx", type: "registry:ui" },
       { path: "ui/code-editor-minimap.tsx", type: "registry:ui" },
       { path: "ui/code-editor-problems.tsx", type: "registry:ui" },

@@ -19,6 +19,7 @@ import {
   treeTokens,
 } from "./code-editor-highlight"
 import { createTreeHighlighters, getNodeTags } from "./code-editor-tokens"
+import type { CodeLanguage } from "./code-editor-types"
 import { getLanguageLabel, resolveLanguage } from "./syntax-highlight-model"
 
 /** Syntax Highlight's names that the engine has under another. */
@@ -241,5 +242,51 @@ function findFileLanguage(filename: string, highlighter?: CodeHighlighter) {
     : null
 }
 
-export { findFileLanguage, loadCodeLanguage, loadLanguage }
+// MARK: The list
+
+/** The engine's languages under the name and label a file of theirs shows. */
+const LISTED = new Map<string, CodeLanguage>()
+
+function getListed(): ReadonlyMap<string, CodeLanguage> {
+  if (LISTED.size > 0) return LISTED
+  const names = new Map(Object.entries(NAMES).map(([name, own]) => [own, name]))
+  for (const description of languages) {
+    const name = names.get(description.name) ?? description.name.toLowerCase()
+    LISTED.set(name, {
+      name,
+      label: resolveLanguage(name) ? getLanguageLabel(name) : description.name,
+      keywords: [...description.alias, ...description.extensions],
+    })
+  }
+  return LISTED
+}
+
+const isRare = ({ name }: CodeLanguage) =>
+  name !== "text" && resolveLanguage(name) === null
+
+/**
+ * Every language a file can be read in: the engine's, Syntax Highlight's own,
+ * and those `highlighter` brings. By label, after the ones most files are in,
+ * which are those Syntax Highlight knows.
+ */
+function getLanguages(highlighter?: CodeHighlighter): CodeLanguage[] {
+  const others = Object.keys(COMMENTS).filter(
+    (name) => resolveLanguage(name) !== null || highlighter?.reads(name)
+  )
+  return [
+    { name: "text", label: getLanguageLabel(null), keywords: ["txt"] },
+    ...getListed().values(),
+    ...others.map((name) => ({
+      name,
+      label: getLanguageLabel(name),
+      keywords: [],
+    })),
+  ].sort(
+    (a, b) =>
+      Number(isRare(a)) - Number(isRare(b)) ||
+      a.label.localeCompare(b.label, "en")
+  )
+}
+
+export { findFileLanguage, getLanguages, loadCodeLanguage, loadLanguage }
 export type { LoadedLanguage }

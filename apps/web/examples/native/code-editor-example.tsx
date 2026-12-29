@@ -154,7 +154,7 @@ function CodeEditorExample() {
           </CodeEditorContent>
           <CodeEditorKeyboardBar />
           <CodeEditorProblems />
-          <CodeEditorStatus />
+          <CodeEditorStatus items={["problems", "language"]} />
         </CodeEditor>
       </Example>
       <Example title="Controlled, with its save" framed={false}>

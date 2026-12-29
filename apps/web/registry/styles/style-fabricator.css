@@ -4364,11 +4364,12 @@
 /* MARK: Code Editor */
 
 /* Syntax Highlight's raised panel (surface 2, the surface corner, a hairline
-     ring), lifting its ring while the code has focus, as the Editor does.
+     ring). The ring stays as it is while the code has focus: the caret and its
+     line say where typing goes, and a lit frame around a whole file is noise.
      Pass a className to drop the frame for a full-height pane; one that
      changes the fill sets --code-editor-surface too, for the gutter and find bar. */
 .cn-code-editor {
-  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 transition-shadow duration-feedback ease-feedback [--code-editor-surface:var(--surface-2)] data-focused:ring-foreground/50 data-disabled:opacity-50;
+  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 [--code-editor-surface:var(--surface-2)] data-disabled:opacity-50;
 }
 
 /* Colours for what the engine draws itself (code-editor-theme.ts), whose
@@ -4428,9 +4429,14 @@
   @apply pl-(--density-12);
 }
 
-/* Its buttons' words start where the code does. */
+/* Buttons with a fill, whose edge starts where the coloured lines do. */
 .cn-code-editor-conflict {
-  @apply gap-(--density-4) py-(--density-2) [&>*]:-start-(--density-8);
+  @apply gap-(--density-6) py-(--density-4);
+}
+
+/* The colour of the side a button takes. */
+.cn-code-editor-conflict-side {
+  @apply me-0.5 size-2 rounded-full data-[tone=info]:bg-info-mark data-[tone=success]:bg-success-mark;
 }
 
 /* A finger's size, and the gaps around them take a press too. */
@@ -4580,8 +4586,9 @@
   @apply min-w-[11ch] text-end;
 }
 
+/* One is enough: a CodeEditorMinimap of the app's own takes the setting's place. */
 .cn-code-editor-minimap {
-  @apply w-20 cursor-pointer;
+  @apply w-20 cursor-pointer [[data-slot=code-editor-minimap]~&]:hidden;
 }
 
 .cn-code-editor-minimap-slider {
@@ -4590,6 +4597,20 @@
 
 .cn-code-editor-status {
   @apply @container/code-status gap-(--density-16) px-(--density-16) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-code-editor-status-items {
+  @apply gap-(--density-16);
+}
+
+/* A button in the type of the words beside it and no taller, whose chevron
+     ends where the bar's padding starts. */
+.cn-code-editor-language {
+  @apply -my-(--density-4) -me-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
+}
+
+.cn-code-editor-language-menu {
+  @apply w-56;
 }
 
 .cn-code-editor-status-item {

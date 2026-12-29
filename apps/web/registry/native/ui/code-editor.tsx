@@ -63,6 +63,7 @@ import {
   CodeEditorKeyboardBar,
   CodeEditorKeys,
 } from "@/registry/native/ui/code-editor-keyboard"
+import { CodeEditorLanguage } from "@/registry/native/ui/code-editor-language"
 import {
   CommandDialog,
   CommandEmpty,
@@ -91,6 +92,11 @@ type CodeEditorProps = React.ComponentProps<typeof View> & {
   onValueChange?: (value: string) => void
   /** A language name or alias (`tsx`, `sh`). Read from `filename` when left out. */
   language?: string
+  /**
+   * Someone picked another in CodeEditorLanguage. The editor already shows it,
+   * and keeps to it until `language` or `filename` changes.
+   */
+  onLanguageChange?: (language: string) => void
   filename?: string
   /** The saved code: lines that differ from it are marked in the gutter. */
   original?: string
@@ -116,6 +122,7 @@ function CodeEditor({
   defaultValue = "",
   onValueChange,
   language: languageProp,
+  onLanguageChange,
   filename: filenameProp,
   original,
   diagnostics,
@@ -140,6 +147,7 @@ function CodeEditor({
       defaultValue,
       onValueChange,
       language: languageProp,
+      onLanguageChange,
       filename: filenameProp,
       tabSize,
       settings: givenSettings,
@@ -598,14 +606,26 @@ function getCaretLabel({ line, column, selected, count }: CodeCaret) {
 /** A phone's bar has room for the place and the language. */
 const DETAIL_MIN_WIDTH = 384
 
-/** The problems, where the caret is, the indent, the line endings and the language. Children go before them. */
+type CodeEditorStatusItem =
+  "problems" | "caret" | "indent" | "lineEnding" | "language"
+
+const DEFAULT_ITEMS: readonly CodeEditorStatusItem[] = ["language"]
+
+/**
+ * A row under the code: the language, to change it. `items` adds the problem
+ * count, where the caret is, the indent and the line endings, in its order.
+ * Children go at the start, after the count.
+ */
 function CodeEditorStatus({
+  items = DEFAULT_ITEMS,
   className,
   children,
   onLayout,
   ...props
-}: React.ComponentProps<typeof View>) {
-  const { caret, indent, lineEnding, languageLabel } = useCodeEditor()
+}: React.ComponentProps<typeof View> & {
+  /** What it shows. Default: `["language"]`. */
+  items?: readonly CodeEditorStatusItem[]
+}) {
   const [hasRoom, setHasRoom] = React.useState(false)
   return (
     <TextStyle className="cn-code-editor-status-text">
@@ -618,24 +638,63 @@ function CodeEditorStatus({
         }}
         {...props}
       >
-        <CodeEditorProblemCount />
+        {items.includes("problems") ? <CodeEditorProblemCount /> : null}
         {renderTextChildren(children)}
-        <Text tabular className="ms-auto shrink-0">
-          {getCaretLabel(caret)}
-        </Text>
-        {hasRoom ? (
-          <>
-            <Text className="shrink-0">
-              {indent === "\t" ? "Tabs" : `Spaces: ${indent.length}`}
-            </Text>
-            <Text className="shrink-0">
-              {lineEnding === "\r\n" ? "CRLF" : "LF"}
-            </Text>
-          </>
-        ) : null}
-        <Text className="shrink-0">{languageLabel}</Text>
+        <View className="cn-code-editor-status-items ms-auto shrink-0 flex-row items-center">
+          {items.map((item) => (
+            <CodeEditorStatusItem key={item} item={item} hasRoom={hasRoom} />
+          ))}
+        </View>
       </View>
     </TextStyle>
+  )
+}
+
+/** Each reads only its own field, so typing renders the caret's alone. */
+function CodeEditorStatusItem({
+  item,
+  hasRoom,
+}: {
+  item: CodeEditorStatusItem
+  hasRoom: boolean
+}) {
+  switch (item) {
+    case "caret":
+      return <CaretLabel />
+    case "indent":
+      return hasRoom ? <IndentLabel /> : null
+    case "lineEnding":
+      return hasRoom ? <LineEndingLabel /> : null
+    case "language":
+      return <CodeEditorLanguage />
+    case "problems":
+      // On its own, at the start.
+      return null
+  }
+}
+
+function CaretLabel() {
+  const { caret } = useCodeEditor()
+  return (
+    <Text tabular className="shrink-0">
+      {getCaretLabel(caret)}
+    </Text>
+  )
+}
+
+function IndentLabel() {
+  const { indent } = useCodeEditor()
+  return (
+    <Text className="shrink-0">
+      {indent === "\t" ? "Tabs" : `Spaces: ${indent.length}`}
+    </Text>
+  )
+}
+
+function LineEndingLabel() {
+  const { lineEnding } = useCodeEditor()
+  return (
+    <Text className="shrink-0">{lineEnding === "\r\n" ? "CRLF" : "LF"}</Text>
   )
 }
 
@@ -650,6 +709,7 @@ export {
   CodeEditorKey,
   CodeEditorKeyboardBar,
   CodeEditorKeys,
+  CodeEditorLanguage,
   CodeEditorMark,
   CodeEditorMinimap,
   CodeEditorProblems,
@@ -667,6 +727,7 @@ export type {
   CodeEditorMenuCommand,
   CodeEditorProps,
   CodeEditorSettings,
+  CodeEditorStatusItem,
   CodeEditorViewState,
   CodeQuestion,
   CodeSuggestionRequest,

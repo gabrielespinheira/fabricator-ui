@@ -11,6 +11,7 @@ import type {
   CodeEditorCommand,
   CodeEditorCommandItem,
   CodeEditorViewState,
+  CodeLanguage,
   CodeProblem,
   CodeRevealOptions,
   CodeRevealTarget,
@@ -113,6 +114,8 @@ type CodePageState = {
 /** From the page. */
 type CodeEditorMessage =
   | { type: "ready"; protocol: number }
+  /** Every language it can read a file in, once. */
+  | { type: "languages"; languages: readonly CodeLanguage[] }
   | { type: "drawn"; file: number }
   | {
       type: "edit"

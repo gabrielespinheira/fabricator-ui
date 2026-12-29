@@ -4,6 +4,7 @@
 // minimap sits. No engine, DOM or React, so the server, the web and the React
 // Native page share them.
 
+import type { CodeLanguage } from "./code-editor-types"
 import { highlightCode, type SyntaxLine } from "./syntax-highlight-model"
 
 function getLeadingSpace(line: string) {
@@ -544,6 +545,8 @@ type CodeEditorSettings = {
   suggestions?: boolean
   /** Marks changes, matches and problems along the scrollbar. Default: true. */
   overviewMarks?: boolean
+  /** The whole file in miniature beside the code. A diff has none. Default: false. */
+  minimap?: boolean
 }
 
 const DEFAULT_SETTINGS = {
@@ -565,6 +568,7 @@ const DEFAULT_SETTINGS = {
   closeBrackets: true,
   suggestions: true,
   overviewMarks: true,
+  minimap: false,
 } satisfies CodeEditorSettings
 
 type ResolvedCodeEditorSettings = CodeEditorSettings &
@@ -648,6 +652,50 @@ function resolveIndent(
   return detectIndentation ? (findIndentUnit(text) ?? own) : own
 }
 
+// MARK: Languages
+
+/** The languages an app offers, by name or alias, or all of them. */
+function pickLanguages(
+  languages: readonly CodeLanguage[],
+  names: readonly string[] | undefined
+) {
+  if (!names) return languages
+  return languages.filter(({ name, keywords }) =>
+    names.some((given) => given === name || keywords.includes(given))
+  )
+}
+
+/** How well a language answers a search, 0 the best, or null when it doesn't. */
+function getLanguageRank(
+  { name, label, keywords }: CodeLanguage,
+  query: string
+) {
+  const title = label.toLowerCase()
+  if (title === query || name === query) return 0
+  if (keywords.some((keyword) => keyword.toLowerCase() === query)) return 0
+  if (title.startsWith(query)) return 1
+  if (keywords.some((keyword) => keyword.toLowerCase().startsWith(query))) {
+    return 2
+  }
+  return title.includes(query) ? 3 : null
+}
+
+/** The languages a search means, the best first: "ts" and ".ts" are TypeScript. */
+function findLanguages(
+  languages: readonly CodeLanguage[],
+  search: string
+): readonly CodeLanguage[] {
+  const query = search.trim().toLowerCase().replace(/^\./, "")
+  if (query === "") return languages
+  return languages
+    .flatMap((language) => {
+      const rank = getLanguageRank(language, query)
+      return rank === null ? [] : [{ language, rank }]
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ language }) => language)
+}
+
 // MARK: Minimap
 
 /** A line's height and a character's width in the minimap, in pixels. */
@@ -707,6 +755,7 @@ function highlightCodePreview(
 export {
   findCodeConflicts,
   findIndentUnit,
+  findLanguages,
   getCodeColumns,
   getCodeEditorFont,
   getCodeHunks,
@@ -722,6 +771,7 @@ export {
   MAP_INSET,
   MAP_LINE,
   parseLineQuery,
+  pickLanguages,
   PREVIEW_LINES,
   resolveCodeConflict,
   resolveCodeEditorSettings,

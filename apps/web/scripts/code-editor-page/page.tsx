@@ -15,7 +15,10 @@ import {
   createCodeDocument,
   fromDocument,
 } from "@/registry/bases/__base__/lib/code-document"
-import type { CodeEditorEngine } from "@/registry/bases/__base__/lib/code-editor-engine"
+import {
+  type CodeEditorEngine,
+  getLanguages,
+} from "@/registry/bases/__base__/lib/code-editor-engine"
 import type { SuggestCode } from "@/registry/bases/__base__/lib/code-editor-types"
 import {
   CodeEditor,
@@ -452,3 +455,4 @@ window.addEventListener("unhandledrejection", ({ reason }) =>
   post({ type: "error", message: String(reason) })
 )
 post({ type: "ready", protocol: CODE_PAGE_PROTOCOL })
+post({ type: "languages", languages: getLanguages() })

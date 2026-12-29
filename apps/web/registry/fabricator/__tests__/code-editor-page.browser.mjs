@@ -199,6 +199,16 @@ const tests = {
 
   "changes its options in place": async ({ open, app, page }, is) => {
     await open()
+    // The app lists the languages the page has, and says which one was picked.
+    const languages = await app(() => window.app.remote.getLanguages())
+    const python = languages.find(({ label }) => label === "Python")
+    is([python?.name, python?.keywords.includes("py")], ["python", true])
+    await app(() => {
+      window.given = { ...window.given, language: "python" }
+      window.page.update(window.file, window.given)
+    })
+    await wait(300)
+    is(await app(() => window.app.state.languageLabel), "Python")
     const element = await page.$("iframe")
     const inside = await element.contentFrame()
     await app(() => {

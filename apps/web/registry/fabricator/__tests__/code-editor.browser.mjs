@@ -61,9 +61,14 @@ function createDriver(page) {
     line: async (number) =>
       (await driver.read("value")).split(/\r?\n/)[number - 1],
     status: () =>
-      page.$eval("[data-slot=code-editor-status]", (element) =>
-        Array.from(element.children, (child) => child.textContent)
-      ),
+      page.$eval("[data-slot=code-editor-status]", ({ children }) => {
+        // What the app and the problems say, then the items in a box of theirs.
+        const all = [...children]
+        const items = all.pop()
+        return [...all, ...items.querySelectorAll("span, button")].map(
+          (child) => child.textContent
+        )
+      }),
     count: async () => {
       await wait(100)
       return page.$eval("[role=status]", (element) => element.textContent)
@@ -187,6 +192,8 @@ const tests = {
     await press("Tab")
     is(await line(4), "  const  rows = []")
     await press("Escape")
+    await press("Tab")
+    is(await focused(), "Language: TypeScript")
     await press("Tab")
     is(await focused(), "After")
   },
@@ -682,6 +689,65 @@ const tests = {
     is(await page.$("[data-slot=code-editor-widget]"), null)
   },
 
+  "reads the file in the language picked": async (
+    { show, press, type, page, read, status, focused },
+    is
+  ) => {
+    await show("controlled")
+    const label = async () => (await status()).at(-1)
+    const lit = () =>
+      page.$eval(
+        "[data-slot=combobox-list] [data-highlighted]",
+        (element) => element.textContent
+      )
+    const open = async () => {
+      await page.click("[data-slot=code-editor-language]")
+      await page.waitForSelector("[data-slot=combobox-list] [data-highlighted]")
+      await wait(100)
+    }
+    await page.evaluate(() => {
+      window.page.setProps({
+        onLanguageChange: (name) => window.page.heard.push(name),
+      })
+    })
+    const before = await read("value")
+    // The press that loads the list opens it on the language in use, in view.
+    await open()
+    is(await lit(), "TypeScript")
+    is(
+      await page.$eval("[data-slot=combobox-list]", (list) => {
+        const box = list.getBoundingClientRect()
+        const item = list
+          .querySelector("[data-highlighted]")
+          .getBoundingClientRect()
+        return item.top >= box.top - 1 && item.bottom <= box.bottom + 1
+      }),
+      true
+    )
+    await type(".py")
+    await wait(60)
+    is(await lit(), "Python")
+    await press("Enter")
+    await page.waitForFunction(
+      () => !document.querySelector("[data-slot=combobox-list]")
+    )
+    is(await label(), "Python")
+    is(await focused(), "Language: Python")
+    is(await read("heard"), ["python"])
+    is(await read("value"), before)
+    // Escape leaves it, and the app's own answer wins over the pick.
+    await open()
+    is(await lit(), "Python")
+    await press("Escape")
+    is(await label(), "Python")
+    await page.evaluate(() => window.page.setProps({ language: "json" }))
+    await wait(100)
+    is(await label(), "JSON")
+    await page.evaluate(() => window.page.setProps({}))
+    await wait(100)
+    is(await label(), "TypeScript")
+  },
+
   "settles merge conflicts": async (
     { show, press, page, read, focused },
     is
@@ -714,6 +780,19 @@ const tests = {
       "Keep both",
     ])
     is(await read("changes"), 2)
+    // Nothing covers a button's start: the gutter stays over what scrolls by.
+    is(
+      await page.$$eval(
+        "[data-slot=code-editor-conflict] button",
+        (buttons) =>
+          buttons.filter((button) => {
+            const { left, top, height } = button.getBoundingClientRect()
+            const at = document.elementFromPoint(left + 2, top + height / 2)
+            return !button.contains(at)
+          }).length
+      ),
+      0
+    )
     // The markers don't cost the rest of the file its colours.
     is(
       await page.$$eval(
@@ -1289,7 +1368,21 @@ const tests = {
           .map((element) => element.textContent)
       )
 
+    // The minimap is a setting, and one the app puts there itself is enough.
+    const maps = () =>
+      page.$$eval(
+        "[data-slot=code-editor-minimap]",
+        (all) => all.filter((map) => map.offsetWidth > 0).length
+      )
+    await show("auto")
+    is(await maps(), 0)
+    await show("mapped")
+    is(await maps(), 1)
     await show("nested")
+    is(await maps(), 1)
+    await set({ minimap: true })
+    is(await maps(), 1)
+    await set({})
     await at(4, 3)
     is((await numbers()).slice(0, 3), ["1", "2", "3"])
     await set({ lineNumbers: "relative" })

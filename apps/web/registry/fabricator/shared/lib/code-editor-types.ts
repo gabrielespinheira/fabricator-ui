@@ -107,6 +107,18 @@ type CodeEditorCommandItem = {
   keys: readonly string[] | null
 }
 
+// MARK: Languages
+
+/** A language to read a file in, as a menu lists it. */
+type CodeLanguage = {
+  /** What `language` takes: "typescript". */
+  name: string
+  /** As a person writes it: "TypeScript". */
+  label: string
+  /** What else finds it: aliases and file extensions. */
+  keywords: readonly string[]
+}
+
 // MARK: Places
 
 type CodeRevealOptions = {
@@ -215,6 +227,7 @@ export type {
   CodeEditorHost,
   CodeEditorMenuCommand,
   CodeEditorViewState,
+  CodeLanguage,
   CodePosition,
   CodeProblem,
   CodeProblemSeverity,

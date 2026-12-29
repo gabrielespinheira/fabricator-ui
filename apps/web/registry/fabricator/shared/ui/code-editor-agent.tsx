@@ -118,10 +118,18 @@ function CodeEditorProposal({
               className="cn-code-editor-conflict flex flex-wrap items-center"
               onMouseDown={keepFocus}
             >
-              <Button size="xs" variant="ghost" onClick={settle("keep", id)}>
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={settle("keep", id)}
+              >
                 Keep
               </Button>
-              <Button size="xs" variant="ghost" onClick={settle("undo", id)}>
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={settle("undo", id)}
+              >
                 Undo
               </Button>
             </CodeEditorWidget>

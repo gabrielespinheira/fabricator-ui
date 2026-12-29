@@ -4800,11 +4800,11 @@
 
 /* MARK: Code Editor */
 
-/* Syntax Highlight's raised panel, its edge firming while the code has focus,
-     as the website's. The code itself is styled by the website's rules, in
+/* Syntax Highlight's raised panel, whose edge stays as it is while the code
+     has focus, as the website's. The code itself is styled by the website's rules, in
      its page; these are for what the app draws around it. */
 .cn-code-editor {
-  @apply corner-curve rounded-(--radius-surface) border border-border/60 bg-surface-2 data-[disabled=true]:opacity-50 data-[focused=true]:border-foreground/50;
+  @apply corner-curve rounded-(--radius-surface) border border-border/60 bg-surface-2 data-[disabled=true]:opacity-50;
 }
 
 /* The fill alone, for the page to draw its gutter with. */
@@ -4895,6 +4895,22 @@
 
 .cn-code-editor-status-text {
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-code-editor-status-items {
+  @apply gap-(--density-16);
+}
+
+/* No taller than the words beside it, its chevron ending where the bar's
+     padding starts. Moved, not given a negative margin: that takes its width
+     from the label, which then wraps. */
+.cn-code-editor-language {
+  @apply relative start-(--density-6) -my-(--density-4);
+}
+
+/* In the type of the words beside it. */
+.cn-code-editor-language-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
 }
 
 /* The Editor's keyboard bar: a capsule over iOS's rounded keyboard, a docked

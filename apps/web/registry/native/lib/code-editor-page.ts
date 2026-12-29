@@ -16,6 +16,7 @@ import type {
   CodeEditorCommand,
   CodeEditorCommandItem,
   CodeEditorViewState,
+  CodeLanguage,
   CodeRevealOptions,
   CodeRevealTarget,
 } from "@/registry/fabricator/shared/lib/code-editor-types"
@@ -41,6 +42,8 @@ type CodeEditorRemote = {
   reveal: (target: CodeRevealTarget, options?: CodeRevealOptions) => void
   /** What the command menu lists, as of when the page last asked to open it. */
   getCommands: () => readonly CodeEditorCommandItem[]
+  /** The languages a file can be read in, those most files are in first. */
+  getLanguages: () => readonly CodeLanguage[]
   /** Where the person was when they last stopped moving. */
   getViewState: () => CodeEditorViewState | null
   setViewState: (state: CodeEditorViewState) => void
@@ -152,6 +155,7 @@ function createCodePage(host: CodePageHost) {
   let wanted: CodeDocument | null = null
   let current: OpenFile | null = null
   let commands: readonly CodeEditorCommandItem[] = []
+  let languages: readonly CodeLanguage[] = []
   let count = 0
   /** Files the page has been given and hasn't left: its last keys can be on their way. */
   const open = new Map<number, OpenFile>()
@@ -191,6 +195,7 @@ function createCodePage(host: CodePageHost) {
         ask({ type: "reveal", target, options: given })
       },
       getCommands: () => commands,
+      getLanguages: () => languages,
       getViewState: () => viewStates.get(document) ?? null,
       setViewState: (state) => ask({ type: "viewState", state }),
     }
@@ -250,6 +255,9 @@ function createCodePage(host: CodePageHost) {
         show()
         return
       }
+      case "languages":
+        ;({ languages } = message)
+        return
       case "drawn": {
         if (message.file !== current?.file) return
         leave(message.file)

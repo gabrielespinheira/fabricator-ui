@@ -211,18 +211,53 @@ function CodeEditorConflicts({
         className="cn-code-editor-conflict flex flex-wrap items-center"
         onMouseDown={keepFocus}
       >
-        <Button size="xs" variant="ghost" onClick={settle("current")}>
-          Use {current ?? conflict.current.label ?? "current"}
-        </Button>
-        <Button size="xs" variant="ghost" onClick={settle("incoming")}>
-          Use {incoming ?? conflict.incoming.label ?? "incoming"}
-        </Button>
-        <Button size="xs" variant="ghost" onClick={settle("both")}>
+        <SideButton
+          tone="success"
+          name={current ?? conflict.current.label ?? "current"}
+          onClick={settle("current")}
+        />
+        <SideButton
+          tone="info"
+          name={incoming ?? conflict.incoming.label ?? "incoming"}
+          onClick={settle("incoming")}
+        />
+        <Button size="xs" variant="secondary" onClick={settle("both")}>
           Keep both
         </Button>
       </CodeEditorWidget>
     )
   })
+}
+
+/** Takes one side, with the colour its lines have. */
+function SideButton({
+  tone,
+  name,
+  onClick,
+}: {
+  tone: CodeTone
+  name: string
+  onClick: (event: React.MouseEvent) => void
+}) {
+  return (
+    <Button
+      size="xs"
+      variant="secondary"
+      title={`Use ${name}`}
+      className="max-w-full min-w-0"
+      onClick={onClick}
+    >
+      <span
+        aria-hidden
+        data-tone={tone}
+        className="cn-code-editor-conflict-side shrink-0"
+      />
+      {/* `truncate` would cut the letters that hang below the line too. */}
+      <span className="min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap">
+        Use {name}
+      </span>
+    </Button>
+  )
 }
 
 export {

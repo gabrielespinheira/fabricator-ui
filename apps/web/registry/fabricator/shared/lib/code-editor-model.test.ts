@@ -4,6 +4,7 @@ import {
   type CodeTextEdit,
   findCodeConflicts,
   findIndentUnit,
+  findLanguages,
   getCodeColumns,
   getCodeEditorFont,
   getCodeLineChanges,
@@ -13,6 +14,7 @@ import {
   getTextEdits,
   highlightCodePreview,
   parseLineQuery,
+  pickLanguages,
   PREVIEW_LINES,
   resolveCodeConflict,
   resolveCodeEditorSettings,
@@ -263,6 +265,34 @@ describe("settings", () => {
       })
     ).toMatchObject({ wordWrap: "off", stickyScroll: false, folding: false })
     expect(resolveCodeEditorSettings({ tabSize: undefined }).tabSize).toBe(2)
+  })
+})
+
+describe("languages", () => {
+  const languages = [
+    { name: "jsx", label: "JSX", keywords: ["jsx"] },
+    { name: "typescript", label: "TypeScript", keywords: ["ts", "mts"] },
+    { name: "tsx", label: "TSX", keywords: ["tsx"] },
+    { name: "bash", label: "Bash", keywords: ["sh", "zsh"] },
+    { name: "postscript", label: "PostScript", keywords: ["ps"] },
+  ]
+  const find = (search: string) =>
+    findLanguages(languages, search).map(({ name }) => name)
+
+  it("puts what was meant first", () => {
+    expect(find("ts")).toEqual(["typescript", "tsx", "postscript"])
+    expect(find(" .TS ")).toEqual(find("ts"))
+    expect(find("sh")).toEqual(["bash"])
+    expect(find("script")).toEqual(["typescript", "postscript"])
+    expect(find("cobol")).toEqual([])
+    expect(find("")).toEqual(languages.map(({ name }) => name))
+  })
+
+  it("offers the ones an app names, in its list's order", () => {
+    const pick = (names?: string[]) =>
+      pickLanguages(languages, names).map(({ name }) => name)
+    expect(pick(["sh", "typescript"])).toEqual(["typescript", "bash"])
+    expect(pick()).toHaveLength(5)
   })
 })
 

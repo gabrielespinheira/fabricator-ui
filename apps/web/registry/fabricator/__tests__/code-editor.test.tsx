@@ -77,8 +77,34 @@ describe("CodeEditor on the server", () => {
     )
     expect(html).not.toContain('role="search"')
     expect(html).not.toContain('role="dialog"')
-    expect(html).toContain("Ln 1, Col 1")
     expect(html).toContain("No problems")
+  })
+
+  it("says the language alone, until asked for more", () => {
+    const read = (items?: ("caret" | "indent" | "lineEnding" | "language")[]) =>
+      getText(
+        render(
+          <CodeEditor defaultValue="a" filename="a.ts">
+            <CodeEditorStatus items={items}>Saved</CodeEditorStatus>
+          </CodeEditor>
+        )
+      )
+    expect(read()).toBe("SavedTypeScript")
+    expect(read(["language", "lineEnding", "caret"])).toBe(
+      "SavedTypeScriptLFLn 1, Col 1"
+    )
+  })
+
+  it("has a minimap when the settings ask for one, not beside a diff", () => {
+    const has = (content: React.ReactElement, minimap?: boolean) =>
+      render(
+        <CodeEditor defaultValue="b" original="a" settings={{ minimap }}>
+          {content}
+        </CodeEditor>
+      ).includes('data-slot="code-editor-minimap"')
+    expect(has(<CodeEditorContent />)).toBe(false)
+    expect(has(<CodeEditorContent />, true)).toBe(true)
+    expect(has(<CodeEditorDiff />, true)).toBe(false)
   })
 
   it("draws a diff without its engine", () => {

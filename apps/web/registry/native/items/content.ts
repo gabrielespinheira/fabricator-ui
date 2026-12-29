@@ -418,6 +418,8 @@ export const contentItems: Registry["items"] = [
     ],
     registryDependencies: [
       "@fabricator/bottom-bar",
+      "@fabricator/button",
+      "@fabricator/combobox",
       "@fabricator/command",
       "@fabricator/density",
       "@fabricator/motion",
@@ -430,6 +432,7 @@ export const contentItems: Registry["items"] = [
       { path: "ui/code-editor-content.tsx", type: "registry:ui" },
       { path: "ui/code-editor-context.tsx", type: "registry:ui" },
       { path: "ui/code-editor-keyboard.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-language.tsx", type: "registry:ui" },
       { path: "hooks/use-code-editor-root.ts", type: "registry:hook" },
       { path: "lib/code-document.ts", type: "registry:lib" },
       { path: "lib/code-editor-link.ts", type: "registry:lib" },

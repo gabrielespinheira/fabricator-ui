@@ -59,7 +59,7 @@ export function CodeEditorProblemsExample() {
     >
       <CodeEditorContent aria-label="seats.ts" />
       <CodeEditorProblems />
-      <CodeEditorStatus />
+      <CodeEditorStatus items={["problems", "language"]} />
     </CodeEditor>
   )
 }

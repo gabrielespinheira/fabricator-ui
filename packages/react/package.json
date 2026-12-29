@@ -279,6 +279,14 @@
       "types": "./dist/ui/code-editor-find.d.ts",
       "default": "./dist/ui/code-editor-find.js"
     },
+    "./code-editor-language": {
+      "types": "./dist/ui/code-editor-language.d.ts",
+      "default": "./dist/ui/code-editor-language.js"
+    },
+    "./code-editor-language-menu": {
+      "types": "./dist/ui/code-editor-language-menu.d.ts",
+      "default": "./dist/ui/code-editor-language-menu.js"
+    },
     "./code-editor-marks": {
       "types": "./dist/ui/code-editor-marks.d.ts",
       "default": "./dist/ui/code-editor-marks.js"

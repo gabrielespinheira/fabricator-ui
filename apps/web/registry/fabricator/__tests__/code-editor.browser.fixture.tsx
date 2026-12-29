@@ -66,6 +66,15 @@ const page: Page = {
 }
 Object.assign(window, { page })
 
+/** Everything the row under the code can say, for the tests to read. */
+const STATUS = [
+  "problems",
+  "caret",
+  "indent",
+  "lineEnding",
+  "language",
+] as const
+
 const setActions = (actions: CodeEditorActions | null) => {
   page.actions = actions
 }
@@ -87,7 +96,7 @@ function Parts() {
           ]}
         />
       </CodeEditorContent>
-      <CodeEditorStatus />
+      <CodeEditorStatus items={STATUS} />
     </>
   )
 }
@@ -169,7 +178,7 @@ function Marked() {
           </>
         ) : null}
       </CodeEditorContent>
-      <CodeEditorStatus />
+      <CodeEditorStatus items={STATUS} />
     </CodeEditor>
   )
 }
@@ -190,7 +199,7 @@ function Conflicted() {
       <CodeEditorContent aria-label="values.ts">
         <CodeEditorConflicts incoming="feature/b" onCountChange={setCount} />
       </CodeEditorContent>
-      <CodeEditorStatus />
+      <CodeEditorStatus items={STATUS} />
     </CodeEditor>
   )
 }
@@ -216,7 +225,7 @@ function Diff({ view }: { view: "split" | "unified" }) {
         <CodeEditorDiff view={view} aria-label="values.ts">
           <CodeEditorFind />
         </CodeEditorDiff>
-        <CodeEditorStatus />
+        <CodeEditorStatus items={STATUS} />
       </CodeEditor>
     </div>
   )
@@ -292,7 +301,7 @@ function Proposed() {
           />
         )}
       </CodeEditorContent>
-      <CodeEditorStatus />
+      <CodeEditorStatus items={STATUS} />
     </CodeEditor>
   )
 }
@@ -319,7 +328,7 @@ function Assisted() {
         />
         <CodeEditorAsk onAsk={(question) => page.heard.push(question)} />
       </CodeEditorContent>
-      <CodeEditorStatus />
+      <CodeEditorStatus items={STATUS} />
     </CodeEditor>
   )
 }
@@ -362,7 +371,7 @@ function Checked() {
     >
       <CodeEditorContent aria-label="invoices.ts" />
       <CodeEditorProblems />
-      <CodeEditorStatus />
+      <CodeEditorStatus items={STATUS} />
     </CodeEditor>
   )
 }
@@ -519,7 +528,7 @@ function Connected() {
     >
       <CodeEditorContent aria-label={name} />
       <CodeEditorProblems />
-      <CodeEditorStatus />
+      <CodeEditorStatus items={STATUS} />
     </CodeEditor>
   )
 }
@@ -596,6 +605,14 @@ const SCENES: Record<string, () => React.ReactNode> = {
   ),
   auto: () => (
     <CodeEditor defaultValue={CODE} filename="invoices.ts" className="w-xl" />
+  ),
+  mapped: () => (
+    <CodeEditor
+      defaultValue={CODE}
+      filename="invoices.ts"
+      settings={{ minimap: true }}
+      className="h-60 w-xl"
+    />
   ),
 }
 

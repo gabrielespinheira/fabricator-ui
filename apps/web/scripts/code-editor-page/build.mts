@@ -55,9 +55,13 @@ function getRegistryPlugin(
   return {
     name: "registry",
     setup(build) {
-      // The app draws the command menu itself.
+      // The app draws the command menu and the list of languages itself.
       build.onResolve({ filter: /ui\/code-editor-commands$/ }, () => ({
         path: "commands",
+        namespace: "stub",
+      }))
+      build.onResolve({ filter: /ui\/code-editor-language$/ }, () => ({
+        path: "language",
         namespace: "stub",
       }))
       build.onResolve({ filter: /icon-placeholder$/ }, () => ({
@@ -81,6 +85,10 @@ function getRegistryPlugin(
       }))
       build.onLoad({ filter: /^commands$/, namespace: "stub" }, () => ({
         contents: "export default function CommandMenu() { return null }",
+        loader: "tsx",
+      }))
+      build.onLoad({ filter: /^language$/, namespace: "stub" }, () => ({
+        contents: "export function CodeEditorLanguage() { return null }",
         loader: "tsx",
       }))
       build.onLoad({ filter: /^icons$/, namespace: "stub" }, () => ({

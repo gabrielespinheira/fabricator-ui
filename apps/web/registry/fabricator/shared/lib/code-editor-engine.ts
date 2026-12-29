@@ -766,7 +766,11 @@ function createCodeEditorEngine({
   }
 }
 
-export { findFileLanguage, loadLanguage } from "./code-editor-languages"
+export {
+  findFileLanguage,
+  getLanguages,
+  loadLanguage,
+} from "./code-editor-languages"
 export { createCodeDocument } from "./code-document"
 export { createCodeEditorEngine }
 export type {

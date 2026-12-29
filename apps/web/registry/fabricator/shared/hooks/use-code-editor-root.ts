@@ -41,6 +41,7 @@ type CodeEditorRootOptions = {
   defaultValue: string
   onValueChange: ((value: string) => void) | undefined
   language: string | undefined
+  onLanguageChange: ((language: string) => void) | undefined
   filename: string | undefined
   tabSize: number
   settings: CodeEditorSettings | undefined
@@ -169,6 +170,55 @@ function useDocument({
   return document
 }
 
+type LanguagePick = {
+  /** What the app gave the file when it was picked. */
+  given: string
+  name: string
+}
+
+/**
+ * The language each file is read in: what a person picked for it, until the
+ * app gives another, then the app's, then the file name's.
+ */
+function useLanguage(
+  document: CodeDocument | null,
+  language: string | undefined,
+  filename: string | undefined,
+  onLanguageChange: ((language: string) => void) | undefined
+) {
+  const [picks, setPicks] = React.useState<
+    ReadonlyMap<CodeDocument, LanguagePick>
+  >(() => new Map())
+  const given = `${language ?? ""}\n${filename ?? ""}`
+  const latest = React.useRef({ document, given, onLanguageChange })
+  React.useLayoutEffect(() => {
+    latest.current = { document, given, onLanguageChange }
+  })
+  const setLanguage = React.useCallback((name: string) => {
+    const { document: file, given, onLanguageChange } = latest.current
+    if (!file) return
+    setPicks((current) => new Map(current).set(file, { given, name }))
+    onLanguageChange?.(name)
+  }, [])
+  React.useLayoutEffect(() => {
+    if (!document) return
+    // What the app gives later wins, also when it goes back to what it was.
+    setPicks((current) => {
+      const pick = current.get(document)
+      if (!pick || pick.given === given) return current
+      const next = new Map(current)
+      next.delete(document)
+      return next
+    })
+  }, [document, given])
+  const pick = document ? picks.get(document) : undefined
+  const picked = pick?.given === given ? pick.name : undefined
+  return {
+    language: getCodeLanguage(picked ?? language, filename) ?? null,
+    setLanguage,
+  }
+}
+
 function useCodeEditorRoot<Engine>({
   createDocument,
   document: givenDocument,
@@ -176,6 +226,7 @@ function useCodeEditorRoot<Engine>({
   defaultValue,
   onValueChange,
   language: languageProp,
+  onLanguageChange,
   filename: filenameProp,
   tabSize,
   settings: givenSettings,
@@ -204,8 +255,12 @@ function useCodeEditorRoot<Engine>({
     wordWrap?.given === givenSettings?.wordWrap ? wordWrap?.value : undefined
   )
   const filename = filenameProp ?? givenDocument?.filename
-  const language =
-    getCodeLanguage(languageProp ?? givenDocument?.language, filename) ?? null
+  const { language, setLanguage } = useLanguage(
+    document,
+    languageProp ?? givenDocument?.language,
+    filename,
+    onLanguageChange
+  )
   const text = document ? "" : (value ?? defaultValue)
 
   const [store] = React.useState<CodeEditorStore<Engine>>(() => {
@@ -215,6 +270,7 @@ function useCodeEditorRoot<Engine>({
       document: givenDocument ?? null,
       filename,
       languageLabel: getLanguageLabel(language),
+      setLanguage,
       caret: START,
       isFocused: false,
       isReadOnly: readOnly,

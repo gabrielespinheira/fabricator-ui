@@ -38,9 +38,11 @@ import {
   engineLoader,
   useCodeEditor,
   useCodeEditorAnswer,
+  useCodeEditorOptions,
 } from "@/registry/bases/__base__/ui/code-editor-context"
 import { CodeEditorDiff } from "@/registry/bases/__base__/ui/code-editor-diff"
 import { CodeEditorFind } from "@/registry/bases/__base__/ui/code-editor-find"
+import { CodeEditorLanguage } from "@/registry/bases/__base__/ui/code-editor-language"
 import {
   CodeEditorConflicts,
   CodeEditorMark,
@@ -85,6 +87,8 @@ type CodeEditorProps = Omit<
   onValueChange?: (value: string) => void
   /** A language name or alias (`tsx`, `sh`). Read from `filename` when left out. */
   language?: string
+  /** A person picked another in CodeEditorLanguage. It shows with or without this. */
+  onLanguageChange?: (language: string) => void
   filename?: string
   /** The saved code: lines that differ from it are marked in the gutter. */
   original?: string
@@ -148,6 +152,7 @@ function CodeEditor({
   defaultValue = "",
   onValueChange,
   language: languageProp,
+  onLanguageChange,
   filename: filenameProp,
   original,
   diagnostics,
@@ -173,6 +178,7 @@ function CodeEditor({
       defaultValue,
       onValueChange,
       language: languageProp,
+      onLanguageChange,
       filename: filenameProp,
       tabSize,
       settings: givenSettings,
@@ -241,10 +247,16 @@ function CodeEditor({
 /**
  * The code, with its line numbers. Tab and Shift+Tab indent; Escape and then
  * Tab leaves, so the keyboard is never trapped. Children (CodeEditorFind,
- * CodeEditorMinimap, marks) go over or beside the code.
+ * marks) go over the code, and the `minimap` setting puts one beside it.
  */
-function CodeEditorContent(props: CodeEditorContentProps) {
-  return <CodeEditorSurface {...props} />
+function CodeEditorContent({ children, ...props }: CodeEditorContentProps) {
+  const { settings } = useCodeEditorOptions()
+  return (
+    <CodeEditorSurface {...props}>
+      {children}
+      {settings.minimap ? <CodeEditorMinimap /> : null}
+    </CodeEditorSurface>
+  )
 }
 
 // MARK: Commands
@@ -296,32 +308,79 @@ function getCaretLabel({ line, column, selected, count }: CodeCaret) {
   return selected > 0 ? `${place} (${selected} selected)` : place
 }
 
-/** The problems, where the caret is, the indent, the line endings and the language. Children go before them. */
+type CodeEditorStatusItem =
+  "problems" | "caret" | "indent" | "lineEnding" | "language"
+
+const DEFAULT_ITEMS: readonly CodeEditorStatusItem[] = ["language"]
+
+/**
+ * A row under the code: the language, to change it. `items` adds the problem
+ * count, where the caret is, the indent and the line endings, in its order.
+ * Children go at the start, after the count.
+ */
 function CodeEditorStatus({
+  items = DEFAULT_ITEMS,
   className,
   children,
   ...props
-}: React.ComponentProps<"div">) {
-  const { caret, indent, lineEnding, languageLabel } = useCodeEditor()
+}: React.ComponentProps<"div"> & {
+  /** What it shows. Default: `["language"]`. */
+  items?: readonly CodeEditorStatusItem[]
+}) {
   return (
     <div
       data-slot="code-editor-status"
       className={cn("cn-code-editor-status flex items-center", className)}
       {...props}
     >
-      <CodeEditorProblemCount />
+      {items.includes("problems") ? <CodeEditorProblemCount /> : null}
       {children}
-      <span className={cn(statusItemVariants(), "ms-auto")}>
-        {getCaretLabel(caret)}
+      <span className="cn-code-editor-status-items ms-auto flex min-w-0 items-center">
+        {items.map((item) => (
+          <CodeEditorStatusItem key={item} item={item} />
+        ))}
       </span>
-      <span className={statusItemVariants({ isDetail: true })}>
-        {indent === "\t" ? "Tabs" : `Spaces: ${indent.length}`}
-      </span>
-      <span className={statusItemVariants({ isDetail: true })}>
-        {lineEnding === "\r\n" ? "CRLF" : "LF"}
-      </span>
-      <span className={statusItemVariants()}>{languageLabel}</span>
     </div>
+  )
+}
+
+/** Each reads only its own field, so typing renders the caret's alone. */
+function CodeEditorStatusItem({ item }: { item: CodeEditorStatusItem }) {
+  switch (item) {
+    case "caret":
+      return <CaretLabel />
+    case "indent":
+      return <IndentLabel />
+    case "lineEnding":
+      return <LineEndingLabel />
+    case "language":
+      return <CodeEditorLanguage />
+    case "problems":
+      // On its own, at the start.
+      return null
+  }
+}
+
+function CaretLabel() {
+  const { caret } = useCodeEditor()
+  return <span className={statusItemVariants()}>{getCaretLabel(caret)}</span>
+}
+
+function IndentLabel() {
+  const { indent } = useCodeEditor()
+  return (
+    <span className={statusItemVariants({ isDetail: true })}>
+      {indent === "\t" ? "Tabs" : `Spaces: ${indent.length}`}
+    </span>
+  )
+}
+
+function LineEndingLabel() {
+  const { lineEnding } = useCodeEditor()
+  return (
+    <span className={statusItemVariants({ isDetail: true })}>
+      {lineEnding === "\r\n" ? "CRLF" : "LF"}
+    </span>
   )
 }
 
@@ -333,6 +392,7 @@ export {
   CodeEditorContent,
   CodeEditorDiff,
   CodeEditorFind,
+  CodeEditorLanguage,
   CodeEditorMark,
   CodeEditorMinimap,
   CodeEditorProblems,
@@ -351,6 +411,7 @@ export type {
   CodeEditorMenuCommand,
   CodeEditorProps,
   CodeEditorSettings,
+  CodeEditorStatusItem,
   CodeEditorViewState,
   CodeQuestion,
   CodeSuggestionRequest,

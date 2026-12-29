@@ -20,6 +20,7 @@ export const PLAYGROUND_SLUGS: ReadonlyMap<string, number> = new Map([
   ["carousel", 3],
   ["chat-input", 3],
   ["checkbox", 3],
+  ["code-editor", 12],
   ["collapsible", 2],
   ["color-picker", 4],
   ["combobox", 3],

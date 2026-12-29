@@ -59,6 +59,8 @@ type CodeEditorState<Engine> = {
   filename: string | undefined
   /** As a person writes it: "TypeScript". */
   languageLabel: string
+  /** Reads the file in another language, by name, until the app gives it one. */
+  setLanguage: (name: string) => void
   caret: CodeCaret
   isFocused: boolean
   isReadOnly: boolean
