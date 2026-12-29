@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { detourIcons } from "@/registry/bases/__base__/blocks/landing-03/components/detour-icons"
 import {
   DAY,

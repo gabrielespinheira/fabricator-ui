@@ -16,7 +16,6 @@ import {
   askUser,
   type ChatReference,
   defineChatComponent,
-  type JsonSchemaObject,
 } from "@/registry/bases/__base__/lib/chat-component-model"
 import {
   Artifact,

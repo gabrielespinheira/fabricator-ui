@@ -4,11 +4,7 @@
 
 import { type ReactNode } from "react"
 
-import {
-  type CanvasSvgContext,
-  type CanvasSvgTextSize,
-  type CanvasSvgWords,
-} from "./canvas-format"
+import { type CanvasSvgTextSize, type CanvasSvgWords } from "./canvas-format"
 import { type CanvasNodeDefinition } from "./canvas-kit-model"
 import { type CanvasData } from "./canvas-model"
 

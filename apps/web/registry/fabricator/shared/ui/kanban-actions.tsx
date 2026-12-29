@@ -2,7 +2,6 @@
 
 // What can be done to cards, written once as menu data. A card's menu, its
 // context menu and the selection bar all offer the same thing.
-import * as React from "react"
 
 import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
 import {

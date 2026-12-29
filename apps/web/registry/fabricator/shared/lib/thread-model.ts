@@ -314,13 +314,6 @@ type ThreadController = {
 
 const ROOT = ""
 
-const EMPTY_TREE: ThreadTree = {
-  nodes: {},
-  children: {},
-  headId: null,
-  lastViewed: {},
-}
-
 function childrenOf(tree: ThreadTree, id: string | null) {
   return tree.children[id ?? ROOT] ?? []
 }

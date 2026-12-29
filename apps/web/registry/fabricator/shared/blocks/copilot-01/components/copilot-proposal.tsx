@@ -12,10 +12,7 @@ import {
   type CopilotTask,
   describeChange,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-tasks"
-import {
-  defineChatComponent,
-  type JsonSchemaObject,
-} from "@/registry/bases/__base__/lib/chat-component-model"
+import { defineChatComponent } from "@/registry/bases/__base__/lib/chat-component-model"
 import {
   Artifact,
   ArtifactFooter,

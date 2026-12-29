@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { cn } from "cn"
 
 import { MembersAvatar } from "@/registry/bases/__base__/blocks/members-01/components/members-avatar"

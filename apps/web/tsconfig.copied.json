@@ -2,9 +2,11 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "./tsconfig.json",
   // The source people copy into their apps, under the strictest rules an app may
-  // set. A new Vite app sets the first.
+  // set. A new Vite app sets the first three.
   "compilerOptions": {
     "erasableSyntaxOnly": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true,
     "tsBuildInfoFile": "./node_modules/.cache/tsconfig.copied.tsbuildinfo"
   },

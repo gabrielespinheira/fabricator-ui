@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { DetourLogo } from "@/registry/bases/__base__/blocks/landing-03/components/detour-logo"
 import {
   DetourHeading,

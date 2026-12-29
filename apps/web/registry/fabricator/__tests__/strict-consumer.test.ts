@@ -49,8 +49,10 @@ it("typechecks installed sources with the options new apps turn on", () => {
     files: SOURCES.map((source) => path.join(WEB, source)),
     compilerOptions: {
       noUncheckedIndexedAccess: true,
-      // A new Vite app turns this on: no enums, no parameter properties.
+      // A new Vite app turns these on, and its build fails on them.
       erasableSyntaxOnly: true,
+      noUnusedLocals: true,
+      noUnusedParameters: true,
       // The monorepo's base.json emits declarations, so every export's type must
       // be nameable from outside.
       declaration: true,

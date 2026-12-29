@@ -14,7 +14,6 @@ import {
   useKanbanBoardGroups,
 } from "@/registry/bases/__base__/hooks/use-kanban"
 import { useKanbanKeys } from "@/registry/bases/__base__/hooks/use-kanban-keys"
-import type { KanbanLane } from "@/registry/bases/__base__/lib/kanban-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"

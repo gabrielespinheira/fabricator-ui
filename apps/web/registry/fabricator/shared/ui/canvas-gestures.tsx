@@ -12,7 +12,6 @@ import {
   useReactFlowStoreApi,
   useViewportStore,
 } from "@xyflow/react"
-import { cn } from "cn"
 
 import {
   type CanvasController,

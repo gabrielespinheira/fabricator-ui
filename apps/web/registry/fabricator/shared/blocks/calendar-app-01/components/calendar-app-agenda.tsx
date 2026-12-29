@@ -24,10 +24,8 @@ import {
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
   Avatar,
-  AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
-  AvatarImage,
 } from "@/registry/bases/__base__/ui/avatar"
 import {
   type EventCalendarController,

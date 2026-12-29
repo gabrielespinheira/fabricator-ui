@@ -1,10 +1,6 @@
 "use client"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/registry/bases/base/ui/avatar"
+import { Avatar } from "@/registry/bases/base/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -18,10 +18,8 @@ import {
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import {
   Avatar,
-  AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
-  AvatarImage,
 } from "@/registry/bases/__base__/ui/avatar"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import {
