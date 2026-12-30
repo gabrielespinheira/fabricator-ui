@@ -13,6 +13,11 @@ import {
 } from "@/registry/bases/base/lib/property-types"
 import { KanbanGroup } from "@/registry/bases/base/ui/kanban"
 import { getKanbanChoiceItems } from "@/registry/bases/base/ui/kanban-actions"
+import {
+  KanbanNotices,
+  KanbanSelectionBar,
+} from "@/registry/bases/base/ui/kanban-messages"
+import * as toolbar from "@/registry/bases/base/ui/kanban-toolbar"
 
 type Card = Record<string, unknown> & { id: string; title: string }
 
@@ -133,4 +138,9 @@ describe("whether a column is empty", () => {
   it("doesn't trust a filtered page", () => {
     expect(paged({ ...page, total: 0 }, { search: "drag" })).toBe("false")
   })
+})
+
+// 0.14 kept both in this module, and apps import them from it.
+it("exports the board's messages from the toolbar module", () => {
+  expect(toolbar).toMatchObject({ KanbanNotices, KanbanSelectionBar })
 })

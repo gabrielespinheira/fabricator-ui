@@ -1054,3 +1054,8 @@ export {
   KanbanToolbar,
   KanbanViewOptions,
 }
+// They were in this file before they got their own.
+export {
+  KanbanNotices,
+  KanbanSelectionBar,
+} from "@/registry/bases/__base__/ui/kanban-messages"

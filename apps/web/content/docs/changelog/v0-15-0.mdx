@@ -312,7 +312,12 @@ In Event Calendar:
 - **These `data-slot` values are gone:** `code-editor-active-line`, `code-editor-code`, `code-editor-gutter`, `code-editor-line`, `code-editor-lines` and `code-editor-match`. Tint lines with `CodeEditorMark`, and turn line numbers, wrapping and the caret's line on and off with `settings`.
 - **Its coloured words are `<code-token>` elements,** not `<span>`. They keep `data-token`: select `[data-token]`.
 - **`actionsRef.current.document` is `null` until the editor starts,** which waits for it to come near the screen.
-- **`lib/code-editor-model.ts` has other exports.** Gone are `applyCodeEdit`, `CODE_HIGHLIGHT_LIMIT`, `findCodeMatches`, `getCodeCaret`, `getIndentEdit`, `getIndentUnit`, `getNewlineEdit`, `getNextMatch`, `getToggleCommentEdit`, `highlightCodeLines` and `reuseCodeTokens`. Edit through a `CodeDocument`, or run a command through `actionsRef`.
+- **`lib/code-editor-model.ts` has other exports.** Gone are `applyCodeEdit`, `CODE_HIGHLIGHT_LIMIT`, `findCodeMatches`, `getCodeCaret`, `getIndentEdit`, `getIndentUnit`, `getNewlineEdit`, `getNextMatch`, `getToggleCommentEdit`, `highlightCodeLines`, `reuseCodeTokens` and the type `CodeEdit`. The type `CodeSelection` is in `lib/code-editor-types`. Edit through a `CodeDocument`, or run a command through `actionsRef`.
+
+**Helpers behind the components.** If you import one of these directly:
+
+- **`TimelineGrab`,** a type of `hooks/use-timeline-keys`, is gone.
+- **On React Native,** `moveEntry` is in `lib/property-list-model`, not `lib/property-settings`. `getNextSlotRange` and the types `TimelineAction` and `CodeFace` are gone.
 
 ## Fixes
 
