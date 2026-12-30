@@ -1,5 +1,5 @@
 import { createHighlighter } from "shiki"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { findFileLanguage, loadLanguage } from "./code-editor-languages"
 import { createTextMateHighlighter } from "./code-editor-textmate"
@@ -87,6 +87,24 @@ describe("createTextMateHighlighter", () => {
       wide: "string",
     })
     expect(kinds["count"]).not.toBe("string")
+  })
+
+  it("reads a line whole when compiling its grammar used up the time", async () => {
+    const slow = createTextMateHighlighter(() =>
+      createHighlighter({ themes: [], langs: [] })
+    )
+    const reader = await slow.load("svelte")
+    const getNow = Date.now
+    // The first pattern takes a second, as on a busy computer.
+    let looks = 0
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => {
+      looks += 1
+      return getNow() + (looks > 1 ? 1000 : 0)
+    })
+    const { next } = reader.read('<script lang="ts">', reader.start)
+    clock.mockRestore()
+    const { tokens } = reader.read("let count = 0", next)
+    expect(tokens[0]).toMatchObject({ from: 0, to: 3, kind: "keyword" })
   })
 
   it("reads Astro", async () => {

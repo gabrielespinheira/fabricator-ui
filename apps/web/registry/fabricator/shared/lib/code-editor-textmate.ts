@@ -16,6 +16,7 @@ type TextMateGrammar = {
   ) => {
     tokens: { startIndex: number; endIndex: number; scopes: string[] }[]
     ruleStack: unknown
+    stoppedEarly?: boolean
   }
 }
 
@@ -113,11 +114,13 @@ function createTextMateHighlighter(
         isSame: (a, b) => a === b || (isStack(a) && isStack(b) && a.equals(b)),
         read: (line, state) => {
           if (line.length > LINE_LIMIT) return { tokens: [], next: state }
-          const { tokens, ruleStack } = grammar.tokenizeLine(
-            line,
-            state as never,
-            TIME_LIMIT
-          )
+          const readLine = () =>
+            grammar.tokenizeLine(line, state as never, TIME_LIMIT)
+          let result = readLine()
+          // A grammar compiles its patterns as it first meets them, which can
+          // use up the time and leave every later line in the wrong state.
+          if (result.stoppedEarly) result = readLine()
+          const { tokens, ruleStack } = result
           return {
             next: ruleStack,
             tokens: tokens.flatMap(({ startIndex, endIndex, scopes }) =>
