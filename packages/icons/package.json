@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/icons",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Fabricator UI's rounded icon library for React, with Outline, Fill, Duotone and Animated icons, brand marks, file icons and emoji.",
   "keywords": [
     "brand-icons",

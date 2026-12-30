@@ -1,5 +1,52 @@
 # Changelog
 
+## [0.15.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.14.0...fabricator-ui@0.15.0) (2026-12-30)
+
+### Highlights
+
+Start from a whole app. Seven new blocks cover a team's chat, boards, a feed, videos, a code workspace, a sketchpad and a browser, and every block but the landing pages now installs in an Expo app.
+
+Event Calendar, Resource Timeline, Data Table, Properties, Kanban and Record View still work from one line, and now come apart: change a word, a rule, a piece or the whole layout and keep the rest. Code Editor has a new engine and runs on React Native, and Thread covers agents that work for hours.
+
+### ⚠ BREAKING CHANGES
+
+- **Code Editor.** It now runs on CodeMirror 6. Update the whole component, not `code-editor.tsx` alone, and let `add` install its packages. In tests, type into `[data-slot=code-editor-input]` and read its text, because it's no longer a `<textarea>`. Six `data-slot` values and most exports of `lib/code-editor-model.ts` are gone, and `CodeEditorStatus` shows the language alone unless you pass `items`. See the [migration list](https://fabricator.sharphaw.com/docs/changelog/v0-15-0#breaking-changes). ([9249c5e](https://github.com/gabrielespinheira/fabricator-ui/commit/9249c5ea618489ce1e3f09447e318253f7f0fc8e))
+- **Code type.** Code draws in Geist Mono at 15px on a 26px line in every component. `@fab-js/theme/fonts` exports `CODE_FONT_FAMILY` and `CODE_FONT_STACK` in place of `CODE_FAMILIES`, `CODE_FONTSOURCE` and `getCodeFontsourceUrl`. Remove `lineHeight` from Syntax Highlight's `viewport` so it follows the new size. ([b7ebd9f](https://github.com/gabrielespinheira/fabricator-ui/commit/b7ebd9f6e18e339612f5fda98134008c0e932245))
+- **Direct helper imports.** On React Native, `moveEntry` is in `lib/property-list-model`. Three types and one helper that nothing documented are gone. The [migration list](https://fabricator.sharphaw.com/docs/changelog/v0-15-0#breaking-changes) names them. ([51373f0](https://github.com/gabrielespinheira/fabricator-ui/commit/51373f04eeab165d1efdb6e9c9ccb6475a7c4d70))
+
+### Upgrade notes
+
+- **Data Table and Kanban** sort empty values last in both directions. `emptyValues: "first"` brings the old order back.
+- **Data Table** keeps a date without a time on its day in every time zone, and picking one saves `"2026-12-30"`, not an ISO moment. It also draws a column's own `header`, which it ignored before.
+- **Event Calendar** reports `resize`, not `move`, when someone changes an event's length with the keyboard.
+- **App Shell** paints its frame once. If you coloured the sidebar on its own, set `--app-shell-frame` on `AppShell`.
+- **`@fab-js/react`** brings the code font. Remove `@fontsource-variable/geist-mono` or `@fontsource-variable/noto-sans-mono` and its import.
+- **React Native** apps need the three code fonts in `app.json`, `--font-mono` in the stylesheet and a rebuild. Code Editor also needs `react-native-webview`. See [Upgrading code type](https://fabricator.sharphaw.com/docs/changelog/v0-15-0#upgrading-code-type).
+
+### Features
+
+- **Application blocks.** `team-chat-01`, `boards-01`, `social-01`, `video-01`, `ide-01`, `sketch-01` and `browser-01` work from the first install, with sample data to replace. The Blocks page sorts them into Dashboards, Applications and Marketing. ([4600fab](https://github.com/gabrielespinheira/fabricator-ui/commit/4600fab24766bedf9de0e06926b93f0842fab614), [c6296f4](https://github.com/gabrielespinheira/fabricator-ui/commit/c6296f4a4363f41b73c1c32cd426d6802a09736c))
+- **Blocks in Expo apps.** `add`, `create --blocks` and `/create` install them, each as an Expo Router screen laid out for phones and tablets. ([1faa512](https://github.com/gabrielespinheira/fabricator-ui/commit/1faa5121d8c8da419d024bccfea3ef39681d257d), [452e7ed](https://github.com/gabrielespinheira/fabricator-ui/commit/452e7eda3f02f0d73a543df7398ae068fedc57cb))
+- **Commands, labels and language.** One way to turn an action off, change it or add yours, and to replace any word. `FabricatorRoot` takes a `locale` that dates, numbers and the pickers follow. ([40881f3](https://github.com/gabrielespinheira/fabricator-ui/commit/40881f3d3a42c19cbb0c89665636963af61472cb))
+- **Event Calendar and Resource Timeline.** Bring your own form, headers, menus and layout, and drag items in from outside by pointer or keyboard. ([70431c9](https://github.com/gabrielespinheira/fabricator-ui/commit/70431c9124e8a3cc62d0a126ed75dd8e484320c7))
+- **Data Table.** Group rows, light the open one, build columns from properties, or draw a complete table with `<DataTable data columns />`. ([a6550a6](https://github.com/gabrielespinheira/fabricator-ui/commit/a6550a6282f8a86bc6100245924909e69852622a))
+- **Kanban.** Archive with Undo, sort by several properties, go back through 50 changes and take your server's ids. ([343f91f](https://github.com/gabrielespinheira/fabricator-ui/commit/343f91ffeedd9fd38409c82e46a44ca02b754de5))
+- **Record View.** Resize the side panel, show how a title's save went and put properties beside the content. ([a303a81](https://github.com/gabrielespinheira/fabricator-ui/commit/a303a817a5cd095933096d31a08238b44646fa50))
+- **Filter Builder and Properties.** People build conditions that match all or any, with groups, and sort by several properties. Properties waits for your server and limits what people can create. ([c5d63e8](https://github.com/gabrielespinheira/fabricator-ui/commit/c5d63e89d80a0670ebf9c1adf0031a03cec97d68))
+- **Code Editor.** Folding, several carets, diffs, merge conflicts, diagnostics and an agent's changes to keep or undo, in over a hundred languages with a menu to change them. ([9249c5e](https://github.com/gabrielespinheira/fabricator-ui/commit/9249c5ea618489ce1e3f09447e318253f7f0fc8e), [975f3d8](https://github.com/gabrielespinheira/fabricator-ui/commit/975f3d8c027158f9e6ca2523dc4965575561d48f))
+- **Thread and Chat Input.** Add your own message actions, answer several questions at once, draw a tool's results your way and keep a draft until your server has it. ([3eea901](https://github.com/gabrielespinheira/fabricator-ui/commit/3eea9019b9d3005efc8e6429dd411eaa31ce9615))
+- **Canvas Whiteboard.** `createWhiteboardKit({ look: "sketch" })` draws a board by hand, on the canvas and in exports. ([5a47794](https://github.com/gabrielespinheira/fabricator-ui/commit/5a477946c168a409935f786b52bccf62399553b4))
+- **Emoji Picker and Media Grid.** Two new components, on the web and React Native. ([6686258](https://github.com/gabrielespinheira/fabricator-ui/commit/66862589eefc2bfdeab3f0ba26817fa6519520d6))
+
+### Bug Fixes
+
+- Code Editor keeps a file's Windows line endings, and `@fab-js/react` looks right in an app without Tailwind. ([759379f](https://github.com/gabrielespinheira/fabricator-ui/commit/759379fbd68de7228a7a7b203c4b48b5b832b36c))
+- Code Editor starts as it comes near the screen, and long files open and scroll with less work. ([18c672a](https://github.com/gabrielespinheira/fabricator-ui/commit/18c672a87537d67ccbfdb6b8402655760a61cdcc))
+- Classes kept in a condition or a constant reach installed copies, so Text cuts off at `lines` and Input OTP has its gaps. ([2cb2ce4](https://github.com/gabrielespinheira/fabricator-ui/commit/2cb2ce4be12b73227d89b5249a00f4bc1cc0699b))
+- Copied components and blocks build in a new Vite app, whose type rules refused their unused imports. ([eae67fd](https://github.com/gabrielespinheira/fabricator-ui/commit/eae67fdbbfe30c7f4b8f3739b640c77f1aec87b8))
+- App Shell keeps its scroll and "skip to content" when one page opens over another. ([fe3a0fc](https://github.com/gabrielespinheira/fabricator-ui/commit/fe3a0fc314a89946ca723c1e2f9a543d3afa245d))
+- A new Kanban card's title stays above the keyboard on React Native. ([b80bb3a](https://github.com/gabrielespinheira/fabricator-ui/commit/b80bb3a8e0d92a249245c944ba6d36ddb3aa1fd8))
+
 ## [0.14.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.13.1...fabricator-ui@0.14.0) (2026-12-28)
 
 ### Highlights
