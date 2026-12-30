@@ -38,14 +38,38 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/registry/bases/__base__/ui/empty"
-import { Kanban, KanbanBoard } from "@/registry/bases/__base__/ui/kanban"
+import {
+  Kanban,
+  KanbanBoard,
+  type KanbanCommands,
+  type KanbanOptions,
+} from "@/registry/bases/__base__/ui/kanban"
 import { PropertyIconProvider } from "@/registry/bases/__base__/ui/properties"
 import { type RecordViewMode } from "@/registry/bases/__base__/ui/record-view"
 
 // For a team that plans and ships from one board: the board is the page, edge
 // to edge, under one row that says what it shows. Each project keeps its saved
 // views in the sidebar, and a ticket opens beside a board that stays live.
-// Toasts report a new ticket: mount your Toaster once in the app's layout.
+// Toasts report what happens to tickets: mount your Toaster once in the app's
+// layout.
+
+// Tickets are archived, or deleted for good from the same menu. Both have an
+// Undo in the app's own toasts, which every message of the board goes to.
+const COMMANDS = { archive: true } satisfies KanbanCommands<BoardTicket>
+const showNotice: KanbanOptions<BoardTicket>["onNotice"] = ({
+  message,
+  status,
+  action,
+  isQuiet,
+}) => {
+  if (!isQuiet)
+    notifyBoard(
+      message,
+      action && { label: action.label, onSelect: action.run },
+      { isFailed: status === "failed" }
+    )
+  return false
+}
 
 const ICONS = { comments: boardIcons.comments }
 const LOADING: KanbanPage<BoardTicket> = {
@@ -159,6 +183,8 @@ function Board() {
           }
           onCardsChange={(change) => updateTickets(change.apply)}
           onColumnsChange={state.setColumns}
+          commands={COMMANDS}
+          onNotice={showNotice}
           view={view}
           onViewChange={state.setView}
         >

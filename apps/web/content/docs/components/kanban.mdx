@@ -73,28 +73,44 @@ columns={[
 ]}
 ```
 
-- `color` is a palette name (`red`, `orange`, `yellow`, `green`, `teal`, `cyan`, `blue`, `indigo`, `purple`, `pink`, `gray`), a role, or any CSS colour.
+- `color` is a palette name (`red`, `orange`, `yellow`, `green`, `teal`, `cyan`, `blue`, `indigo`, `purple`, `pink`, `gray`), a role, or any CSS colour. `colors` on the board limits the ones people pick from.
 - `icon` is a built-in glyph: `status-backlog`, `status-todo`, `status-started`, `status-progress`, `status-review`, `status-done` or `status-canceled`.
 - `limit` shows the count as "2/3". `limitMode="block"` refuses a drop over it and says why.
-- `onColumnsChange` lets people add, rename, recolour, limit, move and delete columns. A double click on a column's name renames it in place.
+- `onColumnsChange` lets people add, rename, recolour, limit, move and delete columns. A double click on a column's name renames it in place. A column is deleted once it holds no cards; on a board that loads in pages, once its first page is in and nothing filters the view. To delete one with cards, [say where they go](/docs/advanced/kanban/commands#deleting-a-column-with-cards).
 - `view.colorColumns` tints each column with its colour.
 - `hasHeaderAdd` puts an add button in each header, which adds at the top. Without it, New card under the cards adds at the end.
 
 With two or more single-choice properties, the toolbar offers to group by another one.
 
+Cards sort by `view.sort`, first to last: Then by in the sort menu adds the next one, for cards that tie. Those without a value go last both ways, and `emptyValues="first"` brings them to the top.
+
+To search, filter and sort on a server, pass `manual`, read the view from `onViewChange` and hand back the cards in their order.
+
 ## Cards
 
-A card places each property by its type: the ID and people on top, then the title, then tags, with dates, progress and counts at the end. `view.visibleProperties` chooses which show; people change it under View, or with Show on card in a property's settings. `getHref` makes the title a link, and `renderCard` replaces the content.
+A card places each property by its type: the ID and people on top, then the title, then tags, with dates, progress and counts at the end. `view.visibleProperties` chooses which show; people change it under View, or with Show on card in a property's settings. `getHref` makes the title a link. `duplicateItem` adds Duplicate to a card's menu: it returns the copy, under an id of its own.
+
+`renderCardParts` lays out the parts of a card, with yours among them. The title still opens the card from anywhere on it:
+
+```tsx
+<Kanban
+  {...options}
+  renderCardParts={(deal) => (
+    <>
+      <KanbanCardBadges />
+      <KanbanCardTitle />
+      <KanbanCardDetails />
+      <KanbanCardFooter>{formatPrice(deal.value)}</KanbanCardFooter>
+    </>
+  )}
+/>
+```
+
+`renderCard` replaces everything inside, and `KanbanBoard` still opens, drags and selects it.
 
 A card is covered by the first picture of a `files` property. `view.cover` names the property, or is `null` for none, and `view.coverFit` is `fill` or `fit`; people change both under View. A property that is off the cards doesn't cover them. `getCover` overrides it per card.
 
-`getCardActions` and `getColumnActions` add your items to the menus:
-
-```tsx
-getCardActions={(item) => [
-  { id: "link", label: "Copy link", onSelect: () => copyLink(item) },
-]}
-```
+What a card's menu offers is a list of [commands](/docs/advanced/kanban/commands), shared with the keys, a drag and the bar over picked cards. `getCardActions` and `getColumnActions` add items to one menu only.
 
 To offer Show on card from a record, pass the controller's `isOnCard` and `setOnCard` to its [Properties](./properties):
 
@@ -110,7 +126,32 @@ Pass `openId` to mark the card shown in a [Record View](./record-view), and wrap
 
 ## Saving
 
-`onCardsChange` receives one change at a time, with a `reason`, the card IDs and `apply`, which returns the new list. Return a promise to save to a server: the board shows the change at once, keeps later edits to the same card in order, and drops the change with a Retry if the promise rejects.
+`onCardsChange` receives one change at a time, with a `reason`, the card IDs and `apply`, which returns the new list. Return a promise to save to a server: the board shows the change at once, keeps later edits to the same card in order, and drops the change with a Retry if the promise rejects. The message stays until someone retries or dismisses it, and several wait in order. The controller has them all in `failures`.
+
+A change also says what it did, so a save doesn't have to compare lists:
+
+| Field       | Description                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| `reason`    | `move`, `create`, `edit`, `duplicate`, `archive`, `delete` or `undo`                                |
+| `items`     | The cards as the change leaves them, or as they were for one that takes them away                   |
+| `edits`     | For an edit, a row per card: `cardId`, `propertyId`, the `previous` value and the new `value`       |
+| `placement` | Where the cards landed: the column, the lane and the neighbours; `placements` when each has its own |
+| `undoes`    | For an undo, the `id` and `reason` of the change it takes back                                      |
+
+A new card shows at once under the id `createItem` gave it. When the server picks its own, return it as `ids`, and the board takes it: the card keeps its place and its selection, and an edit made meanwhile waits for it.
+
+```tsx
+onCardsChange={async (change) => {
+  if (change.reason !== "create") return save(change)
+  const [draft] = change.items ?? []
+  const card = await api.cards.create(draft, change.placement)
+  return { ids: { [draft.id]: card.id } }
+}}
+```
+
+`setId` writes the id on a card that keeps it somewhere other than `item.id`. If the server turns a new card down, the card leaves, and Retry sends it again.
+
+⌘Z goes back through the last 50 changes. The message for a deleted or archived card has its own Undo, whatever came after it.
 
 A move names its neighbours (`afterId`, `beforeId`) instead of an index, so it holds on a filtered or half-loaded column. `canMove` enforces a rule and can return the reason. `moveTo` writes a move when a column is more than a property's value.
 
@@ -128,30 +169,91 @@ Supply `load({ columnId, cursor, limit, signal })` and return `{ items, nextCurs
 
 Reactive sources can pass a `ReadonlyMap<string, KanbanPage<Item>>` as `pages` and handle `onLoadMore` and `onRetry`. Publish updated items from the save callback before it resolves.
 
-## Composition
+## Make it yours
+
+What the board does by itself is a default. Each step below changes more and keeps everything before it.
+
+| To change            | Use                                                                        | You keep                                      |
+| -------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
+| A word or a language | `labels`, `locale`                                                         | Everything                                    |
+| What happens         | [`commands`](/docs/advanced/kanban/commands)                               | The look, the keys and the drag               |
+| One piece            | `renderCardParts`, `renderCard`, `renderColumnHeader`, `renderEmptyColumn` | Every other piece                             |
+| The layout           | `KanbanRoot` around the parts you want                                     | Drag, keys, selection, saving and loading     |
+| The whole interface  | [`useKanban`](/docs/advanced/kanban/controller)                            | Grouping, moves, saving, undo and the filters |
+
+This workshop's board uses the first four. Its bikes are collected instead of deleted, a call is a command with a key, a card ends in its price, a column says what it will bring in, and deleting one asks where its bikes go.
+
+<ComponentPreview
+  name="kanban-repairs"
+  type="frame"
+  fit={584}
+  previewClassName="p-5"
+  wide
+/>
+
+### The parts
+
+`KanbanRoot` holds the state, the keys and what a screen reader hears, and draws nothing. `Kanban` is that root around these parts, so this is where to start a layout of yours:
+
+<ComponentPreview
+  name="kanban-composed"
+  type="frame"
+  fit={488}
+  previewClassName="p-5"
+  wide
+/>
+
+| Part                 | Draws                                                                                                                                                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KanbanToolbar`      | One line that adapts to its own width: `title` and the filter first, then search, grouping, sorting and view options, and its children last. [Its controls](/docs/advanced/kanban/toolbar) work alone too |
+| `KanbanBoard`        | The columns, their cards and everything a hand or a key does to them                                                                                                                                      |
+| `KanbanColumnHeader` | A column's first line: `KanbanColumnTitle`, `KanbanColumnCount`, `KanbanColumnHint` and `KanbanColumnActions`                                                                                             |
+| `KanbanCardTitle`    | What a card is called, and the button or link that opens it, with `KanbanCardBadges`, `KanbanCardDetails` and `KanbanCardFooter` around it                                                                |
+| `KanbanColumnEmpty`  | What a column without cards says                                                                                                                                                                          |
+| `KanbanFloats`       | Holds `KanbanNotices` and `KanbanSelectionBar` over the foot of the board. [Place them](/docs/advanced/kanban/feedback) anywhere else, or show the messages yourself                                      |
+
+A component of yours reads what is around it: `useKanbanContext<Deal>()` the board, `useKanbanColumn<Deal>()` the column and `useKanbanCard<Deal>()` the card. A part outside the root takes `board`.
+
+With children as a function, `Kanban` gives you the controller and keeps its messages and its selection bar:
 
 ```tsx
 <Kanban {...options}>
   {(board) => (
     <>
-      <KanbanToolbar board={board} title="Storefront">
-        <Button size="sm" onClick={addCard}>
-          New card
-        </Button>
-      </KanbanToolbar>
-      <KanbanBoard board={board} onOpenCard={openCard} />
+      <KanbanToolbar title="Storefront" />
+      <KanbanBoard onOpenCard={openCard} />
+      <p>{board.selectedIds.size} selected</p>
     </>
   )}
 </Kanban>
 ```
 
-`KanbanToolbar` is one compact line. `title` and the filter sit at the start, search, grouping, sorting and view options at the end, and its children last. It answers to its own width: labels go first, the filter becomes a count, search becomes a button, and the filter and view options open in a drawer.
+### Defaults
 
-`KanbanSearch`, `KanbanFilter`, `KanbanGroup`, `KanbanSort` and `KanbanViewOptions` are its parts. Each takes the controller, so you can lay them out yourself. `useKanban` returns the same controller with no interface.
+| By default                                            | To change it                                                                              |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Every word is English                                 | `labels`, or [the root's](/docs/foundations/language)                                     |
+| A press on a card opens it, once there's `onOpenCard` | The `open` command                                                                        |
+| Cards move by a drag, the menu and the keys           | The `move` command: `false`, or `canRun` for some cards; `canMove` for a rule of the data |
+| A sorted board refuses reordering                     | `canRun` on `move`                                                                        |
+| New card writes the title in the column               | `onAddCard`, or the `add-card` command                                                    |
+| A new card keeps the id you gave it                   | Return `{ ids }` from the save                                                            |
+| Cards can't be duplicated                             | `duplicateItem`                                                                           |
+| Delete takes cards off, with Undo                     | The `delete` command, or `canDelete` for some cards                                       |
+| There is no Archive                                   | `commands={{ archive: true }}`                                                            |
+| A column is deleted only when it's empty              | The `delete-column` command                                                               |
+| Columns take any palette colour                       | `colors`                                                                                  |
+| Cards without a value sort last, both ways            | `emptyValues`                                                                             |
+| The board searches, filters and sorts                 | `manual`                                                                                  |
+| Messages leave after six seconds, and failures stay   | `duration` on `KanbanNotices`, or `onNotice` to show them yourself                        |
+| Messages and the selection bar float over the foot    | `bottomInset` for room under them, or `KanbanRoot` and place them                         |
+| A card shows its badges, title and details            | `renderCardParts`, or `renderCard`                                                        |
+| A column's header has its mark, name, count and menu  | `renderColumnHeader`                                                                      |
+| An empty column says so when it has no add button     | `renderEmptyColumn`                                                                       |
 
 ## Accessibility
 
-Every drag has a path through the card's menu, and moves are announced with the card, its column and its position. These keys work while a card has focus:
+Every drag has a path through the card's menu, and moves are announced with the card, its column and its position. These keys work while a card has focus, and ⌘Z and / anywhere on the board. Each belongs to a [command](/docs/advanced/kanban/commands), which can take another key:
 
 | Key               | Action                  |
 | ----------------- | ----------------------- |
@@ -160,6 +262,7 @@ Every drag has a path through the card's menu, and moves are announced with the 
 | ⌥⇧ and an arrow   | Move the card           |
 | C                 | New card in this column |
 | X                 | Select                  |
+| ⌘D                | Duplicate               |
 | ⌘A                | Select the column       |
 | Delete            | Delete, with Undo       |
 | ⌘Z                | Undo                    |

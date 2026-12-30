@@ -1,4 +1,5 @@
 import { type KanbanPlacement } from "@/registry/bases/__base__/lib/kanban-model"
+import { type PropertyFormat } from "@/registry/bases/__base__/lib/property-labels"
 import {
   formatPropertyValue,
   getOptionFilter,
@@ -159,33 +160,33 @@ export function recordChanges(
 /** What a change did, to follow the name of who made it. */
 export function describeChange(
   { propertyId, from, to }: BoardChange,
-  properties: readonly PropertyDefinition[]
+  properties: readonly PropertyDefinition[],
+  format?: PropertyFormat
 ) {
   const property = properties.find(({ id }) => id === propertyId)
   if (!property) return "changed this ticket"
+  const write = (value: unknown) =>
+    formatPropertyValue(property, value, undefined, format)
   const name = property.name.toLowerCase()
   if (isBlank(to))
     return propertyId === "assignee"
       ? "removed the assignee"
       : `cleared the ${name}`
-  const value = [to]
-    .flat()
-    .map((entry) => formatPropertyValue(property, entry))
-    .join(", ")
+  const value = [to].flat().map(write).join(", ")
   if (propertyId === "status")
-    return `moved this from ${formatPropertyValue(property, from)} to ${value}`
+    return `moved this from ${write(from)} to ${value}`
   if (propertyId === "assignee") return `assigned this to ${value}`
   return `set the ${name} to ${value}`
 }
 
 /** How long ago something happened, or the day once a week has passed. */
-export function formatTicketTime(at: number, now: number) {
+export function formatTicketTime(at: number, now: number, locale = "en") {
   const elapsed = now - at
   if (elapsed < MINUTE) return "Just now"
   if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)}m ago`
   if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)}h ago`
   if (elapsed < 7 * DAY) return `${Math.floor(elapsed / DAY)}d ago`
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
   }).format(at)

@@ -24,13 +24,32 @@ type KanbanPlacement = {
   isEndLoaded: boolean
 }
 
+type KanbanChangeReason =
+  "move" | "create" | "edit" | "duplicate" | "archive" | "delete" | "undo"
+
+/** One property of one card, as it was and as it is now. */
+type KanbanEdit = {
+  cardId: string
+  propertyId: string
+  previous: unknown
+  value: unknown
+}
+
 type KanbanChange<Item> = {
   id: string
-  reason:
-    "move" | "create" | "edit" | "duplicate" | "archive" | "delete" | "undo"
+  reason: KanbanChangeReason
   cardIds: readonly string[]
   placement?: KanbanPlacement
   placements?: readonly { id: string; placement: KanbanPlacement }[]
+  /**
+   * The cards it's about, as it leaves them: a new one, a moved one, one that
+   * came back. A deleted or an archived one is as it last was.
+   */
+  items?: readonly Item[]
+  /** What an edit wrote, card by card. An undo of one has them turned round. */
+  edits?: readonly KanbanEdit[]
+  /** What an undo takes back. */
+  undoes?: { id: string; reason: KanbanChangeReason }
   apply: (items: readonly Item[]) => Item[]
 }
 
@@ -237,9 +256,9 @@ function getKanbanId(item: unknown): string {
   return value
 }
 
-function getKanbanTitle(item: unknown): string {
+function getKanbanTitle(item: unknown, untitled = "Untitled"): string {
   const value: unknown = readKanbanField(item, "title")
-  return typeof value === "string" && value.trim() ? value : "Untitled"
+  return typeof value === "string" && value.trim() ? value : untitled
 }
 
 function getKanbanDropIndex(centers: readonly number[], pointer: number) {
@@ -476,9 +495,12 @@ export {
   renameKanbanColumn,
   showKanbanField,
   unassignedColumn,
+  unknownColumn,
   type KanbanCardBox,
   type KanbanChange,
+  type KanbanChangeReason,
   type KanbanColumn,
+  type KanbanEdit,
   type KanbanLane,
   type KanbanLoader,
   type KanbanPage,
