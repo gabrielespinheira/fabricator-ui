@@ -8,10 +8,14 @@ import {
   getAttachmentKind,
   getAttachmentLabel,
 } from "@/registry/fabricator/shared/lib/attachment-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
+import {
+  MEDIA_GRID_LABELS,
+  type MediaGridLabels,
+} from "@/registry/fabricator/shared/lib/media-grid-labels"
 import {
   getMediaGridCount,
   getMediaGridFile,
-  getMediaGridItemLabel,
   getMediaGridRatio,
   MEDIA_GRID_MAX,
 } from "@/registry/fabricator/shared/lib/media-grid-model"
@@ -37,6 +41,7 @@ const MediaGridTileContext = React.createContext({
   total: 1,
   shown: 1,
   maxHeight: 512,
+  labels: MEDIA_GRID_LABELS,
 })
 
 /** Tells a tile its place. Memoized, so only a tile whose place changed draws. */
@@ -45,13 +50,14 @@ function MediaGridTile({
   total,
   shown,
   maxHeight,
+  labels,
   children,
 }: React.ContextType<typeof MediaGridTileContext> & {
   children: React.ReactNode
 }) {
   const place = React.useMemo(
-    () => ({ index, total, shown, maxHeight }),
-    [index, total, shown, maxHeight]
+    () => ({ index, total, shown, maxHeight, labels }),
+    [index, total, shown, maxHeight, labels]
   )
   return <MediaGridTileContext value={place}>{children}</MediaGridTileContext>
 }
@@ -66,6 +72,8 @@ type MediaGridProps = React.ComponentProps<typeof View> & {
    * `AttachmentPreview`, or for tiles that don't open.
    */
   preview?: boolean
+  /** Its words, over the ones set at the root. */
+  labels?: Partial<MediaGridLabels>
 }
 
 function MediaGrid({
@@ -73,9 +81,11 @@ function MediaGrid({
   max = MEDIA_GRID_MAX,
   maxHeight = 512,
   preview = true,
+  labels: ownLabels,
   children,
   ...props
 }: MediaGridProps) {
+  const labels = useLabels(MEDIA_GRID_LABELS, ownLabels)
   const items = React.Children.toArray(children)
   const total = items.length
   const { shown } = getMediaGridCount(total, max)
@@ -87,6 +97,7 @@ function MediaGrid({
       total={total}
       shown={shown}
       maxHeight={maxHeight}
+      labels={labels}
     >
       {tile}
     </MediaGridTile>
@@ -94,7 +105,7 @@ function MediaGrid({
   const [first, second, third, fourth] = tiles
   const grid = (
     <View
-      accessibilityLabel={total > 1 ? "Photos and videos" : undefined}
+      accessibilityLabel={total > 1 ? labels.group : undefined}
       data-slot="media-grid"
       data-single={shown === 1}
       className={cn(
@@ -164,7 +175,8 @@ function MediaGridItem({
   children,
   ...props
 }: MediaGridItemProps) {
-  const { index, total, shown, maxHeight } = React.use(MediaGridTileContext)
+  const { index, total, shown, maxHeight, labels } =
+    React.use(MediaGridTileContext)
   const file = getMediaGridFile(source)
   // The rest aren't drawn, but they're pages of the preview.
   if (index >= shown)
@@ -216,7 +228,7 @@ function MediaGridItem({
         </View>
       ) : null}
       <MediaGridTrigger
-        aria-label={getMediaGridItemLabel({ label, index, total, more })}
+        aria-label={labels.open(label, { at: index + 1, total, more })}
       />
       {isBusy ? (
         <View
@@ -225,14 +237,18 @@ function MediaGridItem({
           className="cn-media-grid-progress absolute inset-0 z-10 items-center justify-center"
         >
           <Spinner
-            aria-label={`${state === "processing" ? "Processing" : "Uploading"} ${label}`}
+            aria-label={
+              state === "processing"
+                ? labels.processing(label)
+                : labels.uploading(label)
+            }
           />
         </View>
       ) : null}
       {children}
       {onRemove && !isBusy ? (
         <AttachmentRemove
-          aria-label={`Remove ${label}`}
+          aria-label={labels.remove(label)}
           onPress={onRemove}
           className="cn-media-grid-remove"
         />
@@ -318,8 +334,10 @@ function MediaGridPicture({
 }
 
 export {
+  MEDIA_GRID_LABELS,
   MediaGrid,
   MediaGridItem,
   type MediaGridItemProps,
+  type MediaGridLabels,
   type MediaGridProps,
 }

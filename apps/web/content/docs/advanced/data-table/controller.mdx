@@ -3,7 +3,7 @@ title: "useDataTable"
 description: "Connect stable row identities, typed columns, and a local or remote data source to every table part."
 ---
 
-`useDataTable` returns the TanStack table instance consumed by the Fabricator parts. Import the hook from `@/hooks/use-data-table` and the visual parts from `@/components/ui/data-table`. Every visual part should receive the same instance.
+`useDataTable` returns the TanStack table instance consumed by the Fabricator parts. Import the hook from `@/hooks/use-data-table` and the visual parts from `@/components/ui/data-table`. `DataTable` takes the same options and calls the hook for you; call it yourself when something outside the table needs the state, or when the table is made of [parts](./parts).
 
 ## Local data
 
@@ -20,10 +20,42 @@ export function Deals({ deals }: { deals: Deal[] }) {
 
   return (
     <DataTable table={table}>
-      <DataTableContent table={table} />
+      <DataTableContent />
     </DataTable>
   )
 }
 ```
 
 Define `columns` outside the render or memoize them when they depend on props. A stable row ID lets selection and edits survive a reorder. For remote data use `load` instead of `data`. Apply the supplied sort, search and filters before slicing the requested window, and pass the abort signal through to your fetch. Supply `paginate: true` when you want numbered pages.
+
+## With an interface of your own
+
+The hook doesn't need our table. It sorts, filters, groups, loads and selects, and `runCommand` changes all of it with [the same rules](./commands):
+
+```tsx
+function DealCards({ deals }: { deals: Deal[] }) {
+  const table = useDataTable({
+    data: deals,
+    columns,
+    getRowId: (deal) => deal.id,
+  })
+  return (
+    <>
+      <DataTableSearch table={table} label="Search deals" />
+      {table.getRowModel().rows.map((row) => (
+        <DealCard
+          key={row.id}
+          deal={row.original}
+          isSelected={row.getIsSelected()}
+          onSelect={() =>
+            table.runCommand("select", {
+              rows: [row],
+              value: !row.getIsSelected(),
+            })
+          }
+        />
+      ))}
+    </>
+  )
+}
+```

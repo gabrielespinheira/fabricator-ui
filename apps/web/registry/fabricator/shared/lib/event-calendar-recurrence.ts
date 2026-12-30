@@ -1111,7 +1111,21 @@ type RecurrencePreset = { label: string; value: string | undefined }
 /** Google Calendar's repeat menu for an event starting at `start`. */
 function getRecurrencePresets(
   start: Date,
-  options: { locale?: string; timeZone?: string } = {}
+  {
+    describe = describeRecurrence,
+    once = "Does not repeat",
+    ...options
+  }: {
+    locale?: string
+    timeZone?: string
+    /** Puts a rule into words; English when unset. */
+    describe?: (
+      rule: RecurrenceRule,
+      options: { start?: Date; locale?: string; timeZone?: string }
+    ) => string
+    /** The first item, for an event that happens once. */
+    once?: string
+  } = {}
 ): RecurrencePreset[] {
   const zoned = toZoned(start, options.timeZone)
   const weekday = toEventCalendarWeekday(zoned.getDay())
@@ -1128,9 +1142,9 @@ function getRecurrencePresets(
     },
   ]
   return [
-    { label: "Does not repeat", value: undefined },
+    { label: once, value: undefined },
     ...presetRules.map((rule) => ({
-      label: describeRecurrence(rule, { ...options, start }),
+      label: describe(rule, { ...options, start }),
       value: formatRule(rule),
     })),
   ]

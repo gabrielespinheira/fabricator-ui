@@ -9,8 +9,8 @@ description: "Add bulk actions to the rows selected by the checkbox column."
 const columns = [createDataTableSelectColumn<Deal>(), ...dealColumns]
 
 <DataTable table={table}>
-  <DataTableContent table={table}>
-    <DataTableSelectionBar table={table}>
+  <DataTableContent>
+    <DataTableSelectionBar>
       <Button onClick={() => archiveDeals(Object.keys(table.state.rowSelection))}>
         Archive selected deals
       </Button>
@@ -20,3 +20,5 @@ const columns = [createDataTableSelectColumn<Deal>(), ...dealColumns]
 ```
 
 Use stable record IDs with `getRowId` and send those IDs to the bulk action. With server paging, selected IDs can outlive their loaded rows. Disable the action while saving and clear the selection after a successful save.
+
+An action that also belongs in a row's menu is better as a [command](./commands) with `surfaces: ["row-menu", "selection-bar"]`: the bar shows it before its children, and it gets the picked rows as `rows`.

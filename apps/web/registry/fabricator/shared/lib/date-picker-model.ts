@@ -51,6 +51,24 @@ const RELATIVE_WORDS: Record<DateGranularity, Record<string, number>> = {
   year: { "last year": -1, "this year": 0, "next year": 1 },
 }
 
+/** How far a typed word is, in English and in the field's language. */
+function getRelativeOffset(
+  text: string,
+  granularity: DateGranularity,
+  locale: Locale | undefined
+) {
+  const word = text.toLowerCase()
+  const offset = RELATIVE_WORDS[granularity][word]
+  // Hermes may have no RelativeTimeFormat.
+  const hasRelativeWords = typeof Intl.RelativeTimeFormat === "function"
+  if (offset !== undefined || !locale || !hasRelativeWords) return offset
+  const format = new Intl.RelativeTimeFormat(locale.code, { numeric: "auto" })
+  return [-1, 0, 1].find(
+    (amount) =>
+      format.format(amount, granularity).toLocaleLowerCase(locale.code) === word
+  )
+}
+
 // A page of the grid: a year of months, or twelve years.
 const GRID_PAGE_SIZE = 12
 
@@ -209,7 +227,7 @@ function parseDateText(
 ) {
   const normalized = text.trim().replace(/\s+/g, " ")
   if (!normalized) return undefined
-  const offset = RELATIVE_WORDS[granularity][normalized.toLowerCase()]
+  const offset = getRelativeOffset(normalized, granularity, locale)
   if (offset !== undefined) {
     return moveDateCell(referenceDate, offset, granularity)
   }
@@ -297,14 +315,12 @@ function getDateGridOptions(
       value,
       label: formatWithPattern(
         value,
-        granularity === "month" ? "MMM" : "yyyy",
-        {
-          locale,
-        }
+        granularity === "month" ? "LLL" : "yyyy",
+        { locale }
       ),
       fullLabel: formatWithPattern(
         value,
-        granularity === "month" ? "MMMM yyyy" : "yyyy",
+        granularity === "month" ? "LLLL yyyy" : "yyyy",
         { locale }
       ),
       isDisabled: !isDateInRange(value, { minDate, maxDate, granularity }),

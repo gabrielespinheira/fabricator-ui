@@ -7,8 +7,11 @@
 import * as React from "react"
 
 import { useDelayedSave } from "@/registry/bases/__base__/hooks/use-delayed-save"
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
+import { getLocaleDateFormat } from "@/registry/bases/__base__/lib/date-locale"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { DEFAULT_LOCALE } from "@/registry/bases/__base__/lib/locale"
 import {
   formatPhoneDigits,
   getPhoneCaret,
@@ -23,7 +26,6 @@ import {
 } from "@/registry/bases/__base__/lib/phone-model"
 import {
   formatDuration,
-  getChoiceGroups,
   getNumberControl,
   getNumberRatio,
   getPhoneOptions,
@@ -32,6 +34,7 @@ import {
   isChoiceProperty,
   isMultiProperty,
   isPropertyOverdue,
+  normalizePropertyValue,
   parsePropertyDay,
   parsePropertyInput,
   readPropertyKeys,
@@ -42,7 +45,9 @@ import {
 } from "@/registry/bases/__base__/lib/property-model"
 import {
   getPropertySwatches,
+  getPropertyType,
   type PropertyDefinition,
+  type PropertyTypeMap,
   readNumberSetting,
   readSwitchSetting,
   readTextSetting,
@@ -60,15 +65,14 @@ import {
   ControlPopover,
   ControlRangeCalendar,
   ControlSwitch,
+  ControlValuePopover,
+  useValuePopover,
 } from "@/registry/bases/__base__/ui/property-controls"
 import {
   type PropertyFilesAdd,
   PropertyFilesEditor,
 } from "@/registry/bases/__base__/ui/property-files"
-import {
-  PropertyAvatar,
-  PropertyMark,
-} from "@/registry/bases/__base__/ui/property-icons"
+import { getPropertyChoices } from "@/registry/bases/__base__/ui/property-icons"
 import {
   PropertyMeter,
   PropertyValue,
@@ -92,19 +96,51 @@ type PropertyEditorProps = {
   validate?: (property: PropertyDefinition, value: unknown) => string | null
   /** Opens the property's options for editing, from the end of its picker. */
   onOptionsEdit?: (property: PropertyDefinition) => void
+  /** An editor of your own, or ours with more around it. */
+  children?: React.ReactNode
 }
 
-type PropertyFieldProps = Omit<PropertyEditorProps, "onValueChange"> & {
+type PropertyEditorController = Pick<
+  PropertyEditorProps,
+  "onOptionCreate" | "onFilesAdd" | "onOptionsEdit"
+> & {
+  /** With its type's settings in place. */
+  property: PropertyDefinition
+  /** As it is saved. */
+  value: unknown
+  /**
+   * Checks a value, saves it and says under the field when either fails.
+   * Whether it was kept.
+   */
+  save: (value: unknown) => boolean
+  /** Why the last value wasn't kept, or didn't save. */
+  error: string | null
+  /** The id of that message, for the field's `aria-describedby`. */
   errorId: string | undefined
-  /** Whether the value was kept. */
-  onSave: (value: unknown) => boolean
 }
 
-function PropertyEditor({ property: source, ...props }: PropertyEditorProps) {
+const PropertyEditorContext =
+  React.createContext<PropertyEditorController | null>(null)
+
+/** The value being edited, and the way to save it, for an editor of your own. */
+function usePropertyEditor(): PropertyEditorController {
+  const editor = React.use(PropertyEditorContext)
+  if (!editor) throw new Error("This part belongs inside a `PropertyEditor`.")
+  return editor
+}
+
+function PropertyEditor({
+  property: source,
+  value,
+  onValueChange,
+  validate,
+  children,
+  ...options
+}: PropertyEditorProps) {
   const types = usePropertyTypes()
+  const format = usePropertyFormat()
   const id = React.useId()
   const property = resolveProperty(source)
-  const { value, onValueChange, validate } = props
   const [error, setError] = React.useState<string | null>(null)
   const definition = types.get(property.type)
   if (property.isReadOnly || definition?.isReadOnly)
@@ -114,122 +150,167 @@ function PropertyEditor({ property: source, ...props }: PropertyEditorProps) {
       </span>
     )
 
-  function save(next: unknown) {
+  function save(edited: unknown) {
+    const next =
+      edited === undefined
+        ? undefined
+        : normalizePropertyValue(property, edited, value, types)
     const problem =
       next === undefined
-        ? `Enter a valid ${property.name.toLowerCase()}.`
-        : (validatePropertyValue(property, next, types) ??
+        ? format.labels.invalid(property.name)
+        : (validatePropertyValue(property, next, types, format) ??
           validate?.(property, next) ??
           null)
     setError(problem)
     if (problem) return false
     const saving = onValueChange(next)
-    if (saving)
+    // An app's handler may return anything, such as what a setter gives back.
+    if (saving instanceof Promise)
       saving.catch((failure: unknown) =>
         setError(
-          failure instanceof Error ? failure.message : "Couldn’t save this."
+          failure instanceof Error ? failure.message : format.labels.saveFailed
         )
       )
     return true
   }
-  const field: PropertyFieldProps = {
-    ...props,
+  const editor: PropertyEditorController = {
+    ...options,
     property,
+    value,
+    save,
+    error,
     errorId: error ? id : undefined,
-    onSave: save,
   }
   return (
-    <div data-slot="properties-editor" className="flex min-w-0 flex-col">
-      {definition?.renderEditor ? (
-        definition.renderEditor({ property, value, onValueChange: save })
-      ) : (
-        <PropertyField {...field} />
-      )}
-      {error && (
-        <p id={id} role="alert" className="cn-properties-error">
-          {error}
-        </p>
-      )}
-    </div>
+    <PropertyEditorContext value={editor}>
+      <div data-slot="properties-editor" className="flex min-w-0 flex-col">
+        {children ?? <PropertyField />}
+        {error && (
+          <p id={id} role="alert" className="cn-properties-error">
+            {error}
+          </p>
+        )}
+      </div>
+    </PropertyEditorContext>
   )
 }
 
-function PropertyField(props: PropertyFieldProps) {
-  const { property, value, onSave } = props
-  if (isChoiceProperty(property, usePropertyTypes()))
-    return <PropertyChoiceEditor {...props} />
+/** A day with its time is typed or picked; a range is picked on a calendar. */
+function isMomentField(property: PropertyDefinition) {
+  return (
+    readSwitchSetting(property, "hasTime") &&
+    !readSwitchSetting(property, "hasRange")
+  )
+}
+
+/**
+ * What a property's editor opens: a list, a calendar, a color picker, or
+ * nothing, when it is a field of its own.
+ */
+function getPropertyPanelLayout(
+  property: PropertyDefinition,
+  types?: PropertyTypeMap
+) {
+  if (getPropertyType(property.type, types).renderEditor) return "field"
+  if (isChoiceProperty(property, types)) return "picker"
+  if (property.type === "date" && !isMomentField(property)) return "calendar"
+  return property.type === "color" ? "color" : "field"
+}
+
+/** The editor of the property's own type. */
+function PropertyField() {
+  const { property, value, save } = usePropertyEditor()
+  const types = usePropertyTypes()
+  const renderEditor = types.get(property.type)?.renderEditor
+  if (renderEditor)
+    return renderEditor({ property, value, onValueChange: save })
+  if (isChoiceProperty(property, types)) return <PropertyChoiceEditor />
   switch (property.type) {
     case "date":
-      return readSwitchSetting(property, "hasTime") &&
-        !readSwitchSetting(property, "hasRange") ? (
-        <PropertyDateTimeEditor {...props} />
+      return isMomentField(property) ? (
+        <PropertyDateTimeEditor />
       ) : (
-        <PropertyDateEditor {...props} />
+        <PropertyDateEditor />
       )
     case "date-time":
-      return <PropertyDateTimeEditor {...props} />
+      return <PropertyDateTimeEditor />
     case "time":
-      return <PropertyTimeEditor {...props} />
+      return <PropertyTimeEditor />
     case "phone":
-      return <PropertyPhoneEditor {...props} />
+      return <PropertyPhoneEditor />
     case "number":
     case "money":
-      return <PropertyNumberEditor {...props} />
+      return <PropertyNumberEditor />
     case "color":
-      return <PropertyColorEditor {...props} />
+      return <PropertyColorEditor />
     case "files":
-      return (
-        <PropertyFilesEditor
-          property={property}
-          value={value}
-          onValueChange={onSave}
-          onFilesAdd={props.onFilesAdd}
-        />
-      )
+      return <PropertyFileEditor />
     case "checkbox":
-    case "switch": {
-      const Control =
-        property.type === "switch" ||
-        readTextSetting(property, "display") === "switch"
-          ? ControlSwitch
-          : ControlCheckbox
-      return (
-        <span className="cn-properties-inset flex">
-          <Control
-            label={property.name}
-            checked={value === true}
-            onCheckedChange={onSave}
-          />
-        </span>
-      )
-    }
+    case "switch":
+      return <PropertyToggleEditor />
     case "rating":
-      return (
-        <span className="cn-properties-inset flex">
-          <Rating
-            size="sm"
-            max={readNumberSetting(property, "steps")}
-            aria-label={property.name}
-            value={typeof value === "number" ? value : 0}
-            onValueCommitted={(score) => onSave(score || null)}
-          />
-        </span>
-      )
+      return <PropertyRatingEditor />
     default:
-      return (
-        <PropertyTextEditor
-          key={`${getInputText(value)}/${JSON.stringify(property.settings ?? {})}`}
-          {...props}
-        />
-      )
+      return <PropertyTextEditor />
   }
+}
+
+/** Files and pictures: added, previewed, reordered and removed. */
+function PropertyFileEditor() {
+  const { property, value, save, onFilesAdd } = usePropertyEditor()
+  return (
+    <PropertyFilesEditor
+      property={property}
+      value={value}
+      onValueChange={save}
+      onFilesAdd={onFilesAdd}
+    />
+  )
+}
+
+/** Yes or no, as a checkbox or a switch. */
+function PropertyToggleEditor() {
+  const { property, value, save } = usePropertyEditor()
+  const Control =
+    property.type === "switch" ||
+    readTextSetting(property, "display") === "switch"
+      ? ControlSwitch
+      : ControlCheckbox
+  return (
+    <span className="cn-properties-inset flex">
+      <Control
+        label={property.name}
+        checked={value === true}
+        onCheckedChange={save}
+      />
+    </span>
+  )
+}
+
+/** A score out of the property's own steps. */
+function PropertyRatingEditor() {
+  const { property, value, save } = usePropertyEditor()
+  return (
+    <span className="cn-properties-inset flex">
+      <Rating
+        size="sm"
+        max={readNumberSetting(property, "steps")}
+        aria-label={property.name}
+        value={typeof value === "number" ? value : 0}
+        onValueCommitted={(score) => save(score || null)}
+      />
+    </span>
+  )
 }
 
 /** The value as its own button, with its property's name for screen readers. */
 function PropertyTriggerText({
   property,
   value,
-}: Pick<PropertyFieldProps, "property" | "value">) {
+}: {
+  property: PropertyDefinition
+  value: unknown
+}) {
   return (
     <>
       <span className="sr-only">{property.name}: </span>
@@ -238,14 +319,16 @@ function PropertyTriggerText({
   )
 }
 
-function PropertyChoiceEditor({
-  property,
-  value,
-  onSave,
-  onOptionCreate,
-  onOptionsEdit,
-}: PropertyFieldProps) {
-  const [open, setOpen] = React.useState(false)
+function PropertyChoiceEditor() {
+  const {
+    property,
+    value,
+    save: onSave,
+    onOptionCreate,
+    onOptionsEdit,
+  } = usePropertyEditor()
+  const { labels } = usePropertyFormat()
+  const [open, setOpen] = useValuePopover()
   const selected = readPropertyKeys(value)
   const isMultiple = isMultiProperty(property)
   const canCreate =
@@ -255,21 +338,18 @@ function PropertyChoiceEditor({
       setOpen(false)
   }
   return (
-    <ControlPopover
+    <ControlValuePopover
       label={property.name}
-      triggerLabel={null}
       open={open}
       onOpenChange={setOpen}
-      isRaised
-      className="cn-properties-trigger"
       layout="picker"
       trigger={<PropertyTriggerText property={property} value={value} />}
     >
       <ControlOptions
         label={property.name}
-        placeholder={`Search ${property.name.toLowerCase()}…`}
+        placeholder={labels.searchIn(property.name)}
         selected={selected}
-        options={getChoices(property, selected)}
+        options={getPropertyChoices(property, selected, labels)}
         onSelect={select}
         onCreate={
           canCreate
@@ -279,7 +359,7 @@ function PropertyChoiceEditor({
         action={
           onOptionsEdit
             ? {
-                label: "Edit options",
+                label: labels.editOptions,
                 icon: (
                   <IconPlaceholder
                     lucide="Settings2Icon"
@@ -297,27 +377,7 @@ function PropertyChoiceEditor({
             : undefined
         }
       />
-    </ControlPopover>
-  )
-}
-
-/** The options a picker offers: archived ones only where a value still uses them. */
-function getChoices(property: PropertyDefinition, selected: readonly string[]) {
-  const offered = (property.options ?? []).filter(
-    ({ value, isArchived }) => !isArchived || selected.includes(value)
-  )
-  return getChoiceGroups(offered).flatMap(({ name, options }) =>
-    options.map((option) => ({
-      value: option.value,
-      label: option.label,
-      group: name ?? undefined,
-      icon:
-        property.type === "person" ? (
-          <PropertyAvatar person={option} />
-        ) : (
-          <PropertyMark mark={option} />
-        ),
-    }))
+    </ControlValuePopover>
   )
 }
 
@@ -330,8 +390,10 @@ function withTime(day: Date, time: string | undefined) {
   return time ? `${toPropertyDay(day)}T${time}` : toPropertyDay(day)
 }
 
-function PropertyDateEditor({ property, value, onSave }: PropertyFieldProps) {
-  const [open, setOpen] = React.useState(false)
+function PropertyDateEditor() {
+  const { property, value, save: onSave } = usePropertyEditor()
+  const { labels } = usePropertyFormat()
+  const [open, setOpen] = useValuePopover()
   const date = toPropertyDate(value)
   const start = date && parsePropertyDay(date.start)
   const end = date?.end ? parsePropertyDay(date.end) : null
@@ -356,13 +418,10 @@ function PropertyDateEditor({ property, value, onSave }: PropertyFieldProps) {
   }
 
   return (
-    <ControlPopover
+    <ControlValuePopover
       label={property.name}
-      triggerLabel={null}
       open={open}
       onOpenChange={setOpen}
-      isRaised
-      className="cn-properties-trigger"
       layout="calendar"
       trigger={<PropertyTriggerText property={property} value={value} />}
     >
@@ -385,7 +444,7 @@ function PropertyDateEditor({ property, value, onSave }: PropertyFieldProps) {
       {hasTime && start && (
         <div className="cn-properties-times flex items-center">
           <TimeInput
-            aria-label={`${property.name} time`}
+            aria-label={labels.time(property.name)}
             hourCycle={hourCycle}
             value={startTime ?? ""}
             onValueChange={(time) =>
@@ -394,7 +453,7 @@ function PropertyDateEditor({ property, value, onSave }: PropertyFieldProps) {
           />
           {hasRange && end && (
             <TimeInput
-              aria-label={`${property.name} end time`}
+              aria-label={labels.endTime(property.name)}
               hourCycle={hourCycle}
               value={endTime ?? ""}
               onValueChange={(time) =>
@@ -416,19 +475,32 @@ function PropertyDateEditor({ property, value, onSave }: PropertyFieldProps) {
               if (onSave(null)) setOpen(false)
             }}
           >
-            Clear
+            {labels.clear}
           </Button>
         </div>
       )}
-    </ControlPopover>
+    </ControlValuePopover>
   )
 }
 
-const dateFormats: Record<string, string> = {
+const datePatterns: Record<string, string> = {
   short: "MMM d",
   long: "MMMM d, yyyy",
   numeric: "M/d/yyyy",
-  iso: "yyyy-MM-dd",
+}
+
+const dateShapes: Record<string, Intl.DateTimeFormatOptions> = {
+  short: { month: "short", day: "numeric" },
+  long: { dateStyle: "long" },
+  numeric: { dateStyle: "short" },
+}
+
+/** How the field writes and reads its date, in the reader's order. */
+function getDatePattern(name: string, locale: string) {
+  if (name === "iso") return "yyyy-MM-dd"
+  return locale === DEFAULT_LOCALE
+    ? (datePatterns[name] ?? "MMM d, yyyy")
+    : getLocaleDateFormat(locale, dateShapes[name] ?? "day")
 }
 
 function readHourCycle(property: PropertyDefinition) {
@@ -437,12 +509,9 @@ function readHourCycle(property: PropertyDefinition) {
 }
 
 /** A day and its time, in the Date Picker's date and time mode. */
-function PropertyDateTimeEditor({
-  property,
-  value,
-  errorId,
-  onSave,
-}: PropertyFieldProps) {
+function PropertyDateTimeEditor() {
+  const { property, value, errorId, save: onSave } = usePropertyEditor()
+  const { labels, locale } = usePropertyFormat()
   const now = useToday()
   const id = React.useId()
   const date = toPropertyDate(value)
@@ -464,10 +533,8 @@ function PropertyDateTimeEditor({
         aria-labelledby={`${id}-name ${id}`}
         aria-invalid={errorId ? true : undefined}
         aria-describedby={errorId}
-        placeholder="Empty"
-        format={
-          dateFormats[readTextSetting(property, "dateFormat")] ?? "MMM d, yyyy"
-        }
+        placeholder={labels.empty}
+        format={getDatePattern(readTextSetting(property, "dateFormat"), locale)}
         hourCycle={readHourCycle(property)}
         value={day ?? undefined}
         onValueChange={(next) =>
@@ -483,12 +550,9 @@ function PropertyDateTimeEditor({
 }
 
 /** A time of day, typed or picked from the Time Input's wheel. */
-function PropertyTimeEditor({
-  property,
-  value,
-  errorId,
-  onSave,
-}: PropertyFieldProps) {
+function PropertyTimeEditor() {
+  const { property, value, errorId, save: onSave } = usePropertyEditor()
+  const { labels } = usePropertyFormat()
   const saved = typeof value === "string" ? value : ""
   return (
     <TimeInput
@@ -496,7 +560,7 @@ function PropertyTimeEditor({
       aria-label={property.name}
       aria-invalid={errorId ? true : undefined}
       aria-describedby={errorId}
-      placeholder="Empty"
+      placeholder={labels.empty}
       data-escape="undo"
       hourCycle={readHourCycle(property)}
       step={readNumberSetting(property, "step")}
@@ -513,12 +577,9 @@ function PropertyTimeEditor({
  * and the number is grouped the country's way as it is typed. It is saved as
  * E.164 on Enter or on leaving the field.
  */
-function PropertyPhoneEditor({
-  property,
-  value,
-  errorId,
-  onSave,
-}: PropertyFieldProps) {
+function PropertyPhoneEditor() {
+  const { property, value, errorId, save: onSave } = usePropertyEditor()
+  const { labels } = usePropertyFormat()
   const stored = readPhoneField(value, getPhoneOptions(property).defaultCountry)
   const [country, setCountry] = React.useState(stored.country)
   const [text, setText] = React.useState(stored.text)
@@ -567,7 +628,7 @@ function PropertyPhoneEditor({
 
   const label = country
     ? `${country.name}, +${country.dial}`
-    : "Another country"
+    : labels.anotherCountry
 
   return (
     <div
@@ -576,8 +637,8 @@ function PropertyPhoneEditor({
       className="cn-properties-phone relative flex min-w-0 items-center"
     >
       <ControlPopover
-        label="Country"
-        triggerLabel={`Country: ${label}`}
+        label={labels.country}
+        triggerLabel={labels.countryIs(label)}
         open={open}
         onOpenChange={setOpen}
         isRaised
@@ -593,8 +654,8 @@ function PropertyPhoneEditor({
         }
       >
         <ControlOptions
-          label="Country"
-          placeholder="Search countries…"
+          label={labels.country}
+          placeholder={labels.searchCountries}
           selected={[country?.code ?? "other"]}
           options={[
             ...[...PHONE_COUNTRIES]
@@ -612,7 +673,7 @@ function PropertyPhoneEditor({
               })),
             {
               value: "other",
-              label: "Another country",
+              label: labels.anotherCountry,
               detail: "+",
               icon: (
                 <span aria-hidden="true" className="cn-properties-flag">
@@ -704,8 +765,10 @@ function PropertyPhoneEditor({
 }
 
 /** A color, picked anywhere or from the ones the property offers. */
-function PropertyColorEditor({ property, value, onSave }: PropertyFieldProps) {
-  const [open, setOpen] = React.useState(false)
+function PropertyColorEditor() {
+  const { property, value, save: onSave } = usePropertyEditor()
+  const { labels } = usePropertyFormat()
+  const [open, setOpen] = useValuePopover()
   const saved = typeof value === "string" && value ? value : null
   const [draft, setDraft] = React.useState(saved)
   const [seen, setSeen] = React.useState(saved)
@@ -715,16 +778,13 @@ function PropertyColorEditor({ property, value, onSave }: PropertyFieldProps) {
   }
   const { cancel, flush, schedule } = useDelayedSave(onSave)
   return (
-    <ControlPopover
+    <ControlValuePopover
       label={property.name}
-      triggerLabel={null}
       open={open}
       onOpenChange={(next) => {
         if (!next) flush()
         setOpen(next)
       }}
-      isRaised
-      className="cn-properties-trigger"
       layout="color"
       trigger={<PropertyTriggerText property={property} value={draft} />}
     >
@@ -749,21 +809,17 @@ function PropertyColorEditor({ property, value, onSave }: PropertyFieldProps) {
               setOpen(false)
             }}
           >
-            Clear
+            {labels.clear}
           </Button>
         )}
       </div>
-    </ControlPopover>
+    </ControlValuePopover>
   )
 }
 
 /** A number with its steppers. A run of steps is one save. */
-function PropertyNumberEditor({
-  property,
-  value,
-  errorId,
-  onSave,
-}: PropertyFieldProps) {
+function PropertyNumberEditor() {
+  const { property, value, errorId, save: onSave } = usePropertyEditor()
   const saved = typeof value === "number" ? value : null
   const [draft, setDraft] = React.useState(saved)
   const [seen, setSeen] = React.useState(saved)
@@ -773,10 +829,14 @@ function PropertyNumberEditor({
     setSeen(saved)
     setDraft(saved)
   }
-  const { cancel, schedule } = useDelayedSave(onSave)
+  const { cancel, flush, schedule } = useDelayedSave(onSave)
 
   return (
     <div
+      onBlur={(event) => {
+        // Leaving the field ends the run of steps.
+        if (!event.currentTarget.contains(event.relatedTarget)) flush()
+      }}
       data-negative={
         (property.type === "money" && draft !== null && draft < 0) || undefined
       }
@@ -821,17 +881,22 @@ function getInputText(value: unknown) {
     : ""
 }
 
-function PropertyTextEditor({
-  property,
-  value,
-  errorId,
-  onSave,
-}: PropertyFieldProps) {
+/** Text, a number of minutes, an address or a link, typed in place. */
+function PropertyTextEditor() {
+  const { property, value } = usePropertyEditor()
+  // Its text is the field's own, so a new value starts it over.
+  const settings = JSON.stringify(property.settings ?? {})
+  return <PropertyTextField key={`${getInputText(value)}/${settings}`} />
+}
+
+function PropertyTextField() {
+  const { property, value, errorId, save: onSave } = usePropertyEditor()
+  const format = usePropertyFormat()
   const types = usePropertyTypes()
   const raw = getInputText(value)
   const text =
     property.type === "duration" && typeof value === "number"
-      ? formatDuration(value)
+      ? formatDuration(value, format)
       : raw
   const link = getPropertyLink(property.type, value)
   const isEscaping = React.useRef(false)
@@ -852,7 +917,7 @@ function PropertyTextEditor({
     "aria-describedby": errorId,
     "data-escape": "undo",
     defaultValue: text,
-    placeholder: "Empty",
+    placeholder: format.labels.empty,
     onKeyDown: (
       event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
@@ -907,10 +972,13 @@ function PropertyTextEditor({
 function PropertyOpenLink({
   property,
   link,
+  className,
 }: {
   property: PropertyDefinition
   link: string
+  className?: string
 }) {
+  const { labels } = usePropertyFormat()
   const isCall = link.startsWith("tel:")
   return (
     <a
@@ -918,12 +986,10 @@ function PropertyOpenLink({
       target={/^https?:/.test(link) ? "_blank" : undefined}
       rel="noreferrer"
       aria-label={
-        isCall
-          ? `Call ${property.name.toLowerCase()}`
-          : `Open ${property.name.toLowerCase()}`
+        isCall ? labels.call(property.name) : labels.open(property.name)
       }
       data-slot="properties-open"
-      className="cn-properties-open absolute inset-y-0 my-auto"
+      className={className ?? "cn-properties-open absolute inset-y-0 my-auto"}
     >
       {isCall ? (
         <IconPlaceholder
@@ -946,4 +1012,24 @@ function PropertyOpenLink({
   )
 }
 
-export { getChoices, PropertyEditor, type PropertyEditorProps }
+export {
+  getPropertyChoices as getChoices,
+  getPropertyPanelLayout,
+  PropertyChoiceEditor,
+  PropertyColorEditor,
+  PropertyDateEditor,
+  PropertyDateTimeEditor,
+  PropertyEditor,
+  PropertyField,
+  PropertyFileEditor,
+  PropertyNumberEditor,
+  PropertyOpenLink,
+  PropertyPhoneEditor,
+  PropertyRatingEditor,
+  PropertyTextEditor,
+  PropertyTimeEditor,
+  PropertyToggleEditor,
+  usePropertyEditor,
+  type PropertyEditorController,
+  type PropertyEditorProps,
+}

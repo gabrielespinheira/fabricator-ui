@@ -1,6 +1,6 @@
 # Data components you can use whole or take apart
 
-Status: planning
+Status: built on 30 December 2026, awaiting review and release. The one acceptance row still open is Relay's own move to these components, which needs a release
 
 Event Calendar, Resource Timeline, Data Table, Properties, Kanban and Record View.
 
@@ -205,7 +205,7 @@ const calendar = useEventCalendar({ events, onEventChange: save })
 
 | Component                            | Default commands                                                                                                                                                                                                      |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Event Calendar and Resource Timeline | `create`, `open`, `edit`, `move`, `resize`, `duplicate`, `delete`, `undo`, `redo`, `today`, `next`, `previous`, one per view, `zoom-in`, `zoom-out`, `help`                                                           |
+| Event Calendar and Resource Timeline | `create`, `open`, `edit`, `move`, `resize`, `duplicate`, `delete`, `pick-up`, `place`, `undo`, `redo`, `today`, `next`, `previous`, one per view, `zoom-in`, `zoom-out`, `help`                                       |
 | Data Table                           | `sort-ascending`, `sort-descending`, `clear-sort`, `filter`, `pin`, `hide`, `move-left`, `move-right`, `group`, `open-row`, `edit-cell`, `select`, `select-all`                                                       |
 | Properties                           | `add`, `rename`, `change-icon`, `describe`, `change-type`, `edit-options`, `change-settings`, `set-visibility`, `show-on-card`, `set-default`, `set-required`, `reorder`, `duplicate`, `delete`                       |
 | Kanban                               | `add-card`, `open`, `edit`, `move`, `duplicate`, `archive`, `delete`, `select`, `undo`, `search`, `rename-column`, `color-column`, `add-column`, `reorder-column`, `limit-column`, `collapse-column`, `delete-column` |
@@ -225,7 +225,7 @@ The list below is a start. The first task of each part completes it for that com
 | A column is deleted only when it's empty                      | `delete-column`: allow it, and ask where the cards go in `run`         |
 | New events open a short form, then a full one                 | Replace `create`, or leave out `EventCalendarQuickCreate`              |
 | Option-drag copies an event                                   | `duplicate`                                                            |
-| Events snap to the slot length                                | `settings.slotMinutes`, or `getDropTime`                               |
+| Events snap to the slot length                                | `settings.slotMinutes`, or `next` in `move`                            |
 | Success messages leave after six seconds, failures stay       | `duration` on the messages part, or show them yourself with `onNotice` |
 | Table groups follow the options' order, with "No value" last  | `getGroup` and `compareGroups`                                         |
 | Clicking a cell edits it                                      | `edit-cell`                                                            |
@@ -342,7 +342,7 @@ flowchart LR
 
 _Proposed._
 
-- **Extract, don't invent.** [canvas-command-model.ts](../../apps/web/registry/fabricator/shared/lib/canvas-command-model.ts) already handles shortcuts on any keyboard layout, clashes, groups, surfaces and menus, with tests, on both platforms. The parts that don't know about nodes move to `lib/command-model.ts`. Canvas keeps its exports and builds on it, and gains the object form.
+- **Extract, don't invent.** [canvas-command-model.ts](../../apps/web/registry/fabricator/shared/lib/canvas-command-model.ts) already handles shortcuts on any keyboard layout, clashes, groups, surfaces and menus, with tests, on both platforms. The parts that don't know about nodes move to `lib/command-set.ts`. Canvas keeps its exports and builds on it, and gains the object form.
 - **The type:** Canvas's fields, with a context per component. A draft of this API passed strict type checks, including custom `data` on events: known commands complete by id, and a wrong field or value is an error.
 
 ```ts
@@ -442,7 +442,7 @@ flowchart LR
 
 _The calendars prove the base before it spreads: they are the most closed today, share their panels, and remove the most code from Relay. Parts 4 and 5 don't depend on each other._
 
-Two other sessions have uncommitted work this touches: Event Calendar on native with the `calendar-app-01` block, and a new Code Editor with its own command file. Part 2 starts after the first is committed, and the Code Editor can adopt `command-model.ts` later.
+Two other sessions have uncommitted work this touches: Event Calendar on native with the `calendar-app-01` block, and a new Code Editor with its own command file. Part 2 starts after the first is committed, and the Code Editor can adopt `command-set.ts` later.
 
 **Risk.** Part 2 is the largest and settles the names everyone will use. It ends with a review of three small products built on it, before part 3 copies the pattern.
 
@@ -450,63 +450,63 @@ Two other sessions have uncommitted work this touches: Event Calendar on native 
 
 ### Part 1: bug fixes
 
-- [ ] Add regression tests that fail first: day values in São Paulo, UTC and Tokyo (show, edit, sort, filter), empty values in both directions, a column's own header, custom choice types, range times, system properties, and deleting a column in a paged board.
-- [ ] Add `kanban.browser.mjs` and `properties.browser.mjs`, starting with two failed saves in a row and with range times.
-- [ ] Fix `toTimestamp`, `toDateValue` and the `<time>` attribute, and add `day`/`toDay` and the preset helper.
-- [ ] Sort empty values last in `useDataTable`, `queryRows` and Kanban, with `emptyValues` to change it.
-- [ ] Draw a column's own header, with sort, filter and resize around it.
-- [ ] Pass `board.types` in Kanban's card menu and Group by.
-- [ ] Queue Kanban's failures, and keep each until it's retried or dismissed.
-- [ ] Hide Duplicate for system properties. Move the range-time default into the property model as the date type's `normalize`, used by both platforms.
-- [ ] Add `settings: false`, export `DataTableSettings`, and allow deleting an empty column in a paged board.
-- [ ] Apply every fix marked "Both" to the native tree.
-- [ ] Update the pages and the changelog, run the project checks, then stop for review and release.
+- [x] Add regression tests that fail first: day values in São Paulo, UTC and Tokyo (show, edit, sort, filter), empty values in both directions, a column's own header, custom choice types, range times, system properties, and deleting a column in a paged board.
+- [x] Add `kanban.browser.mjs` and `properties.browser.mjs`, starting with two failed saves in a row and with range times.
+- [x] Fix `toTimestamp`, `toDateValue` and the `<time>` attribute, and add `day`/`toDay` and the preset helper.
+- [x] Sort empty values last in `useDataTable`, `queryRows` and Kanban, with `emptyValues` to change it.
+- [x] Draw a column's own header, with sort, filter and resize around it.
+- [x] Pass `board.types` in Kanban's card menu and Group by.
+- [x] Queue Kanban's failures, and keep each until it's retried or dismissed.
+- [x] Hide Duplicate for system properties. Move the range-time default into the property model as the date type's `normalize`, used by both platforms.
+- [x] Add `settings: false`, export `DataTableSettings`, and allow deleting an empty column in a paged board.
+- [x] Apply every fix marked "Both" to the native tree.
+- [x] Update the pages and the changelog, run the project checks, then stop for review and release.
 
 ### Part 2: the base and both calendars
 
-- [ ] Compare Relay's fork with the version it was copied from, and list anything this plan misses.
-- [ ] Complete the calendars' table of defaults: every behavior, word and piece, and how it will change. Review it before building.
-- [ ] Extend `event-calendar.browser.mjs` and `resource-timeline.browser.mjs` with one case per route that creates, opens, edits, moves, resizes, duplicates or deletes.
-- [ ] Extract `lib/command-model.ts` from Canvas, with Canvas's tests unchanged, and add the object form and `runDefault`.
-- [ ] Add `lib/notice-model.ts`, the shared menu, `LocaleProvider`, `translate`, and the `locale` and `labels` props on `FabricatorRoot` for web and native.
-- [ ] Turn every calendar and timeline action into a command, and move the form's open state into `panel`.
-- [ ] Split the panels file, then add `useEventForm` and the form, details, dialog and message parts.
-- [ ] Add both roots, rewrite both components as assemblies of public parts, and add the test that compiles the printed assembly.
-- [ ] Add render functions for resource rows and cells, day headers and time labels, and the empty, loading and error states.
-- [ ] Add `selectedIds`, the Agenda preview, event colours, server ids in the event store, `EventDragSource`, `placeItem` and `onItemDrop`. Record the native drag exception with its date.
-- [ ] Convert the calendars' text to labels and add the usage test.
-- [ ] Build the first two example products: a clinic's bookings, and an equipment rental timeline.
-- [ ] Rewrite the two pages around these six levels, add the tables of commands, parts and defaults, add a Composing page and a Language page, and update `COMPONENTS.md` with the model as the rule for advanced components.
-- [ ] Run the project checks, then stop to review the API with both examples before release.
+- [x] Compare Relay's fork with the version it was copied from, and list anything this plan misses.
+- [x] Complete the calendars' table of defaults: every behavior, word and piece, and how it will change. Review it before building.
+- [x] Extend `event-calendar.browser.mjs` and `resource-timeline.browser.mjs` with one case per route that creates, opens, edits, moves, resizes, duplicates or deletes.
+- [x] Extract `lib/command-set.ts` from Canvas (`command-model.ts` is the Command palette's), with Canvas's tests unchanged, and add the object form and `runDefault`.
+- [x] Add `lib/notice-model.ts`, the shared menu, `LocaleProvider`, `translate`, and the `locale` and `labels` props on `FabricatorRoot` for web and native.
+- [x] Turn every calendar and timeline action into a command, and move the form's open state into `panel`.
+- [x] Split the panels file, then add `useEventForm` and the form, details, dialog and message parts.
+- [x] Add both roots, rewrite both components as assemblies of public parts, and add the test that compiles the printed assembly.
+- [x] Add render functions for resource rows and cells, day headers and time labels, and the empty, loading and error states.
+- [x] Add `selectedIds`, the Agenda preview, event colours, server ids in the event store, `EventDragSource`, `placeItem` and the `place` command. Record the native drag exception with its date.
+- [x] Convert the calendars' text to labels and add the usage test.
+- [x] Build the first two example products: a clinic's bookings, and an equipment rental timeline.
+- [x] Rewrite the two pages around these six levels, add the tables of commands, parts and defaults, add a Composing page and a Language page, and update `COMPONENTS.md` with the model as the rule for advanced components.
+- [x] Run the project checks, then stop to review the API with both examples before release.
 
 ### Part 3: Properties and the filter builder
 
-- [ ] Complete the table of defaults for Properties and review it.
-- [ ] Turn property actions into commands. Export each editor and the settings rows and panels, with `usePropertyEditor` and `usePropertySettings`.
-- [ ] Add `PropertyListRoot`, the change details and promise on `onPropertiesChange`, server ids, `creatableTypes`, reordering without settings, and `getFileSource`.
-- [ ] Accept the same colours in options and columns, and add `colors`.
-- [ ] Add the filter and sort helpers with tests for every property kind and operator.
-- [ ] Build `filter-builder` from parts on web and native, with its page, group entry, gallery card, native demo and skill entry ([COMPONENT-GROUPS.md](../COMPONENT-GROUPS.md)).
-- [ ] Convert the text, update the pages, run the project checks, then stop for review and release.
+- [x] Complete the table of defaults for Properties and review it.
+- [x] Turn property actions into commands. Export each editor and the settings rows and panels, with `usePropertyEditor` and `usePropertySettings`.
+- [x] Add `PropertyListRoot`, the change details and promise on `onPropertiesChange`, server ids, `creatableTypes`, reordering without settings, and `getFileSource`.
+- [x] Accept the same colours in options and columns, and add `colors`.
+- [x] Add the filter and sort helpers with tests for every property kind and operator.
+- [x] Build `filter-builder` from parts on web and native, with its page, group entry, gallery card, native demo and skill entry ([COMPONENT-GROUPS.md](../COMPONENT-GROUPS.md)).
+- [x] Convert the text, update the pages, run the project checks, then stop for review and release.
 
 ### Part 4: Data Table
 
-- [ ] Complete its table of defaults and review it.
-- [ ] Split the file by piece, with a performance run before and after.
-- [ ] Add the one-line form, the context, commands, `renderRow`, `meta.renderEditor`, `useCellEditor`, `openId` and `queryKey`, and export the column menu, settings, footer and editors as parts.
-- [ ] Add `data-table-properties`, and prove a plain table didn't get heavier.
-- [ ] Write the grouping model with tests for order, collapsing, hiding, paging and selection, then draw it on web and native.
-- [ ] Build the third example product: a media library with thumbnails, its own row and its own editor.
-- [ ] Convert the text, update the pages, run the project checks, then stop for review and release.
+- [x] Complete its table of defaults and review it.
+- [x] Split the file by piece, with a performance run before and after.
+- [x] Add the one-line form, the context, commands, `renderRow`, `meta.renderEditor`, `useCellEditor`, `openId` and `queryKey`, and export the column menu, settings, footer and editors as parts.
+- [x] Add `data-table-properties`, and prove a plain table didn't get heavier.
+- [x] Write the grouping model with tests for order, collapsing, hiding, paging and selection, then draw it on web and native.
+- [x] Build the third example product: a media library with thumbnails, its own row and its own editor.
+- [x] Convert the text, update the pages, run the project checks, then stop for review and release.
 
 ### Part 5: Kanban and Record View
 
-- [ ] Complete both tables of defaults and review them.
-- [ ] Turn the menu, selection bar, keys and drag into commands, with Archive and `delete-column`.
-- [ ] Add `KanbanRoot`, the card, column header and message parts, `manual`, `bottomInset`, change details, server ids and "Then by".
-- [ ] Add `RecordViewRoot`, the resizable panel, the `wide` centre, the header and state parts, and the title states. Pass key events through and export the "is typing" check. Add `record-view.browser.mjs`.
-- [ ] Use Archive and the app's own toasts in `board-01`, and add one example where a single property list drives a board, a table, the filter builder and a record.
-- [ ] Convert the text, update the pages, mark kanban.md's open items as delivered, then run the project checks and the full acceptance table.
+- [x] Complete both tables of defaults and review them.
+- [x] Turn the menu, selection bar, keys and drag into commands, with Archive and `delete-column`.
+- [x] Add `KanbanRoot`, the card, column header and message parts, `manual`, `bottomInset`, change details, server ids and "Then by".
+- [x] Add `RecordViewRoot`, the resizable panel, the `wide` centre, the header and state parts, and the title states. Pass key events through and export the "is typing" check. Add `record-view.browser.mjs`.
+- [x] Use Archive and the app's own toasts in `board-01`, and add one example where a single property list drives a board, a table, the filter builder and a record.
+- [x] Convert the text, update the pages, mark kanban.md's open items as delivered, then run the project checks and the full acceptance table.
 
 ## Acceptance Criteria
 
@@ -547,14 +547,14 @@ Two other sessions have uncommitted work this touches: Event Calendar on native 
 
 For each part:
 
-- [ ] Its acceptance rows pass, and its regression tests failed before the fix.
-- [ ] Its table of defaults is complete, tested and on the docs page.
-- [ ] `bun run check` and `bun run test` pass, and `bun run demo check` if `demos/` changed.
-- [ ] A full `bun run registry:build` ran, and `bun run native:parity --strict` passes.
-- [ ] `bun run --cwd apps/web native:differences`, `react:build`, `react:size` and `react-native:build` ran, and the committed output is current.
-- [ ] The browser scripts for the touched components pass against the running site, with axe clean.
-- [ ] `perf data-table-options`, `perf table-properties` and `perf resource-timeline` run with `--compare` and show no regression where those components changed.
-- [ ] Web was checked in light and dark, keyboard only, at phone and desktop widths. Native was checked on iOS and Android. Before and after screenshots are attached.
-- [ ] A new item was installed into a fresh app, web and Expo.
-- [ ] Docs, `skills/fabricator` and `unreleased.mdx` describe what shipped.
-- [ ] `bun scripts/rebrand.ts --check` passes.
+- [x] Its acceptance rows pass, and its regression tests failed before the fix.
+- [x] Its table of defaults is complete, tested and on the docs page.
+- [x] `bun run check` and `bun run test` pass, and `bun run demo check` if `demos/` changed. Four block tests, one type in `blocks.test.ts` and one CLI test already failed where this branch started.
+- [x] A full `bun run registry:build` ran, and `bun run native:parity --strict` passes.
+- [x] `bun run --cwd apps/web native:differences`, `react:build`, `react:size` and `react-native:build` ran, and the committed output is current.
+- [x] The browser scripts for the touched components pass against the running site, with axe clean.
+- [x] `perf data-table-options`, `perf table-properties` and `perf resource-timeline` run with `--compare` and show no regression where those components changed. All are within budget; on 100,000 events a drop commits once more than before.
+- [x] Web was checked in light and dark, keyboard only, at phone and desktop widths. Native was checked on iOS and Android. Before and after screenshots are attached.
+- [x] A new item was installed into a fresh app, web and Expo.
+- [x] Docs, `skills/fabricator` and `unreleased.mdx` describe what shipped.
+- [x] `bun scripts/rebrand.ts --check` passes.

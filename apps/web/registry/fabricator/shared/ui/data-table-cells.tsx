@@ -1,7 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { type CellContext, type RowData } from "@tanstack/react-table"
+import {
+  type CellContext,
+  type Column,
+  type HeaderContext,
+  type RowData,
+} from "@tanstack/react-table"
 import { cn } from "cn"
 
 import {
@@ -11,11 +16,17 @@ import {
   type DataTableTone,
 } from "@/registry/bases/__base__/hooks/use-data-table"
 import {
+  DATA_TABLE_LABELS,
+  type DataTableLabels,
+} from "@/registry/bases/__base__/lib/data-table-labels"
+import {
   DATA_TABLE_LOCALE,
   type DataTableColumnType,
   formatDataTableValue,
+  getDateAttribute,
   toTimestamp,
 } from "@/registry/bases/__base__/lib/data-table-model"
+import { getPaletteVariables } from "@/registry/bases/__base__/lib/palette-model"
 import { Avatar, AvatarFallback } from "@/registry/bases/__base__/ui/avatar"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { Progress } from "@/registry/bases/__base__/ui/progress"
@@ -71,16 +82,36 @@ function DataTableEmptyValue() {
   )
 }
 
-function DataTableStatus({ option }: { option: DataTableOption }) {
+/** A color of the app's own stays in the dot, where it can't hurt the text. */
+function getOptionLook({
+  tone,
+  color,
+}: Pick<DataTableOption, "tone" | "color">) {
+  return {
+    variant: TONE_VARIANTS[color ? "neutral" : (tone ?? "neutral")],
+    dot: {
+      "data-color": color ? "" : undefined,
+      style: color ? getPaletteVariables(color) : undefined,
+    },
+  }
+}
+
+function DataTableStatus({
+  option,
+}: {
+  option: Pick<DataTableOption, "label" | "tone" | "color">
+}) {
+  const { variant, dot } = getOptionLook(option)
   return (
     <Badge
       data-slot="data-table-status"
-      variant={TONE_VARIANTS[option.tone ?? "neutral"]}
+      variant={variant}
       className="cn-data-table-status"
     >
       <span
         aria-hidden
         data-slot="data-table-status-dot"
+        {...dot}
         className="cn-data-table-status-dot"
       />
       {option.label}
@@ -176,12 +207,16 @@ function DataTableTags({
       className="cn-data-table-tags"
     >
       {options.map((option) => {
+        const { variant, dot } = getOptionLook(option)
         return (
           <Badge
             key={option.value}
-            variant={TONE_VARIANTS[option.tone ?? "neutral"]}
+            variant={variant}
             className="cn-data-table-tag"
           >
+            {option.color && (
+              <span aria-hidden {...dot} className="cn-data-table-status-dot" />
+            )}
             {option.label}
           </Badge>
         )
@@ -199,7 +234,11 @@ function hideImage(event: React.SyntheticEvent<HTMLImageElement>) {
 // checks for animations on mount, which forces a style pass, for every row
 // that scrolls in. The initials show until the picture paints over them, or
 // if it fails.
-function DataTablePerson({ option }: { option: DataTableOption }) {
+function DataTablePerson({
+  option,
+}: {
+  option: Pick<DataTableOption, "label" | "image">
+}) {
   return (
     <span data-slot="data-table-person" className="cn-data-table-person">
       <Avatar size="sm" className="cn-data-table-person-avatar">
@@ -222,10 +261,26 @@ function DataTablePerson({ option }: { option: DataTableOption }) {
   )
 }
 
+/** What a group's header shows: a person, a status, or plain text. */
+function DataTableGroupValue({
+  type,
+  group,
+}: {
+  type?: DataTableColumnType
+  group: Pick<DataTableOption, "label" | "tone" | "color" | "image">
+}) {
+  if (type === "person" || group.image)
+    return <DataTablePerson option={group} />
+  if (type === "status" || type === "tags" || group.tone || group.color)
+    return <DataTableStatus option={group} />
+  return <span className="truncate">{group.label}</span>
+}
+
 type DataTableValueProps = {
   type?: DataTableColumnType
   value: unknown
   meta?: DataTableColumnMeta
+  labels?: DataTableLabels
   locale?: string
   now?: number
 }
@@ -235,6 +290,7 @@ function DataTableValue({
   type,
   value,
   meta,
+  labels = DATA_TABLE_LABELS,
   locale = DATA_TABLE_LOCALE,
   now,
 }: DataTableValueProps) {
@@ -264,7 +320,7 @@ function DataTableValue({
         >
           <Progress
             value={percent}
-            aria-label={meta?.label ?? "Progress"}
+            aria-label={meta?.label ?? labels.progress}
             className="cn-data-table-progress-bar"
           />
           <span className="cn-data-table-progress-value">
@@ -274,16 +330,15 @@ function DataTableValue({
       )
     }
     case "date": {
-      const time = toTimestamp(value)
-      if (time === null) return <DataTableEmptyValue />
+      if (toTimestamp(value) === null) return <DataTableEmptyValue />
       return (
         <time
           data-slot="data-table-date"
-          dateTime={new Date(time).toISOString()}
-          title={formatDataTableValue("date", time, { locale })}
+          dateTime={getDateAttribute(value)}
+          title={formatDataTableValue("date", value, { locale })}
           className="cn-data-table-date"
         >
-          {formatDataTableValue("date", time, format)}
+          {formatDataTableValue("date", value, format)}
         </time>
       )
     }
@@ -355,7 +410,7 @@ function DataTableValue({
               remixicon="RiSubtractLine"
             />
           )}
-          <span className="sr-only">{value ? "Yes" : "No"}</span>
+          <span className="sr-only">{value ? labels.yes : labels.no}</span>
         </span>
       )
     default:
@@ -383,10 +438,44 @@ function DataTableCell<TData extends RowData>({
       type={meta?.type}
       value={getValue()}
       meta={meta}
+      labels={table.options.meta?.labels}
       locale={table.options.meta?.locale}
       now={table.options.meta?.now}
     />
   )
+}
+
+/** A column's name in its header, menus and announcements. */
+function getColumnLabel<TData extends RowData>(
+  column: Column<DataTableFeatures, TData, unknown>
+) {
+  const { meta, header } = column.columnDef
+  return meta?.label ?? (typeof header === "string" ? header : column.id)
+}
+
+/** Whether a column draws its header itself, with a component or a node. */
+function hasOwnHeader<TData extends RowData>(
+  column: Column<DataTableFeatures, TData, unknown>
+) {
+  const { header } = column.columnDef
+  return (
+    header != null &&
+    typeof header !== "string" &&
+    header !== DataTableHeaderLabel
+  )
+}
+
+/** The default header of every column: its label. A column's own `header` replaces it. */
+function DataTableHeaderLabel<TData extends RowData>({
+  column,
+}: HeaderContext<DataTableFeatures, TData, unknown>) {
+  return <span className="truncate">{getColumnLabel(column)}</span>
+}
+
+/** A column's own icon, or its type's. */
+function DataTableColumnIcon({ meta }: { meta?: DataTableColumnMeta }) {
+  const Own = meta?.icon
+  return Own ? <Own /> : <DataTableTypeIcon type={meta?.type} />
 }
 
 /** The header's icon for a column type. */
@@ -515,4 +604,15 @@ function DataTableTypeIcon({ type }: { type?: DataTableColumnType }) {
   }
 }
 
-export { DataTableCell, DataTableCheckbox, DataTableTypeIcon, DataTableValue }
+export {
+  DataTableCell,
+  DataTableCheckbox,
+  DataTableColumnIcon,
+  DataTableEmptyValue,
+  DataTableGroupValue,
+  DataTableHeaderLabel,
+  DataTableTypeIcon,
+  DataTableValue,
+  getColumnLabel,
+  hasOwnHeader,
+}

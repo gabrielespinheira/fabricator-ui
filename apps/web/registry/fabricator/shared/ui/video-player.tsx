@@ -274,7 +274,7 @@ function VideoPlayer({
     const playback = claimVideoPlayback(playbackId, host, onTaken)
     const { video, captionIndex: heldCaptionIndex } = playback
     video.dataset.slot = "video-player-video"
-    video.className = "cn-video-player-video absolute inset-0 size-full"
+    video.className = cn("cn-video-player-video absolute inset-0 size-full")
     videoRef.current = video
     playbackRef.current = playback
     if (heldCaptionIndex !== undefined) setCaptionIndex(heldCaptionIndex)

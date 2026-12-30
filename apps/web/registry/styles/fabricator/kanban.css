@@ -240,7 +240,7 @@
 }
 
 .cn-kanban-column-body {
-  @apply max-h-[min(70dvh,46rem)] min-h-24 overscroll-y-contain px-(--density-10) pt-0.5 pb-(--density-8) scroll-fade-5 in-data-[fit=fill]:max-h-none;
+  @apply max-h-[min(70dvh,46rem)] min-h-24 overscroll-y-contain px-(--density-10) pt-0.5 pb-[calc(var(--density-8)+var(--kanban-bottom-inset,0px))] scroll-fade-5 in-data-[fit=fill]:max-h-none;
 }
 
 .cn-kanban-card-list {
@@ -309,6 +309,10 @@
 
 /* A card at rest: its rows are the card's own, so the cards take its place
      without moving anything. Its title row is one line of title text. */
+.cn-kanban-card-footer {
+  @apply mt-(--density-8) flex min-w-0 items-center gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
 .cn-kanban-card-skeleton {
   @apply shadow-none;
 }
@@ -408,7 +412,7 @@
 
 /* Floats over the foot of the board, so cards never move to make room. */
 .cn-kanban-floats {
-  @apply gap-(--density-8) p-(--density-16);
+  @apply gap-(--density-8) p-(--density-16) pb-[calc(var(--density-16)+var(--kanban-bottom-inset,0px))];
 }
 
 .cn-kanban-float {

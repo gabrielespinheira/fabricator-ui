@@ -17,7 +17,9 @@ import { cn } from "cn"
 import { Image, Linking, Pressable, View } from "react-native"
 import { SvgUri } from "react-native-svg"
 
-import { formatFileSize } from "@/registry/fabricator/shared/lib/file-upload-model"
+import { usePropertyFile } from "@/registry/fabricator/shared/hooks/use-property-files"
+import { usePropertyFormat } from "@/registry/fabricator/shared/hooks/use-property-format"
+import { type PropertyLabels } from "@/registry/fabricator/shared/lib/property-labels"
 import {
   getFileKind,
   getFileLimits,
@@ -49,13 +51,16 @@ type PropertyFilesAdd = (
   property: PropertyDefinition
 ) => Promise<PropertyFile[]>
 
-const fileKindNames: Record<PropertyFileKind, string> = {
-  image: "Image",
-  svg: "SVG",
-  video: "Video",
-  audio: "Audio",
-  file: "File",
-}
+const fileKindNames = {
+  image: "image",
+  svg: "drawing",
+  video: "video",
+  audio: "audio",
+  file: "file",
+} as const satisfies Record<PropertyFileKind, keyof PropertyLabels>
+
+/** Not a word, so it is the same in every language. */
+const LINK_START = "https://"
 
 const fileKindIcons: Record<PropertyFileKind, typeof FileIcon> = {
   image: ImageIcon,
@@ -70,12 +75,13 @@ const fileKindIcons: Record<PropertyFileKind, typeof FileIcon> = {
  * video shows its thumbnail, and a drawing is drawn.
  */
 function PropertyImage({
-  file,
+  file: saved,
   className,
 }: {
   file: PropertyFile
   className?: string
 }) {
+  const { file, retry } = usePropertyFile(saved)
   const [failedUrl, setFailedUrl] = React.useState<string | null>(null)
   const muted = useMutedColor()
   const kind = getFileKind(file)
@@ -84,22 +90,23 @@ function PropertyImage({
     kind === "image" ||
     (kind === "svg" && !!file.thumbnail) ||
     (kind === "video" && !!file.thumbnail)
-  if (kind === "svg" && !file.thumbnail && failedUrl !== source)
+  // A link that ran out is asked for again, once. The icon stands in until
+  // there is another one.
+  function giveUp() {
+    setFailedUrl(source ?? null)
+    retry()
+  }
+  if (kind === "svg" && !file.thumbnail && source && failedUrl !== source)
     return (
       <View
         accessible={false}
         data-kind="svg"
         className={cn("cn-properties-file-drawing", className)}
       >
-        <SvgUri
-          uri={source}
-          width="100%"
-          height="100%"
-          onError={() => setFailedUrl(source)}
-        />
+        <SvgUri uri={source} width="100%" height="100%" onError={giveUp} />
       </View>
     )
-  if (!hasPicture || failedUrl === source) {
+  if (!hasPicture || !source || failedUrl === source) {
     const Icon = fileKindIcons[kind]
     return <Icon size={16} color={muted} />
   }
@@ -110,7 +117,7 @@ function PropertyImage({
       source={{ uri: source }}
       resizeMode="cover"
       className={className}
-      onError={() => setFailedUrl(source)}
+      onError={giveUp}
     />
   )
 }
@@ -186,12 +193,17 @@ function PropertyThumbnails({
   variant: "row" | "card"
 }) {
   const muted = useMutedColor()
+  const { labels } = usePropertyFormat()
   const files = readPropertyFiles(value)
   if (variant === "card")
     return (
       <>
         <PaperclipIcon size={14} color={muted} />
-        <Text data-variant="card" className="cn-properties-value-text">
+        <Text
+          data-variant="card"
+          accessibilityLabel={`${files.length} ${labels.files}`}
+          className="cn-properties-value-text"
+        >
           {files.length}
         </Text>
       </>
@@ -226,6 +238,7 @@ function PropertyFilesEditor({
   onFilesAdd?: PropertyFilesAdd
 }) {
   const muted = useMutedColor()
+  const { labels } = usePropertyFormat()
   const [openId, setOpenId] = React.useState<string | null>(null)
   const [isAdding, setIsAdding] = React.useState(false)
   const [isUploading, setIsUploading] = React.useState(false)
@@ -240,8 +253,11 @@ function PropertyFilesEditor({
   const opened = index < 0 ? null : files[index]
   const { maxFiles } = getFileLimits(property)
   const isFull = maxFiles !== undefined && files.length >= maxFiles
-  const isImages = readTextSetting(property, "accept") === "images"
-  const noun = isImages ? "images" : "files"
+  const cover = files.find(isImageFile)
+  const noun =
+    readTextSetting(property, "accept") === "images"
+      ? labels.images
+      : labels.files
 
   function save(next: readonly PropertyFile[]) {
     latest.current = next
@@ -256,9 +272,7 @@ function PropertyFilesEditor({
       const added = await onFilesAdd(property)
       if (added.length) save([...readPropertyFiles(latest.current), ...added])
     } catch (failure) {
-      setError(
-        failure instanceof Error ? failure.message : "The upload failed."
-      )
+      setError(failure instanceof Error ? failure.message : labels.uploadFailed)
     } finally {
       setIsUploading(false)
     }
@@ -287,7 +301,7 @@ function PropertyFilesEditor({
           ))}
           {isUploading && (
             <View
-              accessibilityLabel="Uploading"
+              accessibilityLabel={labels.uploading(noun)}
               className="cn-properties-file cn-properties-upload items-center justify-center"
             >
               <Spinner />
@@ -296,7 +310,7 @@ function PropertyFilesEditor({
           {!isFull && !isUploading && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Add ${noun} to ${property.name}`}
+              accessibilityLabel={labels.addFilesTo(noun, property.name)}
               className="cn-properties-file cn-properties-file-add items-center justify-center"
               onPress={() => setIsAdding(true)}
             >
@@ -307,11 +321,11 @@ function PropertyFilesEditor({
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${property.name}: Add ${noun}`}
+          accessibilityLabel={`${property.name}: ${labels.addFiles(noun)}`}
           className="cn-properties-trigger justify-center"
           onPress={() => setIsAdding(true)}
         >
-          <Text className="cn-properties-empty">Add {noun}</Text>
+          <Text className="cn-properties-empty">{labels.addFiles(noun)}</Text>
         </Pressable>
       )}
       {error && (
@@ -324,15 +338,23 @@ function PropertyFilesEditor({
             {error}
           </Text>
           <Button size="xs" variant="ghost" onPress={() => void upload()}>
-            Try again
+            {labels.tryAgain}
+          </Button>
+          <Button size="xs" variant="ghost" onPress={() => setError(null)}>
+            {labels.dismiss}
           </Button>
         </View>
       )}
       <PropertyFileSheet
         file={opened}
+        isCover={
+          opened !== null &&
+          opened === cover &&
+          files.filter(isImageFile).length > 1
+        }
         onClose={() => setOpenId(null)}
         onCover={
-          opened && isImageFile(opened) && opened !== files.find(isImageFile)
+          opened && isImageFile(opened) && opened !== cover
             ? () => save([opened, ...files.filter((entry) => entry !== opened)])
             : undefined
         }
@@ -360,7 +382,8 @@ function PropertyFilesEditor({
 
 /** One file: what it is, large enough to see, and what can be done with it. */
 function PropertyFileSheet({
-  file,
+  file: saved,
+  isCover,
   onClose,
   onCover,
   onMove,
@@ -369,6 +392,8 @@ function PropertyFileSheet({
   onRemove,
 }: {
   file: PropertyFile | null
+  /** Whether it is the picture cards show. */
+  isCover: boolean
   onClose: () => void
   onCover?: () => void
   onMove: (delta: -1 | 1) => void
@@ -376,92 +401,121 @@ function PropertyFileSheet({
   canMoveForward: boolean
   onRemove: () => void
 }) {
-  const link = file ? getFileLink(file) : undefined
-  function choose(action: () => void) {
-    onClose()
-    action()
-  }
   return (
     <Drawer
-      open={file !== null}
+      open={saved !== null}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
     >
       <DrawerContent>
-        {file && (
-          <View className="cn-properties-sheet">
-            <DrawerTitle>{file.name}</DrawerTitle>
-            <PropertyFilePreview file={file} />
-            <Text className="cn-properties-kind">
-              {[
-                fileKindNames[getFileKind(file)],
-                file.size === undefined ? null : formatFileSize(file.size),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </Text>
-            <View className="cn-properties-file-actions">
-              {link && (
-                <Button
-                  variant="ghost"
-                  className="cn-properties-sheet-row justify-start"
-                  onPress={() =>
-                    choose(() => void Linking.openURL(link).catch(onClose))
-                  }
-                >
-                  <ExternalLinkIcon />
-                  Open original
-                </Button>
-              )}
-              {onCover && (
-                <Button
-                  variant="ghost"
-                  className="cn-properties-sheet-row justify-start"
-                  onPress={() => choose(onCover)}
-                >
-                  <ImageIcon />
-                  Use as cover
-                </Button>
-              )}
-              {canMoveBack && (
-                <Button
-                  variant="ghost"
-                  className="cn-properties-sheet-row justify-start"
-                  onPress={() => choose(() => onMove(-1))}
-                >
-                  <ArrowLeftIcon />
-                  Move back
-                </Button>
-              )}
-              {canMoveForward && (
-                <Button
-                  variant="ghost"
-                  className="cn-properties-sheet-row justify-start"
-                  onPress={() => choose(() => onMove(1))}
-                >
-                  <ArrowRightIcon />
-                  Move forward
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                className="cn-properties-sheet-row justify-start"
-                onPress={() => choose(onRemove)}
-              >
-                <Trash2Icon />
-                Remove
-              </Button>
-            </View>
-          </View>
+        {saved && (
+          <PropertyFileDetails
+            file={saved}
+            isCover={isCover}
+            onClose={onClose}
+            onCover={onCover}
+            onMove={onMove}
+            canMoveBack={canMoveBack}
+            canMoveForward={canMoveForward}
+            onRemove={onRemove}
+          />
         )}
       </DrawerContent>
     </Drawer>
   )
 }
 
+function PropertyFileDetails({
+  file: saved,
+  isCover,
+  onClose,
+  onCover,
+  onMove,
+  canMoveBack,
+  canMoveForward,
+  onRemove,
+}: Omit<React.ComponentProps<typeof PropertyFileSheet>, "file"> & {
+  file: PropertyFile
+}) {
+  const { labels } = usePropertyFormat()
+  const { file } = usePropertyFile(saved)
+  const link = getFileLink(file)
+  function choose(action: () => void) {
+    onClose()
+    action()
+  }
+  return (
+    <View className="cn-properties-sheet">
+      <DrawerTitle>{file.name}</DrawerTitle>
+      <PropertyFilePreview file={saved} />
+      <Text className="cn-properties-kind">
+        {[
+          isCover ? labels.cover : labels[fileKindNames[getFileKind(file)]],
+          file.size === undefined ? null : labels.fileSize(file.size),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </Text>
+      <View className="cn-properties-file-actions">
+        {link && (
+          <Button
+            variant="ghost"
+            className="cn-properties-sheet-row justify-start"
+            onPress={() =>
+              choose(() => void Linking.openURL(link).catch(onClose))
+            }
+          >
+            <ExternalLinkIcon />
+            {labels.openOriginal}
+          </Button>
+        )}
+        {onCover && (
+          <Button
+            variant="ghost"
+            className="cn-properties-sheet-row justify-start"
+            onPress={() => choose(onCover)}
+          >
+            <ImageIcon />
+            {labels.useAsCover}
+          </Button>
+        )}
+        {canMoveBack && (
+          <Button
+            variant="ghost"
+            className="cn-properties-sheet-row justify-start"
+            onPress={() => choose(() => onMove(-1))}
+          >
+            <ArrowLeftIcon />
+            {labels.moveBack}
+          </Button>
+        )}
+        {canMoveForward && (
+          <Button
+            variant="ghost"
+            className="cn-properties-sheet-row justify-start"
+            onPress={() => choose(() => onMove(1))}
+          >
+            <ArrowRightIcon />
+            {labels.moveForward}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          className="cn-properties-sheet-row justify-start"
+          onPress={() => choose(onRemove)}
+        >
+          <Trash2Icon />
+          {labels.remove}
+        </Button>
+      </View>
+    </View>
+  )
+}
+
 /** A file large enough to see, or a player for one that plays. */
-function PropertyFilePreview({ file }: { file: PropertyFile }) {
+function PropertyFilePreview({ file: saved }: { file: PropertyFile }) {
+  const { file } = usePropertyFile(saved)
   const kind = getFileKind(file)
   if (kind === "video")
     return (
@@ -488,7 +542,7 @@ function PropertyFilePreview({ file }: { file: PropertyFile }) {
   if (kind === "image" || kind === "svg")
     return (
       <PropertyImage
-        file={file}
+        file={saved}
         className="cn-properties-file-preview w-full"
       />
     )
@@ -508,26 +562,27 @@ function PropertyFileAddSheet({
   onUpload?: () => void
   onLink: (url: string) => void
 }) {
+  const { labels } = usePropertyFormat()
   const [hasBadLink, setHasBadLink] = React.useState(false)
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
         <View className="cn-properties-sheet">
-          <DrawerTitle>Add {noun}</DrawerTitle>
+          <DrawerTitle>{labels.addFiles(noun)}</DrawerTitle>
           {onUpload && (
             <Button variant="outline" onPress={onUpload}>
               <UploadIcon />
-              Upload {noun}
+              {labels.uploadFiles(noun)}
             </Button>
           )}
           <View className="cn-properties-form-field">
-            <Text className="cn-properties-form-label">Link</Text>
+            <Text className="cn-properties-form-label">{labels.link}</Text>
             <Input
-              accessibilityLabel="Link to a file"
+              accessibilityLabel={labels.linkToFile}
               aria-invalid={hasBadLink || undefined}
               autoCapitalize="none"
               keyboardType="url"
-              placeholder="https://"
+              placeholder={LINK_START}
               onChangeText={() => setHasBadLink(false)}
               onSubmitEditing={(event) => {
                 const url = event.nativeEvent.text.trim()
@@ -538,7 +593,7 @@ function PropertyFileAddSheet({
             />
             {hasBadLink && (
               <Text accessibilityRole="alert" className="cn-properties-error">
-                Enter a web address.
+                {labels.invalidUrl}
               </Text>
             )}
           </View>

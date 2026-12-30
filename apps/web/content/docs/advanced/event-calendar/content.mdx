@@ -1,6 +1,6 @@
 ---
 title: "EventCalendarContent and Agenda"
-description: "Mount the grid and understand where the list and empty state fit."
+description: "Mount the grid, replace its loading, empty and error states, and draw over it."
 ---
 
 Place `EventCalendarContent` below the header inside `EventCalendar`. It switches between the platform's grid engine and `EventCalendarAgenda`, a virtualized list grouped by day. `EventCalendarEmpty` is the calendar's default empty surface.
@@ -16,3 +16,18 @@ Place `EventCalendarContent` below the header inside `EventCalendar`. It switche
 ```
 
 Give the calendar a height to keep its scrolling body bounded. Use `EventCalendarContent` when you want the grid and agenda to share the same surrounding layout and edit flows. On the web the grid uses FullCalendar. React Native uses its own calendar renderer.
+
+## Its states
+
+`loading`, `error` and `empty` replace what the content shows while events load, when they can't, and in an agenda with none. `EventCalendarLoading`, `EventCalendarLoadError` and `EventCalendarEmpty` are the defaults, to wrap or reuse. Children draw over the grid:
+
+```tsx
+<EventCalendarContent
+  empty={<EventCalendarEmpty>Nobody is booked</EventCalendarEmpty>}
+  error={<Alert>The clinic's server is down</Alert>}
+>
+  {isClosed && <ClosedBanner />}
+</EventCalendarContent>
+```
+
+`EventCalendarAgenda` also works by itself in an `EventCalendarRoot`, for a list with no grid.

@@ -4,6 +4,8 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
+import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import { Button } from "@/registry/bases/base/ui/button"
 import { useDensity } from "@/registry/bases/base/ui/density"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -52,6 +54,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   const density = useDensity()
 
   return (
@@ -86,7 +89,7 @@ function SheetContent({
               phosphor="XIcon"
               remixicon="RiCloseLine"
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{labels.close}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

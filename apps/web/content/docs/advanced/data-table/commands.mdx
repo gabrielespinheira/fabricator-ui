@@ -1,0 +1,149 @@
+---
+title: "Data Table commands"
+description: "Turn off, change, wrap or add what people can do in a table, once for every menu, key, drag and press."
+---
+
+Everything a person can do in the table is a command: an id, a label, where it's offered and what it does. A column's menu, the settings, a drag, a checkbox, a press on a row and your own buttons all run the same list, so one change reaches them all.
+
+## Changing one
+
+`commands` takes an object by id. `false` turns a command off, an object changes part of it, and an id the table doesn't have adds one:
+
+```tsx
+const commands: DataTableCommands<Deal> = {
+  pin: false,
+  // Only drafts can be edited.
+  "edit-cell": { canRun: ({ row }) => row.original.status === "draft" },
+  // Remember what people hide.
+  hide: {
+    run: ({ column, runDefault }) => {
+      track("column-hidden", column.id)
+      runDefault()
+    },
+  },
+  archive: {
+    label: "Archive",
+    icon: <ArchiveIcon />,
+    shortcut: "e",
+    surfaces: ["row-menu", "selection-bar"],
+    run: ({ rows }) => archive(rows.map((row) => row.original)),
+  },
+}
+
+<DataTable data={deals} columns={columns} commands={commands} />
+```
+
+Off means off everywhere. Without `reorder` a column can't be dragged, moved from its menu or moved in the settings; without `edit-cell` no cell opens an editor.
+
+A function gets the whole list, to reorder or regroup it:
+
+```tsx
+<DataTable
+  data={deals}
+  columns={columns}
+  commands={(defaults) => defaults.filter(({ id }) => id !== "group")}
+/>
+```
+
+An inline object is fine: rows draw again only when what a command shows changes.
+
+## A menu on each row
+
+Rows have no menu until a command of yours names `row-menu`. The menu then opens from a button at the row's end, with a right-click or with the Menu key, and starts with Open when the table has `onRowClick`.
+
+`rows` holds what the command acts on: every picked row when the menu was opened on one of them, otherwise that row alone. The same command works in the bar for picked rows, which adds `selection-bar`:
+
+```tsx
+const commands: DataTableCommands<Deal> = {
+  duplicate: {
+    label: ({ rows }) =>
+      rows.length > 1 ? `Duplicate ${rows.length}` : "Duplicate",
+    surfaces: ["row-menu", "selection-bar"],
+    run: ({ rows }) => duplicate(rows.map(({ id }) => id)),
+  },
+  delete: {
+    label: "Delete",
+    variant: "destructive",
+    group: "danger",
+    surfaces: ["row-menu"],
+    canRun: ({ rows }) => rows.every((row) => row.original.canDelete),
+    run: ({ rows }) => askToDelete(rows),
+  },
+}
+```
+
+A `shortcut` works on the focused row, and on the picked rows while the focus is elsewhere in the table. It never runs while someone types.
+
+## The commands
+
+| Id                                             | Where                                   | By default                                             |
+| ---------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| `sort-ascending`, `sort-descending`            | A column's menu, a press on its name    | Sorts by it; with Shift, after the others              |
+| `filter`                                       | A column's menu                         | Sets the column's filter to `value`                    |
+| `clear-filter`                                 | A column's menu                         | Drops that filter                                      |
+| `move-left`, `move-right`                      | A column's menu                         | Runs `reorder` with the neighbour                      |
+| `reorder`                                      | A drag, the settings                    | Moves the column to `targetId`'s place                 |
+| `pin`, `hide`                                  | A column's menu, the settings           | Pins to the start, or hides it                         |
+| `group`                                        | A column's menu, the settings           | [Groups](/docs/advanced/data-table/groups) by it       |
+| `clear-filters`, `clear-sort`, `reset-columns` | The settings                            | Back to no filters, no sort, or the columns as defined |
+| `collapse`, `select-group`, `hide-group`       | A group's menu                          | Folds it, picks its rows, or leaves it out             |
+| `collapse-all`, `expand-all`                   | A group's menu                          | Folds or opens them all                                |
+| `open-row`                                     | A press on a row, Enter, the row's menu | Calls `onRowClick`                                     |
+| `edit-cell`                                    | A press on an editable cell             | Opens the cell's editor                                |
+| `select`, `select-all`, `clear-selection`      | The checkboxes, the bar                 | Picks rows                                             |
+
+## Fields
+
+| Field                           | Description                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `label`                         | Text, or a function of the context                                                                |
+| `icon`                          | Beside the label                                                                                  |
+| `shortcut`                      | `"e"`, `"mod+d"`, or several; `mod` is ⌘ on Apple devices and Ctrl elsewhere                      |
+| `surfaces`                      | `column-menu`, `group-menu`, `row-menu`, `selection-bar`, `table-settings`, or a name of your own |
+| `group`                         | Commands of one group sit together, with a line around them                                       |
+| `variant`                       | `"destructive"` for the destructive colour                                                        |
+| `isShown`, `canRun`, `isActive` | Offered, working and on, from the context                                                         |
+| `items`                         | A menu of further commands in place of one action                                                 |
+| `run`                           | What it does, with `runDefault` for what the table would have done                                |
+
+Each function gets the context:
+
+| Field      | Description                                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `table`    | The table, with its state, every TanStack method and `runCommand`                              |
+| `column`   | The column it's about                                                                          |
+| `row`      | The row it's about, from its menu, a press or a cell                                           |
+| `rows`     | Every row it acts on                                                                           |
+| `group`    | The group it's about, with its `id`, `label` and `count`                                       |
+| `value`    | The new value: a filter, an edge to pin to, whether to pick, or `true` to bring something back |
+| `targetId` | For `reorder`, the column whose place it takes                                                 |
+| `source`   | `"pointer"`, `"key"`, `"menu"`, `"button"` or `"code"`                                         |
+| `surface`  | Where it was pressed                                                                           |
+
+## Your own buttons
+
+`runCommand` runs one from anywhere, and returns `false` when it's off or can't run now:
+
+```tsx
+<Button onClick={() => table.runCommand("clear-filters", { source: "button" })}>
+  Show everything
+</Button>
+```
+
+`getCommands` lists the ones for a surface, for a bar or a menu of yours. Each has its `label`, `icon` and `canRun`, ready to draw:
+
+```tsx
+function DealActions() {
+  const table = useDataTableContext<Deal>()
+  const { row } = useDataTableRow<Deal>()
+  return table.getCommands("deal-actions", { row }).map((command) => (
+    <Button
+      key={command.id}
+      disabled={!command.canRun}
+      onClick={() => table.runCommand(command.id, { row, source: "button" })}
+    >
+      {command.label}
+    </Button>
+  ))
+}
+```

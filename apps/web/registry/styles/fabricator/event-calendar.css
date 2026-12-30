@@ -534,7 +534,7 @@
 }
 
 .cn-event-calendar-agenda-event {
-  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-mark:var(--event-calendar-mark-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-pending:opacity-60 dark:[--event-calendar-mark:var(--event-calendar-mark-dark)];
+  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-mark:var(--event-calendar-mark-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-grabbed:bg-hover data-grabbed:shadow-surface-3 data-pending:opacity-60 dark:[--event-calendar-mark:var(--event-calendar-mark-dark)] data-selected:bg-selected;
 }
 
 .cn-event-calendar-agenda-event-dot {
@@ -551,6 +551,19 @@
 
 .cn-event-calendar-empty {
   @apply flex-1;
+}
+
+/* MARK: From outside */
+
+/* Something an app lists for people to put in the calendar. It has no look of
+     its own but the focus ring and, in the hand, a fainter place. */
+.cn-event-drag-source {
+  @apply rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring aria-disabled:opacity-50 data-dragging:opacity-50;
+}
+
+/* Beside the pointer until it's over a calendar, which draws the event. */
+.cn-event-drag-ghost {
+  @apply h-(--density-28) px-(--density-8) shadow-surface-5;
 }
 
 /* MARK: Beside the grid */

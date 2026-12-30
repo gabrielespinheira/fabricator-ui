@@ -8,6 +8,7 @@ import {
   describeActivity,
   formatTicketTime,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
+import { usePropertyFormat } from "@/registry/fabricator/shared/hooks/use-property-format"
 import {
   InputGroup,
   InputGroupAddon,
@@ -35,6 +36,7 @@ export function BoardActivityList({
   now: number
 }) {
   const reveal = useRecordViewReveal()
+  const format = usePropertyFormat()
   const lastRef = React.useRef<React.ComponentRef<typeof View>>(null)
   const seen = React.useRef(activity.length)
   // A comment just sent lands below the fold, so it's brought into view.
@@ -49,7 +51,7 @@ export function BoardActivityList({
       <View className="gap-(--density-16)">
         {activity.map((entry) => {
           const person = getBoardPerson(entry.personId)
-          const time = formatTicketTime(entry.at, now)
+          const time = formatTicketTime(entry.at, now, format.locale)
           return (
             <View
               key={entry.id}
@@ -76,7 +78,7 @@ export function BoardActivityList({
               ) : (
                 <Text tone="muted" className="min-w-0 flex-1">
                   <Text>{person.label}</Text>{" "}
-                  {describeActivity(entry, properties)}{" "}
+                  {describeActivity(entry, properties, format)}{" "}
                   <Text variant="sm" tone="muted">
                     {time}
                   </Text>

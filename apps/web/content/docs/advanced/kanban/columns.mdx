@@ -1,5 +1,5 @@
 ---
-title: "KanbanBoard and Column"
+title: "Kanban columns"
 description: "Render columns, lanes, card lists, and per-column pagination."
 ---
 
@@ -28,4 +28,42 @@ description: "Render columns, lanes, card lists, and per-column pagination."
 
 Use a bounded board height and the per-column loader for long lists. A page returns `items`, `total` and `nextCursor`, with `null` marking the end. Keyboard moves and drag placement depend on the board's column and card identities, so retain those IDs when renaming columns.
 
-A standalone `KanbanColumn` takes the shared `board`, the `column` definition, and only that column's `items`. Give it `laneId` when displaying multiple lanes. Use `KanbanBoard` for the stock drag, selection and keyboard wiring across columns.
+## The header
+
+By default a header is the column's mark, its name, its count, what happens to a card held over it, and its actions. `renderColumnHeader` lays them out, with parts of yours:
+
+```tsx
+function DealHeader() {
+  const { column, items } = useKanbanColumn<Deal>()
+  return (
+    <KanbanColumnHeader>
+      <PropertyMark mark={column} />
+      <KanbanColumnTitle />
+      <KanbanColumnCount />
+      <KanbanColumnHint />
+      <span className="tabular-nums">{formatTotal(items)}</span>
+      <KanbanColumnActions />
+    </KanbanColumnHeader>
+  )
+}
+
+;<KanbanBoard<Deal> renderColumnHeader={() => <DealHeader />} />
+```
+
+`KanbanColumnTitle` and `KanbanColumnCount` turn into the fields Rename and Set a limit open. `KanbanColumnHint` also takes the free room of the line, so what comes after it sits at the end. `KanbanColumnActions` puts its children before the menu, which lists the [commands](/docs/advanced/kanban/commands) on the `column-menu` surface.
+
+## No cards
+
+An empty column shows its add button, or "No cards yet" without one. `renderEmptyColumn` says something else:
+
+```tsx
+<KanbanBoard
+  renderEmptyColumn={({ column }) => (
+    <KanbanColumnEmpty>Nothing {column.name.toLowerCase()}</KanbanColumnEmpty>
+  )}
+/>
+```
+
+## A column by itself
+
+A standalone `KanbanColumn` takes the `column` definition and only that column's `items`, and the `board` outside a `KanbanRoot`. Give it `laneId` when displaying multiple lanes. Use `KanbanBoard` for the stock drag, selection and keyboard wiring across columns.

@@ -1289,9 +1289,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "data-picker-with-dropdowns",
       filePath: "examples/base/data-picker-with-dropdowns.tsx",
     },
+    "data-table-composed": {
+      name: "data-table-composed",
+      filePath: "examples/base/data-table-composed.tsx",
+    },
     "data-table-demo": {
       name: "data-table-demo",
       filePath: "examples/base/data-table-demo.tsx",
+    },
+    "data-table-groups": {
+      name: "data-table-groups",
+      filePath: "examples/base/data-table-groups.tsx",
+    },
+    "data-table-library": {
+      name: "data-table-library",
+      filePath: "examples/base/data-table-library.tsx",
+    },
+    "data-table-line": {
+      name: "data-table-line",
+      filePath: "examples/base/data-table-line.tsx",
     },
     "data-table-pagination": {
       name: "data-table-pagination",
@@ -1605,6 +1621,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "event-calendar-app",
       filePath: "examples/base/event-calendar-app.tsx",
     },
+    "event-calendar-bookings": {
+      name: "event-calendar-bookings",
+      filePath: "examples/base/event-calendar-bookings.tsx",
+    },
+    "event-calendar-composed": {
+      name: "event-calendar-composed",
+      filePath: "examples/base/event-calendar-composed.tsx",
+    },
     "event-calendar-demo": {
       name: "event-calendar-demo",
       filePath: "examples/base/event-calendar-demo.tsx",
@@ -1740,6 +1764,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "file-upload-validation": {
       name: "file-upload-validation",
       filePath: "examples/base/file-upload-validation.tsx",
+    },
+    "filter-builder-composed": {
+      name: "filter-builder-composed",
+      filePath: "examples/base/filter-builder-composed.tsx",
+    },
+    "filter-builder-example": {
+      name: "filter-builder-example",
+      filePath: "examples/base/filter-builder-example.tsx",
+    },
+    "filter-builder-inline": {
+      name: "filter-builder-inline",
+      filePath: "examples/base/filter-builder-inline.tsx",
     },
     "folder-colors": {
       name: "folder-colors",
@@ -2153,6 +2189,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/base/item-variant.tsx",
     },
+    "kanban-composed": {
+      name: "kanban-composed",
+      filePath: "examples/base/kanban-composed.tsx",
+    },
     "kanban-demo": {
       name: "kanban-demo",
       filePath: "examples/base/kanban-demo.tsx",
@@ -2160,6 +2200,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "kanban-loader": {
       name: "kanban-loader",
       filePath: "examples/base/kanban-loader.tsx",
+    },
+    "kanban-repairs": {
+      name: "kanban-repairs",
+      filePath: "examples/base/kanban-repairs.tsx",
     },
     "kbd-button": {
       name: "kbd-button",
@@ -2565,6 +2609,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "progress-label",
       filePath: "examples/base/progress-label.tsx",
     },
+    "properties-composed": {
+      name: "properties-composed",
+      filePath: "examples/base/properties-composed.tsx",
+    },
+    "properties-everywhere": {
+      name: "properties-everywhere",
+      filePath: "examples/base/properties-everywhere.tsx",
+    },
     "properties-example": {
       name: "properties-example",
       filePath: "examples/base/properties-example.tsx",
@@ -2729,6 +2781,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "reasoning-states",
       filePath: "examples/base/reasoning-states.tsx",
     },
+    "record-view-composed": {
+      name: "record-view-composed",
+      filePath: "examples/base/record-view-composed.tsx",
+    },
+    "record-view-custom": {
+      name: "record-view-custom",
+      filePath: "examples/base/record-view-custom.tsx",
+    },
     "record-view-example": {
       name: "record-view-example",
       filePath: "examples/base/record-view-example.tsx",
@@ -2768,6 +2828,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "resource-timeline-nested": {
       name: "resource-timeline-nested",
       filePath: "examples/base/resource-timeline-nested.tsx",
+    },
+    "resource-timeline-rental": {
+      name: "resource-timeline-rental",
+      filePath: "examples/base/resource-timeline-rental.tsx",
     },
     "resource-timeline-rules": {
       name: "resource-timeline-rules",
@@ -3092,6 +3156,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "slider-vertical": {
       name: "slider-vertical",
       filePath: "examples/base/slider-vertical.tsx",
+    },
+    "sort-builder-example": {
+      name: "sort-builder-example",
+      filePath: "examples/base/sort-builder-example.tsx",
     },
     "spinner-badge": {
       name: "spinner-badge",
@@ -5112,9 +5180,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/data-picker-with-dropdowns.tsx",
     },
+    "data-table-composed": {
+      name: "data-table-composed",
+      filePath: "examples/__styles__/base-fabricator/data-table-composed.tsx",
+    },
     "data-table-demo": {
       name: "data-table-demo",
       filePath: "examples/__styles__/base-fabricator/data-table-demo.tsx",
+    },
+    "data-table-groups": {
+      name: "data-table-groups",
+      filePath: "examples/__styles__/base-fabricator/data-table-groups.tsx",
+    },
+    "data-table-library": {
+      name: "data-table-library",
+      filePath: "examples/__styles__/base-fabricator/data-table-library.tsx",
+    },
+    "data-table-line": {
+      name: "data-table-line",
+      filePath: "examples/__styles__/base-fabricator/data-table-line.tsx",
     },
     "data-table-pagination": {
       name: "data-table-pagination",
@@ -5439,6 +5523,16 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "event-calendar-app",
       filePath: "examples/__styles__/base-fabricator/event-calendar-app.tsx",
     },
+    "event-calendar-bookings": {
+      name: "event-calendar-bookings",
+      filePath:
+        "examples/__styles__/base-fabricator/event-calendar-bookings.tsx",
+    },
+    "event-calendar-composed": {
+      name: "event-calendar-composed",
+      filePath:
+        "examples/__styles__/base-fabricator/event-calendar-composed.tsx",
+    },
     "event-calendar-demo": {
       name: "event-calendar-demo",
       filePath: "examples/__styles__/base-fabricator/event-calendar-demo.tsx",
@@ -5575,6 +5669,20 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "file-upload-validation",
       filePath:
         "examples/__styles__/base-fabricator/file-upload-validation.tsx",
+    },
+    "filter-builder-composed": {
+      name: "filter-builder-composed",
+      filePath:
+        "examples/__styles__/base-fabricator/filter-builder-composed.tsx",
+    },
+    "filter-builder-example": {
+      name: "filter-builder-example",
+      filePath:
+        "examples/__styles__/base-fabricator/filter-builder-example.tsx",
+    },
+    "filter-builder-inline": {
+      name: "filter-builder-inline",
+      filePath: "examples/__styles__/base-fabricator/filter-builder-inline.tsx",
     },
     "folder-colors": {
       name: "folder-colors",
@@ -6005,6 +6113,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/__styles__/base-fabricator/item-variant.tsx",
     },
+    "kanban-composed": {
+      name: "kanban-composed",
+      filePath: "examples/__styles__/base-fabricator/kanban-composed.tsx",
+    },
     "kanban-demo": {
       name: "kanban-demo",
       filePath: "examples/__styles__/base-fabricator/kanban-demo.tsx",
@@ -6012,6 +6124,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "kanban-loader": {
       name: "kanban-loader",
       filePath: "examples/__styles__/base-fabricator/kanban-loader.tsx",
+    },
+    "kanban-repairs": {
+      name: "kanban-repairs",
+      filePath: "examples/__styles__/base-fabricator/kanban-repairs.tsx",
     },
     "kbd-button": {
       name: "kbd-button",
@@ -6440,6 +6556,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "progress-label",
       filePath: "examples/__styles__/base-fabricator/progress-label.tsx",
     },
+    "properties-composed": {
+      name: "properties-composed",
+      filePath: "examples/__styles__/base-fabricator/properties-composed.tsx",
+    },
+    "properties-everywhere": {
+      name: "properties-everywhere",
+      filePath: "examples/__styles__/base-fabricator/properties-everywhere.tsx",
+    },
     "properties-example": {
       name: "properties-example",
       filePath: "examples/__styles__/base-fabricator/properties-example.tsx",
@@ -6616,6 +6740,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "reasoning-states",
       filePath: "examples/__styles__/base-fabricator/reasoning-states.tsx",
     },
+    "record-view-composed": {
+      name: "record-view-composed",
+      filePath: "examples/__styles__/base-fabricator/record-view-composed.tsx",
+    },
+    "record-view-custom": {
+      name: "record-view-custom",
+      filePath: "examples/__styles__/base-fabricator/record-view-custom.tsx",
+    },
     "record-view-example": {
       name: "record-view-example",
       filePath: "examples/__styles__/base-fabricator/record-view-example.tsx",
@@ -6660,6 +6792,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "resource-timeline-nested",
       filePath:
         "examples/__styles__/base-fabricator/resource-timeline-nested.tsx",
+    },
+    "resource-timeline-rental": {
+      name: "resource-timeline-rental",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-rental.tsx",
     },
     "resource-timeline-rules": {
       name: "resource-timeline-rules",
@@ -6991,6 +7128,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "slider-vertical": {
       name: "slider-vertical",
       filePath: "examples/__styles__/base-fabricator/slider-vertical.tsx",
+    },
+    "sort-builder-example": {
+      name: "sort-builder-example",
+      filePath: "examples/__styles__/base-fabricator/sort-builder-example.tsx",
     },
     "spinner-badge": {
       name: "spinner-badge",

@@ -26,15 +26,22 @@ import {
   type ResourceTimelineController,
 } from "@/registry/fabricator/shared/hooks/use-resource-timeline"
 import {
+  RESOURCE_TIMELINE_LABELS,
+  type ResourceTimelineLabels,
+} from "@/registry/fabricator/shared/lib/event-calendar-labels"
+import {
   type CalendarEvent,
   type EventCalendarSettings,
   getEventTimes,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import {
   getRowOffsets,
   getVisibleRows,
   nudgeTimelineEvent,
+  type ResourceTimelineRow,
   type TimelineResource,
+  type TimelineRowLayout,
   UNASSIGNED_KEY,
 } from "@/registry/fabricator/shared/lib/resource-timeline-model"
 import {
@@ -49,12 +56,18 @@ import {
 } from "@/registry/fabricator/shared/lib/timeline-axis-model"
 import {
   applyEventAction,
+  type EventAction,
+  getActionCommand,
   getEventActions,
+  getEventCommandViews,
   isEventActionName,
 } from "@/registry/native/lib/event-calendar-native-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-panels"
+import {
+  dropGrabbed,
+  type EventPanelAnchor,
+} from "@/registry/native/ui/event-calendar-context"
 import {
   type PreviewHandle,
   ResourceTimelineDragPreview,
@@ -72,8 +85,20 @@ import {
   TimelineLane,
   TimelineNames,
   type TimelineRowShared,
+  type TimelineRowState,
 } from "@/registry/native/ui/resource-timeline-row"
 import { Text } from "@/registry/native/ui/text"
+
+/** What a slot of the time header shows. */
+type ResourceTimelineTickProps = {
+  start: Date
+  unit: "hour" | "day"
+  isToday: boolean
+  /** The text it would show: "9 AM" or "24". */
+  text: string
+  /** "Thu", in day slots. */
+  weekday?: string
+}
 
 type ResourceTimelineGridProps<TData, TResource> = {
   timeline: ResourceTimelineController<TData, TResource>
@@ -81,6 +106,8 @@ type ResourceTimelineGridProps<TData, TResource> = {
   renderEvent?: (
     props: ResourceTimelineRenderEventProps<TData>
   ) => React.ReactNode
+  /** Replaces what a slot of the time header shows. */
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
   onAnchor: (anchor: EventPanelAnchor | null) => void
 }
 
@@ -144,6 +171,94 @@ function useTimelineSizes({ unit, view }: TimelineAxis) {
   return { ...sizes, slot }
 }
 
+// --- What each event can do --------------------------------------------------
+
+/** The rows beside its own, for a screen reader that can't drag it there. */
+function getRowActions(
+  labels: ResourceTimelineLabels,
+  resourceLabel: string
+): EventAction[] {
+  return [
+    {
+      name: "previous-resource",
+      label: labels.previousResource(resourceLabel),
+    },
+    { name: "next-resource", label: labels.nextResource(resourceLabel) },
+  ]
+}
+
+function getRowState<TData, TResource>(
+  timeline: ResourceTimelineController<TData, TResource>,
+  row: ResourceTimelineRow<TResource>,
+  layout: TimelineRowLayout<TData>
+): TimelineRowState {
+  const { labels, pendingIds, resourceLabel, timeZone } = timeline
+  const isOpen = row.resource?.editable !== false
+  return new Map(
+    layout.items.map(({ event }) => {
+      const details = {
+        event,
+        resourceId: row.kind === "resource" ? row.key : null,
+        source: "pointer",
+        surface: "grid",
+      } as const
+      const isIdle = !pendingIds.has(event.id)
+      const canMove =
+        isOpen && isIdle && timeline.canRunCommand("move", details)
+      const canResize =
+        isOpen && isIdle && timeline.canRunCommand("resize", details)
+      return [
+        event.id,
+        {
+          canMove,
+          canResize,
+          isSelected: timeline.isEventSelected(event),
+          actions: [
+            ...getEventActions({
+              isAllDay: getEventTimes(event, timeZone).allDay,
+              canMove,
+              canResize,
+              commands: isIdle ? getEventCommandViews(timeline, event) : [],
+              labels,
+            }),
+            ...(canMove ? getRowActions(labels, resourceLabel) : []),
+          ],
+        },
+      ]
+    })
+  )
+}
+
+/**
+ * What the events of a row can do, asked once per controller, so scrolling
+ * asks nothing. A row that answers the same keeps its object and isn't drawn
+ * again.
+ */
+function useRowStates<TData, TResource>(
+  timeline: ResourceTimelineController<TData, TResource>
+) {
+  const [kept] = React.useState(
+    () => new Map<string, { text: string; state: TimelineRowState }>()
+  )
+  return React.useMemo(() => {
+    const asked = new Map<string, TimelineRowState>()
+    return (
+      row: ResourceTimelineRow<TResource>,
+      layout: TimelineRowLayout<TData>
+    ) => {
+      const known = asked.get(row.key)
+      if (known) return known
+      const next = getRowState(timeline, row, layout)
+      const text = JSON.stringify([...next])
+      const before = kept.get(row.key)
+      const state = before?.text === text ? before.state : next
+      kept.set(row.key, { text, state })
+      asked.set(row.key, state)
+      return state
+    }
+  }, [kept, timeline])
+}
+
 // --- Header ------------------------------------------------------------------
 
 const TimelineAxisHeader = React.memo(function TimelineAxisHeader({
@@ -154,6 +269,7 @@ const TimelineAxisHeader = React.memo(function TimelineAxisHeader({
   to,
   now,
   scrollX,
+  renderTimeLabel,
 }: {
   axis: TimelineAxis
   settings: EventCalendarSettings
@@ -162,8 +278,10 @@ const TimelineAxisHeader = React.memo(function TimelineAxisHeader({
   to: number
   now: number
   scrollX: SharedValue<number>
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
 }) {
-  const groups = getHeaderGroups(axis, settings.showWeekNumbers)
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
+  const groups = getHeaderGroups(axis, settings.showWeekNumbers, labels.week)
   const every =
     axis.unit === "hour" ? Math.max(1, Math.ceil(LABEL_WIDTH / slot)) : 1
   const isShown = (item: { offset: number; size: number }) =>
@@ -218,25 +336,37 @@ const TimelineAxisHeader = React.memo(function TimelineAxisHeader({
                 width: tick.size * slot * every,
               }}
             >
-              {tick.weekday ? (
-                <Text
-                  data-today={isToday}
-                  className="cn-resource-timeline-tick-weekday"
-                >
-                  {slot < WEEKDAY_WIDTH
-                    ? tick.weekday.narrow
-                    : tick.weekday.short}
-                </Text>
-              ) : null}
-              <Text
-                data-unit={axis.unit}
-                data-weekend={tick.isWeekend}
-                data-today={isToday}
-                numberOfLines={1}
-                className="cn-resource-timeline-tick-text"
-              >
-                {tick.label}
-              </Text>
+              {renderTimeLabel ? (
+                renderTimeLabel({
+                  start: new Date(tick.start),
+                  unit: axis.unit,
+                  isToday,
+                  text: tick.label,
+                  weekday: tick.weekday?.short,
+                })
+              ) : (
+                <>
+                  {tick.weekday ? (
+                    <Text
+                      data-today={isToday}
+                      className="cn-resource-timeline-tick-weekday"
+                    >
+                      {slot < WEEKDAY_WIDTH
+                        ? tick.weekday.narrow
+                        : tick.weekday.short}
+                    </Text>
+                  ) : null}
+                  <Text
+                    data-unit={axis.unit}
+                    data-weekend={tick.isWeekend}
+                    data-today={isToday}
+                    numberOfLines={1}
+                    className="cn-resource-timeline-tick-text"
+                  >
+                    {tick.label}
+                  </Text>
+                </>
+              )}
             </View>
           )
         })}
@@ -251,15 +381,18 @@ function ResourceTimelineGrid<TData, TResource>({
   timeline,
   variant,
   renderEvent,
+  renderTimeLabel,
   onAnchor,
 }: ResourceTimelineGridProps<TData, TResource>) {
   const {
     axis,
     businessHours,
     calendars,
-    canEdit,
     getColor,
+    getEventKey,
+    grabbed,
     isCompact,
+    labels,
     layouts,
     locale,
     pendingIds,
@@ -493,7 +626,7 @@ function ResourceTimelineGrid<TData, TResource>({
     onAnchor,
   })
   const handleTap = ({ nativeEvent }: GestureResponderEvent) =>
-    drag.createAt(nativeEvent.locationX, nativeEvent.locationY, {
+    drag.tapAt(nativeEvent.locationX, nativeEvent.locationY, {
       x: nativeEvent.pageX,
       y: nativeEvent.pageY,
       width: 1,
@@ -510,8 +643,19 @@ function ResourceTimelineGrid<TData, TResource>({
   const [handlers] = React.useState(() => ({
     onToggle: (key: string) => latest.current.timeline.toggleRow(key),
     onOpen: (event: CalendarEvent<TData>, anchor: EventPanelAnchor) => {
-      latest.current.onAnchor(anchor)
-      latest.current.timeline.openEvent(event)
+      const { timeline, onAnchor, feedback } = latest.current
+      // A tap on what's in the hand puts it down where it shows.
+      if (timeline.grabbed?.event.id === event.id) {
+        feedback("drop")
+        dropGrabbed(timeline)
+        return
+      }
+      onAnchor(anchor)
+      timeline.runCommand("open", {
+        event,
+        source: "pointer",
+        surface: "grid",
+      })
     },
     onAction: (
       name: string,
@@ -521,6 +665,12 @@ function ResourceTimelineGrid<TData, TResource>({
       const { timeline, feedback } = latest.current
       const { axis, rows, settings, timeZone } = timeline
       const { slotMinutes } = settings
+      const details = { event, resourceId, source: "menu" } as const
+      const command = getActionCommand(name)
+      if (command !== undefined) {
+        timeline.runCommand(command, { ...details, surface: "event-menu" })
+        return
+      }
       if (name === "previous-resource" || name === "next-resource") {
         const moved = nudgeTimelineEvent(
           { event, resourceId },
@@ -528,47 +678,38 @@ function ResourceTimelineGrid<TData, TResource>({
           {},
           { rows, axis, snapMinutes: slotMinutes }
         )
-        if (moved && moved.event !== event) save(event, moved.event, "move")
+        if (moved && moved.event !== event) save(moved.event, "move")
         return
       }
       if (!isEventActionName(name)) return
       const result = applyEventAction(name, event, { slotMinutes, timeZone })
-      if (result.kind === "delete") timeline.deleteEvent(event)
-      else save(event, result.event, result.reason)
+      save(result.event, result.reason)
 
-      function save(
-        previous: CalendarEvent<TData>,
-        next: CalendarEvent<TData>,
-        reason: "move" | "resize"
-      ) {
-        const conflict = timeline.getConflict(next, previous)
+      function save(next: CalendarEvent<TData>, reason: "move" | "resize") {
+        const conflict = timeline.getConflict(next, event)
         if (conflict) {
           timeline.refuse(conflict)
           return
         }
         feedback("drop")
-        timeline.updateEvent(previous, next, { reason })
+        timeline.runCommand(reason, { ...details, next, surface: "grid" })
       }
     },
   }))
 
   const { hourCycle } = settings
   const format = React.useMemo<TimelineBarFormat>(
-    () => ({ locale, timeZone, hourCycle }),
-    [hourCycle, locale, timeZone]
+    () => ({ locale, timeZone, hourCycle, allDayText: labels.allDay }),
+    [hourCycle, labels, locale, timeZone]
   )
   const isColored = resources.some((resource) => resource.color !== undefined)
   // Groups sit a level above their rows; nested resources share one.
   const hasToggles = rows.some(
     (row) => row.kind === "resource" && row.hasChildren
   )
-  const label = timeline.resourceLabel.toLowerCase()
-  const shared = React.useMemo<TimelineRowShared<TData, TResource>>(() => {
-    const rowActions = [
-      { name: "previous-resource", label: `Previous ${label}` },
-      { name: "next-resource", label: `Next ${label}` },
-    ]
-    return {
+  const getState = useRowStates(timeline)
+  const shared = React.useMemo<TimelineRowShared<TData, TResource>>(
+    () => ({
       format,
       now,
       pendingIds,
@@ -580,35 +721,27 @@ function ResourceTimelineGrid<TData, TResource>({
       getColor,
       getCalendarName: (event) =>
         calendars.find((source) => source.id === event.calendarId)?.name,
-      canEdit,
-      timedActions: [
-        ...getEventActions({ isAllDay: false, canEdit: true }),
-        ...rowActions,
-      ],
-      allDayActions: [
-        ...getEventActions({ isAllDay: true, canEdit: true }),
-        ...rowActions,
-      ],
+      getEventKey,
       onAction: handlers.onAction,
       onOpen: handlers.onOpen,
       renderEvent,
-    }
-  }, [
-    calendars,
-    canEdit,
-    format,
-    getColor,
-    handlers,
-    label,
-    lane,
-    now,
-    padding,
-    pendingIds,
-    renderEvent,
-    scrollX,
-    slot,
-    surface,
-  ])
+    }),
+    [
+      calendars,
+      format,
+      getColor,
+      getEventKey,
+      handlers,
+      lane,
+      now,
+      padding,
+      pendingIds,
+      renderEvent,
+      scrollX,
+      slot,
+      surface,
+    ]
+  )
 
   // One wash for all rows, unless a resource keeps hours of its own.
   const washes = React.useMemo(() => {
@@ -641,9 +774,9 @@ function ResourceTimelineGrid<TData, TResource>({
     }
   }
   const { panel } = timeline
-  const selectedId =
-    panel && panel.kind !== "create" ? panel.event.id : undefined
+  const heldId = liftedId ?? grabbed?.event.id
 
+  // A new event's draft, and what's in the hand where it would go.
   const drawDraft = (event: CalendarEvent<TData>, key: string) => {
     const index = rows.findIndex((row) => row.key === key)
     const times = getEventTimes(event, timeZone)
@@ -660,6 +793,14 @@ function ResourceTimelineGrid<TData, TResource>({
         {...box}
         top={(offsets[index] ?? 0) + padding / 2}
         isDraft
+        isBlocked={
+          grabbed !== undefined &&
+          (grabbed.kind === "place" || grabbed.preview !== grabbed.event) &&
+          timeline.getConflict(
+            event,
+            grabbed.kind === "place" ? undefined : grabbed.event
+          ) !== undefined
+        }
         className="pointer-events-none"
       />
     )
@@ -717,6 +858,7 @@ function ResourceTimelineGrid<TData, TResource>({
               to={to}
               now={now}
               scrollX={scrollX}
+              renderTimeLabel={renderTimeLabel}
             />
           </Animated.View>
         </View>
@@ -831,12 +973,12 @@ function ResourceTimelineGrid<TData, TResource>({
                               washes={washes.byRow?.get(row.key)}
                               liftedId={
                                 layout.items.some(
-                                  (item) => item.event.id === liftedId
+                                  (item) => item.event.id === heldId
                                 )
-                                  ? liftedId
+                                  ? heldId
                                   : undefined
                               }
-                              selectedId={selectedId}
+                              state={getState(row, layout)}
                             />
                           ) : null
                         })}
@@ -850,6 +992,12 @@ function ResourceTimelineGrid<TData, TResource>({
                         ) : null}
                         {draft
                           ? draftKeys.map((key) => drawDraft(draft, key))
+                          : null}
+                        {grabbed
+                          ? drawDraft(
+                              grabbed.preview,
+                              grabbed.resourceId ?? UNASSIGNED_KEY
+                            )
                           : null}
                         <ResourceTimelineDragPreview
                           ref={previewRef}
@@ -873,4 +1021,8 @@ function ResourceTimelineGrid<TData, TResource>({
   )
 }
 
-export { ResourceTimelineGrid, type ResourceTimelineGridProps }
+export {
+  ResourceTimelineGrid,
+  type ResourceTimelineGridProps,
+  type ResourceTimelineTickProps,
+}

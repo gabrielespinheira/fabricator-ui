@@ -17,6 +17,8 @@ const renderEvent = ({ event }: ResourceTimelineRenderEventProps) => (
 />
 ```
 
+`renderTimeLabel` draws a slot of the time header, and a column's `render` a cell beside the row's name. The form, the details and `EventDragSource` are the [Event Calendar's](/docs/advanced/event-calendar/events), imported from `resource-timeline`.
+
 ## Refuse a drop with a reason
 
 `canDrop` runs once per step of a drag, not per pixel, and again for the form and the keyboard. It receives the `event` as it would be saved, the `previous` one, the `resource`, and `start` and `end` as dates.

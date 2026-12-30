@@ -146,7 +146,11 @@ export function transformPackageSource(
       return
     }
     if (ts.isBinaryExpression(node)) {
-      if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+      const operator = node.operatorToken.kind
+      if (
+        operator === ts.SyntaxKind.AmpersandAmpersandToken ||
+        operator === ts.SyntaxKind.QuestionQuestionToken
+      ) {
         visitClassExpression(node.right)
       }
       return

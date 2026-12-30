@@ -5,7 +5,9 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
 
 import { useToastStack } from "@/registry/bases/__base__/hooks/use-toast-stack"
+import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import { Button } from "@/registry/bases/base/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -27,12 +29,14 @@ function ToastViewport({
   ref,
   ...props
 }: ToastPrimitive.Viewport.Props) {
+  const labels = useLabels(CONTROL_LABELS)
   const mergedRef = useMergedRef(useToastStack(), ref)
 
   return (
     <ToastPrimitive.Viewport
       ref={mergedRef}
       data-slot="toast-viewport"
+      aria-label={labels.notifications}
       className={cn(
         "pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none [--gap:10px] sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
         className
@@ -131,10 +135,11 @@ function ToastClose({
   render = <Button variant="ghost" size="icon-xs" />,
   ...props
 }: ToastPrimitive.Close.Props) {
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="Close toast"
+      aria-label={labels.closeToast}
       render={render}
       className={cn(
         "cn-toast-close absolute shrink-0 after:absolute after:-inset-2 after:content-['']",

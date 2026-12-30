@@ -5,12 +5,14 @@ import { cn } from "cn"
 import { KeyboardAvoidingView, Platform, View } from "react-native"
 import Animated from "react-native-reanimated"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { useMountFeedback } from "@/registry/native/lib/feedback"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { Button } from "@/registry/native/ui/button"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 function Dialog(props: DialogPrimitive.RootProps) {
@@ -96,11 +98,12 @@ function DialogContent({
 }: DialogPrimitive.ContentProps & {
   showCloseButton?: boolean
 }) {
-  const density = useDensity()
+  const scope = usePortalScope()
+  const labels = useLabels(CONTROL_LABELS)
   const { entering, exiting } = useSurfaceAnimation("dialog")
   return (
     <DialogPortal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <DialogFeedback />
         <DialogPrimitive.Overlay
           aria-modal
@@ -127,7 +130,7 @@ function DialogContent({
                   {renderTextChildren(children)}
                   {showCloseButton && (
                     <DialogClose
-                      accessibilityLabel="Close"
+                      accessibilityLabel={labels.close}
                       render={
                         <Button
                           variant="ghost"
@@ -144,7 +147,7 @@ function DialogContent({
             </Animated.View>
           </KeyboardAvoidingView>
         </DialogPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </DialogPortal>
   )
 }
@@ -173,6 +176,7 @@ function DialogFooter({
 }: React.ComponentProps<typeof View> & {
   showCloseButton?: boolean
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <View
       data-slot="dialog-footer"
@@ -182,7 +186,7 @@ function DialogFooter({
       {renderTextChildren(children)}
       {showCloseButton && (
         <DialogClose render={<Button variant="outline" />}>
-          <Text>Close</Text>
+          <Text>{labels.close}</Text>
         </DialogClose>
       )}
     </View>

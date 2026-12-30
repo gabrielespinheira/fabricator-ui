@@ -355,6 +355,10 @@
       "types": "./dist/ui/control-list.d.ts",
       "default": "./dist/ui/control-list.js"
     },
+    "./control-menu": {
+      "types": "./dist/ui/control-menu.d.ts",
+      "default": "./dist/ui/control-menu.js"
+    },
     "./control-motion": {
       "types": "./dist/ui/control-motion.d.ts",
       "default": "./dist/ui/control-motion.js"
@@ -382,6 +386,58 @@
     "./data-table-cells": {
       "types": "./dist/ui/data-table-cells.d.ts",
       "default": "./dist/ui/data-table-cells.js"
+    },
+    "./data-table-commands": {
+      "types": "./dist/ui/data-table-commands.d.ts",
+      "default": "./dist/ui/data-table-commands.js"
+    },
+    "./data-table-content": {
+      "types": "./dist/ui/data-table-content.d.ts",
+      "default": "./dist/ui/data-table-content.js"
+    },
+    "./data-table-context": {
+      "types": "./dist/ui/data-table-context.d.ts",
+      "default": "./dist/ui/data-table-context.js"
+    },
+    "./data-table-editors": {
+      "types": "./dist/ui/data-table-editors.d.ts",
+      "default": "./dist/ui/data-table-editors.js"
+    },
+    "./data-table-filters": {
+      "types": "./dist/ui/data-table-filters.d.ts",
+      "default": "./dist/ui/data-table-filters.js"
+    },
+    "./data-table-footer": {
+      "types": "./dist/ui/data-table-footer.d.ts",
+      "default": "./dist/ui/data-table-footer.js"
+    },
+    "./data-table-header": {
+      "types": "./dist/ui/data-table-header.d.ts",
+      "default": "./dist/ui/data-table-header.js"
+    },
+    "./data-table-pagination": {
+      "types": "./dist/ui/data-table-pagination.d.ts",
+      "default": "./dist/ui/data-table-pagination.js"
+    },
+    "./data-table-properties": {
+      "types": "./dist/ui/data-table-properties.d.ts",
+      "default": "./dist/ui/data-table-properties.js"
+    },
+    "./data-table-rows": {
+      "types": "./dist/ui/data-table-rows.d.ts",
+      "default": "./dist/ui/data-table-rows.js"
+    },
+    "./data-table-scroll": {
+      "types": "./dist/ui/data-table-scroll.d.ts",
+      "default": "./dist/ui/data-table-scroll.js"
+    },
+    "./data-table-selection": {
+      "types": "./dist/ui/data-table-selection.d.ts",
+      "default": "./dist/ui/data-table-selection.js"
+    },
+    "./data-table-settings": {
+      "types": "./dist/ui/data-table-settings.d.ts",
+      "default": "./dist/ui/data-table-settings.js"
     },
     "./date-picker": {
       "types": "./dist/ui/date-picker.d.ts",
@@ -439,6 +495,22 @@
       "types": "./dist/ui/event-calendar-agenda.d.ts",
       "default": "./dist/ui/event-calendar-agenda.js"
     },
+    "./event-calendar-context": {
+      "types": "./dist/ui/event-calendar-context.d.ts",
+      "default": "./dist/ui/event-calendar-context.js"
+    },
+    "./event-calendar-controls": {
+      "types": "./dist/ui/event-calendar-controls.d.ts",
+      "default": "./dist/ui/event-calendar-controls.js"
+    },
+    "./event-calendar-details": {
+      "types": "./dist/ui/event-calendar-details.d.ts",
+      "default": "./dist/ui/event-calendar-details.js"
+    },
+    "./event-calendar-dialogs": {
+      "types": "./dist/ui/event-calendar-dialogs.d.ts",
+      "default": "./dist/ui/event-calendar-dialogs.js"
+    },
     "./event-calendar-engine": {
       "types": "./dist/ui/event-calendar-engine.d.ts",
       "default": "./dist/ui/event-calendar-engine.js"
@@ -447,9 +519,21 @@
       "types": "./dist/ui/event-calendar-event.d.ts",
       "default": "./dist/ui/event-calendar-event.js"
     },
+    "./event-calendar-form": {
+      "types": "./dist/ui/event-calendar-form.d.ts",
+      "default": "./dist/ui/event-calendar-form.js"
+    },
     "./event-calendar-panels": {
       "types": "./dist/ui/event-calendar-panels.d.ts",
       "default": "./dist/ui/event-calendar-panels.js"
+    },
+    "./event-calendar-root": {
+      "types": "./dist/ui/event-calendar-root.d.ts",
+      "default": "./dist/ui/event-calendar-root.js"
+    },
+    "./event-drag-source": {
+      "types": "./dist/ui/event-drag-source.d.ts",
+      "default": "./dist/ui/event-drag-source.js"
     },
     "./fabricator-root": {
       "types": "./dist/ui/fabricator-root.d.ts",
@@ -470,6 +554,14 @@
     "./file-upload": {
       "types": "./dist/ui/file-upload.d.ts",
       "default": "./dist/ui/file-upload.js"
+    },
+    "./filter-builder": {
+      "types": "./dist/ui/filter-builder.d.ts",
+      "default": "./dist/ui/filter-builder.js"
+    },
+    "./filter-builder-controls": {
+      "types": "./dist/ui/filter-builder-controls.d.ts",
+      "default": "./dist/ui/filter-builder-controls.js"
     },
     "./folder": {
       "types": "./dist/ui/folder.d.ts",
@@ -515,6 +607,10 @@
       "types": "./dist/hooks/use-code-editor-root.d.ts",
       "default": "./dist/hooks/use-code-editor-root.js"
     },
+    "./hooks/use-command-list": {
+      "types": "./dist/hooks/use-command-list.d.ts",
+      "default": "./dist/hooks/use-command-list.js"
+    },
     "./hooks/use-controls": {
       "types": "./dist/hooks/use-controls.d.ts",
       "default": "./dist/hooks/use-controls.js"
@@ -522,6 +618,14 @@
     "./hooks/use-data-table": {
       "types": "./dist/hooks/use-data-table.d.ts",
       "default": "./dist/hooks/use-data-table.js"
+    },
+    "./hooks/use-data-table-commands": {
+      "types": "./dist/hooks/use-data-table-commands.d.ts",
+      "default": "./dist/hooks/use-data-table-commands.js"
+    },
+    "./hooks/use-data-table-loader": {
+      "types": "./dist/hooks/use-data-table-loader.d.ts",
+      "default": "./dist/hooks/use-data-table-loader.js"
     },
     "./hooks/use-delayed-save": {
       "types": "./dist/hooks/use-delayed-save.d.ts",
@@ -547,13 +651,33 @@
       "types": "./dist/hooks/use-event-calendar.d.ts",
       "default": "./dist/hooks/use-event-calendar.js"
     },
+    "./hooks/use-event-commands": {
+      "types": "./dist/hooks/use-event-commands.d.ts",
+      "default": "./dist/hooks/use-event-commands.js"
+    },
+    "./hooks/use-event-drop": {
+      "types": "./dist/hooks/use-event-drop.d.ts",
+      "default": "./dist/hooks/use-event-drop.js"
+    },
+    "./hooks/use-event-form": {
+      "types": "./dist/hooks/use-event-form.d.ts",
+      "default": "./dist/hooks/use-event-form.js"
+    },
     "./hooks/use-event-store": {
       "types": "./dist/hooks/use-event-store.d.ts",
       "default": "./dist/hooks/use-event-store.js"
     },
+    "./hooks/use-filter-builder": {
+      "types": "./dist/hooks/use-filter-builder.d.ts",
+      "default": "./dist/hooks/use-filter-builder.js"
+    },
     "./hooks/use-kanban": {
       "types": "./dist/hooks/use-kanban.d.ts",
       "default": "./dist/hooks/use-kanban.js"
+    },
+    "./hooks/use-kanban-commands": {
+      "types": "./dist/hooks/use-kanban-commands.d.ts",
+      "default": "./dist/hooks/use-kanban-commands.js"
     },
     "./hooks/use-kanban-keys": {
       "types": "./dist/hooks/use-kanban-keys.d.ts",
@@ -575,6 +699,10 @@
       "types": "./dist/hooks/use-mobile.d.ts",
       "default": "./dist/hooks/use-mobile.js"
     },
+    "./hooks/use-notices": {
+      "types": "./dist/hooks/use-notices.d.ts",
+      "default": "./dist/hooks/use-notices.js"
+    },
     "./hooks/use-number-roll": {
       "types": "./dist/hooks/use-number-roll.d.ts",
       "default": "./dist/hooks/use-number-roll.js"
@@ -583,6 +711,26 @@
       "types": "./dist/hooks/use-pointer-focus.d.ts",
       "default": "./dist/hooks/use-pointer-focus.js"
     },
+    "./hooks/use-property-commands": {
+      "types": "./dist/hooks/use-property-commands.d.ts",
+      "default": "./dist/hooks/use-property-commands.js"
+    },
+    "./hooks/use-property-files": {
+      "types": "./dist/hooks/use-property-files.d.ts",
+      "default": "./dist/hooks/use-property-files.js"
+    },
+    "./hooks/use-property-format": {
+      "types": "./dist/hooks/use-property-format.d.ts",
+      "default": "./dist/hooks/use-property-format.js"
+    },
+    "./hooks/use-property-list": {
+      "types": "./dist/hooks/use-property-list.d.ts",
+      "default": "./dist/hooks/use-property-list.js"
+    },
+    "./hooks/use-property-settings": {
+      "types": "./dist/hooks/use-property-settings.d.ts",
+      "default": "./dist/hooks/use-property-settings.js"
+    },
     "./hooks/use-property-types": {
       "types": "./dist/hooks/use-property-types.d.ts",
       "default": "./dist/hooks/use-property-types.js"
@@ -590,6 +738,10 @@
     "./hooks/use-radio-glide": {
       "types": "./dist/hooks/use-radio-glide.d.ts",
       "default": "./dist/hooks/use-radio-glide.js"
+    },
+    "./hooks/use-record-view": {
+      "types": "./dist/hooks/use-record-view.d.ts",
+      "default": "./dist/hooks/use-record-view.js"
     },
     "./hooks/use-resource-timeline": {
       "types": "./dist/hooks/use-resource-timeline.d.ts",
@@ -606,6 +758,10 @@
     "./hooks/use-slider-drag": {
       "types": "./dist/hooks/use-slider-drag.d.ts",
       "default": "./dist/hooks/use-slider-drag.js"
+    },
+    "./hooks/use-sort-builder": {
+      "types": "./dist/hooks/use-sort-builder.d.ts",
+      "default": "./dist/hooks/use-sort-builder.js"
     },
     "./hooks/use-submenu-aim": {
       "types": "./dist/hooks/use-submenu-aim.d.ts",
@@ -690,6 +846,10 @@
     "./kanban-drag": {
       "types": "./dist/ui/kanban-drag.d.ts",
       "default": "./dist/ui/kanban-drag.js"
+    },
+    "./kanban-messages": {
+      "types": "./dist/ui/kanban-messages.d.ts",
+      "default": "./dist/ui/kanban-messages.js"
     },
     "./kanban-toolbar": {
       "types": "./dist/ui/kanban-toolbar.d.ts",
@@ -1279,6 +1439,10 @@
       "types": "./dist/lib/command-model.d.ts",
       "default": "./dist/lib/command-model.js"
     },
+    "./lib/command-set": {
+      "types": "./dist/lib/command-set.d.ts",
+      "default": "./dist/lib/command-set.js"
+    },
     "./lib/context-window-model": {
       "types": "./dist/lib/context-window-model.d.ts",
       "default": "./dist/lib/context-window-model.js"
@@ -1286,6 +1450,10 @@
     "./lib/control-gradient-model": {
       "types": "./dist/lib/control-gradient-model.d.ts",
       "default": "./dist/lib/control-gradient-model.js"
+    },
+    "./lib/control-labels": {
+      "types": "./dist/lib/control-labels.d.ts",
+      "default": "./dist/lib/control-labels.js"
     },
     "./lib/control-motion-model": {
       "types": "./dist/lib/control-motion-model.d.ts",
@@ -1295,9 +1463,25 @@
       "types": "./dist/lib/controls-model.d.ts",
       "default": "./dist/lib/controls-model.js"
     },
+    "./lib/data-table-features": {
+      "types": "./dist/lib/data-table-features.d.ts",
+      "default": "./dist/lib/data-table-features.js"
+    },
+    "./lib/data-table-group-model": {
+      "types": "./dist/lib/data-table-group-model.d.ts",
+      "default": "./dist/lib/data-table-group-model.js"
+    },
+    "./lib/data-table-labels": {
+      "types": "./dist/lib/data-table-labels.d.ts",
+      "default": "./dist/lib/data-table-labels.js"
+    },
     "./lib/data-table-model": {
       "types": "./dist/lib/data-table-model.d.ts",
       "default": "./dist/lib/data-table-model.js"
+    },
+    "./lib/date-locale": {
+      "types": "./dist/lib/date-locale.d.ts",
+      "default": "./dist/lib/date-locale.js"
     },
     "./lib/date-picker-model": {
       "types": "./dist/lib/date-picker-model.d.ts",
@@ -1363,6 +1547,14 @@
       "types": "./dist/lib/emoji-model.d.ts",
       "default": "./dist/lib/emoji-model.js"
     },
+    "./lib/emoji-picker-labels": {
+      "types": "./dist/lib/emoji-picker-labels.d.ts",
+      "default": "./dist/lib/emoji-picker-labels.js"
+    },
+    "./lib/event-calendar-labels": {
+      "types": "./dist/lib/event-calendar-labels.d.ts",
+      "default": "./dist/lib/event-calendar-labels.js"
+    },
     "./lib/event-calendar-loader": {
       "types": "./dist/lib/event-calendar-loader.d.ts",
       "default": "./dist/lib/event-calendar-loader.js"
@@ -1394,6 +1586,14 @@
     "./lib/file-upload-model": {
       "types": "./dist/lib/file-upload-model.d.ts",
       "default": "./dist/lib/file-upload-model.js"
+    },
+    "./lib/filter-builder-labels": {
+      "types": "./dist/lib/filter-builder-labels.d.ts",
+      "default": "./dist/lib/filter-builder-labels.js"
+    },
+    "./lib/filter-builder-model": {
+      "types": "./dist/lib/filter-builder-model.d.ts",
+      "default": "./dist/lib/filter-builder-model.js"
     },
     "./lib/fluid-hover": {
       "types": "./dist/lib/fluid-hover.d.ts",
@@ -1431,9 +1631,17 @@
       "types": "./dist/lib/input-type-model.d.ts",
       "default": "./dist/lib/input-type-model.js"
     },
+    "./lib/kanban-labels": {
+      "types": "./dist/lib/kanban-labels.d.ts",
+      "default": "./dist/lib/kanban-labels.js"
+    },
     "./lib/kanban-model": {
       "types": "./dist/lib/kanban-model.d.ts",
       "default": "./dist/lib/kanban-model.js"
+    },
+    "./lib/kanban-steps": {
+      "types": "./dist/lib/kanban-steps.d.ts",
+      "default": "./dist/lib/kanban-steps.js"
     },
     "./lib/keyboard-model": {
       "types": "./dist/lib/keyboard-model.d.ts",
@@ -1442,6 +1650,10 @@
     "./lib/local-thread": {
       "types": "./dist/lib/local-thread.d.ts",
       "default": "./dist/lib/local-thread.js"
+    },
+    "./lib/locale": {
+      "types": "./dist/lib/locale.d.ts",
+      "default": "./dist/lib/locale.js"
     },
     "./lib/markdown-parse": {
       "types": "./dist/lib/markdown-parse.d.ts",
@@ -1466,6 +1678,10 @@
     "./lib/mcp-app-sandbox": {
       "types": "./dist/lib/mcp-app-sandbox.d.ts",
       "default": "./dist/lib/mcp-app-sandbox.js"
+    },
+    "./lib/media-grid-labels": {
+      "types": "./dist/lib/media-grid-labels.d.ts",
+      "default": "./dist/lib/media-grid-labels.js"
     },
     "./lib/media-grid-model": {
       "types": "./dist/lib/media-grid-model.d.ts",
@@ -1551,6 +1767,10 @@
       "types": "./dist/lib/network.d.ts",
       "default": "./dist/lib/network.js"
     },
+    "./lib/notice-model": {
+      "types": "./dist/lib/notice-model.d.ts",
+      "default": "./dist/lib/notice-model.js"
+    },
     "./lib/number-roll-model": {
       "types": "./dist/lib/number-roll-model.d.ts",
       "default": "./dist/lib/number-roll-model.js"
@@ -1574,6 +1794,18 @@
     "./lib/preview-rail-model": {
       "types": "./dist/lib/preview-rail-model.d.ts",
       "default": "./dist/lib/preview-rail-model.js"
+    },
+    "./lib/property-columns": {
+      "types": "./dist/lib/property-columns.d.ts",
+      "default": "./dist/lib/property-columns.js"
+    },
+    "./lib/property-labels": {
+      "types": "./dist/lib/property-labels.d.ts",
+      "default": "./dist/lib/property-labels.js"
+    },
+    "./lib/property-list-model": {
+      "types": "./dist/lib/property-list-model.d.ts",
+      "default": "./dist/lib/property-list-model.js"
     },
     "./lib/property-model": {
       "types": "./dist/lib/property-model.d.ts",
@@ -1599,6 +1831,10 @@
       "types": "./dist/lib/reasoning-model.d.ts",
       "default": "./dist/lib/reasoning-model.js"
     },
+    "./lib/record-view-labels": {
+      "types": "./dist/lib/record-view-labels.d.ts",
+      "default": "./dist/lib/record-view-labels.js"
+    },
     "./lib/record-view-model": {
       "types": "./dist/lib/record-view-model.d.ts",
       "default": "./dist/lib/record-view-model.js"
@@ -1606,6 +1842,10 @@
     "./lib/resource-timeline-model": {
       "types": "./dist/lib/resource-timeline-model.d.ts",
       "default": "./dist/lib/resource-timeline-model.js"
+    },
+    "./lib/saved-ids": {
+      "types": "./dist/lib/saved-ids.d.ts",
+      "default": "./dist/lib/saved-ids.js"
     },
     "./lib/scroll-model": {
       "types": "./dist/lib/scroll-model.d.ts",
@@ -1895,6 +2135,14 @@
       "types": "./dist/ui/property-icons.d.ts",
       "default": "./dist/ui/property-icons.js"
     },
+    "./property-list": {
+      "types": "./dist/ui/property-list.d.ts",
+      "default": "./dist/ui/property-list.js"
+    },
+    "./property-list-root": {
+      "types": "./dist/ui/property-list-root.d.ts",
+      "default": "./dist/ui/property-list-root.js"
+    },
     "./property-manager": {
       "types": "./dist/ui/property-manager.d.ts",
       "default": "./dist/ui/property-manager.js"
@@ -1902,6 +2150,10 @@
     "./property-settings": {
       "types": "./dist/ui/property-settings.d.ts",
       "default": "./dist/ui/property-settings.js"
+    },
+    "./property-settings-panels": {
+      "types": "./dist/ui/property-settings-panels.d.ts",
+      "default": "./dist/ui/property-settings-panels.js"
     },
     "./property-value": {
       "types": "./dist/ui/property-value.d.ts",
@@ -1935,9 +2187,17 @@
       "types": "./dist/ui/record-view.d.ts",
       "default": "./dist/ui/record-view.js"
     },
+    "./record-view-header": {
+      "types": "./dist/ui/record-view-header.d.ts",
+      "default": "./dist/ui/record-view-header.js"
+    },
     "./record-view-parts": {
       "types": "./dist/ui/record-view-parts.d.ts",
       "default": "./dist/ui/record-view-parts.js"
+    },
+    "./record-view-title": {
+      "types": "./dist/ui/record-view-title.d.ts",
+      "default": "./dist/ui/record-view-title.js"
     },
     "./resizable": {
       "types": "./dist/ui/resizable.d.ts",
@@ -2014,6 +2274,10 @@
     "./sonner": {
       "types": "./dist/ui/sonner.d.ts",
       "default": "./dist/ui/sonner.js"
+    },
+    "./sort-builder": {
+      "types": "./dist/ui/sort-builder.d.ts",
+      "default": "./dist/ui/sort-builder.js"
     },
     "./sound-effects": {
       "types": "./dist/components/sound-effects.d.ts",

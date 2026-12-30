@@ -16,6 +16,8 @@ import type Animated from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
@@ -256,13 +258,14 @@ function DrawerSwipeHandle({
   ...props
 }: React.ComponentProps<typeof Pressable>) {
   const { swipeAxis, setIsOpen, disablePointerDismissal } = useDrawer()
+  const labels = useLabels(CONTROL_LABELS)
   return (
     // A button too: a drawer may have no other control that closes it.
     <Pressable
       data-slot="drawer-swipe-handle"
       data-swipe-axis={swipeAxis}
       role="button"
-      accessibilityLabel="Close"
+      accessibilityLabel={labels.close}
       aria-hidden={disablePointerDismissal}
       disabled={disablePointerDismissal}
       onPress={() => setIsOpen(false)}

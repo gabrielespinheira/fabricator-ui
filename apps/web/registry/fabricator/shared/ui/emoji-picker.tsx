@@ -28,7 +28,12 @@ import {
   moveEmoji,
   parseEmojiData,
 } from "@/registry/bases/__base__/lib/emoji-model"
+import {
+  EMOJI_PICKER_LABELS,
+  type EmojiPickerLabels,
+} from "@/registry/bases/__base__/lib/emoji-picker-labels"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   InputGroup,
@@ -198,6 +203,7 @@ type EmojiPickerContextValue = {
   setSkinTone: (tone: EmojiSkinTone) => void
   select: (entry: EmojiEntry) => void
   renderEmoji: RenderEmoji
+  labels: EmojiPickerLabels
 }
 
 const EmojiPickerContext = React.createContext<EmojiPickerContextValue | null>(
@@ -221,6 +227,7 @@ function EmojiPicker({
   columns = COLUMNS,
   renderEmoji = drawCharacter,
   size = "default",
+  labels: ownLabels,
   className,
   children,
   ...props
@@ -238,7 +245,10 @@ function EmojiPicker({
   renderEmoji?: RenderEmoji
   /** Pins a density: sm compact, lg spacious. */
   size?: "sm" | "default" | "lg"
+  /** Its words, over the ones set at the root. */
+  labels?: Partial<EmojiPickerLabels>
 }) {
+  const labels = useLabels(EMOJI_PICKER_LABELS, ownLabels)
   const gridId = React.useId()
   const { groups, hasFailed, retry } = useEmojiGroups()
   const [query, setQuery] = React.useState("")
@@ -299,6 +309,7 @@ function EmojiPicker({
           name: entry.name,
         }),
       renderEmoji,
+      labels,
     }),
     [
       columns,
@@ -306,6 +317,7 @@ function EmojiPicker({
       groups,
       hasFailed,
       hasRecent,
+      labels,
       query,
       renderEmoji,
       retry,
@@ -348,7 +360,7 @@ const cellId = (gridId: string, { row, column }: EmojiPosition) =>
 
 function EmojiPickerSearch({
   className,
-  placeholder = "Search emoji",
+  placeholder: ownPlaceholder,
   onKeyDown,
   ...props
 }: Omit<
@@ -357,6 +369,7 @@ function EmojiPickerSearch({
 >) {
   const picker = useEmojiPicker("EmojiPickerSearch")
   const { rows, active, query, gridId } = picker
+  const placeholder = ownPlaceholder ?? picker.labels.search
   // Left and Right belong to the text until Up or Down enters the grid.
   const [isInGrid, setIsInGrid] = React.useState(false)
 
@@ -421,7 +434,7 @@ function EmojiPickerSearch({
 
 // ── Groups ──────────────────────────────────────────────────────────────────
 
-const RECENT = { id: "recent", label: "Recent" } as const
+const RECENT_AND_GROUPS = ["recent", ...EMOJI_GROUPS] as const
 
 /** A button for each group. Pressing one ends a search and goes there. */
 function EmojiPickerGroups({
@@ -429,7 +442,7 @@ function EmojiPickerGroups({
   ...props
 }: React.ComponentProps<"div">) {
   const picker = useEmojiPicker("EmojiPickerGroups")
-  const { hasRecent, rows, query } = picker
+  const { hasRecent, rows, query, labels } = picker
   // The group waits for its rows, which a search has taken out of the list.
   const [wanted, setWanted] = React.useState<EmojiSection["id"]>()
   const goToGroup = (id: EmojiSection["id"]) => {
@@ -443,32 +456,28 @@ function EmojiPickerGroups({
   return (
     <div
       role="group"
-      aria-label="Emoji groups"
+      aria-label={labels.groups}
       data-slot="emoji-picker-groups"
       className={cn("cn-emoji-picker-groups flex", className)}
       {...props}
     >
-      {[...(hasRecent ? [RECENT] : []), ...EMOJI_GROUPS].map(
-        ({ id, label }) => (
-          <Button
-            key={id}
-            variant="ghost"
-            size="icon-sm"
-            aria-label={label}
-            aria-current={
-              !query && picker.shownGroup === id ? "true" : undefined
-            }
-            title={label}
-            className="cn-emoji-picker-group"
-            onClick={() => {
-              if (query) picker.search("")
-              setWanted(id)
-            }}
-          >
-            {GROUP_ICONS[id]}
-          </Button>
-        )
-      )}
+      {(hasRecent ? RECENT_AND_GROUPS : EMOJI_GROUPS).map((id) => (
+        <Button
+          key={id}
+          variant="ghost"
+          size="icon-sm"
+          aria-label={labels[id]}
+          aria-current={!query && picker.shownGroup === id ? "true" : undefined}
+          title={labels[id]}
+          className="cn-emoji-picker-group"
+          onClick={() => {
+            if (query) picker.search("")
+            setWanted(id)
+          }}
+        >
+          {GROUP_ICONS[id]}
+        </Button>
+      ))}
     </div>
   )
 }
@@ -507,14 +516,15 @@ function useRowHeights() {
 
 function EmojiPickerContent({
   className,
-  empty = "No emoji found",
+  empty,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   /** What a search without matches says. */
   empty?: React.ReactNode
 }) {
   const picker = useEmojiPicker("EmojiPickerContent")
-  const { rows, groups, hasFailed, target, active, setShownGroup } = picker
+  const { rows, groups, hasFailed, target, active, setShownGroup, labels } =
+    picker
   const viewportRef = React.useRef<HTMLDivElement>(null)
   const { labelRef, cellRef, heights } = useRowHeights()
 
@@ -575,7 +585,7 @@ function EmojiPickerContent({
       // The grid is what scrolls: the search field moves through it.
       id={picker.gridId}
       role={rows.length > 0 ? "grid" : undefined}
-      aria-label={rows.length > 0 ? "Emoji" : undefined}
+      aria-label={rows.length > 0 ? labels.emoji : undefined}
       aria-busy={!groups && !hasFailed}
       aria-rowcount={rows.length > 0 ? rows.length : undefined}
       aria-colcount={rows.length > 0 ? picker.columns : undefined}
@@ -586,14 +596,14 @@ function EmojiPickerContent({
       </div>
       {hasFailed ? (
         <div role="alert" className="cn-emoji-picker-empty">
-          Emoji couldn&apos;t load.
+          {labels.failed}
           <Button variant="outline" size="sm" onClick={picker.retry}>
-            Try again
+            {labels.retry}
           </Button>
         </div>
       ) : groups && rows.length === 0 ? (
         <div role="status" className="cn-emoji-picker-empty">
-          {empty}
+          {empty ?? labels.empty}
         </div>
       ) : null}
       {!groups && !hasFailed ? <EmojiPickerLoading /> : null}
@@ -634,7 +644,7 @@ function EmojiPickerContent({
               }
             >
               <span role="rowheader" aria-colspan={picker.columns}>
-                {row.label}
+                {labels[row.id]}
               </span>
             </div>
           ) : (
@@ -721,12 +731,11 @@ function EmojiPickerFooter({
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children">) {
-  const { rows, active, skinTone, setSkinTone, renderEmoji } =
+  const { rows, active, skinTone, setSkinTone, renderEmoji, labels } =
     useEmojiPicker("EmojiPickerFooter")
   const [isChoosing, setIsChoosing] = React.useState(false)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const entry = getEmojiAt(rows, active)
-  const tone = EMOJI_SKIN_TONES.find(({ value }) => value === skinTone)
 
   // The tones gave their place back to the button that opened them.
   const isClosing = React.useRef(false)
@@ -749,7 +758,7 @@ function EmojiPickerFooter({
       {isChoosing ? (
         <div
           role="group"
-          aria-label="Skin tone"
+          aria-label={labels.skinTone}
           className="cn-emoji-picker-tones ms-auto flex"
           onKeyDown={(event) => {
             if (event.key !== "Escape") return
@@ -758,12 +767,12 @@ function EmojiPickerFooter({
             close()
           }}
         >
-          {EMOJI_SKIN_TONES.map(({ value, label }) => (
+          {EMOJI_SKIN_TONES.map(({ value }) => (
             <Button
               key={value}
               variant="ghost"
               size="icon-sm"
-              aria-label={label}
+              aria-label={labels.tone(value)}
               aria-pressed={value === skinTone}
               autoFocus={value === skinTone}
               className="cn-emoji-picker-tone"
@@ -789,15 +798,15 @@ function EmojiPickerFooter({
             </div>
           ) : (
             <span className="cn-emoji-picker-hint min-w-0 flex-1 truncate">
-              Pick an emoji
+              {labels.hint}
             </span>
           )}
           <Button
             ref={triggerRef}
             variant="ghost"
             size="icon-sm"
-            aria-label={tone?.label}
-            title="Skin tone"
+            aria-label={labels.tone(skinTone)}
+            title={labels.skinTone}
             aria-expanded={false}
             className="cn-emoji-picker-tone"
             onClick={() => setIsChoosing(true)}
@@ -813,9 +822,11 @@ function EmojiPickerFooter({
 }
 
 export {
+  EMOJI_PICKER_LABELS,
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerFooter,
   EmojiPickerGroups,
+  type EmojiPickerLabels,
   EmojiPickerSearch,
 }

@@ -31,6 +31,11 @@ import {
   getEmojiSections,
   parseEmojiData,
 } from "@/registry/fabricator/shared/lib/emoji-model"
+import {
+  EMOJI_PICKER_LABELS,
+  type EmojiPickerLabels,
+} from "@/registry/fabricator/shared/lib/emoji-picker-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
@@ -94,6 +99,7 @@ type EmojiPickerContextValue = {
   setSkinTone: (tone: EmojiSkinTone) => void
   select: (entry: EmojiEntry) => void
   renderEmoji: RenderEmoji | undefined
+  labels: EmojiPickerLabels
 }
 
 const EmojiPickerContext = React.createContext<EmojiPickerContextValue | null>(
@@ -115,6 +121,7 @@ function EmojiPicker({
   columns,
   renderEmoji,
   size = "default",
+  labels: ownLabels,
   className,
   children,
   ...props
@@ -132,7 +139,10 @@ function EmojiPicker({
   renderEmoji?: RenderEmoji
   /** Pins a density: sm compact, lg spacious. */
   size?: "sm" | "default" | "lg"
+  /** Its words, over the ones set at the root. */
+  labels?: Partial<EmojiPickerLabels>
 }) {
+  const labels = useLabels(EMOJI_PICKER_LABELS, ownLabels)
   const [query, setQuery] = React.useState("")
   const [target, setTarget] =
     React.useState<EmojiPickerContextValue["target"]>()
@@ -170,8 +180,9 @@ function EmojiPicker({
           name: entry.name,
         }),
       renderEmoji,
+      labels,
     }),
-    [columns, query, recent, renderEmoji, shownGroup, skinTone, target]
+    [columns, labels, query, recent, renderEmoji, shownGroup, skinTone, target]
   )
   return (
     <EmojiPickerContext value={context}>
@@ -229,13 +240,14 @@ function EmojiGlyph({
 
 function EmojiPickerSearch({
   className,
-  placeholder = "Search emoji",
+  placeholder: ownPlaceholder,
   ...props
 }: Omit<
   React.ComponentProps<typeof Input>,
   "value" | "defaultValue" | "onChangeText"
 >) {
-  const { query, setQuery } = useEmojiPicker("EmojiPickerSearch")
+  const { query, setQuery, labels } = useEmojiPicker("EmojiPickerSearch")
+  const placeholder = ownPlaceholder ?? labels.search
   return (
     <View className="cn-emoji-picker-search">
       <Input
@@ -258,46 +270,44 @@ function EmojiPickerSearch({
 
 // ── Groups ──────────────────────────────────────────────────────────────────
 
-const RECENT = { id: "recent", label: "Recent" } as const
+const RECENT_AND_GROUPS = ["recent", ...EMOJI_GROUPS] as const
 
 /** A button for each group. Pressing one ends a search and goes there. */
 function EmojiPickerGroups({
   className,
   ...props
 }: React.ComponentProps<typeof View>) {
-  const { recent, query, shownGroup, goTo } =
+  const { recent, query, shownGroup, goTo, labels } =
     useEmojiPicker("EmojiPickerGroups")
   return (
     <View
       role="group"
-      accessibilityLabel="Emoji groups"
+      accessibilityLabel={labels.groups}
       data-slot="emoji-picker-groups"
       className={cn("cn-emoji-picker-groups flex-row", className)}
       {...props}
     >
-      {[...(recent.length > 0 ? [RECENT] : []), ...EMOJI_GROUPS].map(
-        ({ id, label }) => {
-          const isShown = !query && shownGroup === id
-          const Icon = GROUP_ICONS[id]
-          return (
-            <Button
-              key={id}
-              variant="ghost"
-              size="icon-sm"
-              accessibilityLabel={label}
-              accessibilityState={{ selected: isShown }}
-              hitSlop={{ top: 6, bottom: 6 }}
-              className={cn(
-                "cn-emoji-picker-group min-w-0 flex-1",
-                isShown && "bg-active"
-              )}
-              onPress={() => goTo(id)}
-            >
-              <Icon />
-            </Button>
-          )
-        }
-      )}
+      {(recent.length > 0 ? RECENT_AND_GROUPS : EMOJI_GROUPS).map((id) => {
+        const isShown = !query && shownGroup === id
+        const Icon = GROUP_ICONS[id]
+        return (
+          <Button
+            key={id}
+            variant="ghost"
+            size="icon-sm"
+            accessibilityLabel={labels[id]}
+            accessibilityState={{ selected: isShown }}
+            hitSlop={{ top: 6, bottom: 6 }}
+            className={cn(
+              "cn-emoji-picker-group min-w-0 flex-1",
+              isShown && "bg-active"
+            )}
+            onPress={() => goTo(id)}
+          >
+            <Icon />
+          </Button>
+        )
+      })}
     </View>
   )
 }
@@ -314,14 +324,15 @@ const getRowType = (row: EmojiRow) => row.type
 
 function EmojiPickerContent({
   className,
-  empty = "No emoji found",
+  empty: ownEmpty,
   ...props
 }: Omit<React.ComponentProps<typeof View>, "children"> & {
   /** What a search without matches says. */
   empty?: React.ReactNode
 }) {
   const picker = useEmojiPicker("EmojiPickerContent")
-  const { query, recent, target, setShownGroup } = picker
+  const { query, recent, target, setShownGroup, labels: words } = picker
+  const empty = ownEmpty ?? words.empty
   const listRef = React.useRef<LegendListRef>(null)
   const [width, setWidth] = React.useState(0)
   const [labelToken, targetToken, gapToken] = useCSSVariable([
@@ -410,7 +421,7 @@ function EmojiPickerContent({
                 style={{ height: labelHeight }}
               >
                 <Text role="heading" variant="sm" weight="medium" tone="muted">
-                  {item.label}
+                  {words[item.id]}
                 </Text>
               </View>
             ) : (
@@ -470,11 +481,11 @@ function EmojiPickerFooter({
   className,
   ...props
 }: Omit<React.ComponentProps<typeof View>, "children">) {
-  const { skinTone, setSkinTone } = useEmojiPicker("EmojiPickerFooter")
+  const { skinTone, setSkinTone, labels } = useEmojiPicker("EmojiPickerFooter")
   return (
     <View
       role="radiogroup"
-      accessibilityLabel="Skin tone"
+      accessibilityLabel={labels.skinTone}
       data-slot="emoji-picker-footer"
       className={cn(
         "cn-emoji-picker-footer shrink-0 flex-row items-center justify-between",
@@ -482,13 +493,13 @@ function EmojiPickerFooter({
       )}
       {...props}
     >
-      {EMOJI_SKIN_TONES.map(({ value, label }) => (
+      {EMOJI_SKIN_TONES.map(({ value }) => (
         <Button
           key={value}
           variant="ghost"
           size="icon"
           role="radio"
-          accessibilityLabel={label}
+          accessibilityLabel={labels.tone(value)}
           accessibilityState={{ checked: value === skinTone }}
           className={cn(
             "cn-emoji-picker-tone",
@@ -507,9 +518,11 @@ function EmojiPickerFooter({
 }
 
 export {
+  EMOJI_PICKER_LABELS,
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerFooter,
   EmojiPickerGroups,
+  type EmojiPickerLabels,
   EmojiPickerSearch,
 }

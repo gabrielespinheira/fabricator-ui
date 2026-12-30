@@ -9,6 +9,8 @@ import { cn } from "cn"
 import { type GestureResponderEvent, Pressable, View } from "react-native"
 import type Animated from "react-native-reanimated"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import type { SheetSide } from "@/registry/native/lib/sheet-model"
@@ -154,6 +156,7 @@ function SheetContent({
   showCloseButton?: boolean
 }) {
   const sheet = useSheet()
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <SheetSurface
       data-slot="sheet-content"
@@ -173,7 +176,7 @@ function SheetContent({
           {renderTextChildren(children)}
           {showCloseButton && (
             <SheetClose
-              accessibilityLabel="Close"
+              accessibilityLabel={labels.close}
               render={
                 <Button
                   data-side={side}

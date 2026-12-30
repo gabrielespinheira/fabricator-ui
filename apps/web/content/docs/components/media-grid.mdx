@@ -44,6 +44,16 @@ npx fabcli@latest add media-grid
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/media-grid-labels.ts"
+  title="lib/media-grid-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/ui/media-grid.tsx"
   title="components/ui/media-grid.tsx"
 />
@@ -118,11 +128,12 @@ Turn the grid's own preview off, and put every grid in one `AttachmentPreview`. 
 
 Every `div` prop, plus:
 
-| Prop        | Type      | Default | What it does                                         |
-| ----------- | --------- | ------- | ---------------------------------------------------- |
-| `max`       | `number`  | `4`     | How many tiles show, from 1 to 4                     |
-| `maxHeight` | `number`  | `512`   | How tall a picture on its own can get, in pixels     |
-| `preview`   | `boolean` | `true`  | Opens the tiles full screen, in a preview of its own |
+| Prop        | Type                       | Default | What it does                                         |
+| ----------- | -------------------------- | ------- | ---------------------------------------------------- |
+| `max`       | `number`                   | `4`     | How many tiles show, from 1 to 4                     |
+| `maxHeight` | `number`                   | `512`   | How tall a picture on its own can get, in pixels     |
+| `preview`   | `boolean`                  | `true`  | Opens the tiles full screen, in a preview of its own |
+| `labels`    | `Partial<MediaGridLabels>` | English | What screen readers hear                             |
 
 ### MediaGridItem
 
@@ -150,5 +161,5 @@ Every [Attachment](/docs/components/attachment#api-reference) prop except `size`
 
 ## Accessibility
 
-- Each tile is one button, named by what it shows and its place: "Open Rowing boats on the lake, 1 of 6". The last one adds how many more there are.
+- Each tile is one button, named by what it shows and its place: "Open Rowing boats on the lake, 1 of 6". The last one adds how many more there are. `labels` puts it in another language, or `translate(MEDIA_GRID_LABELS, { … })` [at the root](/docs/foundations/language).
 - The preview is a dialog. The arrow keys go through the pictures, Escape closes it, and focus goes back to the tile it came from.

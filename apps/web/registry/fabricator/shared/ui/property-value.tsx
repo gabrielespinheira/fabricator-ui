@@ -5,7 +5,9 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
+import { type PropertyFormat } from "@/registry/bases/__base__/lib/property-labels"
 import {
   formatPropertyClock,
   formatPropertyDateValue,
@@ -70,8 +72,9 @@ function PropertyValue({
   ...props
 }: PropertyValueProps) {
   const types = usePropertyTypes()
+  const format = usePropertyFormat()
   const property = resolveProperty(source)
-  const content = drawValue(property, value, variant, types)
+  const content = drawValue(property, value, variant, types, format)
   if (content === null && variant === "card") return null
   return (
     <span
@@ -81,7 +84,7 @@ function PropertyValue({
       data-empty={content === null || undefined}
       title={
         variant === "card"
-          ? `${property.name}: ${formatPropertyValue(property, value, types)}`
+          ? `${property.name}: ${formatPropertyValue(property, value, types, format)}`
           : undefined
       }
       className={cn(
@@ -90,7 +93,7 @@ function PropertyValue({
       )}
       {...props}
     >
-      {content ?? <span className="truncate">Empty</span>}
+      {content ?? <span className="truncate">{format.labels.empty}</span>}
     </span>
   )
 }
@@ -99,8 +102,10 @@ function drawValue(
   property: PropertyDefinition,
   value: unknown,
   variant: "row" | "card",
-  types: PropertyTypeMap
+  types: PropertyTypeMap,
+  format: Required<PropertyFormat>
 ): React.ReactNode {
+  const { labels } = format
   const own = types.get(property.type)?.renderValue
   if (own)
     return hasPropertyValue(property, value, types)
@@ -152,7 +157,7 @@ function drawValue(
           {variant === "card" && property.name}
         </>
       ) : variant === "card" ? null : (
-        "No"
+        labels.no
       )
     case "switch":
       return value === true ? (
@@ -178,7 +183,7 @@ function drawValue(
             remixicon="RiTimeLine"
           />
           <span className="truncate">
-            {formatPropertyClock(property, value)}
+            {formatPropertyClock(property, value, format)}
           </span>
         </span>
       ) : null
@@ -190,7 +195,7 @@ function drawValue(
         >
           {variant === "card" && <PropertyIcon property={property} />}
           <span className="truncate">
-            {formatPropertyNumber(property, value)}
+            {formatPropertyNumber(property, value, format)}
           </span>
         </span>
       ) : null
@@ -212,7 +217,7 @@ function drawValue(
       return typeof value === "number" ? (
         <span className="cn-properties-number inline-flex items-center tabular-nums">
           {variant === "card" && <PropertyIcon property={property} />}
-          {formatPropertyValue(property, value)}
+          {formatPropertyValue(property, value, types, format)}
         </span>
       ) : null
     case "color":
@@ -240,7 +245,7 @@ function drawValue(
     case "location":
       return drawLink(property, value, variant)
     default: {
-      const text = formatPropertyValue(property, value, types)
+      const text = formatPropertyValue(property, value, types, format)
       return text ? <span className="truncate">{text}</span> : null
     }
   }
@@ -270,6 +275,7 @@ function drawLink(
 
 /** A switch drawn, not pressed: a value that can't be changed here. */
 function PropertySwitchMark({ checked }: { checked: boolean }) {
+  const { labels } = usePropertyFormat()
   return (
     <>
       <span
@@ -279,7 +285,7 @@ function PropertySwitchMark({ checked }: { checked: boolean }) {
       >
         <span className="cn-properties-switch-thumb block" />
       </span>
-      <span className="truncate">{checked ? "On" : "Off"}</span>
+      <span className="truncate">{checked ? labels.on : labels.off}</span>
     </>
   )
 }
@@ -293,6 +299,7 @@ function PropertyNumber({
   value: number
   variant: "row" | "card"
 }) {
+  const format = usePropertyFormat()
   const unit = readTextSetting(property, "unit")
   return (
     <span className="cn-properties-number inline-flex items-center tabular-nums">
@@ -303,7 +310,7 @@ function PropertyNumber({
         display={readTextSetting(property, "display")}
         ratio={getNumberRatio(property, value)}
       />
-      {formatPropertyNumber(property, value)}
+      {formatPropertyNumber(property, value, format)}
       {unit && ` ${unit}`}
     </span>
   )
@@ -444,6 +451,7 @@ function PropertyDate({
   value: unknown
   variant: "row" | "card"
 }) {
+  const format = usePropertyFormat()
   const now = useToday()
   const isOwn = property.type === "date" || property.type === "date-time"
   const isOverdue =
@@ -465,9 +473,9 @@ function PropertyDate({
         />
       )}
       <span className="truncate">
-        {formatPropertyDateValue(property, value, now)}
+        {formatPropertyDateValue(property, value, now, format)}
       </span>
-      {isOverdue && <span className="sr-only"> overdue</span>}
+      {isOverdue && <span className="sr-only"> {format.labels.overdue}</span>}
     </span>
   )
 }

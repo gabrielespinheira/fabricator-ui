@@ -101,10 +101,62 @@ export const foundationItems: Registry["items"] = [
       "@fabricator/network",
       "@fabricator/density",
       "@fabricator/feedback",
+      "@fabricator/locale",
       "@fabricator/native-theme",
     ],
     files: [{ path: "ui/fabricator-root.tsx", type: "registry:ui" }],
     meta: docs("fabricator-root"),
+  },
+  {
+    name: "command-set",
+    type: "registry:lib",
+    title: "Component commands",
+    description:
+      "What people can do in a component as one list: an app turns a command off, changes it, wraps it or adds its own, and every menu, bar, action and gesture follows.",
+    files: [
+      { path: "lib/command-set.ts", type: "registry:lib" },
+      { path: "hooks/use-command-list.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "locale",
+    type: "registry:lib",
+    title: "Language",
+    description:
+      "The locale and the words components use, set once at the root or on one component.",
+    files: [
+      { path: "lib/locale.ts", type: "registry:lib" },
+      { path: "lib/control-labels.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "date-locale",
+    type: "registry:lib",
+    title: "Date language",
+    description:
+      "Month and weekday names, the first day of the week and the way a date is written, from the root's locale.",
+    dependencies: ["date-fns"],
+    registryDependencies: ["@fabricator/locale"],
+    files: [{ path: "lib/date-locale.ts", type: "registry:lib" }],
+  },
+  {
+    name: "saved-ids",
+    type: "registry:lib",
+    title: "Saved ids",
+    description:
+      "An id for something new, and the server's in its place once a save answers.",
+    files: [{ path: "lib/saved-ids.ts", type: "registry:lib" }],
+  },
+  {
+    name: "notices",
+    type: "registry:lib",
+    title: "Component messages",
+    description:
+      "What a component tells people, saved, failed or refused, for an app to show its own way.",
+    files: [
+      { path: "lib/notice-model.ts", type: "registry:lib" },
+      { path: "hooks/use-notices.ts", type: "registry:hook" },
+    ],
   },
   {
     name: "text",
@@ -136,8 +188,10 @@ export const foundationItems: Registry["items"] = [
     description:
       "DensityProvider sets compact, default or spacious for everything inside it, including the overlays it opens.",
     dependencies: ["uniwind@^1.14.1"],
+    registryDependencies: ["@fabricator/locale"],
     files: [
       { path: "ui/density.tsx", type: "registry:ui" },
+      { path: "lib/portal-scope.tsx", type: "registry:lib" },
       { path: "lib/density-scale.ts", type: "registry:lib" },
       { path: "lib/motion-tokens.ts", type: "registry:lib" },
       tokenFile("css-object"),

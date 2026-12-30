@@ -2,19 +2,37 @@ import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import {
   MessageSquareIcon,
+  PhoneIcon,
   PlusIcon,
   RocketIcon,
 } from "@fabricator-ui/icons-react-native"
-import { View } from "react-native"
+import { Linking, View } from "react-native"
 
 import { Button } from "@/registry/native/ui/button"
 import { Checkbox } from "@/registry/native/ui/checkbox"
 import {
   Kanban,
   KanbanBoard,
+  KanbanCardBadges,
+  KanbanCardDetails,
+  KanbanCardFooter,
+  KanbanCardTitle,
+  KanbanColumnActions,
+  KanbanColumnCount,
   type KanbanColumnDefinition,
+  KanbanColumnHeader,
+  KanbanColumnHint,
+  KanbanColumnTitle,
+  type KanbanCommands,
+  KanbanFloats,
+  type KanbanLabels,
   type KanbanLoader,
+  KanbanNotices,
+  KanbanRoot,
+  KanbanSelectionBar,
   KanbanToolbar,
+  useKanbanCard,
+  useKanbanColumn,
 } from "@/registry/native/ui/kanban"
 import {
   getPropertyCover,
@@ -24,6 +42,7 @@ import {
   type PropertyFile,
   PropertyIconProvider,
   PropertyList,
+  PropertyMark,
 } from "@/registry/native/ui/properties"
 import {
   RecordView,
@@ -366,6 +385,9 @@ function KanbanExample() {
       <Example title="Pages">
         <PagedBoard />
       </Example>
+      <Example title="Workshop">
+        <WorkshopBoard />
+      </Example>
     </ExampleWrapper>
   )
 }
@@ -677,6 +699,156 @@ function PagedBoard() {
       load={loadQueue}
       pageSize={20}
     />
+  )
+}
+
+// MARK: A bike workshop: its own words, parts and commands
+
+type Repair = {
+  id: string
+  title: string
+  stage: string
+  customer: string
+  phone: string
+  price: number
+  due?: string
+}
+
+const repairColumns: KanbanColumnDefinition[] = [
+  { id: "waiting", name: "Waiting", icon: "status-todo", color: "gray" },
+  { id: "bench", name: "On the bench", icon: "status-progress", color: "blue" },
+  { id: "ready", name: "Ready", icon: "status-done", color: "green" },
+]
+const repairProperties: PropertyDefinition[] = [
+  { id: "due", name: "Promised for", type: "date" },
+  { id: "price", name: "Price", type: "number", visibility: "hide" },
+]
+const initialRepairs: Repair[] = [
+  {
+    id: "R-31",
+    title: "New chain and cassette",
+    stage: "waiting",
+    customer: "Hana Sato",
+    phone: "+15550123",
+    price: 96,
+    due: "2027-01-08",
+  },
+  {
+    id: "R-32",
+    title: "Front wheel out of true",
+    stage: "waiting",
+    customer: "Maya Chen",
+    phone: "+15550142",
+    price: 28,
+  },
+  {
+    id: "R-29",
+    title: "Bleed both brakes",
+    stage: "bench",
+    customer: "Daniel Okafor",
+    phone: "+15550167",
+    price: 64,
+    due: "2027-01-05",
+  },
+]
+const repairLabels: Partial<KanbanLabels> = {
+  newCard: "New repair",
+  cardTitle: "What needs fixing?",
+  archived: (bike) => `${bike} went home.`,
+}
+const repairCommands: KanbanCommands<Repair> = {
+  // Bikes go home; nothing here is deleted.
+  archive: { label: "Collected" },
+  delete: false,
+  call: {
+    label: "Call customer",
+    icon: <PhoneIcon />,
+    surfaces: ["card-menu"],
+    group: "open",
+    isShown: ({ items }) => items.length === 1,
+    run: ({ items: [repair] }) => {
+      if (repair) void Linking.openURL(`tel:${repair.phone}`)
+    },
+  },
+}
+const money = new Intl.NumberFormat("en", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+})
+
+function WorkshopBoard() {
+  const [repairs, setRepairs] = React.useState(initialRepairs)
+  const [columns, setColumns] = React.useState(repairColumns)
+  const nextId = React.useRef(33)
+  return (
+    <KanbanRoot
+      label="Repairs"
+      bottomInset={52}
+      items={repairs}
+      columns={columns}
+      properties={repairProperties}
+      groupBy="stage"
+      colors={["gray", "blue", "orange", "green"]}
+      commands={repairCommands}
+      labels={repairLabels}
+      createItem={({ title, columnId }) => ({
+        id: `R-${nextId.current++}`,
+        title,
+        stage: columnId,
+        customer: "Walk-in",
+        phone: "+15550100",
+        price: 0,
+      })}
+      onCardsChange={(change) => setRepairs(change.apply)}
+      onColumnsChange={setColumns}
+    >
+      <KanbanToolbar title="Repairs" />
+      <KanbanBoard<Repair>
+        renderColumnHeader={() => <RepairColumnHeader />}
+        renderCardParts={() => <RepairCard />}
+      />
+      <KanbanFloats>
+        <KanbanNotices duration={4000} />
+        <KanbanSelectionBar />
+      </KanbanFloats>
+      <View className="corner-curve absolute inset-x-0 bottom-0 h-10 items-center justify-center rounded-(--radius-surface) bg-surface-4 shadow-surface-4">
+        <Text numberOfLines={1}>Open until 6 pm.</Text>
+      </View>
+    </KanbanRoot>
+  )
+}
+
+function RepairCard() {
+  const { item } = useKanbanCard<Repair>()
+  return (
+    <>
+      <KanbanCardBadges />
+      <KanbanCardTitle />
+      <KanbanCardDetails />
+      <KanbanCardFooter>
+        <Text numberOfLines={1} className="flex-1 text-muted-foreground">
+          {item.customer}
+        </Text>
+        <Text>{money.format(item.price)}</Text>
+      </KanbanCardFooter>
+    </>
+  )
+}
+
+/** Our header, with what the bikes in it will bring in. */
+function RepairColumnHeader() {
+  const { column, items } = useKanbanColumn<Repair>()
+  const total = items.reduce((sum, { price }) => sum + price, 0)
+  return (
+    <KanbanColumnHeader>
+      <PropertyMark mark={column} />
+      <KanbanColumnTitle />
+      <KanbanColumnCount />
+      <KanbanColumnHint />
+      <Text className="text-muted-foreground">{money.format(total)}</Text>
+      <KanbanColumnActions />
+    </KanbanColumnHeader>
   )
 }
 

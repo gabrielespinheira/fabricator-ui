@@ -334,7 +334,7 @@
 }
 
 .cn-event-calendar-agenda-event {
-  @apply corner-curve min-h-(--density-36) gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) data-[pending=true]:opacity-60;
+  @apply corner-curve min-h-(--density-36) gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) data-[grabbed=true]:bg-hover data-[pending=true]:opacity-60 data-[selected=true]:bg-selected;
 }
 
 .cn-event-calendar-agenda-event-wash {
@@ -355,6 +355,11 @@
 
 .cn-event-calendar-empty {
   @apply flex-1;
+}
+
+/* Something outside the calendar that can go into it, dimmed in the hand. */
+.cn-event-drag-source {
+  @apply rounded-(--radius-control) data-[dragging=true]:opacity-50;
 }
 
 /* MARK: Beside the grid */

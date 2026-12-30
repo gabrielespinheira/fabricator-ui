@@ -108,7 +108,7 @@ describe("getEmojiSections", () => {
     const [first] = getEmojiSections(groups, {
       recent: ["👍🏽", "🎉", "👍", "?"],
     })
-    expect(first?.label).toBe("Recent")
+    expect(first?.id).toBe("recent")
     expect(first?.emojis.map(({ emoji }) => emoji)).toEqual(["👍", "🎉"])
   })
 
@@ -132,8 +132,8 @@ describe("the grid", () => {
   // label, [a b c], [d e], label, [f]
   const rows = getEmojiRows(
     [
-      { id: "recent", label: "Recent", emojis: [..."abcde"].map(entry) },
-      { id: "food", label: "Food", emojis: [entry("f")] },
+      { id: "recent", emojis: [..."abcde"].map(entry) },
+      { id: "food", emojis: [entry("f")] },
     ],
     3
   )

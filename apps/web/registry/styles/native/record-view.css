@@ -5,6 +5,16 @@
   @apply h-[82%];
 }
 
+/* A tablet's side panel resizes by its inner edge. The edge is as wide as a
+     finger needs, and the bar in it is what shows. */
+.cn-record-view-resize {
+  @apply w-(--density-16);
+}
+
+.cn-record-view-resize-bar {
+  @apply h-(--density-36) w-1 rounded-full bg-foreground/20;
+}
+
 .cn-record-view-layout {
   @apply flex-col data-[mode=page]:h-full;
 }
@@ -55,8 +65,17 @@
   @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
-.cn-record-view-title-field {
-  @apply p-0 font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
+/* In the space beside its last line's end, for as long as it saves. */
+.cn-record-view-title-saving {
+  @apply end-0 top-(--density-4);
+}
+
+.cn-record-view-title-error {
+  @apply mt-(--density-8) gap-(--density-8);
+}
+
+.cn-record-view-title-error-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-destructive-text;
 }
 
 .cn-record-view-columns {

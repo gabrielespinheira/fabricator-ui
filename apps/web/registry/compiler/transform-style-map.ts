@@ -17,7 +17,7 @@ import type { TransformerStyle } from "./transform"
  * that require the class name to remain in the code.
  */
 // TODO: all cn-* classes to be allowedlisted.
-const ALLOWLIST = new Set([
+export const ALLOWLIST = new Set([
   "cn-menu-target",
   "cn-menu-translucent",
   "cn-logical-sides",
@@ -43,8 +43,27 @@ export const transformStyleMap: TransformerStyle<SourceFile> = async ({
   applyToClassNameAttributes(sourceFile, styleMap, matchedClasses)
   applyToClassNameProperties(sourceFile, styleMap, matchedClasses)
   applyToMergePropsCalls(sourceFile, styleMap, matchedClasses)
+  applyToOtherStrings(sourceFile, styleMap)
 
   return sourceFile
+}
+
+/**
+ * A placeholder kept in a condition, a constant or a default value is a class
+ * all the same. Left alone it would reach an installed app with no rule.
+ */
+function applyToOtherStrings(sourceFile: SourceFile, styleMap: StyleMap) {
+  for (const node of sourceFile.getDescendants()) {
+    if (!isStringLiteralLike(node)) continue
+    const text = node.getLiteralText()
+    const styles = text
+      .split(/\s+/)
+      .filter((name) => name.startsWith("cn-") && !ALLOWLIST.has(name))
+      .map((name) => styleMap[name])
+      .filter(Boolean)
+    if (styles.length === 0) continue
+    node.setLiteralValue(removeCnClasses(mergeClasses(styles.join(" "), text)))
+  }
 }
 
 function applyToClassNameProperties(

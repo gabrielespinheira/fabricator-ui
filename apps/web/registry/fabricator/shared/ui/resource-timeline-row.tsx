@@ -7,11 +7,13 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { type ResourceTimelineColumn } from "@/registry/bases/__base__/hooks/use-resource-timeline"
+import { RESOURCE_TIMELINE_LABELS } from "@/registry/bases/__base__/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   type EventCalendarColor,
   getEventTimes,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import {
   type ResourceTimelineRow,
   type TimelineItem,
@@ -41,7 +43,8 @@ type TimelineRowShared<TData, TResource> = {
     resource?: TimelineResource<TResource>
   ) => EventCalendarColor
   getCalendarName: (event: CalendarEvent<TData>) => string | undefined
-  canEdit: (event: CalendarEvent<TData>) => boolean
+  /** One key per event, the same before and after the server names it. */
+  getEventKey: (event: CalendarEvent<TData>) => string
   renderEvent?: (
     props: ResourceTimelineRenderEventProps<TData>
   ) => React.ReactNode
@@ -67,7 +70,20 @@ type ResourceTimelineRowProps<TData, TResource> = {
   /** The bar that keeps its element wherever the grid scrolls. */
   pinnedId?: string
   liftedId?: string
-  selectedId?: string
+  /**
+   * The events a pointer can move and those it can resize, and the ones drawn
+   * selected: ids joined, so a row draws again only when its own change.
+   */
+  movableIds: string
+  resizableIds: string
+  selectedIds: string
+}
+
+const ID_SEPARATOR = "\n"
+
+/** Ids as one value that compares equal while they stay the same. */
+function joinIds(ids: readonly string[]) {
+  return ids.join(ID_SEPARATOR)
 }
 
 function toRowTitle<TData>(
@@ -92,9 +108,15 @@ function ResourceTimelineRowInner<TData, TResource>({
   cursorLabel,
   pinnedId,
   liftedId,
-  selectedId,
+  movableIds,
+  resizableIds,
+  selectedIds,
 }: ResourceTimelineRowProps<TData, TResource>) {
   const { columns, format, pendingIds } = shared
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
+  const movable = new Set(movableIds.split(ID_SEPARATOR))
+  const resizable = new Set(resizableIds.split(ID_SEPARATOR))
+  const selected = new Set(selectedIds.split(ID_SEPARATOR))
   const [first, ...rest] = columns
   const hasCursor = cursor !== undefined
   const isShown = (item: { from: number; to: number }) =>
@@ -105,7 +127,7 @@ function ResourceTimelineRowInner<TData, TResource>({
     const isPending = pendingIds.has(event.id)
     return (
       <ResourceTimelineEvent
-        key={event.id}
+        key={shared.getEventKey(event)}
         event={event}
         color={shared.getColor(event, row.resource)}
         format={format}
@@ -117,10 +139,11 @@ function ResourceTimelineRowInner<TData, TResource>({
         calendarName={shared.getCalendarName(event)}
         startsBefore={item.startsBefore}
         endsAfter={item.endsAfter}
-        isEditable={row.resource?.editable !== false && shared.canEdit(event)}
+        isEditable={movable.has(event.id) || resizable.has(event.id)}
+        isResizable={resizable.has(event.id)}
         isPast={+getEventTimes(event, format.timeZone).end <= shared.now}
         isPending={isPending}
-        isSelected={event.id === selectedId}
+        isSelected={selected.has(event.id)}
         isLifted={event.id === liftedId}
         renderEvent={shared.renderEvent}
         tabIndex={hasCursor ? 0 : -1}
@@ -188,7 +211,11 @@ function ResourceTimelineRowInner<TData, TResource>({
               style={getChipColorStyle(row.resource.color)}
             />
           ) : null}
-          <span className="truncate">{toRowTitle(row, first)}</span>
+          {row.resource && first?.render ? (
+            first.render(row.resource)
+          ) : (
+            <span className="truncate">{toRowTitle(row, first)}</span>
+          )}
         </div>
         {row.kind === "group"
           ? null
@@ -202,9 +229,13 @@ function ResourceTimelineRowInner<TData, TResource>({
                   width: `var(--resource-timeline-column-${columnIndex + 1})`,
                 }}
               >
-                <span className="truncate">
-                  {row.resource ? column.value(row.resource) : ""}
-                </span>
+                {row.resource && column.render ? (
+                  column.render(row.resource)
+                ) : (
+                  <span className="truncate">
+                    {row.resource ? column.value(row.resource) : ""}
+                  </span>
+                )}
               </div>
             ))}
       </div>
@@ -256,7 +287,7 @@ function ResourceTimelineRowInner<TData, TResource>({
                 data-slot="resource-timeline-more"
                 data-more={more.key}
                 data-row={row.key}
-                aria-label={`+${more.items.length} more, ${row.title}`}
+                aria-label={labels.moreOnRow(more.items.length, row.title)}
                 className="cn-resource-timeline-more absolute flex items-center overflow-clip"
                 style={{
                   ...getStretchStyle(more),
@@ -266,7 +297,7 @@ function ResourceTimelineRowInner<TData, TResource>({
                 <span className="cn-resource-timeline-event-content sticky flex min-w-0">
                   <span className="cn-resource-timeline-event-label flex flex-wrap">
                     <span>{`+${more.items.length}`}</span>
-                    <span>{" more"}</span>
+                    <span>{` ${labels.more}`}</span>
                   </span>
                 </span>
               </button>
@@ -301,13 +332,14 @@ function ResourceTimelineSkeleton({
   /** The same once it's narrow. A server draws both widths at once. */
   compactTiers?: 1 | 2
 }) {
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
   return (
     <div
       data-slot="resource-timeline-skeleton"
       data-tiers={tiers}
       data-compact-tiers={compactTiers}
       role="status"
-      aria-label="Loading"
+      aria-label={labels.loading}
       className={cn(
         "cn-resource-timeline-skeleton min-h-0 flex-1 overflow-hidden",
         className
@@ -332,6 +364,7 @@ function ResourceTimelineSkeleton({
 
 export {
   getStretchStyle,
+  joinIds,
   ResourceTimelineSkeleton,
   TimelineRow,
   type TimelineRowShared,

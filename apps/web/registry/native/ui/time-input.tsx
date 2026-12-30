@@ -5,6 +5,11 @@ import { cn } from "cn"
 import { Pressable, type TextInput, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import {
+  useLabels,
+  useProvidedLocale,
+} from "@/registry/fabricator/shared/lib/locale"
 import {
   addMinutesToTime,
   commitTimeText,
@@ -33,8 +38,10 @@ import {
 import { Text } from "@/registry/native/ui/text"
 import { TimeWheel } from "@/registry/native/ui/time-wheel"
 
+/** The clock to write times in: the prop, the root's locale, or the reader's. */
 function useHourCycle(hourCycle?: HourCycle) {
-  return hourCycle ?? getLocaleHourCycle()
+  const provided = useProvidedLocale()
+  return hourCycle ?? getLocaleHourCycle(provided)
 }
 
 function TimeInput({
@@ -48,7 +55,7 @@ function TimeInput({
   maxTime,
   startTime,
   name: _name,
-  wheelLabel = "Choose time",
+  wheelLabel: ownWheelLabel,
   disabled = false,
   className,
   onBlur,
@@ -75,6 +82,8 @@ function TimeInput({
     defaultProp: defaultValue,
     onChange: onValueChange,
   })
+  const labels = useLabels(CONTROL_LABELS)
+  const wheelLabel = ownWheelLabel ?? labels.chooseTime
   const [text, setText] = React.useState<string | null>(null)
   const [invalid, setInvalid] = React.useState(false)
   const [open, setOpenState] = React.useState(false)
@@ -194,8 +203,8 @@ function TimeRangeInput({
   minTime,
   maxTime,
   startId,
-  startLabel = "Start time",
-  endLabel = "End time",
+  startLabel: ownStartLabel,
+  endLabel: ownEndLabel,
   name,
   disabled,
   className,
@@ -215,6 +224,9 @@ function TimeRangeInput({
   disabled?: boolean
 }) {
   const separator = useMarkIcon()
+  const labels = useLabels(CONTROL_LABELS)
+  const startLabel = ownStartLabel ?? labels.startTime
+  const endLabel = ownEndLabel ?? labels.endTime
   const [currentRange, setRange] = useControllableState<TimeRangeValue>({
     prop,
     defaultProp: defaultValue ?? { start: undefined, end: undefined },
@@ -257,7 +269,7 @@ function TimeRangeInput({
           maxTime={maxTime}
           disabled={disabled}
           name={name && `${name}-start`}
-          placeholder="Start"
+          placeholder={labels.start}
         />
       </View>
       <View
@@ -279,7 +291,7 @@ function TimeRangeInput({
           maxTime={maxTime}
           disabled={disabled}
           name={name && `${name}-end`}
-          placeholder="End"
+          placeholder={labels.end}
         />
       </View>
       {duration !== undefined && (

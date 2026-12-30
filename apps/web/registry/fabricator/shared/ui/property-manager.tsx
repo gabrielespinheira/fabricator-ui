@@ -5,20 +5,29 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
+import {
+  useOptionalPropertyList,
+  usePropertyListContext,
+  type UsePropertyListOptions,
+} from "@/registry/bases/__base__/hooks/use-property-list"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { PROPERTY_LABELS } from "@/registry/bases/__base__/lib/property-labels"
 import {
-  type PropertyConversionControls,
-  suggestPropertyType,
-} from "@/registry/bases/__base__/lib/property-model"
+  applyPropertyChange,
+  copyProperty,
+} from "@/registry/bases/__base__/lib/property-list-model"
+import { suggestPropertyType } from "@/registry/bases/__base__/lib/property-model"
 import {
+  createProperty,
   getCreatableTypes,
-  getPropertyType,
   getPropertyTypeName,
   groupPropertyTypes,
   type PropertyDefinition,
   type PropertyTypeDefinition,
 } from "@/registry/bases/__base__/lib/property-types"
+import { createTemporaryId } from "@/registry/bases/__base__/lib/saved-ids"
 import {
   SortableProvider,
   useSortableItem,
@@ -31,15 +40,31 @@ import {
 } from "@/registry/bases/__base__/ui/property-controls"
 import { PropertyIcon } from "@/registry/bases/__base__/ui/property-icons"
 import {
-  moveEntry,
+  PropertyListMessages,
+  PropertyListRoot,
+} from "@/registry/bases/__base__/ui/property-list-root"
+import {
   PropertySettings,
+  PropertySettingsHost,
 } from "@/registry/bases/__base__/ui/property-settings"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-type PropertyManagerProps = {
-  properties: readonly PropertyDefinition[]
-  onPropertiesChange: (properties: PropertyDefinition[]) => void
-  conversion?: PropertyConversionControls
+type ManagerOptions = Pick<
+  UsePropertyListOptions,
+  | "colors"
+  | "commands"
+  | "conversion"
+  | "creatableTypes"
+  | "createId"
+  | "labels"
+  | "locale"
+  | "onNotice"
+>
+
+type PropertyManagerProps = ManagerOptions & {
+  /** Left out inside a `PropertyListRoot`, whose list it manages. */
+  properties?: readonly PropertyDefinition[]
+  onPropertiesChange?: UsePropertyListOptions["onPropertiesChange"]
   /** Which properties show, with an eye per row to change it. */
   visibleIds?: readonly string[]
   onVisibleIdsChange?: (ids: string[]) => void
@@ -51,120 +76,125 @@ function duplicateProperty(
   properties: readonly PropertyDefinition[],
   property: PropertyDefinition
 ) {
-  const index = properties.findIndex(({ id }) => id === property.id)
-  return [
-    ...properties.slice(0, index + 1),
-    {
-      ...property,
-      id: crypto.randomUUID(),
-      name: `${property.name} copy`,
-      isSystem: undefined,
-    },
-    ...properties.slice(index + 1),
-  ]
+  return applyPropertyChange(properties, {
+    reason: "duplicate",
+    property: copyProperty(
+      property,
+      createTemporaryId("property"),
+      PROPERTY_LABELS
+    ),
+    index: properties.findIndex(({ id }) => id === property.id) + 1,
+  })
 }
 
 function PropertyManager({
   properties,
   onPropertiesChange,
-  conversion,
   visibleIds,
   onVisibleIdsChange,
   className,
+  ...options
 }: PropertyManagerProps) {
-  const change = (next: PropertyDefinition) =>
-    onPropertiesChange(
-      properties.map((entry) => (entry.id === next.id ? next : entry))
+  if (!properties) return <PropertyManagerPanel className={className} />
+  function show(propertyId: string, isShown: boolean) {
+    if (!visibleIds) return
+    onVisibleIdsChange?.(
+      isShown
+        ? (properties ?? [])
+            .map(({ id }) => id)
+            .filter((id) => id === propertyId || visibleIds.includes(id))
+        : visibleIds.filter((id) => id !== propertyId)
     )
+  }
+  return (
+    <PropertyListRoot
+      {...options}
+      showsHidden
+      properties={properties}
+      onPropertiesChange={onPropertiesChange}
+      isOnCard={({ id }) => visibleIds?.includes(id)}
+      onCardChange={onVisibleIdsChange && show}
+    >
+      <PropertyManagerPanel className={className} />
+    </PropertyListRoot>
+  )
+}
+
+/** Every property of the list around it, and the button that adds one. */
+function PropertyManagerPanel({ className }: { className?: string }) {
+  const { labels } = usePropertyFormat()
   return (
     <section
-      aria-label="Manage properties"
+      aria-label={labels.manage}
       data-slot="properties-manager"
       className={cn("cn-properties-manager flex flex-col", className)}
     >
-      <SortableProvider
-        axis="y"
-        onMove={({ fromIndex, toIndex }) =>
-          onPropertiesChange(moveEntry(properties, fromIndex, toIndex))
-        }
-      >
-        <ul className="cn-properties-manager-list flex list-none flex-col">
-          {properties.map((property, index) => (
-            <PropertyManagerRow
-              key={property.id}
-              property={property}
-              index={index}
-              count={properties.length}
-              conversion={conversion}
-              isVisible={visibleIds?.includes(property.id)}
-              onVisibleChange={
-                visibleIds && onVisibleIdsChange
-                  ? (isVisible) =>
-                      onVisibleIdsChange(
-                        isVisible
-                          ? properties
-                              .map(({ id }) => id)
-                              .filter(
-                                (id) =>
-                                  id === property.id || visibleIds.includes(id)
-                              )
-                          : visibleIds.filter((id) => id !== property.id)
-                      )
-                  : undefined
-              }
-              onChange={change}
-              onMove={(to) =>
-                onPropertiesChange(moveEntry(properties, index, to))
-              }
-              onDuplicate={() =>
-                onPropertiesChange(duplicateProperty(properties, property))
-              }
-              onRemove={() =>
-                onPropertiesChange(
-                  properties.filter((entry) => entry.id !== property.id)
-                )
-              }
-            />
-          ))}
-        </ul>
-      </SortableProvider>
-      <PropertyAdd
-        onPropertyAdd={(property) =>
-          onPropertiesChange([...properties, property])
-        }
-      />
+      <PropertyManagerRows />
+      <PropertyListMessages />
+      <PropertyAdd />
     </section>
+  )
+}
+
+/** The properties in order, each a row to drag, open and show or hide. */
+function PropertyManagerRows({
+  children,
+}: {
+  /** Draws a row; `PropertyManagerRow` by default. */
+  children?: (property: PropertyDefinition, index: number) => React.ReactNode
+}) {
+  const list = usePropertyListContext()
+  const { properties } = list
+  return (
+    <SortableProvider
+      axis="y"
+      onMove={({ fromIndex, toIndex }) =>
+        list.runCommand("reorder", {
+          property: properties[fromIndex],
+          toIndex,
+          source: "pointer",
+        })
+      }
+    >
+      <ul className="cn-properties-manager-list flex list-none flex-col">
+        {properties.map((property, index) => (
+          <React.Fragment key={list.getPropertyKey(property)}>
+            {children?.(property, index) ?? (
+              <PropertyManagerRow property={property} index={index} />
+            )}
+          </React.Fragment>
+        ))}
+      </ul>
+    </SortableProvider>
   )
 }
 
 function PropertyManagerRow({
   property,
   index,
-  count,
-  conversion,
-  isVisible,
-  onVisibleChange,
-  onChange,
-  onMove,
-  onDuplicate,
-  onRemove,
+  children,
 }: {
   property: PropertyDefinition
   index: number
-  count: number
-  conversion?: PropertyConversionControls
-  isVisible?: boolean
-  onVisibleChange?: (isVisible: boolean) => void
-  onChange: (property: PropertyDefinition) => void
-  onMove: (to: number) => void
-  onDuplicate: () => void
-  onRemove: () => void
+  /** After its name: more buttons of your own. */
+  children?: React.ReactNode
 }) {
-  const types = usePropertyTypes()
+  const list = usePropertyListContext()
+  const { labels } = usePropertyFormat()
+  const [open, setOpen] = React.useState(false)
+  const host = React.useMemo(
+    () => ({ property, close: () => setOpen(false) }),
+    [property]
+  )
+  const canMove = list.canRunCommand("reorder", { property })
   const { attach, attachHandle, isDragging } = useSortableItem({
     id: property.id,
     index,
+    disabled: !canMove,
   })
+  const card = list.getCommand("show-on-card", { property })
+  const isVisible = card?.isActive ?? false
+  const typeName = getPropertyTypeName(property.type, list.types, labels)
   return (
     <li
       ref={attach}
@@ -173,71 +203,74 @@ function PropertyManagerRow({
       data-dragging={isDragging || undefined}
       className="cn-properties-manager-row flex min-w-0 items-center"
       onKeyDown={(event) => {
-        if (!event.altKey || !event.shiftKey) return
-        const to =
-          event.key === "ArrowUp"
-            ? index - 1
-            : event.key === "ArrowDown"
-              ? index + 1
-              : -1
-        if (to < 0 || to >= count) return
-        event.preventDefault()
-        onMove(to)
+        // A key pressed in the settings is this element's child only in React.
+        const isOwn =
+          event.target instanceof Node &&
+          event.currentTarget.contains(event.target)
+        const press = event.nativeEvent
+        if (isOwn && list.runShortcut(press, { property, source: "key" }))
+          event.preventDefault()
       }}
     >
-      <span
-        ref={attachHandle}
-        aria-hidden="true"
-        className="cn-properties-handle inline-flex shrink-0 touch-none"
-      >
-        <IconPlaceholder
-          lucide="GripVerticalIcon"
-          tabler="IconGripVertical"
-          hugeicons="DragDropVerticalIcon"
-          phosphor="DotsSixVerticalIcon"
-          remixicon="RiDraggable"
-        />
-      </span>
+      {canMove && (
+        <span
+          ref={attachHandle}
+          aria-hidden="true"
+          className="cn-properties-handle inline-flex shrink-0 touch-none"
+        >
+          <IconPlaceholder
+            lucide="GripVerticalIcon"
+            tabler="IconGripVertical"
+            hugeicons="DragDropVerticalIcon"
+            phosphor="DotsSixVerticalIcon"
+            remixicon="RiDraggable"
+          />
+        </span>
+      )}
       <ControlPopover
-        label={`Edit ${property.name}`}
+        label={labels.edit(property.name)}
         triggerLabel={null}
+        open={open}
+        onOpenChange={setOpen}
         className="cn-properties-manager-trigger min-w-0 flex-1"
         layout="settings"
         trigger={
           <>
             <PropertyIcon property={property} />
-            <span className="min-w-0 truncate">
-              <span className="sr-only">Edit </span>
+            {/* Named by its own text, so voice control finds what it shows. */}
+            <span className="sr-only">{labels.edit(property.name)} </span>
+            <span aria-hidden="true" className="min-w-0 truncate">
               {property.name}
             </span>
             <span className="cn-properties-kind ms-auto shrink-0">
-              {getPropertyTypeName(property.type, types)}
+              {typeName}
             </span>
           </>
         }
       >
-        <PropertySettings
-          key={property.id}
-          property={property}
-          conversion={conversion}
-          isOnCard={isVisible}
-          onCardChange={onVisibleChange}
-          onChange={onChange}
-          onMoveUp={index > 0 ? () => onMove(index - 1) : undefined}
-          onMoveDown={index < count - 1 ? () => onMove(index + 1) : undefined}
-          onDuplicate={onDuplicate}
-          onRemove={onRemove}
-        />
+        <PropertySettingsHost value={host}>
+          <PropertySettings key={property.id} />
+        </PropertySettingsHost>
       </ControlPopover>
-      {onVisibleChange && (
-        <ControlTooltip label={isVisible ? "Hide on cards" : "Show on cards"}>
+      {children}
+      {card && (
+        <ControlTooltip
+          label={isVisible ? labels.hideOnCards : labels.showOnCards}
+        >
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={`Show ${property.name}`}
+            aria-label={labels.show(property.name)}
             aria-pressed={isVisible}
+            disabled={!card.canRun}
             className="cn-properties-eye"
-            onClick={() => onVisibleChange(!isVisible)}
+            onClick={() =>
+              list.runCommand("show-on-card", {
+                property,
+                isOnCard: !isVisible,
+                source: "button",
+              })
+            }
           >
             {isVisible ? (
               <IconPlaceholder
@@ -266,26 +299,41 @@ function PropertyManagerRow({
 /** Names a new property and picks its type, suggesting one from the name. */
 function PropertyAdd({
   onPropertyAdd,
-  label = "Add a property",
+  creatableTypes,
+  label: ownLabel,
 }: {
-  onPropertyAdd: (property: PropertyDefinition) => void
+  /** Left out inside a `PropertyListRoot`, whose list it adds to. */
+  onPropertyAdd?: (property: PropertyDefinition) => void
+  /** The types people can create, in this order; the list's by default. */
+  creatableTypes?: readonly string[]
   label?: string
 }) {
   const types = usePropertyTypes()
+  const { labels } = usePropertyFormat()
+  const list = useOptionalPropertyList()
   const [open, setOpen] = React.useState(false)
   const [name, setName] = React.useState("")
   const headings = React.useId()
   const text = name.trim()
+  const command = onPropertyAdd ? undefined : list?.getCommand("add")
+  if (!onPropertyAdd && !command) return null
+  const label = ownLabel ?? command?.label ?? labels.addProperty
+  const chosen = creatableTypes ?? list?.creatableTypes
+  const creatable = getCreatableTypes(types, chosen)
   const suggested = text
-    ? getPropertyType(suggestPropertyType(text), types)
-    : null
-  function add({ type, create }: PropertyTypeDefinition) {
-    onPropertyAdd({
-      ...create,
-      id: crypto.randomUUID(),
-      name: text || getPropertyTypeName(type, types),
-      type,
-    })
+    ? creatable.find(({ type }) => type === suggestPropertyType(text))
+    : undefined
+  function add(definition: PropertyTypeDefinition) {
+    const next = createProperty(
+      definition,
+      {
+        id: list?.createId() ?? createTemporaryId("property"),
+        name: text || getPropertyTypeName(definition.type, types, labels),
+      },
+      labels
+    )
+    if (onPropertyAdd) onPropertyAdd(next)
+    else list?.runCommand("add", { next, source: "button" })
     setName("")
     setOpen(false)
   }
@@ -297,10 +345,12 @@ function PropertyAdd({
         onClick={() => add(definition)}
       >
         <PropertyIcon property={{ type: definition.type }} />
-        <span className="min-w-0 truncate">{definition.name}</span>
+        <span className="min-w-0 truncate">
+          {labels.typeName(definition.type, definition.name)}
+        </span>
         {definition.description && (
           <span className="cn-properties-kind ms-auto min-w-0 truncate">
-            {definition.description}
+            {labels.typeDescription(definition.type, definition.description)}
           </span>
         )}
       </Button>
@@ -308,12 +358,11 @@ function PropertyAdd({
   )
   const groups = [
     ...(suggested
-      ? [{ id: "suggested", name: "Suggested", items: [suggested] }]
+      ? [{ id: "suggested", name: labels.suggested, items: [suggested] }]
       : []),
     ...groupPropertyTypes(
-      getCreatableTypes(types).filter(
-        (definition) => definition.type !== suggested?.type
-      )
+      creatable.filter(({ type }) => type !== suggested?.type),
+      labels
     ),
   ]
   return (
@@ -344,8 +393,8 @@ function PropertyAdd({
       <div className="cn-properties-add-name">
         <Input
           autoFocus
-          aria-label="Property name"
-          placeholder="Property name"
+          aria-label={labels.propertyName}
+          placeholder={labels.propertyName}
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
@@ -383,5 +432,7 @@ export {
   duplicateProperty,
   PropertyAdd,
   PropertyManager,
+  PropertyManagerRow,
+  PropertyManagerRows,
   type PropertyManagerProps,
 }

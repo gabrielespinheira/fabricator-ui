@@ -8,6 +8,7 @@ import {
   DollarSignIcon,
   GaugeIcon,
   HashIcon,
+  IconProvider,
   LinkIcon,
   MailIcon,
   MinusIcon,
@@ -16,7 +17,12 @@ import {
   TagIcon,
   TypeIcon,
 } from "@fabricator-ui/icons-react-native"
-import type { CellContext, RowData } from "@tanstack/react-table"
+import type {
+  CellContext,
+  Column,
+  HeaderContext,
+  RowData,
+} from "@tanstack/react-table"
 import { Linking, View } from "react-native"
 
 import type {
@@ -26,11 +32,16 @@ import type {
   DataTableTone,
 } from "@/registry/fabricator/shared/hooks/use-data-table"
 import {
+  DATA_TABLE_LABELS,
+  type DataTableLabels,
+} from "@/registry/fabricator/shared/lib/data-table-labels"
+import {
   DATA_TABLE_LOCALE,
   type DataTableColumnType,
   formatDataTableValue,
   toTimestamp,
 } from "@/registry/fabricator/shared/lib/data-table-model"
+import { usePaletteMark } from "@/registry/native/lib/palette-color"
 import {
   Avatar,
   AvatarFallback,
@@ -52,6 +63,8 @@ const TONE_VARIANTS = {
   warning: "warning",
   destructive: "error",
 } as const satisfies Record<DataTableTone, string>
+
+type OptionLook = Pick<DataTableOption, "tone" | "color">
 
 function getOption(
   meta: DataTableColumnMeta | undefined,
@@ -109,24 +122,55 @@ function DataTableEmptyValue() {
   )
 }
 
-function DataTableStatus({ option }: { option: DataTableOption }) {
+/** A color of the app's own stays in the dot, where it can't hurt the text. */
+function getOptionVariant({ tone, color }: OptionLook) {
+  return TONE_VARIANTS[color ? "neutral" : (tone ?? "neutral")]
+}
+
+// A View's fill can't read the badge's text colour, so the dot takes its
+// tone's colour directly.
+function DataTableDot({ tone = "neutral" }: Pick<DataTableOption, "tone">) {
+  return (
+    <View
+      aria-hidden
+      data-slot="data-table-status-dot"
+      data-tone={tone}
+      className="cn-data-table-status-dot"
+    />
+  )
+}
+
+function DataTableColorDot({ color }: { color: string }) {
+  const getMark = usePaletteMark()
+  return (
+    <View
+      aria-hidden
+      data-slot="data-table-status-dot"
+      className="cn-data-table-status-dot"
+      style={{ backgroundColor: getMark(color) }}
+    />
+  )
+}
+
+function DataTableStatus({
+  option,
+}: {
+  option: OptionLook & Pick<DataTableOption, "label">
+}) {
   return (
     // A row of its own, so the badge starts its cell whether the cell is a
     // button to edit from, which lays out a row, or plain, which stacks.
     <View className="max-w-full shrink flex-row items-center">
       <Badge
         data-slot="data-table-status"
-        variant={TONE_VARIANTS[option.tone ?? "neutral"]}
+        variant={getOptionVariant(option)}
         className="cn-data-table-status"
       >
-        {/* A View's fill can't read the badge's text colour, so the dot takes
-            its tone's colour directly. */}
-        <View
-          aria-hidden
-          data-slot="data-table-status-dot"
-          data-tone={option.tone ?? "neutral"}
-          className="cn-data-table-status-dot"
-        />
+        {option.color ? (
+          <DataTableColorDot color={option.color} />
+        ) : (
+          <DataTableDot tone={option.tone} />
+        )}
         <Text numberOfLines={1}>{option.label}</Text>
       </Badge>
     </View>
@@ -153,9 +197,10 @@ function DataTableTags({
       {options.map((option) => (
         <Badge
           key={option.value}
-          variant={TONE_VARIANTS[option.tone ?? "neutral"]}
+          variant={getOptionVariant(option)}
           className="cn-data-table-tag"
         >
+          {option.color ? <DataTableColorDot color={option.color} /> : null}
           <Text numberOfLines={1}>{option.label}</Text>
         </Badge>
       ))}
@@ -163,7 +208,11 @@ function DataTableTags({
   )
 }
 
-function DataTablePerson({ option }: { option: DataTableOption }) {
+function DataTablePerson({
+  option,
+}: {
+  option: Pick<DataTableOption, "label" | "image">
+}) {
   return (
     <View
       data-slot="data-table-person"
@@ -182,10 +231,30 @@ function DataTablePerson({ option }: { option: DataTableOption }) {
   )
 }
 
+/** What a group's header shows: a person, a status, or plain text. */
+function DataTableGroupValue({
+  type,
+  group,
+}: {
+  type?: DataTableColumnType
+  group: Pick<DataTableOption, "label" | "tone" | "color" | "image">
+}) {
+  if (type === "person" || group.image)
+    return <DataTablePerson option={group} />
+  if (type === "status" || type === "tags" || group.tone || group.color)
+    return <DataTableStatus option={group} />
+  return (
+    <Text numberOfLines={1} className="shrink">
+      {group.label}
+    </Text>
+  )
+}
+
 type DataTableValueProps = {
   type?: DataTableColumnType
   value: unknown
   meta?: DataTableColumnMeta
+  labels?: DataTableLabels
   locale?: string
   now?: number
 }
@@ -195,6 +264,7 @@ function DataTableValue({
   type = "text",
   value,
   meta,
+  labels = DATA_TABLE_LABELS,
   locale = DATA_TABLE_LOCALE,
   now,
 }: DataTableValueProps) {
@@ -228,7 +298,7 @@ function DataTableValue({
         >
           <Progress
             value={percent}
-            accessibilityLabel={meta?.label ?? "Progress"}
+            accessibilityLabel={meta?.label ?? labels.progress}
             className="cn-data-table-progress-bar"
           />
           <Text className="cn-data-table-progress-value">
@@ -238,16 +308,15 @@ function DataTableValue({
       )
     }
     case "date": {
-      const time = toTimestamp(value)
-      if (time === null) return <DataTableEmptyValue />
+      if (toTimestamp(value) === null) return <DataTableEmptyValue />
       return (
         <Text
           data-slot="data-table-date"
           numberOfLines={1}
-          accessibilityLabel={formatDataTableValue("date", time, { locale })}
+          accessibilityLabel={formatDataTableValue("date", value, { locale })}
           className="cn-data-table-date"
         >
-          {formatDataTableValue("date", time, format)}
+          {formatDataTableValue("date", value, format)}
         </Text>
       )
     }
@@ -298,7 +367,7 @@ function DataTableValue({
         >
           <View
             data-slot="data-table-boolean"
-            accessibilityLabel={value ? "Yes" : "No"}
+            accessibilityLabel={value ? labels.yes : labels.no}
             className="cn-data-table-boolean"
           >
             {value ? <CheckIcon size={16} /> : <MinusIcon size={16} />}
@@ -331,9 +400,41 @@ function DataTableCell<TData extends RowData>({
       type={meta?.type}
       value={getValue()}
       meta={meta}
+      labels={table.options.meta?.labels}
       locale={table.options.meta?.locale}
       now={table.options.meta?.now}
     />
+  )
+}
+
+/** A column's name in its header, menus and announcements. */
+function getColumnLabel<TData extends RowData>(
+  column: Column<DataTableFeatures, TData, unknown>
+) {
+  const { meta, header } = column.columnDef
+  return meta?.label ?? (typeof header === "string" ? header : column.id)
+}
+
+/** Whether a column draws its header itself, with a component or a node. */
+function hasOwnHeader<TData extends RowData>(
+  column: Column<DataTableFeatures, TData, unknown>
+) {
+  const { header } = column.columnDef
+  return (
+    header != null &&
+    typeof header !== "string" &&
+    header !== DataTableHeaderLabel
+  )
+}
+
+/** The default header of every column: its label. A column's own `header` replaces it. */
+function DataTableHeaderLabel<TData extends RowData>({
+  column,
+}: HeaderContext<DataTableFeatures, TData, unknown>) {
+  return (
+    <Text numberOfLines={1} className="cn-data-table-sort-label">
+      {getColumnLabel(column)}
+    </Text>
   )
 }
 
@@ -352,6 +453,23 @@ const TYPE_ICONS = {
   boolean: SquareCheckIcon,
 } satisfies Record<DataTableColumnType, unknown>
 
+/** A column's own icon, or its type's. */
+function DataTableColumnIcon({
+  meta,
+  size = 16,
+}: {
+  meta?: DataTableColumnMeta
+  size?: number
+}) {
+  const Own = meta?.icon
+  if (!Own) return <DataTableTypeIcon type={meta?.type} size={size} />
+  return (
+    <IconProvider size={size}>
+      <Own />
+    </IconProvider>
+  )
+}
+
 /** The header's icon for a column type. */
 function DataTableTypeIcon({
   type,
@@ -364,4 +482,16 @@ function DataTableTypeIcon({
   return <Icon size={size} />
 }
 
-export { DataTableCell, DataTableCheckbox, DataTableTypeIcon, DataTableValue }
+export {
+  DataTableCell,
+  DataTableCheckbox,
+  DataTableColorDot,
+  DataTableColumnIcon,
+  DataTableEmptyValue,
+  DataTableGroupValue,
+  DataTableHeaderLabel,
+  DataTableTypeIcon,
+  DataTableValue,
+  getColumnLabel,
+  hasOwnHeader,
+}

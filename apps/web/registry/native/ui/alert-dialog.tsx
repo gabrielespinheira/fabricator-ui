@@ -7,9 +7,9 @@ import Animated from "react-native-reanimated"
 import { useMountFeedback } from "@/registry/native/lib/feedback"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { Button } from "@/registry/native/ui/button"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 type AlertDialogSize = "default" | "sm"
@@ -85,11 +85,11 @@ function AlertDialogContent({
 }: AlertDialogPrimitive.ContentProps & {
   size?: AlertDialogSize
 }) {
-  const density = useDensity()
+  const scope = usePortalScope()
   const { entering, exiting } = useSurfaceAnimation("dialog")
   return (
     <AlertDialogPortal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <AlertDialogFeedback />
         <AlertDialogPrimitive.Overlay
           aria-modal
@@ -120,7 +120,7 @@ function AlertDialogContent({
             </Animated.View>
           </KeyboardAvoidingView>
         </AlertDialogPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </AlertDialogPortal>
   )
 }

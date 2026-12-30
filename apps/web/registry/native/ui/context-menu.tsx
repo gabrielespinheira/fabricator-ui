@@ -45,9 +45,9 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 type ContextMenuTriggerRef =
@@ -193,7 +193,7 @@ function ContextMenuContent({
 }: Omit<ContextMenuPrimitive.ContentProps, "side"> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
-  const density = useDensity()
+  const scope = usePortalScope()
   const verticalSide = getVerticalSide(side)
   const { entering, exiting, origin } = useSurfaceAnimation("popup", {
     side: verticalSide,
@@ -202,7 +202,7 @@ function ContextMenuContent({
   const { width, height } = useWindowDimensions()
   return (
     <ContextMenuPortal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <ContextMenuPrimitive.Overlay aria-modal className="absolute inset-0">
           <ContextMenuPrimitive.Content
             align={align}
@@ -237,7 +237,7 @@ function ContextMenuContent({
             </Animated.View>
           </ContextMenuPrimitive.Content>
         </ContextMenuPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </ContextMenuPortal>
   )
 }

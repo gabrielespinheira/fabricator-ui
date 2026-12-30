@@ -495,14 +495,23 @@ function getOpeningOffset(
 }
 
 /** The header's upper tier, where it says more than the title already does. */
-function getHeaderGroups(axis: TimelineAxis, showWeekNumbers: boolean) {
-  if (axis.unit === "day" && showWeekNumbers) return axis.weeks
+function getHeaderGroups(
+  axis: TimelineAxis,
+  showWeekNumbers: boolean,
+  toWeekLabel = (week: number) => `Week ${week}`
+) {
+  if (axis.unit === "day" && showWeekNumbers) {
+    return axis.weeks.map((week) => ({
+      ...week,
+      label: toWeekLabel(week.week),
+    }))
+  }
   // One day or one month is already the title over the grid.
   if (axis.groups.length < 2) return []
   if (!showWeekNumbers) return axis.groups
   return axis.groups.map((group) => ({
     ...group,
-    label: `${group.label} · Week ${group.week}`,
+    label: `${group.label} · ${toWeekLabel(group.week)}`,
   }))
 }
 

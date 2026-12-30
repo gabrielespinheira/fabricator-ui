@@ -1,5 +1,5 @@
 // Media Grid's rules, shared by React web and React Native: how many tiles
-// show, the shape of a picture on its own, and what a screen reader hears.
+// show and the shape of a picture on its own.
 
 import { type AttachmentFile, getAttachmentKind } from "./attachment-model"
 
@@ -40,27 +40,9 @@ function getMediaGridRatio(size: { width?: number; height?: number }) {
   return Math.min(Math.max(width / height, TALLEST_RATIO), WIDEST_RATIO)
 }
 
-/** "Open Sunset on the pier, 2 of 4", and how many wait behind the last. */
-function getMediaGridItemLabel({
-  label,
-  index,
-  total,
-  more = 0,
-}: {
-  label: string
-  index: number
-  total: number
-  more?: number
-}) {
-  if (total <= 1) return `Open ${label}`
-  const place = `Open ${label}, ${index + 1} of ${total}`
-  return more > 0 ? `${place}, and ${more} more` : place
-}
-
 export {
   getMediaGridCount,
   getMediaGridFile,
-  getMediaGridItemLabel,
   getMediaGridRatio,
   MEDIA_GRID_MAX,
 }

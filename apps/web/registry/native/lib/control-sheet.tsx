@@ -5,6 +5,8 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { View } from "react-native"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { MenuSheet } from "@/registry/native/lib/menu-sheet"
 import {
   DropdownMenuCheckboxItem,
@@ -75,6 +77,7 @@ function ControlSheet({
   label: string
   groups: readonly ControlMenuGroup[]
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   const [path, setPath] = React.useState<string | null>(null)
   const submenu = findSubmenu(groups, path)
   const shown = (submenu?.groups ?? groups).filter(
@@ -92,7 +95,7 @@ function ControlSheet({
     >
       {submenu ? (
         <DropdownMenuItem
-          accessibilityLabel="Back"
+          accessibilityLabel={labels.back}
           closeOnClick={false}
           onPress={() => setPath(null)}
         >

@@ -50,6 +50,16 @@ npm install @tanstack/react-virtual
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/emoji-picker-labels.ts"
+  title="lib/emoji-picker-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/ui/emoji-picker.tsx"
   title="components/ui/emoji-picker.tsx"
 />
@@ -126,6 +136,18 @@ const [recent, setRecent] = React.useState<readonly string[]>([])
 />
 ```
 
+## Words
+
+`labels` changes what one picker says, from the search field to the names of the groups and the skin tones:
+
+```tsx showLineNumbers
+<EmojiPicker
+  labels={{ search: "Find a reaction", recent: "Your favourites" }}
+/>
+```
+
+`translate(EMOJI_PICKER_LABELS, { … })` changes them [at the root](/docs/foundations/language). The names of the emoji, which search reads, are Unicode's own in English.
+
 ## API Reference
 
 ### EmojiPicker
@@ -142,14 +164,15 @@ Every `div` prop, plus:
 | `columns`          | `number`                                                                        | `9`         |
 | `renderEmoji`      | `(emoji: string) => React.ReactNode`                                            | -           |
 | `size`             | `"sm" \| "default" \| "lg"`                                                     | `"default"` |
+| `labels`           | `Partial<EmojiPickerLabels>`                                                    | English     |
 
 ### EmojiPickerSearch
 
-Every [Input Group](/docs/components/input-group) input prop, except its value. `placeholder` is also its name to screen readers.
+Every [Input Group](/docs/components/input-group) input prop, except its value. `placeholder` is also its name to screen readers, and says `labels.search` without one.
 
 ### EmojiPickerContent
 
-Every `div` prop, plus `empty`, what a search without matches says. It's `"No emoji found"` by default.
+Every `div` prop, plus `empty`, what a search without matches says. It's `labels.empty` by default.
 
 ### emoji-model
 

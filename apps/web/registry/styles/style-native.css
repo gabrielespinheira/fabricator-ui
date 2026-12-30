@@ -6321,9 +6321,9 @@
   @apply size-1.5 rounded-full bg-primary-mark;
 }
 
-/* The view's sliders hold the head's end over the card's surface. */
-.cn-data-table-view-trigger {
-  @apply h-(--density-32) w-(--density-40) bg-card data-[variant=flat]:bg-background;
+/* The settings hold the head's end, and each row's menu lines up under them. */
+.cn-data-table-options {
+  @apply w-(--density-40) self-end;
 }
 
 /* MARK: Rows */
@@ -6332,10 +6332,10 @@
   @apply min-h-(--density-40) border-b border-border/60;
 }
 
-/* The row's wash: chosen, pressed, or every other row when striped. Pinned
-     cells draw it too, over their own surface. */
+/* The row's wash: open beside the table, chosen, pressed, or every other row
+     when striped. Pinned cells draw it too, over their own surface. */
 .cn-data-table-tint {
-  @apply data-[tint=pressed]:bg-hover data-[tint=selected]:bg-active data-[tint=striped]:bg-muted/45;
+  @apply data-[tint=open]:bg-primary-mark/10 data-[tint=pressed]:bg-hover data-[tint=selected]:bg-active data-[tint=striped]:bg-muted/45;
 }
 
 /* Grid lines: a hairline after each column. A cell being edited gives its
@@ -6352,6 +6352,48 @@
 
 .cn-data-table-pin-edge {
   @apply absolute inset-y-0 w-px bg-border data-[pin-edge=end]:start-0 data-[pin-edge=start]:end-0;
+}
+
+.cn-data-table-row-menu-trigger {
+  @apply self-center;
+}
+
+/* One cell across a row, for content of an app's own: it stays in view and
+     the row grows with it. */
+.cn-data-table-row-span {
+  @apply min-h-(--density-40) px-(--density-12);
+}
+
+/* MARK: Groups */
+
+/* A group's header is as tall as a row and holds the top while its rows pass
+     under it, so it paints the table's surface. */
+.cn-data-table-group-row {
+  @apply min-h-(--density-40) items-center border-b border-border/60 bg-card data-[variant=flat]:bg-background;
+}
+
+.cn-data-table-group {
+  @apply gap-(--density-4) px-(--density-8);
+}
+
+.cn-data-table-group-trigger {
+  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-4) active:bg-hover;
+}
+
+.cn-data-table-group-chevron {
+  @apply text-muted-foreground;
+}
+
+.cn-data-table-group-value {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[empty=true]:text-muted-foreground;
+}
+
+.cn-data-table-group-count {
+  @apply shrink-0 text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-data-table-group-menu {
+  @apply shrink-0;
 }
 
 /* Numbered rows: the figure where the checkbox will be, until a long press
@@ -6403,6 +6445,33 @@
      behind it. */
 .cn-data-table-edit-input {
   @apply h-(--density-40) min-h-0 self-stretch rounded-none border-0 px-(--density-12) data-[align=end]:text-right;
+}
+
+/* The way out of a link's cell, which edits. */
+.cn-data-table-edit-link {
+  @apply h-(--density-40) shrink-0 ps-(--density-8) opacity-60;
+}
+
+/* A sheet over the cell, for a day or an editor of the app's own. */
+.cn-data-table-picker {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-data-table-calendar {
+  @apply p-0;
+}
+
+.cn-data-table-panel-item {
+  @apply px-(--density-8);
+}
+
+/* A property's value in one line, and its field in the cell. */
+.cn-data-table-property {
+  @apply max-w-full overflow-hidden;
+}
+
+.cn-data-table-property-panel {
+  @apply px-(--density-4);
 }
 
 /* MARK: Footer */
@@ -7852,7 +7921,7 @@
 }
 
 .cn-event-calendar-agenda-event {
-  @apply corner-curve min-h-(--density-36) gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) data-[pending=true]:opacity-60;
+  @apply corner-curve min-h-(--density-36) gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) data-[grabbed=true]:bg-hover data-[pending=true]:opacity-60 data-[selected=true]:bg-selected;
 }
 
 .cn-event-calendar-agenda-event-wash {
@@ -7873,6 +7942,11 @@
 
 .cn-event-calendar-empty {
   @apply flex-1;
+}
+
+/* Something outside the calendar that can go into it, dimmed in the hand. */
+.cn-event-drag-source {
+  @apply rounded-(--radius-control) data-[dragging=true]:opacity-50;
 }
 
 /* MARK: Beside the grid */
@@ -8410,6 +8484,131 @@
 
 .cn-file-upload-area-thumb-text {
   @apply text-muted-foreground;
+}
+
+/* MARK: Filter Builder */
+
+/* Conditions as sentences: a property, what is asked of it, a value. A phone
+     gives the value a line of its own; from 512pt a condition is one line and
+     the rows share their columns. */
+.cn-filter-builder {
+  @apply gap-(--density-8);
+}
+
+.cn-filter-builder-match {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-match-picker {
+  @apply px-(--density-8);
+}
+
+.cn-filter-builder-match-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+.cn-filter-builder-empty {
+  @apply px-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+/* On two lines, a condition stands further from the next than its own lines. */
+.cn-filter-builder-rows {
+  @apply gap-(--density-16) data-[wide=true]:gap-(--density-8);
+}
+
+/* A picker looks like the fields beside it: its text starts at the field's
+     padding, in the field's weight, with a chevron at the end. */
+.cn-filter-builder-picker {
+  @apply justify-start gap-(--density-8) px-(--density-10);
+}
+
+.cn-filter-builder-text {
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground data-[placeholder=true]:text-muted-foreground;
+}
+
+.cn-filter-builder-condition {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-property {
+  @apply basis-[36%] data-[wide=true]:w-40 data-[wide=true]:basis-auto;
+}
+
+.cn-filter-builder-operator {
+  @apply basis-[36%] data-[wide=true]:w-38 data-[wide=true]:basis-auto;
+}
+
+.cn-filter-builder-value {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-and {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+.cn-filter-builder-choices {
+  @apply gap-(--density-10);
+}
+
+.cn-filter-builder-choice {
+  @apply gap-(--density-6);
+}
+
+/* A group sits in a quiet box of its own, one step in from the rows. */
+.cn-filter-builder-group {
+  @apply gap-(--density-8);
+}
+
+.cn-filter-builder-group-box {
+  @apply corner-curve rounded-(--radius-card) border border-border/60 bg-muted/40 p-(--density-8);
+}
+
+.cn-filter-builder-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-filter-builder-add {
+  @apply px-(--density-8);
+}
+
+/* The one that undoes the rest, apart from the ones that add. */
+.cn-filter-builder-clear {
+  @apply ms-auto px-(--density-8);
+}
+
+.cn-filter-builder-trigger {
+  @apply px-(--density-10);
+}
+
+.cn-filter-builder-count {
+  @apply h-(--density-16) min-w-(--density-16) rounded-full bg-primary/12 px-(--density-4);
+}
+
+.cn-filter-builder-count-text {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-primary-text;
+}
+
+.cn-filter-builder-drawer {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-filter-builder-drawer-title {
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading);
+}
+
+/* MARK: Sort Builder */
+
+/* Held, a row lifts off the ones it passes. */
+.cn-sort-builder-row {
+  @apply corner-curve gap-(--density-6) rounded-(--radius-control) data-[dragging=true]:bg-surface-6 data-[dragging=true]:shadow-surface-6;
+}
+
+.cn-sort-builder-direction {
+  @apply basis-0;
+}
+
+.cn-sort-builder-order {
+  @apply w-15 text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Fluid Hover */
@@ -9445,6 +9644,10 @@
   @apply gap-(--density-4);
 }
 
+.cn-kanban-saving {
+  @apply px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
 .cn-kanban-toolbar-controls {
   @apply gap-px;
 }
@@ -9552,7 +9755,7 @@
 }
 
 .cn-kanban-view-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* MARK: Kanban board */
@@ -9562,7 +9765,7 @@
 }
 
 .cn-kanban-lanes {
-  @apply min-h-full gap-(--density-16);
+  @apply gap-(--density-16) data-[fit=fill]:min-h-full;
 }
 
 .cn-kanban-lane {
@@ -9603,7 +9806,7 @@
 }
 
 .cn-kanban-header-field {
-  @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+  @apply h-full min-w-0 p-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-column-count {
@@ -9673,6 +9876,10 @@
   @apply gap-(--density-10);
 }
 
+.cn-kanban-card-footer {
+  @apply mt-(--density-8) gap-(--density-8);
+}
+
 /* A card at rest: its rows are the card's own, so the cards take its place
      without moving anything. The hidden text makes the title row one line of
      title text. */
@@ -9703,6 +9910,11 @@
 
 .cn-kanban-composer {
   @apply pb-(--density-8);
+}
+
+/* What happens to a card held over the column, in its header. */
+.cn-kanban-column-hint {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[blocked=true]:text-warning-text;
 }
 
 .cn-kanban-column-message {
@@ -9755,7 +9967,11 @@
 }
 
 .cn-kanban-float {
-  @apply corner-curve max-w-full gap-px rounded-(--radius-surface) bg-surface-5 p-(--density-4) shadow-surface-5;
+  @apply corner-curve max-w-full rounded-(--radius-surface) bg-surface-5 shadow-surface-5;
+}
+
+.cn-kanban-selection-bar {
+  @apply gap-px p-(--density-4);
 }
 
 .cn-kanban-selection-count {
@@ -9763,7 +9979,7 @@
 }
 
 .cn-kanban-notice {
-  @apply corner-curve max-w-full gap-(--density-8) rounded-(--radius-surface) bg-surface-5 py-(--density-6) ps-(--density-12) pe-(--density-6) shadow-surface-5;
+  @apply gap-(--density-8) py-(--density-6) ps-(--density-12) pe-(--density-6);
 }
 
 .cn-kanban-notice-text {
@@ -12263,6 +12479,16 @@
   @apply h-[82%];
 }
 
+/* A tablet's side panel resizes by its inner edge. The edge is as wide as a
+     finger needs, and the bar in it is what shows. */
+.cn-record-view-resize {
+  @apply w-(--density-16);
+}
+
+.cn-record-view-resize-bar {
+  @apply h-(--density-36) w-1 rounded-full bg-foreground/20;
+}
+
 .cn-record-view-layout {
   @apply flex-col data-[mode=page]:h-full;
 }
@@ -12313,8 +12539,17 @@
   @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
-.cn-record-view-title-field {
-  @apply p-0 font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
+/* In the space beside its last line's end, for as long as it saves. */
+.cn-record-view-title-saving {
+  @apply end-0 top-(--density-4);
+}
+
+.cn-record-view-title-error {
+  @apply mt-(--density-8) gap-(--density-8);
+}
+
+.cn-record-view-title-error-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-destructive-text;
 }
 
 .cn-record-view-columns {

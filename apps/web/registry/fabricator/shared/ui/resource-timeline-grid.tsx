@@ -8,6 +8,13 @@
 import * as React from "react"
 import { flushSync } from "react-dom"
 
+import { type EventDragItem } from "@/registry/bases/__base__/hooks/use-event-commands"
+import {
+  type EventDropPlace,
+  type EventDropPoint,
+  useEventDropTarget,
+} from "@/registry/bases/__base__/hooks/use-event-drop"
+import { createItemDraft } from "@/registry/bases/__base__/hooks/use-event-store"
 import {
   type ResourceTimelineColumn,
   type ResourceTimelineController,
@@ -19,7 +26,9 @@ import {
   getEventTimes,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
+  findRowAt,
   getRowOffsets,
+  getSlotPlace,
   getVisibleRows,
   type TimelineMore,
   type TimelineResource,
@@ -33,6 +42,7 @@ import {
   getNonWorkingSpans,
   getOpeningOffset,
 } from "@/registry/bases/__base__/lib/timeline-axis-model"
+import { isEventControl } from "@/registry/bases/__base__/ui/event-calendar-context"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 import { Popover, PopoverContent } from "@/registry/bases/__base__/ui/popover"
 import {
@@ -45,9 +55,13 @@ import {
   type ResourceTimelineRenderEventProps,
   type TimelineBarFormat,
 } from "@/registry/bases/__base__/ui/resource-timeline-event"
-import { ResourceTimelineAxisHeader } from "@/registry/bases/__base__/ui/resource-timeline-header"
+import {
+  ResourceTimelineAxisHeader,
+  type ResourceTimelineTickProps,
+} from "@/registry/bases/__base__/ui/resource-timeline-header"
 import {
   getStretchStyle,
+  joinIds,
   TimelineRow,
   type TimelineRowShared,
 } from "@/registry/bases/__base__/ui/resource-timeline-row"
@@ -71,8 +85,9 @@ type ResourceTimelineGridProps<TData, TResource> = {
   renderEvent?: (
     props: ResourceTimelineRenderEventProps<TData>
   ) => React.ReactNode
+  /** Replaces what a slot of the time header shows. */
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
   onAnchor: (element: HTMLElement | null) => void
-  onEdit: (event: CalendarEvent<TData>) => void
   /** The event under a right-click or a long press, or none. */
   onMenuTarget: (event: CalendarEvent<TData> | undefined) => void
   /** Filled with whether a long press may open the menu now. */
@@ -85,6 +100,9 @@ const OTHER_COLUMN = 88
 const SCROLL_STEP = 120
 const ROW_BUFFER = 200
 const NO_KEYS: readonly string[] = []
+/** What dragging a bar does, plain or with Option held, and its edges. */
+const MOVE_COMMANDS = ["move", "duplicate"]
+const RESIZE_COMMANDS = ["resize"]
 
 const subscribeToMinute = (notify: () => void) => {
   let timer: ReturnType<typeof setTimeout>
@@ -150,8 +168,8 @@ const INITIAL_MEASURES: TimelineMeasures = {
 function ResourceTimelineGrid<TData, TResource>({
   timeline,
   renderEvent,
+  renderTimeLabel,
   onAnchor,
-  onEdit,
   onMenuTarget,
   menuGateRef,
 }: ResourceTimelineGridProps<TData, TResource>) {
@@ -159,9 +177,11 @@ function ResourceTimelineGrid<TData, TResource>({
     axis,
     businessHours,
     calendars,
-    canEdit,
     getColor,
+    getEventKey,
+    grabbed,
     isCompact,
+    labels,
     layouts,
     locale,
     pendingIds,
@@ -404,15 +424,16 @@ function ResourceTimelineGrid<TData, TResource>({
   )
   const openAt = (event: CalendarEvent<TData>, element: HTMLElement | null) => {
     onAnchor(element)
-    timeline.openEvent(event)
+    timeline.runCommand("open", {
+      event,
+      resourceId: element?.dataset.resourceId ?? null,
+      source: "pointer",
+      surface: "grid",
+    })
   }
   const keys = useTimelineKeys(timeline, {
-    onOpen: (event, resourceId) =>
-      openAt(
-        event,
-        findBar({ key: resourceId ?? UNASSIGNED_KEY, id: event.id })
-      ),
-    onEdit,
+    onAnchor: (eventId, resourceId) =>
+      onAnchor(findBar({ key: resourceId ?? UNASSIGNED_KEY, id: eventId })),
     focusBar: (eventId, resourceId) => {
       const target = { key: resourceId ?? UNASSIGNED_KEY, id: eventId }
       pendingFocus.current = target
@@ -424,7 +445,31 @@ function ResourceTimelineGrid<TData, TResource>({
       scrollerRef.current?.focus({ preventScroll: true })
     },
   })
-  const { cursor, cursorIndex, grabbed } = keys
+  const { cursor, cursorIndex } = keys
+
+  // What a menu or an app's own button puts in the hand takes the keys here.
+  // Something from outside that's put back returns the focus to where it came
+  // from; placed with a key, the focus goes with it.
+  const cameFrom = React.useRef<Element | null>(null)
+  const grabKind = grabbed?.isPointer ? undefined : grabbed?.kind
+  React.useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    const active = document.activeElement
+    if (grabKind) {
+      if (scroller?.contains(active)) return
+      cameFrom.current = grabKind === "place" ? active : null
+      scroller?.focus({ preventScroll: true })
+      return
+    }
+    const before = cameFrom.current
+    cameFrom.current = null
+    if (
+      before instanceof HTMLElement &&
+      !pendingFocus.current &&
+      scroller?.contains(active)
+    )
+      before.focus({ preventScroll: true })
+  }, [grabKind])
 
   // A bar takes focus once its row draws it, which after a drop is a render
   // or two later, and never from something outside the grid.
@@ -469,8 +514,14 @@ function ResourceTimelineGrid<TData, TResource>({
   const { hourCycle } = settings
   const isDaySlots = axis.unit === "day"
   const format = React.useMemo<TimelineBarFormat>(
-    () => ({ locale, timeZone, hourCycle, isDaySlots }),
-    [hourCycle, isDaySlots, locale, timeZone]
+    () => ({
+      locale,
+      timeZone,
+      hourCycle,
+      isDaySlots,
+      allDayText: labels.allDay,
+    }),
+    [hourCycle, isDaySlots, labels, locale, timeZone]
   )
   const isColored = resources.some((resource) => resource.color !== undefined)
   // Groups sit a level above their rows; nested resources share one.
@@ -488,15 +539,15 @@ function ResourceTimelineGrid<TData, TResource>({
       getColor,
       getCalendarName: (event) =>
         calendars.find((source) => source.id === event.calendarId)?.name,
-      canEdit,
+      getEventKey,
       renderEvent,
     }),
     [
       calendars,
-      canEdit,
       columns,
       format,
       getColor,
+      getEventKey,
       hasToggles,
       isColored,
       now,
@@ -541,8 +592,6 @@ function ResourceTimelineGrid<TData, TResource>({
     }
   }
   const { panel } = timeline
-  const selectedId =
-    panel && panel.kind !== "create" ? panel.event.id : undefined
 
   const drawRow = (index: number) => {
     const row = rows[index]
@@ -552,6 +601,26 @@ function ResourceTimelineGrid<TData, TResource>({
     if (!row || !layout || top === undefined || bottom === undefined)
       return null
     const hasCursor = index === cursorIndex
+    // Each bar asks its own commands, so one can move and another only shrink.
+    const listIds = (isListed: (event: CalendarEvent<TData>) => boolean) =>
+      joinIds(
+        layout.items
+          .filter((item) => isListed(item.event))
+          .map((item) => item.event.id)
+      )
+    const listAllowed = (ids: readonly string[]) =>
+      row.resource?.editable === false
+        ? ""
+        : listIds((event) =>
+            ids.some((command) =>
+              timeline.canRunCommand(command, {
+                event,
+                resourceId: row.kind === "resource" ? row.key : null,
+                source: "pointer",
+                surface: "grid",
+              })
+            )
+          )
     return (
       <TimelineRow
         key={row.key}
@@ -575,7 +644,9 @@ function ResourceTimelineGrid<TData, TResource>({
               : undefined
         }
         liftedId={lifted?.id ?? grabbed?.event.id}
-        selectedId={selectedId}
+        movableIds={listAllowed(MOVE_COMMANDS)}
+        resizableIds={listAllowed(RESIZE_COMMANDS)}
+        selectedIds={listIds(timeline.isEventSelected)}
       />
     )
   }
@@ -610,8 +681,11 @@ function ResourceTimelineGrid<TData, TResource>({
           isDraft
           isBlocked={
             grabbed !== undefined &&
-            grabbed.preview !== grabbed.event &&
-            timeline.getConflict(event, grabbed.event) !== undefined
+            (grabbed.kind === "place" || grabbed.preview !== grabbed.event) &&
+            timeline.getConflict(
+              event,
+              grabbed.kind === "place" ? undefined : grabbed.event
+            ) !== undefined
           }
         />
       </div>
@@ -623,6 +697,56 @@ function ResourceTimelineGrid<TData, TResource>({
       ? draft.resourceIds
       : [UNASSIGNED_KEY]
     : NO_KEYS
+
+  // --- From outside -----------------------------------------------------------
+
+  /** The row and time under a point, or nothing beside the lanes. */
+  const getPlace = (
+    item: EventDragItem<TData>,
+    { x, y }: EventDropPoint
+  ): EventDropPlace | undefined => {
+    const scroller = scrollerRef.current?.getBoundingClientRect()
+    const body = bodyRef.current?.getBoundingClientRect()
+    if (!scroller || !body || y < scroller.top + measures.header) return
+    const start = measures.direction === 1 ? body.left : body.right
+    const inset =
+      measures.direction === 1 ? x - scroller.left : scroller.right - x
+    const row = rows[findRowAt(offsets, y - body.top)]
+    if (inset < area || !row || row.kind === "group") return
+    return {
+      ...getSlotPlace({
+        axis,
+        item,
+        offset: ((x - start) * measures.direction - area) / slot,
+        slotMinutes: settings.slotMinutes,
+      }),
+      resourceId: row.kind === "resource" ? row.key : null,
+    }
+  }
+  const placeAt = (
+    next: CalendarEvent<TData>,
+    item: EventDragItem<TData>,
+    resourceId: string | null
+  ) => {
+    const conflict = timeline.getConflict(next)
+    if (conflict) {
+      timeline.refuse(conflict)
+      return false
+    }
+    timeline.runCommand("place", {
+      item,
+      next,
+      resourceId,
+      source: "pointer",
+      surface: "grid",
+    })
+    return true
+  }
+  useEventDropTarget(timeline, scrollerRef, {
+    getPlace,
+    onPlace: (next, item) =>
+      void placeAt(next, item, next.resourceIds?.[0] ?? null),
+  })
 
   // --- Pointer and keys -----------------------------------------------------
 
@@ -644,7 +768,7 @@ function ResourceTimelineGrid<TData, TResource>({
   const handleClick = (mouse: React.MouseEvent<HTMLDivElement>) => {
     if (drag.isClickSuppressed()) return
     const { target } = mouse
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element) || isEventControl(target)) return
     const toggle = target.closest<HTMLElement>("[data-toggle]")?.dataset.toggle
     if (toggle !== undefined) {
       timeline.toggleRow(toggle)
@@ -653,6 +777,22 @@ function ResourceTimelineGrid<TData, TResource>({
     const found = findEvent(target)
     if (found) {
       openAt(found.event, found.element)
+      return
+    }
+    // A press puts what's in the hand there.
+    if (grabbed?.kind === "place" && grabbed.item) {
+      const place = getPlace(grabbed.item, {
+        x: mouse.clientX,
+        y: mouse.clientY,
+      })
+      if (!place) return
+      const next = createItemDraft(grabbed.item, {
+        ...place,
+        calendar: timeline,
+      })
+      // Refused, it stays in the hand, to be put somewhere that takes it.
+      if (placeAt(next, grabbed.item, place.resourceId ?? null))
+        timeline.cancelGrab()
       return
     }
     const button = target.closest<HTMLElement>("[data-more]")
@@ -674,14 +814,19 @@ function ResourceTimelineGrid<TData, TResource>({
   const handleKeyDown = (keyboard: React.KeyboardEvent<HTMLDivElement>) => {
     const { target } = keyboard
     if (!(target instanceof HTMLElement)) return
-    if (keyboard.metaKey || keyboard.ctrlKey || keyboard.altKey) return
+    // The key that picked it up, still held, doesn't drop it.
+    if (keyboard.repeat && grabbed && [" ", "Enter"].includes(keyboard.key)) {
+      keyboard.preventDefault()
+      return
+    }
     // "+N more" is a button and keeps its own Enter and Space.
     if (target.closest("[data-more]") && !keyboard.key.startsWith("Arrow"))
       return
     const bar = target.closest<HTMLElement>("[data-event-id]")
+    // A control an app drew in a bar keeps its own keys.
+    if (bar && bar !== target) return
     const isHandled = keys.handleKey(
-      keyboard.key,
-      keyboard.shiftKey,
+      keyboard,
       bar?.dataset.eventId === undefined
         ? undefined
         : {
@@ -736,7 +881,7 @@ function ResourceTimelineGrid<TData, TResource>({
       <div
         ref={scrollerRef}
         role="treegrid"
-        aria-label={`${timeline.resourceLabel} timeline, ${timeline.title}`}
+        aria-label={labels.timeline(timeline.resourceLabel, timeline.title)}
         aria-rowcount={rows.length + 1}
         aria-readonly={!timeline.isEditable || undefined}
         aria-activedescendant={
@@ -774,7 +919,7 @@ function ResourceTimelineGrid<TData, TResource>({
         onBlur={(blur) => {
           if (blur.currentTarget.contains(blur.relatedTarget)) return
           setPinned(undefined)
-          if (blur.relatedTarget) keys.cancelGrab()
+          if (blur.relatedTarget && !grabbed?.isPointer) timeline.cancelGrab()
         }}
       >
         <div
@@ -796,6 +941,7 @@ function ResourceTimelineGrid<TData, TResource>({
             from={from}
             to={to}
             now={now}
+            renderTimeLabel={renderTimeLabel}
             onColumnPreview={(index, width) => {
               const scroller = scrollerRef.current
               const difference = width - (widths[index] ?? 0)
@@ -884,7 +1030,7 @@ function ResourceTimelineGrid<TData, TResource>({
       >
         <PopoverContent
           data-slot="resource-timeline-more-list"
-          aria-label={`More events, ${more?.title}`}
+          aria-label={labels.moreList(more?.title ?? "")}
           anchor={more?.element}
           align="start"
           className="cn-resource-timeline-more-list"
@@ -905,7 +1051,7 @@ function ResourceTimelineGrid<TData, TResource>({
                 className="cn-resource-timeline-resource-dot shrink-0"
               />
               <span className="min-w-0 flex-1 truncate">
-                {event.title || "(No title)"}
+                {event.title || labels.noTitle}
               </span>
               <span className="cn-resource-timeline-more-time shrink-0">
                 {formatEventTimeRange(getEventTimes(event, timeZone), format)}

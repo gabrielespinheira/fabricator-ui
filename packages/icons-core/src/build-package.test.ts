@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { buildPackage } from "./build-package"
 
@@ -89,6 +89,30 @@ describe("buildPackage", () => {
     expect(wasMissing).toBe(false)
     expect(fs.existsSync(path.join(root, "dist/esm/previous.js"))).toBe(false)
     expect(fs.existsSync(path.join(root, "dist/esm/index.js"))).toBe(true)
+  })
+
+  it("replaces a build that lands while it swaps its own in", async () => {
+    const root = createPackage("export const answer = 42\n")
+    writePreviousBuild(root)
+    const { renameSync } = fs
+    let hasLanded = false
+    const spy = vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+      renameSync(from, to)
+      if (hasLanded) return
+      hasLanded = true
+      writePreviousBuild(root)
+    })
+
+    try {
+      await buildPackage(root)
+    } finally {
+      spy.mockRestore()
+    }
+
+    expect(hasLanded).toBe(true)
+    expect(fs.existsSync(path.join(root, "dist/esm/previous.js"))).toBe(false)
+    expect(fs.existsSync(path.join(root, "dist/esm/index.js"))).toBe(true)
+    expect(listLeftovers(root)).toEqual([])
   })
 
   it("leaves the previous dist alone when the compile fails", async () => {

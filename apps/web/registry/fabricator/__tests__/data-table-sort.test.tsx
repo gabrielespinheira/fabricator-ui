@@ -68,3 +68,48 @@ it("keeps a custom comparator ahead of the option label sort", () => {
   }
   expect(renderToStaticMarkup(<Rows />)).toBe("5,4,3,2,1,0")
 })
+
+const nullable = createDataTableColumnHelper<{ name: string | null }>()
+const names = ["b", null, "a", ""].map((name) => ({ name }))
+const text = { type: "text", label: "Name" } as const
+
+it.each([
+  { desc: false, emptyValues: undefined, order: "a,b,-,-" },
+  { desc: true, emptyValues: undefined, order: "b,a,-,-" },
+  { desc: false, emptyValues: "first", order: "-,-,a,b" },
+  { desc: true, emptyValues: "first", order: "-,-,b,a" },
+] as const)(
+  "keeps empty values at their end (descending $desc, $emptyValues)",
+  ({ desc, emptyValues, order }) => {
+    const sorting = [{ id: "name", desc }]
+    function Rows({ byColumn }: { byColumn: boolean }) {
+      const table = useDataTable({
+        data: names,
+        columns: nullable.columns([
+          nullable.accessor("name", {
+            meta: byColumn ? { ...text, emptyValues } : text,
+          }),
+        ]),
+        emptyValues: byColumn ? undefined : emptyValues,
+        initialState: { sorting },
+      })
+      return table
+        .getRowModel()
+        .rows.map((row) => row.original.name || "-")
+        .join(",")
+    }
+    expect(renderToStaticMarkup(<Rows byColumn={false} />)).toBe(order)
+    expect(renderToStaticMarkup(<Rows byColumn />)).toBe(order)
+    const read = (row: { name: string | null }) => row.name
+    const say = (rows: typeof names) =>
+      rows.map((row) => row.name || "-").join(",")
+    expect(
+      say(queryRows(names, { sorting, emptyValues }, { name: text }, read))
+    ).toBe(order)
+    expect(
+      say(
+        queryRows(names, { sorting }, { name: { ...text, emptyValues } }, read)
+      )
+    ).toBe(order)
+  }
+)

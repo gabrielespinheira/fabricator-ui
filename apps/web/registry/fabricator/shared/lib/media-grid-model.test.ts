@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import { getAttachmentKind } from "./attachment-model"
+import { MEDIA_GRID_LABELS } from "./media-grid-labels"
 import {
   getMediaGridCount,
   getMediaGridFile,
-  getMediaGridItemLabel,
   getMediaGridRatio,
 } from "./media-grid-model"
 
@@ -57,16 +57,17 @@ describe("getMediaGridRatio", () => {
   })
 })
 
-describe("getMediaGridItemLabel", () => {
+describe("MEDIA_GRID_LABELS", () => {
   it("says where a picture stands among several", () => {
-    const label = "Sunset on the pier"
-    expect(getMediaGridItemLabel({ label, index: 0, total: 1 })).toBe(
+    const { open } = MEDIA_GRID_LABELS
+    const name = "Sunset on the pier"
+    expect(open(name, { at: 1, total: 1, more: 0 })).toBe(
       "Open Sunset on the pier"
     )
-    expect(getMediaGridItemLabel({ label, index: 1, total: 4 })).toBe(
+    expect(open(name, { at: 2, total: 4, more: 0 })).toBe(
       "Open Sunset on the pier, 2 of 4"
     )
-    expect(getMediaGridItemLabel({ label, index: 3, total: 9, more: 5 })).toBe(
+    expect(open(name, { at: 4, total: 9, more: 5 })).toBe(
       "Open Sunset on the pier, 4 of 9, and 5 more"
     )
   })

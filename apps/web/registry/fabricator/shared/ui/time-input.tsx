@@ -12,7 +12,12 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import {
+  useLabels,
+  useProvidedLocale,
+} from "@/registry/bases/__base__/lib/locale"
 import {
   addMinutesToTime,
   commitTimeText,
@@ -39,9 +44,9 @@ function subscribeToLocale() {
 }
 
 /**
- * The clock to write times in: the prop, or the reader's locale. The server
- * and the first client render use 12 hours, so hydration matches; the locale's
- * clock takes over right after.
+ * The clock to write times in: the prop, the root's locale, or the reader's.
+ * For the reader's, the server and the first client render use 12 hours, so
+ * hydration matches; the locale's clock takes over right after.
  */
 function useHourCycle(hourCycle: HourCycle | undefined): HourCycle {
   const localeHourCycle = React.useSyncExternalStore<HourCycle>(
@@ -49,7 +54,9 @@ function useHourCycle(hourCycle: HourCycle | undefined): HourCycle {
     () => getLocaleHourCycle(),
     () => 12
   )
-  return hourCycle ?? localeHourCycle
+  const provided = useProvidedLocale()
+  if (hourCycle) return hourCycle
+  return provided ? getLocaleHourCycle(provided) : localeHourCycle
 }
 
 /** A typed or set value in the field's form: with seconds or without. */
@@ -78,6 +85,7 @@ function TimeInput(
     wheelLabel?: string
   }
 ) {
+  const labels = useLabels(CONTROL_LABELS)
   const {
     value,
     defaultValue,
@@ -89,7 +97,7 @@ function TimeInput(
     maxTime,
     startTime,
     name,
-    wheelLabel = "Choose time",
+    wheelLabel = labels.chooseTime,
     className,
     style,
     disabled,
@@ -337,6 +345,7 @@ function TimeRangeInput(
     disabled?: boolean
   }
 ) {
+  const labels = useLabels(CONTROL_LABELS)
   const {
     value,
     defaultValue,
@@ -346,8 +355,8 @@ function TimeRangeInput(
     minTime,
     maxTime,
     startId,
-    startLabel = "Start time",
-    endLabel = "End time",
+    startLabel = labels.startTime,
+    endLabel = labels.endTime,
     name,
     disabled,
     className,
@@ -403,7 +412,7 @@ function TimeRangeInput(
         maxTime={maxTime}
         name={name && `${name}-start`}
         disabled={disabled}
-        placeholder="Start"
+        placeholder={labels.start}
       />
       <IconPlaceholder
         lucide="ArrowRightIcon"
@@ -426,7 +435,7 @@ function TimeRangeInput(
         startTime={range.start}
         name={name && `${name}-end`}
         disabled={disabled}
-        placeholder="End"
+        placeholder={labels.end}
       />
       {duration && (
         <span

@@ -26,6 +26,7 @@ import {
 } from "@/registry/bases/__base__/lib/canvas-inspector-model"
 import { CANVAS_COLORS } from "@/registry/bases/__base__/lib/canvas-labels"
 import { type CanvasNode } from "@/registry/bases/__base__/lib/canvas-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import {
   CanvasContext,
   useCanvasContext,
@@ -205,10 +206,7 @@ function useInspection(
   { labels: ownLabels, lineStyles }: InspectorRowsProps
 ) {
   const { api, kit, labels, tools } = canvas
-  const words = React.useMemo(
-    () => ({ ...CANVAS_INSPECTOR_LABELS, ...ownLabels }),
-    [ownLabels]
-  )
+  const words = useLabels(CANVAS_INSPECTOR_LABELS, ownLabels)
   const hasLineStyles =
     lineStyles ?? tools.some(({ gesture }) => gesture === "line")
   const sources = useCanvasValue(canvas, getInspectionSources)

@@ -9,6 +9,7 @@ import {
   describeActivity,
   formatTicketTime,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
 import {
   InputGroup,
   InputGroupAddon,
@@ -31,6 +32,7 @@ export function BoardActivityList({
   properties: readonly PropertyDefinition[]
   now: number
 }) {
+  const format = usePropertyFormat()
   const lastRef = React.useRef<HTMLLIElement>(null)
   const seen = React.useRef(activity.length)
   // A comment just sent lands below the fold, so it's brought into view.
@@ -50,7 +52,7 @@ export function BoardActivityList({
               dateTime={new Date(entry.at).toISOString()}
               className="text-(length:--type-sm-size) leading-(--type-sm-leading) whitespace-nowrap text-muted-foreground"
             >
-              {formatTicketTime(entry.at, now)}
+              {formatTicketTime(entry.at, now, format.locale)}
             </time>
           )
           return (
@@ -76,7 +78,7 @@ export function BoardActivityList({
               ) : (
                 <p className="min-w-0 flex-1 pt-0.5 leading-normal text-muted-foreground">
                   <span className="text-foreground">{person.label}</span>{" "}
-                  {describeActivity(entry, properties)} {time}
+                  {describeActivity(entry, properties, format)} {time}
                 </p>
               )}
             </li>

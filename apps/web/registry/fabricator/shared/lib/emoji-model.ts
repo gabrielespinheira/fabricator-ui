@@ -17,21 +17,20 @@ type EmojiEntry = {
 
 type EmojiSection = {
   id: EmojiGroupId | "recent" | "results"
-  label: string
   emojis: readonly EmojiEntry[]
 }
 
 /** The keyboard's groups, in its order. */
-const EMOJI_GROUPS: readonly { id: EmojiGroupId; label: string }[] = [
-  { id: "smileys", label: "Smileys" },
-  { id: "people", label: "People" },
-  { id: "nature", label: "Animals and nature" },
-  { id: "food", label: "Food and drink" },
-  { id: "travel", label: "Travel and places" },
-  { id: "activities", label: "Activities" },
-  { id: "objects", label: "Objects" },
-  { id: "symbols", label: "Symbols" },
-  { id: "flags", label: "Flags" },
+const EMOJI_GROUPS: readonly EmojiGroupId[] = [
+  "smileys",
+  "people",
+  "nature",
+  "food",
+  "travel",
+  "activities",
+  "objects",
+  "symbols",
+  "flags",
 ]
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -50,9 +49,8 @@ function parseEmoji(line: string): EmojiEntry {
 
 /** Every emoji in keyboard order, from lib/emoji-data. */
 function parseEmojiData(data: Record<EmojiGroupId, string>): EmojiSection[] {
-  return EMOJI_GROUPS.map(({ id, label }) => ({
+  return EMOJI_GROUPS.map((id) => ({
     id,
-    label,
     emojis: data[id].split("\n").map(parseEmoji),
   }))
 }
@@ -77,20 +75,12 @@ function findEmoji(groups: readonly EmojiSection[], emoji: string) {
 const SKIN_TONES = /[\u{1F3FB}-\u{1F3FF}]/gu
 
 const EMOJI_SKIN_TONES = [
-  { value: "default", label: "Default skin tone", modifier: "" },
-  { value: "light", label: "Light skin tone", modifier: "\u{1F3FB}" },
-  {
-    value: "medium-light",
-    label: "Medium-light skin tone",
-    modifier: "\u{1F3FC}",
-  },
-  { value: "medium", label: "Medium skin tone", modifier: "\u{1F3FD}" },
-  {
-    value: "medium-dark",
-    label: "Medium-dark skin tone",
-    modifier: "\u{1F3FE}",
-  },
-  { value: "dark", label: "Dark skin tone", modifier: "\u{1F3FF}" },
+  { value: "default", modifier: "" },
+  { value: "light", modifier: "\u{1F3FB}" },
+  { value: "medium-light", modifier: "\u{1F3FC}" },
+  { value: "medium", modifier: "\u{1F3FD}" },
+  { value: "medium-dark", modifier: "\u{1F3FE}" },
+  { value: "dark", modifier: "\u{1F3FF}" },
 ] as const
 
 type EmojiSkinTone = (typeof EMOJI_SKIN_TONES)[number]["value"]
@@ -168,20 +158,18 @@ function getEmojiSections(
 ): readonly EmojiSection[] {
   if (query.trim()) {
     const emojis = searchEmojis(groups, query)
-    return emojis.length > 0
-      ? [{ id: "results", label: "Results", emojis }]
-      : []
+    return emojis.length > 0 ? [{ id: "results", emojis }] : []
   }
   const used = recent.flatMap((emoji) => findEmoji(groups, emoji) ?? [])
   return used.length > 0
-    ? [{ id: "recent", label: "Recent", emojis: [...new Set(used)] }, ...groups]
+    ? [{ id: "recent", emojis: [...new Set(used)] }, ...groups]
     : groups
 }
 
 // ── Grid ────────────────────────────────────────────────────────────────────
 
 type EmojiRow =
-  | { type: "label"; id: EmojiSection["id"]; label: string }
+  | { type: "label"; id: EmojiSection["id"] }
   | { type: "emojis"; id: EmojiSection["id"]; emojis: readonly EmojiEntry[] }
 
 /** One list of rows for a virtual list: a label, then its emoji in columns. */
@@ -189,8 +177,8 @@ function getEmojiRows(
   sections: readonly EmojiSection[],
   columns: number
 ): EmojiRow[] {
-  return sections.flatMap(({ id, label, emojis }): EmojiRow[] => [
-    { type: "label", id, label },
+  return sections.flatMap(({ id, emojis }): EmojiRow[] => [
+    { type: "label", id },
     ...Array.from({ length: Math.ceil(emojis.length / columns) }, (_, row) => ({
       type: "emojis" as const,
       id,

@@ -319,7 +319,7 @@ function MarkdownInline({
       const Image = components?.img
       const image = {
         "data-slot": "markdown-image",
-        className: "cn-markdown-image",
+        className: cn("cn-markdown-image"),
         src: linked.src,
         alt: linked.alt,
         title: linked.title,
@@ -663,7 +663,7 @@ function MarkdownBlock({
       const Image = components?.img
       const image = {
         "data-slot": "markdown-image",
-        className: "cn-markdown-image",
+        className: cn("cn-markdown-image"),
         src: getStringAttribute(block, "src") ?? "",
         alt: getStringAttribute(block, "alt") ?? "",
         title: getStringAttribute(block, "title") ?? undefined,
