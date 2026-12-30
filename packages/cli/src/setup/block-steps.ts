@@ -59,7 +59,7 @@ export async function getSetupBlockItems(
   if ((setup.project === "existing") !== isExisting) return []
   const names = [
     ...(setup.auth === "none" ? [] : [AUTH_BLOCK]),
-    ...(isNative ? [] : setup.blocks),
+    ...setup.blocks,
   ]
   return names.length > 0 ? getBlockItems(baseUrl, names, isNative) : []
 }
@@ -204,7 +204,8 @@ export async function addBlocks(context: SetupContext) {
     )
     for (const app of apps) await writeAuthBlock(app, backend, options)
   }
-  for (const app of getApps(context).filter(isWeb)) {
+  const allApps = getApps(context)
+  for (const app of allApps) {
     for (const name of setup.blocks) {
       const block = await writeBlock(app.dir, name, {
         baseUrl,
@@ -214,7 +215,7 @@ export async function addBlocks(context: SetupContext) {
     }
   }
   if (installsLater(context)) return
-  for (const app of plan ? plan.apps : getApps(context).filter(isWeb)) {
+  for (const app of plan ? plan.apps : allApps) {
     const items = await getSetupBlockItems(context, !isWeb(app), true)
     if (items.length === 0) continue
     alignWorkspaceAliases(app.dir)
@@ -243,22 +244,26 @@ export async function addBlocks(context: SetupContext) {
 export async function connectBlocks(context: SetupContext) {
   const { setup, notes } = context
   const plan = getAuthPlan(context)
-  for (const app of getApps(context).filter(isWeb)) {
+  // Said once for the web app and the mobile one: the addresses are the same.
+  const ready = new Set<string>()
+  const left: string[] = []
+  for (const app of getApps(context)) {
     const folder = path.posix.join(
       getSourceRoot(app.dir, app.framework),
       "blocks"
     )
     const pages: BlockPage[] = setup.blocks.map((name) => ({
       route: getBlock(name).route,
-      file: `${folder}/${name}/page.tsx`,
+      file: `${folder}/${name}/${isWeb(app) ? "page" : name}.tsx`,
     }))
-    const left = writeBlockRoutes(app.dir, app.framework, pages)
-    const ready = pages.filter(
-      ({ file }) => !left.some((note) => note.includes(file))
-    )
-    if (ready.length > 0) notes.push(getPagesNote(ready))
-    notes.push(...left)
+    const notesLeft = writeBlockRoutes(app.dir, app.framework, pages)
+    for (const { route, file } of pages) {
+      if (!notesLeft.some((note) => note.includes(file))) ready.add(route)
+    }
+    left.push(...notesLeft)
   }
+  if (ready.size > 0) notes.push(getPagesNote([...ready]))
+  notes.push(...left)
   if (!plan) return
   for (const app of plan.apps) {
     notes.push(...connectAuthApp(app, plan.backend, plan.options))
@@ -266,13 +271,11 @@ export async function connectBlocks(context: SetupContext) {
   notes.push(...getAuthNotes(plan.backend, setup.desktop !== "none"))
 }
 
-function getPagesNote(pages: BlockPage[]) {
-  const routes = new Intl.ListFormat("en").format(
-    pages.map(({ route }) => route)
-  )
-  return pages.length === 1
-    ? `Your new page is at ${routes}. Link it from your navigation.`
-    : `Your new pages are at ${routes}. Link them from your navigation.`
+function getPagesNote(routes: string[]) {
+  const list = new Intl.ListFormat("en").format(routes)
+  return routes.length === 1
+    ? `Your new page is at ${list}. Link it from your navigation.`
+    : `Your new pages are at ${list}. Link them from your navigation.`
 }
 
 function getAuthNotes(

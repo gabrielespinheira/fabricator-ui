@@ -64,7 +64,7 @@ npx fabcli@latest create my-app --mobile --auth supabase --yes
 
 It works in Next.js, Vite, TanStack Start, React Router and Expo apps. With a desktop app, Convex's links open in the browser, so people create their account on your website and then sign in on the desktop.
 
-**Pages.** `--blocks` starts the web app with [blocks](/blocks), each at its own address, such as `/dashboard` or `/settings`:
+**Pages.** `--blocks` starts the app with [blocks](/blocks), each at its own address, such as `/dashboard` or `/settings`. With a website and a mobile app, both get them:
 
 ```bash
 npx fabcli@latest create my-app --blocks finance-01,settings-01,members-01 --yes
@@ -193,6 +193,8 @@ In a package app, the package already has every component, so `add` prints the i
 ```bash
 npx fabcli@latest add settings-01
 ```
+
+A block's page has its own frame, so in a Next.js app `add` takes it out of the App Shell that `create` or `--shell` wrote.
 
 ---
 

@@ -282,10 +282,20 @@ describe("--auth and --blocks", () => {
     expect(() =>
       setupFromCreateFlags("acme", {
         blocks: "mail-01",
+        template: "laravel",
+        monorepo: false,
+      })
+    ).toThrow("--blocks are set up in")
+  })
+
+  it("go in a mobile app too", () => {
+    expect(
+      setupFromCreateFlags("acme", {
+        blocks: "mail-01",
         web: false,
         mobile: true,
-      })
-    ).toThrow("--blocks are web pages")
+      }).blocks
+    ).toEqual(["mail-01"])
   })
 
   it("count as a setup", () => {

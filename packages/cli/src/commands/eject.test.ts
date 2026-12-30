@@ -170,19 +170,36 @@ describe("eject", () => {
       'import { z } from "@/lib/utils"',
       'import fs from "node:fs"',
     ].join("\n")
-    expect([...importedPackages(source)]).toEqual([
-      "@base-ui/react",
-      "class-variance-authority",
-      "tw-animate-css",
-      "recharts",
-      "@fab-js/react",
-    ])
+    expect(importedPackages(source)).toEqual(
+      new Set([
+        "@base-ui/react",
+        "class-variance-authority",
+        "tw-animate-css",
+        "recharts",
+        "@fab-js/react",
+      ])
+    )
   })
 
   it("takes a value called from for a value, not an import", () => {
     const source = 'choice("from", "From", ["Billing", "Support"])'
     expect([...importedPackages(source)]).toEqual([])
     expect([...importedPackages('export*from"cn"')]).toEqual(["cn"])
+  })
+
+  it("leaves out the words of a message, and code held as text", () => {
+    const source = [
+      "import type {",
+      "  A,",
+      '} from "cn"',
+      'const undo = "Removed Leo from "',
+      'const teams = ["Design"]',
+      'const SAMPLE = `import { expect } from "bun:test"',
+      'import { createRoot } from "react-dom/client"',
+      "`",
+      'import"tw-animate-css"',
+    ].join("\n")
+    expect([...importedPackages(source)]).toEqual(["cn", "tw-animate-css"])
   })
 
   it("writes nothing on a dry run", async () => {

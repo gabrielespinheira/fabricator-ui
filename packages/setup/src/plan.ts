@@ -438,6 +438,8 @@ function expoSteps(setup: ProjectSetup): PlanStep[] {
       detail: `Uniwind, your look and the React Native components${setup.appShell ? ", with the App Shell" : ""}.`,
     },
     ...mountStep(setup),
+    ...addBlocksSteps(setup),
+    ...connectBlocksSteps(setup),
     ...agentSteps(setup),
     projectDocsStep(setup),
     FIRST_COMMIT,

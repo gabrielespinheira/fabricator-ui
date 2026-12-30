@@ -555,11 +555,10 @@ export function normalizeProjectSetup(rawSetup: ProjectSetup): ProjectSetup {
   }
 }
 
-/** The blocks are web pages, in a framework the CLI writes routes for. */
+/** The blocks open at a route, in a framework the CLI writes routes for. */
 export function canHaveBlocks(apps: AppChoices) {
   return (
-    apps.project === "existing" ||
-    (hasWebApp(apps) && BLOCK_FRAMEWORKS.includes(apps.framework))
+    apps.project === "existing" || BLOCK_FRAMEWORKS.includes(apps.framework)
   )
 }
 
