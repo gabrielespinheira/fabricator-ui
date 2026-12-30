@@ -60,7 +60,7 @@ Controls call `useFeedback()` with the same names as the website’s sounds. For
 ## Overlays
 
 - Portal through the primitive, and let `FabricatorRoot`'s host render it.
-- Read `useDensity()` before the portal and wrap the content in `DensityScope`: portals leave the React tree.
+- Read `useDensity()` before the portal and wrap the content in `DensityScope`: portals leave the React tree. Your own context is lost the same way: a provider that a side panel, drawer or dialog reads goes inside it, not around the App Shell.
 - The outermost portalled view takes `aria-modal`, so screen readers skip the page.
 - Android back and outside press come from the primitive; custom surfaces handle both.
 - A root that renders nothing on the website takes no slot here either: `style={NO_LAYOUT}` (`lib/overlay-model`), so a closed dialog adds no gap to its parent.
@@ -97,6 +97,7 @@ A block is `blocks/<name>.tsx`, exporting `function <PascalName>` (`Finance01`),
 - Where the web uses a container query (`@lg:`, `@2xl:`), use `useContentWidth` (`hooks/use-content-width.ts`), not the window's width: a sidebar takes part of it.
 - Keep state above any layout switch, so rotating keeps the open item, drafts and selection.
 - Fill the screen and respect the safe areas (`pt-safe`, `pb-safe`, or the App Shell's own handling).
+- A `Thread` in a side panel takes `isFloating && "bg-transparent"` from `useShellPanel(id)`, so on a phone it sits on the drawer instead of painting the page's colour over it.
 - `flex-none` gives zero width, `w-full` overflows padded cards, and auto-basis rows overflow. Use `shrink-0`, `min-w-0 flex-1` and `self-stretch`.
 
 **Behaviour.** Use the web block's sample data, answers, waits, toasts and Undo. Copy uses `expo-clipboard`; an export uses React Native's `Share`; pictures and files come from a sample sheet, so no block needs a picker. `scripts/native-safety.test.ts` reads every file native items ship and fails on browser-only APIs and on what Hermes lacks (`toSorted`, `crypto.randomUUID`, `Intl.Segmenter`, compact numbers).

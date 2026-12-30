@@ -423,6 +423,10 @@
       "types": "./dist/ui/editor.d.ts",
       "default": "./dist/ui/editor.js"
     },
+    "./emoji-picker": {
+      "types": "./dist/ui/emoji-picker.d.ts",
+      "default": "./dist/ui/emoji-picker.js"
+    },
     "./empty": {
       "types": "./dist/ui/empty.d.ts",
       "default": "./dist/ui/empty.js"
@@ -923,6 +927,10 @@
       "types": "./dist/lib/canvas-live-model.d.ts",
       "default": "./dist/lib/canvas-live-model.js"
     },
+    "./lib/canvas-look": {
+      "types": "./dist/lib/canvas-look.d.ts",
+      "default": "./dist/lib/canvas-look.js"
+    },
     "./lib/canvas-markup-model": {
       "types": "./dist/lib/canvas-markup-model.d.ts",
       "default": "./dist/lib/canvas-markup-model.js"
@@ -970,6 +978,10 @@
     "./lib/canvas-shades": {
       "types": "./dist/lib/canvas-shades.d.ts",
       "default": "./dist/lib/canvas-shades.js"
+    },
+    "./lib/canvas-sketch-look": {
+      "types": "./dist/lib/canvas-sketch-look.d.ts",
+      "default": "./dist/lib/canvas-sketch-look.js"
     },
     "./lib/canvas-space": {
       "types": "./dist/lib/canvas-space.d.ts",
@@ -1343,6 +1355,14 @@
       "types": "./dist/lib/editor-transaction.d.ts",
       "default": "./dist/lib/editor-transaction.js"
     },
+    "./lib/emoji-data": {
+      "types": "./dist/lib/emoji-data.d.ts",
+      "default": "./dist/lib/emoji-data.js"
+    },
+    "./lib/emoji-model": {
+      "types": "./dist/lib/emoji-model.d.ts",
+      "default": "./dist/lib/emoji-model.js"
+    },
     "./lib/event-calendar-loader": {
       "types": "./dist/lib/event-calendar-loader.d.ts",
       "default": "./dist/lib/event-calendar-loader.js"
@@ -1446,6 +1466,10 @@
     "./lib/mcp-app-sandbox": {
       "types": "./dist/lib/mcp-app-sandbox.d.ts",
       "default": "./dist/lib/mcp-app-sandbox.js"
+    },
+    "./lib/media-grid-model": {
+      "types": "./dist/lib/media-grid-model.d.ts",
+      "default": "./dist/lib/media-grid-model.js"
     },
     "./lib/media-progress": {
       "types": "./dist/lib/media-progress.d.ts",
@@ -1743,6 +1767,10 @@
       "types": "./dist/lib/utils.d.ts",
       "default": "./dist/lib/utils.js"
     },
+    "./lib/video-playback": {
+      "types": "./dist/lib/video-playback.d.ts",
+      "default": "./dist/lib/video-playback.js"
+    },
     "./lib/video-player-model": {
       "types": "./dist/lib/video-player-model.d.ts",
       "default": "./dist/lib/video-player-model.js"
@@ -1778,6 +1806,10 @@
     "./mcp-app": {
       "types": "./dist/ui/mcp-app.d.ts",
       "default": "./dist/ui/mcp-app.js"
+    },
+    "./media-grid": {
+      "types": "./dist/ui/media-grid.d.ts",
+      "default": "./dist/ui/media-grid.js"
     },
     "./message": {
       "types": "./dist/ui/message.d.ts",

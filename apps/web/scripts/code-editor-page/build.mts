@@ -301,12 +301,13 @@ async function getStyleMapCss(classes: ReadonlySet<string>) {
  * The page has no frame of its own: the app's view has the corners and the
  * ring. It's as tall as that view, less what the keyboard covers. The code has
  * the view's fill too: over a see-through page, Android draws tints too faint.
+ * The app sets that fill on the root, and the editor's own class would reset it.
  */
 const PAGE_CSS = `
 html, body, #root { height: 100%; margin: 0; }
-html { background: transparent; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html { --code-editor-surface: var(--surface-2); background: transparent; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { box-sizing: border-box; overflow: hidden; overscroll-behavior: none; background: transparent; color: var(--foreground); font-family: var(--font-sans); -webkit-touch-callout: none; }
-.page-editor { height: 100%; border-radius: 0; box-shadow: none; background: var(--code-editor-surface); opacity: 1; }
+.page-editor { --code-editor-surface: inherit; height: 100%; border-radius: 0; box-shadow: none; background: var(--code-editor-surface); opacity: 1; }
 `
 
 async function getCss(sources: string) {

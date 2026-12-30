@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.14.0: 864 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.14.0: 874 elements from 140 components, and 52 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -1637,6 +1637,21 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 <fab-date-picker aria-label="Due date" editable placeholder="Type or pick a date" class="max-w-56"></fab-date-picker>
 ```
 
+### emoji-picker
+
+- `<fab-emoji-picker>` `recent` json, `skin-tone` "dark" | "default" | "light" | "medium" | "medium-dark" | "medium-light", `default-skin-tone` "dark" | "default" | "light" | "medium" | "medium-dark" | "medium-light", `columns` number, `size` "default" | "lg" | "sm".
+- `<fab-emoji-picker-content>` `empty` slot. No children.
+- `<fab-emoji-picker-footer>`
+- `<fab-emoji-picker-groups>`
+- `<fab-emoji-picker-search>` `data-native-number` boolean. No children.
+
+```html
+<fab-emoji-picker size="sm" columns="8" default-skin-tone="medium">
+  <fab-emoji-picker-search></fab-emoji-picker-search>
+  <fab-emoji-picker-content class="h-56"></fab-emoji-picker-content>
+</fab-emoji-picker>
+```
+
 ### field
 
 - `<fab-field>` `orientation` "horizontal" | "responsive" | "vertical", `data-invalid` "false" | "true".
@@ -2864,7 +2879,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### code-editor
 
-- `<fab-code-editor>` `document` json, `value` string, `default-value` string, `language` string, `filename` string, `original` string, `diagnostics` json, `tab-size` number, `settings` json, `highlighter` json, `extensions` json, `read-only` boolean, `disabled` boolean, `actions-ref` json. No children.
+- `<fab-code-editor>` `document` json, `value` string, `default-value` string, `language` string, `filename` string, `original` string, `diagnostics` json, `tab-size` number, `settings` json, `highlighter` json, `extensions` json, `loading` "eager" | "lazy", `read-only` boolean, `disabled` boolean, `actions-ref` json. No children.
 - `<fab-code-editor-ask>` `label` string.
 - `<fab-code-editor-commands>` `commands` json.
 - `<fab-code-editor-conflicts>` `current` string, `incoming` string.
@@ -2872,12 +2887,15 @@ const total = round(applyTax(sum(cart.items), cart.region))
 - `<fab-code-editor-context>`
 - `<fab-code-editor-diff>` `show-line-numbers` boolean, `view` "split" | "unified", `collapse-unchanged` boolean.
 - `<fab-code-editor-find>`
+- `<fab-code-editor-language>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean, `languages` json.
+- `<fab-code-editor-language-menu>` `languages` json (required), `current` string (required), `anchor` json (required), `open` boolean (required).
 - `<fab-code-editor-minimap>`
 - `<fab-code-editor-options-context>`
 - `<fab-code-editor-problem-count>`
 - `<fab-code-editor-problems>` `empty` slot.
 - `<fab-code-editor-proposal>` `text` string (required), `author` string, `is-streaming` boolean.
-- `<fab-code-editor-status>`
+- `<fab-code-editor-status>` `items` json.
+- `<fab-code-editor-status-item>` `item` "caret" | "indent" | "language" | "lineEnding" | "problems" (required).
 - `<fab-code-editor-surface>` `show-line-numbers` boolean, `placeholder` string, `has-preview` boolean.
 - `<fab-code-editor-widget>` `line` number (required), `place` "above" | "below" | "end".
 
@@ -3176,8 +3194,8 @@ export function Notes() {
 
 ### kanban
 
-- `<fab-kanban>` `items` json, `columns` json, `properties` json, `group-by` string, `lanes` json, `query-key` string, `page-size` number, `pages` json, `view` json, `default-view` json, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `open-id` string, `label` string, `fit` "content" | "fill".
-- `<fab-kanban-board>` `open-id` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `board` json (required).
+- `<fab-kanban>` `items` json, `columns` json, `properties` json, `group-by` string, `lanes` json, `query-key` string, `page-size` number, `pages` json, `view` json, `default-view` json, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `open-id` string, `surface` "solid" | "wash", `label` string, `fit` "content" | "fill".
+- `<fab-kanban-board>` `open-id` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `board` json (required), `surface` "solid" | "wash".
 - `<fab-kanban-card>` `open-id` string, `board` json (required), `item` string (required), `index` number (required), `siblings` number (required), `is-tab-stop` boolean, `shift` number, `is-dragging` boolean.
 - `<fab-kanban-card-overlay>` `item` string (required), `board` json (required), `count` number (required).
 - `<fab-kanban-column>` `open-id` string, `board` json (required), `column` json (required), `items` json (required), `lane-id` string, `drag` json, `tab-stop-id` string, `composing` "end" | "start", `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll".
@@ -3189,7 +3207,7 @@ export function Notes() {
 - `<fab-kanban-search>` `board` json (required), `placeholder` string, `collapsible` boolean, `open` boolean.
 - `<fab-kanban-selection-bar>` `board` json (required).
 - `<fab-kanban-sort>` `board` json (required).
-- `<fab-kanban-toolbar>` `board` json (required), `title` slot.
+- `<fab-kanban-toolbar>` `board` json (required), `title` slot, `controls` slot.
 - `<fab-kanban-view-options>` `board` json (required).
 
 ### markdown
@@ -3222,6 +3240,11 @@ import { Markdown } from "@/components/ui/markdown"
 - [ ] Native editor
 </fab-markdown>
 ```
+
+### media-grid
+
+- `<fab-media-grid>` `max` number, `max-height` number, `preview` boolean.
+- `<fab-media-grid-item>` `state` "done" | "error" | "idle" | "processing" | "uploading", `file` json (required), `alt` string, `width` number, `height` number, `duration` number.
 
 ### morph-island
 
@@ -3344,7 +3367,7 @@ export function Badge({
 
 ### video-player
 
-- `<fab-video-player>` `src` string (required), `poster` string, `title` string, `variant` "compact" | "default", `tracks` json, `chapters` json, `playback-rates` json, `preload` "metadata" | "none", `auto-play` boolean, `muted` boolean, `loop` boolean. No children.
+- `<fab-video-player>` `src` string (required), `poster` string, `title` string, `variant` "compact" | "default", `tracks` json, `chapters` json, `playback-rates` json, `preload` "metadata" | "none", `auto-play` boolean, `muted` boolean, `loop` boolean, `default-time` number, `controls` boolean, `playback-id` string, `actions-ref` json. No children.
 
 ```html
 <fab-video-player src="https://fabricator.sharphaw.com/media/sintel-trailer.mp4" poster="https://fabricator.sharphaw.com/media/sintel-trailer.jpg" title="Sintel, trailer" chapters='[{"start":0,"title":"The mountains"},{"start":10,"title":"The gatekeeper"},{"start":24,"title":"The dragon"},{"start":35,"title":"The quest"},{"start":46,"title":"Credits"}]' tracks='[{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.en.vtt","srcLang":"en","label":"English"},{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.pt.vtt","srcLang":"pt-BR","label":"Português"}]' class="w-full max-w-2xl"></fab-video-player>
@@ -3371,10 +3394,13 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `automation-01`: Automation builder
 - `billing-01`: Billing
 - `board-01`: Project board
+- `boards-01`: Boards
+- `browser-01`: Browser
 - `calendar-app-01`: Calendar
 - `copilot-01`: Copilot
 - `diagram-01`: Diagram editor
 - `finance-01`: Finance dashboard
+- `ide-01`: Code workspace
 - `landing-01`: CRM landing page
 - `landing-02`: Bank landing page
 - `landing-03`: Trip planner landing page
@@ -3402,6 +3428,10 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `sidebar-14`: Sidebar 14
 - `sidebar-15`: Sidebar 15
 - `sidebar-16`: Sidebar 16
+- `sketch-01`: Sketch
+- `social-01`: Social
 - `studio-01`: Creative studio
+- `team-chat-01`: Team chat
+- `video-01`: Video
 - `whiteboard-01`: Whiteboard
 - `wireframe-01`: Wireframe editor

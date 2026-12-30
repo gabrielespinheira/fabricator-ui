@@ -722,6 +722,13 @@
       "cssGzipBytes": 39738,
       "lazyGzipBytes": 19080
     },
+    "./emoji-picker": {
+      "minifiedBytes": 200484,
+      "gzipBytes": 61591,
+      "cssBytes": 296395,
+      "cssGzipBytes": 42752,
+      "lazyGzipBytes": 32004
+    },
     "./empty": {
       "minifiedBytes": 29824,
       "gzipBytes": 12075,
@@ -1597,6 +1604,13 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/canvas-look": {
+      "minifiedBytes": 1301,
+      "gzipBytes": 600,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/canvas-markup-model": {
       "minifiedBytes": 5706,
       "gzipBytes": 2698,
@@ -1681,6 +1695,13 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/canvas-sketch-look": {
+      "minifiedBytes": 6678,
+      "gzipBytes": 3309,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/canvas-space": {
       "minifiedBytes": 743,
       "gzipBytes": 446,
@@ -1731,8 +1752,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/canvas-whiteboard-model": {
-      "minifiedBytes": 17824,
-      "gzipBytes": 7807,
+      "minifiedBytes": 25893,
+      "gzipBytes": 11140,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2332,6 +2353,20 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/emoji-data": {
+      "minifiedBytes": 103863,
+      "gzipBytes": 32004,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/emoji-model": {
+      "minifiedBytes": 3323,
+      "gzipBytes": 1493,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/event-calendar-loader": {
       "minifiedBytes": 28401,
       "gzipBytes": 8577,
@@ -2510,6 +2545,13 @@
     "./lib/mcp-app-sandbox": {
       "minifiedBytes": 4327,
       "gzipBytes": 1762,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/media-grid-model": {
+      "minifiedBytes": 1597,
+      "gzipBytes": 748,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -3032,6 +3074,13 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/video-playback": {
+      "minifiedBytes": 611,
+      "gzipBytes": 371,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/video-player-model": {
       "minifiedBytes": 4813,
       "gzipBytes": 2034,
@@ -3093,6 +3142,13 @@
       "gzipBytes": 32668,
       "cssBytes": 240279,
       "cssGzipBytes": 35805,
+      "lazyGzipBytes": 0
+    },
+    "./media-grid": {
+      "minifiedBytes": 243786,
+      "gzipBytes": 73139,
+      "cssBytes": 312150,
+      "cssGzipBytes": 45084,
       "lazyGzipBytes": 0
     },
     "./message": {

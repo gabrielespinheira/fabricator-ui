@@ -1564,10 +1564,11 @@
 }
 
 /* Folded into the current tab, the tabs drop their gaps with their
-     neighbours. Unfolding beside an accessory, they wait a beat while it
-     lifts out of their way. */
+     neighbours. On a page outside the tabs it's the first one that stays.
+     Unfolding beside an accessory, they wait a beat while it lifts out of
+     their way. */
 .cn-bottom-nav-tabs {
-  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0;
+  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0 data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:visible! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:max-w-(--bottom-nav-item)! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)]! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:opacity-100!;
 }
 
 /* The current tab's highlight: one bg-active shape on the tab's corner
@@ -2130,7 +2131,7 @@
      them: they wrap at a comfortable measure until someone does. The colours are
      made for fills, so in light mode words take a darker one. */
 .cn-canvas-diagram-text {
-  @apply min-w-(--density-24) text-(length:--type-base-size) leading-(--type-base-leading) text-pretty [overflow-wrap:anywhere] whitespace-pre-wrap group-not-data-sized/canvas-node:max-w-[calc(var(--density-36)*10)] in-data-colored:text-[oklch(from_var(--palette-light)_0.48_c_h)] data-[size=lg]:font-heading data-[size=lg]:text-(length:--type-h3-size) data-[size=lg]:leading-(--type-h3-leading) data-[size=lg]:font-semibold data-[size=lg]:tracking-(--type-h3-tracking) data-[size=sm]:text-(length:--type-sm-size) data-[size=sm]:leading-(--type-sm-leading) data-[size=sm]:text-muted-foreground data-[size=xl]:font-heading data-[size=xl]:text-(length:--type-h1-size) data-[size=xl]:leading-(--type-h1-leading) data-[size=xl]:font-semibold data-[size=xl]:tracking-(--type-h1-tracking) dark:in-data-colored:text-(--palette-dark);
+  @apply min-w-(--density-24) text-(length:--type-base-size) leading-(--type-base-leading) text-pretty [overflow-wrap:anywhere] whitespace-pre-wrap group-not-data-sized/canvas-node:max-w-[calc(var(--density-36)*10)] in-data-colored:text-[oklch(from_var(--palette-light)_0.48_c_h)] in-data-[look=sketch]:[font-family:var(--font-hand,'Shantell_Sans_Sketch','Comic_Sans_MS',cursive)]! data-[size=lg]:font-heading data-[size=lg]:text-(length:--type-h3-size) data-[size=lg]:leading-(--type-h3-leading) data-[size=lg]:font-semibold data-[size=lg]:tracking-(--type-h3-tracking) data-[size=sm]:text-(length:--type-sm-size) data-[size=sm]:leading-(--type-sm-leading) data-[size=sm]:text-muted-foreground data-[size=xl]:font-heading data-[size=xl]:text-(length:--type-h1-size) data-[size=xl]:leading-(--type-h1-leading) data-[size=xl]:font-semibold data-[size=xl]:tracking-(--type-h1-tracking) dark:in-data-colored:text-(--palette-dark);
 }
 
 /* A lane's name sits level in a band at its start, so nobody tilts their
@@ -2461,8 +2462,14 @@
   @apply [pointer-events:stroke] fill-none stroke-transparent [stroke-linecap:round] group-data-gesture/canvas-engine:[pointer-events:none];
 }
 
+/* On a phone all ten fit one row, each still a finger tall. */
 .cn-canvas-pen-option {
-  @apply size-(--density-28) min-w-0 p-0 pointer-coarse:size-(--density-36);
+  @apply size-(--density-28) min-w-0 p-0 pointer-coarse:h-(--density-36) pointer-coarse:w-(--density-32);
+}
+
+/* A square filled the way it stands for, with an icon's pen. */
+.cn-canvas-fill-icon {
+  @apply fill-none stroke-current [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round] data-[fill=solid]:fill-current data-[fill=solid]:[fill-opacity:0.25];
 }
 
 /* The dot is as heavy as the line it stands for. */
@@ -3012,6 +3019,38 @@
   @apply fill-foreground/16;
 }
 
+/* MARK: Canvas looks */
+
+/* A kit can draw the whole canvas another way, such as by hand. Its ink is the
+     page's own until a node has a colour, and what fills a shape stands back
+     so the words on it can be read. */
+.cn-canvas-shape-ink {
+  @apply text-foreground group-data-[mark=added]/canvas-node:text-success-mark group-data-[mark=changed]/canvas-node:text-info-mark group-data-[mark=removed]/canvas-node:text-destructive-mark in-data-colored:text-(--palette-light) dark:in-data-colored:text-(--palette-dark);
+}
+
+.cn-canvas-shape-area {
+  @apply pointer-events-auto fill-transparent stroke-none transition-[fill] duration-feedback ease-feedback group-data-gesture/canvas-engine:pointer-events-none data-tinted:fill-surface-3 in-data-colored:data-tinted:fill-[oklch(from_var(--palette-light)_0.94_calc(c*0.42)_h)] dark:in-data-colored:data-tinted:fill-[oklch(from_var(--palette-dark)_0.36_calc(c*0.5)_h)];
+}
+
+.cn-canvas-shape-line {
+  @apply fill-none stroke-current transition-[stroke] duration-feedback ease-feedback [stroke-linecap:round] [stroke-linejoin:round];
+}
+
+.cn-canvas-shape-hatch {
+  @apply fill-none stroke-current opacity-40 [stroke-linecap:round];
+}
+
+/* What people write on a hand-drawn canvas is handwritten. Cards and the
+     canvas's own controls keep the app's type. */
+.cn-canvas-written {
+  @apply data-[look=sketch]:[font-family:var(--font-hand,'Shantell_Sans_Sketch','Comic_Sans_MS',cursive)];
+}
+
+/* A line in ink, until something else colours it. */
+.cn-canvas-edge-ink {
+  @apply data-look:data-[state=idle]:not-data-colored:not-data-mark:text-foreground;
+}
+
 /* MARK: Canvas tools */
 
 /* A tool that stays after a use, when it wouldn't by itself, has a dot under
@@ -3036,7 +3075,7 @@
 
 /* What the tool in use can be set to, on a small bar of its own. */
 .cn-canvas-tool-options {
-  @apply gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply max-w-full flex-wrap justify-center gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
 }
 
 /* The bar over a selection comes in with a fade once the pointer lifts, and
@@ -3064,6 +3103,12 @@
 
 .cn-canvas-picker-sheet {
   @apply gap-0 pb-[env(safe-area-inset-bottom)];
+}
+
+/* A title can be as long as the name someone gave a step, so it ends before
+     the sheet's close button. */
+.cn-canvas-sheet-title {
+  @apply pe-(--density-40);
 }
 
 /* A row says why it can't be picked, so it stays as easy to read as one that
@@ -7116,6 +7161,90 @@
   @apply ms-auto;
 }
 
+/* MARK: Emoji Picker */
+
+/* A card nine emoji wide, on surface 2 with its shadow ring. In a popover the
+     popup is the card, so the picker drops its own and fills it. */
+.cn-emoji-picker {
+  @apply w-[calc(var(--density-36)*var(--emoji-columns)+var(--density-8)*2)] max-w-full rounded-(--radius-surface) bg-card pt-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:shadow-none data-[size=lg]:control-lg data-[size=sm]:control-sm;
+}
+
+/* The field and everything under it share one inset, so the first emoji sits
+     under the field's edge. */
+.cn-emoji-picker-search {
+  @apply mx-(--density-8) w-auto;
+}
+
+/* The groups spread over the picker's width: the last one ends where the grid
+     does, whether or not Recent is there. */
+.cn-emoji-picker-groups {
+  @apply justify-between px-(--density-8) pt-(--density-6);
+}
+
+/* Muted until its group is the one at the top. */
+.cn-emoji-picker-group {
+  @apply text-muted-foreground aria-[current=true]:bg-active aria-[current=true]:text-foreground;
+}
+
+/* Eight rows, so the ninth shows half and says there's more. A fling at either
+     end stays in the list. */
+.cn-emoji-picker-content {
+  @apply mt-(--density-4) h-[calc(var(--density-36)*8)] overscroll-contain px-(--density-8);
+}
+
+/* A group's name keeps its place at the top while its emoji pass under it, so
+     it needs the surface it sits on. */
+.cn-emoji-picker-label {
+  @apply h-(--density-32) bg-card text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground in-data-[slot=popover-content]:bg-popover;
+}
+
+.cn-emoji-picker-row {
+  @apply h-(--density-36);
+}
+
+/* The system's emoji, at the size it draws them well. */
+.cn-emoji-picker-emoji {
+  @apply cursor-pointer text-[calc(var(--density-24)-2px)] leading-none transition-transform duration-feedback ease-feedback active:scale-90;
+}
+
+/* One highlight that glides from emoji to emoji. */
+.cn-emoji-picker-highlight {
+  @apply rounded-(--radius-nested) bg-hover transition-transform duration-feedback ease-feedback motion-reduce:transition-none;
+}
+
+.cn-emoji-picker-empty {
+  @apply flex h-full flex-col items-center justify-center gap-(--density-12) text-muted-foreground;
+}
+
+.cn-emoji-picker-loading {
+  @apply pt-(--density-32);
+}
+
+.cn-emoji-picker-loading-emoji {
+  @apply m-(--density-6) h-(--density-24) rounded-full;
+}
+
+/* The highlighted emoji in words, for the ones too alike to tell apart. */
+.cn-emoji-picker-footer {
+  @apply h-(--density-48) gap-(--density-8) border-t border-border/60 px-(--density-12);
+}
+
+.cn-emoji-picker-preview {
+  @apply text-[calc(var(--density-24)-2px)] leading-none;
+}
+
+.cn-emoji-picker-hint {
+  @apply text-muted-foreground;
+}
+
+.cn-emoji-picker-tones {
+  @apply gap-(--density-4);
+}
+
+.cn-emoji-picker-tone {
+  @apply text-(length:--type-lg-size) leading-none aria-pressed:bg-active;
+}
+
 /* MARK: Empty */
 
 .cn-empty {
@@ -9447,8 +9576,11 @@
 
 /* The block padding is room for the tracks' focus rings and the cards'
      shadows, which a scroller would crop. */
+/* `--kanban-surface` is what every wash on the board is mixed into: nothing, so
+     the page shows through, or the page's colour over a picture, deeper in dark
+     so the cards still rise from it. */
 .cn-kanban-board {
-  @apply gap-(--density-gap-20) overscroll-x-contain pb-(--density-8) data-dragging:cursor-grabbing;
+  @apply gap-(--density-gap-20) overscroll-x-contain pb-(--density-8) [--kanban-surface:transparent] data-dragging:cursor-grabbing data-[surface=solid]:[--kanban-surface:var(--background)] dark:data-[surface=solid]:[--kanban-surface:color-mix(in_oklab,var(--background)_65%,black)];
 }
 
 .cn-kanban-lane {
@@ -9471,7 +9603,7 @@
      tinted whole. In dark its colour is darkened first, so the track gains hue
      without rising to the cards' lightness. */
 .cn-kanban-column {
-  @apply w-[min(calc(var(--density-36)*8),84vw)] rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,transparent)] ring-1 ring-transparent transition-[background-color,box-shadow] duration-feedback ease-feedback [--muted-foreground:color-mix(in_oklab,var(--foreground)_64%,var(--background))] ring-inset data-blocked:cursor-not-allowed data-blocked:bg-warning/8! data-blocked:ring-warning/25 data-collapsed:w-(--density-48) data-drop-target:bg-[color-mix(in_oklab,var(--foreground)_4.5%,transparent)] data-drop-target:ring-foreground/12 data-tinted:bg-[color-mix(in_oklab,var(--palette-light)_14%,transparent)] data-tinted:data-drop-target:bg-[color-mix(in_oklab,var(--palette-light)_19%,transparent)] dark:data-tinted:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_45%,black)_42%,transparent)] dark:data-tinted:data-drop-target:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_50%,black)_48%,transparent)];
+  @apply w-[min(calc(var(--density-36)*8),84vw)] rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,var(--kanban-surface,transparent))] ring-1 ring-transparent transition-[background-color,box-shadow] duration-feedback ease-feedback [--muted-foreground:color-mix(in_oklab,var(--foreground)_64%,var(--background))] ring-inset in-data-[surface=solid]:max-h-full in-data-[surface=solid]:self-start data-blocked:cursor-not-allowed data-blocked:bg-warning/8! data-blocked:ring-warning/25 data-collapsed:w-(--density-48) data-drop-target:bg-[color-mix(in_oklab,var(--foreground)_4.5%,var(--kanban-surface,transparent))] data-drop-target:ring-foreground/12 data-tinted:bg-[color-mix(in_oklab,var(--palette-light)_14%,var(--kanban-surface,transparent))] data-tinted:data-drop-target:bg-[color-mix(in_oklab,var(--palette-light)_19%,var(--kanban-surface,transparent))] dark:data-tinted:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_45%,black)_42%,var(--kanban-surface,transparent))] dark:data-tinted:data-drop-target:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_50%,black)_48%,var(--kanban-surface,transparent))];
 }
 
 /* The header spans the cards: the mark's box starts on their edge and the
@@ -9566,6 +9698,10 @@
 }
 
 /* The title opens the card from anywhere on it: its hit area is the card. */
+.cn-kanban-card-line {
+  @apply gap-(--density-4);
+}
+
 .cn-kanban-card-title {
   @apply line-clamp-3 cursor-pointer text-(length:--type-base-size) leading-(--type-base-leading) font-medium wrap-break-word text-foreground outline-none after:absolute after:inset-0 after:rounded-(--radius-control) focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset in-data-[slot=kanban-drag-overlay]:after:hidden;
 }
@@ -9624,7 +9760,7 @@
 /* Waits for the column to be pointed at, keeping its place so nothing jumps.
      In an empty column it stands where the first card would, always shown. */
 .cn-kanban-add-card {
-  @apply opacity-0 transition-[opacity,background-color,color] group-hover/kanban-column:opacity-100 focus-visible:opacity-100 in-data-dragging:invisible data-first:mt-0 data-first:opacity-100 pointer-coarse:opacity-100;
+  @apply opacity-0 transition-[opacity,background-color,color] group-hover/kanban-column:opacity-100 focus-visible:opacity-100 in-data-dragging:invisible in-data-[surface=solid]:opacity-100 data-first:mt-0 data-first:opacity-100 pointer-coarse:opacity-100;
 }
 
 .cn-kanban-composer {
@@ -9667,7 +9803,7 @@
 /* One narrow column after the last: its first line is as tall as a column's
      header, and its icons and text share two edges. */
 .cn-kanban-end {
-  @apply w-48 gap-(--density-8);
+  @apply w-48 gap-(--density-8) in-data-[surface=solid]:h-fit in-data-[surface=solid]:rounded-(--radius-surface) in-data-[surface=solid]:bg-background;
 }
 
 .cn-kanban-hidden {
@@ -10031,6 +10167,55 @@
 /* In an Artifact, the box grows with the page instead of holding a ratio. */
 .cn-mcp-app-content {
   @apply overflow-hidden;
+}
+
+/* MARK: Media Grid */
+
+/* Two to four pictures share one 16:9 frame, so a feed's rows keep one height
+     whatever was taken. A hairline of the page shows between them, and only
+     the block's own corners are round. */
+.cn-media-grid {
+  @apply gap-(--density-2) data-[count=2]:rounded-(--radius-card) data-[count=3]:rounded-(--radius-card) data-[count=4]:rounded-(--radius-card);
+}
+
+/* Each tile is its picture and nothing else. One on its own keeps its shape
+     and takes the block's corners. */
+.cn-media-grid-item {
+  @apply w-full min-w-0 rounded-none border-0 bg-muted p-0 ring-0 group-data-[count=1]/media-grid:rounded-(--radius-card) has-focus-visible:ring-0 data-preview:hover:ring-0;
+}
+
+/* An inset hairline keeps a white picture from melting into the page. */
+.cn-media-grid-media {
+  @apply text-muted-foreground outline-1 -outline-offset-1 outline-black/10 transition-opacity duration-move ease-move group-data-[state=processing]/attachment:opacity-60 group-data-[state=uploading]/attachment:opacity-60 dark:outline-white/10 [&>svg]:size-(--density-24);
+}
+
+/* The focus ring sits inside the tile: the block clips anything outside. */
+.cn-media-grid-trigger {
+  @apply rounded-none transition-colors duration-feedback ease-feedback group-data-[count=1]/media-grid:rounded-(--radius-card) hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+}
+
+/* Attachment's play mark, larger with the picture it's on. */
+.cn-media-grid-play {
+  @apply size-(--density-40) rounded-full bg-background/80 text-foreground shadow-surface-2 backdrop-blur-sm [&_svg]:size-(--density-icon-16) [&_svg]:translate-x-px [&_svg]:fill-current;
+}
+
+/* White on black at any theme: it reads over the picture, not the page. */
+.cn-media-grid-duration {
+  @apply end-(--density-6) bottom-(--density-6) rounded-(--radius-mark) bg-black/75 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white tabular-nums;
+}
+
+/* How many more there are, over the last picture. */
+.cn-media-grid-more {
+  @apply bg-black/60 text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-white tabular-nums;
+}
+
+.cn-media-grid-progress {
+  @apply text-foreground;
+}
+
+/* Inside the corner, since the tile clips. */
+.cn-media-grid-remove {
+  @apply end-(--density-6) top-(--density-6) size-(--density-24);
 }
 
 /* MARK: Menu Translucent */
@@ -12753,7 +12938,7 @@
      collapsible group's label is its toggle, with the chevron right after
      the text; it pads past the header's action cluster. */
 .cn-sidebar-group-label {
-  @apply mb-(--density-4) h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) weight-medium text-muted-foreground ring-ring transition-[margin,opacity,color] duration-move ease-move group-data-[collapsible=icon]:-mt-[calc(var(--density-24)+var(--density-4))] group-data-[collapsible=icon]:opacity-0 focus-visible:ring-1 has-data-[slot=sidebar-group-label-chevron]:cursor-pointer has-data-[slot=sidebar-group-label-chevron]:gap-0.5 has-data-[slot=sidebar-group-label-chevron]:pe-[var(--sidebar-group-actions-pad,var(--density-8))] has-data-[slot=sidebar-group-label-chevron]:text-start has-data-[slot=sidebar-group-label-chevron]:hover:text-foreground [&>svg]:size-(--density-icon-16);
+  @apply mb-(--density-4) h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) weight-medium text-muted-foreground ring-ring transition-[margin,opacity,color] duration-move ease-move group-data-[collapsible=icon]:-mt-[calc(var(--density-24)+var(--density-4))] group-data-[collapsible=icon]:opacity-0 focus-visible:ring-1 has-data-[slot=sidebar-group-label-chevron]:cursor-pointer has-data-[slot=sidebar-group-label-chevron]:gap-0.5 has-data-[slot=sidebar-group-label-chevron]:pe-[var(--sidebar-group-actions-pad,var(--density-8))] has-data-[slot=sidebar-group-label-chevron]:text-start has-data-[slot=sidebar-group-label-chevron]:hover:text-foreground pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:relative pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:after:absolute pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:after:inset-x-0 pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:after:-inset-y-1 [&>svg]:size-(--density-icon-16);
 }
 
 /* The 14px chevron right after the label. Open, it hides until the
@@ -12791,12 +12976,13 @@
      highlight and the sliding selection do. Pressed is a bg-active step.
      The end padding clears the row's badge and actions exactly
      (--sidebar-menu-gutter, published by the row); a row that publishes
-     nothing (the upstream markup) clears one action. A gutter published as
-     the row mounts lands at once (data-instant). The label is trimmed
+     nothing (the upstream markup) clears one action. A phone has no hover, so
+     its rows always show their actions and always clear them. A gutter
+     published as the row mounts lands at once (data-instant). The label is trimmed
      to its cap height so it centres on the icon (Inter's line box sits it
      1px high); the padding keeps descenders clear of truncate's clip. */
 .cn-sidebar-menu-button {
-  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-foreground/80 ring-ring transition-[width,height,padding,color,background-color,box-shadow] duration-feedback group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] group-data-instant/menu-item:transition-none group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-20))/2)]! hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] active:bg-active active:text-foreground in-data-[fluid-hover]:hover:bg-transparent data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-open:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-colors [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='text-'])]:text-muted-foreground hover:[&_svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground data-active:[&_svg:not([class*='text-'])]:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-20);
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-foreground/80 ring-ring transition-[width,height,padding,color,background-color,box-shadow] duration-feedback group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] group-data-instant/menu-item:transition-none group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-20))/2)]! hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] active:bg-active active:text-foreground in-data-[fluid-hover]:hover:bg-transparent data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] max-md:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] max-md:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-open:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-colors [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='text-'])]:text-muted-foreground hover:[&_svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground data-active:[&_svg:not([class*='text-'])]:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-20);
 }
 
 .cn-sidebar-menu-button-variant-default {
@@ -12870,7 +13056,7 @@
      hovered or lit; the current one sits on a quiet wash (half the hover fill)
      instead of the raised selection, which marks its top-level row. */
 .cn-sidebar-menu-sub-button {
-  @apply h-(--density-30) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-20)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-muted-foreground ring-ring transition-[color,background-color,padding] duration-feedback group-data-instant/menu-sub-item:transition-none hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 active:bg-active active:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent in-data-[slot=sidebar-menu-sub]:translate-x-0 data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-[size=sm]:h-(--density-24) data-[size=sm]:text-[length:calc(var(--type-sm-size)-1px)] data-[size=sm]:leading-(--type-sm-leading) data-active:bg-hover/50 data-active:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-colors [&>svg:first-child]:size-(--density-icon-20) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:not([class*='text-'])]:text-muted-foreground hover:[&>svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground;
+  @apply h-(--density-30) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-20)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-muted-foreground ring-ring transition-[color,background-color,padding] duration-feedback group-data-instant/menu-sub-item:transition-none hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 active:bg-active active:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent in-data-[slot=sidebar-menu-sub]:translate-x-0 data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-[size=sm]:h-(--density-24) data-[size=sm]:text-[length:calc(var(--type-sm-size)-1px)] data-[size=sm]:leading-(--type-sm-leading) max-md:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-active:bg-hover/50 data-active:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-colors [&>svg:first-child]:size-(--density-icon-20) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:not([class*='text-'])]:text-muted-foreground hover:[&>svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground;
 }
 
 /* MARK: Signal Map */

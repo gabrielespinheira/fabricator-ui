@@ -275,6 +275,13 @@
   {
     "item": "video-player",
     "kind": "slot",
+    "name": "video-player-host",
+    "reason": "The box a playing video is put in, so it can move to another player without stopping. Native players share one playback object instead, and draw their own view of it.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "video-player",
+    "kind": "slot",
     "name": "video-player-volume-slider",
     "reason": "The website's volume slider opens on hover beside the mute button and stays closed on touch screens; on a phone or tablet the device's buttons set the volume, so the native player keeps only mute.",
     "date": "2026-11-08"
@@ -1167,55 +1174,6 @@
     "name": "cn-tool-approval-kbd",
     "reason": "The website shows ↵, ⌘↵ and Esc on the buttons in the composer's place. A phone has no keyboard shortcuts to show.",
     "date": "2026-12-08"
-  },
-  {
-    "item": "saas-01",
-    "kind": "component",
-    "name": "saas-01",
-    "reason": "New web block that combines thirteen apps in one App Shell. Its React Native port waits for the native Code Editor and for a tab layout of the apps designed for touch.",
-    "date": "2026-12-26"
-  },
-  {
-    "item": "agent-01",
-    "kind": "component",
-    "name": "agent-01",
-    "reason": "New web coding agent block. Its parts all exist natively (Thread with trays, Chain of Thought, Chat Input, Test Results) and assistant-01 is the native block to start from; its React Native screen is still to be built.",
-    "date": "2026-12-29"
-  },
-  {
-    "item": "copilot-01",
-    "kind": "component",
-    "name": "copilot-01",
-    "reason": "New web copilot block. Its parts all exist natively (App Shell panel as a drawer, Data Table, Thread, Artifact) and assistant-01 is the native block to start from; its React Native screen is still to be built.",
-    "date": "2026-12-29"
-  },
-  {
-    "item": "studio-01",
-    "kind": "component",
-    "name": "studio-01",
-    "reason": "New web creative studio block. Its parts exist natively (Thread, Image Generation, Video Player) and assistant-01 is the native block to start from; its React Native screen is still to be built.",
-    "date": "2026-12-29"
-  },
-  {
-    "item": "resource-timeline-01",
-    "kind": "component",
-    "name": "resource-timeline-01",
-    "reason": "New web booking block. The native Resource Timeline and Event Calendar it needs exist; its React Native screen is still to be built.",
-    "date": "2026-12-24"
-  },
-  {
-    "item": "board-01",
-    "kind": "component",
-    "name": "board-01",
-    "reason": "New web project block on App Shell. Kanban, Properties and Record View have native versions it can compose; its React Native port waits for a phone composition of the project list, the saved views and the ticket form. Its rules are pure modules it can reuse.",
-    "date": "2026-11-25"
-  },
-  {
-    "item": "onboarding-01",
-    "kind": "component",
-    "name": "onboarding-01",
-    "reason": "Web onboarding block. A React Native port needs native navigation and storage to resume a draft.",
-    "date": "2026-11-25"
   },
   {
     "item": "status-bar",
@@ -2647,41 +2605,6 @@
   },
   {
     "item": "thread",
-    "kind": "export",
-    "name": "ThreadPip",
-    "reason": "A phone has no dock: React Native can't move a mounted view between parents, so a component the website docks above the composer while it plays stays in its card. Opening it in the panel or full screen mounts it again.",
-    "date": "2026-12-19"
-  },
-  {
-    "item": "thread",
-    "kind": "slot",
-    "name": "thread-pip",
-    "reason": "A phone has no dock: React Native can't move a mounted view between parents, so a component the website docks above the composer while it plays stays in its card. Opening it in the panel or full screen mounts it again.",
-    "date": "2026-12-19"
-  },
-  {
-    "item": "thread",
-    "kind": "placeholder",
-    "name": "cn-thread-pip",
-    "reason": "The style of the website's dock above the composer, which a phone doesn't have.",
-    "date": "2026-12-19"
-  },
-  {
-    "item": "thread",
-    "kind": "placeholder",
-    "name": "cn-thread-pip-body",
-    "reason": "The style of the website's dock above the composer, which a phone doesn't have.",
-    "date": "2026-12-19"
-  },
-  {
-    "item": "thread",
-    "kind": "placeholder",
-    "name": "cn-thread-pip-title",
-    "reason": "The style of the website's dock above the composer, which a phone doesn't have.",
-    "date": "2026-12-19"
-  },
-  {
-    "item": "thread",
     "kind": "slot",
     "name": "thread-panel",
     "reason": "The website's side panel beside a transcript at least 960px wide. Native always opens the panel as a sheet from the bottom, the website's narrow form.",
@@ -3556,6 +3479,34 @@
     "date": "2026-12-26"
   },
   {
+    "item": "canvas-node",
+    "kind": "placeholder",
+    "name": "cn-canvas-shape-area",
+    "reason": "CSS on a hand-drawn shape's SVG paths. react-native-svg takes the same colours and widths as attributes, and a touch is tested against the outline.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "placeholder",
+    "name": "cn-canvas-shape-hatch",
+    "reason": "CSS on a hand-drawn shape's SVG paths. react-native-svg takes the same colours and widths as attributes, and a touch is tested against the outline.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "placeholder",
+    "name": "cn-canvas-shape-line",
+    "reason": "CSS on a hand-drawn shape's SVG paths. react-native-svg takes the same colours and widths as attributes, and a touch is tested against the outline.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "canvas-node",
+    "kind": "placeholder",
+    "name": "cn-canvas-written",
+    "reason": "Sets the look's handwriting through a CSS variable that text inherits. Native text inherits nothing, so each one is given the look's font.",
+    "date": "2026-12-30"
+  },
+  {
     "item": "canvas-node-view",
     "kind": "export",
     "name": "CanvasConnecting",
@@ -3715,6 +3666,13 @@
     "name": "cn-canvas-connection",
     "reason": "The style of the line being dragged. Native draws it with the gestures, in react-native-svg, with the same colours as attributes.",
     "date": "2026-12-26"
+  },
+  {
+    "item": "canvas-edge",
+    "kind": "placeholder",
+    "name": "cn-canvas-written",
+    "reason": "Sets the look's handwriting through a CSS variable that text inherits. Native text inherits nothing, so each one is given the look's font.",
+    "date": "2026-12-30"
   },
   {
     "item": "canvas-engine",
@@ -4191,5 +4149,54 @@
     "name": "edit-in-composer-rewind",
     "reason": "With `editMode=\"rewind\"`, the first send says how many messages it removes on the line over the composer, and Rewind there does it. The website asks inside the message being edited.",
     "date": "2026-12-29"
+  },
+  {
+    "item": "emoji-picker",
+    "kind": "placeholder",
+    "name": "cn-emoji-picker-highlight",
+    "reason": "The style of the one highlight that follows the website's pointer and arrow keys. A touch picks at once, so there is nothing to highlight.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "emoji-picker",
+    "kind": "placeholder",
+    "name": "cn-emoji-picker-hint",
+    "reason": "The style of the footer's text while no emoji is highlighted. The native footer shows the skin tones instead.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "emoji-picker",
+    "kind": "placeholder",
+    "name": "cn-emoji-picker-loading",
+    "reason": "The style of the grid's shape while the website fetches the names. The native picker has them in the app.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "emoji-picker",
+    "kind": "placeholder",
+    "name": "cn-emoji-picker-loading-emoji",
+    "reason": "The style of one emoji's shape while the website fetches the names. The native picker has them in the app.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "emoji-picker",
+    "kind": "placeholder",
+    "name": "cn-emoji-picker-preview",
+    "reason": "The style of the highlighted emoji in the website's footer. A touch highlights nothing, so the native footer shows the skin tones instead.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "emoji-picker",
+    "kind": "placeholder",
+    "name": "cn-emoji-picker-row",
+    "reason": "The style that gives the website's rows their height. The native list sets it, since it places the rows.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "emoji-picker",
+    "kind": "placeholder",
+    "name": "cn-emoji-picker-tones",
+    "reason": "The style of the skin tones once the website's hand opens them. On native they are the footer, always in reach.",
+    "date": "2026-12-30"
   }
 ]

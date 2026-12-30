@@ -169,6 +169,14 @@ describe("imports", () => {
     ).toEqual(["b", "@/registry/native/ui/d"])
   })
 
+  it("leaves out the imports of sample code", () => {
+    expect(
+      readImports(
+        'import a from "b"\nconst sample = `import { c } from "./d"\n`'
+      )
+    ).toEqual(["b"])
+  })
+
   it("collects what dependencies bring", () => {
     const { packages, files } = getItemClosure("button", items)
     expect([...packages]).toEqual([

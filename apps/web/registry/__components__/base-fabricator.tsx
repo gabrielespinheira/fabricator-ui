@@ -589,6 +589,55 @@ export const Components: Record<string, any> = {
       ) || "messenger-01"
     return { default: mod.default || mod[exportName] }
   }),
+  "team-chat-01": React.lazy(async () => {
+    const mod =
+      await import("@/styles/base-fabricator/blocks/team-chat-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "team-chat-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "boards-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/boards-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "boards-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "social-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/social-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "social-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "browser-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/browser-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "browser-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "video-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/video-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "video-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "ide-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/ide-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "ide-01"
+    return { default: mod.default || mod[exportName] }
+  }),
   "mail-01": React.lazy(async () => {
     const mod = await import("@/styles/base-fabricator/blocks/mail-01/page")
     const exportName =
@@ -629,6 +678,14 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "whiteboard-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "sketch-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/sketch-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "sketch-01"
     return { default: mod.default || mod[exportName] }
   }),
   "wireframe-01": React.lazy(async () => {

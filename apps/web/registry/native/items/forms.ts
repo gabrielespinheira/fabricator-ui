@@ -67,6 +67,32 @@ export const formItems: Registry["items"] = [
     meta: docs("color-picker"),
   },
   {
+    name: "emoji-picker",
+    type: "registry:ui",
+    title: "Emoji Picker",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@legendapp/list",
+      "cn",
+      "uniwind",
+    ],
+    registryDependencies: [
+      "@fabricator/button",
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/input",
+      "@fabricator/motion",
+      "@fabricator/sheet-surface",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/emoji-picker.tsx", type: "registry:ui" },
+      { path: "lib/emoji-model.ts", type: "registry:lib" },
+      { path: "lib/emoji-data.ts", type: "registry:lib" },
+    ],
+    meta: docs("emoji-picker"),
+  },
+  {
     name: "file-upload",
     type: "registry:ui",
     title: "File Upload",

@@ -7,6 +7,7 @@ import {
   Project,
   ScriptKind,
   type SourceFile,
+  ts,
   type TypeNode,
 } from "ts-morph"
 
@@ -220,13 +221,11 @@ export function findMissingDemoValues(
 
 const IMPLICIT_PACKAGES = new Set(["react", "react-native"])
 
-/** Module specifiers a source imports, as written. */
+/** Module specifiers a source imports, as written. Imports inside a string,
+ * such as a block's sample code, aren't its own. */
 export function readImports(source: string) {
-  return [
-    ...new Set(
-      [...source.matchAll(/from\s+"([^"]+)"/g)].map((match) => match[1])
-    ),
-  ]
+  const { importedFiles } = ts.preProcessFile(source, true, true)
+  return [...new Set(importedFiles.map(({ fileName }) => fileName))]
 }
 
 function toPackageName(specifier: string) {
