@@ -1,12 +1,16 @@
 "use client"
 
 // A card: what it is called, who has it, and the few values people decide by.
+// It's drawn in pieces, so an app can change one and keep the rest.
 // The whole card drags and its title opens it, so nothing on it needs a handle.
 // Plain markup throughout, because a board draws hundreds.
 import * as React from "react"
 import { cn } from "cn"
 
-import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
+import {
+  type KanbanController,
+  useKanbanPart,
+} from "@/registry/bases/__base__/hooks/use-kanban"
 import {
   getPropertyCover,
   hasPropertyValue,
@@ -28,6 +32,12 @@ type KanbanCardRenderers<Item> = {
   getCover?: (item: Item) => string | undefined
   /** Replaces what the card holds. */
   renderCard?: (item: Item) => React.ReactNode
+  /**
+   * The card's pieces in an order of yours: `KanbanCardBadges`,
+   * `KanbanCardTitle`, `KanbanCardDetails`, `KanbanCardFooter` and anything
+   * else. Its link, menu, selection and dragging stay.
+   */
+  renderCardParts?: (item: Item) => React.ReactNode
   /** The card shown in the record view. */
   openId?: string | null
 }
@@ -37,7 +47,8 @@ type KanbanCardProps<Item> = Omit<
   "children" | "color"
 > &
   KanbanCardRenderers<Item> & {
-    board: KanbanController<Item>
+    /** The board around it, by default. */
+    board?: KanbanController<Item>
     item: Item
     index: number
     siblings: number
@@ -94,81 +105,228 @@ function KanbanCardCover({ src, fit }: { src: string; fit: "fill" | "fit" }) {
   )
 }
 
-function KanbanCardFace<Item>({
-  board,
-  item,
-  title,
-  renderCard,
-  getCover,
-  actions,
-}: Pick<KanbanCardProps<Item>, "board" | "item" | "renderCard" | "getCover"> & {
-  title: React.ReactNode
+// MARK: The card around a part
+
+type KanbanCardState<Item> = {
+  board: KanbanController<Item>
+  item: Item
+  /** Its values, by where they sit on the card. Empty ones are left out. */
+  fields: ReturnType<typeof getCardFields<Item>>
+  /** Whether it's the copy under the pointer, which nothing can be pressed on. */
+  isOverlay: boolean
+  /** Its address, when its title is a link. */
+  href?: string
+  /** What makes the title the card's own button; none on the overlay. */
+  titleProps?: {
+    "data-kanban-focus": ""
+    tabIndex: number
+    draggable: boolean
+    onClick: (event: React.MouseEvent) => void
+  }
+  /** The button that opens its menu. */
   actions?: React.ReactNode
-}) {
-  const fields = getCardFields(board, item)
-  const picture =
-    board.cover &&
-    getPropertyCover(board.cover, board.getValue(item, board.cover.id))
-  const cover = getCover?.(item) ?? picture?.thumbnail ?? picture?.url
-  const draw = (field: PropertyDefinition) => (
+}
+
+// A context can't know the cards of the board in it: each reader names its own.
+const KanbanCardContext = React.createContext<unknown>(null)
+
+/** The card around a part of it, or around a component of yours. */
+function useKanbanCard<Item = unknown>(): KanbanCardState<Item> {
+  const card = React.use(KanbanCardContext)
+  if (!card)
+    throw new Error("A card's part must be drawn by its `renderCardParts`.")
+  // Only `KanbanCardFace` writes it, with a card.
+  return card as KanbanCardState<Item>
+}
+
+function hasBadges({ keys, people }: KanbanCardState<unknown>["fields"]) {
+  return keys.length > 0 || people.length > 0
+}
+
+function KanbanCardField({ field }: { field: PropertyDefinition }) {
+  const { board, item } = useKanbanCard()
+  return (
     <PropertyValue
-      key={field.id}
       variant="card"
       property={field}
       value={board.getValue(item, field.id)}
     />
   )
-  const hasHead = fields.keys.length > 0 || fields.people.length > 0
+}
+
+/** The card's first line: its key, its menu, and whose it is. */
+function KanbanCardBadges({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { fields, actions } = useKanbanCard()
+  if (!hasBadges(fields) && !children) return null
   return (
-    <>
+    <div
+      data-slot="kanban-card-head"
+      className={cn("cn-kanban-card-head flex min-w-0 items-center", className)}
+      {...props}
+    >
+      <span className="cn-kanban-card-key flex min-w-0 flex-1 items-center">
+        {fields.keys.map((field) => (
+          <KanbanCardField key={field.id} field={field} />
+        ))}
+      </span>
+      {actions}
+      {children}
+      {fields.people.map((field) => (
+        <KanbanCardField key={field.id} field={field} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * What the card is called, and what opens it: its button or its link covers
+ * the whole card. `children` change the text, not that.
+ */
+function KanbanCardTitle({
+  hasActions,
+  className,
+  children,
+}: {
+  /** The menu's button beside it: by default when the card has no badges. */
+  hasActions?: boolean
+  className?: string
+  children?: React.ReactNode
+}) {
+  const { board, item, fields, isOverlay, href, titleProps, actions } =
+    useKanbanCard()
+  const text = children ?? board.getTitle(item)
+  const shared = {
+    "data-slot": "kanban-card-title",
+    className: cn("cn-kanban-card-title min-w-0 flex-1 text-start", className),
+  }
+  return (
+    <div className="flex min-w-0 items-start">
+      {isOverlay ? (
+        <span {...shared}>{text}</span>
+      ) : href ? (
+        <a href={href} {...titleProps} {...shared}>
+          {text}
+        </a>
+      ) : (
+        <button type="button" {...titleProps} {...shared}>
+          {text}
+        </button>
+      )}
+      {(hasActions ?? !hasBadges(fields)) && actions}
+    </div>
+  )
+}
+
+/** The values people decide by, under the title. */
+function KanbanCardDetails({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { fields } = useKanbanCard()
+  if (!fields.tags.length && !fields.meta.length && !children) return null
+  return (
+    <div
+      data-slot="kanban-card-properties"
+      className={cn(
+        "cn-kanban-card-properties flex flex-wrap items-center",
+        className
+      )}
+      {...props}
+    >
+      {fields.tags.map((field) => (
+        <KanbanCardField key={field.id} field={field} />
+      ))}
+      {children}
+      {fields.meta.length > 0 && (
+        <span className="cn-kanban-card-meta ms-auto flex flex-wrap items-center">
+          {fields.meta.map((field) => (
+            <KanbanCardField key={field.id} field={field} />
+          ))}
+        </span>
+      )}
+    </div>
+  )
+}
+
+/**
+ * A line of yours at the card's foot. A press on it opens the card; buttons
+ * and links in it answer for themselves.
+ */
+function KanbanCardFooter({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="kanban-card-footer"
+      className={cn(
+        "cn-kanban-card-footer pointer-events-none relative flex min-w-0 items-center [&_:is(a,button,input)]:pointer-events-auto",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function KanbanCardFace<Item>({
+  card,
+  renderCard,
+  renderCardParts,
+  getCover,
+}: Pick<
+  KanbanCardRenderers<Item>,
+  "renderCard" | "renderCardParts" | "getCover"
+> & {
+  card: KanbanCardState<Item>
+}) {
+  const { board, item, titleProps, isOverlay, actions } = card
+  const picture =
+    board.cover &&
+    getPropertyCover(board.cover, board.getValue(item, board.cover.id))
+  const cover = getCover?.(item) ?? picture?.thumbnail ?? picture?.url
+  return (
+    <KanbanCardContext value={card}>
       {cover && (
         <KanbanCardCover src={cover} fit={board.view.coverFit ?? "fill"} />
       )}
       {renderCard ? (
         <div className="cn-kanban-card-content relative flex min-w-0 flex-col">
-          {title}
+          {!isOverlay && (
+            <button
+              type="button"
+              data-slot="kanban-card-title"
+              {...titleProps}
+              aria-label={board.getTitle(item)}
+              className="cn-kanban-card-hit absolute inset-0"
+            />
+          )}
           {renderCard(item)}
           <div className="cn-kanban-card-actions absolute">{actions}</div>
         </div>
       ) : (
         <div className="cn-kanban-card-content flex min-w-0 flex-col">
-          {hasHead && (
-            <div
-              data-slot="kanban-card-head"
-              className="cn-kanban-card-head flex min-w-0 items-center"
-            >
-              <span className="cn-kanban-card-key flex min-w-0 flex-1 items-center">
-                {fields.keys.map(draw)}
-              </span>
-              {actions}
-              {fields.people.map(draw)}
-            </div>
-          )}
-          <div className="flex min-w-0 items-start">
-            {title}
-            {!hasHead && actions}
-          </div>
-          {fields.tags.length + fields.meta.length > 0 && (
-            <div
-              data-slot="kanban-card-properties"
-              className="cn-kanban-card-properties flex flex-wrap items-center"
-            >
-              {fields.tags.map(draw)}
-              {fields.meta.length > 0 && (
-                <span className="cn-kanban-card-meta ms-auto flex flex-wrap items-center">
-                  {fields.meta.map(draw)}
-                </span>
-              )}
-            </div>
+          {renderCardParts ? (
+            renderCardParts(item)
+          ) : (
+            <>
+              <KanbanCardBadges />
+              <KanbanCardTitle />
+              <KanbanCardDetails />
+            </>
           )}
         </div>
       )}
-    </>
+    </KanbanCardContext>
   )
 }
 
 function KanbanCard<Item>({
-  board,
+  board: ownBoard,
   item,
   index,
   siblings,
@@ -176,6 +334,7 @@ function KanbanCard<Item>({
   getHref,
   getCover,
   renderCard,
+  renderCardParts,
   openId,
   isTabStop = true,
   shift = 0,
@@ -187,9 +346,12 @@ function KanbanCard<Item>({
   ref: measureRef,
   ...props
 }: KanbanCardProps<Item>) {
+  const board = useKanbanPart("KanbanCard", ownBoard)
   const id = board.getId(item)
   const title = board.getTitle(item)
-  const { ref } = useBoardDragItem(id, !board.isMutable)
+  // What a drag would take: the cards picked with this one, or it alone.
+  const isMovable = board.canRunCommand("move", { item })
+  const { ref } = useBoardDragItem(id, !isMovable)
   const setRef = React.useCallback(
     (element: HTMLLIElement | null) => {
       ref(element)
@@ -202,28 +364,61 @@ function KanbanCard<Item>({
   const href = getHref?.(item)
 
   function handleClick(event: React.MouseEvent) {
-    if (event.shiftKey && board.isMutable) {
+    const pressed = { item, items: [item], source: "pointer" as const }
+    const canSelect = () => board.canRunCommand("select", pressed)
+    if (event.shiftKey && canSelect()) {
       event.preventDefault()
       onSelectRange?.(id)
       return
     }
     const isCommand = event.metaKey || event.ctrlKey
     if (isCommand && href) return
-    if (isCommand && board.isMutable) {
+    if (isCommand && canSelect()) {
       event.preventDefault()
-      board.toggleSelection(id)
+      board.runCommand("select", pressed)
       return
     }
-    if (!onOpenCard) return
-    event.preventDefault()
-    onOpenCard(item)
+    const hasOpened = board.runCommand("open", {
+      ...pressed,
+      openCard: onOpenCard && (() => onOpenCard(item)),
+    })
+    // Without a way to open it here, a link goes to its address.
+    if (hasOpened || onOpenCard) event.preventDefault()
   }
-  const titleProps = {
-    "data-slot": "kanban-card-title",
-    "data-kanban-focus": "",
-    tabIndex: isTabStop ? 0 : -1,
-    draggable: false,
-    onClick: handleClick,
+  const card: KanbanCardState<Item> = {
+    board,
+    item,
+    fields: getCardFields(board, item),
+    isOverlay: false,
+    href,
+    titleProps: {
+      "data-kanban-focus": "",
+      tabIndex: isTabStop ? 0 : -1,
+      draggable: false,
+      onClick: handleClick,
+    },
+    actions: onMenu && (
+      <button
+        type="button"
+        tabIndex={isTabStop ? 0 : -1}
+        aria-label={board.labels.cardActions(title)}
+        aria-haspopup="menu"
+        className="cn-kanban-card-more relative inline-flex shrink-0 items-center justify-center"
+        data-sortable-ignore=""
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect()
+          onMenu(id, { x: box.left, y: box.bottom })
+        }}
+      >
+        <IconPlaceholder
+          lucide="EllipsisIcon"
+          tabler="IconDots"
+          hugeicons="MoreHorizontalCircle01Icon"
+          phosphor="DotsThreeIcon"
+          remixicon="RiMoreLine"
+        />
+      </button>
+    ),
   }
 
   return (
@@ -237,7 +432,7 @@ function KanbanCard<Item>({
       data-open={id === openId || undefined}
       data-pending={board.pendingIds.has(id) || undefined}
       data-dragging={isDragging || undefined}
-      data-movable={board.isMutable || undefined}
+      data-movable={isMovable || undefined}
       aria-setsize={siblings}
       aria-posinset={index + 1}
       className={cn(
@@ -247,60 +442,10 @@ function KanbanCard<Item>({
       style={shift ? { ...style, transform: `translateY(${shift}px)` } : style}
     >
       <KanbanCardFace
-        board={board}
-        item={item}
+        card={card}
         renderCard={renderCard}
+        renderCardParts={renderCardParts}
         getCover={getCover}
-        title={
-          renderCard ? (
-            <button
-              type="button"
-              {...titleProps}
-              aria-label={title}
-              className="cn-kanban-card-hit absolute inset-0"
-            />
-          ) : href ? (
-            <a
-              href={href}
-              {...titleProps}
-              className="cn-kanban-card-title min-w-0 flex-1 text-start"
-            >
-              {title}
-            </a>
-          ) : (
-            <button
-              type="button"
-              {...titleProps}
-              className="cn-kanban-card-title min-w-0 flex-1 text-start"
-            >
-              {title}
-            </button>
-          )
-        }
-        actions={
-          onMenu && (
-            <button
-              type="button"
-              tabIndex={isTabStop ? 0 : -1}
-              aria-label={`Actions for ${title}`}
-              aria-haspopup="menu"
-              className="cn-kanban-card-more relative inline-flex shrink-0 items-center justify-center"
-              data-sortable-ignore=""
-              onClick={(event) => {
-                const box = event.currentTarget.getBoundingClientRect()
-                onMenu(id, { x: box.left, y: box.bottom })
-              }}
-            >
-              <IconPlaceholder
-                lucide="EllipsisIcon"
-                tabler="IconDots"
-                hugeicons="MoreHorizontalCircle01Icon"
-                phosphor="DotsThreeIcon"
-                remixicon="RiMoreLine"
-              />
-            </button>
-          )
-        }
       />
     </li>
   )
@@ -312,10 +457,21 @@ function KanbanCardOverlay<Item>({
   item,
   count,
   renderCard,
+  renderCardParts,
   getCover,
-}: Pick<KanbanCardProps<Item>, "board" | "item" | "renderCard" | "getCover"> & {
+}: Pick<
+  KanbanCardProps<Item>,
+  "item" | "renderCard" | "renderCardParts" | "getCover"
+> & {
+  board: KanbanController<Item>
   count: number
 }) {
+  const card: KanbanCardState<Item> = {
+    board,
+    item,
+    fields: getCardFields(board, item),
+    isOverlay: true,
+  }
   return (
     <div
       data-slot="kanban-drag-overlay"
@@ -324,23 +480,15 @@ function KanbanCardOverlay<Item>({
     >
       <div className="cn-kanban-card cn-kanban-card-lifted">
         <KanbanCardFace
-          board={board}
-          item={item}
+          card={card}
           renderCard={renderCard}
+          renderCardParts={renderCardParts}
           getCover={getCover}
-          title={
-            <span
-              data-slot="kanban-card-title"
-              className="cn-kanban-card-title min-w-0 flex-1 text-start"
-            >
-              {renderCard ? null : board.getTitle(item)}
-            </span>
-          }
         />
       </div>
       {count > 1 && (
         <span className="cn-kanban-drag-count absolute tabular-nums">
-          {count}
+          {board.formatCount(count)}
         </span>
       )}
     </div>
@@ -349,7 +497,13 @@ function KanbanCardOverlay<Item>({
 
 export {
   KanbanCard,
+  KanbanCardBadges,
+  KanbanCardDetails,
+  KanbanCardFooter,
   KanbanCardOverlay,
+  KanbanCardTitle,
+  useKanbanCard,
   type KanbanCardProps,
   type KanbanCardRenderers,
+  type KanbanCardState,
 }

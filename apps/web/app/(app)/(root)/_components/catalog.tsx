@@ -397,6 +397,13 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/file-diff-demo"),
   },
   {
+    slug: "filter-builder",
+    title: "Filter Builder",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/filter-builder-inline"),
+  },
+  {
     slug: "file-upload",
     title: "File Upload",
     height: "md",

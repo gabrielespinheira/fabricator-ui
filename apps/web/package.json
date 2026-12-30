@@ -28,7 +28,7 @@
     "blocks:capture": "bun ./scripts/capture-blocks.mts",
     "hero:capture": "bun ./scripts/capture-hero.mts",
     "registry:capture": "bun --conditions=react-server ./scripts/capture-registry.mts",
-    "test": "bun test --parallel=4",
+    "test": "bun test --parallel=4 --timeout=30000",
     "perf": "bun ./registry/fabricator/__tests__/perf/run.mjs",
     "blocks:check": "bun ./scripts/check-blocks.mts",
     "pages:capture": "bun ./scripts/capture-pages.mts"

@@ -2,22 +2,36 @@
 // @super-calendar/native behind its own adapter (event-calendar-engine).
 // `<EventCalendar events={events} onEventChange={(change) =>
 // setEvents(change.apply)} />` draws the header, the grid and every panel, and
-// turns on creating, moving, resizing, editing, deleting and undo. The
-// controller, the model and the props are the website's: compose the parts
-// with `useEventCalendar` to place them yourself.
+// turns on creating, moving, resizing, editing, deleting and undo. `commands`
+// changes what people can do and `labels` what it says. `EventCalendarRoot`
+// is the same calendar with no piece in it, to place only the ones you want;
+// `useEventCalendar` shares its state with parts outside. The controller, the
+// model and the props are the website's.
 import * as React from "react"
 import { cn } from "cn"
-import { type LayoutChangeEvent, View } from "react-native"
+import { View } from "react-native"
 
 import {
   type EventCalendarBusinessHours,
   type EventCalendarChangeEvent,
   type EventCalendarController,
+  type EventNotice,
   type EventStore,
+  type SaveResult,
   useEventCalendar,
-  type UseEventCalendarOptions,
   useEventStore,
 } from "@/registry/fabricator/shared/hooks/use-event-calendar"
+import {
+  type EventCommand,
+  type EventCommandContext,
+  type EventCommands,
+  type EventDragItem,
+} from "@/registry/fabricator/shared/hooks/use-event-commands"
+import { useEventForm } from "@/registry/fabricator/shared/hooks/use-event-form"
+import {
+  EVENT_CALENDAR_LABELS,
+  type EventCalendarLabels,
+} from "@/registry/fabricator/shared/lib/event-calendar-labels"
 import {
   type EventCalendarLoader,
   type EventCalendarLoadRequest,
@@ -28,8 +42,8 @@ import {
   type EventCalendarColor,
   type EventCalendarView,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { Button } from "@/registry/native/ui/button"
-import { type Density, DensityProvider } from "@/registry/native/ui/density"
 import {
   Empty,
   EmptyContent,
@@ -39,205 +53,71 @@ import {
 } from "@/registry/native/ui/empty"
 import { EventCalendarAgenda } from "@/registry/native/ui/event-calendar-agenda"
 import {
+  type EventCalendarDayHeaderProps,
   EventCalendarEngine,
   type EventCalendarRenderEventProps,
+  type EventCalendarTimeLabelProps,
 } from "@/registry/native/ui/event-calendar-engine"
 import { EventCalendarEvent } from "@/registry/native/ui/event-calendar-event"
 import {
   EventCalendarCreateButton,
+  EventCalendarDetails,
+  EventCalendarEventActions,
   EventCalendarEventDetails,
   EventCalendarEventForm,
+  EventCalendarFormDialog,
+  EventCalendarMessages,
   EventCalendarMiniMonth,
   EventCalendarNavigation,
+  EventCalendarQuickCreate,
+  EventCalendarScopeDialog,
   EventCalendarSettings,
   EventCalendarSources,
   EventCalendarTitle,
   EventCalendarToday,
   EventCalendarViewSelect,
+  EventFormActions,
+  EventFormCalendar,
+  EventFormDescription,
+  EventFormLocation,
+  EventFormRepeat,
+  EventFormResource,
+  EventFormSummary,
+  EventFormTimes,
+  EventFormTitle,
   EventPanels,
-  EventPanelsProvider,
-  startCreateAtNextSlot,
+  useCommands,
+  useEventCalendarContext,
   useEventPanels,
-  useEventPanelsUi,
 } from "@/registry/native/ui/event-calendar-panels"
+import {
+  EventCalendarContext,
+  type EventCalendarProps,
+  EventCalendarRoot,
+  useEventCalendarUi,
+} from "@/registry/native/ui/event-calendar-root"
+import {
+  EventDragSource,
+  type EventDragSourceProps,
+} from "@/registry/native/ui/event-drag-source"
 import { Text } from "@/registry/native/ui/text"
 
-// --- Context -----------------------------------------------------------------
-
-/** What the grid needs beyond the panels' own context. */
-type EventCalendarUi<TData> = {
-  calendar: EventCalendarController<TData>
-  variant: "card" | "flat"
-  renderEvent?: (props: EventCalendarRenderEventProps<TData>) => React.ReactNode
-  dayHeaders: boolean
-}
-
-const EventCalendarContext =
-  React.createContext<EventCalendarUi<unknown> | null>(null)
-
-class EventCalendarContentError extends Error {
-  constructor() {
-    super("EventCalendarContent needs an <EventCalendar> around it.")
-    this.name = "EventCalendarContentError"
-  }
-}
-
-// --- Root --------------------------------------------------------------------
-
-type EventCalendarOwnProps<TData> = {
-  /** A controller from `useEventCalendar`, to share it with parts outside. */
-  calendar?: EventCalendarController<TData>
-  /** `card` (default) sits on its own surface; `flat` on the page. */
-  variant?: "card" | "flat"
-  /** `sm` and `lg` set the compact and spacious densities. */
-  size?: "sm" | "default" | "lg"
-  /** Appears above the quick-create fields for a new event. */
-  renderDraftNotice?: (event: CalendarEvent<TData>) => React.ReactNode
-  /** Replaces the event chip; `EventCalendarEvent` is there to reuse. */
-  renderEvent?: (props: EventCalendarRenderEventProps<TData>) => React.ReactNode
-  /**
-   * The weekday and date above each day's column in Day, N days and Week. Turn
-   * it off where your screen names the day itself.
-   */
-  dayHeaders?: boolean
-  /** Keyboard shortcuts; a hardware keyboard reaches no view on native yet. */
-  shortcuts?: boolean
-  className?: string
-  children?: React.ReactNode
-}
-
-type EventCalendarProps<TData = unknown> = UseEventCalendarOptions<TData> &
-  EventCalendarOwnProps<TData> &
-  Omit<
-    React.ComponentProps<typeof View>,
-    keyof UseEventCalendarOptions<TData> | keyof EventCalendarOwnProps<TData>
-  >
-
-const SIZE_DENSITY: Record<"sm" | "lg", Density> = {
-  sm: "compact",
-  lg: "spacious",
-}
-
-function EventCalendar<TData = unknown>(props: EventCalendarProps<TData>) {
-  if (props.calendar) {
-    return <EventCalendarFrame {...props} calendar={props.calendar} />
-  }
-  return <EventCalendarWithController {...props} />
-}
-
-function EventCalendarWithController<TData>({
-  store,
-  events,
-  defaultEvents,
-  load,
-  onEventChange,
-  onEventOpen,
-  onRangeChange,
-  calendars,
-  view,
-  defaultView,
-  onViewChange,
-  views,
-  days,
-  date,
-  defaultDate,
-  onDateChange,
-  settings,
-  defaultSettings,
-  onSettingsChange,
-  timeZone,
-  locale,
-  businessHours,
-  continuous,
-  editable,
-  createId,
-  ...rest
-}: EventCalendarProps<TData>) {
-  const calendar = useEventCalendar<TData>({
-    store,
-    events,
-    defaultEvents,
-    load,
-    onEventChange,
-    onEventOpen,
-    onRangeChange,
-    calendars,
-    view,
-    defaultView,
-    onViewChange,
-    views,
-    days,
-    date,
-    defaultDate,
-    onDateChange,
-    settings,
-    defaultSettings,
-    onSettingsChange,
-    timeZone,
-    locale,
-    businessHours,
-    continuous,
-    editable,
-    createId,
-  })
-  return <EventCalendarFrame {...rest} calendar={calendar} />
-}
-
-// Below this width the calendar takes a phone's layout: three columns, the
-// N-day view, and panels that rise from the bottom.
-const COMPACT_WIDTH = 640
-
-function EventCalendarFrame<TData>({
-  calendar,
-  variant = "card",
-  size = "default",
-  renderEvent,
-  renderDraftNotice,
-  dayHeaders = true,
-  shortcuts: _shortcuts,
-  className,
+/** The whole calendar. Children take the header's and the grid's place. */
+function EventCalendar<TData = unknown>({
   children,
-  onLayout,
   ...props
-}: EventCalendarOwnProps<TData> &
-  Omit<React.ComponentProps<typeof View>, "children"> & {
-    calendar: EventCalendarController<TData>
-  }) {
-  const panels = useEventPanelsUi<TData>(calendar)
-  const { setCompact } = calendar
-  const ui = React.useMemo<EventCalendarUi<TData>>(
-    () => ({ calendar, variant, renderEvent, dayHeaders }),
-    [calendar, dayHeaders, renderEvent, variant]
+}: EventCalendarProps<TData>) {
+  return (
+    <EventCalendarRoot {...props}>
+      {children ?? (
+        <>
+          <EventCalendarHeader />
+          <EventCalendarContent />
+        </>
+      )}
+      <EventPanels />
+    </EventCalendarRoot>
   )
-
-  const frame = (
-    <EventPanelsProvider ui={panels} renderDraftNotice={renderDraftNotice}>
-      <EventCalendarContext value={ui as EventCalendarUi<unknown>}>
-        <View
-          data-slot="event-calendar"
-          data-variant={variant}
-          data-view={calendar.view}
-          data-compact={calendar.isCompact}
-          className={cn("cn-event-calendar flex-col", className)}
-          onLayout={(event: LayoutChangeEvent) => {
-            setCompact(event.nativeEvent.layout.width < COMPACT_WIDTH)
-            onLayout?.(event)
-          }}
-          {...props}
-        >
-          {children ?? (
-            <>
-              <EventCalendarHeader />
-              <EventCalendarContent />
-            </>
-          )}
-          <EventPanels />
-        </View>
-      </EventCalendarContext>
-    </EventPanelsProvider>
-  )
-  if (size === "default") return frame
-  return <DensityProvider density={SIZE_DENSITY[size]}>{frame}</DensityProvider>
 }
 
 // --- Header ------------------------------------------------------------------
@@ -276,16 +156,29 @@ function EventCalendarHeader({
 
 // --- Content -----------------------------------------------------------------
 
+type EventCalendarContentProps = React.ComponentProps<typeof View> & {
+  /** Shown over the grid while events load, in place of the line on top. */
+  loading?: React.ReactNode
+  /** Shown when events can't load, in place of the message and its button. */
+  error?: React.ReactNode
+  /** Shown in an agenda with no events. */
+  empty?: React.ReactNode
+}
+
+/** The grid or the agenda. Children draw over it. */
 function EventCalendarContent({
   className,
+  children,
+  loading = <EventCalendarLoading />,
+  error = <EventCalendarLoadError />,
+  empty = <EventCalendarEmpty />,
   ...props
-}: React.ComponentProps<typeof View>) {
-  const ui = React.use(EventCalendarContext)
+}: EventCalendarContentProps) {
+  const { calendar, variant, ...ui } = useEventCalendarUi()
   const { setAnchor } = useEventPanels("EventCalendarContent")
-  if (!ui) throw new EventCalendarContentError()
-  const { calendar, variant } = ui
-  const draft =
-    calendar.panel?.kind === "create" ? calendar.panel.event : undefined
+  const { grabbed, panel } = calendar
+  const open = (event: CalendarEvent) =>
+    calendar.runCommand("open", { event, source: "pointer", surface: "grid" })
   return (
     <View
       data-slot="event-calendar-content"
@@ -297,45 +190,82 @@ function EventCalendarContent({
       )}
       {...props}
     >
-      {calendar.isLoading ? (
-        <View
-          aria-hidden
-          className="cn-event-calendar-loading absolute inset-x-0 top-0 z-10"
-        />
-      ) : null}
-      {calendar.hasLoadError ? (
-        <View
-          role="alert"
-          className="cn-event-calendar-error flex-row items-center"
-        >
-          <Text className="cn-event-calendar-error-text min-w-0 flex-1">
-            Some events couldn&apos;t load.
-          </Text>
-          <Button variant="outline" size="sm" onPress={() => calendar.retry()}>
-            Try again
-          </Button>
-        </View>
-      ) : null}
+      {calendar.isLoading ? loading : null}
+      {calendar.hasLoadError ? error : null}
       {calendar.view === "agenda" ? (
         <EventCalendarAgenda
           calendar={calendar}
           className="min-h-0 flex-1"
           onEventSelect={(event, anchor) => {
             setAnchor(anchor)
-            calendar.openEvent(event)
+            open(event)
           }}
-          empty={<EventCalendarEmpty />}
+          empty={empty}
         />
       ) : (
         <EventCalendarEngine
           calendar={calendar}
-          renderEvent={ui.renderEvent}
-          draft={draft}
+          {...ui}
+          draft={
+            panel?.kind === "create"
+              ? panel.event
+              : grabbed?.kind === "place"
+                ? grabbed.preview
+                : undefined
+          }
+          preview={grabbed?.kind === "move" ? grabbed.preview : undefined}
           onAnchor={setAnchor}
-          onEventMenu={(event) => calendar.openEvent(event)}
-          dayHeaders={ui.dayHeaders}
+          onEventMenu={open}
           isFlat={variant === "flat"}
         />
+      )}
+      {children}
+    </View>
+  )
+}
+
+/** The line that moves over the grid while events load. */
+function EventCalendarLoading({
+  className,
+  ...props
+}: React.ComponentProps<typeof View>) {
+  return (
+    <View
+      aria-hidden
+      data-slot="event-calendar-loading"
+      className={cn(
+        "cn-event-calendar-loading absolute inset-x-0 top-0 z-10",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** Says that events couldn't load, with a button that tries again. */
+function EventCalendarLoadError({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof View>) {
+  const { calendar } = useEventCalendarUi()
+  const { labels } = calendar
+  return (
+    <View
+      role="alert"
+      data-slot="event-calendar-load-error"
+      className={cn("cn-event-calendar-error flex-row items-center", className)}
+      {...props}
+    >
+      {children ?? (
+        <>
+          <Text className="cn-event-calendar-error-text min-w-0 flex-1">
+            {labels.loadFailed}
+          </Text>
+          <Button variant="outline" size="sm" onPress={() => calendar.retry()}>
+            {labels.tryAgain}
+          </Button>
+        </>
       )}
     </View>
   )
@@ -343,52 +273,86 @@ function EventCalendarContent({
 
 function EventCalendarEmpty({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof View>) {
-  const context = React.use(EventCalendarContext)
-  const calendar = context?.calendar
+  const calendar = React.use(EventCalendarContext)?.calendar
+  const labels = useLabels(EVENT_CALENDAR_LABELS)
+  const canCreate = calendar?.canRunCommand("create", { source: "button" })
   return (
     <Empty
       data-slot="event-calendar-empty"
       className={cn("cn-event-calendar-empty", className)}
       {...props}
     >
-      <EmptyHeader>
-        <EmptyTitle>No events</EmptyTitle>
-        <EmptyDescription>Nothing is planned in this period.</EmptyDescription>
-      </EmptyHeader>
-      {calendar?.isEditable ? (
-        <EmptyContent>
-          <Button
-            variant="outline"
-            onPress={() => startCreateAtNextSlot(calendar)}
-          >
-            Create an event
-          </Button>
-        </EmptyContent>
-      ) : null}
+      {children ?? (
+        <>
+          <EmptyHeader>
+            <EmptyTitle>{labels.noEvents}</EmptyTitle>
+            <EmptyDescription>{labels.noEventsDescription}</EmptyDescription>
+          </EmptyHeader>
+          {canCreate ? (
+            <EmptyContent>
+              <Button
+                variant="outline"
+                onPress={() =>
+                  calendar?.runCommand("create", {
+                    source: "button",
+                    surface: "grid",
+                  })
+                }
+              >
+                {labels.createAnEvent}
+              </Button>
+            </EmptyContent>
+          ) : null}
+        </>
+      )}
     </Empty>
   )
 }
 
 export {
+  EVENT_CALENDAR_LABELS,
   EventCalendar,
   EventCalendarAgenda,
   EventCalendarContent,
   EventCalendarCreateButton,
+  EventCalendarDetails,
   EventCalendarEmpty,
   EventCalendarEvent,
+  EventCalendarEventActions,
   EventCalendarEventDetails,
   EventCalendarEventForm,
+  EventCalendarFormDialog,
   EventCalendarHeader,
+  EventCalendarLoadError,
+  EventCalendarLoading,
+  EventCalendarMessages,
   EventCalendarMiniMonth,
   EventCalendarNavigation,
+  EventCalendarQuickCreate,
+  EventCalendarRoot,
+  EventCalendarScopeDialog,
   EventCalendarSettings,
   EventCalendarSources,
   EventCalendarTitle,
   EventCalendarToday,
   EventCalendarViewSelect,
+  EventDragSource,
+  EventFormActions,
+  EventFormCalendar,
+  EventFormDescription,
+  EventFormLocation,
+  EventFormRepeat,
+  EventFormResource,
+  EventFormSummary,
+  EventFormTimes,
+  EventFormTitle,
+  useCommands,
   useEventCalendar,
+  useEventCalendarContext,
+  useEventForm,
   useEventStore,
   type CalendarEvent,
   type CalendarSource,
@@ -396,10 +360,20 @@ export {
   type EventCalendarChangeEvent,
   type EventCalendarColor,
   type EventCalendarController,
+  type EventCalendarDayHeaderProps,
+  type EventCalendarLabels,
   type EventCalendarLoader,
   type EventCalendarLoadRequest,
   type EventCalendarProps,
   type EventCalendarRenderEventProps,
+  type EventCalendarTimeLabelProps,
   type EventCalendarView,
+  type EventCommand,
+  type EventCommandContext,
+  type EventCommands,
+  type EventDragItem,
+  type EventDragSourceProps,
+  type EventNotice,
   type EventStore,
+  type SaveResult,
 }

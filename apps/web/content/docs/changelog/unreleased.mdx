@@ -1,17 +1,25 @@
 ---
 title: Unreleased
-description: Thread takes on whole agent sessions, with your own actions, results and notices, questions with several answers, plans to approve, and a composer that keeps what it couldn't send.
-new: []
+description: Calendars, tables, boards and property lists come apart, so you change a word, a rule, a piece or the whole layout and keep the rest. A new Filter Builder, a Code Editor with a new engine, one language for the app, more blocks on React Native, and a Thread for whole agent sessions.
+new:
+  - filter-builder
 updated:
   - app-shell
   - bot-face
+  - canvas
   - chain-of-thought
   - chat-input
   - code-editor
+  - combobox
+  - data-table
   - editor
   - event-calendar
   - file-diff
+  - kanban
   - markdown
+  - properties
+  - record-view
+  - resource-timeline
   - sidebar
   - syntax-highlight
   - thread
@@ -19,9 +27,17 @@ updated:
   - tool-call
 ---
 
+Event Calendar, Resource Timeline, Data Table, Properties, Kanban and Record View work from one line, as before, and now also come apart. Everything they do by themselves is a default: `labels` changes a word, `commands` what people can do, a render function one piece, a root with parts the layout, and the hook alone leaves the whole interface to you. See [Composing](/docs/foundations/composing).
+
 Thread, Chat Input and the parts they stand on now cover an agent that works for hours: what it asks, what its tools return, and what happens when something fails. Everything is on the web and React Native, and nothing you have changes unless you ask for it.
 
 Code Editor has a new engine, with most of what people use in VS Code, and it's on React Native. Its [breaking changes](#breaking-changes) are few.
+
+## New components
+
+### Filter Builder
+
+Filters people build from their own properties: conditions that match all or any, groups inside them, and a sort by several properties. In the page, or behind a button in a toolbar. The conditions, their words, the value fields and the layout are all yours to change, and the filter is plain data to save or send. See [Filter Builder](/docs/components/filter-builder).
 
 ## Updated components
 
@@ -67,6 +83,80 @@ Every block of code now has the same type, in every component and on every platf
 
 It applies to Syntax Highlight, Code Editor, File Diff, the Rich Text Editor, Markdown, Tool Call, Tool Approval and Chain of Thought. See [Typography](/docs/foundations/typography#code).
 
+### Event Calendar and Resource Timeline
+
+Everything they do by themselves is now a default you can change, one step at a time, and what you leave alone keeps working.
+
+- **Commands.** Opening, creating, editing, moving, resizing, duplicating, deleting and every key is a command with an id. `commands` turns one off, replaces it, wraps it or adds yours, in the menu, the details, the keyboard and the drag at once: `duplicate: false` also stops Option-drag. Your rule sees the event, and a move or a new event as it would be saved.
+- **Your own form.** Replace `create` and `edit` to open yours from a click, a drag, a key or the button. Or keep ours and add a field: `EventCalendarEventForm` takes children, and `useEventForm` has the values, the checks and saving.
+- **Your own pieces.** `renderDayHeader`, `renderTimeLabel` and `renderEventMenu` join `renderEvent`. A timeline's column takes `render`, and loading, empty and error states take yours.
+- **Your own layout.** `EventCalendarRoot` and `ResourceTimelineRoot` hold the calendar and draw nothing. Each page prints the default, made of parts you can import.
+- **Your screen's own week strip.** On React Native, `dayHeaders={false}` hides the row of days above a day or a week. The website has it as FullCalendar's `dayHeaders` option.
+- **Drop things in.** `EventDragSource` makes an item in your list draggable into a time, a day or a row, by pointer or by keyboard. `selectedIds` marks the event you have open elsewhere.
+- **Every message.** `onNotice` gets each one with its Undo or Retry. Return `false` and it's yours to show.
+- **Your server's ids.** Resolve a save with `{ ids }`: the event, its undo and an edit made meanwhile take the new id.
+
+See [Make it yours](/docs/components/event-calendar#make-it-yours), [Event Calendar commands](/docs/advanced/event-calendar/commands) and [Composing](/docs/foundations/composing).
+
+### Properties
+
+The same steps change the list, its settings and its manager.
+
+- **Commands.** Renaming, changing the type, options, moving, copying and deleting are commands: `commands={{ duplicate: false }}`, a rule that sees the property as it would be saved, or one more in the settings.
+- **Your own settings.** `PropertySettings` takes its rows as children, `panels` adds one to go to, and each row is exported. So is each editor, with `usePropertyEditor` for yours.
+- **Choose what people create.** `creatableTypes` for the types and `colors` for the options. An option takes any CSS color.
+- **Know what changed.** `onPropertiesChange` gets the change beside the list. Return a promise and a failed one goes back with Retry; return `{ ids }` and a new property takes your server's id.
+- **Reorder without settings.** With `settings={false}` a label still drags.
+- **Files under your own reference.** `getFileSource` gives a link when one is needed, and again when it ran out.
+
+See [Make it yours](/docs/components/properties#make-it-yours).
+
+### Your language
+
+`FabricatorRoot` takes a `locale` and `labels`. Dates, weekdays, numbers and the first day of the week follow the locale, and `translate` sets the words of each component once for the app. Both calendars, Canvas, Date Picker, Time Input, Calendar, Combobox, dialogs, sheets and toasts read them, on the web and React Native. See [Language](/docs/foundations/language).
+
+### Canvas
+
+`commands` also takes an object by id, as the calendars do: `{ color: false }`. A replaced command can call `runDefault`. See [Canvas commands](/docs/advanced/canvas/commands).
+
+### Data Table
+
+- **A day is a day.** `"2026-12-29"` shows, sorts, filters and saves as December 29 in every time zone.
+- **Your own header.** A column's `header` component is drawn, with the sort, filter and resize around it.
+- **The settings button goes where you want.** `settings: false` leaves it and its empty column out, and `DataTableSettings` goes in your toolbar.
+- **A table in one line.** `<DataTable data columns />` draws the search, the rows, the bar and the pages. The parts inside a `DataTable` no longer need `table` each.
+- **Groups.** `defaultGrouping={{ by: "status" }}` puts rows under headers that fold, count and stay in view, with rows in memory or on a server. See [Groups](/docs/advanced/data-table/groups).
+- **Commands.** `commands` turns off, changes or adds what people can do, in the column menus, the settings, a new menu on each row and the bar for picked rows. See [Commands](/docs/advanced/data-table/commands).
+- **The open row.** `openId` lights the row that's open beside the table, apart from the picked ones.
+- **Your own rows, editors, menus and footer.** `renderRow`, `renderColumnMenu`, `renderSettings`, `renderFooter` and a column's `renderEditor` draw a piece your way, with our parts or without. See [Rows and parts](/docs/advanced/data-table/parts).
+- **Columns from properties.** `createPropertyColumns` makes them from the definitions your cards and records use, so a value edits the same way in all of them.
+- **Any color, any language.** An option's `color` takes a palette name or a CSS color, and `labels` replaces any word.
+- **The same on React Native.** Groups, commands, a menu on each row, the open row, your own rows, menus and editors, columns from properties and `<DataTable data columns />` all work there. Menus and editors open in sheets.
+
+See [Data Table](/docs/components/data-table#make-it-yours).
+
+### Kanban
+
+- **Commands.** Each thing people can do on a card, a column or the board is a command. Turn one off, change it or add yours, and the menus, the keys, the drag and the bar for picked cards follow. See [Commands](/docs/advanced/kanban/commands).
+- **Archive.** Turn on `archive` and cards leave the board with Undo, apart from Delete.
+- **You decide about a full column.** Deleting a column that still has cards comes to your app, so you say where they go.
+- **Undo, step by step.** ⌘Z goes back through the last 50 changes, and a message's Undo takes back only its own.
+- **Your own cards, headers and messages.** `KanbanRoot` holds the board, and every part of a card, a column and a message is exported to rearrange.
+- **Your data, your order.** `manual` leaves the filter, sort and groups to your server, "Then by" sorts by several properties, and a new card takes your server's id.
+- **Room for your interface.** `bottomInset` keeps the end of a column clear of a bar over the board, `colors` limits what columns offer, and `labels` changes any word.
+
+See [Kanban](/docs/components/kanban#make-it-yours).
+
+### Record View
+
+- **Yours to change.** `commands` turns header actions off, reorders them or adds yours, with shortcuts that stay quiet while someone types. Every part is exported, and `labels` changes the words.
+- **A side panel people can resize.** They drag its edge or use the arrow keys, and a double-click puts it back. Keep the size with `width` and `onWidthChange`.
+- **Titles that say how the save went.** Return a promise from `onTitleChange` for a saving state, then Try again and Discard if it fails. `titlePlaceholder` and `titleMaxLength` are new.
+- **A wide center.** `centerSize="wide"` puts the properties beside the content.
+- **Your own loading, missing and error screens.** A record that loads, is gone or fails to open has a state each, and you can draw all three.
+
+See [Record View](/docs/components/record-view#make-it-yours).
+
 ### Code Editor
 
 The editor now runs on [CodeMirror 6](https://codemirror.net), in the same frame, type and colours. Typing, find and diffs stay quick at 50,000 lines.
@@ -92,10 +182,6 @@ See [Code Editor](/docs/components/code-editor).
 
 See [Surfaces](/docs/components/app-shell#surfaces).
 
-### Event Calendar
-
-On React Native, `dayHeaders={false}` hides the row of days above a day or a week, for a screen with its own week strip. The website has it as FullCalendar's `dayHeaders` option. See [Event Calendar](/docs/components/event-calendar).
-
 ## Blocks on React Native
 
 Twelve more blocks install in an Expo app, beside `auth-01`:
@@ -110,6 +196,41 @@ npx fabcli@latest add finance-01
 ```
 
 Each is one screen, laid out for phones and for tablets both ways, with the web block's sample data and rules. It has no router: pass `onNavigate`, `onSignOut` or `onBack` to lead somewhere.
+
+## Changed
+
+Four defaults changed in Data Table and Kanban. Check them if you use either.
+
+- **Empty values sort last both ways.** They came first in an ascending sort. `emptyValues: "first"` on the table, the board or one column brings that back.
+- **Dates without a time no longer shift.** West of Greenwich, `"2026-12-29"` showed as December 28.
+- **Picking a day saves a day.** In a column of days, `onCellChange` gets `"2026-12-30"`. It was an ISO moment, which east of Greenwich fell on the day before. Columns of moments still get moments, and keep their time. An empty column gets days.
+- **A column's own `header` is drawn.** Data Table ignored it and showed the label or the id. Remove a leftover one to keep the label.
+
+Days saved a day early look like any other, so nothing repairs them. To find them, look in a column of days for ISO moments such as `2026-12-28T15:00:00.000Z`: the date editor saved those.
+
+In Data Table on React Native:
+
+- **Dates in an `editable` column can be edited**, in a calendar.
+- **A new page starts at its first row.**
+- **Two words changed.** "Totals" is "Calculations" and "Retry" is "Try again". `labels` changes them back.
+
+In Kanban:
+
+- **⌘Z goes back more than one change**, up to 50. `/` and ⌘Z also work from the toolbar, and `c` does nothing in a locked column.
+- **A message's Undo takes back its own change only.**
+- **On React Native,** a column has its full menu, and a blocked drop says why.
+
+In Record View:
+
+- **The side panel resizes.** `isResizable={false}` keeps it at one width.
+- **An empty title says "Untitled".** `titlePlaceholder` changes the word.
+- **"Link copied" waits for you.** When `onCopyLink` returns a promise, the message shows once it settles.
+
+In Event Calendar:
+
+- **Changing the length with the keyboard says `resize`.** `onEventChange` called it `move`.
+- **A calendar starts in a view it has.** With `views={["day", "month"]}` it used to open in the week.
+- **Keys need an event.** Delete, Enter and the arrows on the calendar itself no longer act on its first event.
 
 ## Breaking changes
 
@@ -126,6 +247,19 @@ Each is one screen, laid out for phones and for tablets both ways, with the web 
 
 ## Fixes
 
+- A failed save in Event Calendar stays on screen with its Retry. Another message used to replace it.
+- An Event Calendar drawn with your `renderEvent` keeps the menu, the keys and the details, and buttons in your event keep their own clicks and keys. It also gets the event's `color`, so `EventCalendarEvent` can be reused there.
+- The agenda has the event menu too, and the day numbers of a month open a view the calendar has.
+- The calendar scrolls to an event the keys carry past its edge.
+- Combobox's buttons have names for screen readers.
+- Data Table draws a column's `meta.icon`, and sorts rows with a missing value last in a descending sort too.
+- A failed save in Kanban keeps its Retry when another change starts, and several wait in order.
+- Your own choice types are in Kanban's card menu and under Group by, and filter by their options.
+- Kanban deletes an empty column on a board that loads in pages.
+- On React Native, a board inside a page that scrolls ends where its cards do. Its columns ran on for screens.
+- Names in Kanban's filter and its list of hidden columns start beside their icon on React Native. They were centered.
+- Both ends of a date range have a time, or neither does. It could be saved with one.
+- The settings of an app's own property (`isSystem`) no longer offer Duplicate.
 - All-day events show in Event Calendar's day and week on React Native. Their lane stayed closed, or cut their text.
 - Short events in Event Calendar on React Native start their text at the edge, as longer ones do.
 - `add automation-01` finishes in an app that uses the package. It stopped on a package that doesn't exist.
@@ -139,6 +273,7 @@ Each is one screen, laid out for phones and for tablets both ways, with the web 
 - Skip sits beside Next in a React Native Questionnaire, not in the middle of the row.
 - Escape on a command's menu leaves its name as text, so ↵ sends it instead of running it.
 - The command menu says nothing matches only once your search has answered too.
+- Classes kept in a condition or a constant now reach installed copies: Text cuts off at `lines`, Input OTP has its gaps, Markdown keeps pictures within the page, a link in Properties opens from a button at the end of its row, and a picture in an image grid shows its focus ring. Only the site's block pages drew them.
 - `@fab-js/react` draws its corners as squircles, as copied source does. They were rounder than designed.
 - `@fab-js/react` looks right in an app without Tailwind. Lists had the browser's bullets and indents, paragraphs its margins, links its underlines, and code sat a line's height below its numbers. The reset covers the package's own elements and leaves yours alone.
 - Scroll fades show in `@fab-js/react` without Tailwind, and in HTML pages.

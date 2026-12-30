@@ -1,0 +1,113 @@
+---
+title: "Data Table rows and parts"
+description: "Draw one row, menu, footer or message your way, and lay the table out from its parts."
+---
+
+<ComponentPreview
+  name="data-table-composed"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+A table made of its own parts, and the same one as `<DataTable data columns paginate />` draws. Each part finds its table by itself inside `DataTable`, or takes `table` when it stands elsewhere on the page.
+
+## Rows
+
+`renderRow` returns one row. Keep the function outside the component or in a `useCallback`: a new one draws every row in view again.
+
+```tsx
+const renderRow = ({ row }: DataTableRowState<Asset>) =>
+  row.original.progress === undefined ? (
+    <DataTableRow>
+      <DataTableRowCells />
+    </DataTableRow>
+  ) : (
+    <DataTableRow>
+      <DataTableRowSpan>
+        <UploadProgress upload={row.original} />
+      </DataTableRowSpan>
+    </DataTableRow>
+  )
+```
+
+`DataTableRowCells` are the row's cells, and `DataTableRowSpan` is one cell across them all that stays in view when the table scrolls sideways. `DataTableRow` keeps the selection, the menu, the press and the keys. The table reads each row's height, so they can differ.
+
+For rows that are all taller, set the height once instead, and nothing needs reading:
+
+```tsx
+<DataTable
+  data={assets}
+  columns={columns}
+  className="[--data-table-row-height:4rem]"
+/>
+```
+
+Inside a row or a cell, `useDataTableRow<Asset>()` gives the row:
+
+| Field        | Description                                 |
+| ------------ | ------------------------------------------- |
+| `row`        | The TanStack row; your record is `original` |
+| `number`     | Its number from 1, across pages             |
+| `isSelected` | It's picked                                 |
+| `isOpen`     | It's the `openId`                           |
+| `group`      | The group it's in                           |
+
+## Menus, footer and messages
+
+Each render function takes the place of what the table draws there. Return our parts, yours, or both:
+
+| Prop               | Draws                | Our parts                                                                                                                                                             |
+| ------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `renderColumnMenu` | A column's menu      | `DataTableColumnMenuTitle`, `DataTableColumnMenuSort`, `DataTableColumnMenuFilter`, `DataTableColumnMenuActions`                                                      |
+| `renderSettings`   | The settings         | `DataTableSettingsDensity`, `DataTableSettingsLayout`, `DataTableSettingsGrouping`, `DataTableSettingsColumns`, `DataTableSettingsActions`, `DataTableSettingsSwitch` |
+| `renderGroup`      | A group's header     | `DataTableGroupRow`                                                                                                                                                   |
+| `renderFooter`     | The footer's rows    | `DataTableFooterRow`                                                                                                                                                  |
+| `empty`, `error`   | In place of the rows | `DataTableEmptyState`, `DataTableErrorState`                                                                                                                          |
+
+A switch of your own among the table's:
+
+```tsx
+<DataTable
+  data={deals}
+  columns={columns}
+  renderSettings={() => (
+    <>
+      <DataTableSettingsDensity />
+      <DataTableSettingsLayout>
+        <DataTableSettingsSwitch
+          checked={isCompactNames}
+          onCheckedChange={setIsCompactNames}
+        >
+          Short names
+        </DataTableSettingsSwitch>
+      </DataTableSettingsLayout>
+      <DataTableSettingsColumns />
+    </>
+  )}
+/>
+```
+
+## Settings in your toolbar
+
+`settings: false` takes the button and its column out of the table. `DataTableSettings` opens the same settings from wherever you put it, and its children replace what they hold:
+
+```tsx
+<DataTable data={deals} columns={columns} settings={false}>
+  <DataTableToolbar>
+    <DataTableSearch />
+    <DataTableSettings render={<Button variant="outline" size="icon" />} />
+  </DataTableToolbar>
+  <DataTableContent />
+</DataTable>
+```
+
+## Parts of your own
+
+`useDataTableContext<Deal>()` reads the table around a part of yours, with its state, every TanStack method and [the commands](/docs/advanced/data-table/commands):
+
+```tsx
+function DealCount() {
+  const table = useDataTableContext<Deal>()
+  return <span>{table.getRowCount()} deals</span>
+}
+```

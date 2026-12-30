@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   clampPropertyLabelWidth,
+  comparePropertySort,
   comparePropertyValues,
   formatDuration,
   formatPropertyDate,
@@ -803,4 +804,71 @@ it("reuses one time formatter per hour cycle across dates and ranges", async () 
   } finally {
     spy.mockRestore()
   }
+})
+
+describe("sorting with empty values", () => {
+  const due: PropertyDefinition = { id: "due", name: "Due", type: "date" }
+  const sort = (
+    direction: "asc" | "desc",
+    emptyValues?: "first" | "last",
+    property = due,
+    values: readonly unknown[] = [null, "2026-12-30", "", "2026-12-29"]
+  ) =>
+    [...values]
+      .sort((left, right) =>
+        comparePropertySort(property, left, right, direction, { emptyValues })
+      )
+      .map((value) => value || "-")
+
+  it("keeps them last both ways, or first when asked", () => {
+    expect(sort("asc")).toEqual(["2026-12-29", "2026-12-30", "-", "-"])
+    expect(sort("desc")).toEqual(["2026-12-30", "2026-12-29", "-", "-"])
+    expect(sort("asc", "first")).toEqual(["-", "-", "2026-12-29", "2026-12-30"])
+    expect(sort("desc", "first")).toEqual([
+      "-",
+      "-",
+      "2026-12-30",
+      "2026-12-29",
+    ])
+  })
+
+  it("counts progress without a total as empty", () => {
+    const tasks: PropertyDefinition = { id: "t", name: "T", type: "progress" }
+    const half = { done: 1, total: 2 }
+    const none = { done: 0, total: 0 }
+    expect(sort("asc", undefined, tasks, [none, half])).toEqual([half, none])
+    expect(sort("desc", undefined, tasks, [none, half])).toEqual([half, none])
+  })
+})
+
+describe("filtering an app's own choice type", () => {
+  const types = createPropertyTypes([
+    { type: "severity", name: "Severity", hasOptions: true },
+  ])
+  const severity: PropertyDefinition = {
+    id: "severity",
+    name: "Severity",
+    type: "severity",
+    options: [
+      { value: "high", label: "High" },
+      { value: "low", label: "Low" },
+    ],
+  }
+
+  it("filters by its options without naming what it filters as", () => {
+    const filters = toggleOptionFilter(undefined, severity, "high", types)
+    expect(filters).toEqual({
+      match: "all",
+      filters: [{ propertyId: "severity", operator: "anyOf", value: ["high"] }],
+    })
+    const matches = (value: string) =>
+      matchesPropertyFilters(
+        filters ?? { match: "all", filters: [] },
+        new Map([[severity.id, severity]]),
+        () => value,
+        types
+      )
+    expect(matches("high")).toBe(true)
+    expect(matches("low")).toBe(false)
+  })
 })

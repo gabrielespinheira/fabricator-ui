@@ -9,6 +9,8 @@ import {
   describeChange,
   formatTicketTime,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
+import { type PropertyFormat } from "@/registry/bases/__base__/lib/property-labels"
 import {
   InputGroup,
   InputGroupAddon,
@@ -32,11 +34,12 @@ function getPerson(id: string) {
 
 function describe(
   entry: Exclude<BoardActivity, { kind: "comment" }>,
-  properties: readonly PropertyDefinition[]
+  properties: readonly PropertyDefinition[],
+  format: PropertyFormat
 ) {
   return entry.kind === "created"
     ? "created this ticket"
-    : describeChange(entry, properties)
+    : describeChange(entry, properties, format)
 }
 
 /** What was said and what changed, oldest first. */
@@ -49,6 +52,7 @@ export function BoardActivityList({
   properties: readonly PropertyDefinition[]
   now: number
 }) {
+  const format = usePropertyFormat()
   return (
     <RecordViewSection title="Activity">
       <ol className="flex flex-col gap-(--density-16)">
@@ -59,7 +63,7 @@ export function BoardActivityList({
               dateTime={new Date(entry.at).toISOString()}
               className="text-(length:--type-sm-size) leading-(--type-sm-leading) whitespace-nowrap text-muted-foreground"
             >
-              {formatTicketTime(entry.at, now)}
+              {formatTicketTime(entry.at, now, format.locale)}
             </time>
           )
           return (
@@ -81,7 +85,7 @@ export function BoardActivityList({
               ) : (
                 <p className="min-w-0 flex-1 pt-0.5 leading-normal text-muted-foreground">
                   <span className="text-foreground">{person.label}</span>{" "}
-                  {describe(entry, properties)} {time}
+                  {describe(entry, properties, format)} {time}
                 </p>
               )}
             </li>

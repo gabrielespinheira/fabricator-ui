@@ -29,6 +29,8 @@ import Animated, {
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import {
   getToastStack,
   TOAST_GAP,
@@ -39,6 +41,7 @@ import {
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   getStackSizes,
@@ -50,7 +53,6 @@ import {
   type ToastStore,
 } from "@/registry/native/lib/toast-store"
 import { Button } from "@/registry/native/ui/button"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // Base UI's toast parts over the same manager API. On a phone the stack sits at
@@ -125,14 +127,14 @@ function ToastPortal({
   ...props
 }: React.ComponentProps<typeof View>) {
   const manager = useToastStore()
-  const density = useDensity()
+  const scope = usePortalScope()
   const name = React.useId()
   // The host lists its portals by position: without a key, a dialog closing under
   // this one would remount every toast, and each would chime again.
   return (
     <Portal name={name}>
       <ToastManagerContext key={name} value={manager}>
-        <DensityScope density={density}>
+        <PortalScope {...scope}>
           <View
             data-slot="toast-portal"
             pointerEvents="box-none"
@@ -141,7 +143,7 @@ function ToastPortal({
           >
             {children}
           </View>
-        </DensityScope>
+        </PortalScope>
       </ToastManagerContext>
     </Portal>
   )
@@ -225,6 +227,7 @@ function ToastViewport({
     return () => manager.resume()
   }, [isOpened, manager])
 
+  const labels = useLabels(CONTROL_LABELS)
   const isExpanded = expanded || isOpened
   const stack = React.useMemo(() => {
     const placements = getToastStack(getStackSizes(toasts), {
@@ -270,7 +273,7 @@ function ToastViewport({
     <ToastStackContext value={stack}>
       <View
         data-slot="toast-viewport"
-        accessibilityLabel="Notifications"
+        accessibilityLabel={labels.notifications}
         pointerEvents="box-none"
         className={cn(
           "top-safe-offset-2 absolute inset-x-4 z-50 sm:right-4 sm:left-auto sm:w-full sm:max-w-sm",
@@ -690,6 +693,7 @@ function ToastClose({
   const manager = useToastStore()
   const id = React.use(ToastContext)?.item.id
   const { isBehind, style } = useBehindFade()
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <Animated.View
       pointerEvents={isBehind ? "none" : "box-none"}
@@ -700,7 +704,7 @@ function ToastClose({
         { render },
         {
           "data-slot": "toast-close",
-          accessibilityLabel: "Close toast",
+          accessibilityLabel: labels.closeToast,
           className: cn("cn-toast-close shrink-0", className),
           onPress: (event: Parameters<NonNullable<typeof onPress>>[0]) => {
             manager.close(id)

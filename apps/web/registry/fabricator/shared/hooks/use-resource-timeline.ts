@@ -8,6 +8,14 @@
 import * as React from "react"
 
 import {
+  createNextDraft,
+  type EventCommands,
+  type EventDragItem,
+  useEventCommands,
+} from "@/registry/bases/__base__/hooks/use-event-commands"
+import {
+  createItemDraft,
+  type EventEditingOptions,
   type EventStore,
   useControllable,
   useEventEditing,
@@ -17,6 +25,12 @@ import {
   useLatest,
   useStoreEvents,
 } from "@/registry/bases/__base__/hooks/use-event-store"
+import {
+  EVENT_CALENDAR_LABELS,
+  type EventCalendarLabels,
+  RESOURCE_TIMELINE_LABELS,
+  type ResourceTimelineLabels,
+} from "@/registry/bases/__base__/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   type EventCalendarBusinessHours,
@@ -32,6 +46,7 @@ import {
   shiftViewDate,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import { queryEventIndex } from "@/registry/bases/__base__/lib/event-calendar-recurrence"
+import { useLabels, useLocale } from "@/registry/bases/__base__/lib/locale"
 import {
   buildResourceTree,
   createTimelineLayoutCache,
@@ -53,6 +68,8 @@ type ResourceTimelineColumn<TData = unknown> = {
   header: string
   /** The cell's text; the first column also carries the tree. */
   value: (resource: TimelineResource<TData>) => string | number
+  /** Draws the cell instead of its text; the row keeps its place and tree. */
+  render?: (resource: TimelineResource<TData>) => React.ReactNode
   /** In pixels; 160 for the first column and 96 for the rest when unset. */
   width?: number
 }
@@ -67,70 +84,78 @@ type ResourceTimelineDropDetails<TData, TResource> = {
   end: Date
 }
 
-type UseResourceTimelineOptions<
-  TData = unknown,
-  TResource = unknown,
-> = UseEventStoreOptions<TData> & {
-  /** The rows. Leave it `undefined` while they load. */
-  resources?: readonly TimelineResource<TResource>[]
-  /**
-   * Events shared with an Event Calendar, from `useEventStore`. It replaces
-   * the list, loader, calendars, change handler and time zone given here.
-   */
-  store?: EventStore<TData>
-  /** The columns beside the time: one with each resource's title by default. */
-  columns?: ResourceTimelineColumn<TResource>[]
-  /** Gathers resources under header rows, in the order first seen. */
-  groupBy?: (resource: TimelineResource<TResource>) => string
-  /** Keys of closed rows: a resource's id, or `group:<name>`. */
-  collapsed?: string[]
-  defaultCollapsed?: string[]
-  onCollapsedChange?: (collapsed: string[]) => void
-  view?: TimelineView
-  defaultView?: TimelineView
-  onViewChange?: (view: TimelineView) => void
-  views?: TimelineView[]
-  date?: Date
-  defaultDate?: Date
-  onDateChange?: (date: Date) => void
-  onRangeChange?: (details: {
-    start: Date
-    end: Date
-    view: TimelineView
-  }) => void
-  settings?: Partial<EventCalendarSettings>
-  defaultSettings?: Partial<EventCalendarSettings>
-  onSettingsChange?: (settings: EventCalendarSettings) => void
-  /** A BCP 47 tag; "en-US" when unset, so server and client agree. */
-  locale?: string
-  /** Shades time outside working hours: `true` for Monday to Friday, 9 to 5. */
-  businessHours?: EventCalendarBusinessHours | boolean
-  /** The hours of the day to show: `{ start: 7, end: 20 }`. */
-  visibleHours?: { start: number; end: number }
-  /** Slot width against the default: 2 is twice as wide. */
-  zoom?: number
-  defaultZoom?: number
-  onZoomChange?: (zoom: number) => void
-  /** Lanes a row grows to before the rest fold into "+2 more". */
-  maxLanes?: number
-  /** Whether events may share time on a row. */
-  allowOverlap?: boolean
-  /**
-   * The app's own rule for a new, moved or edited event: `false` refuses it,
-   * and a string refuses it with that reason.
-   */
-  canDrop?: (
-    details: ResourceTimelineDropDetails<TData, TResource>
-  ) => boolean | string
-  /** What colours an event that has no colour of its own. */
-  colorBy?: "calendar" | "resource"
-  /** Adds a first row for events that no listed resource holds. */
-  unassigned?: boolean
-  /** What a row is called in the form: "Room". */
-  resourceLabel?: string
-  /** Return `false` to handle opening an event yourself. */
-  onEventOpen?: (event: CalendarEvent<TData>) => boolean | void
-}
+type UseResourceTimelineOptions<TData = unknown, TResource = unknown> = Omit<
+  UseEventStoreOptions<TData>,
+  "labels"
+> &
+  EventEditingOptions<TData> & {
+    /** Other words for the timeline and the parts it shares with the calendar. */
+    labels?: Partial<EventCalendarLabels & ResourceTimelineLabels>
+    /**
+     * What people can do. By id: `false` turns a command off, an object changes
+     * part of it, and a new id adds one. A function gets the whole list.
+     */
+    commands?: EventCommands<TData>
+    /** The rows. Leave it `undefined` while they load. */
+    resources?: readonly TimelineResource<TResource>[]
+    /**
+     * Events shared with an Event Calendar, from `useEventStore`. It replaces
+     * the list, loader, calendars, change handler and time zone given here.
+     */
+    store?: EventStore<TData>
+    /** The columns beside the time: one with each resource's title by default. */
+    columns?: ResourceTimelineColumn<TResource>[]
+    /** Gathers resources under header rows, in the order first seen. */
+    groupBy?: (resource: TimelineResource<TResource>) => string
+    /** Keys of closed rows: a resource's id, or `group:<name>`. */
+    collapsed?: string[]
+    defaultCollapsed?: string[]
+    onCollapsedChange?: (collapsed: string[]) => void
+    view?: TimelineView
+    defaultView?: TimelineView
+    onViewChange?: (view: TimelineView) => void
+    views?: TimelineView[]
+    date?: Date
+    defaultDate?: Date
+    onDateChange?: (date: Date) => void
+    onRangeChange?: (details: {
+      start: Date
+      end: Date
+      view: TimelineView
+    }) => void
+    settings?: Partial<EventCalendarSettings>
+    defaultSettings?: Partial<EventCalendarSettings>
+    onSettingsChange?: (settings: EventCalendarSettings) => void
+    /** A BCP 47 tag; the root's when unset, or "en-US". */
+    locale?: string
+    /** Shades time outside working hours: `true` for Monday to Friday, 9 to 5. */
+    businessHours?: EventCalendarBusinessHours | boolean
+    /** The hours of the day to show: `{ start: 7, end: 20 }`. */
+    visibleHours?: { start: number; end: number }
+    /** Slot width against the default: 2 is twice as wide. */
+    zoom?: number
+    defaultZoom?: number
+    onZoomChange?: (zoom: number) => void
+    /** Lanes a row grows to before the rest fold into "+2 more". */
+    maxLanes?: number
+    /** Whether events may share time on a row. */
+    allowOverlap?: boolean
+    /**
+     * The app's own rule for a new, moved or edited event: `false` refuses it,
+     * and a string refuses it with that reason.
+     */
+    canDrop?: (
+      details: ResourceTimelineDropDetails<TData, TResource>
+    ) => boolean | string
+    /** What colours an event that has no colour of its own. */
+    colorBy?: "calendar" | "resource"
+    /** Adds a first row for events that no listed resource holds. */
+    unassigned?: boolean
+    /** What a row is called in the form: "Room". */
+    resourceLabel?: string
+    /** Return `false` to handle opening an event yourself. */
+    onEventOpen?: (event: CalendarEvent<TData>) => boolean | void
+  }
 
 const ALL_VIEWS: TimelineView[] = ["day", "week", "month"]
 const NO_RESOURCES: readonly TimelineResource<never>[] = []
@@ -151,14 +176,20 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
   const {
     groupBy,
     views = ALL_VIEWS,
-    locale = "en-US",
     maxLanes = DEFAULT_MAX_LANES,
     allowOverlap = true,
     colorBy = "calendar",
     unassigned = false,
-    resourceLabel = "Resource",
     canDrop,
   } = options
+  const locale = useLocale(options.locale)
+  const eventLabels = useLabels(EVENT_CALENDAR_LABELS, options.labels)
+  const timelineLabels = useLabels(RESOURCE_TIMELINE_LABELS, options.labels)
+  const labels = React.useMemo(
+    () => ({ ...eventLabels, ...timelineLabels }),
+    [eventLabels, timelineLabels]
+  )
+  const resourceLabel = options.resourceLabel ?? labels.resource
   const resources = options.resources ?? NO_RESOURCES
   const ownStore = useEventStore<TData>(options.store ? undefined : options)
   const store = options.store ?? ownStore
@@ -276,9 +307,14 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
     () => buildResourceTree(resources, groupBy),
     [groupBy, resources]
   )
+  const unassignedLabel = labels.unassigned
   const rows = React.useMemo(
-    () => getResourceRows(tree, { collapsed: new Set(collapsed), unassigned }),
-    [collapsed, tree, unassigned]
+    () =>
+      getResourceRows(tree, {
+        collapsed: new Set(collapsed),
+        unassigned: unassigned ? unassignedLabel : false,
+      }),
+    [collapsed, tree, unassigned, unassignedLabel]
   )
   const toggleRow = React.useCallback(
     (key: string) =>
@@ -348,7 +384,7 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
       for (const id of event.resourceIds ?? NO_KEYS) {
         const resource = tree.byId.get(id)?.resource
         if (!resource) continue
-        if (resource.editable === false) return `${resource.title} is read-only`
+        if (resource.editable === false) return labels.readOnly(resource.title)
         if (!(resource.allowOverlap ?? allowOverlap)) {
           // The index answers for any date, so a form that moves an event to
           // another month is held to the same rule as a drag.
@@ -360,9 +396,7 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
             id,
             timeZone
           )
-          if (taken) {
-            return `${resource.title} is taken by ${taken.title || "another event"}`
-          }
+          if (taken) return labels.taken(resource.title, taken.title)
         }
         const answer = canDropRef.current?.({
           event,
@@ -372,32 +406,37 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
           end,
         })
         if (typeof answer === "string") return answer
-        if (answer === false) return `${resource.title} can't take this event`
+        if (answer === false) return labels.refused(resource.title)
       }
       return undefined
     },
-    [allowOverlap, canDropRef, store.eventIndex, timeZone, tree]
+    [allowOverlap, canDropRef, labels, store.eventIndex, timeZone, tree]
   )
 
   const [refusal, setRefusal] = React.useState<{ id: number; reason: string }>()
+  const { notify } = store
+  /** Says why nothing changed, in the same place as every other message. */
   const refuse = React.useCallback(
-    (reason: string) =>
-      setRefusal((current) => ({ id: (current?.id ?? 0) + 1, reason })),
-    []
+    (reason: string) => {
+      setRefusal((current) => ({ id: (current?.id ?? 0) + 1, reason }))
+      notify({ status: "blocked", message: reason })
+    },
+    [notify]
   )
 
   // --- Changes --------------------------------------------------------------
 
-  const editing = useEventEditing(store, options.onEventOpen)
-  const { startCreate: openDraft } = editing
+  const editing = useEventEditing(store, options.onEventOpen, options)
+  const { startCreate: openDraft, setGrabbed } = editing
   const firstResourceId = resources.find((item) => item.editable !== false)?.id
   const startCreate = React.useCallback(
-    (draft: CalendarEvent<TData>) => {
+    (draft: CalendarEvent<TData>, details?: { isFull?: boolean }) => {
       // The Create button and `c` name no row; the first one is a start.
       openDraft(
         draft.resourceIds || firstResourceId === undefined
           ? draft
-          : { ...draft, resourceIds: [firstResourceId] }
+          : { ...draft, resourceIds: [firstResourceId] },
+        details
       )
     },
     [firstResourceId, openDraft]
@@ -416,7 +455,20 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
     [options.businessHours]
   )
 
-  return {
+  /** Picks up something from outside, to place with keys or a tap. */
+  const placeItem = (item: EventDragItem<TData>) => {
+    if (!isEditable) return
+    const resourceId = item.event?.resourceIds?.[0] ?? firstResourceId ?? null
+    const event = createItemDraft(item, {
+      start: new Date(createNextDraft(controller).start),
+      allDay: item.allDay ?? (axis.unit === "day" && !item.minutes),
+      resourceId,
+      calendar: controller,
+    })
+    setGrabbed({ kind: "place", event, preview: event, item, resourceId })
+  }
+
+  const base = {
     // Configuration
     store,
     calendars: store.calendars,
@@ -425,6 +477,7 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
     days: 1,
     timeZone,
     locale,
+    labels,
     settings,
     setSettings,
     businessHours,
@@ -479,11 +532,26 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
     canUndo: store.canUndo,
     canRedo: store.canRedo,
     notice: store.notice,
+    notices: store.notices,
+    dismissNotice: store.dismissNotice,
     claimNotice: store.claimNotice,
+    /** One key per event, the same before and after the server names it. */
+    getEventKey: store.getEventKey,
     ...editing,
     startCreate,
     duplicateEvent,
+    placeItem,
   }
+  // Enter opens an event here, and on free time it makes one.
+  const commandLabels = React.useMemo(
+    () => ({ ...labels, openFocused: labels.openOrCreate }),
+    [labels]
+  )
+  const controller = useEventCommands<TData, typeof base>(base, {
+    labels: commandLabels,
+    commands: options.commands,
+  })
+  return controller
 }
 
 type ResourceTimelineController<

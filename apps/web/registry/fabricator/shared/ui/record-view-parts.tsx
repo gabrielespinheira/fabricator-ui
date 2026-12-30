@@ -1,203 +1,112 @@
 "use client"
 
-// What a record view holds whatever it opens in: a bar that says where it
-// lives and leaves it, a title edited where it is read, and the content.
+// What a record view is made of, whatever it opens in: the root that holds the
+// record, a bar that says where it lives and leaves it, a title edited where
+// it is read, the content, and what shows while there is none.
 import * as React from "react"
 import { cn } from "cn"
 
-import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
+  type RecordViewController,
+  RecordViewProvider,
+  useOptionalRecordView,
+  useRecordView,
+  useRecordViewContext,
+  type UseRecordViewOptions,
+} from "@/registry/bases/__base__/hooks/use-record-view"
+import { LocaleProvider, translate } from "@/registry/bases/__base__/lib/locale"
+import { RECORD_VIEW_LABELS } from "@/registry/bases/__base__/lib/record-view-labels"
+import {
+  clampRecordViewWidth,
+  getRecordViewWidthLimits,
+  RECORD_VIEW_WIDTH,
   type RecordViewMode,
-  type RecordViewProps,
+  type RecordViewProps as RecordViewBaseProps,
+  stepRecordViewWidth,
 } from "@/registry/bases/__base__/lib/record-view-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  RecordViewActions,
+  RecordViewCommandButton,
+  RecordViewHeader,
+  RecordViewHeaderContext,
+  type RecordViewHeaderProps,
+  RecordViewModeIcon,
+  RecordViewModeMenu,
+} from "@/registry/bases/__base__/ui/record-view-header"
+import {
+  RecordViewTitle,
+  type RecordViewTitleProps,
+  useRecordViewLabels,
+} from "@/registry/bases/__base__/ui/record-view-title"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
-import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-const modeIcons: Record<RecordViewMode, React.ReactNode> = {
-  side: (
-    <IconPlaceholder
-      lucide="PanelLeftIcon"
-      tabler="IconLayoutSidebar"
-      hugeicons="SidebarLeftIcon"
-      phosphor="SidebarIcon"
-      remixicon="RiSideBarLine"
-      className="rotate-180"
-    />
-  ),
-  center: (
-    <IconPlaceholder
-      lucide="SquareIcon"
-      tabler="IconPlayerStopFilled"
-      hugeicons="StopIcon"
-      phosphor="StopIcon"
-      remixicon="RiStopFill"
-    />
-  ),
-  page: (
-    <IconPlaceholder
-      lucide="MaximizeIcon"
-      tabler="IconMaximize"
-      hugeicons="ArrowExpandIcon"
-      phosphor="CornersOutIcon"
-      remixicon="RiFullscreenLine"
-    />
-  ),
+// MARK: The root
+
+/** What the view is given, beside what it shows. */
+type RecordViewOptions = UseRecordViewOptions & {
+  /** A BCP 47 tag for the dates and numbers inside, over the root's. */
+  locale?: string
 }
 
-/** The drawing of a mode, for its menu. */
-function RecordViewModeIcon({ mode }: { mode: RecordViewMode }) {
-  return modeIcons[mode]
-}
+type RecordViewProps = RecordViewBaseProps & RecordViewOptions
 
-function RecordViewHeader({
-  context,
-  description,
-  actions,
-  modeMenu,
-  isReadOnly,
-  onCopyLink,
-  onOpenChange,
-}: Pick<
-  RecordViewProps,
-  | "context"
-  | "description"
-  | "actions"
-  | "isReadOnly"
-  | "onCopyLink"
-  | "onOpenChange"
-> & {
-  /** The base's own menu of modes. */
-  modeMenu?: React.ReactNode
-}) {
-  return (
-    <header
-      data-slot="record-view-header"
-      className="cn-record-view-header flex shrink-0 items-center"
-    >
-      <div
-        data-slot="record-view-context"
-        className="cn-record-view-context flex min-w-0 flex-1 items-center"
-      >
-        {context ?? <span className="truncate">{description}</span>}
-        {isReadOnly && (
-          <span role="status" className="cn-record-view-badge shrink-0">
-            Read only
-          </span>
-        )}
-      </div>
-      <div
-        data-slot="record-view-actions"
-        className="cn-record-view-actions flex shrink-0 items-center"
-      >
-        {onCopyLink && <RecordViewCopyLink onCopyLink={onCopyLink} />}
-        {modeMenu}
-        {actions}
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label="Close record"
-          onClick={() => onOpenChange(false)}
-        >
-          <IconPlaceholder
-            lucide="XIcon"
-            tabler="IconX"
-            hugeicons="Cancel01Icon"
-            phosphor="XIcon"
-            remixicon="RiCloseLine"
-          />
-        </Button>
-      </div>
-    </header>
+type RecordViewRootProps = { children?: React.ReactNode } & (
+  | ({ view?: undefined } & RecordViewOptions)
+  /** A view from `useRecordView`, for what's outside the root. */
+  | ({ view: RecordViewController } & {
+      [Key in keyof RecordViewOptions]?: undefined
+    })
+)
+
+/** Holds a record and everything people can do to its view. Draws nothing. */
+function RecordViewRoot(props: RecordViewRootProps) {
+  return props.view ? (
+    <RecordViewProvider view={props.view}>{props.children}</RecordViewProvider>
+  ) : (
+    <OwnRecordViewRoot {...props} />
   )
 }
 
-function RecordViewCopyLink({ onCopyLink }: { onCopyLink: () => void }) {
-  const [isCopied, setIsCopied] = React.useState(false)
-  React.useEffect(() => {
-    if (!isCopied) return
-    const timer = setTimeout(() => setIsCopied(false), 1600)
-    return () => clearTimeout(timer)
-  }, [isCopied])
-  return (
-    <Button
-      size="icon-sm"
-      variant="ghost"
-      aria-label={isCopied ? "Link copied" : "Copy link"}
-      onClick={() => {
-        onCopyLink()
-        setIsCopied(true)
-      }}
+function OwnRecordViewRoot({
+  locale,
+  children,
+  ...options
+}: Extract<RecordViewRootProps, { view?: undefined }>) {
+  const view = useRecordView(options)
+  const content = (
+    <RecordViewProvider view={view}>{children}</RecordViewProvider>
+  )
+  const { labels } = options
+  return locale || labels ? (
+    <LocaleProvider
+      locale={locale}
+      labels={labels && [translate(RECORD_VIEW_LABELS, labels)]}
     >
-      {isCopied ? (
-        <IconPlaceholder
-          lucide="CheckIcon"
-          tabler="IconCheck"
-          hugeicons="Tick02Icon"
-          phosphor="CheckIcon"
-          remixicon="RiCheckLine"
-        />
-      ) : (
-        <IconPlaceholder
-          lucide="LinkIcon"
-          tabler="IconLink"
-          hugeicons="LinkIcon"
-          phosphor="LinkIcon"
-          remixicon="RiLinksLine"
-        />
-      )}
-    </Button>
+      {content}
+    </LocaleProvider>
+  ) : (
+    content
   )
 }
 
-/** The record's name. Editable, it saves on Enter or on leaving the field. */
-function RecordViewTitle({
-  title,
-  onTitleChange,
+// MARK: The layout
+
+/** Fills the surface with a bar, what scrolls and a footer. */
+function RecordViewLayout({
   className,
-}: Pick<RecordViewProps, "title" | "onTitleChange"> & { className?: string }) {
-  const isCancelled = React.useRef(false)
-  if (!onTitleChange)
-    return (
-      <p
-        aria-hidden="true"
-        data-slot="record-view-title"
-        className={cn("cn-record-view-title", className)}
-      >
-        {title}
-      </p>
-    )
+  ...props
+}: React.ComponentProps<"div">) {
+  const { mode } = useRecordViewContext()
   return (
-    <textarea
-      key={title}
-      rows={1}
-      aria-label="Title"
-      data-slot="record-view-title"
-      data-escape="undo"
-      defaultValue={title}
+    <div
+      data-slot="record-view"
+      data-mode={mode}
       className={cn(
-        "cn-record-view-title field-sizing-content w-full resize-none outline-none",
+        "cn-record-view-layout flex min-h-0 flex-1 flex-col",
         className
       )}
-      onKeyDown={(event) => {
-        if (isImeComposing(event.nativeEvent)) return
-        if (event.key === "Enter") {
-          event.preventDefault()
-          event.currentTarget.blur()
-        }
-        if (event.key === "Escape") {
-          event.stopPropagation()
-          isCancelled.current = true
-          event.currentTarget.value = title
-          event.currentTarget.blur()
-        }
-      }}
-      onBlur={(event) => {
-        const next = event.target.value.trim()
-        if (!isCancelled.current && next && next !== title) onTitleChange(next)
-        else event.target.value = title
-        isCancelled.current = false
-      }}
+      {...props}
     />
   )
 }
@@ -210,6 +119,74 @@ function RecordViewBody({ className, ...props }: React.ComponentProps<"div">) {
         "cn-record-view-body @container/record-view min-h-0 flex-1 overflow-y-auto",
         className
       )}
+      {...props}
+    />
+  )
+}
+
+/**
+ * The picture's place across the top. It holds it while the record loads, and
+ * leaves nothing behind when there's no record.
+ */
+function RecordViewCoverArea({ children }: { children?: React.ReactNode }) {
+  const { status } = useRecordViewContext()
+  if (!children) return null
+  if (status === "loading")
+    return <Skeleton className="cn-record-view-cover shrink-0 rounded-none" />
+  return status === "ready" ? children : null
+}
+
+/** The column that scrolls, at a measure that stays readable on a page. */
+function RecordViewContent({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="record-view-content"
+      className={cn("cn-record-view-content", className)}
+      {...props}
+    />
+  )
+}
+
+/** The aside and the main content: two columns where there's room, else one. */
+function RecordViewColumns({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="record-view-columns"
+      className={cn("cn-record-view-columns", className)}
+      {...props}
+    />
+  )
+}
+
+/** The record's properties. Nothing without any. */
+function RecordViewAside({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  if (!children) return null
+  return (
+    <div
+      data-slot="record-view-aside"
+      className={cn("cn-record-view-aside", className)}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+}
+
+function RecordViewMain({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="record-view-main"
+      className={cn("cn-record-view-main flex min-w-0 flex-col", className)}
       {...props}
     />
   )
@@ -273,10 +250,12 @@ function RecordViewSection({
   )
 }
 
+/** What stays under the scroll. Nothing without content. */
 function RecordViewFooter({
   className,
   ...props
 }: React.ComponentProps<"footer">) {
+  if (!props.children) return null
   return (
     <footer
       data-slot="record-view-footer"
@@ -289,130 +268,382 @@ function RecordViewFooter({
   )
 }
 
-function RecordViewState({
-  state = "ready",
-  onRetry,
-  children,
-}: Pick<RecordViewProps, "state" | "onRetry" | "children">) {
-  if (state === "loading")
-    return (
-      <div
-        role="status"
-        aria-label="Loading record"
-        data-slot="record-view-loading"
-        className="cn-record-view-state flex flex-col"
-      >
-        {[0, 1, 2, 3, 4].map((row) => (
-          <div key={row} className="cn-record-view-skeleton flex items-center">
-            <Skeleton className="cn-record-view-skeleton-label" />
-            <Skeleton className="cn-record-view-skeleton-value" />
-          </div>
-        ))}
-        <Skeleton className="cn-record-view-skeleton-block" />
-      </div>
-    )
-  if (state === "missing")
-    return (
-      <div
-        data-slot="record-view-missing"
-        className="cn-record-view-message flex flex-col items-center"
-      >
-        <p role="status" className="cn-record-view-message-title">
-          This record isn’t here
-        </p>
-        <p>It may have been deleted, or you may not have access to it.</p>
-      </div>
-    )
-  if (state === "error")
-    return (
-      <div
-        data-slot="record-view-error"
-        className="cn-record-view-message flex flex-col items-center"
-      >
-        <p role="alert" className="cn-record-view-message-title">
-          Couldn’t load this record
-        </p>
-        <p>Check your connection and try again.</p>
-        {onRetry && (
-          <Button size="sm" variant="outline" onClick={onRetry}>
-            Try again
-          </Button>
-        )}
-      </div>
-    )
-  return children
-}
+// MARK: Without a record
 
-/** Everything inside the surface, the same in all three modes. */
-function RecordViewFrame({
-  mode = "side",
-  modeMenu,
+/** What to say in place of the record, in the middle of the view. */
+function RecordViewMessage({
   title,
-  onTitleChange,
-  cover,
-  aside,
+  isAlert,
+  className,
   children,
-  footer,
-  state = "ready",
-  onRetry,
-  ...header
-}: Omit<RecordViewProps, "open" | "className" | "onModeChange"> & {
-  modeMenu?: React.ReactNode
+  ...props
+}: Omit<React.ComponentProps<"div">, "title"> & {
+  title: React.ReactNode
+  /** Said at once, for something that went wrong. */
+  isAlert?: boolean
 }) {
   return (
     <div
-      data-slot="record-view"
-      data-mode={mode}
-      className="cn-record-view-layout flex min-h-0 flex-1 flex-col"
+      data-slot="record-view-message"
+      className={cn(
+        "cn-record-view-message flex flex-col items-center",
+        className
+      )}
+      {...props}
     >
-      <RecordViewHeader {...header} modeMenu={modeMenu} />
-      <RecordViewBody>
-        {state === "ready" && cover}
-        {state === "loading" && cover && (
-          <Skeleton className="cn-record-view-cover shrink-0 rounded-none" />
-        )}
-        <div className="cn-record-view-content">
-          {state !== "missing" && state !== "error" && (
-            <RecordViewTitle
-              title={title}
-              onTitleChange={header.isReadOnly ? undefined : onTitleChange}
-            />
-          )}
-          <RecordViewState state={state} onRetry={onRetry}>
-            <div className="cn-record-view-columns">
-              {aside && (
-                <div
-                  data-slot="record-view-aside"
-                  className="cn-record-view-aside"
-                >
-                  {aside}
-                </div>
-              )}
-              <div
-                data-slot="record-view-main"
-                className="cn-record-view-main flex min-w-0 flex-col"
-              >
-                {children}
-              </div>
-            </div>
-          </RecordViewState>
-        </div>
-      </RecordViewBody>
-      {footer && <RecordViewFooter>{footer}</RecordViewFooter>}
+      <p
+        role={isAlert ? "alert" : "status"}
+        className="cn-record-view-message-title"
+      >
+        {title}
+      </p>
+      {children}
     </div>
   )
 }
 
+/** The rows of a record that hasn't arrived. */
+function RecordViewLoading({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  const labels = useRecordViewLabels()
+  return (
+    <div
+      role="status"
+      aria-label={labels.loading}
+      data-slot="record-view-loading"
+      className={cn("cn-record-view-state flex flex-col", className)}
+      {...props}
+    >
+      {[0, 1, 2, 3, 4].map((row) => (
+        <div key={row} className="cn-record-view-skeleton flex items-center">
+          <Skeleton className="cn-record-view-skeleton-label" />
+          <Skeleton className="cn-record-view-skeleton-value" />
+        </div>
+      ))}
+      <Skeleton className="cn-record-view-skeleton-block" />
+    </div>
+  )
+}
+
+function RecordViewMissing() {
+  const labels = useRecordViewLabels()
+  return (
+    <RecordViewMessage data-slot="record-view-missing" title={labels.missing}>
+      <p>{labels.missingHint}</p>
+    </RecordViewMessage>
+  )
+}
+
+/** Tries again with `onRetry`: its own, or the view's. */
+function RecordViewError({ onRetry }: { onRetry?: () => void }) {
+  const labels = useRecordViewLabels()
+  const view = useOptionalRecordView()
+  const retry = onRetry ?? view?.retry
+  return (
+    <RecordViewMessage
+      data-slot="record-view-error"
+      title={labels.failed}
+      isAlert
+    >
+      <p>{labels.failedHint}</p>
+      {retry && (
+        <Button size="sm" variant="outline" onClick={() => retry()}>
+          {labels.retry}
+        </Button>
+      )}
+    </RecordViewMessage>
+  )
+}
+
+/** The content, or what stands in for it in the record's state. */
+function RecordViewState({
+  state: ownState,
+  onRetry,
+  loading = <RecordViewLoading />,
+  missing = <RecordViewMissing />,
+  error = <RecordViewError onRetry={onRetry} />,
+  children,
+}: Pick<
+  RecordViewProps,
+  "state" | "onRetry" | "loading" | "missing" | "error" | "children"
+>) {
+  const view = useOptionalRecordView()
+  const state = ownState ?? view?.status ?? "ready"
+  if (state === "loading") return loading
+  if (state === "missing") return missing
+  if (state === "error") return error
+  return children
+}
+
+// MARK: The side panel's edge
+
+const DRAG_WIDTH = "--record-view-drag-width"
+
+function getSurface(handle: HTMLElement) {
+  const surface = handle.closest("[data-slot=record-view-surface]")
+  return surface instanceof HTMLElement ? surface : null
+}
+
+/**
+ * The side panel's inner edge, as a window splitter: it drags, the arrow keys,
+ * Home and End move it, and a double-click goes back to the width it started
+ * with. Only the surface's own width changes while it drags, so nothing inside
+ * draws again until it's let go.
+ */
+function RecordViewResizeHandle({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children" | "ref">) {
+  const view = useRecordViewContext()
+  const { mode, width, minWidth, maxWidth, isResizable, labels } = view
+  const isOn = isResizable && mode === "side"
+  const handle = React.useRef<HTMLDivElement>(null)
+  const drag = React.useRef<{ x: number; from: number; to: number } | null>(
+    null
+  )
+  const [isActive, setIsActive] = React.useState(false)
+  // The width as laid out, inside the window: what ARIA reads.
+  const [shown, setShown] = React.useState({
+    width: RECORD_VIEW_WIDTH.default as number,
+    windowWidth: 0,
+  })
+  React.useLayoutEffect(() => {
+    const surface = handle.current && getSurface(handle.current)
+    if (!isOn || !surface) return
+    const measure = () =>
+      setShown((last) => {
+        const next = {
+          width: surface.offsetWidth,
+          windowWidth: window.innerWidth,
+        }
+        return last.width === next.width &&
+          last.windowWidth === next.windowWidth
+          ? last
+          : next
+      })
+    const observer = new ResizeObserver(measure)
+    observer.observe(surface)
+    window.addEventListener("resize", measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [isOn])
+  if (!isOn) return null
+
+  const getLimits = () =>
+    getRecordViewWidthLimits(window.innerWidth, {
+      min: minWidth,
+      max: maxWidth,
+    })
+  const limits = getRecordViewWidthLimits(shown.windowWidth, {
+    min: minWidth,
+    max: maxWidth,
+  })
+  const isRtl = (element: HTMLElement) =>
+    getComputedStyle(element).direction === "rtl"
+
+  function endDrag(element: HTMLElement, isKept: boolean) {
+    const moved = drag.current
+    drag.current = null
+    setIsActive(false)
+    // In this order both land in one paint, and the panel never jumps.
+    if (isKept && moved && moved.to !== moved.from) view.setWidth(moved.to)
+    getSurface(element)?.style.removeProperty(DRAG_WIDTH)
+  }
+
+  return (
+    <div
+      ref={handle}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={labels.panelWidth}
+      aria-valuenow={shown.width}
+      aria-valuemin={limits.min}
+      aria-valuemax={limits.max}
+      tabIndex={0}
+      data-slot="record-view-resize"
+      data-active={isActive || undefined}
+      className={cn(
+        "cn-record-view-resize absolute inset-y-0 start-0 z-10 hidden touch-none outline-none select-none sm:block",
+        className
+      )}
+      {...props}
+      onPointerDown={(event) => {
+        props.onPointerDown?.(event)
+        if (event.button !== 0 || event.defaultPrevented) return
+        const surface = getSurface(event.currentTarget)
+        if (!surface) return
+        // Keeps the text under a fast drag from being selected.
+        event.preventDefault()
+        event.currentTarget.focus({ preventScroll: true })
+        event.currentTarget.setPointerCapture(event.pointerId)
+        const from = surface.offsetWidth
+        drag.current = { x: event.clientX, from, to: from }
+        setIsActive(true)
+      }}
+      onPointerMove={(event) => {
+        props.onPointerMove?.(event)
+        const start = drag.current
+        const surface = getSurface(event.currentTarget)
+        if (!start || !surface) return
+        const delta = isRtl(surface)
+          ? event.clientX - start.x
+          : start.x - event.clientX
+        start.to = clampRecordViewWidth(start.from + delta, getLimits())
+        surface.style.setProperty(DRAG_WIDTH, `${start.to}px`)
+      }}
+      onPointerUp={(event) => {
+        props.onPointerUp?.(event)
+        endDrag(event.currentTarget, true)
+      }}
+      onPointerCancel={(event) => {
+        props.onPointerCancel?.(event)
+        endDrag(event.currentTarget, false)
+      }}
+      onDoubleClick={(event) => {
+        props.onDoubleClick?.(event)
+        view.resetWidth()
+      }}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event)
+        const surface = getSurface(event.currentTarget)
+        if (event.defaultPrevented || !surface) return
+        const next = stepRecordViewWidth(
+          width ?? surface.offsetWidth,
+          event.key,
+          getLimits(),
+          { isBig: event.shiftKey, isRtl: isRtl(surface) }
+        )
+        if (next === null) return
+        event.preventDefault()
+        view.setWidth(next)
+      }}
+    />
+  )
+}
+
+// MARK: The whole of it
+
+type RecordViewPiecesProps = Pick<
+  RecordViewProps,
+  | "context"
+  | "description"
+  | "actions"
+  | "cover"
+  | "aside"
+  | "children"
+  | "footer"
+  | "loading"
+  | "missing"
+  | "error"
+> & { modeMenu?: React.ReactNode }
+
+/** Every piece in its place, the same in all three modes. */
+function RecordViewPieces({
+  cover,
+  aside,
+  children,
+  footer,
+  loading,
+  missing,
+  error,
+  ...header
+}: RecordViewPiecesProps) {
+  return (
+    <>
+      <RecordViewHeader {...header} />
+      <RecordViewBody>
+        <RecordViewCoverArea>{cover}</RecordViewCoverArea>
+        <RecordViewContent>
+          <RecordViewTitle />
+          <RecordViewState loading={loading} missing={missing} error={error}>
+            <RecordViewColumns>
+              <RecordViewAside>{aside}</RecordViewAside>
+              <RecordViewMain>{children}</RecordViewMain>
+            </RecordViewColumns>
+          </RecordViewState>
+        </RecordViewContent>
+      </RecordViewBody>
+      <RecordViewFooter>{footer}</RecordViewFooter>
+      <RecordViewResizeHandle />
+    </>
+  )
+}
+
+/** A record in a surface of your own: all of it but the dialog. */
+function RecordViewFrame({
+  context,
+  description,
+  actions,
+  modeMenu,
+  cover,
+  aside,
+  children,
+  footer,
+  loading,
+  missing,
+  error,
+  ...options
+}: Omit<RecordViewProps, "open" | "className" | "onModeChange"> & {
+  modeMenu?: React.ReactNode
+}) {
+  return (
+    <RecordViewRoot open {...options}>
+      <RecordViewLayout>
+        <RecordViewPieces
+          context={context}
+          description={description}
+          actions={actions}
+          modeMenu={modeMenu}
+          cover={cover}
+          aside={aside}
+          footer={footer}
+          loading={loading}
+          missing={missing}
+          error={error}
+        >
+          {children}
+        </RecordViewPieces>
+      </RecordViewLayout>
+    </RecordViewRoot>
+  )
+}
+
 export {
+  RecordViewActions,
+  RecordViewAside,
   RecordViewBody,
+  RecordViewColumns,
+  RecordViewCommandButton,
+  RecordViewContent,
   RecordViewCover,
+  RecordViewCoverArea,
+  RecordViewError,
   RecordViewFooter,
   RecordViewFrame,
   RecordViewHeader,
+  RecordViewHeaderContext,
+  RecordViewLayout,
+  RecordViewLoading,
+  RecordViewMain,
+  RecordViewMessage,
+  RecordViewMissing,
   RecordViewModeIcon,
+  RecordViewModeMenu,
+  RecordViewPieces,
+  RecordViewResizeHandle,
+  RecordViewRoot,
   RecordViewSection,
   RecordViewState,
   RecordViewTitle,
+  type RecordViewHeaderProps,
   type RecordViewMode,
+  type RecordViewOptions,
+  type RecordViewPiecesProps,
   type RecordViewProps,
+  type RecordViewRootProps,
+  type RecordViewTitleProps,
 }

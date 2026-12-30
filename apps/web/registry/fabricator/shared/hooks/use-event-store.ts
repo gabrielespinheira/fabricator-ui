@@ -10,6 +10,15 @@
 import * as React from "react"
 
 import {
+  type EventCommandApi,
+  type EventDragItem,
+} from "@/registry/bases/__base__/hooks/use-event-commands"
+import { useNotices } from "@/registry/bases/__base__/hooks/use-notices"
+import {
+  EVENT_CALENDAR_LABELS,
+  type EventCalendarLabels,
+} from "@/registry/bases/__base__/lib/event-calendar-labels"
+import {
   collectChunkEvents,
   type EventCalendarChunks,
   type EventCalendarLoader,
@@ -24,6 +33,7 @@ import {
   type CalendarEvent,
   type CalendarSource,
   createEventChange,
+  createEventDraft,
   DEFAULT_EVENT_CALENDAR_SETTINGS,
   type EventCalendarChange,
   type EventCalendarChangeReason,
@@ -34,7 +44,6 @@ import {
   isEventEditable,
   isEventVisible,
   type RecurrenceScope,
-  toEventCalendarWeekday,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
   applyRecurringDelete,
@@ -44,6 +53,17 @@ import {
   queryEventIndex,
   updateEventIndex,
 } from "@/registry/bases/__base__/lib/event-calendar-recurrence"
+import { getWeekStart, useLabels } from "@/registry/bases/__base__/lib/locale"
+import {
+  type Notice,
+  type NoticeHandler,
+} from "@/registry/bases/__base__/lib/notice-model"
+import {
+  createDeferred,
+  createTemporaryId,
+  readSavedIds,
+  type SaveResult,
+} from "@/registry/bases/__base__/lib/saved-ids"
 
 /** A change, with `apply` for a local list: `setEvents(change.apply)`. */
 type EventCalendarChangeEvent<TData = unknown> = EventCalendarChange<TData> & {
@@ -59,6 +79,9 @@ type EventCalendarNotice<TData = unknown> = {
   action?: { label: string; run: () => void }
 }
 
+/** Anything the calendar tells people: a change saved, failed or refused. */
+type EventNotice<TData = unknown> = Notice<EventCalendarChange<TData>>
+
 type EventCalendarScopePrompt<TData = unknown> = {
   kind: "edit" | "delete"
   event: CalendarEvent<TData>
@@ -70,9 +93,30 @@ type EventCalendarScopePrompt<TData = unknown> = {
 
 /** What the calendar shows beside its grid: details, a form, or nothing. */
 type EventCalendarPanel<TData = unknown> =
-  | { kind: "details"; event: CalendarEvent<TData> }
-  | { kind: "create"; event: CalendarEvent<TData> }
-  | { kind: "edit"; event: CalendarEvent<TData> }
+  | { kind: "details"; event: CalendarEvent<TData>; isFull?: undefined }
+  | {
+      kind: "create"
+      event: CalendarEvent<TData>
+      /** The whole form at once, instead of the short one first. */
+      isFull?: boolean
+    }
+  | { kind: "edit"; event: CalendarEvent<TData>; isFull?: undefined }
+
+/** An event in the hand: picked up with the keyboard, or on its way in. */
+type EventGrab<TData = unknown> = {
+  /** `place` for one that isn't in the calendar yet. */
+  kind: "move" | "place"
+  /** As it was. */
+  event: CalendarEvent<TData>
+  /** Where it is now. */
+  preview: CalendarEvent<TData>
+  /** In a Resource Timeline: the row it left and the one it's on. */
+  from?: string | null
+  resourceId?: string | null
+  item?: EventDragItem<TData>
+  /** Under a pointer that is still down, so the keys aren't asked for. */
+  isPointer?: boolean
+}
 
 type UseEventStoreOptions<TData = unknown> = {
   /** A controlled list. Changes reach it through `onEventChange`. */
@@ -84,9 +128,17 @@ type UseEventStoreOptions<TData = unknown> = {
   /**
    * Every change: created, moved, resized, edited, deleted, undone. Return a
    * Promise to keep the change pending until it lands; a rejection reverts
-   * it. For a local list: `(change) => setEvents(change.apply)`.
+   * it, and `{ ids: { [temporary]: real } }` gives new events the server's
+   * ids. For a local list: `(change) => setEvents(change.apply)`.
    */
   onEventChange?: (change: EventCalendarChangeEvent<TData>) => unknown
+  /**
+   * Every message: saved, failed or refused, with its Undo or Retry. Return
+   * `false` to show it yourself.
+   */
+  onNotice?: NoticeHandler<EventNotice<TData>>
+  /** Other words for the messages; a calendar around it has its own. */
+  labels?: Partial<EventCalendarLabels>
   calendars?: CalendarSource[]
   /** An IANA name; the device's zone when unset. */
   timeZone?: string
@@ -97,39 +149,35 @@ type UseEventStoreOptions<TData = unknown> = {
 
 const EMPTY_CALENDARS: CalendarSource[] = []
 
-const CHANGE_MESSAGES: Record<EventCalendarChangeReason, string> = {
-  create: "Event created",
-  duplicate: "Event duplicated",
-  move: "Event moved",
-  resize: "Event updated",
-  edit: "Event updated",
-  delete: "Event deleted",
-  undo: "Change undone",
-  redo: "Change redone",
-}
-
-const FAILURE_MESSAGES: Record<EventCalendarChangeReason, string> = {
-  create: "Couldn't create the event",
-  duplicate: "Couldn't duplicate the event",
-  move: "Couldn't move the event",
-  resize: "Couldn't change the event",
-  edit: "Couldn't save the event",
-  delete: "Couldn't delete the event",
-  undo: "Couldn't undo the change",
-  redo: "Couldn't redo the change",
+/** The words for a change that landed, and for one that didn't. */
+function getChangeMessages(
+  labels: EventCalendarLabels,
+  reason: EventCalendarChangeReason
+): { done: string; failed: string } {
+  switch (reason) {
+    case "create":
+      return { done: labels.created, failed: labels.createFailed }
+    case "duplicate":
+      return { done: labels.duplicated, failed: labels.duplicateFailed }
+    case "move":
+      return { done: labels.moved, failed: labels.moveFailed }
+    case "resize":
+      return { done: labels.updated, failed: labels.resizeFailed }
+    case "edit":
+      return { done: labels.updated, failed: labels.updateFailed }
+    case "delete":
+      return { done: labels.deleted, failed: labels.deleteFailed }
+    case "undo":
+      return { done: labels.undone, failed: labels.undoFailed }
+    case "redo":
+      return { done: labels.redone, failed: labels.redoFailed }
+  }
 }
 
 /** Loaded months kept before the farthest from the view are dropped. */
 const MAX_CACHED_MONTHS = 24
 
-let idCounter = 0
-
-function createDefaultId() {
-  const uuid = globalThis.crypto?.randomUUID?.()
-  if (uuid) return uuid
-  idCounter += 1
-  return `event-${Date.now().toString(36)}-${idCounter}`
-}
+const createDefaultId = () => createTemporaryId("event")
 
 /** A ref that always holds the latest value, for callbacks kept stable. */
 function useLatest<T>(value: T) {
@@ -160,11 +208,13 @@ function useControllable<T>(
 }
 
 function withApply<TData>(
-  change: EventCalendarChange<TData>
+  change: EventCalendarChange<TData>,
+  ids: EventIds
 ): EventCalendarChangeEvent<TData> {
   return {
     ...change,
-    apply: (events) => applyEventChange(events, change),
+    // The app's list may still name an event by the id it was made with.
+    apply: (events) => applyEventChange(renameEvents(events, ids), change),
   }
 }
 
@@ -175,6 +225,68 @@ function getChangeIds(change: EventCalendarChange) {
     ...change.updated.map((event) => event.id),
     ...change.deleted.map((event) => event.id),
   ]
+}
+
+// --- Ids -----------------------------------------------------------------------
+//
+// A new event shows at once under an id made here. When the save returns the
+// server's, everything that named the first one follows it.
+
+type EventIds = ReadonlyMap<string, string>
+
+const NO_IDS: EventIds = new Map()
+
+/** An event waiting for one that never made it to the server. */
+class EventNotCreatedError extends Error {
+  constructor() {
+    super("The event this change is about couldn't be created.")
+    this.name = "EventNotCreatedError"
+  }
+}
+
+function renameEvent<TData>(
+  event: CalendarEvent<TData>,
+  ids: EventIds
+): CalendarEvent<TData> {
+  const id = ids.get(event.id)
+  const series = event.recurringEventId
+    ? ids.get(event.recurringEventId)
+    : undefined
+  if (id === undefined && series === undefined) return event
+  return {
+    ...event,
+    ...(id === undefined ? {} : { id }),
+    ...(series === undefined ? {} : { recurringEventId: series }),
+  }
+}
+
+/** The same list when it names nothing by a first id. */
+function renameEvents<TData>(
+  events: CalendarEvent<TData>[],
+  ids: EventIds
+): CalendarEvent<TData>[] {
+  if (ids.size === 0) return events
+  const renamed = events.map((event) => renameEvent(event, ids))
+  return renamed.some((event, index) => event !== events[index])
+    ? renamed
+    : events
+}
+
+function renameChange<TData>(
+  change: EventCalendarChange<TData>,
+  ids: EventIds
+): EventCalendarChange<TData> {
+  if (ids.size === 0) return change
+  const rename = (event: CalendarEvent<TData>) => renameEvent(event, ids)
+  return {
+    ...change,
+    event: rename(change.event),
+    ...(change.previous ? { previous: rename(change.previous) } : {}),
+    created: change.created.map(rename),
+    updated: change.updated.map(rename),
+    deleted: change.deleted.map(rename),
+    replaced: change.replaced.map(rename),
+  }
 }
 
 function useEventStore<TData = unknown>(
@@ -189,6 +301,7 @@ function useEventStore<TData = unknown>(
     timeZone,
     createId = createDefaultId,
   } = options
+  const labels = useLabels(EVENT_CALENDAR_LABELS, options.labels)
 
   // --- Calendars ------------------------------------------------------------
 
@@ -333,16 +446,17 @@ function useEventStore<TData = unknown>(
     })
   }, [])
 
+  const [ids, setIds] = React.useState<EventIds>(NO_IDS)
   const baseEvents = React.useMemo(() => {
-    if (controlledEvents) return controlledEvents
+    if (controlledEvents) return renameEvents(controlledEvents, ids)
     if (load) return collectChunkEvents(chunks, loadKeys)
     return localEvents
-  }, [chunks, controlledEvents, load, loadKeys, localEvents])
+  }, [chunks, controlledEvents, ids, load, loadKeys, localEvents])
 
   const [events, addOptimistic] = React.useOptimistic(
     baseEvents,
     (current: CalendarEvent<TData>[], change: EventCalendarChange<TData>) =>
-      applyEventChange(current, change)
+      applyEventChange(current, renameChange(change, ids))
   )
 
   // Indexed once per list, so moving through dates is a binary search, not a
@@ -365,8 +479,10 @@ function useEventStore<TData = unknown>(
   const [pendingIds, setPendingIds] = React.useState<Set<string>>(
     () => new Set()
   )
+  const { notices, notify, dismissNotice, claimNotice } = useNotices<
+    EventNotice<TData>
+  >(options.onNotice)
   const [notice, setNotice] = React.useState<EventCalendarNotice<TData>>()
-  const noticeId = React.useRef(0)
   const [history, setHistory] = React.useState<{
     undo: EventCalendarChange<TData>[]
     redo: EventCalendarChange<TData>[]
@@ -384,42 +500,73 @@ function useEventStore<TData = unknown>(
     React.useRef<
       (change: EventCalendarChange<TData>, origin?: CommitSource) => void
     >(undefined)
-  const undoRef = React.useRef<() => void>(undefined)
+  const undoChangeRef =
+    React.useRef<(change: EventCalendarChange<TData>) => void>(undefined)
+  const labelsRef = useLatest(labels)
+
+  const announce = React.useCallback(
+    (
+      status: "done" | "failed",
+      change: EventCalendarChange<TData>,
+      action?: () => void
+    ) => {
+      const words = labelsRef.current
+      const item = notify({
+        status,
+        change,
+        message: getChangeMessages(words, change.reason)[status],
+        ...(action
+          ? {
+              action: {
+                label: status === "failed" ? words.retry : words.undo,
+                run: action,
+              },
+            }
+          : {}),
+      })
+      if (item) setNotice({ ...item, status, change })
+    },
+    [labelsRef, notify]
+  )
+
+  // Events still on their way to the server, by the id they were given here.
+  const creating = React.useRef(new Map<string, Promise<boolean>>())
+  const idsRef = React.useRef(NO_IDS)
 
   const commit = React.useCallback(
     (change: EventCalendarChange<TData>, origin?: CommitSource) => {
-      const ids = getChangeIds(change)
-      setPendingIds((current) => new Set([...current, ...ids]))
+      const touched = getChangeIds(change)
+      const created = change.created.map((event) => event.id)
+      const waits = touched
+        .filter((id) => !created.includes(id))
+        .flatMap((id) => creating.current.get(id) ?? [])
+      setPendingIds((current) => new Set([...current, ...touched]))
+      const { promise: landing, resolve: land } = createDeferred()
+      for (const id of created) creating.current.set(id, landing)
       startTransition(async () => {
         addOptimistic(change)
-        const announce = (status: "done" | "failed") => {
-          noticeId.current += 1
-          setNotice({
-            id: noticeId.current,
-            status,
-            change,
-            message:
-              status === "done"
-                ? CHANGE_MESSAGES[change.reason]
-                : FAILURE_MESSAGES[change.reason],
-            action:
-              status === "failed"
-                ? {
-                    label: "Retry",
-                    run: () => commitRef.current?.(change, origin),
-                  }
-                : origin
-                  ? undefined
-                  : { label: "Undo", run: () => undoRef.current?.() },
-          })
-        }
         try {
-          await onEventChangeRef.current?.(withApply(change))
+          // A change to an event that's still being created waits for its id.
+          // Any other goes out now: past an await, what the app sets in
+          // `onEventChange` is no longer part of this transition.
+          if (waits.length > 0 && (await Promise.all(waits)).includes(false)) {
+            throw new EventNotCreatedError()
+          }
+          const sent = renameChange(change, idsRef.current)
+          const result = await onEventChangeRef.current?.(
+            withApply(sent, idsRef.current)
+          )
+          const given = readSavedIds(result)
+          if (given.length > 0) {
+            idsRef.current = new Map([...idsRef.current, ...given])
+            setIds(idsRef.current)
+          }
+          const saved = renameChange(sent, idsRef.current)
           if (isLocal) {
-            setLocalEvents((current) => applyEventChange(current, change))
+            setLocalEvents((current) => applyEventChange(current, saved))
           }
           if (hasLoader) {
-            setChunks((current) => patchChunks(current, change, timeZone))
+            setChunks((current) => patchChunks(current, saved, timeZone))
           }
           setHistory((current) => {
             if (origin?.source === "undo") {
@@ -434,22 +581,32 @@ function useEventStore<TData = unknown>(
                 redo: current.redo,
               }
             }
-            return { undo: [...current.undo, change], redo: [] }
+            return { undo: [...current.undo, saved], redo: [] }
           })
-          announce("done")
+          land(true)
+          announce(
+            "done",
+            saved,
+            origin ? undefined : () => undoChangeRef.current?.(saved)
+          )
         } catch (error) {
-          announce("failed")
+          land(false)
+          announce("failed", change, () => commitRef.current?.(change, origin))
           reportError(error)
         } finally {
+          for (const id of created) {
+            if (creating.current.get(id) === landing)
+              creating.current.delete(id)
+          }
           setPendingIds((current) => {
             const next = new Set(current)
-            for (const id of ids) next.delete(id)
+            for (const id of touched) next.delete(id)
             return next
           })
         }
       })
     },
-    [addOptimistic, hasLoader, isLocal, onEventChangeRef, timeZone]
+    [addOptimistic, announce, hasLoader, isLocal, onEventChangeRef, timeZone]
   )
   React.useLayoutEffect(() => {
     commitRef.current = commit
@@ -461,8 +618,31 @@ function useEventStore<TData = unknown>(
     setHistory((current) => ({ ...current, undo: current.undo.slice(0, -1) }))
     commit(invertEventChange(last, "undo"), { source: "undo", original: last })
   }, [commit, history.undo])
+  /** Undoes one change, unless it was undone already. */
+  const undoChange = (change: EventCalendarChange<TData>) => {
+    const position = history.undo.indexOf(change)
+    if (position === -1) return
+    const own = getChangeIds(change)
+    const isTouchedLater = history.undo
+      .slice(position + 1)
+      .some((later) => getChangeIds(later).some((id) => own.includes(id)))
+    // Going back past a later change to the same event would lose that one,
+    // so the later one goes first, as Undo does.
+    if (isTouchedLater) {
+      undo()
+      return
+    }
+    setHistory((current) => ({
+      ...current,
+      undo: current.undo.filter((item) => item !== change),
+    }))
+    commit(invertEventChange(change, "undo"), {
+      source: "undo",
+      original: change,
+    })
+  }
   React.useLayoutEffect(() => {
-    undoRef.current = undo
+    undoChangeRef.current = undoChange
   })
 
   const redo = React.useCallback(() => {
@@ -499,13 +679,15 @@ function useEventStore<TData = unknown>(
     [calendars, isEditable]
   )
 
-  // Two views on one store both see a notice; the first to claim it shows it.
-  const claimed = React.useRef(0)
-  const claimNotice = React.useCallback((id: number) => {
-    if (id <= claimed.current) return false
-    claimed.current = id
-    return true
-  }, [])
+  /** The first id an event had, so a saved one keeps its element. */
+  const eventKeys = React.useMemo(
+    () => new Map([...ids].map(([first, saved]) => [saved, first])),
+    [ids]
+  )
+  const getEventKey = React.useCallback(
+    (event: Pick<CalendarEvent, "id">) => eventKeys.get(event.id) ?? event.id,
+    [eventKeys]
+  )
 
   return React.useMemo(
     () => ({
@@ -530,7 +712,12 @@ function useEventStore<TData = unknown>(
       redo,
       canUndo: history.undo.length > 0,
       canRedo: history.redo.length > 0,
+      ids,
+      getEventKey,
       notice,
+      notices,
+      notify,
+      dismissNotice,
       claimNotice,
     }),
     [
@@ -540,13 +727,18 @@ function useEventStore<TData = unknown>(
       commit,
       createEvent,
       createId,
+      dismissNotice,
       duplicateEvent,
       eventIndex,
       events,
+      getEventKey,
       hasLoader,
       history,
+      ids,
       isEditable,
       notice,
+      notices,
+      notify,
       pendingIds,
       redo,
       refetch,
@@ -606,10 +798,25 @@ function useStoreEvents<TData>(
   return { visibleEvents, isLoading, hasLoadError }
 }
 
+type EventEditingOptions<TData> = {
+  /** What's open beside the grid; `null` for nothing. */
+  panel?: EventCalendarPanel<TData> | null
+  onPanelChange?: (panel: EventCalendarPanel<TData> | null) => void
+  /** Events drawn selected: an occurrence's id, or its series'. */
+  selectedIds?: readonly string[]
+}
+
+const NO_SELECTION: readonly string[] = []
+
 /** Editing in one view: its panel, and the scope a recurring event asks for. */
 function useEventEditing<TData>(
   store: EventStore<TData>,
-  onEventOpen?: (event: CalendarEvent<TData>) => boolean | void
+  onEventOpen?: (event: CalendarEvent<TData>) => boolean | void,
+  {
+    panel: panelProp,
+    onPanelChange,
+    selectedIds = NO_SELECTION,
+  }: EventEditingOptions<TData> = {}
 ) {
   const { commit, createId, events, timeZone } = store
 
@@ -711,7 +918,32 @@ function useEventEditing<TData>(
 
   // --- Panels ---------------------------------------------------------------
 
-  const [panel, setPanel] = React.useState<EventCalendarPanel<TData>>()
+  const [shownPanel, setShownPanel] =
+    useControllable<EventCalendarPanel<TData> | null>(
+      panelProp,
+      null,
+      onPanelChange
+    )
+  const { ids } = store
+  const panel = React.useMemo(
+    () =>
+      shownPanel
+        ? { ...shownPanel, event: renameEvent(shownPanel.event, ids) }
+        : undefined,
+    [ids, shownPanel]
+  )
+  // Two changes in one handler build on each other.
+  const nextPanel = React.useRef(panel)
+  React.useLayoutEffect(() => {
+    nextPanel.current = panel
+  }, [panel])
+  const setPanel = React.useCallback(
+    (next: EventCalendarPanel<TData> | undefined) => {
+      nextPanel.current = next
+      setShownPanel(next ?? null)
+    },
+    [setShownPanel]
+  )
   const onEventOpenRef = useLatest(onEventOpen)
 
   const openEvent = React.useCallback(
@@ -719,17 +951,57 @@ function useEventEditing<TData>(
       if (onEventOpenRef.current?.(event) === false) return
       setPanel({ kind: "details", event })
     },
-    [onEventOpenRef]
+    [onEventOpenRef, setPanel]
   )
   const editEvent = React.useCallback(
     (event: CalendarEvent<TData>) => setPanel({ kind: "edit", event }),
-    []
+    [setPanel]
   )
   const startCreate = React.useCallback(
-    (draft: CalendarEvent<TData>) => setPanel({ kind: "create", event: draft }),
+    (draft: CalendarEvent<TData>, { isFull }: { isFull?: boolean } = {}) =>
+      setPanel({ kind: "create", event: draft, ...(isFull ? { isFull } : {}) }),
+    [setPanel]
+  )
+  const closePanel = React.useCallback(() => setPanel(undefined), [setPanel])
+  /** Swaps the short form for a new event with the whole one, and back. */
+  const setFullForm = React.useCallback(
+    (isFull: boolean) => {
+      const current = nextPanel.current
+      if (current?.kind === "create") setPanel({ ...current, isFull })
+    },
+    [setPanel]
+  )
+  const [isHelpOpen, setHelpOpen] = React.useState(false)
+
+  // --- In the hand ------------------------------------------------------------
+
+  const [grabbed, setGrabbed] = React.useState<EventGrab<TData>>()
+  const pickUpEvent = React.useCallback(
+    (event: CalendarEvent<TData>, resourceId?: string | null) => {
+      const row = resourceId ?? event.resourceIds?.[0] ?? null
+      setGrabbed({
+        kind: "move",
+        event,
+        preview: event,
+        from: row,
+        resourceId: row,
+      })
+    },
     []
   )
-  const closePanel = React.useCallback(() => setPanel(undefined), [])
+  const cancelGrab = React.useCallback(() => setGrabbed(undefined), [])
+
+  /** Whether an event draws selected: chosen by the app, or open. */
+  const isEventSelected = React.useCallback(
+    (event: CalendarEvent<TData>) =>
+      (panel !== undefined &&
+        panel.kind !== "create" &&
+        panel.event.id === event.id) ||
+      selectedIds.includes(event.id) ||
+      (event.recurringEventId !== undefined &&
+        selectedIds.includes(event.recurringEventId)),
+    [panel, selectedIds]
+  )
 
   return {
     updateEvent,
@@ -741,6 +1013,52 @@ function useEventEditing<TData>(
     editEvent,
     startCreate,
     closePanel,
+    setFullForm,
+    isHelpOpen,
+    setHelpOpen,
+    grabbed,
+    setGrabbed,
+    pickUpEvent,
+    cancelGrab,
+    isEventSelected,
+  }
+}
+
+/** An item from outside as an event, `minutes` long from `start`. */
+function createItemDraft<TData>(
+  item: EventDragItem<TData>,
+  {
+    start,
+    allDay = item.allDay ?? false,
+    resourceId,
+    calendar,
+  }: {
+    start: Date
+    allDay?: boolean
+    resourceId?: string | null
+    calendar: Pick<
+      EventViewController<TData>,
+      "calendars" | "createId" | "settings" | "timeZone"
+    >
+  }
+): CalendarEvent<TData> {
+  const length = allDay
+    ? 24 * 60 * 60_000
+    : (item.minutes ?? calendar.settings.eventMinutes) * 60_000
+  return {
+    ...createEventDraft<TData>({
+      id: calendar.createId(),
+      start,
+      end: new Date(+start + length),
+      allDay,
+      calendarId: calendar.calendars.find(
+        (source) => source.visible !== false && source.editable !== false
+      )?.id,
+      timeZone: calendar.timeZone,
+    }),
+    title: item.title,
+    ...(resourceId ? { resourceIds: [resourceId] } : {}),
+    ...item.event,
   }
 }
 
@@ -752,26 +1070,44 @@ type EventViewController<TData = unknown> = Pick<
   EventStore<TData>,
   | "calendars"
   | "canEdit"
+  | "canRedo"
+  | "canUndo"
   | "claimNotice"
   | "createEvent"
   | "createId"
+  | "dismissNotice"
   | "duplicateEvent"
+  | "getEventKey"
   | "isEditable"
   | "notice"
+  | "notices"
+  | "pendingIds"
+  | "redo"
   | "timeZone"
   | "toggleCalendar"
+  | "undo"
 > &
-  ReturnType<typeof useEventEditing<TData>> & {
+  ReturnType<typeof useEventEditing<TData>> &
+  EventCommandApi<TData> & {
+    labels: EventCalendarLabels
     view: EventCalendarView
     views: EventCalendarView[]
     /** Columns in the N-day view. */
     days: number
     date: Date
     range: EventCalendarRange
+    /** The range's events, each occurrence of a series on its own. */
+    visibleEvents: CalendarEvent<TData>[]
+    isLoading: boolean
     title: string
     locale: string
     settings: EventCalendarSettings
     isCompact: boolean
+    /** Slot width against the default, where the grid zooms. */
+    zoom?: number
+    setZoom?(zoom: number): void
+    /** Picks up something from outside, to place with keys or a tap. */
+    placeItem(item: EventDragItem<TData>): void
     setView(view: EventCalendarView): void
     setSettings(patch: Partial<EventCalendarSettings>): void
     goTo(date: Date): void
@@ -815,13 +1151,7 @@ function useEventSettings({
   return [settings, setSettings]
 }
 
-// TypeScript 6 types Intl.Locale#getWeekInfo and TypeScript 5 doesn't, so
-// projects on either compile: this names the one part the hook reads.
-type WeekInfoLocale = Intl.Locale & {
-  getWeekInfo?: () => { firstDay: number }
-}
-
-/** The locale's hour cycle and first day, where Intl knows them. */
+/** The locale's hour cycle and first day. */
 function getLocaleSettings(locale: string): Partial<EventCalendarSettings> {
   const settings: Partial<EventCalendarSettings> = {}
   const cycle = new Intl.DateTimeFormat(locale, {
@@ -829,15 +1159,7 @@ function getLocaleSettings(locale: string): Partial<EventCalendarSettings> {
   }).resolvedOptions().hourCycle
   if (cycle)
     settings.hourCycle = cycle === "h11" || cycle === "h12" ? "h12" : "h23"
-  // Hermes may have no Intl.Locale, and Firefox no getWeekInfo: the first
-  // day then stays the default.
-  if (typeof Intl.Locale !== "function") return settings
-  const intlLocale: WeekInfoLocale = new Intl.Locale(locale)
-  if (typeof intlLocale.getWeekInfo === "function") {
-    settings.weekStartsOn = toEventCalendarWeekday(
-      intlLocale.getWeekInfo().firstDay
-    )
-  }
+  settings.weekStartsOn = getWeekStart(locale)
   return settings
 }
 
@@ -847,6 +1169,7 @@ function reportError(error: unknown) {
 }
 
 export {
+  createItemDraft,
   getLocaleSettings,
   useControllable,
   useEventEditing,
@@ -858,7 +1181,11 @@ export {
   type EventCalendarNotice,
   type EventCalendarPanel,
   type EventCalendarScopePrompt,
+  type EventEditingOptions,
+  type EventGrab,
+  type EventNotice,
   type EventStore,
   type EventViewController,
+  type SaveResult,
   type UseEventStoreOptions,
 }

@@ -10,6 +10,7 @@ import Animated, {
   useDerivedValue,
 } from "react-native-reanimated"
 
+import { EVENT_CALENDAR_LABELS } from "@/registry/fabricator/shared/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   type EventCalendarColor,
@@ -18,11 +19,13 @@ import {
   formatEventTimeRange,
   getEventTimes,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
+import { type EventAction } from "@/registry/native/lib/event-calendar-native-model"
+import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-context"
 import {
   ChipPaletteContext,
   getChipColorStyle,
 } from "@/registry/native/ui/event-calendar-event"
-import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-panels"
 import { Text } from "@/registry/native/ui/text"
 
 /** What a bar shows of an event, and what `renderEvent` receives. */
@@ -40,9 +43,9 @@ type TimelineBarFormat = {
   locale: string
   timeZone?: string
   hourCycle: EventCalendarHourCycle
+  /** What an all-day event says in place of its times. */
+  allDayText?: string
 }
-
-type TimelineAction = { name: string; label: string }
 
 type ResourceTimelineEventProps<TData = unknown> = {
   event: CalendarEvent<TData>
@@ -62,6 +65,7 @@ type ResourceTimelineEventProps<TData = unknown> = {
   calendarName?: string
   startsBefore?: boolean
   endsAfter?: boolean
+  /** Whether a hold picks it up: to move it or to change its length. */
   isEditable?: boolean
   isPast?: boolean
   isPending?: boolean
@@ -71,8 +75,8 @@ type ResourceTimelineEventProps<TData = unknown> = {
   /** A new event, or the copy under the finger. */
   isDraft?: boolean
   isBlocked?: boolean
-  /** What VoiceOver and TalkBack can do in place of a drag. */
-  actions?: TimelineAction[]
+  /** What VoiceOver and TalkBack can do in place of a drag or a menu. */
+  actions?: EventAction[]
   onAction?: (
     name: string,
     event: CalendarEvent<TData>,
@@ -156,7 +160,8 @@ function ResourceTimelineEventInner<TData>({
   const palette = React.use(ChipPaletteContext)?.(color)
   const times = getEventTimes(event, format.timeZone)
   const timeText = formatEventTimeRange(times, format)
-  const title = event.title || "(No title)"
+  const labels = useLabels(EVENT_CALENDAR_LABELS)
+  const title = event.title || labels.noTitle
   const colors =
     palette && !isBlocked
       ? getChipColorStyle(palette, {
@@ -220,14 +225,14 @@ function ResourceTimelineEventInner<TData>({
         resourceTitle,
         formatEventDay(times.start, format),
         calendarName,
-        event.status === "tentative" ? "tentative" : undefined,
-        isPending ? "saving" : undefined,
+        event.status === "tentative" ? labels.tentative : undefined,
+        isPending ? labels.saving : undefined,
       ]
         .filter(Boolean)
         .join(", ")}
-      accessibilityHint={isEditable ? "Hold to move." : undefined}
+      accessibilityHint={isEditable ? labels.holdToMove : undefined}
       accessibilityState={{ busy: isPending, selected: isSelected }}
-      accessibilityActions={isEditable ? actions : undefined}
+      accessibilityActions={actions}
       onAccessibilityAction={({ nativeEvent }: AccessibilityActionEvent) =>
         onAction?.(nativeEvent.actionName, event, resourceId)
       }
@@ -288,6 +293,5 @@ export {
   StickyLabel,
   type ResourceTimelineEventProps,
   type ResourceTimelineRenderEventProps,
-  type TimelineAction,
   type TimelineBarFormat,
 }

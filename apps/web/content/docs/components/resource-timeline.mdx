@@ -53,6 +53,51 @@ npm install @date-fns/tz date-fns
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource
+  src="styles/base-fabricator/lib/command-set.ts"
+  title="lib/command-set.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/control-labels.ts"
+  title="lib/control-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/notice-model.ts"
+  title="lib/notice-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-notices.ts"
+  title="hooks/use-notices.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/palette-model.ts"
+  title="lib/palette-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/motion-policy.ts"
+  title="lib/motion-policy.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/frame-scheduler.ts"
+  title="lib/frame-scheduler.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/use-render.ts"
+  title="lib/use-render.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/lib/event-calendar-model.ts"
   title="lib/event-calendar-model.ts"
 />
@@ -68,18 +113,68 @@ npm install @date-fns/tz date-fns
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/event-calendar-labels.ts"
+  title="lib/event-calendar-labels.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/hooks/use-event-store.ts"
   title="hooks/use-event-store.ts"
 />
 
 <ComponentSource
-  src="styles/base-fabricator/lib/motion-policy.ts"
-  title="lib/motion-policy.ts"
+  src="styles/base-fabricator/hooks/use-event-commands.ts"
+  title="hooks/use-event-commands.ts"
 />
 
 <ComponentSource
-  src="styles/base-fabricator/lib/frame-scheduler.ts"
-  title="lib/frame-scheduler.ts"
+  src="styles/base-fabricator/hooks/use-event-form.ts"
+  title="hooks/use-event-form.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-event-drop.ts"
+  title="hooks/use-event-drop.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-event.tsx"
+  title="components/ui/event-calendar-event.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-context.tsx"
+  title="components/ui/event-calendar-context.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-controls.tsx"
+  title="components/ui/event-calendar-controls.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-details.tsx"
+  title="components/ui/event-calendar-details.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-form.tsx"
+  title="components/ui/event-calendar-form.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-dialogs.tsx"
+  title="components/ui/event-calendar-dialogs.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-panels.tsx"
+  title="components/ui/event-calendar-panels.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-drag-source.tsx"
+  title="components/ui/event-drag-source.tsx"
 />
 
 <ComponentSource
@@ -100,16 +195,6 @@ npm install @date-fns/tz date-fns
 <ComponentSource
   src="styles/base-fabricator/hooks/use-timeline-keys.ts"
   title="hooks/use-timeline-keys.ts"
-/>
-
-<ComponentSource
-  src="styles/base-fabricator/ui/event-calendar-event.tsx"
-  title="components/ui/event-calendar-event.tsx"
-/>
-
-<ComponentSource
-  src="styles/base-fabricator/ui/event-calendar-panels.tsx"
-  title="components/ui/event-calendar-panels.tsx"
 />
 
 <ComponentSource
@@ -150,7 +235,7 @@ npm install @date-fns/tz date-fns
 
 </CodeTabs>
 
-Changes report themselves in a toast, so the app needs Toast's `Toaster` mounted once, as for any toast.
+Changes report themselves in a toast, so the app needs Toast's `Toaster` mounted once, as for any toast, unless you [show the messages yourself](/docs/components/event-calendar#messages).
 
 ## Usage
 
@@ -191,13 +276,78 @@ An event is the Event Calendar's `CalendarEvent`, with `resourceIds` naming the 
 
 Give the timeline a height through `className`, or a parent with one.
 
+## Make it yours
+
+What the timeline does by itself is a default. Change its words, what happens, one piece, the layout or the whole interface, and keep the rest, as in [Event Calendar](/docs/components/event-calendar#make-it-yours): both take the same `labels`, `commands`, form and panels.
+
+This rental company opens its own form for a new booking, a machine that's out can't move, and one that needs service takes nothing. **Hand it over** is the shop's own command, in the menu and the details.
+
+<ComponentPreview
+  name="resource-timeline-rental"
+  type="frame"
+  fit={480}
+  previewClassName="px-4 py-6 md:px-8"
+  wide
+/>
+
+```tsx
+<ResourceTimeline
+  resources={machines}
+  events={rentals}
+  onEventChange={(change) => setRentals(change.apply)}
+  labels={{ resource: "Machine", event: "Rental" }}
+  commands={{
+    create: {
+      run: ({ next, calendar }) =>
+        openRentalForm(next, { onSave: calendar.createEvent }),
+    },
+    duplicate: false,
+    move: { canRun: ({ event }) => !event.data?.isOut },
+  }}
+/>
+```
+
+A command gets the row it was on as `resourceId`. See [Commands](/docs/advanced/resource-timeline/commands).
+
+`ResourceTimelineRoot` holds the timeline and draws nothing. This is the whole of `<ResourceTimeline>`, to start from:
+
+```tsx
+<ResourceTimelineRoot resources={rooms} events={events}>
+  <ResourceTimelineHeader />
+  <ResourceTimelineContent />
+  <EventCalendarDetails />
+  <EventCalendarQuickCreate />
+  <EventCalendarFormDialog />
+  <EventCalendarScopeDialog />
+  <EventCalendarShortcuts />
+  <EventCalendarMessages />
+</ResourceTimelineRoot>
+```
+
+The panels and the form come from `resource-timeline` too, without the calendar's grid.
+
+### Defaults
+
+| By default                                       | To change it                                                                              |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| What an event does by itself                     | The [calendar's defaults](/docs/components/event-calendar#defaults), changed the same way |
+| A row is called Resource                         | `labels={{ resource: "Machine" }}`, or `resourceLabel`                                    |
+| Rows show their title                            | `columns`, with a `render` each                                                           |
+| Bars may share time on a row                     | `allowOverlap={false}`, or `canDrop` with a reason                                        |
+| A row grows to three lanes, then counts the rest | `maxLanes`                                                                                |
+| Dragging to another row moves the event there    | `canRun` on `move`, or `canDrop`                                                          |
+| Events with no row stay out                      | `unassigned`                                                                              |
+| Bars take their calendar's color                 | `colorBy="resource"`, or `color` on the event                                             |
+| The axis runs from midnight to midnight          | `visibleHours`, and `businessHours` to shade the rest                                     |
+| Loading, failing and empty have a message        | `loading`, `loadingResources`, `error` and `empty` on `ResourceTimelineContent`           |
+
 ## Resources
 
 Leave `resources` undefined while they load and the timeline draws a skeleton; an empty list shows its empty state.
 
 ### Columns
 
-Each column reads text from the resource. The first also carries the tree, and people can drag a column's edge to resize it.
+Each column reads text from the resource, or draws a cell of your own with `render`. The first also carries the tree, and people can drag a column's edge to resize it.
 
 ```tsx
 <ResourceTimeline
@@ -209,6 +359,12 @@ Each column reads text from the resource. The first also carries the tree, and p
       header: "Seats",
       value: (room) => room.data?.seats ?? "",
       width: 72,
+    },
+    {
+      id: "status",
+      header: "Now",
+      value: (room) => room.data?.status ?? "",
+      render: (room) => <StatusBadge status={room.data?.status} />,
     },
   ]}
 />
@@ -294,7 +450,7 @@ A bar takes the event's `color`, then its calendar's. `colorBy="resource"` puts 
 ## Composition
 
 ```text
-ResourceTimeline                    frame, variant, size, keyboard, toasts
+ResourceTimelineRoot                the controller, frame, keyboard; draws nothing
 ├── ResourceTimelineHeader
 │   ├── ResourceTimelineTitle       the period, and a date picker on press
 │   ├── ResourceTimelineToday
@@ -302,12 +458,18 @@ ResourceTimeline                    frame, variant, size, keyboard, toasts
 │   ├── ResourceTimelineViewSelect
 │   ├── ResourceTimelineSettings    weekends, first day, clock, snap
 │   └── ResourceTimelineCreateButton
-└── ResourceTimelineContent         the grid, its skeleton or its empty state
-    ├── ResourceTimelineEvent       each event's bar
-    └── ResourceTimelineEmpty
+├── ResourceTimelineContent         the grid, its skeleton or its empty state
+│   ├── ResourceTimelineEvent       each event's bar
+│   └── ResourceTimelineEmpty
+├── EventCalendarDetails            what a press on an event opens
+├── EventCalendarQuickCreate        a new event's short form
+├── EventCalendarFormDialog         the full form
+├── EventCalendarScopeDialog        which events of a series a change is for
+├── EventCalendarShortcuts          the list of keys behind `?`
+└── EventCalendarMessages           saved, failed and refused, as toasts
 ```
 
-`<ResourceTimeline>` with no children renders that layout; with children, it renders yours. For parts outside it, create the controller with `useResourceTimeline` and pass it to each part as `timeline`.
+`<ResourceTimeline>` is that tree. Given children, it draws them in place of the header and the grid and keeps the rest. For parts outside it, create the controller with `useResourceTimeline` and pass it to each part as `timeline`.
 
 ## Examples
 
@@ -375,51 +537,60 @@ Move an event in the timeline and the calendar under it follows.
 
 `ResourceTimeline` takes every `useResourceTimeline` option, or a `timeline` from it.
 
-| Option                          | Type                                  | Default                |                                                                   |
-| ------------------------------- | ------------------------------------- | ---------------------- | ----------------------------------------------------------------- |
-| `resources`                     | `TimelineResource[]`                  | -                      | The rows; undefined while they load                               |
-| `store`                         | `EventStore`                          | -                      | Events shared with an Event Calendar                              |
-| `events`, `defaultEvents`       | `CalendarEvent[]`                     | -                      | A controlled list, or one the timeline keeps                      |
-| `load`                          | `({ start, end, signal }) => Promise` | -                      | Events by month, instead of a list                                |
-| `onEventChange`                 | `(change) => unknown`                 | -                      | Every change; a returned promise keeps it pending                 |
-| `onEventOpen`                   | `(event) => boolean \| void`          | -                      | Return `false` to open events yourself                            |
-| `calendars`                     | `CalendarSource[]`                    | `[]`                   | Sources with a colour, visibility and editability                 |
-| `columns`                       | `ResourceTimelineColumn[]`            | the title              | Columns beside the time                                           |
-| `groupBy`                       | `(resource) => string`                | -                      | Header rows                                                       |
-| `collapsed`, `defaultCollapsed` | `string[]`                            | `[]`                   | Keys of closed rows; `onCollapsedChange` reports them             |
-| `view`, `defaultView`           | `"day" \| "week" \| "month"`          | `"day"`                | `onViewChange` reports it                                         |
-| `views`                         | `TimelineView[]`                      | all three              | What the view select offers                                       |
-| `date`, `defaultDate`           | `Date`                                | today                  | `onDateChange` reports it                                         |
-| `onRangeChange`                 | `({ start, end, view }) => void`      | -                      | After the visible range changes                                   |
-| `zoom`, `defaultZoom`           | `number`                              | `1`                    | 0.5 to 6; `onZoomChange` reports it                               |
-| `visibleHours`                  | `{ start, end }`                      | `0` to `24`            | Hours of the day on the axis                                      |
-| `businessHours`                 | `{ days, start, end } \| boolean`     | `false`                | Shades time outside; `true` is Mon to Fri, 9 to 5                 |
-| `maxLanes`                      | `number`                              | `3`                    | Lanes a row grows to before the rest fold into "+2 more"          |
-| `allowOverlap`                  | `boolean`                             | `true`                 | Whether events may share time on a row                            |
-| `canDrop`                       | `(details) => boolean \| string`      | -                      | Your own rule; a string is the reason                             |
-| `colorBy`                       | `"calendar" \| "resource"`            | `"calendar"`           | What colours an event with no colour of its own                   |
-| `unassigned`                    | `boolean`                             | `false`                | A first row for events with no listed resource                    |
-| `resourceLabel`                 | `string`                              | `"Resource"`           | What a row is called in the form and messages                     |
-| `settings`, `defaultSettings`   | `Partial<EventCalendarSettings>`      | from the locale        | Weekends, first day, clock, snap; `onSettingsChange` reports them |
-| `timeZone`                      | `string`                              | the device's           | An IANA name                                                      |
-| `locale`                        | `string`                              | `"en-US"`              | A BCP 47 tag                                                      |
-| `editable`                      | `boolean`                             | when a change can land |                                                                   |
-| `createId`                      | `() => string`                        | `crypto.randomUUID`    | Ids for new events                                                |
+| Option                          | Type                                                    | Default                  | Description                                                       |
+| ------------------------------- | ------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------- |
+| `resources`                     | `TimelineResource[]`                                    | -                        | The rows; undefined while they load                               |
+| `store`                         | `EventStore`                                            | -                        | Events shared with an Event Calendar                              |
+| `events`, `defaultEvents`       | `CalendarEvent[]`                                       | -                        | A controlled list, or one the timeline keeps                      |
+| `load`                          | `({ start, end, signal }) => Promise`                   | -                        | Events by month, instead of a list                                |
+| `onEventChange`                 | `(change) => unknown`                                   | -                        | Every change; a returned promise keeps it pending                 |
+| `onNotice`                      | `(notice) => boolean \| void`                           | -                        | Every message; return `false` to show it yourself                 |
+| `commands`                      | `EventCommands`                                         | -                        | [What people can do](/docs/advanced/resource-timeline/commands)   |
+| `labels`                        | `Partial<EventCalendarLabels & ResourceTimelineLabels>` | English                  | Any of its words                                                  |
+| `selectedIds`                   | `string[]`                                              | -                        | Events drawn selected                                             |
+| `panel`, `onPanelChange`        | `EventCalendarPanel \| null`                            | -                        | What's open: details, a new event or a form                       |
+| `onEventOpen`                   | `(event) => boolean \| void`                            | -                        | Return `false` to open events yourself                            |
+| `calendars`                     | `CalendarSource[]`                                      | `[]`                     | Sources with a colour, visibility and editability                 |
+| `columns`                       | `ResourceTimelineColumn[]`                              | the title                | Columns beside the time                                           |
+| `groupBy`                       | `(resource) => string`                                  | -                        | Header rows                                                       |
+| `collapsed`, `defaultCollapsed` | `string[]`                                              | `[]`                     | Keys of closed rows; `onCollapsedChange` reports them             |
+| `view`, `defaultView`           | `"day" \| "week" \| "month"`                            | `"day"`                  | `onViewChange` reports it                                         |
+| `views`                         | `TimelineView[]`                                        | all three                | What the view select offers                                       |
+| `date`, `defaultDate`           | `Date`                                                  | today                    | `onDateChange` reports it                                         |
+| `onRangeChange`                 | `({ start, end, view }) => void`                        | -                        | After the visible range changes                                   |
+| `zoom`, `defaultZoom`           | `number`                                                | `1`                      | 0.5 to 6; `onZoomChange` reports it                               |
+| `visibleHours`                  | `{ start, end }`                                        | `0` to `24`              | Hours of the day on the axis                                      |
+| `businessHours`                 | `{ days, start, end } \| boolean`                       | `false`                  | Shades time outside; `true` is Mon to Fri, 9 to 5                 |
+| `maxLanes`                      | `number`                                                | `3`                      | Lanes a row grows to before the rest fold into "+2 more"          |
+| `allowOverlap`                  | `boolean`                                               | `true`                   | Whether events may share time on a row                            |
+| `canDrop`                       | `(details) => boolean \| string`                        | -                        | Your own rule; a string is the reason                             |
+| `colorBy`                       | `"calendar" \| "resource"`                              | `"calendar"`             | What colours an event with no colour of its own                   |
+| `unassigned`                    | `boolean`                                               | `false`                  | A first row for events with no listed resource                    |
+| `resourceLabel`                 | `string`                                                | `"Resource"`             | What a row is called in the form and messages                     |
+| `settings`, `defaultSettings`   | `Partial<EventCalendarSettings>`                        | from the locale          | Weekends, first day, clock, snap; `onSettingsChange` reports them |
+| `timeZone`                      | `string`                                                | the device's             | An IANA name                                                      |
+| `locale`                        | `string`                                                | the root's, or `"en-US"` | A BCP 47 tag                                                      |
+| `editable`                      | `boolean`                                               | when a change can land   |                                                                   |
+| `createId`                      | `() => string`                                          | `crypto.randomUUID`      | Ids for new events                                                |
 
 `ResourceTimeline` also takes:
 
-| Prop                | Type                         | Default     |                                                  |
+| Prop                | Type                         | Default     | Description                                      |
 | ------------------- | ---------------------------- | ----------- | ------------------------------------------------ |
 | `timeline`          | `ResourceTimelineController` | -           | From `useResourceTimeline`                       |
 | `variant`           | `"card" \| "flat"`           | `"card"`    |                                                  |
 | `size`              | `"sm" \| "default" \| "lg"`  | `"default"` | Compact and spacious densities                   |
 | `renderEvent`       | `(props) => ReactNode`       | -           | Replaces what a bar shows                        |
+| `renderTimeLabel`   | `(props) => ReactNode`       | -           | Replaces what a slot of the time header shows    |
+| `renderEventMenu`   | `(event) => ReactNode`       | -           | Web only; replaces a right-clicked event's menu  |
 | `renderDraftNotice` | `(event) => ReactNode`       | -           | Feedback below the selected time in quick create |
 | `shortcuts`         | `boolean`                    | `true`      | The timeline's shortcuts                         |
 
+`ResourceTimelineContent` takes `loading`, `loadingResources`, `error` and `empty`, to replace what it shows in those states, and `children` to draw over the grid.
+
 ### TimelineResource
 
-| Field           | Type                            |                                                |
+| Field           | Type                            | Description                                    |
 | --------------- | ------------------------------- | ---------------------------------------------- |
 | `id`, `title`   | `string`                        |                                                |
 | `parentId`      | `string`                        | Nests it under another resource                |
@@ -440,7 +611,7 @@ Move an event in the timeline and the calendar under it follows.
 
 ## Keyboard shortcuts
 
-The timeline takes these while focus is inside it, never while typing.
+The timeline takes these while focus is inside it, never while typing. Each belongs to a [command](/docs/advanced/resource-timeline/commands), so an app can move it, remove it or add its own. `shortcuts={false}` turns them all off.
 
 | Keys                   | Action                                                                                                                                              |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |

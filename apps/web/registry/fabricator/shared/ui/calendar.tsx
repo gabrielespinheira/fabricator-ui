@@ -16,6 +16,9 @@ import {
   type WeekNumberProps,
 } from "react-day-picker"
 
+import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
+import { useDateLocale } from "@/registry/bases/__base__/lib/date-locale"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import { Button, buttonVariants } from "@/registry/bases/__base__/ui/button"
 import {
   Select,
@@ -71,7 +74,7 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  locale,
+  locale: localeProp,
   formatters,
   labels,
   components,
@@ -79,6 +82,20 @@ function Calendar({
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
+  const words = useLabels(CONTROL_LABELS)
+  const rootLocale = useDateLocale()
+  const locale = localeProp ?? rootLocale
+  // "dezembro de 2026", where a date-fns pattern would drop the "de".
+  const formatMonth =
+    locale && locale === rootLocale
+      ? (date: Date) =>
+          date.toLocaleDateString(locale.code, {
+            month: "long",
+            year: "numeric",
+          })
+      : undefined
+  // A DayPicker locale can bring its own words, and keeps them.
+  const hasOwnWords = localeProp !== undefined && "labels" in localeProp
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -93,6 +110,7 @@ function Calendar({
       formatters={{
         formatMonthDropdown: (date) =>
           date.toLocaleString(locale?.code, { month: "long" }),
+        ...(formatMonth ? { formatCaption: formatMonth } : {}),
         ...formatters,
       }}
       labels={{
@@ -106,8 +124,21 @@ function Calendar({
             day: "numeric",
             timeZone: options?.timeZone,
           })
-          return `${modifiers.today ? "Today, " : ""}${name}${modifiers.selected ? ", selected" : ""}`
+          const named = modifiers.today ? words.today(name) : name
+          return modifiers.selected ? words.selected(named) : named
         },
+        ...(formatMonth ? { labelGrid: formatMonth } : {}),
+        ...(hasOwnWords
+          ? {}
+          : {
+              labelNav: () => words.calendarNavigation,
+              labelPrevious: () => words.previousMonth,
+              labelNext: () => words.nextMonth,
+              labelMonthDropdown: () => words.monthMenu,
+              labelYearDropdown: () => words.yearMenu,
+              labelWeekNumber: (week: number) => words.weekNumber(week),
+              labelWeekNumberHeader: () => words.weekNumberHeader,
+            }),
         ...labels,
       }}
       classNames={{

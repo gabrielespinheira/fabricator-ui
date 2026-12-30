@@ -1,0 +1,122 @@
+/* MARK: Filter Builder */
+
+/* Conditions as sentences: a property, what is asked of it, a value. The rows
+     share their columns, so a long filter reads down as a table. It answers to
+     its own width: narrow, a condition takes two lines. */
+.cn-filter-builder {
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-filter-builder-match {
+  @apply gap-(--density-6) text-muted-foreground;
+}
+
+.cn-filter-builder-match-picker {
+  @apply w-auto px-(--density-8)! control-sm;
+}
+
+.cn-filter-builder-empty {
+  @apply px-(--density-2) text-muted-foreground;
+}
+
+/* On two lines, a condition stands further from the next than its own lines. */
+.cn-filter-builder-rows {
+  @apply gap-(--density-16) @lg/filter-builder:gap-(--density-8);
+}
+
+/* A picker looks like the fields beside it: Input's ring, its padding, weight
+     and size, with a chevron at the end. */
+.cn-filter-builder-picker {
+  @apply justify-start gap-(--density-8)! border-0 px-(--density-10)! text-base font-normal text-foreground ring-1 ring-input [--motion-press-scale:1] ring-inset hover:bg-muted/50 aria-expanded:bg-muted/50 md:text-(length:--type-base-size) [&>[data-slot=filter-builder-chevron]]:size-(--density-icon-14) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0 [&>svg]:text-muted-foreground;
+}
+
+.cn-filter-builder-condition {
+  @apply grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-(--density-6) *:data-[slot=filter-builder-menu]:col-start-3 *:data-[slot=filter-builder-menu]:row-start-1 @lg/filter-builder:grid-cols-[minmax(7rem,10rem)_minmax(7rem,9.5rem)_minmax(0,1fr)_auto] @lg/filter-builder:*:data-[slot=filter-builder-menu]:col-start-4 data-deleted:[&_[data-slot=popover-trigger]]:text-muted-foreground;
+}
+
+/* In a narrow box the words matter more than the icon, which goes. */
+.cn-filter-builder-property,
+.cn-filter-builder-operator {
+  @apply w-full min-w-0 @max-xs/filter-builder:gap-(--density-4)! @max-xs/filter-builder:px-(--density-8)! @max-xs/filter-builder:[&>svg:not([data-slot=filter-builder-chevron])]:hidden;
+}
+
+/* Two lines when narrow: the value under what is asked, the menu beside it. */
+.cn-filter-builder-value {
+  @apply col-span-2 row-start-2 gap-(--density-6) *:min-w-0 *:flex-1 @lg/filter-builder:col-span-1 @lg/filter-builder:row-start-auto;
+}
+
+.cn-filter-builder-and {
+  @apply flex-none! text-muted-foreground;
+}
+
+.cn-filter-builder-text {
+  @apply data-placeholder:text-muted-foreground;
+}
+
+.cn-filter-builder-choices {
+  @apply gap-(--density-10);
+}
+
+.cn-filter-builder-choice {
+  @apply gap-(--density-6) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0;
+}
+
+/* A group sits in a quiet box of its own, one step in from the rows. */
+.cn-filter-builder-group {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-group-box {
+  @apply gap-(--density-8) rounded-(--radius-card) bg-muted/40 p-(--density-8) ring-1 ring-border/60 ring-inset;
+}
+
+.cn-filter-builder-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-filter-builder-add {
+  @apply px-(--density-8)! font-normal;
+}
+
+/* The one that undoes the rest, apart from the ones that add. */
+.cn-filter-builder-clear {
+  @apply px-(--density-8)! font-normal [[data-slot$=-builder-actions]>&]:ms-auto;
+}
+
+.cn-filter-builder-trigger {
+  @apply px-(--density-10)! font-normal;
+}
+
+.cn-filter-builder-count {
+  @apply h-(--density-16) min-w-(--density-16) rounded-full bg-primary/12 px-(--density-4) text-(length:--type-xs-size) leading-none font-medium text-primary-text;
+}
+
+.cn-filter-builder-popover {
+  @apply max-h-(--available-height) w-[min(42rem,calc(100vw-2rem))] overflow-y-auto p-(--density-12);
+}
+
+.cn-filter-builder-drawer {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-filter-builder-drawer-title {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground;
+}
+
+/* MARK: Sort Builder */
+
+.cn-sort-builder-row {
+  @apply grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] gap-(--density-6) rounded-(--radius-control) data-dragging:bg-surface-6 data-dragging:shadow-surface-6 @md/filter-builder:grid-cols-[auto_3.75rem_minmax(0,1fr)_minmax(0,1fr)_auto];
+}
+
+.cn-sort-builder-direction {
+  @apply w-full min-w-0;
+}
+
+.cn-sort-builder-order {
+  @apply hidden truncate text-muted-foreground @md/filter-builder:block;
+}
+
+.cn-sort-builder-grip {
+  @apply size-(--density-24) cursor-grab rounded-(--radius-inner) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing data-disabled:invisible [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}

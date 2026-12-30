@@ -70,7 +70,7 @@ Same components, one layout for browser and window: `const { shellWindow } = use
 
 Components keep their names, parts and variants, so the screen's component map carries over; the markup does not. Read [rules/react-native.md](rules/react-native.md) before writing.
 
-- **Missing:** `data-table` and its cells (use `Table` or a virtualized list of `Item`s), `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`.
+- **Missing:** `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`.
 - **Blocks:** `auth-01`, `finance-01`, `assistant-01`, `messenger-01`, `mail-01`, `calendar-app-01`, `settings-01`, `members-01`, `billing-01`, `automation-01`, `diagram-01`, `whiteboard-01`, `wireframe-01`, and the App Shell and sidebar starters. Start from the closest one: `npx fabcli@latest add <block>`. `board-01`, `onboarding-01`, `agent-01`, `copilot-01`, `studio-01`, `resource-timeline-01`, `saas-01` and the landing pages are web only, so compose those screens.
 - **Adapts itself:** `Select`, `UserMenu` and `WorkspaceSwitcher` open as sheets on phones; the App Shell slides its sidebar in from the left from the header's toggle and opens panels as sheets; default density is 44pt on phones and 40pt on tablets.
 - **Touch stands in for pointers:** a long press opens `ContextMenu`, `Tooltip` and `HoverCard`; toasts sit at the top; `Sheet` and `Drawer` follow the finger and avoid the keyboard.

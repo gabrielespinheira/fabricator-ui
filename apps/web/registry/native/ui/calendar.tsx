@@ -10,6 +10,9 @@ import { cn } from "cn"
 import { type Day, type FirstWeekContainsDate, type Locale } from "date-fns"
 import { Pressable, ScrollView, View } from "react-native"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useDateLocale } from "@/registry/fabricator/shared/lib/date-locale"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import {
   type CalendarDay,
   type CaptionLayout,
@@ -89,6 +92,11 @@ type CalendarFormatters = {
   formatWeekNumber?: (weekNumber: number) => string
 }
 
+/** react-day-picker's names for what a screen reader says. */
+type CalendarOwnLabels = {
+  labelDayButton?: (date: Date, modifiers: DayModifiers) => string
+}
+
 type ChevronOrientation = "left" | "right" | "up" | "down"
 
 type CalendarDayButtonProps = Omit<
@@ -118,6 +126,7 @@ type CalendarBaseProps = Omit<
   captionLayout?: CaptionLayout
   locale?: Locale
   formatters?: CalendarFormatters
+  labels?: CalendarOwnLabels
   components?: CalendarComponents
   disabled?: Matcher | readonly Matcher[]
   hidden?: Matcher | readonly Matcher[]
@@ -363,6 +372,13 @@ function OptionGrid({
   )
 }
 
+function formatOwnMonth(month: Date, { locale }: { locale?: Locale }) {
+  return month.toLocaleDateString(locale?.code, {
+    month: "long",
+    year: "numeric",
+  })
+}
+
 function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
   const {
     className,
@@ -370,8 +386,9 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
     showOutsideDays = true,
     captionLayout = "label",
     buttonVariant = "ghost",
-    locale,
-    formatters = {},
+    locale: localeProp,
+    formatters: ownFormatters = {},
+    labels: ownLabels,
     components = {},
     disabled,
     hidden,
@@ -403,6 +420,14 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
   } = props
   const { selected, press } = useSelection(props)
   const feedback = useFeedback()
+  const words = useLabels(CONTROL_LABELS)
+  const rootLocale = useDateLocale()
+  const locale = localeProp ?? rootLocale
+  // "dezembro de 2026", where a date-fns pattern would drop the "de".
+  const formatters =
+    locale && locale === rootLocale
+      ? { formatCaption: formatOwnMonth, ...ownFormatters }
+      : ownFormatters
 
   const [startMonth, endMonth] = getNavBounds({
     captionLayout,
@@ -495,7 +520,7 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
                 variant={buttonVariant}
                 size="icon"
                 washClassName={calendarNavWashVariants()}
-                accessibilityLabel="Go to the previous month"
+                accessibilityLabel={words.previousMonth}
                 disabled={!previousMonth}
                 hitSlop={NAV_SLOP}
                 onPress={() => {
@@ -515,7 +540,7 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
                 variant={buttonVariant}
                 size="icon"
                 washClassName={calendarNavWashVariants()}
-                accessibilityLabel="Go to the next month"
+                accessibilityLabel={words.nextMonth}
                 disabled={!nextMonth}
                 hitSlop={NAV_SLOP}
                 onPress={() => {
@@ -550,6 +575,10 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
               startMonth={startMonth}
               endMonth={endMonth}
               dayContext={dayContext}
+              getDayName={(date, dayModifiers) =>
+                ownLabels?.labelDayButton?.(date, dayModifiers) ??
+                getDayLabel(date, dayModifiers, { locale, labels: words })
+              }
               modifiersClassNames={modifiersClassNames}
               locale={locale}
               Chevron={Chevron}
@@ -587,6 +616,7 @@ function CalendarMonth({
   startMonth,
   endMonth,
   dayContext,
+  getDayName,
   modifiersClassNames,
   locale,
   Chevron,
@@ -610,6 +640,7 @@ function CalendarMonth({
   startMonth?: Date
   endMonth?: Date
   dayContext: DayContext
+  getDayName: (date: Date, modifiers: DayModifiers) => string
   modifiersClassNames?: Record<string, string>
   locale?: Locale
   Chevron: NonNullable<CalendarComponents["Chevron"]>
@@ -806,11 +837,7 @@ function CalendarMonth({
                         day={day}
                         modifiers={dayModifiers}
                         locale={locale}
-                        accessibilityLabel={getDayLabel(
-                          day.date,
-                          dayModifiers,
-                          formatOptions
-                        )}
+                        accessibilityLabel={getDayName(day.date, dayModifiers)}
                         disabled={dayModifiers.disabled}
                         onPress={() => onDayPress(day.date, dayModifiers)}
                       >

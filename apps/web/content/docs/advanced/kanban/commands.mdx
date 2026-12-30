@@ -1,0 +1,168 @@
+---
+title: "Kanban commands"
+description: "Turn off, change, wrap or add what people can do on a board, once for every menu, key, drag and button."
+---
+
+Everything a person can do on the board is a command: an id, a label, a key, where it's offered and what it does. A card's menu, a column's menu, the bar over picked cards, the keys, a drag and your own buttons all run the same list, so one change reaches them all.
+
+## Changing one
+
+`commands` takes an object by id. `false` turns a command off, an object changes part of it, and an id the board doesn't have adds one:
+
+```tsx
+const commands: KanbanCommands<Deal> = {
+  "color-column": false,
+  // A won deal stays where it is.
+  move: { canRun: ({ items }) => items.every(({ isWon }) => !isWon) },
+  // Ask first, then do what the board would have done.
+  delete: {
+    run: async ({ items, runDefault }) => {
+      if (await confirmDelete(items.length)) runDefault()
+    },
+  },
+  invoice: {
+    label: "Send invoice",
+    icon: <ReceiptIcon />,
+    shortcut: "i",
+    surfaces: ["card-menu", "selection-bar"],
+    run: ({ items }) => sendInvoices(items),
+  },
+}
+
+<Kanban items={deals} commands={commands} />
+```
+
+Off means off everywhere. Without `move` a card can't be dragged, moved from its menu or moved with the keys; without `search` the toolbar has no search either.
+
+A function gets the whole list, to reorder or regroup it:
+
+```tsx
+<Kanban
+  items={deals}
+  commands={(defaults) => defaults.filter(({ id }) => id !== "limit-column")}
+/>
+```
+
+## Rules that look at the cards
+
+`isShown` hides a command and `canRun` greys it out. `items` holds every card the command would act on: all the picked ones when it's asked for on one of them or from the bar, otherwise that card alone. One rule covers one card or twenty, and a drag that breaks it shows the column as blocked.
+
+`canMove` and `canDelete` stay the place for rules of the data, as they also apply to `board.move` and give the reason. Check both on the server too.
+
+## Archive
+
+Archive is off until you name it, so no board gains it by updating. It takes cards off the board as Delete does, with the same Undo, and your app hears `reason: "archive"`:
+
+```tsx
+<Kanban commands={{ archive: true }} />
+```
+
+To archive with the Delete key and leave nothing to delete for good:
+
+```tsx
+const commands: KanbanCommands = {
+  archive: { shortcut: ["backspace", "delete"] },
+  delete: false,
+}
+```
+
+## Deleting a column with cards
+
+`delete-column` can run only on an empty column. Allow it, and ask where its cards go:
+
+```tsx
+const commands: KanbanCommands<Deal> = {
+  "delete-column": {
+    canRun: () => true,
+    run: ({ column, items, runDefault }) =>
+      items.length > 0 ? askWhere(column, items) : runDefault(),
+  },
+}
+```
+
+Once someone picks a column, `board.move(ids, columnId, 0)` moves the cards, and your `onColumnsChange` drops the column. [The workshop's board](/docs/components/kanban#make-it-yours) does this.
+
+## The commands
+
+| Id                                                | Key               | Where                        | By default                                           |
+| ------------------------------------------------- | ----------------- | ---------------------------- | ---------------------------------------------------- |
+| `open`                                            | Enter             | A press, the menu            | Runs `onOpenCard`                                    |
+| `move`                                            | -                 | A drag, the menu, the bar    | Moves cards to a column, a lane and a place          |
+| `edit`                                            | -                 | The menu, the bar            | Sets a property with choices                         |
+| `move-to-top`, `move-to-bottom`                   | -                 | The menu                     | Runs `move`                                          |
+| `move-up`, `move-down`, `move-left`, `move-right` | ⌥⇧ and an arrow   | The keyboard                 | Runs `move` with the card that has focus             |
+| `duplicate`                                       | ⌘D                | The menu                     | Adds the copy from `duplicateItem`                   |
+| `select`                                          | `x`               | The menu, ⌘ click, ⇧ click   | Picks a card, or lets go of it                       |
+| `select-all`                                      | ⌘A                | The keyboard                 | Picks the column's cards                             |
+| `clear-selection`                                 | Escape            | The bar                      | Lets go of every card                                |
+| `archive`                                         | -                 | The menu, the bar            | Off. Takes cards off the board, with Undo            |
+| `delete`                                          | Delete, Backspace | The menu, the bar            | Deletes cards, with Undo                             |
+| `undo`                                            | ⌘Z                | A message                    | Takes back the last change, or the message's own     |
+| `search`                                          | `/`               | The toolbar                  | Goes to the search, or searches for `value`          |
+| `add-card`                                        | `c`               | The add buttons              | Writes a card where it will live                     |
+| `rename-column`, `limit-column`                   | -                 | The column's menu            | Edits it in the header                               |
+| `color-column`                                    | -                 | The column's menu            | Offers `colors`                                      |
+| `reorder-column`                                  | -                 | `move-column-left`, `-right` | Changes the columns' order                           |
+| `move-column-left`, `move-column-right`           | -                 | The column's menu            | Runs `reorder-column`                                |
+| `collapse-column`, `hide-column`                  | -                 | The column's menu            | Changes the view; `hide-column` also shows one again |
+| `add-column`                                      | -                 | After the last column        | Asks for a name                                      |
+| `delete-column`                                   | -                 | The column's menu            | Deletes an empty column                              |
+
+The ones about columns show once there's `onColumnsChange`, except collapsing and hiding, which only change the view.
+
+## Fields
+
+| Field                           | Description                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`                         | Text, or a function of the context                                                                                                               |
+| `icon`                          | Beside the label                                                                                                                                 |
+| `shortcut`                      | `"i"`, `"mod+shift+d"`, or several; `mod` is ⌘ on Apple devices and Ctrl elsewhere. Two commands on one key throw while you develop, naming both |
+| `surfaces`                      | `card-menu`, `selection-bar`, `column-menu`, or a name of your own                                                                               |
+| `group`                         | Commands of one group sit together, with a line around them                                                                                      |
+| `variant`                       | `"destructive"` for the destructive colour                                                                                                       |
+| `isShown`, `canRun`, `isActive` | Offered, working and on, from the context                                                                                                        |
+| `items`                         | A menu of further commands in place of one action                                                                                                |
+| `run`                           | What it does, with `runDefault` for what the board would have done                                                                               |
+
+Each function gets the context:
+
+| Field               | Description                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `board`             | The controller, with the state and everything it can do                                   |
+| `item`, `items`     | The card it's about, and every card it would act on; for a column, the cards in it        |
+| `column`            | The column it's about, or the one cards would move to                                     |
+| `laneId`, `index`   | The lane and the place cards would move to                                                |
+| `property`, `value` | What `edit` writes; `value` is also a title, a name, a colour or a limit, once it's known |
+| `change`            | The change `undo` takes back                                                              |
+| `source`            | `"pointer"`, `"drag"`, `"key"`, `"menu"`, `"button"` or `"code"`                          |
+| `surface`           | Where it was pressed                                                                      |
+
+A command that asks for something runs twice: without `value` when someone picks Rename, then with it once they typed a name. Wrap the second to check it:
+
+```tsx
+const commands: KanbanCommands = {
+  "rename-column": {
+    run: ({ value, runDefault }) => {
+      if (value !== "Inbox") runDefault()
+    },
+  },
+}
+```
+
+When your `move` answers with a promise or `false`, the card a hand let go of returns to its place until the move is saved.
+
+## Your own buttons
+
+`runCommand` runs one from anywhere, and returns `false` when it's off or can't run now:
+
+```tsx
+const board = useKanbanContext<Deal>()
+
+<Button onClick={() => board.runCommand("undo", { source: "button" })}>
+  Undo
+</Button>
+```
+
+`board.getCommands("deal-bar", { item })` lists the ones that name a surface of yours, each with its `label`, `icon`, `shortcut` and `canRun`, ready to draw. `board.move`, `board.remove` and the other methods save at once, without asking a command.
+
+On React Native the same list fills each menu, which a screen reader opens as one of the card's actions; the keys belong to the web.

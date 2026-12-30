@@ -16,7 +16,6 @@ Place `DataTableContent` inside `DataTable`. It renders the headers, typed cells
 ```tsx
 <DataTable table={table}>
   <DataTableContent
-    table={table}
     empty={<p>No matching deals. Try clearing the filters.</p>}
     onRowClick={(row) => openDeal(row.original.id)}
   />

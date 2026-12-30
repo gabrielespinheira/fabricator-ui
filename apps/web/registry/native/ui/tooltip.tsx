@@ -10,6 +10,7 @@ import {
   getTextContent,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   getTooltipPlacement,
@@ -17,7 +18,6 @@ import {
   TOOLTIP_ARROW_SIZE,
   TOOLTIP_SIDE_OFFSET,
 } from "@/registry/native/lib/tooltip-model"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
 type TooltipContextValue = {
@@ -173,7 +173,7 @@ function TooltipContent({
   /** Points at the trigger with a small arrow. */
   arrow?: boolean
 }) {
-  const density = useDensity()
+  const scope = usePortalScope()
   const { setHint, triggerRef, isOpen } = useTooltip()
   const screen = useWindowDimensions()
   const [trigger, setTrigger] = React.useState<TriggerBox | null>(null)
@@ -216,7 +216,7 @@ function TooltipContent({
   const isVertical = placement?.side === "top" || placement?.side === "bottom"
   return (
     <TooltipPrimitive.Portal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <TooltipPrimitive.Overlay className="absolute inset-0">
           <TooltipPrimitive.Content
             side={side}
@@ -281,7 +281,7 @@ function TooltipContent({
             </Animated.View>
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </TooltipPrimitive.Portal>
   )
 }

@@ -24,7 +24,7 @@ export const NATIVE_DIFFERENCES: Record<
 > = {
   "data-table": {
     tier: "engine",
-    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Tap a header for its sheet: sort, the filter its type offers, and hide. The sliders at the header's end set lines, stripes, row numbers, totals, density and visible columns. Hold a row to start a selection. Pinned columns hold their edge while the others scroll. Text and number cells edit in place; statuses, people and tags edit from a sheet. Native has no drag handles, hover menus or column resizing.",
+    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Tap a header for its sheet: sort, the filter its type offers, move, pin and hide. The sliders at the header's end set lines, stripes, row numbers, calculations, density, groups and visible columns. Tap a group's header to fold it. Hold a row to start a selection, or to open its menu in a table without checkboxes; the button at the row's end opens the menu too. Pinned columns hold their edge while the others scroll. Text and number cells edit in place; dates, statuses, people and tags edit from a sheet. For rows of another height, use `renderRow`: `--data-table-row-height` does nothing here. Native has no drag handles, hover menus or column resizing.",
   },
   "date-picker": {
     tier: "touch",
@@ -36,19 +36,23 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "event-calendar": {
     tier: "engine",
-    note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only; `dayHeaders={false}` hides the day headers, as FullCalendar's option of that name does.",
+    note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. An event's commands are in its details and in VoiceOver's actions, since a hold picks it up: there is no menu, `renderEventMenu` or list of shortcuts. Create opens the short form. Press an `EventDragSource`, then the time it goes to. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only; `dayHeaders={false}` hides the day headers, as FullCalendar's option of that name does.",
   },
   "resource-timeline": {
     tier: "touch",
-    note: "Hold an event to pick it up, or hold near its end to change its length. Tap free time to create, hold and drag to draw a longer event, and pinch to zoom. A label beside the event shows its new times and why a drop is refused. The right-click menu, keyboard shortcuts, column resizing and right-to-left layout are web-only; VoiceOver's actions on an event cover moving, resizing and deleting it.",
+    note: "Hold an event to pick it up, or hold near its end to change its length. Tap free time to create, hold and drag to draw a longer event, and pinch to zoom. A label beside the event shows its new times and why a drop is refused. Commands are in the details and in VoiceOver's actions. The right-click menu, keyboard shortcuts, column resizing and right-to-left layout are web-only; VoiceOver's actions on an event cover moving, resizing and deleting it.",
   },
   properties: {
     tier: "touch",
     note: "Property editing and file actions use native controls. Import the public parts from `properties`. The web editor helper files are bundled differently.",
   },
+  "filter-builder": {
+    tier: "touch",
+    note: "`FilterBuilderPopover` and `SortBuilderPopover` open a drawer, and every picker is a sheet. A condition's value goes under it when the builder is narrower than 512 points. Hold a sort to drag it.",
+  },
   kanban: {
     tier: "touch",
-    note: "Use the board exports from `kanban`. Native handles dragging with touch gestures and bundles the column, card and toolbar controls in the board.",
+    note: "Use the board exports from `kanban`. Native handles dragging with touch gestures and bundles the column, card and toolbar controls in the board. A collapsed column keeps its header across the top, a new card opens at the end of its column, and `bottomInset` is a number of points. Keyboard shortcuts are web only.",
   },
   citation: {
     tier: "touch",
@@ -56,7 +60,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "record-view": {
     tier: "touch",
-    note: "Compose native record views from the exports of `record-view`. The web parts file is internal.",
+    note: "On a phone every mode is a drawer, and Full page fills the screen; a tablet has the side panel and the sheet in the middle. The side panel starts at 384 points, and its edge drags, or takes VoiceOver's swipe up and down, and tapping it twice brings its first width back. A command's shortcut is for the web's keyboard. The web keeps its parts in files of their own; here every part comes from `record-view`.",
   },
   "message-actions": {
     tier: "touch",

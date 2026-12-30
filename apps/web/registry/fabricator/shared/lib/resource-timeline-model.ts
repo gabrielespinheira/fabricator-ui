@@ -10,7 +10,9 @@ import {
   type CalendarEvent,
   type EventCalendarBusinessHours,
   type EventCalendarColor,
+  formatEventDate,
   getEventTimes,
+  parseEventDate,
   setEventTimes,
 } from "./event-calendar-model"
 import {
@@ -177,14 +179,18 @@ function getResourceRows<TData>(
   {
     collapsed,
     unassigned = false,
-  }: { collapsed: ReadonlySet<string>; unassigned?: boolean }
+  }: {
+    collapsed: ReadonlySet<string>
+    /** Adds a first row for events on no resource; its name, or the usual one. */
+    unassigned?: boolean | string
+  }
 ): ResourceTimelineRow<TData>[] {
   const rows: ResourceTimelineRow<TData>[] = []
   if (unassigned) {
     rows.push({
       key: UNASSIGNED_KEY,
       kind: "unassigned",
-      title: "Unassigned",
+      title: typeof unassigned === "string" ? unassigned : "Unassigned",
       depth: 0,
       hasChildren: false,
       isExpanded: false,
@@ -628,6 +634,33 @@ function getSlotDraft<TData>({
   )
 }
 
+// Where a timed item dropped on a whole day starts.
+const DAY_DROP_TIME = "09:00:00"
+
+/** Where something dropped on a slot starts: on the snap, or on its day. */
+function getSlotPlace({
+  axis,
+  item,
+  offset,
+  slotMinutes,
+}: {
+  axis: TimelineAxis
+  /** What's dropped; one without a length fills a day slot. */
+  item: { allDay?: boolean; minutes?: number }
+  offset: number
+  slotMinutes: number
+}): { start: Date; allDay: boolean } {
+  const start = new Date(snapAxisTime(axis, offset, slotMinutes))
+  if (axis.unit === "hour") return { start, allDay: item.allDay ?? false }
+  const allDay = item.allDay ?? !item.minutes
+  if (allDay) return { start, allDay }
+  const day = formatEventDate(start, "date", axis.timeZone)
+  return {
+    allDay,
+    start: parseEventDate(`${day}T${DAY_DROP_TIME}`, axis.timeZone),
+  }
+}
+
 /** The first event that shares time with another on a resource. */
 function findOverlap<TData>(
   events: readonly CalendarEvent<TData>[],
@@ -775,6 +808,7 @@ export {
   getResourceRows,
   getRowOffsets,
   getSlotDraft,
+  getSlotPlace,
   getVisibleRows,
   layoutTimeline,
   moveTimelineCursor,

@@ -1,17 +1,49 @@
 ---
-title: "KanbanCard"
-description: "Customize card content, covers, and record actions."
+title: "Kanban card"
+description: "Lay out a card's parts, add a footer, or replace its content."
 ---
 
-`KanbanCard` is the interactive card rendered by `KanbanBoard`. It supplies selection, a drag handle, keyboard moves and opening the record. Use the board's `renderCard` to replace the content while retaining the board's interaction wiring.
+`KanbanCard` is the interactive card `KanbanBoard` renders. It drags, selects, moves with the keys and opens the record. What it shows is yours to change, without losing any of that.
+
+## Its parts
+
+By default a card is `KanbanCardBadges`, `KanbanCardTitle` and `KanbanCardDetails`. `renderCardParts` lays them out, with parts of your own:
 
 ```tsx
-<KanbanBoard
-  board={board}
-  openId={openId}
-  onOpenCard={(card) => setOpenId(card.id)}
-  renderCard={(card) => <span>{card.title}</span>}
+<KanbanBoard<Deal>
+  onOpenCard={({ id }) => setOpenId(id)}
+  renderCardParts={(deal) => (
+    <>
+      <KanbanCardBadges />
+      <KanbanCardTitle />
+      <KanbanCardDetails />
+      <KanbanCardFooter>
+        <span className="flex-1 truncate">{deal.company}</span>
+        <Button size="xs" variant="outline" onClick={() => call(deal)}>
+          Call
+        </Button>
+      </KanbanCardFooter>
+    </>
+  )}
 />
 ```
 
-Use `getCardActions` for actions such as copying a link. `view.visibleProperties` and the cover settings affect the default content. If you render a custom card face, keep focusable actions named and test opening the card without a pointer.
+- `KanbanCardTitle` opens the card from anywhere on it, as a button or as a link with `getHref`. `children` change the text and keep that. It also holds the menu's button on a card without badges; `hasActions` decides it.
+- `KanbanCardBadges` shows the ID, the menu's button and the people. `KanbanCardDetails` shows the tags, then dates, progress and counts. Both follow the view's visible properties, and draw nothing when a card has none.
+- `KanbanCardFooter` is a line of yours. A press on it opens the card, and buttons and links in it answer for themselves.
+
+`useKanbanCard<Deal>()` gives a component of yours the card around it: `item`, its `fields` by where they sit, and `isOverlay` for the copy under the pointer.
+
+## All of it
+
+`renderCard` replaces everything inside. The card keeps a button over it that opens the record, and its menu:
+
+```tsx
+<KanbanBoard<Deal> renderCard={(deal) => <DealFace deal={deal} />} />
+```
+
+`view.visibleProperties` and the cover settings then only affect the cover. Keep focusable actions named, and test opening the card without a pointer.
+
+## Its menu
+
+A card's menu lists the [commands](/docs/advanced/kanban/commands) on the `card-menu` surface. `getCardActions` adds items to that menu alone, for an action no key or bar needs.

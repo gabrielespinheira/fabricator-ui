@@ -36,6 +36,33 @@ function removeAbandonedBuilds(root: string) {
   }
 }
 
+function hasCode(error: unknown, ...codes: string[]) {
+  return codes.includes((error as NodeJS.ErrnoException).code ?? "")
+}
+
+/**
+ * Puts a finished build in place of the last one. `bun run build` rebuilds the
+ * icons for several packages at once, so another build can land between the two
+ * renames: that one is moved aside as well.
+ */
+function replaceDist(dist: string, next: string, previous: string) {
+  for (;;) {
+    fs.rmSync(previous, { recursive: true, force: true })
+    try {
+      fs.renameSync(dist, previous)
+    } catch (error) {
+      if (!hasCode(error, "ENOENT")) throw error
+    }
+    try {
+      fs.renameSync(next, dist)
+      break
+    } catch (error) {
+      if (!hasCode(error, "ENOTEMPTY", "EEXIST")) throw error
+    }
+  }
+  fs.rmSync(previous, { recursive: true, force: true })
+}
+
 /**
  * Compiles a package's src/ to dist/esm and dist/cjs with tsc, one file per
  * module so every icon stays its own tree-shakable file. JavaScript drops
@@ -71,9 +98,7 @@ export async function buildPackage(root: string) {
 
     // Swapped in only when complete: a running dev server imports dist, and
     // `bun run check` and `bun run test` rebuild it first.
-    if (fs.existsSync(dist)) fs.renameSync(dist, previous)
-    fs.renameSync(next, dist)
-    fs.rmSync(previous, { recursive: true, force: true })
+    replaceDist(dist, next, previous)
   } finally {
     fs.rmSync(next, { recursive: true, force: true })
   }

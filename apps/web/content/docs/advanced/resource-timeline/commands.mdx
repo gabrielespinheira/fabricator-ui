@@ -1,0 +1,73 @@
+---
+title: "Resource Timeline commands"
+description: "Your own form for a booking, rules by row and event, and actions of your own in the menu, the details and the keyboard."
+---
+
+The timeline takes the Event Calendar's [commands](/docs/advanced/event-calendar/commands): the same ids, fields and `runDefault`. `resourceId` in the context is the row the event was on, or `null` for the unassigned one.
+
+## A form of your own
+
+Dragging across free time, pressing Enter in it and the Create button all run `create`, with the event they would start as `next`. Pressing Edit runs `edit`:
+
+```tsx
+<ResourceTimeline
+  commands={{
+    create: {
+      run: ({ next, calendar }) =>
+        openRentalForm(next, { onSave: calendar.createEvent }),
+    },
+    edit: {
+      run: ({ event, calendar }) =>
+        openRentalForm(event, {
+          onSave: (changed) => calendar.updateEvent(event, changed),
+        }),
+    },
+  }}
+/>
+```
+
+`createEvent` and `updateEvent` save as they are told. Ask `timeline.getConflict(event)` first to hold your form to the timeline's rules.
+
+## Rules
+
+Three things decide whether a change may happen, and each has its place:
+
+| Question                       | Where                                                 |
+| ------------------------------ | ----------------------------------------------------- |
+| Can this event be changed?     | `canRun` on `move`, `resize`, `edit` or `delete`      |
+| Can it go there?               | `canDrop`, `allowOverlap` and a resource's `editable` |
+| Should it land somewhere else? | `move` with `runDefault({ next })`                    |
+
+```tsx
+<ResourceTimeline
+  commands={{
+    move: { canRun: ({ event }) => !event.data?.isOut },
+    resize: {
+      // Rentals end when the shop closes.
+      run: ({ next, runDefault }) =>
+        runDefault({ next: { ...next, end: toClosing(next.end) } }),
+    },
+  }}
+  canDrop={({ resource }) =>
+    !resource.data?.needsService || `${resource.title} needs service`
+  }
+/>
+```
+
+An event that can't move has no grab cursor, and Space doesn't pick it up. A refused drop says why under the pointer.
+
+## Zoom
+
+`zoom-in` and `zoom-out` are commands too, so a slider or two buttons of yours can sit in the header:
+
+```tsx
+function ZoomButtons() {
+  const { runCommand } = useResourceTimelineContext()
+  return (
+    <>
+      <Button onClick={() => runCommand("zoom-out")}>Zoom out</Button>
+      <Button onClick={() => runCommand("zoom-in")}>Zoom in</Button>
+    </>
+  )
+}
+```

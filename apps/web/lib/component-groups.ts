@@ -163,6 +163,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   markdown: "Advanced",
   "morph-island": "Advanced",
   properties: "Advanced",
+  "filter-builder": "Advanced",
   "record-view": "Advanced",
   sweep: "Advanced",
   "syntax-highlight": "Advanced",

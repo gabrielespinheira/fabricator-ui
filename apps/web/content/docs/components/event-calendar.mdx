@@ -53,6 +53,51 @@ npm install @fullcalendar/react temporal-polyfill @tanstack/react-virtual @date-
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource
+  src="styles/base-fabricator/lib/command-set.ts"
+  title="lib/command-set.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/control-labels.ts"
+  title="lib/control-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/notice-model.ts"
+  title="lib/notice-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-notices.ts"
+  title="hooks/use-notices.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/palette-model.ts"
+  title="lib/palette-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/motion-policy.ts"
+  title="lib/motion-policy.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/frame-scheduler.ts"
+  title="lib/frame-scheduler.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/use-render.ts"
+  title="lib/use-render.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/lib/event-calendar-model.ts"
   title="lib/event-calendar-model.ts"
 />
@@ -68,13 +113,28 @@ npm install @fullcalendar/react temporal-polyfill @tanstack/react-virtual @date-
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/event-calendar-labels.ts"
+  title="lib/event-calendar-labels.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/hooks/use-event-store.ts"
   title="hooks/use-event-store.ts"
 />
 
 <ComponentSource
-  src="styles/base-fabricator/hooks/use-event-calendar.ts"
-  title="hooks/use-event-calendar.ts"
+  src="styles/base-fabricator/hooks/use-event-commands.ts"
+  title="hooks/use-event-commands.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-event-form.ts"
+  title="hooks/use-event-form.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-event-drop.ts"
+  title="hooks/use-event-drop.ts"
 />
 
 <ComponentSource
@@ -83,8 +143,43 @@ npm install @fullcalendar/react temporal-polyfill @tanstack/react-virtual @date-
 />
 
 <ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-context.tsx"
+  title="components/ui/event-calendar-context.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-controls.tsx"
+  title="components/ui/event-calendar-controls.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-details.tsx"
+  title="components/ui/event-calendar-details.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-form.tsx"
+  title="components/ui/event-calendar-form.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-dialogs.tsx"
+  title="components/ui/event-calendar-dialogs.tsx"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/ui/event-calendar-panels.tsx"
   title="components/ui/event-calendar-panels.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-drag-source.tsx"
+  title="components/ui/event-drag-source.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-event-calendar.ts"
+  title="hooks/use-event-calendar.ts"
 />
 
 <ComponentSource
@@ -95,6 +190,11 @@ npm install @fullcalendar/react temporal-polyfill @tanstack/react-virtual @date-
 <ComponentSource
   src="styles/base-fabricator/ui/event-calendar-engine.tsx"
   title="components/ui/event-calendar-engine.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-root.tsx"
+  title="components/ui/event-calendar-root.tsx"
 />
 
 <ComponentSource
@@ -110,7 +210,7 @@ npm install @fullcalendar/react temporal-polyfill @tanstack/react-virtual @date-
 
 </CodeTabs>
 
-Changes report themselves in a toast, so the app needs Toast's `Toaster` mounted once, as for any toast.
+Changes report themselves in a toast, so the app needs Toast's `Toaster` mounted once, as for any toast, unless you [show the messages yourself](#messages).
 
 ## Usage
 
@@ -147,6 +247,143 @@ const event: CalendarEvent = {
 
 `defaultEvents` instead of `events` lets the calendar keep the list itself, which suits a prototype.
 
+## Make it yours
+
+What the calendar does by itself is a default. Each step below changes more and keeps everything before it, so a different form costs you no dates, repeats, saving or undo.
+
+| To change            | Use                                                            | You keep                                       |
+| -------------------- | -------------------------------------------------------------- | ---------------------------------------------- |
+| A word or a language | `labels`, `locale`                                             | Everything                                     |
+| What happens         | `commands`                                                     | The look, focus, saving and undo               |
+| One piece            | `renderEvent` and the like, or your own part                   | Every other piece                              |
+| The layout           | `EventCalendarRoot` with the parts you want                    | The keyboard, drag, and each part you place    |
+| The whole interface  | [`useEventCalendar`](/docs/advanced/event-calendar/controller) | Dates, recurrence, time zones, saving and undo |
+
+This clinic uses all of them but the last. A visit can be marked as arrived with `i`, a paid one keeps its length, cancelling asks first, the form has a Reason, and people on the waiting list go into the calendar by drag or by pressing them.
+
+<ComponentPreview
+  name="event-calendar-bookings"
+  type="frame"
+  fit={832}
+  previewClassName="px-4 py-6 md:px-8"
+  wide
+/>
+
+### Words
+
+`labels` changes any of the calendar's words. Those with a number or a name in them are functions. The rest stay as they were:
+
+```tsx
+<EventCalendar
+  labels={{
+    newEvent: "New booking",
+    deleteEvent: "Cancel booking",
+    moreEvents: (count) => `${count} more bookings`,
+  }}
+/>
+```
+
+To translate every calendar in the app, and the other components with it, set them [at the root](/docs/foundations/language).
+
+### What happens
+
+Everything a person can do is a command: pressing an event runs `open`, dragging it runs `move`, selecting free time runs `create`. `commands` turns one off, changes it, wraps it or adds one, in every menu, panel, key and gesture at once:
+
+```tsx
+<EventCalendar
+  commands={{
+    duplicate: false,
+    edit: { run: ({ event }) => openBooking(event.id) },
+    resize: { canRun: ({ event }) => !event.data?.isPaid },
+    delete: {
+      label: "Cancel booking",
+      run: async ({ event, runDefault }) => {
+        if (await askWhy(event)) runDefault()
+      },
+    },
+    arrive: {
+      label: "Mark as arrived",
+      shortcut: "i",
+      surfaces: ["event-menu", "event-details"],
+      run: ({ event }) => checkIn(event.id),
+    },
+  }}
+/>
+```
+
+`duplicate: false` takes Duplicate out of the menu and the details, and holding Option while dragging stops copying. See [Commands](/docs/advanced/event-calendar/commands) for the whole list, and rules that look at the event.
+
+### One piece
+
+Give a part children and they take the place of what it draws. Here the form keeps its title, times, checks and buttons around a field of the clinic's own:
+
+```tsx
+<EventCalendarFormDialog>
+  <EventCalendarEventForm>
+    <EventFormTitle />
+    <EventFormTimes />
+    <ReasonField />
+    <EventFormActions />
+  </EventCalendarEventForm>
+</EventCalendarFormDialog>
+```
+
+```tsx
+function ReasonField() {
+  const form = useEventForm<Visit>()
+  return (
+    <Input
+      aria-label="Reason"
+      value={form.data?.reason ?? ""}
+      onChange={(event) =>
+        form.setData({ ...form.data, reason: event.target.value })
+      }
+    />
+  )
+}
+```
+
+See [Events and forms](/docs/advanced/event-calendar/events) for every field, the details, and dropping something into the calendar.
+
+### The layout
+
+`EventCalendarRoot` holds the calendar and draws nothing. This is the whole of `<EventCalendar>`, to start from:
+
+```tsx
+<EventCalendarRoot events={events} onEventChange={onEventChange}>
+  <EventCalendarHeader />
+  <EventCalendarContent />
+  <EventCalendarDetails />
+  <EventCalendarQuickCreate />
+  <EventCalendarFormDialog />
+  <EventCalendarScopeDialog />
+  <EventCalendarShortcuts />
+  <EventCalendarMessages />
+</EventCalendarRoot>
+```
+
+Leave a line out and that piece is gone, or put your own in its place. Without `EventCalendarQuickCreate`, a new event opens the full form at once. Without `EventCalendarScopeDialog`, ask about `calendar.scopePrompt` your own way and answer with `calendar.resolveScope`.
+
+### Defaults
+
+| By default                                                       | To change it                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Every word is English                                            | `labels`, or [the root's](/docs/foundations/language)                         |
+| Free time opens a short form, then the full one                  | The `create` command, or leave out `EventCalendarQuickCreate`                 |
+| The form asks for a title, times, repeats and a calendar         | Children of `EventCalendarEventForm`                                          |
+| Pressing an event opens its details                              | `onEventOpen`, the `open` command, or children of `EventCalendarDetails`      |
+| Events move, change length and copy with Option                  | `move`, `resize` and `duplicate`: `false`, or `canRun` for some events        |
+| Moving snaps to 15 minutes                                       | `settings={{ slotMinutes: 30 }}`, or `next` in the command                    |
+| Changing a repeated event asks which ones                        | `calendar.scopePrompt` and `resolveScope`, without `EventCalendarScopeDialog` |
+| Delete doesn't ask, and can be undone                            | `delete` with a `run`                                                         |
+| What was saved is told for six seconds, a failure until answered | `duration` on `EventCalendarMessages`, or `onNotice`                          |
+| A right-click has the event's commands                           | `surfaces: ["event-menu"]` on yours, or `renderEventMenu`                     |
+| The keys are the ones below                                      | `shortcut` on a command, or `shortcuts={false}`                               |
+| It starts in the week, or three days when narrow                 | `defaultView`, `views` and `days`                                             |
+| The week starts and the clock reads as the locale has it         | `settings`, or `defaultSettings`                                              |
+| Events take their calendar's color                               | `color` on the event, or `renderEvent`                                        |
+| Loading, failing and empty have a message                        | `loading`, `error` and `empty` on `EventCalendarContent`                      |
+
 ## Saving changes
 
 `onEventChange` receives every change: created, duplicated, moved, resized, edited, deleted, undone and redone. The change says what the person did and which stored events to write:
@@ -165,7 +402,34 @@ const event: CalendarEvent = {
 
 The calendar shows the change at once. While the returned promise is pending the event is drawn as pending; if it rejects, the change reverts and a toast offers Retry. `change.apply` turns a list into the next one, so `setEvents(change.apply)` works as a state updater.
 
+A new event has an id from `createId` until it's saved. When your server gives it another, resolve with a map from one to the other. The event, its undo and any edit made in between follow:
+
+```tsx
+onEventChange={async (change) => {
+  // { "temporary-id": "id-from-the-server" }
+  const { ids } = await saveEvents(change)
+  setEvents(change.apply)
+  return { ids }
+}}
+```
+
 Without `onEventChange`, a controlled `events` list is read-only. Pass `editable={false}` to make any calendar read-only.
+
+### Messages
+
+`onNotice` gets every message once: what was saved, what failed and what was refused, with its Undo or Retry. Return `false` to show it yourself:
+
+```tsx
+<EventCalendar
+  onNotice={({ status, message, action }) => {
+    if (status !== "failed") return
+    statusBar.show(message, action?.run)
+    return false
+  }}
+/>
+```
+
+A saved change's message leaves after a few seconds, or after the `duration` you give `EventCalendarMessages`. A failed one stays until someone answers it.
 
 ## Loading events
 
@@ -230,7 +494,7 @@ Changing or deleting an occurrence asks for its scope. **This event** adds an EX
 
 ## Time zones and locale
 
-`timeZone` takes an IANA name and defaults to the device's zone. `locale` takes a BCP 47 tag and defaults to `"en-US"`, so the server and the browser agree; it sets the titles, the times, the 12 or 24 hour clock and the first day of the week, which the settings can change.
+`timeZone` takes an IANA name and defaults to the device's zone. `locale` takes a BCP 47 tag and defaults to the [root's](/docs/foundations/language), or `"en-US"`, so the server and the browser agree; it sets the titles, the times, the 12 or 24 hour clock and the first day of the week, which the settings can change. The words are in `labels`.
 
 ```tsx
 <EventCalendar timeZone="Europe/Lisbon" locale="pt-PT" events={events} />
@@ -251,7 +515,23 @@ Changing or deleting an occurrence asks for its scope. **This event** adds an EX
 />
 ```
 
-Keep the function stable (defined outside the component or memoized), since FullCalendar redraws events when it changes.
+A chip of your own keeps the event's menu, keys and drag. Buttons and links inside it keep their clicks and keys to themselves. Keep the function stable (defined outside the component or memoized), since FullCalendar redraws events when it changes.
+
+`renderDayHeader` draws what's over a day's column, and `renderTimeLabel` the hours beside the grid:
+
+```tsx
+const renderDayHeader = ({
+  date,
+  weekday,
+  dayNumber,
+}: EventCalendarDayHeaderProps) => (
+  <span>
+    {weekday} {dayNumber} · {countOpenSlots(date)} open
+  </span>
+)
+```
+
+`selectedIds` draws events selected, by an occurrence's id or its series'.
 
 ## Using FullCalendar directly
 
@@ -264,7 +544,7 @@ FullCalendar's Premium plugins are not part of Event Calendar and need a licence
 ## Composition
 
 ```text
-EventCalendar                    frame, variant, size, keyboard, toasts
+EventCalendarRoot                the controller, frame, keyboard; draws nothing
 ├── EventCalendarHeader
 │   ├── EventCalendarTitle       the period, and a date picker on press
 │   ├── EventCalendarToday
@@ -272,13 +552,22 @@ EventCalendar                    frame, variant, size, keyboard, toasts
 │   ├── EventCalendarViewSelect
 │   ├── EventCalendarSettings    weekends, week numbers, first day, clock, snap
 │   └── EventCalendarCreateButton
-└── EventCalendarContent         the grid, or the agenda
-    ├── EventCalendarEvent       each event's chip
-    ├── EventCalendarEventDetails
-    └── EventCalendarEventForm   quick create, and the full form in a dialog
+├── EventCalendarContent         the grid, or the agenda
+│   └── EventCalendarEvent       each event's chip
+├── EventCalendarDetails         what a press on an event opens
+│   └── EventCalendarEventDetails
+│       └── EventCalendarEventActions
+├── EventCalendarQuickCreate     a new event's short form
+├── EventCalendarFormDialog      the full form
+│   └── EventCalendarEventForm
+│       ├── EventFormTitle, EventFormTimes, EventFormRepeat, …
+│       └── EventFormActions
+├── EventCalendarScopeDialog     which events of a series a change is for
+├── EventCalendarShortcuts       the list of keys behind `?`
+└── EventCalendarMessages        saved, failed and refused, as toasts
 ```
 
-`<EventCalendar>` with no children renders that layout; with children, it renders yours. For parts outside it, such as a sidebar, create the controller with `useEventCalendar` and pass it to each part as `calendar`:
+`<EventCalendar>` is that tree. Given children, it draws them in place of the header and the grid and keeps the rest. For a part elsewhere on the page, such as a sidebar, create the controller with `useEventCalendar` and pass it as `calendar`:
 
 ```tsx
 const calendar = useEventCalendar({ events, calendars, onEventChange })
@@ -323,48 +612,58 @@ About 100,000 events over ten years, 28 a day, from a stand-in server that answe
 
 `EventCalendar` takes every `useEventCalendar` option, or a `calendar` from it.
 
-| Option                        | Type                                                   | Default                        |                                                        |
-| ----------------------------- | ------------------------------------------------------ | ------------------------------ | ------------------------------------------------------ |
-| `events`                      | `CalendarEvent[]`                                      | -                              | A controlled list                                      |
-| `defaultEvents`               | `CalendarEvent[]`                                      | -                              | A list the calendar keeps                              |
-| `load`                        | `({ start, end, signal }) => Promise<CalendarEvent[]>` | -                              | Events by month, instead of a list                     |
-| `onEventChange`               | `(change) => unknown`                                  | -                              | Every change; a returned promise keeps it pending      |
-| `store`                       | `EventStore`                                           | -                              | Events shared with a Resource Timeline                 |
-| `onEventOpen`                 | `(event) => boolean \| void`                           | -                              | Return `false` to open events yourself                 |
-| `onRangeChange`               | `({ start, end, view }) => void`                       | -                              | After the visible range changes                        |
-| `calendars`                   | `CalendarSource[]`                                     | `[]`                           | Sources with a colour, visibility and editability      |
-| `view`, `defaultView`         | `"day" \| "days" \| "week" \| "month" \| "agenda"`     | `"week"`, `"days"` when narrow |                                                        |
-| `onViewChange`                | `(view) => void`                                       | -                              |                                                        |
-| `views`                       | `EventCalendarView[]`                                  | all six                        | What the view select offers                            |
-| `days`                        | `number`                                               | `4`, `3` when narrow           | Columns in the N-day view                              |
-| `date`, `defaultDate`         | `Date`                                                 | today                          | The date in view                                       |
-| `onDateChange`                | `(date) => void`                                       | -                              |                                                        |
-| `settings`, `defaultSettings` | `Partial<EventCalendarSettings>`                       | from the locale                | Weekends, week numbers, first day, clock, snap, length |
-| `onSettingsChange`            | `(settings) => void`                                   | -                              |                                                        |
-| `timeZone`                    | `string`                                               | the device's                   | An IANA name                                           |
-| `locale`                      | `string`                                               | `"en-US"`                      | A BCP 47 tag                                           |
-| `businessHours`               | `{ days, start, end } \| boolean`                      | `false`                        | Shades time outside; `true` is Mon to Fri, 9 to 5      |
-| `continuous`                  | `boolean`                                              | `true`                         | Day, N days and Week scroll sideways by day            |
-| `editable`                    | `boolean`                                              | when a change can land         |                                                        |
-| `createId`                    | `() => string`                                         | `crypto.randomUUID`            | Ids for new events and split series                    |
+| Option                        | Type                                                   | Default                        | Description                                                  |
+| ----------------------------- | ------------------------------------------------------ | ------------------------------ | ------------------------------------------------------------ |
+| `events`                      | `CalendarEvent[]`                                      | -                              | A controlled list                                            |
+| `defaultEvents`               | `CalendarEvent[]`                                      | -                              | A list the calendar keeps                                    |
+| `load`                        | `({ start, end, signal }) => Promise<CalendarEvent[]>` | -                              | Events by month, instead of a list                           |
+| `onEventChange`               | `(change) => unknown`                                  | -                              | Every change; a returned promise keeps it pending            |
+| `onNotice`                    | `(notice) => boolean \| void`                          | -                              | Every message; return `false` to show it yourself            |
+| `commands`                    | `EventCommands`                                        | -                              | [What people can do](/docs/advanced/event-calendar/commands) |
+| `labels`                      | `Partial<EventCalendarLabels>`                         | English                        | Any of its words                                             |
+| `selectedIds`                 | `string[]`                                             | -                              | Events drawn selected                                        |
+| `panel`, `onPanelChange`      | `EventCalendarPanel \| null`                           | -                              | What's open: details, a new event or a form                  |
+| `store`                       | `EventStore`                                           | -                              | Events shared with a Resource Timeline                       |
+| `onEventOpen`                 | `(event) => boolean \| void`                           | -                              | Return `false` to open events yourself                       |
+| `onRangeChange`               | `({ start, end, view }) => void`                       | -                              | After the visible range changes                              |
+| `calendars`                   | `CalendarSource[]`                                     | `[]`                           | Sources with a colour, visibility and editability            |
+| `view`, `defaultView`         | `"day" \| "days" \| "week" \| "month" \| "agenda"`     | `"week"`, `"days"` when narrow |                                                              |
+| `onViewChange`                | `(view) => void`                                       | -                              |                                                              |
+| `views`                       | `EventCalendarView[]`                                  | all six                        | What the view select offers                                  |
+| `days`                        | `number`                                               | `4`, `3` when narrow           | Columns in the N-day view                                    |
+| `date`, `defaultDate`         | `Date`                                                 | today                          | The date in view                                             |
+| `onDateChange`                | `(date) => void`                                       | -                              |                                                              |
+| `settings`, `defaultSettings` | `Partial<EventCalendarSettings>`                       | from the locale                | Weekends, week numbers, first day, clock, snap, length       |
+| `onSettingsChange`            | `(settings) => void`                                   | -                              |                                                              |
+| `timeZone`                    | `string`                                               | the device's                   | An IANA name                                                 |
+| `locale`                      | `string`                                               | the root's, or `"en-US"`       | A BCP 47 tag                                                 |
+| `businessHours`               | `{ days, start, end } \| boolean`                      | `false`                        | Shades time outside; `true` is Mon to Fri, 9 to 5            |
+| `continuous`                  | `boolean`                                              | `true`                         | Day, N days and Week scroll sideways by day                  |
+| `editable`                    | `boolean`                                              | when a change can land         |                                                              |
+| `createId`                    | `() => string`                                         | `crypto.randomUUID`            | Ids for new events and split series                          |
 
 `EventCalendar` also takes:
 
-| Prop                | Type                        | Default     |                                                  |
+| Prop                | Type                        | Default     | Description                                      |
 | ------------------- | --------------------------- | ----------- | ------------------------------------------------ |
 | `calendar`          | `EventCalendarController`   | -           | From `useEventCalendar`                          |
 | `variant`           | `"card" \| "flat"`          | `"card"`    |                                                  |
 | `size`              | `"sm" \| "default" \| "lg"` | `"default"` | Compact and spacious densities                   |
 | `renderEvent`       | `(props) => ReactNode`      | -           | Replaces the chip                                |
+| `renderDayHeader`   | `(props) => ReactNode`      | -           | Replaces what's over a day's column              |
+| `renderTimeLabel`   | `(props) => ReactNode`      | -           | Replaces an hour beside the grid                 |
+| `renderEventMenu`   | `(event) => ReactNode`      | -           | Web only; replaces a right-clicked event's menu  |
 | `renderDraftNotice` | `(event) => ReactNode`      | -           | Feedback below the selected time in quick create |
 | `fullCalendar`      | `CalendarOptions`           | -           | Web only; merged last                            |
 | `shortcuts`         | `boolean`                   | `true`      | The keyboard shortcuts below                     |
 
-The controller also drives the calendar from code: `next()`, `previous()`, `today()`, `goTo(date)`, `setStartDate(date)` (start a continuous view on a day, as a scroll does), `setView(view)`, `createEvent(event)`, `updateEvent(event, next)`, `deleteEvent(event)`, `undo()`, `redo()`, `refetch()`, `openEvent(event)` and `startCreate(draft)`.
+`EventCalendarContent` takes `loading`, `error` and `empty`, to replace what it shows in those states, and `children` to draw over the grid.
+
+The controller also drives the calendar from code: `runCommand(id, details)`, `getCommands(surface, details)`, `placeItem(item)`, `next()`, `previous()`, `today()`, `goTo(date)`, `setStartDate(date)` (start a continuous view on a day, as a scroll does), `setView(view)`, `createEvent(event)`, `updateEvent(event, next)`, `deleteEvent(event)`, `undo()`, `redo()`, `refetch()`, `openEvent(event)` and `startCreate(draft)`.
 
 ### CalendarEvent
 
-| Field                               | Type                                        |                                            |
+| Field                               | Type                                        | Description                                |
 | ----------------------------------- | ------------------------------------------- | ------------------------------------------ |
 | `id`, `title`                       | `string`                                    |                                            |
 | `start`, `end`                      | `string`                                    | ISO 8601; `end` exclusive                  |
@@ -390,13 +689,13 @@ The controller also drives the calendar from code: `next()`, `previous()`, `toda
 
 ## Keyboard shortcuts
 
-The calendar takes these while focus is inside it, never while typing.
+The calendar takes these while focus is inside it, never while typing. Each belongs to a [command](/docs/advanced/event-calendar/commands), so an app can move it, remove it or add its own, and the list behind `?` follows. `shortcuts={false}` turns them all off.
 
 | Keys                    | Action                                                                                                              |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `t`                     | Today                                                                                                               |
 | `j` or `n`, `k` or `p`  | Next and previous period                                                                                            |
-| `d`, `4`, `w`, `m`, `a` | Day, N days, week, month, agenda                                                                                    |
+| `d`, `4`, `w`, `m`, `a` | Day, N days, week, month, agenda, of those in `views`                                                               |
 | `c`                     | Create an event                                                                                                     |
 | Enter                   | Open the focused event                                                                                              |
 | `e`, Delete             | Edit or delete the focused event                                                                                    |
@@ -407,7 +706,7 @@ The calendar takes these while focus is inside it, never while typing.
 ## Accessibility
 
 - Events are buttons named by their title and time; FullCalendar's grid passes axe and marks today with `aria-current="date"`.
-- Dragging has a keyboard path (pick up with Space, move with the arrows) and a menu path (right-click, or Edit in the details), so nothing needs a pointer.
+- Dragging, and dropping something in with `EventDragSource`, has a keyboard path (pick up with Space or Enter, move with the arrows) and a menu path (right-click, or Edit in the details), so nothing needs a pointer.
 - Moves, creations, deletions and undos are announced in a polite live region.
 - Details and forms move focus into themselves and return it when they close. The recurring scope question is a dialog with a radio group.
 - Event colours meet 4.5:1 for text in light and dark; past events keep their text colour and only lighten their wash.

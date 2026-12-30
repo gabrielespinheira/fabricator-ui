@@ -29,6 +29,7 @@ import {
 import { type CanvasController } from "@/registry/fabricator/shared/lib/canvas-controller"
 import { diffCanvas } from "@/registry/fabricator/shared/lib/canvas-diff"
 import { type CanvasPanelPosition } from "@/registry/fabricator/shared/lib/canvas-viewport"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { useTrackedSelector } from "@/registry/fabricator/shared/lib/tracked-store"
 import { useIsMobile } from "@/registry/native/hooks/use-mobile"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
@@ -153,12 +154,14 @@ function useCanvasProposals(
 /** The app's words, for what's drawn and for what the canvas says out loud. */
 function useAgentLabels(
   canvas: CanvasController,
-  labels: Partial<CanvasAgentLabels> | undefined
+  own: Partial<CanvasAgentLabels> | undefined
 ) {
+  const labels = useLabels(CANVAS_AGENT_LABELS, own)
   React.useLayoutEffect(() => {
-    if (labels) getCanvasProposals(canvas).setLabels(labels)
+    if (labels !== CANVAS_AGENT_LABELS)
+      getCanvasProposals(canvas).setLabels(labels)
   }, [canvas, labels])
-  return { ...CANVAS_AGENT_LABELS, ...labels }
+  return labels
 }
 
 // MARK: The list

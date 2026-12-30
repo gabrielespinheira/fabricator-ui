@@ -32,7 +32,9 @@ import Svg, { Circle, Path, Rect } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
 import { usePropertyTypes } from "@/registry/fabricator/shared/hooks/use-property-types"
+import type { PropertyLabels } from "@/registry/fabricator/shared/lib/property-labels"
 import {
+  getChoiceGroups,
   getPropertyGlyph,
   type PropertyGlyph,
 } from "@/registry/fabricator/shared/lib/property-model"
@@ -41,6 +43,7 @@ import type {
   PropertyOption,
   PropertyOptionGroup,
 } from "@/registry/fabricator/shared/lib/property-types"
+import type { ControlMenuGroup } from "@/registry/native/lib/control-sheet"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
 import { Text } from "@/registry/native/ui/text"
 
@@ -343,7 +346,55 @@ function PropertyAvatar({ person }: { person: PropertyOption }) {
   )
 }
 
+/**
+ * What people pick from in a property, as a sheet's checks: its options with
+ * their marks, under their groups. An archived one is offered only while it is
+ * picked.
+ */
+function getPropertyChoices({
+  property,
+  selected,
+  labels,
+  search = "",
+  staysOpen,
+  onSelect,
+}: {
+  property: PropertyDefinition
+  selected: readonly string[]
+  labels?: PropertyLabels
+  /** Only the options with this in their name. */
+  search?: string
+  /** For choices made several at a time. */
+  staysOpen?: boolean
+  onSelect: (value: string) => void
+}): ControlMenuGroup[] {
+  const offered = (property.options ?? []).filter(
+    ({ value, label, isArchived }) =>
+      (!isArchived || selected.includes(value)) &&
+      label.toLowerCase().includes(search.toLowerCase())
+  )
+  return getChoiceGroups(offered, labels).map(({ id, name, options }) => ({
+    id,
+    label: name ?? undefined,
+    items: options.map((option) => ({
+      type: "check",
+      id: option.value,
+      label: option.label,
+      icon:
+        property.type === "person" ? (
+          <PropertyAvatar person={option} />
+        ) : (
+          <PropertyMark mark={option} />
+        ),
+      isChecked: selected.includes(option.value),
+      staysOpen,
+      onSelect: () => onSelect(option.value),
+    })),
+  }))
+}
+
 export {
+  getPropertyChoices,
   PropertyAvatar,
   PropertyIcon,
   PropertyIconProvider,

@@ -34,7 +34,7 @@ npx fabcli@latest add properties
 />
 ```
 
-Definitions are plain data with a stable `id`, a `name` and a `type`, so an app can store the ones people create. Leave out `onValueChange`, or set `isReadOnly` on one property, to show values without editors. Leave out `onPropertiesChange` to keep labels as text. `renderValue` and `renderEditor` replace either side of a row.
+Definitions are plain data with a stable `id`, a `name` and a `type`, so an app can store the ones people create. Leave out `onValueChange`, or set `isReadOnly` on one property, to show values without editors. Leave out `onPropertiesChange` to keep labels as text.
 
 ## Label column
 
@@ -75,7 +75,7 @@ A `phone` opens on a country's flag and dial code, which lists every country to 
 
 A `color` property opens the [Color Picker](./color-picker) with ten default colors. Its `options` replace them: a hex `value` and a `label` each. Whatever format people type in, the value is saved as hex.
 
-Options take a `color`, an `icon` and, for people, an `image`. A status can name its `group` (`todo`, `inProgress`, `complete`) instead of an icon. `priority-none`, `priority-low`, `priority-medium`, `priority-high` and `priority-urgent` draw priority marks, and `PropertyIconProvider` adds your own names.
+Options take a `color`, an `icon` and, for people, an `image`. A color is a name from the palette or any CSS color, such as `"#8b5cf6"`. A status can name its `group` (`todo`, `inProgress`, `complete`) instead of an icon. `priority-none`, `priority-low`, `priority-medium`, `priority-high` and `priority-urgent` draw priority marks, and `PropertyIconProvider` adds your own names.
 
 `onOptionCreate` lets people type a new option: make it, store it and return its value. With `onPropertiesChange` on the list, the picker of a select, multi-select or status ends with Edit options, which opens that property's options, where people add, rename, recolour, reorder and delete them. `PropertySettings` takes `initialPanel="options"` to open there itself.
 
@@ -105,7 +105,13 @@ const types = [storyPoints]
 <PropertyTypesProvider types={types}>{children}</PropertyTypesProvider>
 ```
 
-Only `type` and `name` are required. `settings` take a `choice`, a `switch`, a `number` or a `text`, and `renderValue` draws the value. Naming a built-in type replaces the parts you give, such as its label or its editor.
+Only `type` and `name` are required. `settings` take a `choice`, a `switch`, a `number` or a `text`, and `renderValue` draws the value. `normalize(value, property, previous)` puts a value right before it's checked and saved. Naming a built-in type replaces the parts you give, such as its label or its editor.
+
+A date range gives both ends a time, or neither: a time added to one end goes to the other, an hour apart on the same day, and removing one removes both. That is the date type's `normalize`, so an app can keep one-sided times:
+
+```tsx
+definePropertyType({ type: "date", name: "Date", normalize: (value) => value })
+```
 
 ## Files and pictures
 
@@ -120,6 +126,19 @@ Only `type` and `name` are required. `settings` take a `choice`, a `switch`, a `
 People pick, drop or paste files on the row, or drop them on the [File Upload](./file-upload) area its add button opens, which states the `accept` and `maxSize` rules and turns away what breaks them. Return what you stored, or throw to show the reason with a Try again. Without `onFilesAdd`, files are added by link. Pressing a file shows it larger and lets people open, reorder or remove it, or use it as the cover. Pictures and SVG drawings preview as they are, a video plays in the [Video Player](./video-player) and audio in the [Audio Player](./audio-player). A video's `thumbnail` is its poster. On the row every file is a tile of one size: pictures and videos show themselves, a sound shows a waveform and any other file a page, each over its extension. A tile's name is in its tooltip and its preview, and `display: "list"` shows names and sizes instead. A long name is trimmed before its extension, so it still says what kind of file it is.
 
 On React Native, `onFilesAdd(property)` opens the app's own picker and returns what it stored, as File Upload's `onPick` does there, so there is no drop area. `getPropertyCover(property, value)` returns the first picture, which [Kanban](./kanban) draws on its cards.
+
+### Files behind a link that runs out
+
+Store a `reference` of your own instead of a `url`, and say how to reach it:
+
+```tsx
+<PropertyList
+  // the value: [{ id: "1", name: "Lease.pdf", reference: "s3://leases/1" }]
+  getFileSource={async ({ reference }) => ({ url: await sign(reference) })}
+/>
+```
+
+It is asked once per file, and once more when a picture or a player can't load what it said, so a link that ran out is replaced without anyone noticing. It can answer with a `thumbnail`, `name`, `type` and `size` too. `PropertyFilesProvider` gives one answer to a whole screen: a board, a table and a record.
 
 ## Rules
 
@@ -138,7 +157,179 @@ On React Native, `onFilesAdd(property)` opens the app's own picker and returns w
 
 `PropertyManager` lists the properties, each opening the same settings as a label. Rows drag by their labels, or move with ⌥⇧ and an arrow, in the manager and in the list. A dragged row lifts as a card and the place it will land stays open. `PropertyAdd` is the create button on its own; it suggests a type from the name. Pass `visibleIds` and `onVisibleIdsChange` for an eye per row. `PropertySettings` is the panel by itself.
 
-Pass `conversion` to let people change a type. `getValues` supplies the records, the panel says how many convert before anything happens, and `onConvert` receives the new definition and the values to save together. For a paginated backend, load or validate the whole field first. `isSystem` keeps a property's name and type fixed.
+Pass `conversion` to let people change a type. `getValues` supplies the records, the panel says how many convert before anything happens, and `onConvert` receives the new definition and the values to save together. For a paginated backend, load or validate the whole field first. `isSystem` marks a property as the app's own: people can move and hide it, and can't rename, duplicate or delete it.
+
+A change to the properties can be a promise. It shows at once, and a rejection puts it back with its reason and a Retry. The second argument says what changed, so there is one thing to save:
+
+```tsx
+onPropertiesChange={async (properties, change) => {
+  if (change.reason === "add") {
+    const { id } = await api.createProperty(change.property)
+    return { ids: { [change.property.id]: id } }
+  }
+  await api.updateProperties(change)
+}}
+```
+
+`reason` is `add`, `edit`, `reorder`, `duplicate` or `delete`, with the `property`, its `previous` definition and its place. `change.apply(list)` makes the same change to a list of yours. A new property takes the id you return, and so does everything people did to it in the meantime.
+
+## Make it yours
+
+What the list does by itself is a default, and [the same steps](/docs/foundations/composing) change it as in every large component.
+
+<ComponentPreview name="properties-composed" previewClassName="h-auto" />
+
+This one creates three types in five colors of its own, has shorter settings with one more command in them, never offers Duplicate, puts its add button in a header, and gives a new field the server's id.
+
+| By default                                                   | To change it                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------- |
+| A label opens the settings, and drags the row                | `settings={false}`; `commands={{ reorder: false }}`           |
+| The settings show everything their type has                  | `renderSettings`, with the parts you want                     |
+| People can create every type                                 | `creatableTypes`                                              |
+| Options take a color from the palette                        | `colors`                                                      |
+| A new property goes last, named after its type               | `add` with `toIndex` and `next`                               |
+| A copy is "Name copy", beside the first                      | `duplicate` with `next`; the `copyOf` label                   |
+| Delete asks first, in the settings                           | `delete` with `isConfirmed`, or your own `run`                |
+| The app's own (`isSystem`) keep their name, type and options | `canRun` and `isShown` on that command                        |
+| A changed type shows what happens to each value              | `panels={{ type: { title, content } }}` on `PropertySettings` |
+| A value saves when its field is left, or on Enter            | `renderEditor`, or your own part inside `PropertyEditor`      |
+| A date range has a time on both ends, or on neither          | `normalize` on the type                                       |
+| Dates near today are written Today, Tomorrow and Friday      | The property's `dateFormat`, or the words in `labels`         |
+| A failed save is told under the list, with Retry             | `onNotice`, or children of `PropertyListMessages`             |
+| Empty and hidden properties wait behind a button             | `visibility` on each; leave out `PropertyListMore`            |
+
+### What happens
+
+```tsx
+<PropertyList
+  commands={{
+    duplicate: false,
+    "change-type": { canRun: () => isAdmin },
+    delete: {
+      run: async ({ property, runDefault }) => {
+        if (await isUnused(property.id)) runDefault({ isConfirmed: true })
+        else openArchiveDialog(property)
+      },
+    },
+    sync: {
+      label: "Sync to the job board",
+      surfaces: ["property-settings"],
+      run: ({ property }) => sync(property.id),
+    },
+  }}
+/>
+```
+
+| Command                                                                            | By default                                                              |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `add`                                                                              | Puts `next` at `toIndex`, or last                                       |
+| `rename`, `describe`, `change-icon`                                                | Saves `next`; the icon opens its panel first                            |
+| `change-type`                                                                      | Opens the types, then hands `conversion.onConvert` the values           |
+| `edit-options`, `change-settings`, `set-visibility`, `set-default`, `set-required` | Opens its panel, or saves `next`                                        |
+| `show-on-card`                                                                     | Asks `onCardChange`                                                     |
+| `reorder`, `move-up`, `move-down`                                                  | Moves it: a drag, ⌥⇧ with an arrow, and the settings all go through one |
+| `duplicate`                                                                        | A copy right after it                                                   |
+| `delete`                                                                           | Asks, then takes it out                                                 |
+
+A command is told the `list`, the `property` it's about, and `next`: the property as it would be saved. So a rule can look at the change before it happens. Without `next`, someone only asked for the panel where they choose it. Turning a command off removes its row from the settings, its key and its drag.
+
+### The settings
+
+`PropertySettings` is made of rows you can leave out, reorder and add to. Yours read the property around them with `usePropertySettings`, and `panels` adds one to go to:
+
+```tsx
+<PropertyList
+  renderSettings={() => (
+    <PropertySettings
+      panels={{
+        mapping: { title: "Column in the import", content: <Mapping /> },
+      }}
+    >
+      <PropertySettingsIdentity />
+      <PropertySettingList>
+        <PropertySettingsType />
+        <PropertySettingsOptions />
+        <MappingRow />
+      </PropertySettingList>
+      <PropertySettingsActions />
+    </PropertySettings>
+  )}
+/>
+```
+
+```tsx
+function MappingRow() {
+  const { property } = usePropertySettings()
+  return (
+    <PropertySettingRow
+      label="Import from"
+      value={columns[property.id]}
+      panel="mapping"
+    />
+  )
+}
+```
+
+### An editor of your own
+
+`renderEditor` and `renderValue` take a property and return yours, or `undefined` to keep ours. Each of our editors is a part, so yours can be ours with more around it. `usePropertyEditor` has the value, the `save` that checks it first, and the reason it wasn't kept:
+
+```tsx
+function RentEditor() {
+  const { value, save } = usePropertyEditor()
+  return (
+    <>
+      <PropertyNumberEditor />
+      <button onClick={() => save(marketRent)}>Use market rent</button>
+    </>
+  )
+}
+
+;<PropertyListRow property={rent}>
+  <PropertyEditor property={rent} value={value} onValueChange={saveRent}>
+    <RentEditor />
+  </PropertyEditor>
+</PropertyListRow>
+```
+
+### The layout
+
+`PropertyListRoot` holds the properties and draws nothing. This is the whole of `<PropertyList>`:
+
+```tsx
+<PropertyListRoot
+  properties={properties}
+  getValue={getValue}
+  onValueChange={saveValue}
+  onPropertiesChange={saveProperties}
+>
+  <PropertyListRows>
+    {(property) => <PropertyListRow property={property} />}
+  </PropertyListRows>
+  <PropertyListMore />
+  <PropertyListMessages />
+</PropertyListRoot>
+```
+
+`PropertyListRows` takes a function, to group the rows under headings or to draw one of them your way. `PropertyManager` and `PropertyAdd` work inside a root too, on its list. `usePropertyList` is the state alone; give the same `list` to two roots to show it in two places.
+
+### Words
+
+```tsx
+<PropertyList labels={{ deleteProperty: "Remove field", empty: "None" }} />
+```
+
+`translate(PROPERTY_LABELS, { … })` changes them [at the root](/docs/foundations/language), with the names of the types and their settings. Dates, times, money and numbers follow `locale`.
+
+## Everywhere at once
+
+One list of properties can drive a board, a table, a filter and a record. Edit a value, add a property or change an option in any of them, and the others follow:
+
+<ComponentPreview name="properties-everywhere" previewClassName="h-auto" />
+
+## In a table
+
+`createPropertyColumns`, from `npx fabcli@latest add data-table-properties`, turns the same definitions into [Data Table](/docs/components/data-table#from-properties) columns. Cells then read, edit, sort and filter as the rows here do, your own types included.
 
 ## Accessibility
 

@@ -14,7 +14,11 @@ export const formItems: Registry["items"] = [
       "react-native-reanimated",
       "uniwind@^1.14.1",
     ],
-    registryDependencies: ["@fabricator/text", "@fabricator/motion"],
+    registryDependencies: [
+      "@fabricator/text",
+      "@fabricator/motion",
+      "@fabricator/locale",
+    ],
     files: [
       { path: "ui/time-wheel.tsx", type: "registry:ui" },
       { path: "lib/time-wheel-model.ts", type: "registry:lib" },
@@ -36,6 +40,7 @@ export const formItems: Registry["items"] = [
       "@fabricator/input-group",
       "@fabricator/popover",
       "@fabricator/text",
+      "@fabricator/locale",
     ],
     files: [{ path: "ui/time-input.tsx", type: "registry:ui" }],
     meta: docs("time-input"),
@@ -163,6 +168,9 @@ export const formItems: Registry["items"] = [
       "@fabricator/popover",
       "@fabricator/time-wheel",
       "@fabricator/text",
+      "@fabricator/date-locale",
+      "@fabricator/locale",
+      "@fabricator/time-input",
     ],
     files: [
       { path: "ui/date-picker.tsx", type: "registry:ui" },

@@ -1,11 +1,14 @@
 import {
   compareCellValues,
+  compareEmptyValues,
   type DataTableColumnType,
+  type DataTableEmptyValues,
   type DataTableFilter,
   formatDataTableValue,
   getDefaultOperator,
   getFilterKind,
   getSearchText,
+  isFilterActive,
   matchesFilter,
 } from "./data-table-model"
 import {
@@ -15,6 +18,7 @@ import {
   readPhoneInput,
   toPhoneNumber,
 } from "./phone-model"
+import { PROPERTY_LABELS, type PropertyFormat } from "./property-labels"
 import {
   getPropertyType,
   type PropertyDefinition,
@@ -39,7 +43,8 @@ function getPropertyTableType(
   type: string,
   types?: PropertyTypeMap
 ): DataTableColumnType {
-  return getPropertyType(type, types).filterAs ?? "text"
+  const { filterAs, hasOptions } = getPropertyType(type, types)
+  return filterAs ?? (hasOptions ? "status" : "text")
 }
 
 function getPropertyFilterKind(
@@ -107,7 +112,7 @@ function getNumberControl(property: PropertyDefinition) {
 
 const numberFormats = new Map<string, Intl.NumberFormat>()
 
-function getNumberFormat(property: PropertyDefinition) {
+function getNumberFormat(property: PropertyDefinition, locale = LOCALE) {
   const options: Intl.NumberFormatOptions = {
     ...getNumberOptions(property),
     notation:
@@ -115,17 +120,21 @@ function getNumberFormat(property: PropertyDefinition) {
         ? "compact"
         : "standard",
   }
-  const key = JSON.stringify(options)
+  const key = `${locale}/${JSON.stringify(options)}`
   const cached = numberFormats.get(key)
   if (cached) return cached
-  const created = new Intl.NumberFormat(LOCALE, options)
+  const created = new Intl.NumberFormat(locale, options)
   numberFormats.set(key, created)
   return created
 }
 
 /** A number in its property's format, without its unit. */
-function formatPropertyNumber(property: PropertyDefinition, value: number) {
-  const text = getNumberFormat(property).format(value)
+function formatPropertyNumber(
+  property: PropertyDefinition,
+  value: number,
+  { locale }: PropertyFormat = {}
+) {
+  const text = getNumberFormat(property, locale).format(value)
   return readTextSetting(property, "numberFormat") === "percent"
     ? `${text}%`
     : text
@@ -190,14 +199,18 @@ function readPropertyTime(value: unknown) {
 const timeFormats = new Map<string, Intl.DateTimeFormat>()
 
 /** A time of day in its property's hour cycle. */
-function formatPropertyClock(property: PropertyDefinition, value: unknown) {
+function formatPropertyClock(
+  property: PropertyDefinition,
+  value: unknown,
+  { locale = LOCALE }: PropertyFormat = {}
+) {
   const time = readPropertyTime(value)
   if (!time) return typeof value === "string" ? value : ""
   const cycle = readTextSetting(property, "hourCycle")
-  const key = `${cycle}/${time.seconds !== undefined}`
+  const key = `${locale}/${cycle}/${time.seconds !== undefined}`
   let format = timeFormats.get(key)
   if (!format) {
-    format = new Intl.DateTimeFormat(LOCALE, {
+    format = new Intl.DateTimeFormat(locale, {
       hour: cycle === "24" ? "2-digit" : "numeric",
       minute: "2-digit",
       second: time.seconds === undefined ? undefined : "2-digit",
@@ -210,18 +223,20 @@ function formatPropertyClock(property: PropertyDefinition, value: unknown) {
   )
 }
 
-function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60)
-  const rest = Math.round(minutes % 60)
-  if (!hours) return `${rest}m`
-  return rest ? `${hours}h ${rest}m` : `${hours}h`
+function formatDuration(
+  minutes: number,
+  { labels = PROPERTY_LABELS }: PropertyFormat = {}
+) {
+  return labels.duration(Math.floor(minutes / 60), Math.round(minutes % 60))
 }
 
 function formatPropertyValue(
   source: PropertyDefinition,
   value: unknown,
-  types?: PropertyTypeMap
+  types?: PropertyTypeMap,
+  format: PropertyFormat = {}
 ): string {
+  const { labels = PROPERTY_LABELS } = format
   const property = resolveProperty(source)
   const custom = getPropertyType(property.type, types).format
   if (custom) return custom(value, property)
@@ -236,24 +251,26 @@ function formatPropertyValue(
       .map(({ name }) => name)
       .join(", ")
   if (property.type === "money" && typeof value === "number")
-    return formatPropertyNumber(property, value)
+    return formatPropertyNumber(property, value, format)
   if (property.type === "switch" && typeof value === "boolean")
-    return value ? "On" : "Off"
-  if (property.type === "time") return formatPropertyClock(property, value)
+    return value ? labels.on : labels.off
+  if (property.type === "time")
+    return formatPropertyClock(property, value, format)
   if (property.type === "phone") return formatPropertyLink(property, value)
   if (property.type === "number" && typeof value === "number") {
     const unit = readTextSetting(property, "unit")
-    const text = formatPropertyNumber(property, value)
+    const text = formatPropertyNumber(property, value, format)
     return unit ? `${text} ${unit}` : text
   }
   if (property.type === "duration" && typeof value === "number")
-    return formatDuration(value)
-  if (type === "date") return formatPropertyDateValue(property, value, null)
+    return formatDuration(value, format)
+  if (type === "date")
+    return formatPropertyDateValue(property, value, null, format)
   if (type === "boolean" && typeof value === "boolean")
-    return value ? "Yes" : "No"
+    return value ? labels.yes : labels.no
   if (property.options || type === "tags")
     return getSearchText(value, property.options)
-  return formatDataTableValue(type, value)
+  return formatDataTableValue(type, value, { locale: format.locale })
 }
 
 // The words a name is likely to use, most specific first.
@@ -384,16 +401,17 @@ function formatPropertyDate(
   value: unknown,
   today: Date | null,
   locale = LOCALE,
-  format: DateFormatName = "relative"
+  format: DateFormatName = "relative",
+  labels = PROPERTY_LABELS
 ) {
   const date = parsePropertyDay(value)
   if (!date) return ""
   if (format === "iso") return toPropertyDay(date)
   if (today && format === "relative") {
     const days = countDays(today, date)
-    if (days === 0) return "Today"
-    if (days === 1) return "Tomorrow"
-    if (days === -1) return "Yesterday"
+    if (days === 0) return labels.today
+    if (days === 1) return labels.tomorrow
+    if (days === -1) return labels.yesterday
   }
   return getDateFormat(
     locale,
@@ -404,25 +422,27 @@ function formatPropertyDate(
   )
 }
 
-const dateTimeFormats = new Map<
-  "h12" | "h23" | undefined,
-  Intl.DateTimeFormat
->()
+const dateTimeFormats = new Map<string, Intl.DateTimeFormat>()
 
-function formatPropertyTime(property: PropertyDefinition, value: string) {
+function formatPropertyTime(
+  property: PropertyDefinition,
+  value: string,
+  locale = LOCALE
+) {
   const date = parsePropertyDay(value)
   if (!date) return ""
   const cycle = readTextSetting(property, "hourCycle")
   const hourCycle = cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined
-  let format = dateTimeFormats.get(hourCycle)
+  const key = `${locale}/${hourCycle}`
+  let format = dateTimeFormats.get(key)
   if (!format) {
-    format = new Intl.DateTimeFormat(LOCALE, {
+    format = new Intl.DateTimeFormat(locale, {
       hour: "numeric",
       minute: "2-digit",
       hourCycle,
       timeZone: "UTC",
     })
-    dateTimeFormats.set(hourCycle, format)
+    dateTimeFormats.set(key, format)
   }
   return format.format(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes()))
 }
@@ -431,16 +451,17 @@ function formatPropertyTime(property: PropertyDefinition, value: string) {
 function formatPropertyDateValue(
   property: PropertyDefinition,
   value: unknown,
-  today: Date | null
+  today: Date | null,
+  { locale, labels }: PropertyFormat = {}
 ) {
   const date = toPropertyDate(value)
   if (!date) return ""
   const chosen = readTextSetting(property, "dateFormat")
   const format = dateFormatNames.find((name) => name === chosen) ?? "relative"
   const write = (part: string) => {
-    const day = formatPropertyDate(part, today, LOCALE, format)
+    const day = formatPropertyDate(part, today, locale, format, labels)
     return timePattern.test(part)
-      ? `${day}, ${formatPropertyTime(property, part)}`
+      ? `${day}, ${formatPropertyTime(property, part, locale)}`
       : day
   }
   return date.end
@@ -457,7 +478,10 @@ function isPropertyOverdue(value: unknown, today: Date | null) {
 type PropertyFile = {
   id: string
   name: string
+  /** Where it is; empty while only its `reference` is known. */
   url: string
+  /** The app's own way to name it, which `getFileSource` turns into a link. */
+  reference?: string
   /** A MIME type; the name's extension says it otherwise. */
   type?: string
   size?: number
@@ -482,14 +506,17 @@ function readPropertyFiles(value: unknown): PropertyFile[] {
       const part: unknown = Reflect.get(entry, key)
       return typeof part === "string" && part ? part : undefined
     }
-    const url = read("url")
-    if (!url) return []
+    const reference = read("reference")
+    const url = read("url") ?? ""
+    const key = url || reference
+    if (!key) return []
     const size: unknown = Reflect.get(entry, "size")
     return [
       {
-        id: read("id") ?? url,
-        name: read("name") ?? getFileName(url),
+        id: read("id") ?? key,
+        name: read("name") ?? getFileName(key),
         url,
+        ...(reference ? { reference } : undefined),
         ...(read("type") ? { type: read("type") } : undefined),
         ...(typeof size === "number" ? { size } : undefined),
         ...(read("thumbnail") ? { thumbnail: read("thumbnail") } : undefined),
@@ -543,6 +570,7 @@ function splitFileName(name: string) {
 
 /** Where a file opens. Scripts and inline documents don't. */
 function getFileLink({ url }: PropertyFile) {
+  if (!url) return undefined
   return /^(https?:|blob:|data:image\/)/i.test(url) || !/^[\w+.-]+:/.test(url)
     ? url
     : undefined
@@ -652,14 +680,11 @@ function isChoiceProperty(
   )
 }
 
-const choiceGroupNames: Record<PropertyOptionGroup, string> = {
-  todo: "To do",
-  inProgress: "In progress",
-  complete: "Complete",
-}
-
 /** Options by where a status stands, or all together when none say. */
-function getChoiceGroups(options: readonly PropertyOption[]) {
+function getChoiceGroups(
+  options: readonly PropertyOption[],
+  labels = PROPERTY_LABELS
+) {
   if (!options.some(({ group }) => group))
     return [{ id: "all", name: null, options: [...options] }]
   const ids: readonly (PropertyOptionGroup | undefined)[] = [
@@ -674,7 +699,7 @@ function getChoiceGroups(options: readonly PropertyOption[]) {
       ? [
           {
             id: id ?? "other",
-            name: id ? choiceGroupNames[id] : "Other",
+            name: labels[id ?? "other"],
             options: own,
           },
         ]
@@ -734,7 +759,8 @@ function getOptionFilter(
 function toggleOptionFilter(
   filters: PropertyFilterGroup | undefined,
   property: PropertyDefinition,
-  key: string
+  key: string,
+  types?: PropertyTypeMap
 ): PropertyFilterGroup | undefined {
   const picked = getOptionFilter(filters, property.id)
   const value = picked.includes(key)
@@ -749,7 +775,7 @@ function toggleOptionFilter(
         ...others,
         {
           propertyId: property.id,
-          operator: getDefaultOperator(getPropertyFilterKind(property)),
+          operator: getDefaultOperator(getPropertyFilterKind(property, types)),
           value,
         },
       ]
@@ -953,15 +979,18 @@ function parsePropertyInput(
   return value
 }
 
-const textRules: Record<string, { pattern: RegExp; message: string }> = {
-  email: {
-    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    message: "Enter an email address.",
-  },
-  url: { pattern: /^https?:\/\/\S+$/i, message: "Enter a web address." },
+const textRules: Record<
+  string,
+  {
+    pattern: RegExp
+    message: "invalidEmail" | "invalidUrl" | "invalidColor"
+  }
+> = {
+  email: { pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "invalidEmail" },
+  url: { pattern: /^https?:\/\/\S+$/i, message: "invalidUrl" },
   color: {
     pattern: /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i,
-    message: "Enter a hex color.",
+    message: "invalidColor",
   },
 }
 
@@ -969,37 +998,50 @@ const textRules: Record<string, { pattern: RegExp; message: string }> = {
 function validatePropertyValue(
   property: PropertyDefinition,
   value: unknown,
-  types?: PropertyTypeMap
+  types?: PropertyTypeMap,
+  { labels = PROPERTY_LABELS }: PropertyFormat = {}
 ): string | null {
   const { name, type } = property
   if (!hasPropertyValue(property, value, types))
-    return property.required ? `${name} is required.` : null
+    return property.required ? labels.isRequired(name) : null
   if (typeof value === "number") {
     const minimum = readNumberSetting(property, "minimum")
     const maximum = readNumberSetting(property, "maximum")
     if (minimum !== undefined && value < minimum)
-      return `${name} is ${minimum} at least.`
+      return labels.atLeast(name, minimum)
     if (maximum !== undefined && value > maximum)
-      return `${name} is ${maximum} at most.`
+      return labels.atMost(name, maximum)
   }
   if (typeof value === "string") {
     const longest = readNumberSetting(property, "maxLength")
     if (longest !== undefined && value.length > longest)
-      return `${name} takes ${longest} characters at most.`
+      return labels.tooLong(name, longest)
     const rule = Object.hasOwn(textRules, type) ? textRules[type] : undefined
-    if (rule && !rule.pattern.test(value)) return rule.message
+    if (rule && !rule.pattern.test(value)) return labels[rule.message]
     if (type === "phone") {
-      const problem = checkPhoneNumber(value)
+      const problem = checkPhoneNumber(value, labels)
       if (problem) return problem
     }
-    if (type === "time" && !readPropertyTime(value)) return "Enter a time."
+    if (type === "time" && !readPropertyTime(value)) return labels.invalidTime
   }
   if (type === "files") {
     const { maxFiles } = getFileLimits(property)
     if (maxFiles !== undefined && readPropertyFiles(value).length > maxFiles)
-      return `${name} takes ${maxFiles} ${maxFiles === 1 ? "file" : "files"}.`
+      return labels.tooManyFiles(name, maxFiles)
   }
   return getPropertyType(type, types).validate?.(value, property) ?? null
+}
+
+/** A value as its type keeps it, before it's checked and saved. */
+function normalizePropertyValue(
+  source: PropertyDefinition,
+  value: unknown,
+  previous: unknown,
+  types?: PropertyTypeMap
+): unknown {
+  const property = resolveProperty(source)
+  const { normalize } = getPropertyType(property.type, types)
+  return normalize ? normalize(value, property, previous) : value
 }
 
 const convertiblePropertyTypes = [
@@ -1122,44 +1164,74 @@ function convertPropertyValue(
 }
 
 /** A value as filters and sorting compare it. */
-function toComparable(property: PropertyDefinition, value: unknown): unknown {
+function toComparable(
+  property: PropertyDefinition,
+  value: unknown,
+  types?: PropertyTypeMap
+): unknown {
   if (property.type === "files")
     return readPropertyFiles(value).map(({ name }) => name)
-  if (getPropertyTableType(property.type) === "date")
+  if (property.type === "progress") {
+    // Compared as the percent people read.
+    const progress = getPropertyProgress(value)
+    return progress && progress.ratio * 100
+  }
+  if (getPropertyTableType(property.type, types) === "date")
     return toPropertyDate(value)?.start ?? null
   return value
 }
 
+/** Whether a filter says enough to leave records out. */
+function isPropertyFilterActive(
+  filter: PropertyFilter | PropertyFilterGroup,
+  properties: ReadonlyMap<string, PropertyDefinition>,
+  types?: PropertyTypeMap
+): boolean {
+  if ("filters" in filter)
+    return filter.filters.some((entry) =>
+      isPropertyFilterActive(entry, properties, types)
+    )
+  const property = properties.get(filter.propertyId)
+  return (
+    !!property && isFilterActive(getPropertyFilterKind(property, types), filter)
+  )
+}
+
+/**
+ * Whether a record passes. A condition with no value yet, or whose property
+ * is gone, says nothing: it neither lets a record in nor keeps it out.
+ */
 function matchesPropertyFilters(
   group: PropertyFilterGroup,
   properties: ReadonlyMap<string, PropertyDefinition>,
   read: (propertyId: string) => unknown,
-  types?: PropertyTypeMap
+  types?: PropertyTypeMap,
+  /** What relative dates count from. */
+  now?: number
 ): boolean {
-  const matches: boolean[] = []
-  for (const filter of group.filters) {
-    if ("filters" in filter) {
-      if (filter.filters.length)
-        matches.push(matchesPropertyFilters(filter, properties, read, types))
-      continue
-    }
+  const matches = (filter: PropertyFilter | PropertyFilterGroup) => {
+    if ("filters" in filter)
+      return matchesPropertyFilters(filter, properties, read, types, now)
     const property = properties.get(filter.propertyId)
-    if (property)
-      matches.push(
-        matchesFilter(
-          getPropertyFilterKind(property, types),
-          toComparable(resolveProperty(property), read(filter.propertyId)),
-          filter
-        )
+    return (
+      !!property &&
+      matchesFilter(
+        getPropertyFilterKind(property, types),
+        toComparable(resolveProperty(property), read(filter.propertyId), types),
+        filter,
+        now
       )
+    )
   }
-  return (
-    matches.length === 0 ||
-    (group.match === "all" ? matches.every(Boolean) : matches.some(Boolean))
+  const active = group.filters.filter((filter) =>
+    isPropertyFilterActive(filter, properties, types)
   )
+  if (active.length === 0) return true
+  return group.match === "all" ? active.every(matches) : active.some(matches)
 }
 
-function comparePropertyValues(
+/** A pair of values as their column would sort them. */
+function toSortable(
   source: PropertyDefinition,
   left: unknown,
   right: unknown,
@@ -1167,23 +1239,90 @@ function comparePropertyValues(
 ) {
   const property = resolveProperty(source)
   if (property.type === "progress")
-    return compareCellValues(
-      getPropertyProgress(left)?.ratio,
-      getPropertyProgress(right)?.ratio,
-      { type: "progress" }
-    )
-  return compareCellValues(
-    toComparable(property, left),
-    toComparable(property, right),
-    {
+    return {
+      left: getPropertyProgress(left)?.ratio,
+      right: getPropertyProgress(right)?.ratio,
+      column: { type: "progress" as const },
+    }
+  return {
+    left: toComparable(property, left, types),
+    right: toComparable(property, right, types),
+    column: {
       type: getPropertyTableType(property.type, types),
       options: property.options,
-    }
-  )
+    },
+  }
+}
+
+/** Orders two values, the smallest first and empty ones before it. */
+function comparePropertyValues(
+  source: PropertyDefinition,
+  left: unknown,
+  right: unknown,
+  types?: PropertyTypeMap
+) {
+  const pair = toSortable(source, left, right, types)
+  return compareCellValues(pair.left, pair.right, pair.column)
+}
+
+/**
+ * Orders two values the way a sort does: its direction applied, and empty
+ * values at the same end both ways, last unless `emptyValues` says "first".
+ */
+function comparePropertySort(
+  source: PropertyDefinition,
+  left: unknown,
+  right: unknown,
+  direction: PropertySort["direction"],
+  {
+    emptyValues,
+    types,
+  }: { emptyValues?: DataTableEmptyValues; types?: PropertyTypeMap } = {}
+) {
+  const pair = toSortable(source, left, right, types)
+  const empty = compareEmptyValues(pair.left, pair.right, emptyValues)
+  if (empty !== undefined) return empty
+  const order = compareCellValues(pair.left, pair.right, pair.column)
+  return direction === "asc" ? order : -order
+}
+
+type RecordSortOptions<Item> = {
+  sort: readonly PropertySort[]
+  properties: ReadonlyMap<string, PropertyDefinition>
+  getValue: (item: Item, propertyId: string) => unknown
+  types?: PropertyTypeMap
+  /** Which end empty values go to, whichever way a property sorts. */
+  emptyValues?: DataTableEmptyValues
+}
+
+/**
+ * Orders two records by the first sort that tells them apart. One by a
+ * property that is gone says nothing.
+ */
+function compareRecords<Item>(
+  left: Item,
+  right: Item,
+  { sort, properties, getValue, types, emptyValues }: RecordSortOptions<Item>
+) {
+  for (const { propertyId, direction } of sort) {
+    const property = properties.get(propertyId)
+    if (!property) continue
+    const order = comparePropertySort(
+      property,
+      getValue(left, propertyId),
+      getValue(right, propertyId),
+      direction,
+      { emptyValues, types }
+    )
+    if (order) return order
+  }
+  return 0
 }
 
 export {
+  comparePropertySort,
   comparePropertyValues,
+  compareRecords,
   convertiblePropertyTypes,
   formatDuration,
   formatPropertyDate,
@@ -1215,9 +1354,11 @@ export {
   isImageFile,
   isMoneyProperty,
   isMultiProperty,
+  isPropertyFilterActive,
   isPropertyOverdue,
   isPropertyShown,
   matchesPropertyFilters,
+  normalizePropertyValue,
   parseDuration,
   parsePropertyDay,
   parsePropertyInput,
@@ -1230,6 +1371,7 @@ export {
   splitFileName,
   stepPropertyLabelWidth,
   suggestPropertyType,
+  toComparable,
   toggleOptionFilter,
   togglePropertyOption,
   toPropertyDate,

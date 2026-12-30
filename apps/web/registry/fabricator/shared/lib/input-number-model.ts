@@ -136,10 +136,18 @@ function stepValue(
 }
 
 function getSeparators(locale: Intl.LocalesArgument) {
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5)
+  // Read from the text, as Hermes has no `formatToParts` for numbers. Ten
+  // thousand, because Spanish and Polish group from five digits.
+  const marks = new Intl.NumberFormat(locale, {
+    useGrouping: true,
+    minimumFractionDigits: 1,
+  })
+    .format(12_345.5)
+    .split(/\p{Nd}+/u)
+    .filter(Boolean)
   return {
-    group: parts.find((part) => part.type === "group")?.value ?? ",",
-    decimal: parts.find((part) => part.type === "decimal")?.value ?? ".",
+    group: marks.length > 1 ? (marks[0] ?? "") : "",
+    decimal: marks.at(-1) ?? ".",
   }
 }
 

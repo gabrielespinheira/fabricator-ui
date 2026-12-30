@@ -260,13 +260,16 @@ export function BoardDialog({
   )
 }
 
-/** A short report of what just happened, with a way to it. */
+/** A short report of what just happened, with what can be done about it. */
 export function notifyBoard(
   message: string,
-  action?: { label: string; onSelect: () => void }
+  action?: { label: string; onSelect: () => void },
+  { isFailed = false }: { isFailed?: boolean } = {}
 ) {
   const id = toast.add({
     title: message,
+    // What failed waits for a Retry; the rest leaves by itself.
+    ...(isFailed && { type: "error", timeout: 0 }),
     actionProps: action && {
       children: action.label,
       onClick: () => {

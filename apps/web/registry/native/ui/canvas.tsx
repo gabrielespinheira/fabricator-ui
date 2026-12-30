@@ -31,6 +31,7 @@ import {
 } from "@/registry/fabricator/shared/lib/canvas-clipboard"
 import { type CanvasControllerOptions } from "@/registry/fabricator/shared/lib/canvas-controller"
 import {
+  CANVAS_LABELS,
   getAnnouncementText,
   getNoticeText,
 } from "@/registry/fabricator/shared/lib/canvas-labels"
@@ -48,6 +49,7 @@ import {
   DEFAULT_MAX_ZOOM,
   DEFAULT_MIN_ZOOM,
 } from "@/registry/fabricator/shared/lib/canvas-viewport"
+import { useChangedLabels } from "@/registry/fabricator/shared/lib/locale"
 import {
   useTracked,
   useTrackedSelector,
@@ -456,7 +458,7 @@ function Canvas({
     nodeTypes,
     library,
     commands,
-    labels: ownLabels,
+    labels: useChangedLabels(CANVAS_LABELS, ownLabels),
     mode: ownMode,
     viewReason,
     disabled,
@@ -552,6 +554,7 @@ export {
   defineCanvasCommand,
   type CanvasCommand,
   type CanvasCommandContext,
+  type CanvasCommands,
 } from "@/registry/fabricator/shared/lib/canvas-command-model"
 export {
   parseCanvasDocument,
@@ -580,6 +583,7 @@ export {
 
 export {
   Canvas,
+  CANVAS_LABELS,
   CANVAS_NODE_TYPES,
   canvasClipboard,
   CanvasConnectionLine,

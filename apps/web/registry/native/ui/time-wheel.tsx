@@ -15,6 +15,8 @@ import Animated, {
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { getCriticalSpring } from "@/registry/fabricator/shared/lib/spring-model"
 import {
   clampTime,
@@ -424,7 +426,7 @@ function TimeWheel({
   step = 1,
   minTime,
   maxTime,
-  label = "Time",
+  label,
   rows = WHEEL_ROWS,
   className,
   ...props
@@ -443,6 +445,7 @@ function TimeWheel({
    */
   rows?: number
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   const [now] = React.useState(() => getTimeOfDay(new Date()))
   const parts = splitTime(value ?? now)
   const { hour, meridiem } = toHour12(parts.hours)
@@ -497,7 +500,7 @@ function TimeWheel({
   return (
     <View
       data-slot="time-wheel"
-      accessibilityLabel={label}
+      accessibilityLabel={label ?? labels.time}
       className={cn(
         "cn-time-wheel relative flex-row justify-center",
         className
@@ -512,7 +515,7 @@ function TimeWheel({
       />
       <TimeWheelColumn
         rowCount={rows}
-        label="Hours"
+        label={labels.hours}
         items={hourItems}
         value={hourCycle === 12 ? hour : parts.hours}
         onValueChange={(hours) =>
@@ -529,7 +532,7 @@ function TimeWheel({
       />
       <TimeWheelColumn
         rowCount={rows}
-        label="Minutes"
+        label={labels.minutes}
         items={minuteItems}
         value={parts.minutes}
         onValueChange={(minutes) => change({ minutes })}
@@ -537,7 +540,7 @@ function TimeWheel({
       {hasSeconds && (
         <TimeWheelColumn
           rowCount={rows}
-          label="Seconds"
+          label={labels.seconds}
           items={secondItems}
           value={parts.seconds}
           onValueChange={(seconds) => change({ seconds })}
@@ -546,7 +549,7 @@ function TimeWheel({
       {hourCycle === 12 && (
         <TimeWheelColumn
           rowCount={rows}
-          label="AM or PM"
+          label={labels.meridiem}
           items={meridiemItems}
           value={meridiem === "PM" ? 1 : 0}
           isLooping={false}

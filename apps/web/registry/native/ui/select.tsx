@@ -46,6 +46,7 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import {
   getSelectLabel,
   getSelectPresentation,
@@ -58,11 +59,7 @@ import {
   SheetSurface,
   SheetSurfaceScrollView,
 } from "@/registry/native/lib/sheet-surface"
-import {
-  DensityScope,
-  useControlSize,
-  useDensity,
-} from "@/registry/native/ui/density"
+import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 type SelectContextValue = {
@@ -339,7 +336,7 @@ function SelectContent({
   alignItemWithTrigger?: boolean
 }) {
   const select = useSelect()
-  const density = useDensity()
+  const scope = usePortalScope()
   const { width, height } = useWindowDimensions()
   const { triggerPosition } = PopoverPrimitive.useRootContext()
   const [contentHeight, setContentHeight] = React.useState<number | null>(null)
@@ -384,7 +381,7 @@ function SelectContent({
 
   return (
     <PopoverPrimitive.Portal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <PopoverPrimitive.Overlay aria-modal className="absolute inset-0">
           <PopoverPrimitive.Content
             side={verticalSide}
@@ -429,7 +426,7 @@ function SelectContent({
             </Animated.View>
           </PopoverPrimitive.Content>
         </PopoverPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </PopoverPrimitive.Portal>
   )
 }

@@ -14,6 +14,17 @@ import {
   type CanvasPosition,
   type CanvasZOrder,
 } from "./canvas-model"
+import {
+  checkShortcuts,
+  type CommandChanges,
+  formatShortcut as formatCanvasShortcut,
+  getAriaShortcut,
+  getShortcuts,
+  getShortcutTip,
+  groupCommands,
+  type KeyPress,
+  matchShortcut as matchCanvasShortcut,
+} from "./command-set"
 
 type CanvasCommandSurface =
   | "node-menu"
@@ -96,200 +107,10 @@ function defineCanvasCommand(command: CanvasCommand): CanvasCommand {
 
 // MARK: Shortcuts
 
-type CanvasKeyPress = {
-  key: string
-  code?: string
-  metaKey: boolean
-  ctrlKey: boolean
-  altKey: boolean
-  shiftKey: boolean
-}
+type CanvasKeyPress = KeyPress
 
-type ParsedShortcut = {
-  key: string
-  isMod: boolean
-  isMeta: boolean
-  isCtrl: boolean
-  isAlt: boolean
-  isShift: boolean
-}
-
-/** Names for keys that can't be written between two plus signs, or read badly. */
-const KEY_NAMES: Record<string, string> = {
-  plus: "+",
-  minus: "-",
-  equal: "=",
-  slash: "/",
-  space: " ",
-  enter: "Enter",
-  escape: "Escape",
-  delete: "Delete",
-  backspace: "Backspace",
-  tab: "Tab",
-  up: "ArrowUp",
-  down: "ArrowDown",
-  left: "ArrowLeft",
-  right: "ArrowRight",
-}
-
-const SYMBOL_CODES: Record<string, string> = {
-  "[": "BracketLeft",
-  "]": "BracketRight",
-  "/": "Slash",
-  ",": "Comma",
-  ".": "Period",
-  ";": "Semicolon",
-  "'": "Quote",
-  "\\": "Backslash",
-}
-
-function parseShortcut(shortcut: string): ParsedShortcut {
-  const parts = shortcut.split("+").map((part) => part.trim())
-  const last = parts.pop() ?? ""
-  const modifiers = new Set(parts.map((part) => part.toLowerCase()))
-  const name = last.toLowerCase()
-  return {
-    key: KEY_NAMES[name] ?? (last.length === 1 ? name : last),
-    isMod: modifiers.has("mod"),
-    isMeta: modifiers.has("cmd") || modifiers.has("meta"),
-    isCtrl: modifiers.has("ctrl"),
-    isAlt: modifiers.has("alt"),
-    isShift: modifiers.has("shift"),
-  }
-}
-
-function isLatinLetter(key: string) {
-  return /^[a-z]$/i.test(key)
-}
-
-/** Whether a key press is `shortcut`, on any keyboard layout. */
-function matchCanvasShortcut(
-  press: CanvasKeyPress,
-  shortcut: string,
-  { isMac }: { isMac: boolean }
-): boolean {
-  const wanted = parseShortcut(shortcut)
-  const isMeta = wanted.isMeta || (wanted.isMod && isMac)
-  const isCtrl = wanted.isCtrl || (wanted.isMod && !isMac)
-  if (
-    press.metaKey !== isMeta ||
-    press.ctrlKey !== isCtrl ||
-    press.altKey !== wanted.isAlt
-  )
-    return false
-  const { key } = wanted
-  if (isLatinLetter(key)) {
-    if (press.shiftKey !== wanted.isShift) return false
-    // The letter the layout types; its place on the keyboard where the layout
-    // types none (Cyrillic, or Option on a Mac).
-    return isLatinLetter(press.key)
-      ? press.key.toLowerCase() === key
-      : press.code === `Key${key.toUpperCase()}`
-  }
-  if (/^[0-9]$/.test(key)) {
-    if (press.shiftKey !== wanted.isShift) return false
-    return press.key === key || press.code === `Digit${key}`
-  }
-  if (key.length === 1) {
-    // A symbol some layouts type with Shift is the symbol either way.
-    if (press.key === key) return true
-    const code = SYMBOL_CODES[key]
-    return (
-      code !== undefined &&
-      press.code === code &&
-      press.shiftKey === wanted.isShift
-    )
-  }
-  return press.shiftKey === wanted.isShift && press.key === key
-}
-
-const APPLE_KEYS: Record<string, string> = {
-  Enter: "↵",
-  Escape: "esc",
-  Delete: "⌦",
-  Backspace: "⌫",
-  Tab: "⇥",
-  " ": "Space",
-  ArrowUp: "↑",
-  ArrowDown: "↓",
-  ArrowLeft: "←",
-  ArrowRight: "→",
-  "-": "−",
-}
-
-/** A shortcut as people read it: ⇧⌘G on Apple devices, Ctrl+Shift+G elsewhere. */
-function formatCanvasShortcut(
-  shortcut: string,
-  { isMac }: { isMac: boolean }
-): string {
-  const { key, ...wanted } = parseShortcut(shortcut)
-  const name = APPLE_KEYS[key] ?? key.toUpperCase()
-  if (isMac) {
-    return [
-      wanted.isCtrl ? "⌃" : "",
-      wanted.isAlt ? "⌥" : "",
-      wanted.isShift ? "⇧" : "",
-      wanted.isMod || wanted.isMeta ? "⌘" : "",
-      name,
-    ].join("")
-  }
-  // Shift and a digit reads as one key on every keyboard.
-  if (wanted.isShift && !wanted.isMod && !wanted.isAlt && /^[0-9]$/.test(key))
-    return `⇧${key}`
-  return [
-    wanted.isMod || wanted.isCtrl ? "Ctrl" : "",
-    wanted.isMeta ? "Win" : "",
-    wanted.isAlt ? "Alt" : "",
-    wanted.isShift ? "Shift" : "",
-    name,
-  ]
-    .filter(Boolean)
-    .join("+")
-}
-
-/** A name with its key, for a tooltip: "Shapes · R". */
-function getShortcutTip(
-  label: string,
-  shortcut: string | undefined,
-  format: (shortcut: string) => string
-) {
-  return shortcut ? `${label} · ${format(shortcut)}` : label
-}
-
-/** A shortcut as `aria-keyshortcuts` takes it. */
-function getAriaShortcut(shortcut: string, { isMac }: { isMac: boolean }) {
-  const { key, ...wanted } = parseShortcut(shortcut)
-  return [
-    wanted.isCtrl || (wanted.isMod && !isMac) ? "Control" : "",
-    wanted.isMeta || (wanted.isMod && isMac) ? "Meta" : "",
-    wanted.isAlt ? "Alt" : "",
-    wanted.isShift ? "Shift" : "",
-    key === " " ? "Space" : key.length === 1 ? key.toUpperCase() : key,
-  ]
-    .filter(Boolean)
-    .join("+")
-}
-
-function getShortcuts({
-  shortcut,
-}: {
-  shortcut?: string | readonly string[]
-}): readonly string[] {
-  if (shortcut === undefined) return []
-  return typeof shortcut === "string" ? [shortcut] : shortcut
-}
-
-/** One way to write each shortcut, so two spellings of one still clash. */
-function getShortcutKey(shortcut: string) {
-  const { key, ...wanted } = parseShortcut(shortcut)
-  return JSON.stringify([
-    key,
-    wanted.isMod || wanted.isMeta,
-    wanted.isCtrl,
-    wanted.isAlt,
-    wanted.isShift,
-  ])
-}
+/** What `commands` takes: changes by id, or a function of the whole list. */
+type CanvasCommands = CommandChanges<CanvasCommandContext, CanvasCommand>
 
 class CanvasShortcutError extends Error {
   constructor(shortcut: string, first: string, second: string) {
@@ -314,18 +135,11 @@ function isSameScope(a: ShortcutOwner, b: ShortcutOwner) {
 
 /** Throws when two commands or tools ask for the same key. */
 function checkCanvasShortcuts(items: readonly ShortcutOwner[]) {
-  const owners = new Map<string, ShortcutOwner[]>()
-  for (const item of items) {
-    for (const shortcut of getShortcuts(item)) {
-      const key = getShortcutKey(shortcut)
-      const known = owners.get(key) ?? []
-      const other = known.find(
-        (owner) => owner.id !== item.id && isSameScope(owner, item)
-      )
-      if (other) throw new CanvasShortcutError(shortcut, other.id, item.id)
-      owners.set(key, [...known, item])
-    }
-  }
+  checkShortcuts(items, {
+    isSameScope,
+    createError: (shortcut, first, second) =>
+      new CanvasShortcutError(shortcut, first, second),
+  })
 }
 
 // MARK: Reading a command
@@ -444,19 +258,6 @@ function putDestructiveLast(views: readonly CanvasCommandView[]) {
     ...views.filter(({ variant }) => variant !== "destructive"),
     ...views.filter(({ variant }) => variant === "destructive"),
   ]
-}
-
-/** The same list in its groups, in the order they first come up. */
-function groupCommands(
-  views: readonly CanvasCommandView[]
-): { id: string; items: CanvasCommandView[] }[] {
-  const groups = new Map<string, CanvasCommandView[]>()
-  for (const view of putDestructiveLast(views)) {
-    const group = groups.get(view.group)
-    if (group) group.push(view)
-    else groups.set(view.group, [view])
-  }
-  return [...groups].map(([id, items]) => ({ id, items }))
 }
 
 /** What a bar over a selection has room for on a narrow canvas, besides More. */
@@ -1046,6 +847,7 @@ export {
   matchCanvasShortcut,
   type CanvasCommand,
   type CanvasCommandContext,
+  type CanvasCommands,
   type CanvasCommandSurface,
   type CanvasCommandTarget,
   type CanvasCommandView,

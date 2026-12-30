@@ -41,7 +41,7 @@ export function RecordViewExample() {
         mode={mode}
         onModeChange={setMode}
         context="Accounts"
-        title={titles[index]}
+        title={titles[index] ?? ""}
         onTitleChange={(title) =>
           setTitles((list) =>
             list.map((entry, place) => (place === index ? title : entry))

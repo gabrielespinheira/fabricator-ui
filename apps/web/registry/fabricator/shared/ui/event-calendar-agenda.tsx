@@ -8,7 +8,10 @@ import * as React from "react"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { cn } from "cn"
 
-import { type EventCalendarController } from "@/registry/bases/__base__/hooks/use-event-calendar"
+import {
+  type EventGrab,
+  type EventViewController,
+} from "@/registry/bases/__base__/hooks/use-event-store"
 import {
   type CalendarEvent,
   formatEventDate,
@@ -18,6 +21,10 @@ import {
   resolveEventColor,
   toZoned,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import {
+  EventPanelsContext,
+  useCalendarPart,
+} from "@/registry/bases/__base__/ui/event-calendar-context"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 
 // A first guess at a day's height before it's measured: a row per event,
@@ -29,25 +36,64 @@ type EventCalendarAgendaProps<TData> = Omit<
   React.ComponentProps<"div">,
   "children"
 > & {
-  calendar: EventCalendarController<TData>
-  /** Called with the row's element, to anchor the details. */
+  /** A controller from `useEventCalendar`; the one around it when unset. */
+  calendar?: EventViewController<TData>
+  /**
+   * Called with the row's element, to anchor the details. Inside a calendar an
+   * event opens by itself.
+   */
   onEventSelect?: (event: CalendarEvent<TData>, element: HTMLElement) => void
+  /** Right-click or long press on an event. */
+  onEventMenu?: (event: CalendarEvent<TData>) => void
   /** Shown when the range has no events. */
   empty?: React.ReactNode
 }
 
-function EventCalendarAgenda<TData>({
-  calendar,
+/** The events with the one in the hand where it would land. */
+function withPreview<TData>(
+  events: readonly CalendarEvent<TData>[],
+  grabbed: EventGrab<TData> | undefined
+) {
+  if (!grabbed) return events
+  const { event, kind, preview } = grabbed
+  return kind === "place"
+    ? [...events, preview]
+    : events.map((item) => (item.id === event.id ? preview : item))
+}
+
+function EventCalendarAgenda<TData = unknown>({
+  calendar: calendarProp,
   onEventSelect,
+  onEventMenu,
   empty,
   className,
   ...props
 }: EventCalendarAgendaProps<TData>) {
-  const { visibleEvents, range, timeZone, locale, settings, calendars } =
-    calendar
+  const calendar = useCalendarPart("EventCalendarAgenda", calendarProp)
+  const panels = React.useContext(EventPanelsContext)
+  const selectEvent = (event: CalendarEvent<TData>, element: HTMLElement) => {
+    if (onEventSelect) {
+      onEventSelect(event, element)
+      return
+    }
+    if (panels?.calendar !== calendar) return
+    panels.setAnchor(element)
+    calendar.runCommand("open", { event, source: "pointer", surface: "grid" })
+  }
+  const {
+    calendars,
+    grabbed,
+    labels,
+    locale,
+    range,
+    settings,
+    timeZone,
+    visibleEvents,
+  } = calendar
   const days = React.useMemo(
-    () => groupEventsByDay(visibleEvents, range, timeZone),
-    [range, timeZone, visibleEvents]
+    () =>
+      groupEventsByDay(withPreview(visibleEvents, grabbed), range, timeZone),
+    [grabbed, range, timeZone, visibleEvents]
   )
   const today = formatEventDate(new Date(), "date", timeZone)
   const formats = React.useMemo(
@@ -135,7 +181,7 @@ function EventCalendarAgenda<TData>({
                   {day.events.map((event) => {
                     const times = getEventTimes(event, timeZone)
                     return (
-                      <li key={event.id} className="flex">
+                      <li key={calendar.getEventKey(event)} className="flex">
                         <button
                           type="button"
                           data-slot="event-calendar-agenda-event"
@@ -143,13 +189,20 @@ function EventCalendarAgenda<TData>({
                           data-pending={
                             calendar.pendingIds.has(event.id) || undefined
                           }
+                          data-selected={
+                            calendar.isEventSelected(event) || undefined
+                          }
+                          data-grabbed={
+                            event.id === grabbed?.event.id || undefined
+                          }
                           style={getChipColorStyle(
                             resolveEventColor(event, calendars)
                           )}
                           className="cn-event-calendar-agenda-event flex min-w-0 flex-1 items-center text-start"
                           onClick={(pointer) =>
-                            onEventSelect?.(event, pointer.currentTarget)
+                            selectEvent(event, pointer.currentTarget)
                           }
+                          onContextMenu={() => onEventMenu?.(event)}
                         >
                           <span
                             aria-hidden
@@ -160,10 +213,11 @@ function EventCalendarAgenda<TData>({
                               locale,
                               timeZone,
                               hourCycle: settings.hourCycle,
+                              allDayText: labels.allDay,
                             })}
                           </span>
                           <span className="cn-event-calendar-agenda-event-title min-w-0 truncate">
-                            {event.title || "(No title)"}
+                            {event.title || labels.noTitle}
                           </span>
                         </button>
                       </li>

@@ -39,12 +39,12 @@ import {
   COLLISION_INSETS,
   getVerticalSide,
 } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import {
   SheetSurface,
   SheetSurfaceScrollView,
 } from "@/registry/native/lib/sheet-surface"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
 type NavigationMenuAlign = "start" | "center" | "end"
@@ -285,7 +285,7 @@ function NavigationMenuPositioner({
   const root = NavigationMenuPrimitive.useRootContext()
   const { value: itemValue } = NavigationMenuPrimitive.useItemContext()
   const isPhone = useIsMobile()
-  const density = useDensity()
+  const scope = usePortalScope()
   const verticalSide = getVerticalSide(side)
   const { entering, exiting, origin } = useSurfaceAnimation("popup", {
     side: verticalSide,
@@ -325,7 +325,7 @@ function NavigationMenuPositioner({
 
   return (
     <NavigationMenuPrimitive.Portal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <Pressable
           aria-modal
           accessible={false}
@@ -357,7 +357,7 @@ function NavigationMenuPositioner({
             </Animated.View>
           </NavigationMenuPrimitive.Content>
         </Pressable>
-      </DensityScope>
+      </PortalScope>
     </NavigationMenuPrimitive.Portal>
   )
 }

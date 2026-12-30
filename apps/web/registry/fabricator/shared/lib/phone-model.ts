@@ -743,9 +743,23 @@ function formatPhoneNumber(
     : `+${number.country.dial} ${national}`
 }
 
+const PHONE_MESSAGES = {
+  invalidPhone: "Enter a phone number.",
+  phoneLength: (country: string, min: number, max: number) =>
+    `A ${country} number has ${min === max ? min : `${min} to ${max}`} digits.`,
+}
+
 /** Why a number can't be kept, or null when it can. */
-function checkPhoneNumber(value: unknown) {
-  const invalid = "Enter a phone number."
+function checkPhoneNumber(
+  value: unknown,
+  {
+    invalidPhone: invalid,
+    phoneLength,
+  }: {
+    invalidPhone: string
+    phoneLength(country: string, min: number, max: number): string
+  } = PHONE_MESSAGES
+) {
   if (typeof value !== "string") return invalid
   // Older values typed as text, with no dial code, keep their looser rule.
   if (!value.trim().startsWith("+"))
@@ -758,7 +772,7 @@ function checkPhoneNumber(value: unknown) {
   const { min, max } = getLengths(number.country)
   const length = number.digits.length
   if (length >= min && length <= max) return null
-  return `A ${number.country.name} number has ${min === max ? min : `${min} to ${max}`} digits.`
+  return phoneLength(number.country.name, min, max)
 }
 
 export {

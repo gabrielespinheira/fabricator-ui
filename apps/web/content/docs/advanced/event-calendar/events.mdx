@@ -1,16 +1,18 @@
 ---
-title: "EventCalendarEvent and Forms"
-description: "Customize event chips and understand how details and editing are displayed."
+title: "Events and Forms"
+description: "Draw events your way, add fields to the form, replace the details, and drop things into the calendar."
 ---
 
-`EventCalendarEvent` renders the default chip. Wrap it in `renderEvent` when your event needs additional text and keep the render function stable. `EventCalendarEventDetails` and `EventCalendarEventForm` are the details and editor UI used by the calendar. The standard content wires their open state, selection and save actions.
+## The event
+
+`EventCalendarEvent` is the default chip. Give it other children, or draw your own, in `renderEvent`. Keep the function stable:
 
 ```tsx
 function TeamEvent(props: EventCalendarRenderEventProps) {
   return (
     <EventCalendarEvent {...props}>
       {props.event.title}
-      {props.event.location ? ` · ` + props.event.location : null}
+      {props.event.location ? ` · ${props.event.location}` : null}
     </EventCalendarEvent>
   )
 }
@@ -18,24 +20,105 @@ function TeamEvent(props: EventCalendarRenderEventProps) {
 ;<EventCalendar events={events} renderEvent={TeamEvent} />
 ```
 
-Return `false` from `onEventOpen` to present your own record view. Keep modification and permission rules in the same place as your save logic. An ISO date-only event is all-day and its end is exclusive.
+Either way the event keeps its menu, keys, drag and accessible name. A button or a link inside keeps its own clicks and keys.
 
-## Place the built-in editing surface
+## The form
 
-Mount both parts under `EventCalendar`. Give the details an `event` and an `onClose` callback. For a custom editing layout, give the form the event or draft and control when it appears. The form delegates saves to the same calendar controller.
+`EventCalendarEventForm` holds the event being written. Its fields are parts, and children take the place of the default ones:
 
 ```tsx
-<EventCalendar calendar={calendar}>
-  <EventCalendarContent />
-  {draft && (
-    <EventCalendarEventForm
-      key={draft.id}
-      event={draft}
-      isNew
-      onCancel={() => setDraft(null)}
-    />
-  )}
-</EventCalendar>
+<EventCalendarFormDialog>
+  <EventCalendarEventForm>
+    <EventFormTitle placeholder="Patient" />
+    <EventFormTimes />
+    <GuestsField />
+    <EventFormActions />
+  </EventCalendarEventForm>
+</EventCalendarFormDialog>
 ```
 
-Use `isNew` for a new event and leave it off when editing an existing one. Remount the form when the event identity changes so its local draft starts with the selected event's values.
+| Part                   | Description                                                |
+| ---------------------- | ---------------------------------------------------------- |
+| `EventFormTitle`       | The title                                                  |
+| `EventFormTimes`       | All day, and when it starts and ends                       |
+| `EventFormRepeat`      | The repeat rule                                            |
+| `EventFormCalendar`    | Which calendar, when there's more than one                 |
+| `EventFormResource`    | Which row, in a Resource Timeline                          |
+| `EventFormLocation`    | The place                                                  |
+| `EventFormDescription` | The notes                                                  |
+| `EventFormSummary`     | The day and time in one line, as the short form shows them |
+| `EventFormActions`     | Cancel and Save, or your own buttons as its children       |
+
+A field of your own reads the form with `useEventForm`. It keeps your `data` with the rest of the event, and can stop a save with a reason:
+
+```tsx
+function GuestsField() {
+  const { data, setData, setProblem } = useEventForm<Visit>()
+  const guests = data?.guests ?? 1
+  React.useEffect(() => {
+    setProblem("guests", guests > 12 ? "The room holds 12" : undefined)
+  }, [guests, setProblem])
+  return (
+    <InputNumber
+      aria-label="Guests"
+      value={guests}
+      onValueChange={(next) => setData({ ...data, guests: next ?? 1 })}
+    />
+  )
+}
+```
+
+`useEventForm` also has every value and setter (`title`, `setTitle`, `startDay`, `startTime`, `recurrence`, …), `isValid`, `problem`, `getDraft()`, `save()` and `cancel()`, so your own Save button is one line. Time zones, repeat rules, conflicts and undo stay in it.
+
+Pass `isQuick` for the short form, and leave `EventCalendarQuickCreate` out to start in the full one.
+
+## The details
+
+`EventCalendarDetails` is the panel beside an event, or a sheet on a phone. Children replace what's in it, and `EventCalendarEventActions` keeps its buttons:
+
+```tsx
+<EventCalendarDetails>
+  {(event) => (
+    <>
+      <VisitCard visit={event} />
+      <EventCalendarEventActions event={event} />
+    </>
+  )}
+</EventCalendarDetails>
+```
+
+To open a page of your own instead, change the `open` [command](/docs/advanced/event-calendar/commands).
+
+## Dropping something in
+
+`EventDragSource` makes anything on the page something the calendar takes: an unscheduled task, a contact, a job. `item` says what it becomes:
+
+```tsx
+<EventDragSource
+  item={{
+    id: task.id,
+    title: task.name,
+    minutes: 45,
+    event: { calendarId: "work", data: { taskId: task.id } },
+  }}
+>
+  {task.name}
+</EventDragSource>
+```
+
+Drag it over the calendar and the event shows where it would land. Pressing it, or Enter on it, puts it in the hand instead: the arrows move it, Enter places it and Escape puts it back. On React Native, press it and then tap a time. `calendar.placeItem(item)` does the same from code.
+
+The `place` command creates the event. Wrap it to take the item off your list, or replace it to save it your way:
+
+```tsx
+<EventCalendar
+  commands={{
+    place: {
+      run: ({ item, runDefault }) => {
+        runDefault()
+        removeFromList(item.id)
+      },
+    },
+  }}
+/>
+```
