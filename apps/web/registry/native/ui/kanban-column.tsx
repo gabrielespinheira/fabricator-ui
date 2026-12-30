@@ -8,7 +8,7 @@ import {
   LockIcon,
   PlusIcon,
 } from "@fabricator-ui/icons-react-native"
-import { LegendList } from "@legendapp/list/react-native"
+import { LegendList, type LegendListRef } from "@legendapp/list/react-native"
 import { cn } from "cn"
 import { TextInput, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
@@ -252,6 +252,7 @@ function KanbanColumn<Item>({
   // height, to scroll and to drop on, and only what's drawn under it is short.
   const [headerHeight, setHeaderHeight] = React.useState(0)
   const [contentHeight, setContentHeight] = React.useState(0)
+  const listRef = React.useRef<LegendListRef>(null)
   const tint = isTinted && column.color && (
     <View
       pointerEvents="none"
@@ -315,10 +316,17 @@ function KanbanColumn<Item>({
                 accessibilityLabel={labels.cardsIn(column.name)}
                 keyExtractor={(item) => getCardKey(getId(item))}
                 estimatedItemSize={ESTIMATED_HEIGHT}
+                ref={listRef}
                 scrollEnabled={activeId === null}
-                onContentSizeChange={(_width, height) =>
+                // iOS makes room for the keyboard and brings the composer over
+                // it; each card written then pushes the composer down again.
+                automaticallyAdjustKeyboardInsets
+                onContentSizeChange={(_width, height) => {
                   setContentHeight(height)
-                }
+                  if (isComposing && height > contentHeight) {
+                    listRef.current?.getNativeScrollRef()?.scrollToEnd()
+                  }
+                }}
                 contentContainerStyle={{ paddingBottom: bottomInset }}
                 onEndReachedThreshold={0.6}
                 onEndReached={
