@@ -8,7 +8,7 @@ import { ALL_BLOCKS } from "./_lib/blocks"
 
 const title = "Blocks"
 const description =
-  "Ready-made screens and landing pages built from Fabricator UI: dashboards, chat, email, settings, sign in, and sites for a CRM, a bank and a trip planner. Add one with the CLI or copy its code."
+  "Dashboards, whole applications and landing pages built from Fabricator UI, for web, desktop, iOS and Android. Add one with the CLI or copy its code."
 
 const ogImage = `/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
 

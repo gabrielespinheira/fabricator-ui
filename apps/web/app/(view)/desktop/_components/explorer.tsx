@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useQueryStates } from "nuqs"
 
+import { type BlockSummary } from "@/lib/block-gallery"
 import {
   COMPONENT_PATH,
   type ExplorerComponent,
@@ -19,6 +20,7 @@ import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import {
   BotIcon,
   ExternalLinkIcon,
+  LayoutDashboardIcon,
   MoonIcon,
   SparklesIcon,
   SunIcon,
@@ -62,20 +64,36 @@ import {
   explorerParsers,
   getHiddenExplorerOptions,
 } from "../_lib/explorer-options"
-import { getDesktopHref } from "../_lib/navigation"
+import { getBlockTabId, getDesktopHref, getTabBlock } from "../_lib/navigation"
 import { AgentsPage } from "./agents-page"
+import { BlocksPage, BlockTab } from "./blocks-page"
 import { useDesktopTabs } from "./use-desktop-tabs"
 
 const NEW_TAB_TITLE = "New tab"
 /** Matches nothing in the navigation: a blank tab highlights no row. */
 const NEW_TAB_PATH = "/new"
 
-function getTabTitle(id: string | null, items: Map<string, ExplorerComponent>) {
+/** The explorer's own pages, which open in a tab like a component does. */
+const PAGES = [
+  { id: "blocks", title: "Blocks", icon: LayoutDashboardIcon },
+  { id: "icons", title: "Icons", icon: SparklesIcon },
+  { id: "agents", title: "Agents", icon: BotIcon },
+] as const
+
+function getPage(id: string | null) {
+  return PAGES.find((page) => page.id === id)
+}
+
+function getTabTitle(
+  id: string | null,
+  items: Map<string, ExplorerComponent>,
+  blocks: readonly BlockSummary[]
+) {
   if (isNewTab(id)) return NEW_TAB_TITLE
-  if (id === "icons") return "Icons"
-  if (id === "agents") return "Agents"
+  const block = getTabBlock(id)
+  if (block) return blocks.find(({ name }) => name === block)?.title ?? block
   const item = id ? items.get(id) : undefined
-  return item?.title ?? "Overview"
+  return getPage(id)?.title ?? item?.title ?? "Overview"
 }
 
 const RUNTIME_LABELS: Record<DesktopHost["runtime"], string> = {
@@ -212,12 +230,14 @@ function ThemeToggle() {
 /** The desktop example: a component explorer in the App Shell. */
 export function DesktopExplorer({
   components,
+  blocks,
   newIcons,
   children,
 }: {
   components: (ExplorerComponent & {
     toc: { title: React.ReactNode; url: string; depth: number }[]
   })[]
+  blocks: BlockSummary[]
   newIcons: string[]
   children: React.ReactNode
 }) {
@@ -233,6 +253,9 @@ export function DesktopExplorer({
   const search = useSearchParams()
   const activeItem = tabs.activeId ? items.get(tabs.activeId) : undefined
   const isBlankTab = isNewTab(tabs.activeId)
+  const activePage = getPage(tabs.activeId)
+  const activeBlockName = getTabBlock(tabs.activeId)
+  const activeBlock = blocks.find(({ name }) => name === activeBlockName)
   const open = (slug: string) =>
     tabs.open(slug, {
       preview: true,
@@ -244,32 +267,25 @@ export function DesktopExplorer({
     ? `${COMPONENT_PATH}${activeItem.slug}`
     : isBlankTab
       ? NEW_TAB_PATH
-      : tabs.activeId === "icons" || tabs.activeId === "agents"
-        ? `/${tabs.activeId}`
-        : "/"
+      : activePage
+        ? `/${activePage.id}`
+        : activeBlock
+          ? "/blocks"
+          : "/"
   const groups = React.useMemo(
     () =>
       getExplorerNavGroups(components, EXPLORER_ICONS, {
-        pages: [
-          {
-            id: "icons",
-            label: "Icons",
-            href: "/icons",
-            icon: SparklesIcon,
-            mobile: "tab",
-          },
-          {
-            id: "agents",
-            label: "Agents",
-            href: "/agents",
-            icon: BotIcon,
-            mobile: "tab",
-          },
-        ],
+        pages: PAGES.map(({ id, title, icon }) => ({
+          id,
+          label: title,
+          href: `/${id}`,
+          icon,
+          mobile: "tab",
+        })),
       }),
     [components]
   )
-  const pageTitle = getTabTitle(tabs.activeId, items)
+  const pageTitle = getTabTitle(tabs.activeId, items, blocks)
   const hidden = React.useMemo(
     () =>
       getHiddenExplorerOptions({
@@ -328,16 +344,10 @@ export function DesktopExplorer({
                 key={id}
                 value={id}
                 pinned={tabs.state.pinned.includes(id)}
-                icon={
-                  id === "icons"
-                    ? SparklesIcon
-                    : id === "agents"
-                      ? BotIcon
-                      : undefined
-                }
+                icon={getTabBlock(id) ? LayoutDashboardIcon : getPage(id)?.icon}
                 preview={tabs.state.preview === id}
               >
-                {getTabTitle(id, items)}
+                {getTabTitle(id, items, blocks)}
               </TabStripTab>
             ))}
           </TabStripList>
@@ -397,6 +407,26 @@ export function DesktopExplorer({
                   <ExternalLinkIcon className="size-3.5" />
                 </a>
               </>
+            ) : activeBlock ? (
+              <>
+                <div className="flex flex-col gap-1">
+                  <p className="font-medium">{activeBlock.title}</p>
+                  <p className="text-muted-foreground">{activeBlock.summary}</p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <p className="text-muted-foreground">Install</p>
+                  <InstallCommand names={[activeBlock.name]} />
+                </div>
+                <a
+                  href={`/blocks/${activeBlock.name}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"
+                >
+                  Open website page
+                  <ExternalLinkIcon className="size-3.5" />
+                </a>
+              </>
             ) : tabs.activeId === "agents" ? (
               <>
                 <div className="flex flex-col gap-1">
@@ -421,7 +451,7 @@ export function DesktopExplorer({
               </>
             ) : (
               <p className="text-muted-foreground">
-                Open a component to see how to install it.
+                Open a component or a block to see how to install it.
               </p>
             )}
           </AppShellPanelContent>
@@ -432,17 +462,27 @@ export function DesktopExplorer({
           <span>
             {RUNTIME_LABELS[host.runtime]} · {PLATFORM_LABELS[host.platform]}
           </span>
-          <span>{components.length} components</span>
+          <span>
+            {components.length} components, {blocks.length} blocks
+          </span>
           <ThemeToggle />
         </>
       }
     >
-      <AppShellContent key={tabs.activeId} size="md">
-        {tabs.activeId !== "overview" &&
-        tabs.activeId !== "icons" &&
-        tabs.activeId !== "agents" &&
-        !isBlankTab ? (
+      <AppShellContent
+        key={tabs.activeId}
+        size={activeBlock ? undefined : "md"}
+        className={activeBlock && "overflow-hidden p-0"}
+      >
+        {activeBlock ? (
+          <BlockTab block={activeBlock} />
+        ) : tabs.activeId !== "overview" && !activePage && !isBlankTab ? (
           children
+        ) : tabs.activeId === "blocks" ? (
+          <BlocksPage
+            blocks={blocks}
+            onOpen={(name) => open(getBlockTabId(name))}
+          />
         ) : tabs.activeId === "agents" ? (
           <AgentsPage />
         ) : tabs.activeId === "icons" ? (

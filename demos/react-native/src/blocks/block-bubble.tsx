@@ -7,6 +7,7 @@ import {
   ChevronLeftIcon,
   LayoutTemplateIcon,
   MoonIcon,
+  PaletteIcon,
   RotateCcwIcon,
   SunIcon,
 } from "@fabricator-ui/icons-react-native"
@@ -24,6 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { MenuSheet } from "@/registry/native/lib/menu-sheet"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import {
+  DropdownMenuCheckboxItem,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -50,10 +52,13 @@ export function BlockBubble({
   title,
   onBack,
   onRestart,
+  suggestedTheme,
 }: {
   title: string
   onBack: () => void
   onRestart: () => void
+  /** Draws the block in its own theme or in yours. Left out without one. */
+  suggestedTheme?: { isOn: boolean; onChange: (isOn: boolean) => void }
 }) {
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
@@ -163,6 +168,15 @@ export function BlockBubble({
             {isDark ? <SunIcon /> : <MoonIcon />}
             {isDark ? "Light theme" : "Dark theme"}
           </DropdownMenuItem>
+          {suggestedTheme ? (
+            <DropdownMenuCheckboxItem
+              checked={suggestedTheme.isOn}
+              onCheckedChange={suggestedTheme.onChange}
+            >
+              <PaletteIcon />
+              Suggested theme
+            </DropdownMenuCheckboxItem>
+          ) : null}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onPress={onRestart}>

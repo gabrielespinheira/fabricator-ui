@@ -3,6 +3,7 @@ import * as React from "react"
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { getBlockTheme } from "@/lib/block-gallery"
 import { siteConfig } from "@/lib/config"
 import {
   getDemoItem,
@@ -178,7 +179,7 @@ export default async function BlockPage({
   const rawStyleClass = isCompiled ? null : getRawStyleClass(style.name)
 
   return (
-    <ComponentPreview>
+    <ComponentPreview theme={getBlockTheme(name)}>
       {rawStyleClass ? (
         <RawStyleScope className={rawStyleClass}>
           <Component />
