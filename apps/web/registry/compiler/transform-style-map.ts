@@ -17,7 +17,7 @@ import type { TransformerStyle } from "./transform"
  * that require the class name to remain in the code.
  */
 // TODO: all cn-* classes to be allowedlisted.
-const ALLOWLIST = new Set([
+export const ALLOWLIST = new Set([
   "cn-menu-target",
   "cn-menu-translucent",
   "cn-logical-sides",
