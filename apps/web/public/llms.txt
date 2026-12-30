@@ -17,6 +17,8 @@ The full documentation is also available as a single file: [llms-full.txt](https
 The Fabricator design language rests on these systems, shipped in the `foundations`, `density`, `fluid-hover` and `sounds` registry items. https://fabricator.sharphaw.com/features presents the signature ones with live previews: branding (one theme for colour, surfaces, corners, typeface, icons, density and motion), the App Shell (inset sidebar, bottom bar on phones and right panel), fluid hover, squircle corners, surfaces, sounds, scroll fade, Blueprint, Text Motion, Fabricator Icons in Outline, Fill, Duotone and Animated, and safe submenus.
 
 - [Theme](https://fabricator.sharphaw.com/docs/foundations/theme.md): Define your look once in `fabricator.theme.ts`. `FabricatorRoot` applies it, and every component on the web, React Native and HTML wireframes follows it.
+- [Composing](https://fabricator.sharphaw.com/docs/foundations/composing.md): The large components work from one line and come apart: change a word, an action, one piece or the whole layout, and keep the rest.
+- [Language](https://fabricator.sharphaw.com/docs/foundations/language.md): Set the language once at the root. Components take their words, dates and numbers from it, and any of them can say something else.
 - [Colors](https://fabricator.sharphaw.com/docs/foundations/colors.md): Eight surface levels and six colour roles, each set by a hue and a strength, with every state AA in light and dark.
 - [Typography](https://fabricator.sharphaw.com/docs/foundations/typography.md): One type scale of six headings and four text sizes, 15px body on desktop and iOS's 17pt on phones, in Inter, Geist, SF Pro or Noto Sans. Try a heading font with a text font at https://fabricator.sharphaw.com/typeset, then install the pairing.
 - [Motion](https://fabricator.sharphaw.com/docs/foundations/motion.md): Four speeds, from smooth for websites to instant for dashboards. Components move by role, so one setting retimes all of them.
@@ -223,11 +225,12 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Canvas Live](https://fabricator.sharphaw.com/docs/components/canvas-live.md): Several people on one canvas: edits that merge, pointers and selections, who's here and comments pinned to nodes.
 - [Code Editor](https://fabricator.sharphaw.com/docs/components/code-editor.md): An editor for code, on the browser's own text area.
 - [Controls](https://fabricator.sharphaw.com/docs/components/controls.md): A settings panel for design tools, editors and playgrounds: numbers you scrub, colors, gradients, easings, objects and lists on one grid, with search, reset and mixed values.
-- [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
+- [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, rows in groups, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table. Use it from one line, or take it apart.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
 - [Rich Text Editor](https://fabricator.sharphaw.com/docs/components/editor.md): A rich text editor whose value is Markdown.
 - [Event Calendar](https://fabricator.sharphaw.com/docs/components/event-calendar.md): A scheduler with day, N-day, week, month and agenda views, drag to create, move and resize, recurring events, time zones and undo, on FullCalendar.
 - [File Tree](https://fabricator.sharphaw.com/docs/components/file-tree.md): A compact file explorer with folder guides, file-type icons, keyboard navigation, and single or multiple selection.
+- [Filter Builder](https://fabricator.sharphaw.com/docs/components/filter-builder.md): Filters people build from their own properties, in groups that match all or any, and a sort by several properties.
 - [Folder](https://fabricator.sharphaw.com/docs/components/folder.md): A folder as a tile, the way a drive shows one, with its first files peeking out. Hover lifts them out and tips the front open.
 - [Image Compare](https://fabricator.sharphaw.com/docs/components/image-compare.md): Two pictures of one scene in a single frame, split by a line that bends like jelly as you drag it.
 - [Kanban](https://fabricator.sharphaw.com/docs/components/kanban.md): A board of columns and cards with drag and drop, keyboard moves, typed properties, filters, grouping, selection and pagination.
@@ -306,18 +309,22 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [Canvas layout](https://fabricator.sharphaw.com/docs/advanced/canvas/layout.md): Arrange a graph automatically with dagre, as a tree, with ELK in a worker, or with an engine of your own.
 - [Canvas nodes](https://fabricator.sharphaw.com/docs/advanced/canvas/nodes.md): Build node components from the node parts, with status, colour, problems, notes, groups and placeholders.
 - [DataTableColumnHeader and Filter](https://fabricator.sharphaw.com/docs/advanced/data-table/columns.md): Compose a column header or place the filter for one column in a separate panel.
+- [Data Table commands](https://fabricator.sharphaw.com/docs/advanced/data-table/commands.md): Turn off, change, wrap or add what people can do in a table, once for every menu, key, drag and press.
 - [DataTableContent](https://fabricator.sharphaw.com/docs/advanced/data-table/content.md): Render the virtualized body and handle its empty, loading, and error states.
 - [useDataTable](https://fabricator.sharphaw.com/docs/advanced/data-table/controller.md): Connect stable row identities, typed columns, and a local or remote data source to every table part.
+- [Data Table groups](https://fabricator.sharphaw.com/docs/advanced/data-table/groups.md): Put rows under a header each, by a column or a rule of your own, in memory or from a server.
 - [DataTablePagination](https://fabricator.sharphaw.com/docs/advanced/data-table/pagination.md): Offer page navigation and a page-size selector.
+- [Data Table rows and parts](https://fabricator.sharphaw.com/docs/advanced/data-table/parts.md): Draw one row, menu, footer or message your way, and lay the table out from its parts.
 - [DataTableSelectionBar](https://fabricator.sharphaw.com/docs/advanced/data-table/selection.md): Add bulk actions to the rows selected by the checkbox column.
 - [DataTableToolbar and Search](https://fabricator.sharphaw.com/docs/advanced/data-table/toolbar.md): Arrange search and page actions above a table.
 - [EditorContent and useEditor](https://fabricator.sharphaw.com/docs/advanced/editor/content.md): Render the editable document and connect actions to its command store.
 - [EditorKeyboardBar and Word Count](https://fabricator.sharphaw.com/docs/advanced/editor/feedback.md): Add editing commands above the keyboard and feedback below the document.
 - [EditorBubbleMenu and Link Popover](https://fabricator.sharphaw.com/docs/advanced/editor/selection.md): Show formatting near a selection and let readers edit links.
 - [EditorToolbar and Buttons](https://fabricator.sharphaw.com/docs/advanced/editor/toolbar.md): Build a toolbar from named editor commands.
-- [EventCalendarContent and Agenda](https://fabricator.sharphaw.com/docs/advanced/event-calendar/content.md): Mount the grid and understand where the list and empty state fit.
+- [Event Calendar commands](https://fabricator.sharphaw.com/docs/advanced/event-calendar/commands.md): Turn off, change, wrap or add what people can do in a calendar, once for every menu, key and gesture.
+- [EventCalendarContent and Agenda](https://fabricator.sharphaw.com/docs/advanced/event-calendar/content.md): Mount the grid, replace its loading, empty and error states, and draw over it.
 - [useEventCalendar](https://fabricator.sharphaw.com/docs/advanced/event-calendar/controller.md): Share date, view, loaded ranges, and edits across a composed calendar.
-- [EventCalendarEvent and Forms](https://fabricator.sharphaw.com/docs/advanced/event-calendar/events.md): Customize event chips and understand how details and editing are displayed.
+- [Events and Forms](https://fabricator.sharphaw.com/docs/advanced/event-calendar/events.md): Draw events your way, add fields to the form, replace the details, and drop things into the calendar.
 - [EventCalendarHeader and Navigation](https://fabricator.sharphaw.com/docs/advanced/event-calendar/navigation.md): Arrange the title, date controls, view picker, settings, and creation button.
 - [EventCalendarMiniMonth and Sources](https://fabricator.sharphaw.com/docs/advanced/event-calendar/sources.md): Add a date navigator and calendar visibility controls beside the grid.
 - [FileTreeIcon](https://fabricator.sharphaw.com/docs/advanced/file-tree/icon.md): Reuse the default file and folder icon while overriding specific entries.
@@ -325,11 +332,13 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [File Tree selection](https://fabricator.sharphaw.com/docs/advanced/file-tree/selection.md): Control expansion and selection independently and handle open or delete actions.
 - [Image Compare divider](https://fabricator.sharphaw.com/docs/advanced/image-compare/divider.md): Choose how the handle position is controlled, committed, and exposed to the keyboard.
 - [Image Compare images](https://fabricator.sharphaw.com/docs/advanced/image-compare/images.md): Prepare aligned assets and label the two sides of the comparison.
+- [Kanban commands](https://fabricator.sharphaw.com/docs/advanced/kanban/commands.md): Turn off, change, wrap or add what people can do on a board, once for every menu, key, drag and button.
 - [KanbanCard](https://fabricator.sharphaw.com/docs/advanced/kanban/card.md): Customize card content, covers, and record actions.
 - [KanbanBoard and Column](https://fabricator.sharphaw.com/docs/advanced/kanban/columns.md): Render columns, lanes, card lists, and per-column pagination.
 - [useKanban](https://fabricator.sharphaw.com/docs/advanced/kanban/controller.md): Connect records, column grouping, and optimistic edits to one board controller.
 - [KanbanSelectionBar and Notices](https://fabricator.sharphaw.com/docs/advanced/kanban/feedback.md): Place bulk actions and board feedback around the card area.
 - [KanbanToolbar and Controls](https://fabricator.sharphaw.com/docs/advanced/kanban/toolbar.md): Compose search, filter, grouping, sorting, and view options.
+- [Resource Timeline commands](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/commands.md): Your own form for a booking, rules by row and event, and actions of your own in the menu, the details and the keyboard.
 - [ResourceTimelineContent and Empty](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/content.md): Mount the grid and know when its empty state shows.
 - [useResourceTimeline and useEventStore](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/controller.md): Share dates, rows, zoom and events across a composed timeline.
 - [ResourceTimelineEvent and Rules](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/events.md): Customize bars, and decide what a drop may do.

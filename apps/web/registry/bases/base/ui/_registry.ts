@@ -168,7 +168,7 @@ export const ui: Registry["items"] = [
     name: "calendar",
     type: "registry:ui",
     dependencies: ["react-day-picker@latest", "date-fns"],
-    registryDependencies: ["button", "select"],
+    registryDependencies: ["button", "select", "date-locale", "locale"],
     files: [
       {
         path: "ui/calendar.tsx",
@@ -291,6 +291,7 @@ export const ui: Registry["items"] = [
       "fluid-hover",
       "density",
       "combobox-window",
+      "locale",
     ],
     dependencies: ["@base-ui/react"],
     files: [
@@ -364,7 +365,7 @@ export const ui: Registry["items"] = [
   {
     name: "dialog",
     type: "registry:ui",
-    registryDependencies: ["button", "density"],
+    registryDependencies: ["button", "density", "locale"],
     files: [
       {
         path: "ui/dialog.tsx",
@@ -769,7 +770,7 @@ export const ui: Registry["items"] = [
   {
     name: "sheet",
     type: "registry:ui",
-    registryDependencies: ["button", "density"],
+    registryDependencies: ["button", "density", "locale"],
     files: [
       {
         path: "ui/sheet.tsx",
@@ -989,7 +990,7 @@ export const ui: Registry["items"] = [
     name: "toast",
     type: "registry:ui",
     dependencies: ["@base-ui/react"],
-    registryDependencies: ["button", "toast-stack", "fluid-hover"],
+    registryDependencies: ["button", "toast-stack", "fluid-hover", "locale"],
     files: [
       {
         path: "ui/toast.tsx",

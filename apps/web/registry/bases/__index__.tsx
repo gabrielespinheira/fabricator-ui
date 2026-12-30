@@ -211,7 +211,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "select"],
+      registryDependencies: ["button", "select", "date-locale", "locale"],
       files: [
         {
           path: "registry/bases/base/ui/calendar.tsx",
@@ -358,6 +358,7 @@ export const Index: Record<string, Record<string, any>> = {
         "fluid-hover",
         "density",
         "combobox-window",
+        "locale",
       ],
       files: [
         {
@@ -441,7 +442,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "density"],
+      registryDependencies: ["button", "density", "locale"],
       files: [
         {
           path: "registry/bases/base/ui/dialog.tsx",
@@ -934,7 +935,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "density"],
+      registryDependencies: ["button", "density", "locale"],
       files: [
         {
           path: "registry/bases/base/ui/sheet.tsx",
@@ -1195,7 +1196,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "toast-stack", "fluid-hover"],
+      registryDependencies: ["button", "toast-stack", "fluid-hover", "locale"],
       files: [
         {
           path: "registry/bases/base/ui/toast.tsx",

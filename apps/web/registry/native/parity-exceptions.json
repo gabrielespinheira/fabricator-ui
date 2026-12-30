@@ -770,42 +770,42 @@
     "date": "2026-11-12"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-root",
     "kind": "prop",
     "name": "fullCalendar",
     "reason": "FullCalendar's options are the website's engine, not the component: React Native draws with @super-calendar/native, whose props the native adapter sets.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar-panels",
+    "item": "event-calendar-details",
     "kind": "slot",
     "name": "event-calendar-event-menu",
     "reason": "On a touch screen a long press picks an editable event up to move it (the engine's gesture), so its menu's actions live in the details sheet and in VoiceOver's actions on the event.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar-panels",
+    "item": "event-calendar-dialogs",
     "kind": "slot",
     "name": "event-calendar-shortcuts",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar-panels",
+    "item": "event-calendar-dialogs",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar-panels",
+    "item": "event-calendar-dialogs",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts-label",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar-panels",
+    "item": "event-calendar-dialogs",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts-list",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
@@ -1359,10 +1359,10 @@
   },
   {
     "item": "record-view",
-    "kind": "placeholder",
-    "name": "cn-record-view-menu",
-    "reason": "The mode menu is a sheet, which takes the screen's width.",
-    "date": "2026-11-25"
+    "kind": "export",
+    "name": "isTypingTarget",
+    "reason": "Tells whether a key press belongs to a field, for an app's keyboard shortcuts. React Native's views hear no key presses.",
+    "date": "2026-12-30"
   },
   {
     "item": "skeleton",
@@ -1372,32 +1372,200 @@
     "date": "2026-11-27"
   },
   {
-    "item": "kanban-actions",
-    "kind": "component",
-    "name": "kanban-actions",
-    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
-    "date": "2026-12-02"
+    "item": "kanban-card",
+    "kind": "prop",
+    "name": "getHref",
+    "reason": "A link opens a card in a new browser tab. React Native opens it with onOpenCard.",
+    "date": "2026-12-30"
   },
   {
     "item": "kanban-card",
-    "kind": "component",
-    "name": "kanban-card",
-    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
-    "date": "2026-12-02"
+    "kind": "prop",
+    "name": "isDragging",
+    "reason": "The website's drag tells each card its part in it. The native drag is one object, passed as `drag`.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "prop",
+    "name": "isTabStop",
+    "reason": "Which card Tab reaches on the website. A screen reader reaches every card here.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "prop",
+    "name": "onMenu",
+    "reason": "The website's board opens one menu where the pointer is. Here each card opens its own sheet.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "prop",
+    "name": "onSelectRange",
+    "reason": "Shift and a click pick a range on the website. A touch screen has no Shift.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "prop",
+    "name": "shift",
+    "reason": "How far a card slides to open a slot on the website. The native list opens it with a drop slot.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "slot",
+    "name": "kanban-drag-overlay",
+    "reason": "The native drag draws it, in lib/kanban-drag.tsx.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "placeholder",
+    "name": "cn-kanban-drag-overlay",
+    "reason": "The native drag draws it, in lib/kanban-drag.tsx.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "placeholder",
+    "name": "cn-kanban-card-actions",
+    "reason": "The website shows a card's menu button over its corner on hover. Native keeps it in the card's first line.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "placeholder",
+    "name": "cn-kanban-card-hit",
+    "reason": "The website stretches the title's button over the card, so its text stays selectable. A Pressable is the card here.",
+    "date": "2026-12-30"
   },
   {
     "item": "kanban-column",
-    "kind": "component",
-    "name": "kanban-column",
-    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
-    "date": "2026-12-02"
+    "kind": "prop",
+    "name": "composing",
+    "reason": "The website writes a new card at either end. Native writes it at the end, with `isComposing`.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "prop",
+    "name": "tabStopId",
+    "reason": "Which card Tab reaches on the website. A screen reader reaches every card here.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "slot",
+    "name": "kanban-card-list",
+    "reason": "The website's list element. LegendList owns its own container here.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-card-list",
+    "reason": "The gap of the website's list element. Native cards carry it, since LegendList places each one.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-add-card",
+    "reason": "Hides the add button until the pointer is over the column. Touch has no hover, so it always shows.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-column-more",
+    "reason": "Hides the header's buttons until the pointer is over the column. Touch has no hover, so they always show.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-card",
+    "reason": "The website's loading card starts from the card's own class. The native skeleton has its class alone.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-column-lock",
+    "reason": "The size and colour of the website's lock. Native icons take both as props.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-loading",
+    "reason": "The gap between the website's loading cards. Native ones carry it, as its cards do.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-rail",
+    "reason": "A collapsed column is a narrow rail on the website. On a phone, where one column fills the screen, it keeps its header.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "placeholder",
+    "name": "cn-kanban-rail-name",
+    "reason": "A collapsed column is a narrow rail on the website. On a phone, where one column fills the screen, it keeps its header.",
+    "date": "2026-12-30"
   },
   {
     "item": "kanban-composer",
-    "kind": "component",
-    "name": "kanban-composer",
-    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
-    "date": "2026-12-02"
+    "kind": "prop",
+    "name": "hint",
+    "reason": "The website says which keys add and close. A phone's keyboard has its own Done.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-composer",
+    "kind": "placeholder",
+    "name": "cn-kanban-composer-hint",
+    "reason": "The website says which keys add and close. A phone's keyboard has its own Done.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-composer",
+    "kind": "placeholder",
+    "name": "cn-kanban-composer-field",
+    "reason": "The website's textarea is drawn as a card. Native uses the Input, at the size a finger needs.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-messages",
+    "kind": "placeholder",
+    "name": "cn-kanban-selection-delete",
+    "reason": "Colours the text of the website's Delete button. The native bar shows icons, in one colour.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-toolbar",
+    "kind": "placeholder",
+    "name": "cn-kanban-drawer",
+    "reason": "Clears a phone's home bar in the browser. The native Drawer does it itself.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-toolbar",
+    "kind": "placeholder",
+    "name": "cn-kanban-search-trigger",
+    "reason": "The hover colour of the website's search button. The native Button has its own pressed state.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "kanban-toolbar",
+    "kind": "placeholder",
+    "name": "cn-kanban-toolbar-row",
+    "reason": "The website wraps its line for a container query. Native measures the toolbar and lays the line out itself.",
+    "date": "2026-12-30"
   },
   {
     "item": "kanban-drag",
@@ -1407,23 +1575,9 @@
     "date": "2026-12-02"
   },
   {
-    "item": "kanban-toolbar",
-    "kind": "component",
-    "name": "kanban-toolbar",
-    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
-    "date": "2026-12-02"
-  },
-  {
     "item": "property-controls",
     "kind": "component",
     "name": "property-controls",
-    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
-    "date": "2026-12-02"
-  },
-  {
-    "item": "property-editor",
-    "kind": "component",
-    "name": "property-editor",
     "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
     "date": "2026-12-02"
   },
@@ -1442,13 +1596,6 @@
     "date": "2026-12-02"
   },
   {
-    "item": "property-manager",
-    "kind": "component",
-    "name": "property-manager",
-    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
-    "date": "2026-12-02"
-  },
-  {
     "item": "property-settings",
     "kind": "component",
     "name": "property-settings",
@@ -1456,11 +1603,18 @@
     "date": "2026-12-02"
   },
   {
-    "item": "property-value",
+    "item": "record-view-header",
     "kind": "component",
-    "name": "property-value",
-    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
-    "date": "2026-12-02"
+    "name": "record-view-header",
+    "reason": "A part of the web Record View, installed with it beside its other UI files. React Native ships Record View with its own parts, checked as record-view.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "record-view-title",
+    "kind": "component",
+    "name": "record-view-title",
+    "reason": "A part of the web Record View, installed with it beside its other UI files. React Native ships Record View with its own parts, checked as record-view.",
+    "date": "2026-12-30"
   },
   {
     "item": "record-view-parts",
@@ -1631,510 +1785,6 @@
     "date": "2026-12-12"
   },
   {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-column-handle",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-column-item",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-column-pin",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-drag-overlay",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-drag-shade",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-drop-marker",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-resize",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-resize-guide",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-scroll-layer",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-scrollbar",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-scrollbar-thumb",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-select",
-    "reason": "Native uses Checkbox and the selection bar directly.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-skeleton-row",
-    "reason": "Native displays status text and retry controls in place of web skeletons and banners.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-sort-icon",
-    "reason": "Native shows sort direction in the header text.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-body",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-calendar",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-checkbox",
-    "reason": "Native uses Checkbox and the selection bar directly.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-column-handle",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-column-item",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-column-list",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-column-row",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-column-trigger",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-columns",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-columns-count",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-columns-header",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-drag-overlay",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-drag-shade",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-drop-marker",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-edit-link",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-empty-state",
-    "reason": "Native displays status text and retry controls in place of web skeletons and banners.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-filter-head",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-filter-number",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-hint",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-load-error",
-    "reason": "Native displays status text and retry controls in place of web skeletons and banners.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-menu",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-operator",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-option",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-option-count",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-option-items",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-option-list",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-page",
-    "reason": "Native pagination uses previous and next buttons, a page count and size buttons.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-pagination-ellipsis",
-    "reason": "Native pagination uses previous and next buttons, a page count and size buttons.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-pagination-size",
-    "reason": "Native pagination uses previous and next buttons, a page count and size buttons.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-panel",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-panel-actions",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-panel-header",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-panel-item",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-panel-sort",
-    "reason": "Native shows sort direction in the header text.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-picker",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-picker-option",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-picker-options",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-preset",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-presets",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-resize",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-resize-guide",
-    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-scrollbar",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-scrollbar-thumb",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-section",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-section-label",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-select",
-    "reason": "Native uses Checkbox and the selection bar directly.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-setting",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-settings",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-settings-trigger",
-    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-sort-type",
-    "reason": "Native shows sort direction in the header text.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-spacer",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-table",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-text",
-    "reason": "Native uses a single Text element for formatted values.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "placeholder",
-    "name": "cn-data-table-viewport",
-    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-column-trigger",
-    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
-    "date": "2026-12-14"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-filter-option",
-    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
-    "date": "2026-12-14"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-option-list",
-    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
-    "date": "2026-12-14"
-  },
-  {
-    "item": "data-table",
-    "kind": "slot",
-    "name": "data-table-picker-option",
-    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
-    "date": "2026-12-14"
-  },
-  {
     "item": "data-table-cells",
     "kind": "slot",
     "name": "checkbox",
@@ -2198,6 +1848,664 @@
     "date": "2026-12-12"
   },
   {
+    "item": "data-table-commands",
+    "kind": "prop",
+    "name": "ref",
+    "reason": "A command is a row of the column's or the settings' sheet, which Control Sheet draws. It has no element to focus.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-commands",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel-item",
+    "reason": "A command is a row of the column's or the settings' sheet, which Control Sheet draws. It has no element to focus.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "slot",
+    "name": "data-table-empty",
+    "reason": "Native draws the empty state and every row in data-table-rows.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "slot",
+    "name": "data-table-resize-guide",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "slot",
+    "name": "data-table-row",
+    "reason": "Native draws the empty state and every row in data-table-rows.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "placeholder",
+    "name": "cn-data-table-body",
+    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "placeholder",
+    "name": "cn-data-table-filler",
+    "reason": "Native columns always fill the viewport, so no cell fills what is left.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "placeholder",
+    "name": "cn-data-table-resize-guide",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "placeholder",
+    "name": "cn-data-table-spacer",
+    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "placeholder",
+    "name": "cn-data-table-table",
+    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "placeholder",
+    "name": "cn-data-table-viewport",
+    "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-context",
+    "kind": "export",
+    "name": "getCssName",
+    "reason": "Writes CSS variables or data attributes on DOM nodes. Native pins with a transform on the native driver and passes state to its rows.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-context",
+    "kind": "export",
+    "name": "getPinColumn",
+    "reason": "Writes CSS variables or data attributes on DOM nodes. Native pins with a transform on the native driver and passes state to its rows.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-context",
+    "kind": "export",
+    "name": "toggleData",
+    "reason": "Writes CSS variables or data attributes on DOM nodes. Native pins with a transform on the native driver and passes state to its rows.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-editors",
+    "kind": "slot",
+    "name": "data-table-picker-option",
+    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
+    "date": "2026-12-14"
+  },
+  {
+    "item": "data-table-editors",
+    "kind": "placeholder",
+    "name": "cn-data-table-hint",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-editors",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-editors",
+    "kind": "placeholder",
+    "name": "cn-data-table-picker-option",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-editors",
+    "kind": "placeholder",
+    "name": "cn-data-table-picker-options",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "slot",
+    "name": "data-table-filter-option",
+    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
+    "date": "2026-12-14"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "slot",
+    "name": "data-table-option-list",
+    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
+    "date": "2026-12-14"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-calendar",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-filter-head",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-filter-number",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-hint",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-operator",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-option",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-option-count",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-option-items",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-option-list",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-preset",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-presets",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-filters",
+    "kind": "placeholder",
+    "name": "cn-data-table-section-label",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-footer",
+    "kind": "placeholder",
+    "name": "cn-data-table-menu",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "export",
+    "name": "DataTableColumnDrag",
+    "reason": "Native has no column drag or resize: Move left and Move right in the column's sheet change the order.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "export",
+    "name": "useResizeGuide",
+    "reason": "Native has no column drag or resize: Move left and Move right in the column's sheet change the order.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "prop",
+    "name": "viewportRef",
+    "reason": "Native has no column drag or resize: Move left and Move right in the column's sheet change the order.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "slot",
+    "name": "data-table-column-trigger",
+    "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
+    "date": "2026-12-14"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "slot",
+    "name": "data-table-drag-overlay",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "slot",
+    "name": "data-table-drag-shade",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "slot",
+    "name": "data-table-drop-marker",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "slot",
+    "name": "data-table-resize",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "slot",
+    "name": "data-table-sort-icon",
+    "reason": "Native shows sort direction in the header text.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-column-trigger",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-drag-overlay",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-drag-shade",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-drop-marker",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel-actions",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel-header",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel-sort",
+    "reason": "Native shows sort direction in the header text.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-resize",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "placeholder",
+    "name": "cn-data-table-sort-type",
+    "reason": "Native shows sort direction in the header text.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-pagination",
+    "kind": "placeholder",
+    "name": "cn-data-table-page",
+    "reason": "Native pagination uses previous and next buttons, a page count and size buttons.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-pagination",
+    "kind": "placeholder",
+    "name": "cn-data-table-pagination-ellipsis",
+    "reason": "Native pagination uses previous and next buttons, a page count and size buttons.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-pagination",
+    "kind": "placeholder",
+    "name": "cn-data-table-pagination-size",
+    "reason": "Native pagination uses previous and next buttons, a page count and size buttons.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-properties",
+    "kind": "placeholder",
+    "name": "cn-data-table-edit-link",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-properties",
+    "kind": "placeholder",
+    "name": "cn-data-table-property-toggle",
+    "reason": "A property's switch or checkbox is the cell's own control on native, with no wrapper.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-properties",
+    "kind": "placeholder",
+    "name": "cn-properties-popover",
+    "reason": "A list, a calendar or a color opens in the sheet Properties has for it on native.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-properties",
+    "kind": "demo",
+    "name": "examples/native/data-table-properties-example.tsx",
+    "reason": "Data Table Properties makes a table's columns and has no page of its own on either platform; Data Table's demo shows it.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "export",
+    "name": "DataTableFiller",
+    "reason": "Native columns always fill the viewport, so no cell fills what is left.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "export",
+    "name": "isInteractiveTarget",
+    "reason": "A press on a button inside a native row stays with that button.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "prop",
+    "name": "columns",
+    "reason": "A row on its way is one bar across the table on native, as tall as the rows around it, so it takes no columns, seed or height.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "prop",
+    "name": "fillerIndex",
+    "reason": "Native columns always fill the viewport, so no cell fills what is left.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "prop",
+    "name": "firstInView",
+    "reason": "A row on its way is one bar across the table on native, as tall as the rows around it, so it takes no columns, seed or height.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "prop",
+    "name": "height",
+    "reason": "A row on its way is one bar across the table on native, as tall as the rows around it, so it takes no columns, seed or height.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "prop",
+    "name": "seed",
+    "reason": "A row on its way is one bar across the table on native, as tall as the rows around it, so it takes no columns, seed or height.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "placeholder",
+    "name": "cn-data-table-empty-state",
+    "reason": "Native displays status text and retry controls in place of web skeletons and banners.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "placeholder",
+    "name": "cn-data-table-group-cell",
+    "reason": "The row's own frame holds its content to the viewport on native, without a table cell around it.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "placeholder",
+    "name": "cn-data-table-load-error",
+    "reason": "Native displays status text and retry controls in place of web skeletons and banners.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-rows",
+    "kind": "placeholder",
+    "name": "cn-data-table-row-span-content",
+    "reason": "The row's own frame holds its content to the viewport on native, without a table cell around it.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-selection",
+    "kind": "slot",
+    "name": "data-table-select",
+    "reason": "Native uses Checkbox and the selection bar directly.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-selection",
+    "kind": "placeholder",
+    "name": "cn-data-table-checkbox",
+    "reason": "Native uses Checkbox and the selection bar directly.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-selection",
+    "kind": "placeholder",
+    "name": "cn-data-table-select",
+    "reason": "Native uses Checkbox and the selection bar directly.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "slot",
+    "name": "data-table-column-handle",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "slot",
+    "name": "data-table-column-item",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "slot",
+    "name": "data-table-column-pin",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-column-handle",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-column-item",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-column-list",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-column-row",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-columns",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-columns-count",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-columns-header",
+    "reason": "Native uses a touch header without the web column manager, drag handles or resize guides.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-operator",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-panel-actions",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-section",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-section-label",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-setting",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-setting-row",
+    "reason": "Native draws the grouping as one of the settings' switches and lists, in their sheet.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-settings",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-settings",
+    "kind": "placeholder",
+    "name": "cn-data-table-settings-trigger",
+    "reason": "Touch filters and edits use inline inputs and buttons without the web popover panels.",
+    "date": "2026-12-12"
+  },
+  {
+    "item": "data-table-scroll",
+    "kind": "component",
+    "name": "data-table-scroll",
+    "reason": "The web table's scrollbars and pin shadows. ScrollView draws its own indicators, and a pinned cell its own edge.",
+    "date": "2026-12-30"
+  },
+  {
     "item": "event-calendar-engine",
     "kind": "prop",
     "name": "fullCalendar",
@@ -2208,13 +2516,6 @@
     "item": "event-calendar-engine",
     "kind": "prop",
     "name": "onEngine",
-    "reason": "The native scheduler has no FullCalendar instance or browser preview adapter.",
-    "date": "2026-12-12"
-  },
-  {
-    "item": "event-calendar-engine",
-    "kind": "prop",
-    "name": "preview",
     "reason": "The native scheduler has no FullCalendar instance or browser preview adapter.",
     "date": "2026-12-12"
   },
@@ -2254,21 +2555,14 @@
     "date": "2026-12-24"
   },
   {
-    "item": "event-calendar-panels",
-    "kind": "export",
-    "name": "describeEventTime",
-    "reason": "Writes the live region's text while an event is dragged; native shows the times on a label beside the event and speaks the result.",
-    "date": "2026-12-24"
-  },
-  {
-    "item": "event-calendar-panels",
+    "item": "event-calendar-context",
     "kind": "prop",
     "name": "panelSide",
     "reason": "Picks the side of the event a popover opens on; native opens details in a sheet on phones and lets the popover place itself on tablets.",
     "date": "2026-12-24"
   },
   {
-    "item": "event-calendar-panels",
+    "item": "event-calendar-context",
     "kind": "prop",
     "name": "shortcuts",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
@@ -2335,13 +2629,6 @@
     "kind": "prop",
     "name": "onMenuTarget",
     "reason": "Wiring between the grid and the right-click menu, which native has no counterpart for.",
-    "date": "2026-12-24"
-  },
-  {
-    "item": "resource-timeline-grid",
-    "kind": "prop",
-    "name": "onEdit",
-    "reason": "Opens the form from the keyboard; native opens it from the details sheet and from VoiceOver's actions.",
     "date": "2026-12-24"
   },
   {
@@ -2608,13 +2895,6 @@
     "kind": "look",
     "name": "keyboard-paths",
     "reason": "Tab, Right arrow, Escape and Backspace open and leave sub-commands on the web. Touch has no highlight to act on, so native opens a page by pressing its row and goes back with the field's chip or Android's back button.",
-    "date": "2026-12-13"
-  },
-  {
-    "item": "properties",
-    "kind": "slot",
-    "name": "properties-grip",
-    "reason": "The grip shows on the website when a label is hovered or focused, because rows drag by their labels there. React Native has no hover and its rows move from the settings sheet (Move up, Move down) and the manager, so there is no grip to show.",
     "date": "2026-12-13"
   },
   {
@@ -4141,6 +4421,461 @@
     "kind": "look",
     "name": "edit-in-composer-rewind",
     "reason": "With `editMode=\"rewind\"`, the first send says how many messages it removes on the line over the composer, and Rewind there does it. The website asks inside the message being edited.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar",
+    "kind": "export",
+    "name": "EventCalendarEventMenu",
+    "reason": "The right-click menu, whose commands sit in the details sheet and in VoiceOver's actions on native, where a long press picks an event up.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar",
+    "kind": "export",
+    "name": "EventCalendarShortcuts",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "resource-timeline",
+    "kind": "export",
+    "name": "EventCalendarEventMenu",
+    "reason": "The right-click menu, whose commands sit in the details sheet and in VoiceOver's actions on native, where a long press picks an event up.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "resource-timeline",
+    "kind": "export",
+    "name": "EventCalendarShortcuts",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-agenda",
+    "kind": "prop",
+    "name": "onEventMenu",
+    "reason": "Wiring between the list and the right-click menu, which native has no counterpart for.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "export",
+    "name": "EventShortcutRow",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "export",
+    "name": "TEXT_FIELDS",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "export",
+    "name": "findEventChip",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "export",
+    "name": "findEventElement",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "export",
+    "name": "getElementEventId",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "export",
+    "name": "isEventControl",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "export",
+    "name": "useApplePlatform",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "prop",
+    "name": "shortcutRows",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-controls",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-details",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-dialogs",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-form",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-details",
+    "kind": "export",
+    "name": "EventCalendarEventMenu",
+    "reason": "The right-click menu, whose commands sit in the details sheet and in VoiceOver's actions on native, where a long press picks an event up.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-details",
+    "kind": "prop",
+    "name": "children",
+    "reason": "Items an app adds to the right-click menu. The details sheet takes them as commands on native.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-dialogs",
+    "kind": "export",
+    "name": "EventCalendarShortcuts",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "EventCalendarShortcuts",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "EventShortcutRow",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-drag-source",
+    "kind": "slot",
+    "name": "event-drag-ghost",
+    "reason": "The picture under the pointer while an item is dragged in from outside. On a touch screen a hold on a row scrolls or reorders its list, so native picks the item up with a press and a tap places it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-drag-source",
+    "kind": "placeholder",
+    "name": "cn-event-drag-ghost",
+    "reason": "The picture under the pointer while an item is dragged in from outside. On a touch screen a hold on a row scrolls or reorders its list, so native picks the item up with a press and a tap places it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-drag-source",
+    "kind": "placeholder",
+    "name": "cn-event-calendar-event",
+    "reason": "The picture under the pointer while an item is dragged in from outside. On a touch screen a hold on a row scrolls or reorders its list, so native picks the item up with a press and a tap places it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-drag-source",
+    "kind": "placeholder",
+    "name": "cn-event-calendar-event-title",
+    "reason": "The picture under the pointer while an item is dragged in from outside. On a touch screen a hold on a row scrolls or reorders its list, so native picks the item up with a press and a tap places it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-drag-source",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "It belongs to Event Calendar and Resource Timeline, with no page of its own on either platform; their pages show it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "export",
+    "name": "joinIds",
+    "reason": "Compares what a row's events can do as text. Native passes each row one object that stays the same while they do.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-context",
+    "kind": "prop",
+    "name": "renderEventMenu",
+    "reason": "React Native has no right-click: an event's commands are in its details sheet and in VoiceOver's actions.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-root",
+    "kind": "prop",
+    "name": "renderEventMenu",
+    "reason": "React Native has no right-click: an event's commands are in its details sheet and in VoiceOver's actions.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "resource-timeline",
+    "kind": "prop",
+    "name": "renderEventMenu",
+    "reason": "React Native has no right-click: an event's commands are in its details sheet and in VoiceOver's actions.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "event-calendar-details",
+    "kind": "export",
+    "name": "useEventMenu",
+    "reason": "React Native has no right-click: an event's commands are in its details sheet and in VoiceOver's actions.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-settings-panels",
+    "kind": "component",
+    "name": "property-settings-panels",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "filter-builder-controls",
+    "kind": "component",
+    "name": "filter-builder-controls",
+    "reason": "A part of the web Filter Builder, installed with it beside its other UI files. React Native ships the same file with a drawer and sheets in it, checked as filter-builder.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "export",
+    "name": "getChoices",
+    "reason": "The website's older name for its list of options, kept for code that imports it. React Native never had it; its editors build a sheet's checks with getPropertyChoices.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "slot",
+    "name": "properties-open",
+    "reason": "The website floats a button over the end of a link's field on hover. React Native shows the same button in the field's row, where a finger always reaches it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-clear",
+    "reason": "The style of the website's Clear button inside the date popover. React Native clears from a row of the date sheet, styled as one.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-color",
+    "reason": "The style of the website's popover that holds the Color Picker. React Native opens it in a sheet, with the sheet's own padding.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-color-clear",
+    "reason": "The style of the website's Clear button under the Color Picker. React Native clears from a row of the sheet, styled as one.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-meter",
+    "reason": "The style of the website's ring drawn at the end of a number's field. React Native shows the ring with the value and hides it while the number is typed.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-money",
+    "reason": "The style of the website's negative amount in its field. React Native colours the amount where it is read; the field is plain while it is typed.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-open",
+    "reason": "The style of the website's button that opens a link from its field. React Native draws it as an icon button in the row.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-textarea",
+    "reason": "The style of the website's field that grows with its text. React Native grows a multi-line field on its own and styles it with cn-properties-input.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-times",
+    "reason": "The style of the website's two times under the calendar. React Native lays them out as a row of the sheet's form.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "control-menu",
+    "kind": "component",
+    "name": "control-menu",
+    "reason": "The website's menu of commands and its tooltip, installed beside the components that open them. React Native opens commands in a sheet, drawn by each component.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "property-editor",
+    "kind": "export",
+    "name": "PropertyOpenLink",
+    "reason": "The website's button that opens a link from its field, shared with the Data Table's cells. React Native draws an icon button in the row.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "property-editor",
+    "kind": "prop",
+    "name": "className",
+    "reason": "The website's button that opens a link from its field, shared with the Data Table's cells. React Native draws an icon button in the row.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "property-editor",
+    "kind": "prop",
+    "name": "link",
+    "reason": "The website's button that opens a link from its field, shared with the Data Table's cells. React Native draws an icon button in the row.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "property-editor",
+    "kind": "export",
+    "name": "getPropertyPanelLayout",
+    "reason": "Says how wide the website's popover is for each editor. React Native edits in a sheet as wide as the screen.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "property-list-root",
+    "kind": "component",
+    "name": "property-list-root",
+    "reason": "The website keeps the root apart from the rows, so a manager alone doesn't load every editor's styles. React Native exports the same names from property-list.",
+    "date": "2026-12-30"
+  },
+  {
+    "item": "property-list",
+    "kind": "slot",
+    "name": "properties-grip",
+    "reason": "The grip shows on the website when a label is hovered or focused. React Native has no hover: a row is held to drag it, and Move up and Move down are in its settings and in VoiceOver's actions.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-manager",
+    "kind": "export",
+    "name": "duplicateProperty",
+    "reason": "The website's helper from before the list had commands, kept for code that imports it. React Native never exported one; the duplicate command does it on both.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-manager",
+    "kind": "placeholder",
+    "name": "cn-properties-add-name",
+    "reason": "The style of the website's name field at the top of the popover that adds a property. React Native adds one in a drawer, with the drawer's own padding.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-manager",
+    "kind": "placeholder",
+    "name": "cn-properties-eye",
+    "reason": "The style of the website's pressed state of the button that shows a property. React Native draws an open or a crossed eye instead.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-manager",
+    "kind": "placeholder",
+    "name": "cn-properties-handle",
+    "reason": "The style of the website's grip that drags a row. React Native drags by holding the row, so there is no grip.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-manager",
+    "kind": "placeholder",
+    "name": "cn-properties-manager-list",
+    "reason": "The style of the website's list element around the rows. React Native has no list element; the manager spaces its rows.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-manager",
+    "kind": "placeholder",
+    "name": "cn-properties-type",
+    "reason": "The style of the website's row that picks a type in the popover. React Native lists the types as rows of a drawer, with their own style.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-manager",
+    "kind": "placeholder",
+    "name": "cn-properties-type-group",
+    "reason": "The style of the website's group of types in the popover. React Native lists the types in a drawer, under headings of their own.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-value",
+    "kind": "export",
+    "name": "useToday",
+    "reason": "Keeps the server's date and the browser's from disagreeing while a page hydrates. React Native draws no page on a server, so it reads the date as it draws.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-value",
+    "kind": "placeholder",
+    "name": "cn-properties-date",
+    "reason": "The style of the website's line that holds a date's icon and text. React Native puts both in the value's row and colours the text.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-value",
+    "kind": "placeholder",
+    "name": "cn-properties-number",
+    "reason": "The style of the website's line that holds a number, its icon and its meter. React Native puts them in the value's row.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-value",
+    "kind": "placeholder",
+    "name": "cn-properties-people",
+    "reason": "The style of the website's overlapping avatars of several people. React Native draws them side by side in the value's row.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "property-value",
+    "kind": "placeholder",
+    "name": "cn-properties-progress",
+    "reason": "The style of the website's line that holds a progress's meter and count. React Native puts both in the value's row and colours the meter.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "sort-builder",
+    "kind": "placeholder",
+    "name": "cn-sort-builder-grip",
+    "reason": "The style of the website's grip that drags a row. React Native drags by holding the row, so there is no grip.",
     "date": "2026-12-29"
   }
 ]

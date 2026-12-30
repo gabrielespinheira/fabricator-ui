@@ -144,6 +144,11 @@
       "reviewed": "2026-12-08"
     },
     {
+      "name": "filter-builder",
+      "reason": "Every example needs React state: a filter is data the app keeps. In a wireframe, draw the button that opens it, or a row of fab-select and fab-input.",
+      "reviewed": "2026-12-30"
+    },
+    {
       "name": "heat-calendar",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"

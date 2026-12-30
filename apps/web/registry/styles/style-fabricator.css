@@ -5624,7 +5624,7 @@
      trackpad; touch keeps them. Scroll padding the size of the sticky head
      and footer keeps a row that takes focus clear of both (WCAG 2.4.11). */
 .cn-data-table-viewport {
-  @apply scroll-pt-(--data-table-head-height) scroll-pb-(--data-table-foot-height) contain-content data-empty:min-h-72 pointer-fine:scrollbar-hide;
+  @apply scroll-pt-(--data-table-head-height) scroll-pb-(--data-table-foot-height) contain-content data-empty:min-h-72 data-grouped:scroll-pt-[calc(var(--data-table-head-height)+var(--data-table-row-height))] pointer-fine:scrollbar-hide;
 }
 
 /* Scrollbars: drawn over the rows. The vertical track runs from under
@@ -5708,7 +5708,56 @@
 /* Rows: the hover, stripe and selection tint is a gradient image, so the
      opaque pinned cells can draw the same tint over the surface. */
 .cn-data-table-row {
-  @apply bg-[image:var(--data-table-row-tint)] outline-none [--data-table-row-tint:linear-gradient(var(--data-table-row-wash),var(--data-table-row-wash))] [--data-table-row-wash:transparent] [--surface-fade-wash:var(--data-table-row-wash)] hover:[--data-table-row-wash:var(--color-hover)] focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring data-clickable:cursor-pointer in-data-striped:data-odd:not-hover:[--data-table-row-wash:color-mix(in_oklab,var(--color-muted)_45%,transparent)] data-[state=selected]:[--data-table-row-wash:var(--color-active)];
+  @apply bg-[image:var(--data-table-row-tint)] outline-none [--data-table-row-tint:linear-gradient(var(--data-table-row-wash),var(--data-table-row-wash))] [--data-table-row-wash:transparent] [--surface-fade-wash:var(--data-table-row-wash)] hover:[--data-table-row-wash:var(--color-hover)] focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring data-clickable:cursor-pointer in-data-striped:data-odd:not-hover:[--data-table-row-wash:color-mix(in_oklab,var(--color-muted)_45%,transparent)] data-[state=selected]:[--data-table-row-wash:var(--color-active)] data-open:[--data-table-row-wash:color-mix(in_oklab,var(--color-primary-mark)_10%,transparent)];
+}
+
+/* One cell across a row, for content of an app's own. The cell scrolls with
+     the table; what's in it stays in view, so it clips and never scrolls. */
+.cn-data-table-row-span {
+  @apply h-(--data-table-row-height) cursor-default overflow-clip border-b border-border/60 p-0 text-start align-middle text-muted-foreground in-data-clickable:cursor-pointer;
+}
+
+.cn-data-table-row-span-content {
+  @apply px-(--density-12);
+}
+
+/* A group's header is as tall as a row and sticks under the table's head
+     while its rows pass, above the pinned cells; the next one slides over it. */
+.cn-data-table-group-row {
+  @apply outline-none;
+}
+
+.cn-data-table-group-cell {
+  @apply sticky top-(--data-table-head-height) z-20 h-(--data-table-row-height) cursor-default border-b border-border/60 bg-(--data-table-surface) p-0 text-start align-middle font-normal;
+}
+
+.cn-data-table-group {
+  @apply gap-(--density-4) px-(--density-8);
+}
+
+.cn-data-table-group-trigger {
+  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-4) font-medium text-foreground transition-colors duration-feedback ease-feedback outline-none focus-visible:ring-1 focus-visible:ring-ring [button&]:cursor-pointer [button&]:hover:bg-hover;
+}
+
+/* The chevron points at the first row while the group is open. */
+.cn-data-table-group-chevron {
+  @apply size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground transition-[rotate] duration-move ease-move in-aria-expanded:rotate-90 rtl:rotate-180 rtl:in-aria-expanded:rotate-90;
+}
+
+.cn-data-table-group-value {
+  @apply flex min-w-0 items-center data-empty:text-muted-foreground;
+}
+
+.cn-data-table-group-count {
+  @apply shrink-0 font-normal text-muted-foreground tabular-nums;
+}
+
+.cn-data-table-group-menu {
+  @apply shrink-0 text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[tr:hover]:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100;
+}
+
+.cn-data-table-row-menu-trigger {
+  @apply mx-auto grid text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[tr:hover]:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100;
 }
 
 /* Pinned edges: a pinned column's cell at the edge (data-pin-edge)
@@ -5870,7 +5919,7 @@
 }
 
 .cn-data-table-status-dot {
-  @apply size-1.5 shrink-0 rounded-full bg-current;
+  @apply size-1.5 shrink-0 rounded-full bg-current data-color:bg-(--palette-light) dark:data-color:bg-(--palette-dark);
 }
 
 .cn-data-table-person {
@@ -5944,7 +5993,7 @@
 }
 
 .cn-data-table-panel-item {
-  @apply justify-start gap-(--density-8) px-(--density-8) font-normal text-muted-foreground hover:text-foreground aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground [&_svg]:text-muted-foreground;
+  @apply justify-start gap-(--density-8) px-(--density-8) font-normal text-muted-foreground hover:text-foreground aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground data-[variant=destructive]:text-destructive [&_svg]:text-muted-foreground data-[variant=destructive]:[&_svg]:text-destructive;
 }
 
 /* Settings: a bare sliders icon centred over the actions, a density
@@ -5961,6 +6010,11 @@
 
 .cn-data-table-setting {
   @apply -mx-(--density-6) min-h-(--density-32) cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-6) transition-colors duration-feedback ease-feedback hover:bg-hover;
+}
+
+/* A setting with a choice of its own beside its name, such as Group by. */
+.cn-data-table-setting-row {
+  @apply min-h-(--density-32) gap-(--density-8);
 }
 
 /* Columns: the one part of the panel that scrolls. It takes the height
@@ -6074,6 +6128,22 @@
 
 .cn-data-table-picker {
   @apply w-auto min-w-56;
+}
+
+/* A property in a cell keeps to one line; chips that don't fit fade out at
+     the end, as tags do. */
+.cn-data-table-property {
+  @apply max-w-full overflow-hidden align-middle [--scroll-fade-size:var(--density-24)] data-[type=files]:scroll-fade-x data-[type=multi-select]:scroll-fade-x data-[type=relation]:scroll-fade-x [&>.flex-wrap]:flex-nowrap [&>.flex-wrap>*]:shrink-0;
+}
+
+.cn-data-table-property-toggle {
+  @apply px-(--density-12) in-data-[align=center]:justify-center in-data-[align=end]:justify-end;
+}
+
+/* A field that takes its cell's place, never narrower than people can type
+     in, with the reason under it when a value can't be kept. */
+.cn-data-table-property-panel {
+  @apply data-[layout=field]:w-72 data-[layout=field]:min-w-(--anchor-width) data-[layout=field]:gap-0 data-[layout=field]:p-(--density-4);
 }
 
 .cn-data-table-picker-options {
@@ -7498,7 +7568,7 @@
 }
 
 .cn-event-calendar-agenda-event {
-  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-mark:var(--event-calendar-mark-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-pending:opacity-60 dark:[--event-calendar-mark:var(--event-calendar-mark-dark)];
+  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-mark:var(--event-calendar-mark-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-grabbed:bg-hover data-grabbed:shadow-surface-3 data-pending:opacity-60 dark:[--event-calendar-mark:var(--event-calendar-mark-dark)] data-selected:bg-selected;
 }
 
 .cn-event-calendar-agenda-event-dot {
@@ -7515,6 +7585,19 @@
 
 .cn-event-calendar-empty {
   @apply flex-1;
+}
+
+/* MARK: From outside */
+
+/* Something an app lists for people to put in the calendar. It has no look of
+     its own but the focus ring and, in the hand, a fainter place. */
+.cn-event-drag-source {
+  @apply rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring aria-disabled:opacity-50 data-dragging:opacity-50;
+}
+
+/* Beside the pointer until it's over a calendar, which draws the event. */
+.cn-event-drag-ghost {
+  @apply h-(--density-28) px-(--density-8) shadow-surface-5;
 }
 
 /* MARK: Beside the grid */
@@ -8081,6 +8164,129 @@
 /* A field chip's upload: a ring that fills in place of its icon. */
 .cn-file-upload-chip-progress {
   @apply size-(--density-icon-16) stroke-current text-foreground [&_circle]:transition-[stroke-dasharray] [&_circle]:duration-move [&_circle]:ease-move;
+}
+
+/* MARK: Filter Builder */
+
+/* Conditions as sentences: a property, what is asked of it, a value. The rows
+     share their columns, so a long filter reads down as a table. It answers to
+     its own width: narrow, a condition takes two lines. */
+.cn-filter-builder {
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-filter-builder-match {
+  @apply gap-(--density-6) text-muted-foreground;
+}
+
+.cn-filter-builder-match-picker {
+  @apply w-auto px-(--density-8)! control-sm;
+}
+
+.cn-filter-builder-empty {
+  @apply px-(--density-2) text-muted-foreground;
+}
+
+/* On two lines, a condition stands further from the next than its own lines. */
+.cn-filter-builder-rows {
+  @apply gap-(--density-16) @lg/filter-builder:gap-(--density-8);
+}
+
+/* A picker looks like the fields beside it: Input's ring, its padding, weight
+     and size, with a chevron at the end. */
+.cn-filter-builder-picker {
+  @apply justify-start gap-(--density-8)! border-0 px-(--density-10)! text-base font-normal text-foreground ring-1 ring-input [--motion-press-scale:1] ring-inset hover:bg-muted/50 aria-expanded:bg-muted/50 md:text-(length:--type-base-size) [&>[data-slot=filter-builder-chevron]]:size-(--density-icon-14) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0 [&>svg]:text-muted-foreground;
+}
+
+.cn-filter-builder-condition {
+  @apply grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-(--density-6) *:data-[slot=filter-builder-menu]:col-start-3 *:data-[slot=filter-builder-menu]:row-start-1 @lg/filter-builder:grid-cols-[minmax(7rem,10rem)_minmax(7rem,9.5rem)_minmax(0,1fr)_auto] @lg/filter-builder:*:data-[slot=filter-builder-menu]:col-start-4 data-deleted:[&_[data-slot=popover-trigger]]:text-muted-foreground;
+}
+
+/* In a narrow box the words matter more than the icon, which goes. */
+.cn-filter-builder-property,
+.cn-filter-builder-operator {
+  @apply w-full min-w-0 @max-xs/filter-builder:gap-(--density-4)! @max-xs/filter-builder:px-(--density-8)! @max-xs/filter-builder:[&>svg:not([data-slot=filter-builder-chevron])]:hidden;
+}
+
+/* Two lines when narrow: the value under what is asked, the menu beside it. */
+.cn-filter-builder-value {
+  @apply col-span-2 row-start-2 gap-(--density-6) *:min-w-0 *:flex-1 @lg/filter-builder:col-span-1 @lg/filter-builder:row-start-auto;
+}
+
+.cn-filter-builder-and {
+  @apply flex-none! text-muted-foreground;
+}
+
+.cn-filter-builder-text {
+  @apply data-placeholder:text-muted-foreground;
+}
+
+.cn-filter-builder-choices {
+  @apply gap-(--density-10);
+}
+
+.cn-filter-builder-choice {
+  @apply gap-(--density-6) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0;
+}
+
+/* A group sits in a quiet box of its own, one step in from the rows. */
+.cn-filter-builder-group {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-group-box {
+  @apply gap-(--density-8) rounded-(--radius-card) bg-muted/40 p-(--density-8) ring-1 ring-border/60 ring-inset;
+}
+
+.cn-filter-builder-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-filter-builder-add {
+  @apply px-(--density-8)! font-normal;
+}
+
+/* The one that undoes the rest, apart from the ones that add. */
+.cn-filter-builder-clear {
+  @apply px-(--density-8)! font-normal [[data-slot$=-builder-actions]>&]:ms-auto;
+}
+
+.cn-filter-builder-trigger {
+  @apply px-(--density-10)! font-normal;
+}
+
+.cn-filter-builder-count {
+  @apply h-(--density-16) min-w-(--density-16) rounded-full bg-primary/12 px-(--density-4) text-(length:--type-xs-size) leading-none font-medium text-primary-text;
+}
+
+.cn-filter-builder-popover {
+  @apply max-h-(--available-height) w-[min(42rem,calc(100vw-2rem))] overflow-y-auto p-(--density-12);
+}
+
+.cn-filter-builder-drawer {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-filter-builder-drawer-title {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground;
+}
+
+/* MARK: Sort Builder */
+
+.cn-sort-builder-row {
+  @apply grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] gap-(--density-6) rounded-(--radius-control) data-dragging:bg-surface-6 data-dragging:shadow-surface-6 @md/filter-builder:grid-cols-[auto_3.75rem_minmax(0,1fr)_minmax(0,1fr)_auto];
+}
+
+.cn-sort-builder-direction {
+  @apply w-full min-w-0;
+}
+
+.cn-sort-builder-order {
+  @apply hidden truncate text-muted-foreground @md/filter-builder:block;
+}
+
+.cn-sort-builder-grip {
+  @apply size-(--density-24) cursor-grab rounded-(--radius-inner) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing data-disabled:invisible [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 /* MARK: Fluid Hover */
@@ -9338,7 +9544,7 @@
 }
 
 .cn-kanban-column-body {
-  @apply max-h-[min(70dvh,46rem)] min-h-24 overscroll-y-contain px-(--density-10) pt-0.5 pb-(--density-8) scroll-fade-5 in-data-[fit=fill]:max-h-none;
+  @apply max-h-[min(70dvh,46rem)] min-h-24 overscroll-y-contain px-(--density-10) pt-0.5 pb-[calc(var(--density-8)+var(--kanban-bottom-inset,0px))] scroll-fade-5 in-data-[fit=fill]:max-h-none;
 }
 
 .cn-kanban-card-list {
@@ -9403,6 +9609,10 @@
 
 /* A card at rest: its rows are the card's own, so the cards take its place
      without moving anything. Its title row is one line of title text. */
+.cn-kanban-card-footer {
+  @apply mt-(--density-8) flex min-w-0 items-center gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
 .cn-kanban-card-skeleton {
   @apply shadow-none;
 }
@@ -9502,7 +9712,7 @@
 
 /* Floats over the foot of the board, so cards never move to make room. */
 .cn-kanban-floats {
-  @apply gap-(--density-8) p-(--density-16);
+  @apply gap-(--density-8) p-(--density-16) pb-[calc(var(--density-16)+var(--kanban-bottom-inset,0px))];
 }
 
 .cn-kanban-float {
@@ -11752,10 +11962,16 @@
      window, over a board that stays live. Centre and page are the same surface
      grown. On phones every mode is the whole screen. */
 .cn-record-view {
-  @apply inset-0 m-auto bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground motion-dialog data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 data-[mode=page]:rounded-none data-[mode=page]:bg-background data-[mode=page]:shadow-none data-[mode=side]:bg-surface-4 data-[mode=side]:motion-sheet sm:rounded-(--radius-surface) sm:shadow-surface-5 sm:data-[mode=center]:h-[min(46rem,calc(100dvh-4rem))] sm:data-[mode=center]:w-[min(48rem,calc(100vw-4rem))] sm:data-[mode=side]:inset-y-(--density-12) sm:data-[mode=side]:start-auto sm:data-[mode=side]:end-(--density-12) sm:data-[mode=side]:m-0 sm:data-[mode=side]:w-[min(28rem,calc(100vw-1.5rem))] sm:data-[mode=side]:shadow-surface-4 sm:data-[mode=side]:data-entering:slide-in-from-right-8 data-open:animate-in data-open:fade-in-0 sm:data-[mode=side]:data-open:slide-in-from-right-8 data-closed:animate-out data-closed:fade-out-0 sm:data-[mode=side]:data-closed:slide-out-to-right-8;
+  @apply inset-0 m-auto bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground motion-dialog data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 data-[mode=page]:rounded-none data-[mode=page]:bg-background data-[mode=page]:shadow-none data-[mode=side]:bg-surface-4 data-[mode=side]:motion-sheet sm:rounded-(--radius-surface) sm:shadow-surface-5 sm:data-[mode=center]:h-[min(46rem,calc(100dvh-4rem))] sm:data-[mode=center]:w-[min(48rem,calc(100vw-4rem))] sm:data-[mode=side]:inset-y-(--density-12) sm:data-[mode=side]:start-auto sm:data-[mode=side]:end-(--density-12) sm:data-[mode=side]:m-0 sm:data-[mode=side]:w-[min(var(--record-view-drag-width,var(--record-view-width,28rem)),calc(100vw-1.5rem))] sm:data-[mode=side]:shadow-surface-4 sm:data-[mode=side]:data-entering:slide-in-from-right-8 sm:data-[mode=center]:data-[size=wide]:h-[min(54rem,calc(100dvh-4rem))] sm:data-[mode=center]:data-[size=wide]:w-[min(76rem,calc(100vw-4rem))] data-open:animate-in data-open:fade-in-0 sm:data-[mode=side]:data-open:slide-in-from-right-8 data-closed:animate-out data-closed:fade-out-0 sm:data-[mode=side]:data-closed:slide-out-to-right-8;
 }
 
 /* A page covers everything, so it needs no scrim behind it. */
+
+/* The side panel's inner edge: the grab area of a splitter, drawn as a line
+     on hover and focus. */
+.cn-record-view-resize {
+  @apply w-(--density-8) cursor-col-resize after:pointer-events-none after:absolute after:inset-y-(--density-24) after:start-px after:w-0.75 after:rounded-full after:bg-primary-mark after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback hover:after:opacity-40 focus-visible:after:opacity-100 pointer-coarse:w-(--density-16) data-active:after:opacity-100;
+}
 
 .cn-record-view-menu {
   @apply w-auto min-w-44 bg-surface-6 shadow-surface-6;
@@ -11805,6 +12021,16 @@
      same edge as the rows below. */
 .cn-record-view-title {
   @apply -mx-(--density-8) block rounded-(--radius-control) px-(--density-8) py-(--density-4) font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground transition-colors duration-feedback ease-feedback focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-foreground/50 @3xl/record-view:text-(length:--type-h1-size) @3xl/record-view:leading-(--type-h1-leading) @3xl/record-view:tracking-(--type-h1-tracking) hover:[&:is(textarea)]:bg-hover;
+}
+
+/* In the room the title's own padding leaves at its end, and only once a save
+     takes long enough to notice. */
+.cn-record-view-title-saving {
+  @apply end-0 top-(--density-6) animate-in text-muted-foreground delay-tooltip duration-feedback fade-in-0 fill-mode-backwards @3xl/record-view:top-(--density-12);
+}
+
+.cn-record-view-title-error {
+  @apply mt-(--density-4) gap-(--density-8) text-destructive-text;
 }
 
 /* Properties under the title; with room for two columns, beside the work. */

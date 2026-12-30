@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.14.0: 853 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.14.0: 1015 elements from 139 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -1613,7 +1613,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### combobox
 
-- `<fab-combobox>` `form` string, `id` string, `disabled` boolean, `name` string, `grid` boolean, `inline` boolean, `modal` boolean, `open` boolean, `default-open` boolean, `loop-focus` boolean, `read-only` boolean, `required` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `items` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string, `multiple` string, `auto-complete` string, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `default-value` string, `actions-ref` json, `value` string.
+- `<fab-combobox>` `form` string, `id` string, `disabled` boolean, `name` string, `grid` boolean, `inline` boolean, `modal` boolean, `open` boolean, `default-open` boolean, `items` json, `loop-focus` boolean, `read-only` boolean, `required` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string, `multiple` string, `auto-complete` string, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `default-value` string, `actions-ref` json, `value` string.
 - `<fab-combobox-chip>` `render` slot, `show-remove` boolean.
 - `<fab-combobox-chips>` `render` slot.
 - `<fab-combobox-chips-input>` `disabled` boolean, `render` slot.
@@ -1875,7 +1875,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### multi-select
 
-- `<fab-multi-select>` `default-value` json, `form` string, `id` string, `disabled` boolean, `name` string, `value` json, `grid` boolean, `inline` boolean, `modal` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `loop-focus` boolean, `auto-complete` string, `read-only` boolean, `required` boolean, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `items` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string.
+- `<fab-multi-select>` `default-value` json, `form` string, `id` string, `disabled` boolean, `name` string, `value` json, `grid` boolean, `inline` boolean, `modal` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `items` json, `loop-focus` boolean, `auto-complete` string, `read-only` boolean, `required` boolean, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string.
 - `<fab-multi-select-collection>`
 - `<fab-multi-select-content>` `initial-focus` json, `final-focus` json, `render` slot, `anchor` json, `align` "center" | "end" | "start", `align-offset` number, `side` "bottom" | "inline-end" | "inline-start" | "left" | "right" | "top", `side-offset` number.
 - `<fab-multi-select-empty>` `render` slot.
@@ -2797,7 +2797,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### canvas
 
-- `<fab-canvas>` `disabled` boolean, `labels` json, `loading` boolean, `allow-cycles` boolean, `allow-self-loops` boolean, `default-tool` string, `grid-size` number, `history` json, `kits` json, `layout-options` json, `library` json, `mode` "edit" | "static" | "view", `node-types` json, `snap-to-grid` boolean, `tool` string, `view-reason` string, `controller` json, `nodes` json, `default-nodes` json, `edges` json, `default-edges` json, `edge-defaults` json, `edge-types` json, `pan-on` "drag" | "scroll", `background` "cross" | "dots" | "lines" | "none", `guides` boolean, `fit-view` json, `min-zoom` number, `max-zoom` number, `viewport` json, `default-viewport` json, `clipboard` json, `error` slot, `empty` slot, `label` string, `size` "default" | "sm", `controls` boolean, `minimap` boolean, `toolbar` boolean, `selection-bar` boolean, `react-flow` json.
+- `<fab-canvas>` `disabled` boolean, `labels` json, `loading` boolean, `allow-cycles` boolean, `allow-self-loops` boolean, `commands` json, `default-tool` string, `grid-size` number, `history` json, `kits` json, `layout-options` json, `library` json, `mode` "edit" | "static" | "view", `node-types` json, `snap-to-grid` boolean, `tool` string, `view-reason` string, `controller` json, `nodes` json, `default-nodes` json, `edges` json, `default-edges` json, `edge-defaults` json, `edge-types` json, `pan-on` "drag" | "scroll", `background` "cross" | "dots" | "lines" | "none", `guides` boolean, `fit-view` json, `min-zoom` number, `max-zoom` number, `viewport` json, `default-viewport` json, `clipboard` json, `error` slot, `empty` slot, `label` string, `size` "default" | "sm", `controls` boolean, `minimap` boolean, `toolbar` boolean, `selection-bar` boolean, `react-flow` json.
 - `<fab-canvas-connecting-context>`
 - `<fab-canvas-connection-line>` `connection-line-style` json, `connection-line-type` "default" | "simplebezier" | "smoothstep" | "step" | "straight" (required), `from-node` json (required), `from-handle` json (required), `from-x` number (required), `from-y` number (required), `to-x` number (required), `to-y` number (required), `from-position` "bottom" | "left" | "right" | "top" (required), `to-position` "bottom" | "left" | "right" | "top" (required), `connection-status` "invalid" | "valid" (required), `to-node` json (required), `to-handle` json (required), `pointer` json (required).
 - `<fab-canvas-context>`
@@ -2880,18 +2880,68 @@ order by billed desc" class="w-full max-w-xl"></fab-code-editor>
 
 ### data-table
 
-- `<fab-data-table>` `variant` "card" | "flat", `view` json, `default-view` json.
+- `<fab-data-table>` `variant` "card" | "flat", `view` json, `default-view` json, `loading` boolean, `loading-more` boolean, `has-more` boolean, `load-more-threshold` number, `overscan` number, `empty` slot, `error` slot, `open-id` string, `aggregates` json, `table` json, `columns` json.
+- `<fab-data-table-aggregate-menu>` `column` json (required).
 - `<fab-data-table-cell>` `cell` json (required), `column` json (required), `row` json (required), `table` json (required).
 - `<fab-data-table-checkbox>` `checked` boolean (required), `indeterminate` boolean.
-- `<fab-data-table-column-filter>` `column` json (required), `table` json (required).
-- `<fab-data-table-column-header>` `header` json (required), `table` json (required).
-- `<fab-data-table-content>` `table` json (required), `loading` boolean, `loading-more` boolean, `has-more` boolean, `load-more-threshold` number, `overscan` number, `empty` slot, `error` slot.
-- `<fab-data-table-pagination>` `table` json (required), `page-sizes` json.
-- `<fab-data-table-search>` `clear-label` string, `group-props` json, `table` json (required), `label` string.
-- `<fab-data-table-selection-bar>` `table` json (required).
+- `<fab-data-table-checkbox-editor>`
+- `<fab-data-table-column-context>`
+- `<fab-data-table-column-drag>` `table` json (required), `viewport-ref` json (required).
+- `<fab-data-table-column-filter>` `column` json, `table` json.
+- `<fab-data-table-column-header>` `header` json (required), `table` json.
+- `<fab-data-table-column-icon>` `meta` json.
+- `<fab-data-table-column-menu>` `column` json (required), `table` json.
+- `<fab-data-table-column-menu-actions>`
+- `<fab-data-table-column-menu-filter>`
+- `<fab-data-table-column-menu-sort>`
+- `<fab-data-table-column-menu-title>`
+- `<fab-data-table-content>` `loading` boolean, `loading-more` boolean, `has-more` boolean, `load-more-threshold` number, `overscan` number, `empty` slot, `error` slot, `open-id` string, `aggregates` json, `table` json.
+- `<fab-data-table-content-context>`
+- `<fab-data-table-date-editor>`
+- `<fab-data-table-editable-cell>` `cell` json (required).
+- `<fab-data-table-editor-context>`
+- `<fab-data-table-editor-popover>` `initial-focus` json, `final-focus` json, `render` slot, `anchor` json, `align` "center" | "end" | "start", `align-offset` number, `side` "bottom" | "inline-end" | "inline-start" | "left" | "right" | "top", `side-offset` number.
+- `<fab-data-table-empty-state>` `table` json.
+- `<fab-data-table-empty-value>`
+- `<fab-data-table-error-state>` `table` json.
+- `<fab-data-table-filler>`
+- `<fab-data-table-footer-context>`
+- `<fab-data-table-footer-row>`
+- `<fab-data-table-group-context>`
+- `<fab-data-table-group-row>`
+- `<fab-data-table-group-value>` `type` "boolean" | "currency" | "date" | "email" | "link" | "number" | "percent" | "person" | "progress" | "status" | "tags" | "text", `group` json (required).
+- `<fab-data-table-head>` `header` json (required), `table` json (required).
+- `<fab-data-table-header-label>` `column` json (required), `header` json (required), `table` json (required).
+- `<fab-data-table-memo>` `deps` json (required).
+- `<fab-data-table-option-editor>`
+- `<fab-data-table-pagination>` `table` json, `page-sizes` json.
+- `<fab-data-table-panel-command>` `view` json (required), `is-on` boolean.
+- `<fab-data-table-pending-row>` `position` number (required), `columns` json (required), `filler-index` number (required), `loader` json (required), `labels` json (required), `first-in-view` boolean (required), `height` number.
+- `<fab-data-table-row>`
+- `<fab-data-table-row-cells>`
+- `<fab-data-table-row-context>`
+- `<fab-data-table-row-menu>` `table` json (required), `menu` json (required).
+- `<fab-data-table-row-menu-button>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `loading` boolean.
+- `<fab-data-table-row-span>`
+- `<fab-data-table-scroll-layer>` `viewport-ref` json (required), `start-width` number (required), `end-width` number (required).
+- `<fab-data-table-search>` `clear-label` string, `group-props` json, `table` json, `label` string.
+- `<fab-data-table-selection-bar>` `table` json.
+- `<fab-data-table-settings>` `native-button` boolean, `id` string, `render` slot, `handle` json, `payload` json, `open-on-hover` boolean, `delay` number, `close-delay` number, `table` json.
+- `<fab-data-table-settings-actions>`
+- `<fab-data-table-settings-columns>`
+- `<fab-data-table-settings-density>`
+- `<fab-data-table-settings-grouping>`
+- `<fab-data-table-settings-layout>`
+- `<fab-data-table-settings-switch>` `checked` boolean (required).
+- `<fab-data-table-skeleton-rows>` `columns` json (required), `count` number (required), `filler-index` number (required), `seed` number, `height` number.
+- `<fab-data-table-sort-status>` `table` json (required).
+- `<fab-data-table-table-scope>` `table` json (required).
+- `<fab-data-table-text-editor>`
 - `<fab-data-table-toolbar>`
+- `<fab-data-table-type-editor>`
 - `<fab-data-table-type-icon>` `type` "boolean" | "currency" | "date" | "email" | "link" | "number" | "percent" | "person" | "progress" | "status" | "tags" | "text".
-- `<fab-data-table-value>` `type` "boolean" | "currency" | "date" | "email" | "link" | "number" | "percent" | "person" | "progress" | "status" | "tags" | "text", `value` json (required), `meta` json, `locale` string, `now` number.
+- `<fab-data-table-value>` `type` "boolean" | "currency" | "date" | "email" | "link" | "number" | "percent" | "person" | "progress" | "status" | "tags" | "text", `value` json (required), `meta` json, `labels` json, `locale` string, `now` number.
+- `<fab-data-table-view-context>`
 
 ### device
 
@@ -3085,12 +3135,16 @@ export function Notes() {
 
 ### event-calendar
 
-- `<fab-event-calendar>` `events` json, `default-events` json, `calendars` json, `time-zone` string, `editable` boolean, `store` json, `view` "agenda" | "day" | "days" | "month" | "week", `default-view` "agenda" | "day" | "days" | "month" | "week", `views` json, `days` number, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `continuous` boolean, `calendar` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `full-calendar` json, `shortcuts` boolean.
-- `<fab-event-calendar-agenda>` `calendar` json (required), `empty` slot.
-- `<fab-event-calendar-content>`
+- `<fab-event-calendar>` `events` json, `default-events` json, `labels` json, `calendars` json, `time-zone` string, `editable` boolean, `panel` json, `selected-ids` json, `store` json, `commands` json, `view` "agenda" | "day" | "days" | "month" | "week", `default-view` "agenda" | "day" | "days" | "month" | "week", `views` json, `days` number, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `continuous` boolean, `calendar` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `full-calendar` json, `shortcuts` boolean.
+- `<fab-event-calendar-agenda>` `calendar` json, `empty` slot.
+- `<fab-event-calendar-content>` `loading` slot, `error` slot, `empty` slot.
+- `<fab-event-calendar-context>`
 - `<fab-event-calendar-empty>`
 - `<fab-event-calendar-engine>` `calendar` json (required), `draft` json, `preview` json, `full-calendar` json.
 - `<fab-event-calendar-header>`
+- `<fab-event-calendar-load-error>`
+- `<fab-event-calendar-loading>`
+- `<fab-event-calendar-root>` `events` json, `default-events` json, `labels` json, `calendars` json, `time-zone` string, `editable` boolean, `panel` json, `selected-ids` json, `store` json, `commands` json, `view` "agenda" | "day" | "days" | "month" | "week", `default-view` "agenda" | "day" | "days" | "month" | "week", `views` json, `days` number, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `continuous` boolean, `calendar` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `full-calendar` json, `shortcuts` boolean.
 
 ### file-tree
 
@@ -3102,6 +3156,42 @@ export function Notes() {
   <fab-file-tree aria-label="Project files" viewport-height="360" nodes='[{"id":"components","name":"components","children":[{"id":"components/button.tsx","name":"button.tsx","status":"modified"},{"id":"components/button.test.tsx","name":"button.test.tsx","status":"added"},{"id":"components/button.stories.tsx","name":"button.stories.tsx"},{"id":"components/card.tsx","name":"card.tsx"}]},{"id":".turbo","name":".turbo","children":[],"muted":true},{"id":"node_modules","name":"node_modules","children":[],"muted":true},{"id":".editorconfig","name":".editorconfig"},{"id":".gitignore","name":".gitignore"},{"id":".nvmrc","name":".nvmrc"},{"id":"bun.lock","name":"bun.lock","status":"modified"},{"id":"bunfig.toml","name":"bunfig.toml"},{"id":"package.json","name":"package.json","status":"modified"},{"id":"README.md","name":"README.md"},{"id":"turbo.json","name":"turbo.json"},{"id":"vite.config.ts","name":"vite.config.ts"}]' nesting='{"package.json":[".turbo","node_modules",".editorconfig",".gitignore",".nvmrc","bun*","turbo.json","vite.config.*"],"*.tsx":["${capture}.test.tsx","${capture}.stories.tsx"]}' default-expanded-ids='["components","package.json"]'></fab-file-tree>
 </div>
 ```
+
+### filter-builder
+
+- `<fab-builder-count>` `count` number (required).
+- `<fab-builder-menu>` `label` string (required), `commands` json (required).
+- `<fab-builder-popover>` `label` string (required), `trigger-label` string (required), `trigger` slot (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "center" | "end" | "start", `open` boolean.
+- `<fab-builder-property-picker>` `label` string (required), `trigger-label` string (required), `trigger` slot (required), `labels` json (required), `properties` json (required), `selected` string, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary".
+- `<fab-builder-surface-provider>` `surface` "drawer" | "page" | "popover" (required).
+- `<fab-filter-builder>` `value` json (required), `labels` json, `commands` json, `locale` string, `properties` json (required), `max-depth` number, `operators` json.
+- `<fab-filter-builder-actions>`
+- `<fab-filter-builder-add>`
+- `<fab-filter-builder-add-group>`
+- `<fab-filter-builder-clear>`
+- `<fab-filter-builder-condition>`
+- `<fab-filter-builder-group>`
+- `<fab-filter-builder-match>`
+- `<fab-filter-builder-menu>`
+- `<fab-filter-builder-operator>`
+- `<fab-filter-builder-popover>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `open` boolean, `align` "center" | "end" | "start", `properties` json (required), `value` json (required), `max-depth` number, `operators` json, `commands` json, `labels` json, `locale` string, `trigger` slot.
+- `<fab-filter-builder-property>`
+- `<fab-filter-builder-root>` `properties` json (required), `value` json (required), `max-depth` number, `operators` json, `commands` json, `labels` json, `locale` string.
+- `<fab-filter-builder-rows>`
+- `<fab-filter-builder-value>`
+- `<fab-picker-chevron>`
+- `<fab-sort-builder>` `value` json (required), `labels` json, `commands` json, `locale` string, `properties` json (required).
+- `<fab-sort-builder-actions>`
+- `<fab-sort-builder-add>`
+- `<fab-sort-builder-clear>`
+- `<fab-sort-builder-direction>`
+- `<fab-sort-builder-menu>`
+- `<fab-sort-builder-panel>`
+- `<fab-sort-builder-popover>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `open` boolean, `align` "center" | "end" | "start", `properties` json (required), `value` json (required), `commands` json, `labels` json, `locale` string, `trigger` slot.
+- `<fab-sort-builder-property>`
+- `<fab-sort-builder-root>` `properties` json (required), `value` json (required), `commands` json, `labels` json, `locale` string.
+- `<fab-sort-builder-row>`
+- `<fab-sort-builder-rows>`
 
 ### folder
 
@@ -3165,21 +3255,33 @@ export function Notes() {
 
 ### kanban
 
-- `<fab-kanban>` `items` json, `columns` json, `properties` json, `group-by` string, `lanes` json, `query-key` string, `page-size` number, `pages` json, `view` json, `default-view` json, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `open-id` string, `label` string, `fit` "content" | "fill".
-- `<fab-kanban-board>` `open-id` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `board` json (required).
-- `<fab-kanban-card>` `open-id` string, `board` json (required), `item` string (required), `index` number (required), `siblings` number (required), `is-tab-stop` boolean, `shift` number, `is-dragging` boolean.
+- `<fab-kanban>` `items` json, `columns` json, `properties` json, `group-by` string, `lanes` json, `query-key` string, `page-size` number, `manual` boolean, `empty-values` "first" | "last", `pages` json, `view` json, `default-view` json, `colors` json, `commands` json, `labels` json, `locale` string, `label` string, `fit` "content" | "fill", `bottom-inset` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `open-id` string.
+- `<fab-kanban-board>` `open-id` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `board` json.
+- `<fab-kanban-card>` `open-id` string, `board` json, `item` string (required), `index` number (required), `siblings` number (required), `is-tab-stop` boolean, `shift` number, `is-dragging` boolean.
+- `<fab-kanban-card-badges>`
+- `<fab-kanban-card-details>`
+- `<fab-kanban-card-footer>`
 - `<fab-kanban-card-overlay>` `item` string (required), `board` json (required), `count` number (required).
-- `<fab-kanban-column>` `open-id` string, `board` json (required), `column` json (required), `items` json (required), `lane-id` string, `drag` json, `tab-stop-id` string, `composing` "end" | "start", `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll".
-- `<fab-kanban-composer>` `label` string (required), `placeholder` string.
+- `<fab-kanban-card-title>` `has-actions` boolean.
+- `<fab-kanban-column>` `open-id` string, `board` json, `column` json (required), `items` json (required), `lane-id` string, `drag` json, `tab-stop-id` string, `composing` "end" | "start", `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll".
+- `<fab-kanban-column-actions>`
+- `<fab-kanban-column-count>`
+- `<fab-kanban-column-empty>`
+- `<fab-kanban-column-header>`
+- `<fab-kanban-column-hint>`
+- `<fab-kanban-column-title>`
+- `<fab-kanban-composer>` `label` string (required), `placeholder` string, `hint` slot.
 - `<fab-kanban-drag>` `root` json (required).
-- `<fab-kanban-filter>` `board` json (required).
-- `<fab-kanban-group>` `board` json (required).
-- `<fab-kanban-notices>` `board` json (required).
-- `<fab-kanban-search>` `board` json (required), `placeholder` string, `collapsible` boolean, `open` boolean.
-- `<fab-kanban-selection-bar>` `board` json (required).
-- `<fab-kanban-sort>` `board` json (required).
-- `<fab-kanban-toolbar>` `board` json (required), `title` slot.
-- `<fab-kanban-view-options>` `board` json (required).
+- `<fab-kanban-filter>` `board` json.
+- `<fab-kanban-floats>`
+- `<fab-kanban-group>` `board` json.
+- `<fab-kanban-notices>` `board` json, `duration` number.
+- `<fab-kanban-root>` `label` string, `fit` "content" | "fill", `bottom-inset` string, `board` json.
+- `<fab-kanban-search>` `board` json, `placeholder` string, `collapsible` boolean, `open` boolean.
+- `<fab-kanban-selection-bar>` `board` json.
+- `<fab-kanban-sort>` `board` json.
+- `<fab-kanban-toolbar>` `board` json, `title` slot.
+- `<fab-kanban-view-options>` `board` json.
 
 ### markdown
 
@@ -3221,60 +3323,123 @@ import { Markdown } from "@/components/ui/markdown"
 
 - `<fab-control-calendar>` `label` string (required), `value` json (required).
 - `<fab-control-checkbox>` `label` string (required), `checked` boolean (required).
-- `<fab-control-menu>` `label` string (required), `groups` json (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `open` boolean, `is-raised` boolean, `point` json, `render` slot, `tooltip` string.
 - `<fab-control-number>` `label` string (required), `value` number (required), `min` number, `max` number, `step` number, `format` json, `suffix` string, `is-invalid` boolean, `described-by` string.
 - `<fab-control-options>` `label` string (required), `options` json (required), `selected` json (required), `placeholder` string, `empty-text` string, `has-focus` boolean, `action` json.
+- `<fab-control-panel-context>`
 - `<fab-control-popover>` `label` string (required), `trigger-label` string, `trigger` slot (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `layout` "calendar" | "color" | "file" | "filter" | "form" | "media" | "picker" | "settings" | "view", `is-raised` boolean, `is-draggable` boolean, `tooltip` string, `open` boolean.
 - `<fab-control-range-calendar>` `label` string (required), `start` json (required), `end` json (required).
 - `<fab-control-switch>` `label` string (required), `checked` boolean (required), `size` "default" | "sm".
-- `<fab-control-tooltip>` `label` string (required).
-- `<fab-property-add>` `label` string.
+- `<fab-control-value-popover>` `label` string (required), `tooltip` string, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `open` boolean, `align` "end" | "start", `layout` "calendar" | "color" | "file" | "filter" | "form" | "media" | "picker" | "settings" | "view", `trigger` slot (required), `is-draggable` boolean.
+- `<fab-property-add>` `creatable-types` json, `label` string.
 - `<fab-property-avatar>` `person` json (required).
+- `<fab-property-choice-editor>`
+- `<fab-property-choice-list>` `label` string (required), `choices` json (required), `selected` string (required).
+- `<fab-property-color-editor>`
+- `<fab-property-color-menu>` `label` string (required), `mark` json (required), `colors` json.
+- `<fab-property-date-editor>`
+- `<fab-property-date-time-editor>`
+- `<fab-property-default-list>` `property` json (required).
+- `<fab-property-description-input>` `value` string (required), `disabled` boolean.
 - `<fab-property-editor>` `property` json (required), `value` json (required).
+- `<fab-property-field>`
+- `<fab-property-field-context>`
+- `<fab-property-file-editor>`
 - `<fab-property-files-editor>` `property` json (required), `value` json (required).
 - `<fab-property-icon>` `property` json (required).
+- `<fab-property-icon-grid>` `property` json (required).
 - `<fab-property-icon-provider>` `icons` json (required).
 - `<fab-property-image>` `file` json (required).
-- `<fab-property-list>` `properties` json (required), `conversion` json, `label-width` number, `default-label-width` number, `is-label-resizable` boolean.
-- `<fab-property-manager>` `properties` json (required), `conversion` json, `visible-ids` json.
+- `<fab-property-list>` `label-width` number, `default-label-width` number, `is-label-resizable` boolean, `labels` json, `commands` json, `colors` json, `locale` string, `properties` json (required), `conversion` json, `creatable-types` json, `settings` boolean.
+- `<fab-property-list-messages>`
+- `<fab-property-list-more>`
+- `<fab-property-list-root>` `settings` boolean, `list` json, `properties` json, `conversion` json, `creatable-types` json, `colors` json, `commands` json, `shows-hidden` boolean, `labels` json, `locale` string.
+- `<fab-property-list-row>` `property` json (required).
+- `<fab-property-list-rows>` `end` slot, `label-width` number, `default-label-width` number, `is-label-resizable` boolean.
+- `<fab-property-list-value>` `property` json (required).
+- `<fab-property-manager>` `labels` json, `commands` json, `colors` json, `locale` string, `conversion` json, `creatable-types` json, `properties` json, `visible-ids` json.
+- `<fab-property-manager-row>` `property` json (required), `index` number (required).
+- `<fab-property-manager-rows>`
 - `<fab-property-mark>` `mark` json (required).
 - `<fab-property-meter>` `display` string (required), `ratio` number (required).
+- `<fab-property-number-editor>`
+- `<fab-property-open-link>` `property` json (required), `link` string (required).
+- `<fab-property-option-list>` `property` json (required), `colors` json.
+- `<fab-property-phone-editor>`
+- `<fab-property-rating-editor>`
 - `<fab-property-row>` `property` json (required).
-- `<fab-property-settings>` `property` json (required), `initial-panel` "options", `conversion` json, `is-on-card` boolean.
+- `<fab-property-setting-input>` `format` json, `locale` string, `data-native-number` boolean, `small-step` number, `large-step` number, `allow-wheel-scrub` boolean, `snap-on-step` boolean, `allow-out-of-range` boolean, `steppers` "both" | "end" | "none" | "stacked", `scrub` "false" | "horizontal" | "true" | "vertical", `decrement-label` string, `increment-label` string, `indeterminate` boolean, `start-addon` slot, `end-addon` slot, `value` string (required).
+- `<fab-property-setting-list>`
+- `<fab-property-setting-row>` `label` string (required), `value` string (required), `panel` string.
+- `<fab-property-setting-switch>` `label` string (required), `checked` boolean (required).
+- `<fab-property-settings>` `panels` json, `conversion` json, `is-on-card` boolean, `property` json, `initial-panel` json.
+- `<fab-property-settings-actions>`
+- `<fab-property-settings-card>`
+- `<fab-property-settings-default-value>`
+- `<fab-property-settings-fields>`
+- `<fab-property-settings-identity>`
+- `<fab-property-settings-options>`
+- `<fab-property-settings-required>`
+- `<fab-property-settings-type>`
+- `<fab-property-settings-visibility>`
+- `<fab-property-text-editor>`
 - `<fab-property-thumbnails>` `property` json (required), `value` json (required), `variant` "card" | "row" (required).
+- `<fab-property-time-editor>`
+- `<fab-property-toggle-editor>`
+- `<fab-property-type-panel>` `property` json (required).
 - `<fab-property-value>` `property` json (required), `value` json (required), `variant` "card" | "row".
 
 ### record-view
 
-- `<fab-record-view>` `open` boolean (required), `mode` "center" | "page" | "side", `title` string (required), `description` string, `context` slot, `state` "error" | "loading" | "missing" | "ready", `is-read-only` boolean, `actions` slot, `cover` slot, `aside` slot, `footer` slot.
+- `<fab-record-view>` `open` boolean (required), `mode` "center" | "page" | "side", `record-id` string, `title` string (required), `title-placeholder` string, `title-max-length` number, `description` string, `context` slot, `state` "error" | "loading" | "missing" | "ready", `is-read-only` boolean, `actions` slot, `cover` slot, `aside` slot, `footer` slot, `loading` slot, `missing` slot, `error` slot, `center-size` "default" | "wide", `width` number, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `commands` json, `labels` json, `locale` string.
+- `<fab-record-view-actions>`
+- `<fab-record-view-aside>`
 - `<fab-record-view-body>`
+- `<fab-record-view-columns>`
+- `<fab-record-view-command-button>` `command` json (required).
+- `<fab-record-view-content>`
 - `<fab-record-view-cover>` `src` string (required), `alt` string.
+- `<fab-record-view-cover-area>`
+- `<fab-record-view-error>`
 - `<fab-record-view-footer>`
-- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `context` slot, `state` "error" | "loading" | "missing" | "ready", `cover` slot, `mode` "center" | "page" | "side", `actions` slot, `description` string, `is-read-only` boolean, `mode-menu` slot.
+- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `error` slot, `context` slot, `state` "error" | "loading" | "missing" | "ready", `labels` json, `loading` slot, `cover` slot, `width` number, `commands` json, `mode` "center" | "page" | "side", `actions` slot, `description` string, `locale` string, `record-id` string, `title-placeholder` string, `title-max-length` number, `is-read-only` boolean, `center-size` "default" | "wide", `missing` slot, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `mode-menu` slot.
 - `<fab-record-view-header>` `context` slot, `actions` slot, `description` string, `is-read-only` boolean, `mode-menu` slot.
+- `<fab-record-view-header-context>`
+- `<fab-record-view-layout>`
+- `<fab-record-view-loading>`
+- `<fab-record-view-main>`
+- `<fab-record-view-message>` `title` slot (required), `is-alert` boolean.
+- `<fab-record-view-missing>`
 - `<fab-record-view-mode-icon>` `mode` "center" | "page" | "side" (required).
+- `<fab-record-view-mode-menu>`
+- `<fab-record-view-pieces>` `aside` slot, `footer` slot, `error` slot, `context` slot, `loading` slot, `cover` slot, `actions` slot, `description` string, `missing` slot, `mode-menu` slot.
+- `<fab-record-view-resize-handle>`
+- `<fab-record-view-root>` `view` json, `title` string, `open` boolean, `state` "error" | "loading" | "missing" | "ready", `mode` "center" | "page" | "side", `record-id` string, `title-placeholder` string, `title-max-length` number, `is-read-only` boolean, `center-size` "default" | "wide", `width` number, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `commands` json, `labels` json, `locale` string.
 - `<fab-record-view-section>`
-- `<fab-record-view-state>` `state` "error" | "loading" | "missing" | "ready".
-- `<fab-record-view-title>` `title` string (required).
+- `<fab-record-view-state>` `error` slot, `state` "error" | "loading" | "missing" | "ready", `loading` slot, `missing` slot.
+- `<fab-record-view-surface>`
+- `<fab-record-view-title>` `title` string.
 
 ### resource-timeline
 
-- `<fab-resource-timeline>` `events` json, `default-events` json, `calendars` json, `time-zone` string, `editable` boolean, `resources` json, `store` json, `columns` json, `collapsed` json, `default-collapsed` json, `view` "day" | "month" | "week", `default-view` "day" | "month" | "week", `views` json, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `visible-hours` json, `zoom` number, `default-zoom` number, `max-lanes` number, `allow-overlap` boolean, `color-by` "calendar" | "resource", `unassigned` boolean, `resource-label` string, `timeline` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `shortcuts` boolean.
+- `<fab-resource-timeline>` `events` json, `default-events` json, `calendars` json, `time-zone` string, `editable` boolean, `panel` json, `selected-ids` json, `labels` json, `commands` json, `resources` json, `store` json, `columns` json, `collapsed` json, `default-collapsed` json, `view` "day" | "month" | "week", `default-view` "day" | "month" | "week", `views` json, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `visible-hours` json, `zoom` number, `default-zoom` number, `max-lanes` number, `allow-overlap` boolean, `color-by` "calendar" | "resource", `unassigned` boolean, `resource-label` string, `timeline` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `shortcuts` boolean.
 - `<fab-resource-timeline-axis-header>` `axis` json (required), `columns` json (required), `widths` json (required), `settings` json (required), `slot` number (required), `direction` number (required), `from` number (required), `to` number (required), `now` number (required).
-- `<fab-resource-timeline-content>`
+- `<fab-resource-timeline-content>` `loading` slot, `loading-resources` slot, `error` slot, `empty` slot.
 - `<fab-resource-timeline-create-button>` `timeline` json, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean.
 - `<fab-resource-timeline-drag-preview>`
 - `<fab-resource-timeline-empty>`
-- `<fab-resource-timeline-event>` `event` json (required), `color` json (required), `format` json (required), `from` number (required), `to` number (required), `lane` number, `resource-id` string, `resource-title` string, `calendar-name` string, `starts-before` boolean, `ends-after` boolean, `is-editable` boolean, `is-past` boolean, `is-pending` boolean, `is-selected` boolean, `is-lifted` boolean, `is-draft` boolean, `is-blocked` boolean.
+- `<fab-resource-timeline-event>` `event` json (required), `color` json (required), `format` json (required), `from` number (required), `to` number (required), `lane` number, `resource-id` string, `resource-title` string, `calendar-name` string, `starts-before` boolean, `ends-after` boolean, `is-editable` boolean, `is-resizable` boolean, `is-past` boolean, `is-pending` boolean, `is-selected` boolean, `is-lifted` boolean, `is-draft` boolean, `is-blocked` boolean.
 - `<fab-resource-timeline-grid>` `timeline` json (required), `menu-gate-ref` json (required).
 - `<fab-resource-timeline-header>`
+- `<fab-resource-timeline-load-error>`
+- `<fab-resource-timeline-loading>`
 - `<fab-resource-timeline-navigation>` `timeline` json.
+- `<fab-resource-timeline-root>` `events` json, `default-events` json, `calendars` json, `time-zone` string, `editable` boolean, `panel` json, `selected-ids` json, `labels` json, `commands` json, `resources` json, `store` json, `columns` json, `collapsed` json, `default-collapsed` json, `view` "day" | "month" | "week", `default-view` "day" | "month" | "week", `views` json, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `visible-hours` json, `zoom` number, `default-zoom` number, `max-lanes` number, `allow-overlap` boolean, `color-by` "calendar" | "resource", `unassigned` boolean, `resource-label` string, `timeline` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `shortcuts` boolean.
 - `<fab-resource-timeline-settings>` `timeline` json.
 - `<fab-resource-timeline-skeleton>` `tiers` number, `compact-tiers` number.
 - `<fab-resource-timeline-title>` `timeline` json.
 - `<fab-resource-timeline-today>` `timeline` json, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean.
 - `<fab-resource-timeline-view-select>` `timeline` json.
-- `<fab-timeline-row>` `id` string (required), `row` json (required), `index` number (required), `layout` json (required), `shared` json (required), `top` number (required), `height` number (required), `from` number (required), `to` number (required), `washes` json, `cursor` number, `cursor-label` string, `pinned-id` string, `lifted-id` string, `selected-id` string.
+- `<fab-timeline-row>` `id` string (required), `row` json (required), `index` number (required), `layout` json (required), `shared` json (required), `top` number (required), `height` number (required), `from` number (required), `to` number (required), `washes` json, `cursor` number, `cursor-label` string, `pinned-id` string, `lifted-id` string, `movable-ids` string (required), `resizable-ids` string (required), `selected-ids` string (required).
 
 ### syntax-highlight
 
