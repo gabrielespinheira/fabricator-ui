@@ -6,7 +6,7 @@ import { CanvasInspector } from "@/registry/native/ui/canvas-inspector"
  * What's picked, over the corner of the board so nothing moves to make room
  * for it. A phone opens the same rows as a sheet, from Change.
  */
-export function BoardDetails() {
+export function WhiteboardDetails() {
   const isPhone = useAppShell().size === "phone"
   const { selection } = useCanvas()
   if (isPhone) return <CanvasInspector variant="sheet" />

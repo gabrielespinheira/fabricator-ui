@@ -107,19 +107,21 @@ function DialogContent({
           className="absolute inset-0 items-center justify-center"
         >
           <DialogOverlay />
+          {/* No taller than the screen above the keyboard, so a `shrink`
+              ScrollView inside scrolls and the title and buttons stay. */}
           <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : undefined}
-            className="w-full items-center"
+            className="max-h-full w-full items-center"
           >
             <Animated.View
               entering={entering}
               exiting={exiting}
-              className="w-full items-center"
+              className="w-full shrink items-center py-6"
             >
               <TextStyle className="cn-dialog-text">
                 <DialogPrimitive.Content
                   data-slot="dialog-content"
-                  className={cn("cn-dialog-content w-full", className)}
+                  className={cn("cn-dialog-content w-full shrink", className)}
                   {...props}
                 >
                   {renderTextChildren(children)}

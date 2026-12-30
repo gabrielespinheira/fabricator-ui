@@ -38,7 +38,6 @@ import {
 import { MessengerComposer } from "@/registry/native/blocks/messenger-01/components/messenger-composer"
 import {
   MessengerConfirmDialog,
-  MessengerPhotoDialog,
   notifyMessenger,
 } from "@/registry/native/blocks/messenger-01/components/messenger-controls"
 import { MessengerConversationHeader } from "@/registry/native/blocks/messenger-01/components/messenger-conversation-header"
@@ -49,7 +48,6 @@ import {
   MessengerPhoneList,
 } from "@/registry/native/blocks/messenger-01/components/messenger-list-pane"
 import { type MessengerMessageHandlers } from "@/registry/native/blocks/messenger-01/components/messenger-message"
-import { type Photo } from "@/registry/native/blocks/messenger-01/components/messenger-message-body"
 import { MessengerSidebar } from "@/registry/native/blocks/messenger-01/components/messenger-sidebar"
 import {
   MessengerNewConversation,
@@ -153,8 +151,6 @@ function Messenger() {
     "block"
   )
   const [isConfirmOpen, setConfirmOpen] = React.useState(false)
-  const [photo, setPhoto] = React.useState<Photo>()
-  const [isPhotoOpen, setPhotoOpen] = React.useState(false)
   const searchRef = React.useRef<React.ComponentRef<typeof TextInput>>(null)
 
   const conversation =
@@ -219,11 +215,6 @@ function Messenger() {
         : null
   )
 
-  const openPhoto = (next: Photo) => {
-    setPhoto(next)
-    setPhotoOpen(true)
-  }
-
   const confirm = (next: "block" | "report") => {
     setConfirming(next)
     setConfirmOpen(true)
@@ -263,7 +254,6 @@ function Messenger() {
     },
     onReact: (message, emoji) =>
       dispatch({ type: "react", id, messageId: message.id, emoji }),
-    onOpenPhoto: openPhoto,
     // Download from your file storage.
     onDownload: (name) => notifyMessenger(`${name} downloads here.`),
   }
@@ -387,15 +377,9 @@ function Messenger() {
           now={NOW}
           timeFormat={TIME_FORMAT}
           onMutedChange={(isMuted) => dispatch({ type: "mute", id, isMuted })}
-          onOpenPhoto={openPhoto}
         />
       </AppShellPanel>
 
-      <MessengerPhotoDialog
-        photo={photo}
-        open={isPhotoOpen}
-        onOpenChange={setPhotoOpen}
-      />
       <MessengerConfirmDialog
         open={isConfirmOpen}
         onOpenChange={setConfirmOpen}

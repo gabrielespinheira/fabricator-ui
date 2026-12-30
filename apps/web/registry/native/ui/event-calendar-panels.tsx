@@ -117,7 +117,7 @@ type EventPanelResource = { id: string; title: string; editable?: boolean }
 
 type EventPanelsUi<TData> = {
   calendar: EventViewController<TData>
-  /** Where the open panel points; the middle when unset. */
+  /** Where the open panel points; the top middle when unset. */
   anchor: EventPanelAnchor | null
   setAnchor: (anchor: EventPanelAnchor | null) => void
   /** The full form for the open draft or event. */
@@ -625,10 +625,11 @@ function EventCalendarPanels() {
       return
     }
     rootRef.current?.measureInWindow((x, y, width, height) => {
-      // With no event to point at (Create, a sweep), the calendar's middle.
+      // With no event to point at (Create, a sweep), the calendar's middle, high
+      // enough for the form to clear the keyboard of a tablet on its side.
       const target = anchor ?? {
         x: x + width / 2,
-        y: y + height / 3,
+        y: y + height / 8,
         width: 1,
         height: 1,
       }

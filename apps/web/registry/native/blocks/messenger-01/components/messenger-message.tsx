@@ -23,10 +23,7 @@ import {
   MessengerMessageMenu,
   MessengerNotDelivered,
 } from "@/registry/native/blocks/messenger-01/components/messenger-controls"
-import {
-  MessengerMessageBody,
-  type Photo,
-} from "@/registry/native/blocks/messenger-01/components/messenger-message-body"
+import { MessengerMessageBody } from "@/registry/native/blocks/messenger-01/components/messenger-message-body"
 import { Button } from "@/registry/native/ui/button"
 import {
   Message,
@@ -40,7 +37,6 @@ import { Text } from "@/registry/native/ui/text"
 export type MessengerMessageHandlers = {
   onAction: (action: MessageActionId, message: ChatMessage) => void
   onReact: (message: ChatMessage, emoji: string) => void
-  onOpenPhoto: (photo: Photo) => void
   onDownload: (name: string) => void
 }
 
@@ -121,7 +117,6 @@ export function MessengerMessage({
             senderName={senderName}
             maxWidth={bubbleMaxWidth}
             onReact={react}
-            onOpenPhoto={handlers.onOpenPhoto}
             onDownload={handlers.onDownload}
             onShowOriginal={onShowOriginal}
           />

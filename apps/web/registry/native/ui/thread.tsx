@@ -9,9 +9,11 @@ import {
   PencilIcon,
   ShieldIcon,
   Trash2Icon,
+  XIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { Image, Keyboard, Pressable, ScrollView, View } from "react-native"
+import Animated, { FadeIn } from "react-native-reanimated"
 import Svg, { Circle } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
@@ -57,6 +59,7 @@ import {
   type ThreadMessage,
   type ThreadStatus,
 } from "@/registry/fabricator/shared/lib/thread-model"
+import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
 import { AgentMark } from "@/registry/native/ui/agent-mark"
@@ -80,6 +83,7 @@ import {
   ChatComponentStep,
   useChatComponentNode,
   useChatComponentPinning,
+  useChatComponents,
 } from "@/registry/native/ui/chat-component"
 import {
   ChatInput,
@@ -163,7 +167,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/registry/native/ui/sheet"
-import { Text, TextStyle } from "@/registry/native/ui/text"
+import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 import { TodoList } from "@/registry/native/ui/todo-list"
 import {
   ToolApproval,
@@ -239,8 +243,10 @@ type ThreadContextValue = Pick<
   files: React.RefObject<ThreadFiles | null>
   /** Puts a message back in the draft: its words, chips and files. */
   restoreInput: (input: ThreadInput, options?: { append?: boolean }) => void
-  /** The component open in the panel. */
+  /** The component open in the panel, and the one docked above the composer. */
   panel?: string
+  pip?: string
+  viewportRef: React.RefObject<React.ComponentRef<typeof View> | null>
   closeComponent: (id: string) => void
 }
 
@@ -376,9 +382,10 @@ function getInputMentions(input: ThreadInput): ThreadMention[] {
   return Array.isArray(mentions) ? (mentions as ThreadMention[]) : []
 }
 
-/** The host's displays: the panel, as a sheet. A phone has no dock. */
+/** The host's displays: the panel, as a sheet, and the dock over the composer. */
 const HOST_DISPLAYS = [
   "panel",
+  "pip",
 ] as const satisfies readonly ChatComponentHostDisplay[]
 
 /**
@@ -411,6 +418,8 @@ function Thread({
   )
   const [editing, setEditing] = React.useState<ThreadEditing>(null)
   const [panel, setPanel] = React.useState<string>()
+  const [pip, setPip] = React.useState<string>()
+  const viewportRef = React.useRef<React.ComponentRef<typeof View>>(null)
   // Known from the first render, so a plan never shows in a reply for the
   // moment before the line over the composer takes it.
   const [hidePlan, setPlanLine] = React.useState(() => {
@@ -475,6 +484,7 @@ function Thread({
   )
   const closeComponent = React.useCallback((id: string) => {
     setPanel((current) => (current === id ? undefined : current))
+    setPip((current) => (current === id ? undefined : current))
   }, [])
   const host = React.useMemo(
     () => ({
@@ -503,13 +513,23 @@ function Thread({
       },
       displays: HOST_DISPLAYS,
       displayOf: (id: string): ChatComponentHostDisplay | undefined =>
-        id === panel ? "panel" : undefined,
+        id === panel ? "panel" : id === pip ? "pip" : undefined,
       open: (id: string, display: ChatComponentHostDisplay) => {
-        if (display === "panel") setPanel(id)
+        if (display === "panel") {
+          setPip((current) => (current === id ? undefined : current))
+          setPanel(id)
+        } else if (id !== panel) setPip(id)
       },
       close: closeComponent,
+      measureViewport: () => {
+        let box: { y: number; height: number } | undefined
+        viewportRef.current?.measureInWindow((_x, y, _width, height) => {
+          if (height > 0) box = { y, height }
+        })
+        return box
+      },
     }),
-    [send, panel, closeComponent]
+    [send, panel, pip, closeComponent]
   )
 
   const value = React.useMemo<ThreadContextValue>(
@@ -535,6 +555,8 @@ function Thread({
       files,
       restoreInput,
       panel,
+      pip,
+      viewportRef,
       closeComponent,
     }),
     [
@@ -554,6 +576,7 @@ function Thread({
       scrollKey,
       restoreInput,
       panel,
+      pip,
       closeComponent,
     ]
   )
@@ -642,7 +665,8 @@ function ThreadViewport({
   /** The jump to the end; `null` for none. */
   scrollButton?: React.ReactNode
 }) {
-  const { controller, scrollKey } = useThreadContext("ThreadViewport")
+  const { controller, scrollKey, viewportRef } =
+    useThreadContext("ThreadViewport")
   const { messages } = controller
   const now = useDay(
     findElement(children, ThreadMessages)?.props.groupBy === "day"
@@ -662,7 +686,10 @@ function ThreadViewport({
     )
   }
   return (
-    <MessageScroller className="cn-thread-viewport min-h-0 flex-1">
+    <MessageScroller
+      ref={viewportRef}
+      className="cn-thread-viewport min-h-0 flex-1"
+    >
       <MessageScrollerViewport aria-label={ariaLabel}>
         {history}
         <AgentDisclosurePressContext value={holdPlace}>
@@ -839,7 +866,9 @@ function ThreadSuggestion({
         }}
         {...props}
       >
-        {children ?? prompt}
+        <TextStyle className="cn-thread-suggestion-text">
+          {renderTextChildren(children ?? prompt)}
+        </TextStyle>
       </Button>
     </View>
   )
@@ -1739,6 +1768,7 @@ function ThreadComposer({
       className={cn("cn-thread-composer", className)}
       {...props}
     >
+      <ThreadPip />
       <ThreadBanner />
       {isWaiting ? (
         <ThreadRequest />
@@ -2728,6 +2758,70 @@ function ThreadPanel({
   )
 }
 
+/**
+ * What plays while its card is out of view, docked above the composer. Return
+ * scrolls to the card, which takes it back; Close pauses it.
+ */
+function ThreadPip({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof View>, "children">) {
+  const { pip, closeComponent, controller } = useThreadContext("ThreadPip")
+  const artifacts = useChatComponents()?.artifacts
+  const entry = useChatComponentNode(pip)
+  const { scrollToMessage } = useMessageScroller()
+  const motion = useMotion("popup")
+  if (pip === undefined || !entry) return null
+  const { title, node, pause } = entry
+  const messageId =
+    artifacts?.byKey.get(pip)?.versions.at(-1)?.messageId ??
+    controller.messages.find(
+      (message) =>
+        message.role === "assistant" &&
+        message.run?.steps.some(({ id }) => id === pip)
+    )?.id
+  return (
+    <Animated.View
+      data-slot="thread-pip"
+      role="group"
+      accessibilityLabel={title}
+      entering={motion.isOff ? undefined : FadeIn.duration(motion.enterMs)}
+      className={cn("cn-thread-pip flex-row items-center", className)}
+      {...props}
+    >
+      <View className="cn-thread-pip-body">{node}</View>
+      <Text numberOfLines={2} className="cn-thread-pip-title min-w-0 flex-1">
+        {title}
+      </Text>
+      {messageId ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onPress={() =>
+            scrollToMessage(messageId, {
+              align: "center",
+              behavior: motion.isReduced ? "auto" : "smooth",
+            })
+          }
+        >
+          Return
+        </Button>
+      ) : null}
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        accessibilityLabel="Close player"
+        onPress={() => {
+          pause?.()
+          closeComponent(pip)
+        }}
+      >
+        <XIcon />
+      </Button>
+    </Animated.View>
+  )
+}
+
 export {
   Thread,
   ThreadActivity,
@@ -2739,6 +2833,7 @@ export {
   ThreadHistory,
   ThreadMessages,
   ThreadPanel,
+  ThreadPip,
   ThreadQueue,
   ThreadRequest,
   ThreadScrollButton,

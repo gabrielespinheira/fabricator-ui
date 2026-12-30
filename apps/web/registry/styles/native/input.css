@@ -3,9 +3,11 @@
 /* A hairline frame, transparent at rest, lifted to the card surface on
      focus. Invalid turns the frame red. It gives way in a row, as on the website,
      and never below its height. No line height: iOS draws a single-line field's
-     text at the bottom of one, below centre. Without it the field centres. */
+     text at the bottom of one, below centre. Without it the field centres. The
+     alignment and tracking are named because iOS reuses a closed field for the
+     next one, whose placeholder would keep the first one's line. */
 .cn-input {
-  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-base-size) text-foreground data-[invalid=true]:border-destructive-mark;
+  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-0 text-start font-sans text-(length:--type-base-size) tracking-normal text-foreground data-[invalid=true]:border-destructive-mark;
 }
 
 /* The frame's colours at rest and in focus: it eases between them on the feedback

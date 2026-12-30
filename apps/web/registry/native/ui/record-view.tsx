@@ -10,6 +10,7 @@ import {
 import { cn } from "cn"
 import {
   Image,
+  Keyboard,
   ScrollView,
   TextInput,
   useWindowDimensions,
@@ -329,8 +330,35 @@ function RecordViewTitle({
       </Text>
     )
   return (
-    <TextInput
+    <RecordViewTitleField
       key={title}
+      title={title}
+      onTitleChange={onTitleChange}
+      className={className}
+    />
+  )
+}
+
+function RecordViewTitleField({
+  title,
+  onTitleChange,
+  className,
+}: {
+  title: string
+  onTitleChange: (title: string) => void
+  className?: string
+}) {
+  const draft = React.useRef(title)
+  const save = React.useEffectEvent(() => {
+    const next = draft.current.trim()
+    draft.current = title
+    if (next && next !== title) onTitleChange(next)
+  })
+  // Closing the record takes the field away before it reports the end of
+  // editing, so what was typed is saved here.
+  React.useEffect(() => () => save(), [])
+  return (
+    <TextInput
       data-slot="record-view-title"
       accessibilityLabel="Title"
       defaultValue={title}
@@ -339,25 +367,92 @@ function RecordViewTitle({
       submitBehavior="blurAndSubmit"
       selectionColorClassName="accent-primary"
       className={cn("cn-record-view-title-field", className)}
-      onEndEditing={(event) => {
-        const next = event.nativeEvent.text.trim()
-        if (next && next !== title) onTitleChange(next)
+      onChangeText={(text) => {
+        draft.current = text
       }}
+      onEndEditing={() => save()}
     />
   )
 }
 
+// What stays between a field you type in and the edge of the body.
+const FIELD_GAP = 16
+
+type Measurable = Pick<React.ComponentRef<typeof View>, "measureLayout">
+
+const RecordViewRevealContext = React.createContext<(part: Measurable) => void>(
+  () => {}
+)
+
+/**
+ * Scrolls a part of the open record into view, such as a comment just sent:
+ * what `scrollIntoView` does on the web.
+ */
+function useRecordViewReveal() {
+  return React.use(RecordViewRevealContext)
+}
+
 function RecordViewBody({
   className,
+  onLayout,
+  onScroll,
+  onContentSizeChange,
   ...props
 }: React.ComponentProps<typeof ScrollView>) {
+  const bodyRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const contentRef = React.useRef<React.ComponentRef<typeof View>>(null)
+  const heightRef = React.useRef(0)
+  const offsetRef = React.useRef(0)
+  const reveal = React.useCallback((part: Measurable) => {
+    if (!contentRef.current) return
+    part.measureLayout(
+      contentRef.current,
+      (_x, top, _width, height) => {
+        const end = top + height + FIELD_GAP - heightRef.current
+        if (end <= offsetRef.current) return
+        // One taller than the body shows its start.
+        bodyRef.current?.scrollTo({ y: Math.min(end, top) })
+      },
+      // One in the footer is always in view.
+      () => {}
+    )
+  }, [])
+  const revealField = React.useCallback(() => {
+    const field = TextInput.State.currentlyFocusedInput()
+    if (field) reveal(field)
+  }, [reveal])
+  // The keyboard makes the drawer shorter, which can leave the field you
+  // tapped below the body's edge. iOS drops a scroll that starts before the
+  // keyboard is up.
+  React.useEffect(() => {
+    const subscription = Keyboard.addListener("keyboardDidShow", revealField)
+    return () => subscription.remove()
+  }, [revealField])
   return (
-    <ScrollView
-      data-slot="record-view-body"
-      keyboardShouldPersistTaps="handled"
-      className={cn("cn-record-view-body min-h-0", className)}
-      {...props}
-    />
+    <RecordViewRevealContext value={reveal}>
+      <ScrollView
+        ref={bodyRef}
+        innerViewRef={contentRef}
+        data-slot="record-view-body"
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        className={cn("cn-record-view-body min-h-0", className)}
+        onLayout={(event) => {
+          heightRef.current = event.nativeEvent.layout.height
+          onLayout?.(event)
+        }}
+        onScroll={(event) => {
+          offsetRef.current = event.nativeEvent.contentOffset.y
+          onScroll?.(event)
+        }}
+        // What you add over the field you type in pushes it down.
+        onContentSizeChange={(width, height) => {
+          if (Keyboard.isVisible()) revealField()
+          onContentSizeChange?.(width, height)
+        }}
+        {...props}
+      />
+    </RecordViewRevealContext>
   )
 }
 
@@ -510,6 +605,7 @@ export {
   RecordViewSection,
   RecordViewState,
   RecordViewTitle,
+  useRecordViewReveal,
   type RecordViewMode,
   type RecordViewProps,
 }

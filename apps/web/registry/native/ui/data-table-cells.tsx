@@ -111,21 +111,25 @@ function DataTableEmptyValue() {
 
 function DataTableStatus({ option }: { option: DataTableOption }) {
   return (
-    <Badge
-      data-slot="data-table-status"
-      variant={TONE_VARIANTS[option.tone ?? "neutral"]}
-      className="cn-data-table-status"
-    >
-      {/* A View's fill can't read the badge's text colour, so the dot takes
-          its tone's colour directly. */}
-      <View
-        aria-hidden
-        data-slot="data-table-status-dot"
-        data-tone={option.tone ?? "neutral"}
-        className="cn-data-table-status-dot"
-      />
-      <Text numberOfLines={1}>{option.label}</Text>
-    </Badge>
+    // A row of its own, so the badge starts its cell whether the cell is a
+    // button to edit from, which lays out a row, or plain, which stacks.
+    <View className="max-w-full shrink flex-row items-center">
+      <Badge
+        data-slot="data-table-status"
+        variant={TONE_VARIANTS[option.tone ?? "neutral"]}
+        className="cn-data-table-status"
+      >
+        {/* A View's fill can't read the badge's text colour, so the dot takes
+            its tone's colour directly. */}
+        <View
+          aria-hidden
+          data-slot="data-table-status-dot"
+          data-tone={option.tone ?? "neutral"}
+          className="cn-data-table-status-dot"
+        />
+        <Text numberOfLines={1}>{option.label}</Text>
+      </Badge>
+    </View>
   )
 }
 

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
-import { Image, Pressable, View } from "react-native"
+import { View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
@@ -15,7 +15,6 @@ import {
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import { MessengerAvatar } from "@/registry/native/blocks/messenger-01/components/messenger-avatar"
-import { type Photo } from "@/registry/native/blocks/messenger-01/components/messenger-message-body"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
   AppShellPanelClose,
@@ -23,7 +22,7 @@ import {
   AppShellPanelHeader,
   AppShellPanelTitle,
 } from "@/registry/native/ui/app-shell"
-import { AspectRatio } from "@/registry/native/ui/aspect-ratio"
+import { AttachmentPreview } from "@/registry/native/ui/attachment"
 import { Field, FieldLabel } from "@/registry/native/ui/field"
 import {
   Item,
@@ -33,6 +32,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/registry/native/ui/item"
+import { MediaGridItem } from "@/registry/native/ui/media-grid"
 import { Switch } from "@/registry/native/ui/switch"
 import { Text } from "@/registry/native/ui/text"
 
@@ -144,14 +144,12 @@ export function MessengerDetails({
   now,
   timeFormat,
   onMutedChange,
-  onOpenPhoto,
 }: {
   conversation: Conversation
   members: Person[]
   now: number
   timeFormat: TimeFormat
   onMutedChange: (isMuted: boolean) => void
-  onOpenPhoto: (photo: Photo) => void
 }) {
   const insets = useSafeAreaInsets()
   // The website's size-6 file icons, and the room under the last section.
@@ -205,34 +203,35 @@ export function MessengerDetails({
 
         {photos.length > 0 ? (
           <Section title={`Photos · ${photos.length}`}>
-            <View className="gap-(--density-4)">
-              {photoRows.map((row) => (
-                <View key={row[0]?.id} className="flex-row gap-(--density-4)">
-                  {Array.from({ length: PHOTO_COLUMNS }, (_, index) => {
-                    const photo = row[index]
-                    if (!photo)
-                      return <View key={`empty-${index}`} className="flex-1" />
-                    return (
-                      <Pressable
-                        key={photo.id}
-                        role="button"
-                        accessibilityLabel={`Open photo: ${photo.body.alt}`}
-                        onPress={() => onOpenPhoto(photo.body)}
-                        className="flex-1 overflow-hidden rounded-(--radius-control) active:opacity-70"
-                      >
-                        <AspectRatio ratio={1}>
-                          <Image
-                            source={{ uri: photo.body.src }}
-                            resizeMode="cover"
-                            className="size-full"
+            <AttachmentPreview>
+              <View className="gap-(--density-4)">
+                {photoRows.map((row) => (
+                  <View key={row[0]?.id} className="flex-row gap-(--density-4)">
+                    {Array.from({ length: PHOTO_COLUMNS }, (_, index) => {
+                      const photo = row[index]
+                      if (!photo)
+                        return (
+                          <View key={`empty-${index}`} className="flex-1" />
+                        )
+                      return (
+                        <View key={photo.id} className="flex-1">
+                          <MediaGridItem
+                            file={{
+                              name: photo.body.caption ?? photo.body.alt,
+                              src: photo.body.src,
+                            }}
+                            alt={photo.body.alt}
+                            width={1}
+                            height={1}
+                            className="rounded-(--radius-control)"
                           />
-                        </AspectRatio>
-                      </Pressable>
-                    )
-                  })}
-                </View>
-              ))}
-            </View>
+                        </View>
+                      )
+                    })}
+                  </View>
+                ))}
+              </View>
+            </AttachmentPreview>
           </Section>
         ) : null}
 

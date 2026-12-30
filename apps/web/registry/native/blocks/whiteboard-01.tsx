@@ -10,8 +10,8 @@ import {
   BOARD_NAME,
   BOARD_NODES,
 } from "@/registry/bases/__base__/blocks/whiteboard-01/lib/whiteboard-data"
-import { BoardDetails } from "@/registry/native/blocks/whiteboard-01/components/board-details"
-import { BoardHeader } from "@/registry/native/blocks/whiteboard-01/components/board-header"
+import { WhiteboardDetails } from "@/registry/native/blocks/whiteboard-01/components/whiteboard-details"
+import { WhiteboardHeader } from "@/registry/native/blocks/whiteboard-01/components/whiteboard-header"
 import {
   AppShell,
   AppShellMain,
@@ -53,7 +53,7 @@ function Whiteboard({ onBack }: { onBack?: () => void }) {
   })
   return (
     <AppShellMain>
-      <BoardHeader canvas={canvas} name={BOARD_NAME} onBack={onBack} />
+      <WhiteboardHeader canvas={canvas} name={BOARD_NAME} onBack={onBack} />
       <View className="min-h-0 flex-1">
         <Canvas
           controller={canvas}
@@ -69,7 +69,7 @@ function Whiteboard({ onBack }: { onBack?: () => void }) {
             hasHistory={isPhone}
           />
           <CanvasMinimap />
-          <BoardDetails />
+          <WhiteboardDetails />
         </Canvas>
       </View>
     </AppShellMain>

@@ -34,7 +34,7 @@ const FORMATS = [
 ].filter(({ isPicture }) => !isPicture || Platform.OS !== "android")
 
 /** Back to the list, the board's name, history, and the ways out of it. */
-export function BoardHeader({
+export function WhiteboardHeader({
   canvas: controller,
   name,
   onBack,

@@ -177,7 +177,7 @@ function CodePageFrame({
     if (page && document) page.update(document, options)
   }, [page, document, options])
   const viewRef = React.useRef<HostElement>(null)
-  useKeyboardInset(viewRef, page)
+  const remeasure = useKeyboardInset(viewRef, page)
 
   const source = React.useMemo(() => ({ html }), [html])
   const onMessage = React.useCallback(
@@ -196,7 +196,7 @@ function CodePageFrame({
   // Its first message would find nobody.
   if (!page) return null
   return (
-    <View ref={viewRef} className="absolute inset-0">
+    <View ref={viewRef} onLayout={remeasure} className="absolute inset-0">
       <WholePage>
         <Frame
           key={lives}
@@ -283,7 +283,8 @@ const LINES_AFTER = 96
 /**
  * Keeps the caret out from under the keyboard and our bar on it: the app
  * scrolls its own fields into sight, and to it this is a web view. What they
- * still cover of the page, the page is told.
+ * still cover of the page, the page is told. A screen that makes its own room
+ * for the keyboard resizes the page after it, so the page's onLayout asks again.
  */
 function useKeyboardInset(
   ref: React.RefObject<HostElement | null>,
@@ -295,6 +296,7 @@ function useKeyboardInset(
   const keyboard = useKeyboardState((state) =>
     state.isVisible ? state.height : 0
   )
+  const placeRef = React.useRef<(() => void) | null>(null)
   React.useEffect(() => {
     if (!page) return
     let isCurrent = true
@@ -320,10 +322,13 @@ function useKeyboardInset(
       page.setInset(Math.max(0, Math.round(left)))
     }
     void place()
+    placeRef.current = keyboard === 0 ? null : () => void place()
     return () => {
       isCurrent = false
+      placeRef.current = null
     }
   }, [page, ref, keyboard, barHeight, isFocused])
+  return React.useCallback(() => placeRef.current?.(), [])
 }
 
 // MARK: The parts it holds

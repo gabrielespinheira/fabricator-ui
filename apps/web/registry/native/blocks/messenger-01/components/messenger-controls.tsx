@@ -5,11 +5,10 @@
 import * as React from "react"
 import { CircleAlertIcon } from "@fabricator-ui/icons-react-native"
 import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
-import { Image, View } from "react-native"
+import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { QUICK_REACTIONS } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
-import { type Photo } from "@/registry/native/blocks/messenger-01/components/messenger-message-body"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
   AlertDialog,
@@ -30,12 +29,6 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/registry/native/ui/context-menu"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/registry/native/ui/dialog"
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -129,38 +122,6 @@ export function MessengerConfirmDialog({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
-}
-
-/** A photo at full size. */
-export function MessengerPhotoDialog({
-  photo,
-  open,
-  onOpenChange,
-}: {
-  photo: Photo | undefined
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl">
-        <DialogHeader>
-          <DialogTitle className="pe-(--density-36)">
-            {photo?.caption ?? photo?.alt}
-          </DialogTitle>
-        </DialogHeader>
-        {photo ? (
-          <Image
-            source={{ uri: photo.src }}
-            alt={photo.alt}
-            accessibilityLabel={photo.alt}
-            resizeMode="contain"
-            className="aspect-[4/3] w-full rounded-(--radius-control)"
-          />
-        ) : null}
-      </DialogContent>
-    </Dialog>
   )
 }
 

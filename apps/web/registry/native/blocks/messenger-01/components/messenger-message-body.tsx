@@ -2,7 +2,7 @@ import * as React from "react"
 import { DownloadIcon } from "@fabricator-ui/icons-react-native"
 import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
-import { Image, Pressable, View } from "react-native"
+import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -16,7 +16,6 @@ import {
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { AspectRatio } from "@/registry/native/ui/aspect-ratio"
 import {
   Attachment,
   AttachmentAction,
@@ -27,6 +26,7 @@ import {
   AttachmentTitle,
 } from "@/registry/native/ui/attachment"
 import { AudioPlayer } from "@/registry/native/ui/audio-player"
+import { MediaGridItem } from "@/registry/native/ui/media-grid"
 import {
   MessageBubble,
   MessageBubbleContent,
@@ -34,7 +34,7 @@ import {
 } from "@/registry/native/ui/message"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
-export type Photo = { src: string; alt: string; caption?: string }
+type Photo = { src: string; alt: string; caption?: string }
 
 // Files and voice messages are drawn on the bubble's own fill, at the
 // website's widths. Their captions take the bubble's text colour: muted text
@@ -154,29 +154,17 @@ function FileBody({
   )
 }
 
-function PhotoBody({
-  photo,
-  onOpen,
-}: {
-  photo: Photo
-  onOpen: (photo: Photo) => void
-}) {
+/** A photo to the bubble's edges. It opens with the conversation's others. */
+function PhotoBody({ photo }: { photo: Photo }) {
   return (
     <>
-      <Pressable
-        role="button"
-        accessibilityLabel={`Open photo: ${photo.alt}`}
-        onPress={() => onOpen(photo)}
-        className="w-full"
-      >
-        <AspectRatio ratio={4 / 3}>
-          <Image
-            source={{ uri: photo.src }}
-            resizeMode="cover"
-            className="size-full"
-          />
-        </AspectRatio>
-      </Pressable>
+      <MediaGridItem
+        file={{ name: photo.caption ?? photo.alt, src: photo.src }}
+        alt={photo.alt}
+        width={4}
+        height={3}
+        className="rounded-none"
+      />
       {photo.caption ? (
         <Text className="px-(--density-14) py-(--density-8)">
           {photo.caption}
@@ -197,7 +185,6 @@ export function MessengerMessageBody({
   senderName,
   maxWidth,
   onReact,
-  onOpenPhoto,
   onDownload,
   onShowOriginal,
 }: {
@@ -209,7 +196,6 @@ export function MessengerMessageBody({
   /** The website's cap on a wide transcript, which leaves room beside it. */
   maxWidth: number | undefined
   onReact: (emoji: string) => void
-  onOpenPhoto: (photo: Photo) => void
   onDownload: (name: string) => void
   onShowOriginal: (id: string) => void
 }) {
@@ -240,7 +226,7 @@ export function MessengerMessageBody({
       )}
       {body.kind === "image" && (
         <MessageBubbleContent className="w-80 border-0 p-0">
-          <PhotoBody photo={body} onOpen={onOpenPhoto} />
+          <PhotoBody photo={body} />
         </MessageBubbleContent>
       )}
       {body.kind === "file" && (

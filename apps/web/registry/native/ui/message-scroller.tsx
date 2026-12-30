@@ -139,6 +139,8 @@ function createScrollerState({
         until: number
       } | null,
     },
+    // Until when it stays at the end while the room around it changes.
+    stickUntil: { current: 0 },
     items: NO_ITEMS,
     metrics: { offset: 0, contentSize: 0, viewportSize: 0 },
     // How far each edge is from the content's own: the fades grow with it.
@@ -228,6 +230,18 @@ function holdPlaceIn(state: ScrollerState) {
   })
 }
 
+/** How long the keyboard and what it moves take to settle. */
+const STICK_MS = 600
+
+/** Stays at the end while the list gets shorter, taller or a new message. */
+function stickToEndIn(state: ScrollerState, animated = false) {
+  if (Date.now() >= state.stickUntil.current) return
+  requestAnimationFrame(() => {
+    if (Date.now() >= state.stickUntil.current) return
+    state.listRef.current?.scrollToOffset({ offset: 0, animated })
+  })
+}
+
 function keepHeldPlace(state: ScrollerState, nextContentSize: number) {
   const hold = state.hold.current
   if (!hold) return
@@ -261,11 +275,14 @@ function scrollToMessageIn(
   )
   const list = state.listRef.current
   if (index === -1 || !list) return false
+  // The margin keeps the row off the edge it's aligned to. The list measures
+  // from the bottom, so away from the top is a negative offset.
+  const margin = scrollMargin ?? state.config.scrollMargin
   list.scrollToIndex({
     index,
     animated: behavior === "smooth",
     viewPosition: VIEW_POSITIONS[align],
-    viewOffset: scrollMargin ?? state.config.scrollMargin,
+    viewOffset: align === "start" ? -margin : margin,
   })
   return true
 }
@@ -645,6 +662,31 @@ function MessageScrollerContent({
     requestAnimationFrame(() => scrollToStartIn(state))
   }
 
+  // What the person sends comes into view, wherever they had scrolled to.
+  const lastAnchor = items.findLast((item) => item.props.scrollAnchor)?.props
+    .messageId
+  const seenAnchor = React.useRef(lastAnchor)
+  React.useLayoutEffect(() => {
+    const previous = seenAnchor.current
+    seenAnchor.current = lastAnchor
+    if (
+      lastAnchor === undefined ||
+      previous === undefined ||
+      previous === lastAnchor ||
+      autoScroll === false ||
+      state.isPending.get()
+    )
+      return
+    // Another conversation's, or the one left after a message was removed.
+    const ids = state.items.map((item) => item.props.messageId)
+    const place = ids.indexOf(previous)
+    if (place === -1 || ids.indexOf(lastAnchor) < place) return
+    state.startSettle.current = null
+    state.hold.current = null
+    state.stickUntil.current = Date.now() + STICK_MS
+    stickToEndIn(state, true)
+  }, [state, lastAnchor, autoScroll])
+
   // Another conversation is another list: it waits, unseen, for its place.
   React.useLayoutEffect(() => {
     if (scrollKey === undefined) return
@@ -727,18 +769,36 @@ function MessageScrollerContent({
         state.startSettle.current = null
         state.restore.current = null
         state.hold.current = null
+        state.stickUntil.current = 0
         onScrollBeginDrag?.(event)
       }}
       onContentSizeChange={(width, height) => {
         state.metrics.contentSize = height
         updateEdges()
         keepHeldPlace(state, height)
+        stickToEndIn(state)
         settleAtStart()
         applyDefaultPosition()
         onContentSizeChange?.(width, height)
       }}
       onLayout={(event) => {
-        state.metrics.viewportSize = event.nativeEvent.layout.height
+        const { height } = event.nativeEvent.layout
+        // The keyboard takes room from the end. Keeping the rows on screen
+        // where they are would leave the last one under it, and the list
+        // would stop following the conversation.
+        const isAtEnd =
+          state.metrics.offset <= scrollEdgeThreshold ||
+          Date.now() < state.stickUntil.current
+        if (
+          autoScroll !== false &&
+          height < state.metrics.viewportSize &&
+          isAtEnd &&
+          !state.isPending.get()
+        ) {
+          state.stickUntil.current = Date.now() + STICK_MS
+        }
+        state.metrics.viewportSize = height
+        stickToEndIn(state)
         updateEdges()
         onLayout?.(event)
       }}
@@ -765,7 +825,10 @@ function MessageScrollerContent({
           animated: false,
         })
       }}
-      contentContainerClassName={messageScrollerContentVariants({ className })}
+      contentContainerClassName={cn(
+        messageScrollerContentVariants(),
+        className
+      )}
       {...props}
     />
   )
