@@ -92,6 +92,15 @@ export const Cell = ({ i, on }) => <td className={cn(on && hidden, WIDTHS[i])} t
     expect(candidates).toContain("fab:sr-only")
   })
 
+  it("prefixes the class a component falls back to", () => {
+    const { content } = transformPackageSource(
+      "ui/link.tsx",
+      `export const Link = ({ className }) => <a className={className ?? "flex p-2"} />`,
+      new Set()
+    )
+    expect(content).toContain(`className ?? "fab:flex fab:p-2"`)
+  })
+
   it("adds extensions to relative imports on the web", () => {
     const { content } = transformPackageSource(
       "lib/audio-model.ts",

@@ -118,8 +118,8 @@ export { DialogContent }
 
 - **Inline in source:** what every style shares: display, flex and grid mechanics, positioning, `z-50` on popups, `outline-none`, `select-none`, disabled mechanics, `[&_svg]:pointer-events-none`, group names, `@container` names.
 - **Placeholder** (`cn-<component>[-<part>][-variant-<v>|-size-<s>]`): anything a style could change: radius, colour, border, shadow, spacing, height, gap, type, focus ring, invalid state, timing, cursor.
-- **Placeholders compile only as string literals** in a `className` attribute (directly or as a `cn(...)` argument there) or a `cva(...)` call. One in a ternary, an `&&`, a variable or a `cn(...)` outside a `className` ships unreplaced; a part handed over as a prop or a map (DayPicker's `classNames`) takes a `cva` constant, as Calendar's do. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:control-sm`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
-- Every placeholder needs a rule in the style map. Nothing lints it, so check the compiled class list.
+- **Placeholders compile in any whole string literal:** a `className`, a `cn(...)` or `cva(...)` argument, a ternary, a constant, a default value or a map. The npm packages prefix only what reaches a `className`, `cn()` or `cva()`, also through `?:`, `&&` and `??`, so wrap a default value or an object's class in `cn()`. One built from pieces (`` `cn-button-${size}` ``) ships unreplaced, and a condition around two placeholders keeps both looks in the source, so put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:control-sm`) where one works.
+- Every placeholder needs a rule in the style map. `__tests__/placeholders.test.ts` fails when one that has a rule is left unreplaced; nothing catches one without a rule, so check the compiled class list.
 - State variants come from `registry/fabricator/tailwind.ts` (`data-open:`, `data-checked:`, `data-disabled:`, …), which match Base UI's attributes.
 - Install-time markers stay literal for the CLI: `cn-menu-target`, `cn-menu-translucent`, `cn-font-heading`, `cn-rtl-flip`, `cn-logical-sides`.
 
@@ -155,6 +155,24 @@ A loading state never changes a component's size: nothing beside it moves, and t
 - **What frames a page changes no context as it starts.** React drops the HTML of a section still streaming in when a context above it changes, and shows its fallback again. What a frame learns once it mounts (its size, its scroll element) goes through a `tracked-store`, and a value it rebuilds is memoized.
 
 `bun run --cwd apps/web perf loading` measures each component in every state of its wait, starting with what the server draws, in its own room and in a phone card's 280px, and fails when one moves by half a pixel. It also streams a page into each frame. A new loading state adds its case to `loading.fixture.tsx`.
+
+## Our behaviour is a default
+
+An advanced component (Canvas, Data Table, Event Calendar, Kanban, Properties, Record View, Resource Timeline and whatever joins them) has opinions: what a press opens, what Delete does, which fields a form has. Each is a default an app can change through the public API, never a rule. It works whole from one line, and comes apart in six levels, each keeping everything before it ([Composing](apps/web/content/docs/foundations/composing.mdx)):
+
+1. **Nothing.** `<EventCalendar events={events} />` is complete.
+2. **Words and language.** Every string a person reads or hears is in one `<NAME>_LABELS` object in `lib/<name>-labels.ts`, read with `useLabels`. The component takes `labels` and `locale`; `FabricatorRoot` sets both for the app. A label with a number or a name in it is a function. Dates and numbers go through `Intl` with the locale. `label-usage.test.ts` fails on fixed English; its list of files still to convert only gets shorter.
+3. **What happens.** Everything a person can do is a command with an id, in one list built on `lib/command-set.ts`. Menus, bars, keys, drags and an app's own buttons all run it, so `commands` changes them together: `false` turns it off, an object changes part of it, `run` gets `runDefault`, a new id adds one. A handler never calls the action directly, or that route escapes the app's change. `isShown` and `canRun` get every record it would change, and a gesture gets the record as it would be saved, as `next`.
+4. **One piece.** What repeats takes a render function that gets everything the default draws from, and the default's part is exported to wrap. What appears once is a part whose children take the place of what it draws, with a hook for its state (`useEventForm`).
+5. **The layout.** A `<Name>Root` holds the controller, the frame and the keyboard, and draws nothing. The component is an assembly of that root and public parts, printed on its page. Parts find their controller in the context, and take it as a prop when placed outside.
+6. **The whole interface.** The hook alone has the state, the rules, saving and undo.
+
+Two more hold at every level:
+
+- **The app hears everything once.** `onNotice` gets each message with its Retry or Undo, and `false` says the app shows it. A failed one waits until it's answered; it's never dropped for the next.
+- **Records are the app's.** A change says what a person did and what to store, applies at once, goes back when the save rejects, and takes the server's ids from what the save resolves with.
+
+Our component gets no private advantage: what it uses to assemble itself is exported. A test compiles the assembly its page prints from the public entry points and compares the HTML (`event-calendar-composed.test.tsx`). An inline `commands`, `labels` or render function must not redraw every record; compare what a command looks like, and read what it does when it runs.
 
 ## Logic lives in models
 
