@@ -29,7 +29,7 @@ const browser = await puppeteer.launch({ executablePath, headless: true })
 
 const ROOT = '[data-slot="event-calendar"]'
 const CHIP = '[data-slot="event-calendar-event"]'
-const TODAY = '::-p-aria([name="Today"][role="button"])'
+const TODAY = '[data-slot="event-calendar-today"]'
 const results = {
   base,
   axe: {},

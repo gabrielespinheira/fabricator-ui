@@ -5,9 +5,12 @@
 import * as React from "react"
 import { LegendList } from "@legendapp/list/react-native"
 import { cn } from "cn"
-import { Pressable, View } from "react-native"
+import { type AccessibilityActionEvent, Pressable, View } from "react-native"
 
-import { type EventCalendarController } from "@/registry/fabricator/shared/hooks/use-event-calendar"
+import {
+  type EventGrab,
+  type EventViewController,
+} from "@/registry/fabricator/shared/hooks/use-event-store"
 import {
   type CalendarEvent,
   type EventCalendarDayGroup,
@@ -18,10 +21,22 @@ import {
   resolveEventColor,
   toZoned,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
-import { getEventAccessibilityLabel } from "@/registry/native/lib/event-calendar-native-model"
+import {
+  getActionCommand,
+  getEventAccessibilityLabel,
+  getEventActions,
+  getEventCommandViews,
+} from "@/registry/native/lib/event-calendar-native-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { PressWash } from "@/registry/native/lib/press-wash"
+import {
+  dropGrabbed,
+  type EventPanelAnchor,
+  EventPanelsContext,
+  getFormatOptions,
+  useCalendarPart,
+} from "@/registry/native/ui/event-calendar-context"
 import {
   ChipPaletteContext,
   ChipPaletteProvider,
@@ -32,11 +47,15 @@ type EventCalendarAgendaProps<TData> = Omit<
   React.ComponentProps<typeof View>,
   "children"
 > & {
-  calendar: EventCalendarController<TData>
-  /** Called with the row's place on screen, to anchor the details. */
+  /** A controller from `useEventCalendar`; the one around it when unset. */
+  calendar?: EventViewController<TData>
+  /**
+   * Called with the row's place on screen, to anchor the details. Inside a
+   * calendar an event opens by itself.
+   */
   onEventSelect?: (
     event: CalendarEvent<TData>,
-    anchor: { x: number; y: number; width: number; height: number }
+    anchor: EventPanelAnchor
   ) => void
   /** Shown when the range has no events. */
   empty?: React.ReactNode
@@ -47,34 +66,62 @@ function AgendaEvent<TData>({
   event,
   onEventSelect,
 }: {
-  calendar: EventCalendarController<TData>
+  calendar: EventViewController<TData>
   event: CalendarEvent<TData>
   onEventSelect?: EventCalendarAgendaProps<TData>["onEventSelect"]
 }) {
-  const { timeZone, locale, settings, calendars } = calendar
+  const { calendars, grabbed, labels, timeZone } = calendar
   const ref = React.useRef<React.ComponentRef<typeof View>>(null)
   const press = usePressScale()
   const feedback = useFeedback()
   const resolve = React.use(ChipPaletteContext)
   const fill = resolve?.(resolveEventColor(event, calendars)).mark
-  const format = { locale, timeZone, hourCycle: settings.hourCycle }
+  const format = getFormatOptions(calendar)
   const isPending = calendar.pendingIds.has(event.id)
+  const isSelected = calendar.isEventSelected(event)
+  const isGrabbed = event.id === grabbed?.event.id
   return (
     <Pressable
       ref={ref}
       data-slot="event-calendar-agenda-event"
       data-pending={isPending}
+      data-selected={isSelected}
+      data-grabbed={isGrabbed}
       role="button"
       accessibilityLabel={getEventAccessibilityLabel(event, {
         ...format,
         calendarName: calendars.find((item) => item.id === event.calendarId)
           ?.name,
+        noTitle: labels.noTitle,
       })}
-      accessibilityState={{ busy: isPending }}
+      accessibilityState={{ busy: isPending, selected: isSelected }}
+      accessibilityActions={getEventActions({
+        isAllDay: false,
+        canMove: false,
+        canResize: false,
+        commands:
+          isPending || isGrabbed ? [] : getEventCommandViews(calendar, event),
+        labels,
+      })}
+      onAccessibilityAction={({ nativeEvent }: AccessibilityActionEvent) => {
+        const command = getActionCommand(nativeEvent.actionName)
+        if (command === undefined) return
+        calendar.runCommand(command, {
+          event,
+          source: "menu",
+          surface: "event-menu",
+        })
+      }}
       className="cn-event-calendar-agenda-event min-w-0 flex-1 flex-row items-center"
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       onPress={() => {
+        // What's in the hand goes down on the day it shows.
+        if (isGrabbed) {
+          feedback("drop")
+          dropGrabbed(calendar)
+          return
+        }
         feedback("tap")
         ref.current?.measureInWindow((x, y, width, height) =>
           onEventSelect?.(event, { x, y, width, height })
@@ -100,27 +147,54 @@ function AgendaEvent<TData>({
         numberOfLines={1}
         className="cn-event-calendar-agenda-event-title min-w-0 flex-1"
       >
-        {event.title || "(No title)"}
+        {event.title || labels.noTitle}
       </Text>
     </Pressable>
   )
+}
+
+/** The events with the one in the hand where it would land. */
+function withPreview<TData>(
+  events: readonly CalendarEvent<TData>[],
+  grabbed: EventGrab<TData> | undefined
+) {
+  if (!grabbed) return events
+  const { event, kind, preview } = grabbed
+  return kind === "place"
+    ? [...events, preview]
+    : events.map((item) => (item.id === event.id ? preview : item))
 }
 
 // A first guess at a day's height before it's measured.
 const DAY_ESTIMATE = 96
 const LIST_STYLE = { flex: 1 }
 
-function EventCalendarAgenda<TData>({
-  calendar,
+function EventCalendarAgenda<TData = unknown>({
+  calendar: calendarProp,
   onEventSelect,
   empty,
   className,
   ...props
 }: EventCalendarAgendaProps<TData>) {
-  const { visibleEvents, range, timeZone, locale } = calendar
+  const calendar = useCalendarPart("EventCalendarAgenda", calendarProp)
+  const panels = React.use(EventPanelsContext)
+  const selectEvent = (
+    event: CalendarEvent<TData>,
+    anchor: EventPanelAnchor
+  ) => {
+    if (onEventSelect) {
+      onEventSelect(event, anchor)
+      return
+    }
+    if (panels?.calendar !== calendar) return
+    panels.setAnchor(anchor)
+    calendar.runCommand("open", { event, source: "pointer", surface: "grid" })
+  }
+  const { grabbed, locale, range, timeZone, visibleEvents } = calendar
   const days = React.useMemo(
-    () => groupEventsByDay(visibleEvents, range, timeZone),
-    [range, timeZone, visibleEvents]
+    () =>
+      groupEventsByDay(withPreview(visibleEvents, grabbed), range, timeZone),
+    [grabbed, range, timeZone, visibleEvents]
   )
   const today = formatEventDate(new Date(), "date", timeZone)
   const formats = React.useMemo(
@@ -166,10 +240,10 @@ function EventCalendarAgenda<TData>({
         <View className="cn-event-calendar-agenda-events min-w-0 flex-1 flex-col">
           {day.events.map((event) => (
             <AgendaEvent
-              key={event.id}
+              key={calendar.getEventKey(event)}
               calendar={calendar}
               event={event}
-              onEventSelect={onEventSelect}
+              onEventSelect={selectEvent}
             />
           ))}
         </View>

@@ -5,20 +5,22 @@
 // The rules themselves stay in the shared model, so a move lands the same on
 // the website and on a phone.
 
+import { type EventViewController } from "@/registry/fabricator/shared/hooks/use-event-store"
+import { type CommandView } from "@/registry/fabricator/shared/lib/command-set"
+import { type EventCalendarLabels } from "@/registry/fabricator/shared/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   createEventDraft,
   EVENT_CHIP_WASH,
   type EventCalendarColor,
   type EventCalendarHourCycle,
-  type EventCalendarRange,
-  type EventCalendarSettings,
   type EventCalendarView,
   type EventCalendarWeekday,
   type EventTimes,
   formatEventDay,
   formatEventTime,
   formatEventTimeRange,
+  fromWallParts,
   getEventColorVariables,
   getEventTimes,
   nudgeEvent,
@@ -56,7 +58,7 @@ function getHiddenDays(view: EventCalendarView, showWeekends: boolean) {
 
 /**
  * An event as the engine reads it: instants, the all-day flag and whether it
- * can be picked up. The calendar's own event rides along as `source`; its
+ * can be moved or resized. The calendar's own event rides along as `source`; its
  * RRULE string never reaches the engine, so occurrences come only from the
  * shared model.
  */
@@ -67,27 +69,43 @@ type EngineEvent<TData = unknown> = {
   end: Date
   allDay: boolean
   draggable: boolean
+  startEditable: boolean
+  durationEditable: boolean
   source: CalendarEvent<TData>
 }
 
-type EngineEventOptions = { timeZone?: string; isDraggable: boolean }
+type EngineEventOptions = {
+  /** What the engine calls it; the event's own id when unset. */
+  id?: string
+  timeZone?: string
+  canMove: boolean
+  canResize: boolean
+}
 
 /** The engine's copy of an event, the same object while nothing changed. */
 function getEngineEvent<TData>(
   event: CalendarEvent<TData>,
-  { timeZone, isDraggable }: EngineEventOptions,
+  { id = event.id, timeZone, canMove, canResize }: EngineEventOptions,
   cache: WeakMap<CalendarEvent<TData>, EngineEvent<TData>>
 ): EngineEvent<TData> {
   const cached = cache.get(event)
-  if (cached && cached.draggable === isDraggable) return cached
+  if (
+    cached?.id === id &&
+    cached.startEditable === canMove &&
+    cached.durationEditable === canResize
+  ) {
+    return cached
+  }
   const times = getEventTimes(event, timeZone)
   const engine: EngineEvent<TData> = {
-    id: event.id,
+    id,
     title: event.title,
     start: times.start,
     end: times.end,
     allDay: times.allDay,
-    draggable: isDraggable,
+    draggable: canMove || canResize,
+    startEditable: canMove,
+    durationEditable: canResize,
     source: event,
   }
   cache.set(event, engine)
@@ -123,84 +141,118 @@ function getCreateDraft<TData>(options: {
   return createEventDraft<TData>(options)
 }
 
-const MINUTE = 60_000
-const HOUR = 60 * MINUTE
-
-/**
- * Where Create puts a new event: the next slot from now when now is on
- * screen, nine in the morning of the range's first day otherwise.
- */
-function getNextSlotRange(
-  now: Date,
-  range: EventCalendarRange,
-  {
-    slotMinutes,
-    eventMinutes,
-  }: Pick<EventCalendarSettings, "slotMinutes" | "eventMinutes">
-): EventCalendarRange {
-  const slot = slotMinutes * MINUTE
-  const isInRange = +now >= +range.start && +now < +range.end
-  const base = isInRange ? +now : +range.start + 9 * HOUR
-  const start = new Date(Math.ceil(base / slot) * slot)
-  return { start, end: new Date(+start + eventMinutes * MINUTE) }
+/** The start of a day the engine hands out, whose own clock is the zone's. */
+function fromEngineDay(day: Date, timeZone?: string) {
+  return fromWallParts(
+    {
+      year: day.getFullYear(),
+      month: day.getMonth() + 1,
+      day: day.getDate(),
+      time: "00:00",
+    },
+    timeZone
+  )
 }
 
 // --- Actions -----------------------------------------------------------------
 
 // VoiceOver and TalkBack can't drag, so every drag has an action.
 const EVENT_ACTIONS = {
-  "move-earlier": "Move earlier",
-  "move-later": "Move later",
-  "next-day": "Next day",
-  "previous-day": "Previous day",
-  lengthen: "Lengthen",
-  shorten: "Shorten",
-  delete: "Delete",
-} as const
+  "move-earlier": "moveEarlier",
+  "move-later": "moveLater",
+  "next-day": "nextDay",
+  "previous-day": "previousDay",
+  lengthen: "lengthen",
+  shorten: "shorten",
+} as const satisfies Record<string, keyof EventCalendarLabels>
 
 type EventActionName = keyof typeof EVENT_ACTIONS
 
-type EventAction = { name: EventActionName; label: string }
+/** What a screen reader offers on an event: a drag's step or a command. */
+type EventAction = { name: string; label: string }
 
-const TIMED_ACTIONS: EventActionName[] = [
-  "move-earlier",
-  "move-later",
-  "next-day",
-  "previous-day",
-  "lengthen",
-  "shorten",
-  "delete",
-]
+const TIME_ACTIONS: EventActionName[] = ["move-earlier", "move-later"]
+const DAY_ACTIONS: EventActionName[] = ["next-day", "previous-day"]
+const LENGTH_ACTIONS: EventActionName[] = ["lengthen", "shorten"]
 
-const ALL_DAY_ACTIONS: EventActionName[] = [
-  "next-day",
-  "previous-day",
-  "lengthen",
-  "shorten",
-  "delete",
-]
+/** What keeps a command's name apart from a drag's. */
+const COMMAND_PREFIX = "command:"
+
+/** Each command an event offers, those inside menus under their menu's name. */
+function getCommandActions(
+  views: readonly CommandView[],
+  menu?: string
+): EventAction[] {
+  return views
+    .filter(({ canRun }) => canRun)
+    .flatMap(({ id, items, label }) => {
+      const name = menu ? `${menu}: ${label}` : label
+      return items
+        ? getCommandActions(items, name)
+        : [{ name: `${COMMAND_PREFIX}${id}`, label: name }]
+    })
+}
+
+/** The command an action runs, or nothing for a drag's step. */
+function getActionCommand(name: string) {
+  return name.startsWith(COMMAND_PREFIX)
+    ? name.slice(COMMAND_PREFIX.length)
+    : undefined
+}
 
 function getEventActions({
   isAllDay,
-  canEdit,
+  canMove,
+  canResize,
+  commands = [],
+  labels,
 }: {
   isAllDay: boolean
-  canEdit: boolean
+  canMove: boolean
+  canResize: boolean
+  /** What else the event offers, after the steps. */
+  commands?: readonly CommandView[]
+  labels: Pick<EventCalendarLabels, (typeof EVENT_ACTIONS)[EventActionName]>
 }): EventAction[] {
-  if (!canEdit) return []
-  return (isAllDay ? ALL_DAY_ACTIONS : TIMED_ACTIONS).map((name) => ({
-    name,
-    label: EVENT_ACTIONS[name],
-  }))
+  const steps = [
+    ...(canMove && !isAllDay ? TIME_ACTIONS : []),
+    ...(canMove ? DAY_ACTIONS : []),
+    ...(canResize ? LENGTH_ACTIONS : []),
+  ]
+  return [
+    ...steps.map((name) => ({ name, label: labels[EVENT_ACTIONS[name]] })),
+    ...getCommandActions(commands),
+  ]
 }
 
 function isEventActionName(value: string): value is EventActionName {
   return Object.hasOwn(EVENT_ACTIONS, value)
 }
 
-type EventActionResult<TData> =
-  | { kind: "update"; event: CalendarEvent<TData>; reason: "move" | "resize" }
-  | { kind: "delete" }
+/**
+ * Every command about an event that has a place in a menu or over its
+ * details. A long press picks an event up on a touch screen, so nothing
+ * opens a menu there: the details sheet shows them all.
+ */
+function getEventCommandViews<TData>(
+  calendar: Pick<EventViewController<TData>, "getCommands">,
+  event: CalendarEvent<TData>
+): CommandView[] {
+  const details = { event, source: "button" } as const
+  const views = calendar.getCommands("event-details", details)
+  const known = new Set(["open", ...views.map(({ id }) => id)])
+  return [
+    ...views,
+    ...calendar
+      .getCommands("event-menu", details)
+      .filter(({ id }) => !known.has(id)),
+  ]
+}
+
+type EventActionResult<TData> = {
+  event: CalendarEvent<TData>
+  reason: "move" | "resize"
+}
 
 /** What an action does to the event, through the keyboard's nudges. */
 function applyEventAction<TData>(
@@ -218,7 +270,6 @@ function applyEventAction<TData>(
     days: number,
     resize: boolean
   ): EventActionResult<TData> => ({
-    kind: "update",
     reason: resize ? "resize" : "move",
     event: nudgeEvent(event, { minutes, days, resize }, timeZone, slotMinutes),
   })
@@ -235,8 +286,6 @@ function applyEventAction<TData>(
       return nudge(step.minutes, step.days, true)
     case "shorten":
       return nudge(-step.minutes, -step.days, true)
-    case "delete":
-      return { kind: "delete" }
   }
 }
 
@@ -334,6 +383,7 @@ type FormatOptions = {
   locale?: string
   timeZone?: string
   hourCycle: EventCalendarHourCycle
+  allDayText?: string
 }
 
 function getChipTimeText(
@@ -349,11 +399,11 @@ function getChipTimeText(
 /** "Standup, Wednesday, November 18, 9:30 – 9:45 AM, Team" */
 function getEventAccessibilityLabel(
   event: CalendarEvent,
-  options: FormatOptions & { calendarName?: string }
+  options: FormatOptions & { calendarName?: string; noTitle: string }
 ) {
   const times = getEventTimes(event, options.timeZone)
   return [
-    event.title || "(No title)",
+    event.title || options.noTitle,
     formatEventDay(times.start, options),
     formatEventTimeRange(times, options),
     options.calendarName,
@@ -489,12 +539,14 @@ export {
   getEngineBusinessHours,
   getEngineEvent,
   getEngineMode,
+  fromEngineDay,
+  getActionCommand,
   getEngineTheme,
   ENGINE_THEME_VARIABLES,
   getEventAccessibilityLabel,
   getEventActions,
+  getEventCommandViews,
   getHiddenDays,
-  getNextSlotRange,
   isEventActionName,
   withAlpha,
   type ChipPalette,

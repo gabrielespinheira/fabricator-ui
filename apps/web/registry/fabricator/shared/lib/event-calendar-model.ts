@@ -685,9 +685,13 @@ const timeRanges = new Map<string, string>()
 /** "10:00 – 10:30 AM", or "All day". */
 function formatEventTimeRange(
   times: EventTimes,
-  options: FormatOptions & { hourCycle: EventCalendarHourCycle }
+  options: FormatOptions & {
+    hourCycle: EventCalendarHourCycle
+    /** For an all-day event: "All day" when unset. */
+    allDayText?: string
+  }
 ): string {
-  if (times.allDay) return "All day"
+  if (times.allDay) return options.allDayText ?? "All day"
   const key = `${options.locale} ${options.timeZone} ${options.hourCycle} ${+times.start} ${+times.end}`
   const cached = timeRanges.get(key)
   if (cached !== undefined) return cached
@@ -929,7 +933,7 @@ function createDayFinder(timeZone?: string) {
 }
 
 function groupEventsByDay<TData>(
-  events: CalendarEvent<TData>[],
+  events: readonly CalendarEvent<TData>[],
   range: EventCalendarRange,
   timeZone?: string
 ): EventCalendarDayGroup<TData>[] {

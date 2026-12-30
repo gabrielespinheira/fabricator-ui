@@ -1,0 +1,172 @@
+---
+title: "Event Calendar commands"
+description: "Turn off, change, wrap or add what people can do in a calendar, once for every menu, key and gesture."
+---
+
+Everything a person can do in the calendar is a command: an id, a label, a key, where it's offered and what it does. The event menu, the details, the keyboard, a drag and your own buttons all run the same list, so one change reaches them all. The [Resource Timeline](/docs/advanced/resource-timeline/commands) takes the same commands.
+
+## Changing one
+
+`commands` takes an object by id. `false` turns a command off, an object changes part of it, and an id the calendar doesn't have adds one:
+
+```tsx
+const commands: EventCommands<Visit> = {
+  duplicate: false,
+  // The clinic's own page in place of our form.
+  edit: { run: ({ event }) => openVisit(event.id) },
+  // Ask first, then do what the calendar would have done.
+  delete: {
+    label: "Cancel visit",
+    run: async ({ event, runDefault }) => {
+      if (await askWhy(event)) runDefault()
+    },
+  },
+  arrive: {
+    label: "Mark as arrived",
+    icon: <CheckIcon />,
+    shortcut: "i",
+    surfaces: ["event-menu", "event-details"],
+    run: ({ event }) => checkIn(event.id),
+  },
+}
+
+<EventCalendar commands={commands} />
+```
+
+Off means off everywhere. Without `delete` the menu and the details lose it and the Delete key does nothing; without `resize` events have no edges to pull; without `create` a press on free time does nothing.
+
+A function gets the whole list, to reorder or regroup it:
+
+```tsx
+<EventCalendar
+  commands={(defaults) => [
+    ...defaults.filter(({ id }) => id !== "duplicate"),
+    defaults.find(({ id }) => id === "duplicate")!,
+  ]}
+/>
+```
+
+An inline object is fine: the calendar redraws its events only when what a command shows changes.
+
+## Rules that look at the event
+
+`isShown` hides a command and `canRun` greys it out. On a gesture, `canRun` decides whether it starts at all:
+
+```tsx
+const commands: EventCommands<Visit> = {
+  move: { canRun: ({ event }) => !event.data?.isPaid },
+  resize: { canRun: ({ event }) => !event.data?.isPaid },
+  delete: { isShown: ({ event }) => event.data?.ownerId === me },
+}
+```
+
+`editable: false` on an event or its calendar still turns off everything that would change it, before your rules run. Check them on the server too.
+
+## What a gesture would do
+
+`create`, `place`, `move`, `resize` and an Option-drag's `duplicate` get the event as it would be saved, as `next`. Save it as it is, change it, or leave it:
+
+```tsx
+const commands: EventCommands = {
+  move: {
+    run: ({ next, runDefault }) =>
+      // Visits start on the hour.
+      runDefault({ next: { ...next, start: toHour(next.start) } }),
+  },
+}
+```
+
+If your `run` never calls `runDefault` or saves the event, it goes back to where it was.
+
+## The commands
+
+| Id                                                                | Key                     | Where                              | By default                                                 |
+| ----------------------------------------------------------------- | ----------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| `create`                                                          | `c`                     | Create, a press, a drag            | The short form from the grid, the full one from the button |
+| `place`                                                           | -                       | `EventDragSource`, `placeItem`     | Creates the event from what was dropped                    |
+| `open`                                                            | Enter                   | A press, the menu                  | The details                                                |
+| `edit`                                                            | `e`                     | The menu, the details              | The full form                                              |
+| `duplicate`                                                       | -                       | The menu, the details, Option-drag | A copy                                                     |
+| `delete`                                                          | Delete, Backspace       | The menu, the details              | Deletes, and asks which of a series                        |
+| `pick-up`                                                         | Space                   | The keyboard                       | The arrows move the event until Enter or Escape            |
+| `move`, `resize`                                                  | -                       | A drag, the keyboard               | Saves the new time, and asks which of a series             |
+| `undo`, `redo`                                                    | ⌘Z, ⌘⇧Z                 | The keyboard, a message            | The last change                                            |
+| `today`, `next`, `previous`                                       | `t`, `j` `n`, `k` `p`   | The header                         | Moves the period                                           |
+| `view-day`, `view-days`, `view-week`, `view-month`, `view-agenda` | `d`, `4`, `w`, `m`, `a` | The view select                    | Those in `views`                                           |
+| `zoom-in`, `zoom-out`                                             | `+`, `-`                | The keyboard                       | Resource Timeline only                                     |
+| `help`                                                            | `?`                     | The keyboard                       | The list of keys                                           |
+
+## Fields
+
+| Field                           | Description                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`                         | Text, or a function of the context                                                                                                               |
+| `description`                   | What the list of keys says; the label when unset                                                                                                 |
+| `icon`                          | Beside the label                                                                                                                                 |
+| `shortcut`                      | `"i"`, `"mod+shift+d"`, or several; `mod` is ⌘ on Apple devices and Ctrl elsewhere. Two commands on one key throw while you develop, naming both |
+| `surfaces`                      | `event-menu`, `event-details`, or a name of your own                                                                                             |
+| `group`                         | Commands of one group sit together, with a line around them                                                                                      |
+| `variant`                       | `"destructive"` for the destructive colour                                                                                                       |
+| `target`                        | `"view"` for a command of yours that isn't about an event, such as Print                                                                         |
+| `isShown`, `canRun`, `isActive` | Offered, working and on, from the context                                                                                                        |
+| `items`                         | A menu of further commands in place of one action                                                                                                |
+| `run`                           | What it does, with `runDefault` for what the calendar would have done                                                                            |
+
+Each function gets the context:
+
+| Field             | Description                                                                   |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `calendar`        | The controller, with the state and everything it can do                       |
+| `event`, `events` | The event it's about, and every event it would change                         |
+| `next`            | The event as it would be saved                                                |
+| `item`            | What was dropped in, for `place`                                              |
+| `source`          | `"pointer"`, `"key"`, `"menu"`, `"button"` or `"code"`                        |
+| `surface`         | Where it was pressed: `event-menu`, `event-details` or `grid`                 |
+| `resourceId`      | The row it was on, in a Resource Timeline                                     |
+| `revert`          | Puts back what a drag already drew. The calendar calls it when you don't save |
+
+## A menu you already have
+
+When the record behind an event has a menu elsewhere in the app, `renderEventMenu` opens that one on a right-click:
+
+```tsx
+<EventCalendar
+  events={events}
+  renderEventMenu={(event) => (
+    <ContextMenuContent>
+      <CardMenuItems id={event.id} />
+    </ContextMenuContent>
+  )}
+/>
+```
+
+To keep the calendar's commands and add a few items of another kind, return `<EventCalendarEventMenu event={event}>` with yours inside. Return nothing and no menu opens.
+
+## Your own buttons
+
+`runCommand` runs one from anywhere, and returns `false` when it's off or can't run now:
+
+```tsx
+<Button onClick={() => calendar.runCommand("create", { source: "button" })}>
+  New visit
+</Button>
+```
+
+`useCommands` lists the ones for a surface, for a menu or a bar of yours inside the calendar. Each has its `label`, `icon`, `shortcut` and `canRun`, ready to draw:
+
+```tsx
+function VisitBar({ event }: { event: CalendarEvent<Visit> }) {
+  const calendar = useEventCalendarContext<Visit>()
+  return useCommands("visit-bar", event).map(({ id, label, canRun }) => (
+    <Button
+      key={id}
+      disabled={!canRun}
+      onClick={() => calendar.runCommand(id, { event, source: "button" })}
+    >
+      {label}
+    </Button>
+  ))
+}
+```
+
+On React Native an event has no context menu, because a long press picks it up. Its commands are in the details sheet, and a screen reader offers them as actions.

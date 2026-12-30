@@ -17,6 +17,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated"
 
+import { createItemDraft } from "@/registry/fabricator/shared/hooks/use-event-store"
 import { type ResourceTimelineController } from "@/registry/fabricator/shared/hooks/use-resource-timeline"
 import {
   type CalendarEvent,
@@ -29,14 +30,16 @@ import {
   findRowAt,
   getDragResult,
   getSlotDraft,
+  getSlotPlace,
   type TimelineDrag,
 } from "@/registry/fabricator/shared/lib/resource-timeline-model"
 import {
+  getAxisOffset,
   getAxisSpan,
   getSnapUnits,
 } from "@/registry/fabricator/shared/lib/timeline-axis-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
-import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-panels"
+import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-context"
 import {
   ResourceTimelineEvent,
   type TimelineBarFormat,
@@ -155,10 +158,14 @@ function useTimelineDrag<TData, TResource>(
       const { timeline } = latest.current
       const row = timeline.rows[rowIndex]
       if (
-        !timeline.isEditable ||
         !row ||
         row.kind === "group" ||
-        row.resource?.editable === false
+        row.resource?.editable === false ||
+        !timeline.canRunCommand("create", {
+          resourceId: row.kind === "resource" ? row.key : null,
+          source: "pointer",
+          surface: "grid",
+        })
       )
         return undefined
       return {
@@ -181,6 +188,58 @@ function useTimelineDrag<TData, TResource>(
       latest.current.timeline.refuse(reason)
     }
 
+    const getDetails = (next: CalendarEvent<TData>) =>
+      ({
+        next,
+        resourceId: next.resourceIds?.[0] ?? null,
+        source: "pointer",
+        surface: "grid",
+      }) as const
+
+    /** Puts what's in the hand on the row and the time under a tap. */
+    const placeAt = (x: number, y: number) => {
+      const { timeline, geometry, feedback } = latest.current
+      const { axis, grabbed, rows, settings } = timeline
+      const row = rows[findRowAt(geometry.offsets, y)]
+      if (!grabbed || !row || row.kind === "group") return
+      const { event, item } = grabbed
+      const { slotMinutes } = settings
+      const offset = x / geometry.slot
+      const resourceId = row.kind === "resource" ? row.key : null
+      const next = item
+        ? createItemDraft(item, {
+            ...getSlotPlace({ axis, item, offset, slotMinutes }),
+            resourceId,
+            calendar: timeline,
+          })
+        : getDragResult({
+            axis,
+            drag: {
+              kind: "move",
+              event,
+              resourceId: grabbed.from ?? null,
+              grab: getAxisOffset(
+                axis,
+                +getEventTimes(event, timeline.timeZone).start
+              ),
+            },
+            offset,
+            resourceId,
+            snapMinutes: slotMinutes,
+          })
+      const conflict = timeline.getConflict(next, item ? undefined : event)
+      // Refused, it stays in the hand, to be put somewhere that takes it.
+      if (conflict) {
+        refuse(conflict)
+        return
+      }
+      feedback("drop")
+      if (item) timeline.runCommand("place", { ...getDetails(next), item })
+      else if (next !== event)
+        timeline.runCommand("move", { ...getDetails(next), event })
+      timeline.cancelGrab()
+    }
+
     const createAt = (
       x: number,
       y: number,
@@ -201,12 +260,22 @@ function useTimelineDrag<TData, TResource>(
         return
       }
       onAnchor(anchor)
-      timeline.startCreate(draft)
+      timeline.runCommand("create", getDetails(draft))
+    }
+
+    const tapAt = (x: number, y: number, anchor: EventPanelAnchor) => {
+      if (latest.current.timeline.grabbed) placeAt(x, y)
+      else createAt(x, y, anchor)
     }
 
     const pickUp = (x: number, y: number) => {
       const { timeline, geometry, onLift, feedback } = latest.current
-      if (isHeld.current || timeline.panel !== undefined) return
+      if (
+        isHeld.current ||
+        timeline.panel !== undefined ||
+        timeline.grabbed !== undefined
+      )
+        return
       const { slot, lane, padding, offsets } = geometry
       const rowIndex = findRowAt(offsets, y)
       const row = timeline.rows[rowIndex]
@@ -230,24 +299,41 @@ function useTimelineDrag<TData, TResource>(
       }
       if (item) {
         const { event } = item
-        if (
-          row.resource?.editable === false ||
-          timeline.pendingIds.has(event.id) ||
-          !timeline.canEdit(event)
-        ) {
+        const details = {
+          event,
+          resourceId: base.resourceId,
+          source: "pointer",
+          surface: "grid",
+        } as const
+        const isOpen =
+          row.resource?.editable !== false && !timeline.pendingIds.has(event.id)
+        const canMove = isOpen && timeline.canRunCommand("move", details)
+        const canResize = isOpen && timeline.canRunCommand("resize", details)
+        const { left, width } = getBarBox(item, { slot, lane })
+        // One that only changes its length takes a hold anywhere: its nearest
+        // end follows the finger.
+        const edge = !canResize
+          ? 0
+          : !canMove
+            ? width / 2
+            : width >= RESIZE_WIDTH
+              ? RESIZE_EDGE
+              : 0
+        const kind =
+          !item.startsBefore && x < left + edge
+            ? "resize-start"
+            : !item.endsAfter && x > left + width - edge
+              ? "resize-end"
+              : canMove
+                ? "move"
+                : undefined
+        if (!kind) {
           feedback("deny")
           return
         }
-        const { left, width } = getBarBox(item, { slot, lane })
-        const canResize = width >= RESIZE_WIDTH
         drag.current = {
           ...base,
-          kind:
-            canResize && !item.startsBefore && x < left + RESIZE_EDGE
-              ? "resize-start"
-              : canResize && !item.endsAfter && x > left + width - RESIZE_EDGE
-                ? "resize-end"
-                : "move",
+          kind,
           event,
           next: event,
           lane: item.lane,
@@ -320,7 +406,7 @@ function useTimelineDrag<TData, TResource>(
       const span = getAxisSpan(axis, +times.start, +times.end)
       if (!span) return
       previewRef.current?.show({
-        event: next.title ? next : { ...next, title: "New event" },
+        event: next.title ? next : { ...next, title: timeline.labels.newEvent },
         color: timeline.getColor(next, row?.resource),
         from: span.from,
         to: span.to,
@@ -360,7 +446,7 @@ function useTimelineDrag<TData, TResource>(
         release()
         feedback("drop")
         onAnchor(anchor)
-        timeline.startCreate(next)
+        timeline.runCommand("create", getDetails(next))
         return
       }
       if (next === event) {
@@ -368,20 +454,23 @@ function useTimelineDrag<TData, TResource>(
         return
       }
       feedback("drop")
+      // It waits where it was dropped until the change draws it there, or
+      // until the command turns out to have done something else.
       isHeld.current = true
-      timeline.updateEvent(event, next, {
-        reason: kind === "move" ? "move" : "resize",
-        onCancel: release,
+      timeline.runCommand(kind === "move" ? "move" : "resize", {
+        ...getDetails(next),
+        event,
+        revert: release,
       })
     }
 
-    return { createAt, finish, pickUp, track }
+    return { finish, pickUp, tapAt, track }
   })
   React.useEffect(() => () => clearTimeout(drag.current?.expandTimer), [])
 
   // --- UI thread ------------------------------------------------------------
 
-  const { createAt, finish, pickUp, track } = handlers
+  const { finish, pickUp, tapAt, track } = handlers
   const startX = useSharedValue(0)
   const startY = useSharedValue(0)
   const fingerX = useSharedValue(0)
@@ -478,7 +567,7 @@ function useTimelineDrag<TData, TResource>(
       runOnJS(finish)(isDropped, event.absoluteX, event.absoluteY)
     })
 
-  return { createAt, gesture }
+  return { gesture, tapAt }
 }
 
 /** The copy under the finger. It alone renders while a drag moves. */

@@ -3,14 +3,23 @@
 // onEventChange={(change) => setEvents(change.apply)} />` draws the header,
 // the grid and every panel. The controller, the model and the props are the
 // website's; tap free time to create, hold an event to move it between rows
-// or drag its end, and pinch to zoom. It shares its events and panels with
-// the Event Calendar: give both one `useEventStore`.
+// or drag its end, and pinch to zoom. `commands` changes what people can do
+// and `labels` what it says; `ResourceTimelineRoot` is the same timeline with
+// no piece in it. It shares its events and panels with the Event Calendar:
+// give both one `useEventStore`.
 import * as React from "react"
 import { cn } from "cn"
-import { AccessibilityInfo, type LayoutChangeEvent, View } from "react-native"
+import { type LayoutChangeEvent, View } from "react-native"
 
 import {
+  type EventCommand,
+  type EventCommandContext,
+  type EventCommands,
+  type EventDragItem,
+} from "@/registry/fabricator/shared/hooks/use-event-commands"
+import {
   type EventCalendarChangeEvent,
+  type EventNotice,
   type EventStore,
   useEventStore,
 } from "@/registry/fabricator/shared/hooks/use-event-store"
@@ -22,10 +31,20 @@ import {
   type UseResourceTimelineOptions,
 } from "@/registry/fabricator/shared/hooks/use-resource-timeline"
 import {
+  EVENT_CALENDAR_LABELS,
+  RESOURCE_TIMELINE_LABELS,
+  type ResourceTimelineLabels,
+} from "@/registry/fabricator/shared/lib/event-calendar-labels"
+import {
   type CalendarEvent,
   type CalendarSource,
   type EventCalendarColor,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
+import {
+  LocaleProvider,
+  translate,
+  useLabels,
+} from "@/registry/fabricator/shared/lib/locale"
 import {
   type ResourceTimelineRow,
   type TimelineResource,
@@ -55,13 +74,19 @@ import {
   useEventPanelsUi,
 } from "@/registry/native/ui/event-calendar-panels"
 import {
+  EventDragSource,
+  type EventDragSourceProps,
+} from "@/registry/native/ui/event-drag-source"
+import {
   ResourceTimelineEvent,
   type ResourceTimelineRenderEventProps,
 } from "@/registry/native/ui/resource-timeline-event"
-import { ResourceTimelineGrid } from "@/registry/native/ui/resource-timeline-grid"
+import {
+  ResourceTimelineGrid,
+  type ResourceTimelineTickProps,
+} from "@/registry/native/ui/resource-timeline-grid"
 import { ResourceTimelineSkeleton } from "@/registry/native/ui/resource-timeline-row"
 import { Text } from "@/registry/native/ui/text"
-import { toast } from "@/registry/native/ui/toast"
 
 // --- Context -----------------------------------------------------------------
 
@@ -71,6 +96,7 @@ type ResourceTimelineUi<TData, TResource> = {
   renderEvent?: (
     props: ResourceTimelineRenderEventProps<TData>
   ) => React.ReactNode
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
 }
 
 const ResourceTimelineContext = React.createContext<ResourceTimelineUi<
@@ -117,6 +143,8 @@ type ResourceTimelineOwnProps<TData, TResource> = {
   renderEvent?: (
     props: ResourceTimelineRenderEventProps<TData>
   ) => React.ReactNode
+  /** Replaces what a slot of the time header shows. */
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
   /** Optional feedback below the selected slot in quick create. */
   renderDraftNotice?: (event: CalendarEvent<TData>) => React.ReactNode
   /** Keyboard shortcuts; a hardware keyboard reaches no view on native yet. */
@@ -142,7 +170,29 @@ const SIZE_DENSITY: Record<"sm" | "lg", Density> = {
 /** Below this width the timeline takes a phone's layout. */
 const COMPACT_WIDTH = 640
 
-function ResourceTimeline<TData = unknown, TResource = unknown>(
+/** The whole timeline. Children take the header's and the grid's place. */
+function ResourceTimeline<TData = unknown, TResource = unknown>({
+  children,
+  ...props
+}: ResourceTimelineProps<TData, TResource>) {
+  return (
+    <ResourceTimelineRoot {...props}>
+      {children ?? (
+        <>
+          <ResourceTimelineHeader />
+          <ResourceTimelineContent />
+        </>
+      )}
+      <EventPanels />
+    </ResourceTimelineRoot>
+  )
+}
+
+/**
+ * The timeline's frame and behavior, with nothing drawn in it: place the
+ * pieces you want, or your own.
+ */
+function ResourceTimelineRoot<TData = unknown, TResource = unknown>(
   props: ResourceTimelineProps<TData, TResource>
 ) {
   if (props.timeline) {
@@ -160,6 +210,12 @@ function ResourceTimelineWithController<TData, TResource>({
   onEventChange,
   onEventOpen,
   onRangeChange,
+  onNotice,
+  panel,
+  onPanelChange,
+  selectedIds,
+  commands,
+  labels,
   calendars,
   columns,
   groupBy,
@@ -202,6 +258,12 @@ function ResourceTimelineWithController<TData, TResource>({
     onEventChange,
     onEventOpen,
     onRangeChange,
+    onNotice,
+    panel,
+    onPanelChange,
+    selectedIds,
+    commands,
+    labels,
     calendars,
     columns,
     groupBy,
@@ -242,6 +304,7 @@ function ResourceTimelineFrame<TData, TResource>({
   variant = "card",
   size = "default",
   renderEvent,
+  renderTimeLabel,
   renderDraftNotice,
   shortcuts: _shortcuts,
   className,
@@ -253,20 +316,19 @@ function ResourceTimelineFrame<TData, TResource>({
     timeline: ResourceTimelineController<TData, TResource>
   }) {
   const panels = useEventPanelsUi<TData>(timeline)
-  const { refusal, setCompact } = timeline
-
-  // A refused change says why, once.
-  const refusedId = React.useRef(refusal?.id)
-  React.useEffect(() => {
-    if (!refusal || refusedId.current === refusal.id) return
-    refusedId.current = refusal.id
-    toast.add({ title: refusal.reason, type: "error" })
-    AccessibilityInfo.announceForAccessibility(refusal.reason)
-  }, [refusal])
+  const { labels, setCompact } = timeline
 
   const ui = React.useMemo<ResourceTimelineUi<TData, TResource>>(
-    () => ({ timeline, variant, renderEvent }),
-    [renderEvent, timeline, variant]
+    () => ({ timeline, variant, renderEvent, renderTimeLabel }),
+    [renderEvent, renderTimeLabel, timeline, variant]
+  )
+  // The words of this timeline reach every part in it, an app's own included.
+  const words = React.useMemo(
+    () => [
+      translate(EVENT_CALENDAR_LABELS, labels),
+      translate(RESOURCE_TIMELINE_LABELS, labels),
+    ],
+    [labels]
   )
   const formResources = React.useMemo(
     () =>
@@ -279,41 +341,37 @@ function ResourceTimelineFrame<TData, TResource>({
   )
 
   const frame = (
-    <EventPanelsProvider
-      ui={panels}
-      renderDraftNotice={renderDraftNotice}
-      resources={formResources}
-      resourceLabel={timeline.resourceLabel}
-      getConflict={timeline.getConflict}
-    >
-      <ResourceTimelineContext
-        value={ui as ResourceTimelineUi<unknown, unknown>}
+    <LocaleProvider locale={timeline.locale} labels={words}>
+      <EventPanelsProvider
+        ui={panels}
+        renderDraftNotice={renderDraftNotice}
+        resources={formResources}
+        resourceLabel={timeline.resourceLabel}
+        getConflict={timeline.getConflict}
       >
-        <View
-          data-slot="resource-timeline"
-          data-variant={variant}
-          data-view={timeline.view}
-          data-compact={timeline.isCompact}
-          className={cn(
-            "cn-event-calendar cn-resource-timeline flex-col",
-            className
-          )}
-          onLayout={(event: LayoutChangeEvent) => {
-            setCompact(event.nativeEvent.layout.width < COMPACT_WIDTH)
-            onLayout?.(event)
-          }}
-          {...props}
+        <ResourceTimelineContext
+          value={ui as ResourceTimelineUi<unknown, unknown>}
         >
-          {children ?? (
-            <>
-              <ResourceTimelineHeader />
-              <ResourceTimelineContent />
-            </>
-          )}
-          <EventPanels />
-        </View>
-      </ResourceTimelineContext>
-    </EventPanelsProvider>
+          <View
+            data-slot="resource-timeline"
+            data-variant={variant}
+            data-view={timeline.view}
+            data-compact={timeline.isCompact}
+            className={cn(
+              "cn-event-calendar cn-resource-timeline flex-col",
+              className
+            )}
+            onLayout={(event: LayoutChangeEvent) => {
+              setCompact(event.nativeEvent.layout.width < COMPACT_WIDTH)
+              onLayout?.(event)
+            }}
+            {...props}
+          >
+            {children}
+          </View>
+        </ResourceTimelineContext>
+      </EventPanelsProvider>
+    </LocaleProvider>
   )
   if (size === "default") return frame
   return <DensityProvider density={SIZE_DENSITY[size]}>{frame}</DensityProvider>
@@ -433,15 +491,32 @@ function ResourceTimelineHeader({
 
 // --- Content -----------------------------------------------------------------
 
+type ResourceTimelineContentProps = React.ComponentProps<typeof View> & {
+  /** Shown over the grid while events load, in place of the line on top. */
+  loading?: React.ReactNode
+  /** Shown while the resources themselves load, in place of the skeleton. */
+  loadingResources?: React.ReactNode
+  /** Shown when events can't load, in place of the message and its button. */
+  error?: React.ReactNode
+  /** Shown when there are no resources. */
+  empty?: React.ReactNode
+}
+
+/** The rows and their time. Children draw over them. */
 function ResourceTimelineContent({
   className,
+  children,
+  loading = <ResourceTimelineLoading />,
+  loadingResources,
+  error = <ResourceTimelineLoadError />,
+  empty = <ResourceTimelineEmpty />,
   ...props
-}: React.ComponentProps<typeof View>) {
+}: ResourceTimelineContentProps) {
   const context = React.use(ResourceTimelineContext)
   const { setAnchor } = useEventPanels("ResourceTimelineContent")
   if (!context)
     throw new ResourceTimelineContextError("ResourceTimelineContent")
-  const { timeline, renderEvent, variant } = context
+  const { timeline, variant, ...ui } = context
   return (
     <View
       data-slot="resource-timeline-content"
@@ -453,43 +528,78 @@ function ResourceTimelineContent({
       )}
       {...props}
     >
-      {timeline.isLoading ? (
-        <View
-          aria-hidden
-          className="cn-event-calendar-loading absolute inset-x-0 top-0 z-10"
-        />
-      ) : null}
-      {timeline.hasLoadError ? (
-        <View
-          role="alert"
-          className="cn-event-calendar-error flex-row items-center"
-        >
-          <Text className="cn-event-calendar-error-text min-w-0 flex-1">
-            Some events couldn&apos;t load.
-          </Text>
-          <Button variant="outline" size="sm" onPress={() => timeline.retry()}>
-            Try again
-          </Button>
-        </View>
-      ) : null}
+      {timeline.isLoading ? loading : null}
+      {timeline.hasLoadError ? error : null}
       {timeline.isLoadingResources ? (
-        <ResourceTimelineSkeleton
-          tiers={
-            getHeaderGroups(timeline.axis, timeline.settings.showWeekNumbers)
-              .length > 0
-              ? 2
-              : 1
-          }
-        />
+        (loadingResources ?? (
+          <ResourceTimelineSkeleton
+            tiers={
+              getHeaderGroups(timeline.axis, timeline.settings.showWeekNumbers)
+                .length > 0
+                ? 2
+                : 1
+            }
+          />
+        ))
       ) : timeline.rows.length === 0 ? (
-        <ResourceTimelineEmpty />
+        empty
       ) : (
         <ResourceTimelineGrid
           timeline={timeline}
           variant={variant}
-          renderEvent={renderEvent}
+          {...ui}
           onAnchor={setAnchor}
         />
+      )}
+      {children}
+    </View>
+  )
+}
+
+/** The line that moves over the grid while events load. */
+function ResourceTimelineLoading({
+  className,
+  ...props
+}: React.ComponentProps<typeof View>) {
+  return (
+    <View
+      aria-hidden
+      data-slot="resource-timeline-loading"
+      className={cn(
+        "cn-event-calendar-loading absolute inset-x-0 top-0 z-10",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** Says that events couldn't load, with a button that tries again. */
+function ResourceTimelineLoadError({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof View>) {
+  const { labels, retry } = useTimelinePart<unknown, unknown>(
+    "ResourceTimelineLoadError",
+    undefined
+  )
+  return (
+    <View
+      role="alert"
+      data-slot="resource-timeline-load-error"
+      className={cn("cn-event-calendar-error flex-row items-center", className)}
+      {...props}
+    >
+      {children ?? (
+        <>
+          <Text className="cn-event-calendar-error-text min-w-0 flex-1">
+            {labels.loadFailed}
+          </Text>
+          <Button variant="outline" size="sm" onPress={() => retry()}>
+            {labels.tryAgain}
+          </Button>
+        </>
       )}
     </View>
   )
@@ -501,7 +611,8 @@ function ResourceTimelineEmpty({
   ...props
 }: React.ComponentProps<typeof View>) {
   const context = React.use(ResourceTimelineContext)
-  const label = context?.timeline.resourceLabel.toLowerCase() ?? "resource"
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
+  const { resource } = useLabels(EVENT_CALENDAR_LABELS)
   return (
     <Empty
       data-slot="resource-timeline-empty"
@@ -510,9 +621,9 @@ function ResourceTimelineEmpty({
     >
       {children ?? (
         <EmptyHeader>
-          <EmptyTitle>Nothing to schedule</EmptyTitle>
+          <EmptyTitle>{labels.nothingToSchedule}</EmptyTitle>
           <EmptyDescription>
-            {`Add a ${label} and its row appears here.`}
+            {labels.addResource(context?.timeline.resourceLabel ?? resource)}
           </EmptyDescription>
         </EmptyHeader>
       )}
@@ -520,31 +631,77 @@ function ResourceTimelineEmpty({
   )
 }
 
+/** The controller of the timeline around a part of yours. */
+function useResourceTimelineContext<TData = unknown, TResource = unknown>() {
+  return useTimelinePart<TData, TResource>(
+    "useResourceTimelineContext",
+    undefined
+  )
+}
+
+// The panels and the form are the Event Calendar's, and a timeline of your own
+// needs them too.
 export {
+  EventCalendarDetails,
+  EventCalendarEventActions,
+  EventCalendarEventDetails,
+  EventCalendarEventForm,
+  EventCalendarFormDialog,
+  EventCalendarMessages,
+  EventCalendarQuickCreate,
+  EventCalendarScopeDialog,
+  EventFormActions,
+  EventFormCalendar,
+  EventFormDescription,
+  EventFormLocation,
+  EventFormRepeat,
+  EventFormResource,
+  EventFormSummary,
+  EventFormTimes,
+  EventFormTitle,
+  useCommands,
+  useEventForm,
+} from "@/registry/native/ui/event-calendar-panels"
+export {
+  EVENT_CALENDAR_LABELS,
+  EventDragSource,
+  RESOURCE_TIMELINE_LABELS,
   ResourceTimeline,
   ResourceTimelineContent,
   ResourceTimelineCreateButton,
   ResourceTimelineEmpty,
   ResourceTimelineEvent,
   ResourceTimelineHeader,
+  ResourceTimelineLoadError,
+  ResourceTimelineLoading,
   ResourceTimelineNavigation,
+  ResourceTimelineRoot,
   ResourceTimelineSettings,
   ResourceTimelineTitle,
   ResourceTimelineToday,
   ResourceTimelineViewSelect,
   useEventStore,
   useResourceTimeline,
+  useResourceTimelineContext,
   type CalendarEvent,
   type CalendarSource,
   type EventCalendarChangeEvent,
   type EventCalendarColor,
+  type EventCommand,
+  type EventCommandContext,
+  type EventCommands,
+  type EventDragItem,
+  type EventDragSourceProps,
+  type EventNotice,
   type EventStore,
   type ResourceTimelineColumn,
   type ResourceTimelineController,
   type ResourceTimelineDropDetails,
+  type ResourceTimelineLabels,
   type ResourceTimelineProps,
   type ResourceTimelineRenderEventProps,
   type ResourceTimelineRow,
+  type ResourceTimelineTickProps,
   type TimelineResource,
   type TimelineView,
 }

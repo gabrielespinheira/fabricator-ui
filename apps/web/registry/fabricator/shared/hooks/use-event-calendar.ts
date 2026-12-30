@@ -8,12 +8,22 @@
 import * as React from "react"
 
 import {
+  createNextDraft,
+  type EventCommands,
+  type EventDragItem,
+  useEventCommands,
+} from "@/registry/bases/__base__/hooks/use-event-commands"
+import {
+  createItemDraft,
   type EventCalendarChangeEvent,
   type EventCalendarNotice,
   type EventCalendarPanel,
   type EventCalendarScopePrompt,
+  type EventEditingOptions,
+  type EventNotice,
   type EventStore,
   getLocaleSettings,
+  type SaveResult,
   useControllable,
   useEventEditing,
   useEventSettings,
@@ -22,6 +32,10 @@ import {
   useLatest,
   useStoreEvents,
 } from "@/registry/bases/__base__/hooks/use-event-store"
+import {
+  EVENT_CALENDAR_LABELS,
+  type EventCalendarLabels,
+} from "@/registry/bases/__base__/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   type EventCalendarBusinessHours,
@@ -38,42 +52,49 @@ import {
   resolveBusinessHours,
   shiftViewDate,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { useLabels, useLocale } from "@/registry/bases/__base__/lib/locale"
 
-type UseEventCalendarOptions<TData = unknown> = UseEventStoreOptions<TData> & {
-  /**
-   * Events shared with another view, from `useEventStore`. It replaces the
-   * list, loader, calendars, change handler and time zone given here.
-   */
-  store?: EventStore<TData>
-  /** Return `false` to handle opening an event yourself. */
-  onEventOpen?: (event: CalendarEvent<TData>) => boolean | void
-  onRangeChange?: (details: {
-    start: Date
-    end: Date
-    view: EventCalendarView
-  }) => void
-  view?: EventCalendarView
-  defaultView?: EventCalendarView
-  onViewChange?: (view: EventCalendarView) => void
-  views?: EventCalendarView[]
-  /** Columns in the N-day view: 4, or 3 on a narrow calendar. */
-  days?: number
-  date?: Date
-  defaultDate?: Date
-  onDateChange?: (date: Date) => void
-  settings?: Partial<EventCalendarSettings>
-  defaultSettings?: Partial<EventCalendarSettings>
-  onSettingsChange?: (settings: EventCalendarSettings) => void
-  /** A BCP 47 tag; "en-US" when unset, so server and client agree. */
-  locale?: string
-  /** Shades time outside working hours: `true` for Monday to Friday, 9 to 5. */
-  businessHours?: EventCalendarBusinessHours | boolean
-  /**
-   * Day, N days and Week scroll sideways by day, and start on whichever day
-   * the scroll stops at. On by default.
-   */
-  continuous?: boolean
-}
+type UseEventCalendarOptions<TData = unknown> = UseEventStoreOptions<TData> &
+  EventEditingOptions<TData> & {
+    /**
+     * Events shared with another view, from `useEventStore`. It replaces the
+     * list, loader, calendars, change handler and time zone given here.
+     */
+    store?: EventStore<TData>
+    /**
+     * What people can do. By id: `false` turns a command off, an object changes
+     * part of it, and a new id adds one. A function gets the whole list.
+     */
+    commands?: EventCommands<TData>
+    /** Return `false` to handle opening an event yourself. */
+    onEventOpen?: (event: CalendarEvent<TData>) => boolean | void
+    onRangeChange?: (details: {
+      start: Date
+      end: Date
+      view: EventCalendarView
+    }) => void
+    view?: EventCalendarView
+    defaultView?: EventCalendarView
+    onViewChange?: (view: EventCalendarView) => void
+    views?: EventCalendarView[]
+    /** Columns in the N-day view: 4, or 3 on a narrow calendar. */
+    days?: number
+    date?: Date
+    defaultDate?: Date
+    onDateChange?: (date: Date) => void
+    settings?: Partial<EventCalendarSettings>
+    defaultSettings?: Partial<EventCalendarSettings>
+    onSettingsChange?: (settings: EventCalendarSettings) => void
+    /** A BCP 47 tag; the root's when unset, or "en-US". */
+    locale?: string
+    /** Shades time outside working hours: `true` for Monday to Friday, 9 to 5. */
+    businessHours?: EventCalendarBusinessHours | boolean
+    /**
+     * Day, N days and Week scroll sideways by day, and start on whichever day
+     * the scroll stops at. On by default.
+     */
+    continuous?: boolean
+  }
 
 const ALL_VIEWS: EventCalendarView[] = [
   "day",
@@ -83,15 +104,21 @@ const ALL_VIEWS: EventCalendarView[] = [
   "agenda",
 ]
 
+/** The view a calendar starts in: days when it's narrow, or the week. */
+function getFirstView(
+  views: readonly EventCalendarView[],
+  isCompact: boolean
+): EventCalendarView {
+  const wanted: EventCalendarView[] = isCompact ? ["days", "day"] : ["week"]
+  return wanted.find((view) => views.includes(view)) ?? views[0] ?? "week"
+}
+
 function useEventCalendar<TData = unknown>(
   options: UseEventCalendarOptions<TData> = {}
 ) {
-  const {
-    onEventOpen,
-    onRangeChange,
-    views = ALL_VIEWS,
-    locale = "en-US",
-  } = options
+  const { onEventOpen, onRangeChange, views = ALL_VIEWS } = options
+  const locale = useLocale(options.locale)
+  const labels = useLabels(EVENT_CALENDAR_LABELS, options.labels)
   const ownStore = useEventStore<TData>(options.store ? undefined : options)
   const store = options.store ?? ownStore
   const { timeZone } = store
@@ -118,11 +145,7 @@ function useEventCalendar<TData = unknown>(
     options.defaultView ?? "week",
     options.onViewChange
   )
-  const view: EventCalendarView = hasChosenView
-    ? chosenView
-    : isCompact
-      ? "days"
-      : "week"
+  const view = hasChosenView ? chosenView : getFirstView(views, isCompact)
   const setView = React.useCallback(
     (next: EventCalendarView) => {
       setChosenView(true)
@@ -250,9 +273,23 @@ function useEventCalendar<TData = unknown>(
     range,
     eventRange,
   })
-  const editing = useEventEditing(store, onEventOpen)
+  const editing = useEventEditing(store, onEventOpen, options)
+  const { setGrabbed } = editing
 
-  return {
+  /** Picks up something from outside, to place with keys or a tap. */
+  const placeItem = (item: EventDragItem<TData>) => {
+    if (!store.isEditable) return
+    const { start } = createNextDraft(controller)
+    const event = createItemDraft(item, {
+      start: new Date(start),
+      // A month and an agenda have no hours to land on.
+      allDay: item.allDay ?? (!isTimeGridView(view) && !item.minutes),
+      calendar: controller,
+    })
+    setGrabbed({ kind: "place", event, preview: event, item })
+  }
+
+  const base = {
     // Configuration
     store,
     calendars: store.calendars,
@@ -260,6 +297,7 @@ function useEventCalendar<TData = unknown>(
     days,
     timeZone,
     locale,
+    labels,
     settings,
     businessHours,
     isEditable: store.isEditable,
@@ -300,10 +338,20 @@ function useEventCalendar<TData = unknown>(
     canUndo: store.canUndo,
     canRedo: store.canRedo,
     notice: store.notice,
+    notices: store.notices,
+    dismissNotice: store.dismissNotice,
     claimNotice: store.claimNotice,
+    /** One key per event, the same before and after the server names it. */
+    getEventKey: store.getEventKey,
     // Panels
     ...editing,
+    placeItem,
   }
+  const controller = useEventCommands<TData, typeof base>(base, {
+    labels,
+    commands: options.commands,
+  })
+  return controller
 }
 
 type EventCalendarController<TData = unknown> = ReturnType<
@@ -317,11 +365,16 @@ export {
   type EventCalendarBusinessHours,
   type EventCalendarChangeEvent,
   type EventCalendarController,
+  type EventCalendarLabels,
   type EventCalendarNotice,
   type EventCalendarPanel,
   type EventCalendarRange,
   type EventCalendarScopePrompt,
+  type EventCommands,
+  type EventDragItem,
+  type EventNotice,
   type EventStore,
+  type SaveResult,
   type UseEventStoreOptions,
   type UseEventCalendarOptions,
 }

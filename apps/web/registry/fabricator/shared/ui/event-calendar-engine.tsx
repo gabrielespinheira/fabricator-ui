@@ -36,10 +36,19 @@ import { cn } from "cn"
 import "@fullcalendar/react/skeleton.css"
 
 import { type EventCalendarController } from "@/registry/bases/__base__/hooks/use-event-calendar"
+import { type EventDragItem } from "@/registry/bases/__base__/hooks/use-event-commands"
+import {
+  type EventDropPlace,
+  type EventDropPoint,
+  useEventDropTarget,
+} from "@/registry/bases/__base__/hooks/use-event-drop"
+import { createItemDraft } from "@/registry/bases/__base__/hooks/use-event-store"
 import {
   type CalendarEvent,
   createEventDraft,
+  type EventCalendarColor,
   type EventCalendarRange,
+  type EventCalendarView,
   formatEventTime,
   formatEventTimeRange,
   getContinuityBuffer,
@@ -55,12 +64,19 @@ import {
 import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { useDensity } from "@/registry/bases/__base__/ui/density"
 import {
+  findEventElement,
+  isEventControl,
+} from "@/registry/bases/__base__/ui/event-calendar-context"
+import {
   EventCalendarEvent,
   type EventCalendarEventVariant,
 } from "@/registry/bases/__base__/ui/event-calendar-event"
 
+/** What a chip is drawn from: all `EventCalendarEvent` needs to be the default. */
 type EventCalendarRenderEventProps<TData = unknown> = {
   event: CalendarEvent<TData>
+  /** The event's own colour, or its calendar's. */
+  color: EventCalendarColor
   variant: EventCalendarEventVariant
   timeText: string
   isShort: boolean
@@ -69,12 +85,38 @@ type EventCalendarRenderEventProps<TData = unknown> = {
   isSelected: boolean
   isDragging: boolean
   isDraft: boolean
+  /** Its calendar's name, which a screen reader reads last. */
+  calendarName?: string
+}
+
+/** What goes over a day's column. */
+type EventCalendarDayHeaderProps = {
+  /** The day's start in the calendar's time zone. */
+  date: Date
+  view: EventCalendarView
+  isToday: boolean
+  /** "Thu", in the calendar's language. */
+  weekday: string
+  /** The day of the month; none in a month, whose cells number their days. */
+  dayNumber?: string
+}
+
+/** What goes beside an hour. */
+type EventCalendarTimeLabelProps = {
+  /** Minutes from midnight. */
+  minutes: number
+  /** "9 AM", in the calendar's language. */
+  text: string
 }
 
 type EventCalendarEngineProps<TData = unknown> = {
   calendar: EventCalendarController<TData>
   /** Replaces the chip; `EventCalendarEvent` is there to reuse. */
   renderEvent?: (props: EventCalendarRenderEventProps<TData>) => React.ReactNode
+  /** Replaces what's over a day's column: its weekday and number. */
+  renderDayHeader?: (props: EventCalendarDayHeaderProps) => React.ReactNode
+  /** Replaces the hour beside the grid. */
+  renderTimeLabel?: (props: EventCalendarTimeLabelProps) => React.ReactNode
   /** An event shown while it's created, before it's saved. */
   draft?: CalendarEvent<TData>
   /** An event shown where the keyboard is moving it, before it's dropped. */
@@ -306,20 +348,19 @@ function readEvent<TData>(event: EventApi) {
 // redraw every event.
 type ChipContextValue<TData> = Pick<
   EventCalendarController<TData>,
-  "calendars" | "locale" | "pendingIds" | "timeZone"
+  "calendars" | "isEventSelected" | "locale" | "pendingIds" | "timeZone"
 > & {
   hourCycle: EventCalendarController<TData>["settings"]["hourCycle"]
-  /** The event whose details or form are open: drawn selected. */
-  activeId?: string
+  /** The time text of an all-day event. */
+  allDayText: string
   renderEvent?: EventCalendarEngineProps<TData>["renderEvent"]
-  onEventMenu?: EventCalendarEngineProps<TData>["onEventMenu"]
 }
 
 const ChipContext = React.createContext<ChipContextValue<unknown> | null>(null)
 
 // FullCalendar stacks overlapping events by an inline z-index on each one's
 // wrapper. A selected event comes to the front while it's selected.
-function liftHarness(chip: HTMLDivElement | null) {
+function liftHarness(chip: HTMLElement | null) {
   let harness = chip?.parentElement
   while (harness && !harness.style.zIndex) harness = harness.parentElement
   if (!harness) return
@@ -331,6 +372,12 @@ function liftHarness(chip: HTMLDivElement | null) {
   }
 }
 
+/** FullCalendar opens an event on Space and Enter, wherever the focus is in it. */
+function keepControlKeys(keyboard: React.KeyboardEvent) {
+  if (keyboard.key !== " " && keyboard.key !== "Enter") return
+  if (isEventControl(keyboard.target)) keyboard.stopPropagation()
+}
+
 function EventContent<TData>({ info }: { info: EventDisplayInfo }) {
   const context = React.useContext(
     ChipContext
@@ -338,13 +385,14 @@ function EventContent<TData>({ info }: { info: EventDisplayInfo }) {
   const extras: Partial<EventExtras<TData>> = info.event.extendedProps
   const event = extras.event
   if (!context || !event) return null
-  const { renderEvent, onEventMenu } = context
+  const { renderEvent } = context
   const variant = getVariant(info)
   const times = getEventTimes(event, context.timeZone)
   const formatOptions = {
     locale: context.locale,
     timeZone: context.timeZone,
     hourCycle: context.hourCycle,
+    allDayText: context.allDayText,
   }
   const timeText =
     variant === "row"
@@ -354,6 +402,9 @@ function EventContent<TData>({ info }: { info: EventDisplayInfo }) {
         : formatEventTimeRange(times, formatOptions)
   const props: EventCalendarRenderEventProps<TData> = {
     event,
+    color: resolveEventColor(event, context.calendars),
+    calendarName: context.calendars.find((item) => item.id === event.calendarId)
+      ?.name,
     variant,
     timeText,
     isShort: info.isShort,
@@ -366,26 +417,29 @@ function EventContent<TData>({ info }: { info: EventDisplayInfo }) {
       !info.isMirror,
     isPending: context.pendingIds.has(event.id),
     isSelected:
-      info.isSelected || (!extras.isDraft && context.activeId === event.id),
+      info.isSelected || (!extras.isDraft && context.isEventSelected(event)),
     isDragging: info.isDragging || info.isMirror,
     isDraft: extras.isDraft ?? false,
   }
-  if (renderEvent) return <>{renderEvent(props)}</>
+  if (renderEvent) {
+    // The menu, the keys and the panels find an app's own chip by this.
+    return (
+      <span
+        data-slot="event-calendar-event-content"
+        data-event-id={event.id}
+        ref={props.isSelected ? liftHarness : undefined}
+        className="contents *:data-[slot=event-calendar-event]:size-full"
+        onKeyDown={keepControlKeys}
+      >
+        {renderEvent(props)}
+      </span>
+    )
+  }
   return (
     <EventCalendarEvent
       {...props}
       ref={props.isSelected ? liftHarness : undefined}
       className="size-full"
-      color={resolveEventColor(event, context.calendars)}
-      calendarName={
-        context.calendars.find((item) => item.id === event.calendarId)?.name
-      }
-      onContextMenu={
-        onEventMenu && !props.isDraft
-          ? (pointer) =>
-              onEventMenu(event, { x: pointer.clientX, y: pointer.clientY })
-          : undefined
-      }
     />
   )
 }
@@ -442,13 +496,17 @@ function renderDayHeader(info: DayHeaderInfo, formats: WeekdayFormats) {
 }
 
 // A time grid has no room for "3 more" beside its events.
-function renderMoreLink(info: MoreLinkInfo) {
+function isMoreLinkShort(info: MoreLinkInfo) {
   const type = info.view.type
-  const isTimeGrid =
+  return (
+    info.isNarrow ||
     type === CONTINUOUS_VIEW ||
     (isEventCalendarView(type) && isTimeGridView(type))
-  return isTimeGrid || info.isNarrow ? info.numericText : `${info.num} more`
+  )
 }
+
+/** The day FullCalendar hands over as UTC wall time: "YYYY-MM-DD". */
+const toDayKey = (date: Date) => date.toISOString().slice(0, 10)
 
 // --- The engine --------------------------------------------------------------
 
@@ -846,6 +904,7 @@ function CreatePreview({
         locale: context.locale,
         timeZone: context.timeZone,
         hourCycle: context.hourCycle,
+        allDayText: context.allDayText,
       })
     : ""
   return (
@@ -925,6 +984,42 @@ function findScroller(element: HTMLElement) {
 
 // Frames FullCalendar gets to settle before the grid shows as it is.
 const SETTLE_FRAMES = 10
+// Room left around an event the grid scrolls to.
+const SIGHT_MARGIN = 8
+
+/** Keeps what the keys carry in sight: it may start, or go, past the fold. */
+function useHeldInSight(
+  engineRef: React.RefObject<HTMLDivElement | null>,
+  held: CalendarEvent | undefined
+) {
+  React.useEffect(() => {
+    if (!held) return
+    let count = 0
+    let frame = requestAnimationFrame(function show() {
+      const chip = findEventElement(engineRef.current, held.id)
+      const box = chip?.getBoundingClientRect()
+      count += 1
+      // FullCalendar gives a new event its place a few frames later.
+      if (
+        !chip ||
+        !box?.height ||
+        getComputedStyle(chip).visibility === "hidden"
+      ) {
+        if (count < SETTLE_FRAMES) frame = requestAnimationFrame(show)
+        return
+      }
+      const scroller = findScroller(chip)
+      if (!scroller) return
+      const view = scroller.getBoundingClientRect()
+      const above = view.top + SIGHT_MARGIN - box.top
+      const below = box.bottom - (view.bottom - SIGHT_MARGIN)
+      if (above > 0) scroller.scrollTop -= above
+      // A long event shows its start.
+      else if (below > 0) scroller.scrollTop += Math.min(below, -above)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [engineRef, held])
+}
 
 /**
  * FullCalendar lays itself out over its first frames: the hours from midnight
@@ -1182,10 +1277,87 @@ function useDragCreate({
   }, [engineRef, isEnabled, previewRef])
 }
 
+// Where the item of a timed drop on a month's cell starts: nine o'clock.
+const MONTH_DROP_MINUTES = 9 * 60
+
+/** The one day element of a set under a point. */
+function findDayAt(
+  engine: HTMLElement,
+  selector: string,
+  { x, y }: EventDropPoint
+) {
+  return [...engine.querySelectorAll<HTMLElement>(selector)].find((element) => {
+    const rect = element.getBoundingClientRect()
+    return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
+  })
+}
+
+/** The day and time under a point of the grid, or nothing outside its days. */
+function getDropPlace(
+  engine: HTMLElement,
+  item: EventDragItem,
+  point: EventDropPoint,
+  {
+    range,
+    settings,
+    timeZone,
+  }: Pick<EventCalendarController, "range" | "settings" | "timeZone">
+): EventDropPlace | undefined {
+  // Days beside the ones in view are drawn for scrolling, under the hours.
+  const isInView = (day: string) => {
+    const start = parseEventDate(day, timeZone)
+    return start >= range.start && start < range.end
+  }
+  // The all-day row covers the hours scrolled under it, so it goes first.
+  const cell = findDayAt(engine, "[data-event-calendar-date]", point)
+  const cellDay = cell?.dataset.eventCalendarDate
+  if (cell && cellDay) {
+    const isMonth = cell.dataset.month !== undefined
+    if (!isMonth && !isInView(cellDay)) return undefined
+    const allDay = !isMonth || (item.allDay ?? !item.minutes)
+    return {
+      allDay,
+      start: parseEventDate(
+        allDay ? cellDay : wallTimeOn(cellDay, MONTH_DROP_MINUTES),
+        timeZone
+      ),
+    }
+  }
+  const lane = findDayAt(engine, "[data-event-calendar-day]", point)
+  const day = lane?.dataset.eventCalendarDay
+  if (!lane || !day || !isInView(day)) return undefined
+  const view = findScroller(lane)?.getBoundingClientRect()
+  if (view && (point.y < view.top || point.y >= view.bottom)) return undefined
+  const rect = lane.getBoundingClientRect()
+  const minutes = ((point.y - rect.top) / rect.height) * 1440
+  const snap = settings.slotMinutes
+  return {
+    allDay: false,
+    start: parseEventDate(
+      wallTimeOn(day, Math.max(0, Math.floor(minutes / snap) * snap)),
+      timeZone
+    ),
+  }
+}
+
+/** The same array while it holds the same items: a new one redraws the grid. */
+function createItemKeeper<Item>() {
+  let kept: Item[] = []
+  return (next: Item[]) => {
+    const isSame =
+      kept.length === next.length &&
+      kept.every((item, index) => item === next[index])
+    if (!isSame) kept = next
+    return kept
+  }
+}
+
 function EventCalendarEngine<TData>({
   calendar,
   renderEvent,
-  draft,
+  renderDayHeader: renderOwnDayHeader,
+  renderTimeLabel,
+  draft: newDraft,
   preview,
   onAnchor,
   onEventMenu,
@@ -1195,9 +1367,9 @@ function EventCalendarEngine<TData>({
 }: EventCalendarEngineProps<TData>) {
   const ref = React.useRef<CalendarRef>(null)
   const density = useDensity()
-  const latest = React.useRef({ calendar, draft, onAnchor })
+  const latest = React.useRef({ calendar, onAnchor })
   React.useLayoutEffect(() => {
-    latest.current = { calendar, draft, onAnchor }
+    latest.current = { calendar, onAnchor }
   })
 
   const {
@@ -1207,13 +1379,20 @@ function EventCalendarEngine<TData>({
     settings,
     days,
     visibleEvents,
-    canEdit,
     calendars,
+    getEventKey,
+    grabbed,
+    isEventSelected,
+    labels,
     locale,
     pendingIds,
   } = calendar
+  // Something on its way in from outside draws like a new event.
+  const draft =
+    newDraft ?? (grabbed?.kind === "place" ? grabbed.preview : undefined)
   const engineRef = React.useRef<HTMLDivElement>(null)
   useSettledGrid(engineRef)
+  useHeldInSight(engineRef, grabbed?.isPointer ? undefined : grabbed?.preview)
   const { isContinuous, columns, range } = calendar
   const buffer = getContinuityBuffer(columns)
   const continuousWindow = React.useMemo(
@@ -1283,7 +1462,8 @@ function EventCalendarEngine<TData>({
     },
   })
   const { handleColumnsMount, registerColumns } = continuity
-  const usesCalendarHeader = fullCalendar?.dayHeaderContent === undefined
+  const usesCalendarHeader =
+    fullCalendar?.dayHeaderContent === undefined && !renderOwnDayHeader
   React.useLayoutEffect(() => {
     if (!isContinuous || !engineRef.current) return
     for (const header of engineRef.current.querySelectorAll<HTMLElement>(
@@ -1308,15 +1488,17 @@ function EventCalendarEngine<TData>({
   )
   const handleDayCellMount = React.useCallback(
     (info: MountInfo<DayCellInfo>) => {
-      if (info.view.type !== CONTINUOUS_VIEW || info.inPopover) return
+      if (info.inPopover) return
+      info.el.dataset.eventCalendarDate = toDayKey(info.date)
+      info.el.toggleAttribute("data-month", info.view.type === "month")
+      if (info.view.type !== CONTINUOUS_VIEW) return
       registerColumns(info.el.parentElement, "all-day")
     },
     [registerColumns]
   )
   const handleDayLaneMount = React.useCallback(
     (info: MountInfo<DayLaneInfo>) => {
-      // FullCalendar hands over the day as UTC wall time.
-      info.el.dataset.eventCalendarDay = info.date.toISOString().slice(0, 10)
+      info.el.dataset.eventCalendarDay = toDayKey(info.date)
       if (info.view.type !== CONTINUOUS_VIEW) return
       registerColumns(info.el.parentElement, "lanes")
       handleColumnsMount()
@@ -1329,53 +1511,84 @@ function EventCalendarEngine<TData>({
     return () => onEngine?.(undefined)
   }, [onEngine])
 
-  const toInput = React.useCallback(
-    (event: CalendarEvent<TData>, isDraft = false) => {
-      const editable = isDraft || canEdit(event)
+  // A command can allow a move and not a resize, for one event and not the
+  // next, so each one is asked about. What comes out keeps its identity.
+  const [keepInputs] = React.useState(() => createItemKeeper<EventInput>())
+  const events = React.useMemo(() => {
+    const toInput = (event: CalendarEvent<TData>, isDraft = false) => {
+      const details = { event, source: "pointer", surface: "grid" } as const
+      const startEditable = isDraft || calendar.canRunCommand("move", details)
+      const durationEditable =
+        isDraft || calendar.canRunCommand("resize", details)
       // Buffered days are drawn for swiping, but their events are not in the
       // visible calendar's tab order.
       const interactive =
         !isDraft && (!isContinuous || overlapsRange(event, range, timeZone))
+      const id = getEventKey(event)
       const cached = eventInputs.get(event)
-      if (cached?.editable === editable && cached.interactive === interactive) {
+      if (
+        cached?.id === id &&
+        cached.startEditable === startEditable &&
+        cached.durationEditable === durationEditable &&
+        cached.interactive === interactive
+      ) {
         return cached
       }
       const input: EventInput = {
-        id: event.id,
+        id,
         title: event.title,
         start: event.start,
         end: event.end,
         allDay: event.allDay ?? event.start.length === 10,
-        editable,
+        startEditable,
+        durationEditable,
         interactive,
         extendedProps: { event, isDraft } satisfies EventExtras<TData>,
       }
       eventInputs.set(event, input)
       return input
-    },
-    [canEdit, isContinuous, range, timeZone]
-  )
-  const baseInputs = React.useMemo(
-    () => visibleEvents.map((event) => toInput(event)),
-    [visibleEvents, toInput]
-  )
-  const events = React.useMemo(() => {
-    if (!preview && !draft) return baseInputs
-    const list = preview
-      ? baseInputs.map((input) =>
-          input.id === preview.id ? toInput(preview) : input
-        )
-      : baseInputs.slice()
+    }
+    const list = visibleEvents.map((event) =>
+      toInput(preview && event.id === preview.id ? preview : event)
+    )
     if (draft) list.push(toInput(draft, true))
-    return list
-  }, [baseInputs, draft, preview, toInput])
+    return keepInputs(list)
+  }, [
+    calendar,
+    draft,
+    getEventKey,
+    isContinuous,
+    keepInputs,
+    preview,
+    range,
+    timeZone,
+    visibleEvents,
+  ])
 
   // A new event's draft, from FullCalendar's selection (the all-day row,
   // month cells, touch) or the engine's own drag in a time grid.
   const createAt = React.useCallback(
     (start: Date, selectedEnd: Date, allDay: boolean) => {
       const { calendar: current } = latest.current
-      if (!current.isEditable) return
+      const inHand = current.grabbed
+      // A press puts what's in the hand there.
+      if (inHand?.kind === "place" && inHand.item) {
+        current.cancelGrab()
+        current.runCommand("place", {
+          item: inHand.item,
+          next: {
+            ...createItemDraft(inHand.item, {
+              start,
+              allDay,
+              calendar: current,
+            }),
+            id: inHand.event.id,
+          },
+          source: "pointer",
+          surface: "grid",
+        })
+        return
+      }
       let end = selectedEnd
       // A click selects one snap; give it the default length instead.
       if (!allDay && +end - +start <= current.settings.slotMinutes * 60000) {
@@ -1384,16 +1597,18 @@ function EventCalendarEngine<TData>({
       const calendarId = current.calendars.find(
         (item) => item.visible !== false && item.editable !== false
       )?.id
-      current.startCreate(
-        createEventDraft<TData>({
+      current.runCommand("create", {
+        next: createEventDraft<TData>({
           id: current.createId(),
           start,
           end,
           allDay,
           calendarId,
           timeZone: current.timeZone,
-        })
-      )
+        }),
+        source: "pointer",
+        surface: "grid",
+      })
     },
     []
   )
@@ -1412,10 +1627,26 @@ function EventCalendarEngine<TData>({
   )
 
   const previewRef = React.useRef<CreatePreviewHandle>(null)
+  const canCreate =
+    calendar.canRunCommand("create", { source: "pointer", surface: "grid" }) ||
+    grabbed?.kind === "place"
+  useEventDropTarget(calendar, engineRef, {
+    getPlace: (item, point) =>
+      engineRef.current
+        ? getDropPlace(engineRef.current, item, point, calendar)
+        : undefined,
+    onPlace: (next, item) =>
+      calendar.runCommand("place", {
+        item,
+        next,
+        source: "pointer",
+        surface: "grid",
+      }),
+  })
   useDragCreate({
     engineRef,
     previewRef,
-    isEnabled: calendar.isEditable && isTimeGridView(view),
+    isEnabled: canCreate && isTimeGridView(view),
     snapMinutes: settings.slotMinutes,
     eventMinutes: settings.eventMinutes,
     timeZone,
@@ -1451,17 +1682,29 @@ function EventCalendarEngine<TData>({
         current.timeZone
       )
       if (extras.isDraft) {
-        current.startCreate(next)
+        if (current.grabbed?.kind === "place") {
+          current.setGrabbed({ ...current.grabbed, preview: next })
+        } else {
+          current.startCreate(next, { isFull: current.panel?.isFull })
+        }
         return
       }
+      const details = {
+        event: original,
+        next,
+        revert: info.revert,
+        source: "pointer",
+        surface: "grid",
+      } as const
       // A copy leaves the original where it was. The dropped event stays put
       // until the copy renders in its place and the original returns, so the
       // spot the pointer left never empties.
-      if (reason === "move" && "jsEvent" in info && info.jsEvent.altKey) {
-        current.duplicateEvent(next)
-        return
-      }
-      current.updateEvent(original, next, { reason, onCancel: info.revert })
+      const isCopy =
+        reason === "move" &&
+        "jsEvent" in info &&
+        info.jsEvent.altKey &&
+        current.canRunCommand("duplicate", details)
+      current.runCommand(isCopy ? "duplicate" : reason, details)
     },
     []
   )
@@ -1475,19 +1718,26 @@ function EventCalendarEngine<TData>({
   )
 
   const handleClick = React.useCallback((info: EventClickInfo) => {
+    if (isEventControl(info.jsEvent.target)) return
     info.jsEvent.preventDefault()
     const { calendar: current, onAnchor: anchor } = latest.current
     const extras: Partial<EventExtras<TData>> = info.event.extendedProps
     if (!extras.event || extras.isDraft) return
     anchor?.(info.el)
-    current.openEvent(extras.event)
+    current.runCommand("open", {
+      event: extras.event,
+      source: "pointer",
+      surface: "grid",
+    })
   }, [])
 
   const handleNavLink = React.useCallback((navDate: Date) => {
     const { calendar: current } = latest.current
-    current.setView("day")
-    current.goTo(navDate)
+    if (current.runCommand("view-day", { source: "pointer" })) {
+      current.goTo(navDate)
+    }
   }, [])
+  const canOpenDay = calendar.canRunCommand("view-day", { source: "pointer" })
 
   const weekdayFormats = React.useMemo(
     () => ({
@@ -1508,8 +1758,35 @@ function EventCalendarEngine<TData>({
     [locale]
   )
   const renderHeader = React.useCallback(
-    (info: DayHeaderInfo) => renderDayHeader(info, weekdayFormats),
-    [weekdayFormats]
+    (info: DayHeaderInfo) => {
+      if (!renderOwnDayHeader) return renderDayHeader(info, weekdayFormats)
+      const { calendar: current } = latest.current
+      const isMonth = info.view.type === "month"
+      return renderOwnDayHeader({
+        date: parseEventDate(toDayKey(info.date), current.timeZone),
+        view: current.view,
+        isToday: info.isToday,
+        weekday: weekdayFormats.short.format(info.date),
+        dayNumber: isMonth ? undefined : info.dayNumberText,
+      })
+    },
+    [renderOwnDayHeader, weekdayFormats]
+  )
+  const renderTime = React.useMemo(
+    () =>
+      renderTimeLabel &&
+      ((info: SlotHeaderInfo) =>
+        renderTimeLabel({
+          minutes: info.date.getUTCHours() * 60 + info.date.getUTCMinutes(),
+          text: info.text,
+        })),
+    [renderTimeLabel]
+  )
+  const { allDay: allDayText, moreEvents, timed: timedText } = labels
+  const renderMoreLink = React.useCallback(
+    (info: MoreLinkInfo) =>
+      isMoreLinkShort(info) ? info.numericText : moreEvents(info.num),
+    [moreEvents]
   )
 
   const views = React.useMemo(
@@ -1534,10 +1811,11 @@ function EventCalendarEngine<TData>({
       height: "100%",
       expandRows: false,
       nowIndicator: true,
-      navLinks: true,
+      navLinks: canOpenDay,
       navLinkDayClick: handleNavLink,
-      editable: calendar.isEditable,
-      selectable: calendar.isEditable,
+      // Each event says whether it moves and whether it resizes.
+      editable: true,
+      selectable: canCreate,
       selectMirror: false,
       eventResizableFromStart: true,
       dayMaxEvents: true,
@@ -1556,7 +1834,8 @@ function EventCalendarEngine<TData>({
       eventShortHeight: Math.round(slotHeight * 1.25),
       scrollTime: "08:00:00",
       scrollTimeReset: false,
-      allDayText: "All day",
+      allDayText,
+      timedText,
       dayHeaderAlign: "center",
       slotHeaderFormat:
         hourCycle === "h23"
@@ -1579,6 +1858,7 @@ function EventCalendarEngine<TData>({
       eventClick: handleClick,
       eventContent: renderEventContent,
       dayHeaderContent: renderHeader,
+      ...(renderTime ? { slotHeaderContent: renderTime } : {}),
       dayHeaderDidMount: handleDayHeaderMount,
       dayCellDidMount: handleDayCellMount,
       dayLaneDidMount: handleDayLaneMount,
@@ -1647,8 +1927,10 @@ function EventCalendarEngine<TData>({
       ...fullCalendar,
     }),
     [
+      allDayText,
       calendar.businessHours,
-      calendar.isEditable,
+      canCreate,
+      canOpenDay,
       fullCalendar,
       handleClick,
       handleDayCellMount,
@@ -1660,6 +1942,8 @@ function EventCalendarEngine<TData>({
       handleSelect,
       hourCycle,
       renderHeader,
+      renderMoreLink,
+      renderTime,
       initialDate,
       initialView,
       locale,
@@ -1671,13 +1955,10 @@ function EventCalendarEngine<TData>({
       timeZone,
       view,
       views,
+      timedText,
     ]
   )
 
-  const activeId =
-    calendar.panel && calendar.panel.kind !== "create"
-      ? calendar.panel.event.id
-      : undefined
   const chipContext = React.useMemo(
     () =>
       ({
@@ -1686,26 +1967,35 @@ function EventCalendarEngine<TData>({
         pendingIds,
         timeZone,
         hourCycle,
-        activeId,
+        allDayText,
+        isEventSelected,
         renderEvent,
-        onEventMenu,
       }) as ChipContextValue<unknown>,
     [
-      activeId,
+      allDayText,
       calendars,
       hourCycle,
+      isEventSelected,
       locale,
-      onEventMenu,
       pendingIds,
       renderEvent,
       timeZone,
     ]
   )
 
+  const handleContextMenu = (pointer: React.MouseEvent) => {
+    const { target } = pointer
+    if (!onEventMenu || !(target instanceof Element)) return
+    const id = target.closest<HTMLElement>("[data-event-id]")?.dataset.eventId
+    const event = visibleEvents.find((item) => item.id === id)
+    if (event) onEventMenu(event, { x: pointer.clientX, y: pointer.clientY })
+  }
+
   return (
     <ChipContext.Provider value={chipContext}>
       <div
         ref={engineRef}
+        onContextMenu={handleContextMenu}
         data-slot="event-calendar-engine"
         data-continuous={isContinuous || undefined}
         data-view={view}
@@ -1724,6 +2014,8 @@ function EventCalendarEngine<TData>({
 
 export {
   EventCalendarEngine,
+  type EventCalendarDayHeaderProps,
   type EventCalendarEngineProps,
   type EventCalendarRenderEventProps,
+  type EventCalendarTimeLabelProps,
 }

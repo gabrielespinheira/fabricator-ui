@@ -3,16 +3,46 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { View } from "react-native"
 
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/registry/native/ui/alert-dialog"
+import {
   type CalendarEvent,
   type CalendarSource,
   EventCalendar,
   EventCalendarAgenda,
+  EventCalendarContent,
+  EventCalendarDetails,
+  EventCalendarEvent,
+  EventCalendarEventForm,
+  EventCalendarFormDialog,
+  EventCalendarMessages,
   EventCalendarMiniMonth,
+  EventCalendarNavigation,
+  type EventCalendarRenderEventProps,
+  EventCalendarRoot,
   EventCalendarSources,
+  EventCalendarTitle,
+  EventCalendarToday,
+  type EventCommands,
+  type EventDragItem,
+  EventDragSource,
+  EventFormActions,
+  EventFormTimes,
+  EventFormTitle,
   useEventCalendar,
+  useEventForm,
 } from "@/registry/native/ui/event-calendar"
 import { Field, FieldLabel } from "@/registry/native/ui/field"
+import { Input } from "@/registry/native/ui/input"
 import { Switch } from "@/registry/native/ui/switch"
+import { Text } from "@/registry/native/ui/text"
 import { Toaster } from "@/registry/native/ui/toast"
 
 const calendars: CalendarSource[] = [
@@ -205,6 +235,195 @@ function ComposedCalendar() {
   )
 }
 
+// A clinic's bookings: other words, an action of its own, a rule on one of
+// ours, a question before another, a field in the form, and a waiting list.
+
+type Visit = { reason?: string; isPaid?: boolean; hasArrived?: boolean }
+
+function createBookings(): CalendarEvent<Visit>[] {
+  const today = new Date().getDay()
+  return [
+    {
+      id: "maya",
+      title: "Maya Chen",
+      start: at(today, "09:00"),
+      end: at(today, "09:45"),
+      color: "teal",
+      data: { reason: "Check-up", isPaid: true },
+    },
+    {
+      id: "leo",
+      title: "Leo Park",
+      start: at(today, "11:00"),
+      end: at(today, "12:00"),
+      color: "blue",
+      data: { reason: "Follow-up" },
+    },
+  ]
+}
+
+const waitingList: EventDragItem<Visit>[] = [
+  {
+    id: "noor",
+    title: "Noor Haddad",
+    minutes: 30,
+    event: { color: "blue", data: { reason: "Vaccine" } },
+  },
+  {
+    id: "sam",
+    title: "Sam Ortiz",
+    minutes: 60,
+    event: { color: "blue", data: { reason: "First visit" } },
+  },
+]
+
+const clinicLabels = {
+  event: "Booking",
+  newEvent: "New booking",
+  editEvent: "Edit booking",
+  eventDetails: "Booking details",
+  deleteEvent: "Cancel booking",
+  title: "Patient",
+  addTitle: "Full name",
+  noEvents: "No bookings",
+  created: "Booked",
+  moved: "Booking moved",
+  updated: "Booking updated",
+  deleted: "Booking cancelled",
+}
+
+function ReasonField() {
+  const form = useEventForm<Visit>()
+  return (
+    <Field>
+      <FieldLabel>Reason</FieldLabel>
+      <Input
+        accessibilityLabel="Reason"
+        value={form.data?.reason ?? ""}
+        placeholder="What it's about"
+        onChangeText={(reason) => form.setData({ ...form.data, reason })}
+      />
+    </Field>
+  )
+}
+
+const drawVisit = (props: EventCalendarRenderEventProps<Visit>) => {
+  const { title, data } = props.event
+  return (
+    <EventCalendarEvent {...props}>
+      {`${title}, ${data?.hasArrived ? "arrived" : data?.reason}`}
+    </EventCalendarEvent>
+  )
+}
+
+function ClinicCalendar() {
+  const [bookings, setBookings] = React.useState(createBookings)
+  const [waiting, setWaiting] = React.useState(waitingList)
+  const [question, setQuestion] = React.useState<{
+    booking: CalendarEvent<Visit>
+    cancel: () => void
+  }>()
+
+  const commands: EventCommands<Visit> = {
+    duplicate: false,
+    // A paid visit keeps its length.
+    resize: { canRun: ({ event }) => !event.data?.isPaid },
+    delete: {
+      label: "Cancel booking",
+      run: ({ event, runDefault }) =>
+        setQuestion({ booking: event, cancel: () => runDefault() }),
+    },
+    arrive: {
+      label: "Mark as arrived",
+      surfaces: ["event-menu", "event-details"],
+      isShown: ({ event }) => !event.data?.hasArrived,
+      run: ({ calendar, event }) =>
+        calendar.updateEvent(event, {
+          ...event,
+          data: { ...event.data, hasArrived: true },
+        }),
+    },
+    place: {
+      run: ({ item, runDefault }) => {
+        runDefault()
+        setWaiting((people) => people.filter(({ id }) => id !== item.id))
+      },
+    },
+  }
+
+  return (
+    <EventCalendarRoot<Visit>
+      className="h-[560px] w-full gap-(--density-12)"
+      events={bookings}
+      onEventChange={(change) => setBookings(change.apply)}
+      commands={commands}
+      labels={clinicLabels}
+      defaultView="day"
+      businessHours={{ days: [1, 2, 3, 4, 5], start: "08:00", end: "18:00" }}
+      renderEvent={drawVisit}
+    >
+      <View className="flex-row items-center gap-(--density-8)">
+        <EventCalendarTitle className="flex-1" />
+        <EventCalendarToday />
+        <EventCalendarNavigation />
+      </View>
+      <View className="flex-row flex-wrap items-center gap-(--density-8)">
+        <Text className="font-medium">Waiting</Text>
+        {waiting.length === 0 ? (
+          <Text className="text-muted-foreground">Nobody</Text>
+        ) : null}
+        {waiting.map((person) => (
+          <EventDragSource
+            key={person.id}
+            item={person}
+            className="h-(--density-32) flex-row items-center bg-muted px-(--density-12)"
+          >
+            {`${person.title}, ${person.minutes} min`}
+          </EventDragSource>
+        ))}
+      </View>
+      <EventCalendarContent />
+      <EventCalendarDetails />
+      <EventCalendarFormDialog>
+        <EventCalendarEventForm>
+          <EventFormTitle />
+          <EventFormTimes />
+          <ReasonField />
+          <EventFormActions />
+        </EventCalendarEventForm>
+      </EventCalendarFormDialog>
+      <EventCalendarMessages />
+      <AlertDialog
+        open={question !== undefined}
+        onOpenChange={(open) => !open && setQuestion(undefined)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {`Cancel ${question?.booking.title}?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              They get a message with a link to book again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onPress={() => {
+                question?.cancel()
+                setQuestion(undefined)
+              }}
+            >
+              Cancel booking
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </EventCalendarRoot>
+  )
+}
+
 function EventCalendarExample() {
   return (
     <ExampleWrapper>
@@ -230,6 +449,12 @@ function EventCalendarExample() {
         framed={false}
       >
         <ComposedCalendar />
+      </Example>
+      <Example
+        title="From parts: a clinic with its own words, actions and form"
+        framed={false}
+      >
+        <ClinicCalendar />
       </Example>
       <Example title="Read only, the agenda on its own">
         <ReadOnlyAgenda />

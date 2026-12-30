@@ -8,17 +8,20 @@ import { cn } from "cn"
 import { Pressable, type TextStyle, View, type ViewStyle } from "react-native"
 import { useCSSVariable, useUniwind } from "uniwind"
 
+import { EVENT_CALENDAR_LABELS } from "@/registry/fabricator/shared/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   EVENT_CALENDAR_ROLES,
   type EventCalendarColor,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import {
   type ChipPalette,
   type ColorScheme,
   getChipPalette,
   withAlpha,
 } from "@/registry/native/lib/event-calendar-native-model"
+import { wrapTextChildren } from "@/registry/native/lib/text-children"
 import { Text } from "@/registry/native/ui/text"
 
 type EventCalendarEventVariant = "block" | "row" | "dot"
@@ -159,7 +162,8 @@ function EventCalendarEventInner<TData>({
 }: EventCalendarEventProps<TData>) {
   const fromContext = React.use(ChipPaletteContext)
   const palette = fromContext?.(color) ?? null
-  const title = event.title || "(No title)"
+  const labels = useLabels(EVENT_CALENDAR_LABELS)
+  const title = event.title || labels.noTitle
   const colors = palette
     ? getChipColorStyle(palette, {
         variant,
@@ -170,6 +174,9 @@ function EventCalendarEventInner<TData>({
         status: event.status,
       })
     : null
+  // In `renderEvent` the calendar's own press is around the chip: with none of
+  // its own, a chip only draws, and a touch or a screen reader finds that one.
+  const isPressable = Boolean(props.onPress ?? props.onLongPress)
   return (
     <Pressable
       data-slot="event-calendar-event"
@@ -184,15 +191,18 @@ function EventCalendarEventInner<TData>({
       accessibilityState={{ busy: isPending, selected: isSelected }}
       className={cn(
         "cn-event-calendar-event min-w-0 overflow-hidden",
+        !isPressable && "flex-1",
         className
       )}
       style={(state) => [
         colors?.container,
         typeof style === "function" ? style(state) : style,
       ]}
+      disabled={!isPressable}
+      accessible={isPressable}
       {...props}
     >
-      {children ?? (
+      {children === undefined ? (
         <>
           {variant === "dot" ? (
             <View
@@ -248,6 +258,17 @@ function EventCalendarEventInner<TData>({
             </Text>
           ) : null}
         </>
+      ) : (
+        wrapTextChildren(children, (text, key) => (
+          <Text
+            key={key}
+            numberOfLines={1}
+            className="cn-event-calendar-event-title min-w-0 shrink"
+            style={colors?.text}
+          >
+            {text}
+          </Text>
+        ))
       )}
     </Pressable>
   )
