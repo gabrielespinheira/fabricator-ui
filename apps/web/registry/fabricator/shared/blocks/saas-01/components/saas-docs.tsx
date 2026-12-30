@@ -18,24 +18,27 @@ import {
   SaasRow,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
-  PEOPLE,
-  TEAM,
-} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
+  DOC_COVERS,
+  DOC_PROPERTIES,
+  DOC_SECTIONS,
+  getDocRows,
+  getDocStatus,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-doc-data"
 import {
   createDoc,
+  createId,
   getDocPath,
   getDocTree,
   type PersonId,
   type SaasDoc,
   type SaasDocComment,
-  type SaasDocNode,
-  type SaasStatus,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
   AppShellContent,
   useAppShell,
@@ -63,61 +66,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/registry/bases/__base__/ui/popover"
-import {
-  type PropertyDefinition,
-  PropertyList,
-} from "@/registry/bases/__base__/ui/properties"
+import { PropertyList } from "@/registry/bases/__base__/ui/properties"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
-
-const SECTIONS = ["Private", "Company"] as const
-
-const COVERS = [
-  "/media/saas/cover-dawn.webp",
-  "/media/saas/cover-sky.webp",
-  "/media/saas/cover-paper.webp",
-  "/media/saas/cover-forest.webp",
-]
-
-const STATUSES: Record<string, SaasStatus["tone"]> = {
-  Draft: "active",
-  "In progress": "active",
-  Ready: "done",
-  Published: "done",
-}
-
-const PROPERTIES: PropertyDefinition[] = [
-  {
-    id: "owner",
-    name: "Owner",
-    type: "person",
-    options: TEAM.map((id) => ({
-      value: id,
-      label: PEOPLE[id].name,
-      image: PEOPLE[id].image,
-    })),
-  },
-  {
-    id: "status",
-    name: "Status",
-    type: "status",
-    options: [
-      { value: "Draft", label: "Draft", group: "todo", color: "gray" },
-      {
-        value: "In progress",
-        label: "In progress",
-        group: "inProgress",
-        color: "yellow",
-      },
-      { value: "Ready", label: "Ready", group: "complete", color: "green" },
-      {
-        value: "Published",
-        label: "Published",
-        group: "complete",
-        color: "blue",
-      },
-    ],
-  },
-]
 
 /** Pages like a notebook's: a cover, properties, and blocks people move. */
 export default function SaasDocs() {
@@ -162,7 +112,7 @@ export default function SaasDocs() {
         <SaasIconButton
           label="New page"
           onClick={() =>
-            dispatch({ type: "doc-add", doc: createDoc(crypto.randomUUID()) })
+            dispatch({ type: "doc-add", doc: createDoc(createId("doc")) })
           }
         >
           {saasIcons.compose}
@@ -222,7 +172,7 @@ function DocList({ isLoading }: { isLoading: boolean }) {
   const rows = getDocRows(getDocTree(state.docs))
   return (
     <div className="flex flex-col gap-(--density-gap-16) px-(--density-8) pb-(--density-gap-16)">
-      {SECTIONS.map((section) => (
+      {DOC_SECTIONS.map((section) => (
         <section key={section} aria-labelledby={`saas-docs-${section}`}>
           <h2
             id={`saas-docs-${section}`}
@@ -257,16 +207,6 @@ function DocList({ isLoading }: { isLoading: boolean }) {
       ))}
     </div>
   )
-}
-
-function getDocRows(
-  nodes: SaasDocNode[],
-  depth = 0
-): { doc: SaasDoc; depth: number }[] {
-  return nodes.flatMap(({ doc, children }) => [
-    { doc, depth },
-    ...getDocRows(children, depth + 1),
-  ])
 }
 
 /** The pages inside this one, at its end. */
@@ -322,14 +262,14 @@ function DocPage({ doc }: { doc: SaasDoc }) {
     <div className="@container/doc">
       <div className="group/cover relative">
         <SaasPicture
-          src={COVERS[doc.cover]}
+          src={DOC_COVERS[doc.cover]}
           className="h-32 w-full @2xl/doc:h-44"
         />
         <Button
           variant="secondary"
           size="sm"
-          className="absolute end-(--density-16) bottom-(--density-16) opacity-0 transition-opacity duration-feedback group-hover/cover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-          onClick={() => update({ cover: (doc.cover + 1) % COVERS.length })}
+          className="absolute end-(--density-16) bottom-(--density-16) bg-surface-4 opacity-0 shadow-surface-2 transition-opacity duration-feedback group-hover/cover:opacity-100 hover:bg-surface-4 focus-visible:opacity-100 pointer-coarse:opacity-100"
+          onClick={() => update({ cover: (doc.cover + 1) % DOC_COVERS.length })}
         >
           Change cover
         </Button>
@@ -353,16 +293,14 @@ function DocPage({ doc }: { doc: SaasDoc }) {
         />
         <PropertyList
           className="mt-(--density-gap-16) max-w-md"
-          properties={PROPERTIES}
+          properties={DOC_PROPERTIES}
           getValue={(id) => (id === "owner" ? doc.owner : doc.status.label)}
           onValueChange={(id, value) => {
             if (typeof value !== "string") return
             update(
               id === "owner"
                 ? { owner: value as PersonId }
-                : {
-                    status: { label: value, tone: STATUSES[value] ?? "active" },
-                  }
+                : { status: getDocStatus(value) }
             )
           }}
         />

@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { MessengerConversationAvatar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-avatar"
 import {
-  SearchIcon,
+  FindIcon,
   WarningIcon,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
 import {
@@ -236,7 +236,7 @@ export function MessengerConversationList({
       <Empty className="p-(--density-gap-24)">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <SearchIcon />
+            <FindIcon />
           </EmptyMedia>
           <EmptyTitle>No conversations found</EmptyTitle>
           <EmptyDescription>

@@ -14,6 +14,7 @@ import { SAAS_GROUPS } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-a
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
   createDoc,
+  createId,
   getBadges,
   getDocTree,
   ME,
@@ -112,7 +113,7 @@ function useNavigation() {
   const { isLoading } = useSaasQuery("sidebar")
   const badges = isLoading ? {} : getBadges(state)
   const addDoc = (parent?: SaasDoc) =>
-    dispatch({ type: "doc-add", doc: createDoc(crypto.randomUUID(), parent) })
+    dispatch({ type: "doc-add", doc: createDoc(createId("doc"), parent) })
   const docs = isLoading
     ? []
     : getDocTree(state.docs).map((node) => getDocItem(node, addDoc))

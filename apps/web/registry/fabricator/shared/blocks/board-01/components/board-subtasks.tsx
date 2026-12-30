@@ -3,7 +3,10 @@
 import * as React from "react"
 
 import { BoardCheckbox } from "@/registry/bases/__base__/blocks/board-01/components/board-controls"
-import { type BoardSubtask } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
+import {
+  type BoardSubtask,
+  createBoardId,
+} from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { RecordViewSection } from "@/registry/bases/__base__/ui/record-view"
 
@@ -58,7 +61,7 @@ export function BoardSubtasks({
           if (!title.trim()) return
           onSubtasksChange([
             ...subtasks,
-            { id: crypto.randomUUID(), title: title.trim(), isDone: false },
+            { id: createBoardId(), title: title.trim(), isDone: false },
           ])
           setTitle("")
         }}

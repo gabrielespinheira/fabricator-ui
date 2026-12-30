@@ -12,6 +12,7 @@ import {
   type OnboardingRecord,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-data"
 import {
+  getConnectedRecords,
   type OnboardingLayout,
   type OnboardingUse,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
@@ -189,9 +190,7 @@ export function OnboardingPreviewView({
   sources: string[]
   people: OnboardingPerson[]
 }) {
-  const records = ONBOARDING_RECORDS[use].filter(
-    ({ source }) => !source || sources.includes(source)
-  )
+  const records = getConnectedRecords(ONBOARDING_RECORDS[use], sources)
   const getPerson = ({ person }: OnboardingRecord) => people[person]
 
   if (view === "charts") return <ChartsView records={records} />

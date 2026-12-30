@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import {
+  addEmails,
   isOnboardingLayout,
   type OnboardingLayout,
   splitEmails,
@@ -200,7 +201,7 @@ export function OnboardingColorPalette({
           className="w-(--density-36) px-0"
         >
           <span
-            className="size-(--density-20) rounded-full"
+            className="size-(--density-20) shrink-0 rounded-full"
             style={{ background: color.value }}
           />
         </ToggleGroupItem>
@@ -229,7 +230,7 @@ export function OnboardingEmailsField({
 }) {
   const [draft, setDraft] = React.useState("")
   const add = (text: string) => {
-    onValuesChange([...new Set([...values, ...splitEmails(text)])])
+    onValuesChange(addEmails(values, text))
     setDraft("")
   }
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { boardIcons } from "@/registry/bases/__base__/blocks/whiteboard-01/components/board-icons"
+import { boardIcons } from "@/registry/bases/__base__/blocks/whiteboard-01/components/whiteboard-icons"
 import {
   AppShellHeader,
   AppShellHeaderActions,
@@ -26,7 +26,7 @@ const FORMATS = [
 ]
 
 /** Back to the list, the board's name, history, and the ways out of it. */
-export function BoardHeader({
+export function WhiteboardHeader({
   canvas: controller,
   name,
   onBack,

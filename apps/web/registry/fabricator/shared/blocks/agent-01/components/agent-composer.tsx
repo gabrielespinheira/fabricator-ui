@@ -3,9 +3,19 @@
 import * as React from "react"
 
 import { AgentModelPicker } from "@/registry/bases/__base__/blocks/agent-01/components/agent-model-picker"
-import { findAgentModel } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-models"
-import { parseGoalCommand } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-session-model"
-import { type ThreadUsageCategory } from "@/registry/bases/__base__/lib/thread-model"
+import {
+  AGENT_COMMANDS,
+  AGENT_PLACEHOLDER,
+  isAgentCommand,
+} from "@/registry/bases/__base__/blocks/agent-01/lib/agent-commands"
+import {
+  type AgentModelSettings,
+  findAgentModel,
+} from "@/registry/bases/__base__/blocks/agent-01/lib/agent-models"
+import {
+  type AgentUsage,
+  parseGoalCommand,
+} from "@/registry/bases/__base__/blocks/agent-01/lib/agent-session-model"
 import {
   ChatInput,
   ChatInputActions,
@@ -33,22 +43,18 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // skills), the context meter opens what fills the window, and the model
 // picker sits beside send. Sending while the agent works queues the message.
 
-export type AgentModelSettings = {
-  modelId: string
-  effort: string | null
-}
-
-export type AgentUsage = {
-  used: number
-  limit?: number
-  categories: ThreadUsageCategory[]
-}
-
-const COMMANDS: ChatInputCommand[] = [
-  {
-    value: "goal",
-    description: "Keep working toward an objective until it's done",
-    icon: (
+const COMMANDS = AGENT_COMMANDS.map((command): ChatInputCommand => ({
+  ...command,
+  icon:
+    command.kind === "skill" ? (
+      <IconPlaceholder
+        lucide="WandSparklesIcon"
+        tabler="IconWand"
+        hugeicons="MagicWand01Icon"
+        phosphor="MagicWandIcon"
+        remixicon="RiMagicLine"
+      />
+    ) : (
       <IconPlaceholder
         lucide="TargetIcon"
         tabler="IconTarget"
@@ -57,30 +63,7 @@ const COMMANDS: ChatInputCommand[] = [
         remixicon="RiFocus3Line"
       />
     ),
-  },
-  ...[
-    ["code-review", "Review the current diff for bugs"],
-    ["simplify", "Clean up the code that changed"],
-    ["write-tests", "Write tests for what changed"],
-  ].map(([value, description]): ChatInputCommand => ({
-    value: value!,
-    kind: "skill",
-    description,
-    icon: (
-      <IconPlaceholder
-        lucide="WandSparklesIcon"
-        tabler="IconWand"
-        hugeicons="MagicWand01Icon"
-        phosphor="MagicWandIcon"
-        remixicon="RiMagicLine"
-      />
-    ),
-  })),
-]
-
-const COMMAND_NAMES = new Set(COMMANDS.map((command) => `/${command.value}`))
-
-const PLACEHOLDER = "Ask, or / for commands"
+}))
 
 export function AgentComposer({
   status,
@@ -108,7 +91,7 @@ export function AgentComposer({
   onSettingsChange: (settings: AgentModelSettings) => void
 }) {
   // While the agent waits for an answer, what the person types answers it.
-  const placeholder = useThreadPlaceholder(PLACEHOLDER)
+  const placeholder = useThreadPlaceholder(AGENT_PLACEHOLDER)
   return (
     <ChatInput
       status={status}
@@ -126,7 +109,7 @@ export function AgentComposer({
         aria-label="Message"
         placeholder={placeholder}
         mentions={["/"]}
-        isKnownMention={(mention) => COMMAND_NAMES.has(mention)}
+        isKnownMention={isAgentCommand}
       />
       <ChatInputCommands commands={COMMANDS} />
       <ChatInputFooter>

@@ -61,6 +61,13 @@ export const BOARD_PEOPLE = [
 /** Who is signed in. */
 export const BOARD_ME = "maya"
 
+/** Who wrote or changed something, even once they've left. */
+export const getBoardPerson = (personId: string) =>
+  BOARD_PEOPLE.find(({ value }) => value === personId) ?? {
+    value: personId,
+    label: "Someone",
+  }
+
 export const BOARD_ACCOUNT = {
   name: "Maya Chen",
   email: "maya@acme.com",
@@ -204,6 +211,16 @@ export const BOARD_CARD_PROPERTIES = [
   "comments",
   "due",
   "media",
+]
+
+/** How the board is cut into rows: one for each of a property's options. */
+export type BoardRows = "none" | "assignee" | "priority"
+
+/** The first is the resting choice. */
+export const BOARD_ROWS: { value: BoardRows; label: string }[] = [
+  { value: "none", label: "No rows" },
+  { value: "assignee", label: "By assignee" },
+  { value: "priority", label: "By priority" },
 ]
 
 /** Each project's saved views, in the sidebar. */

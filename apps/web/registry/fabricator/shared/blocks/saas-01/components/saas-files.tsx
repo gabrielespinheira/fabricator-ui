@@ -8,14 +8,12 @@ import {
   SaasHeader,
   SaasIconButton,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
-import {
-  SaasTerminal,
-  useSaasTerminal,
-} from "@/registry/bases/__base__/blocks/saas-01/components/saas-terminal"
+import { SaasTerminal } from "@/registry/bases/__base__/blocks/saas-01/components/saas-terminal"
 import {
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import { useSaasTerminal } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas-terminal"
 import { TEST_COMMAND } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-commands"
 import {
   getDiffLines,

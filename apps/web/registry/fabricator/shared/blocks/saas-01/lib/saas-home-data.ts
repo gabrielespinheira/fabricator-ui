@@ -1,4 +1,12 @@
-import { type SaasApp } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import {
+  formatClock,
+  getAgenda,
+  getDiffLines,
+  NORTHWIND,
+  type SaasApp,
+  type SaasFile,
+  type SaasState,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
 
 // What Home shows that no app keeps: today's revenue, and what Assist did
 // overnight. Replace createDay and NIGHT with your own queries.
@@ -7,8 +15,30 @@ import { type SaasApp } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-
 export const DAY_START = 6
 export const DAY_END = 18
 
+/** The hours written under it. */
+export const DAY_HOURS = [6, 9, 12, 15, 18]
+
+export function formatHour(hour: number) {
+  return `${((hour + 11) % 12) + 1} ${hour < 12 ? "AM" : "PM"}`
+}
+
 /** The sample's clock. Use the time in your app, and move it every minute. */
 export const NOW = "09:45"
+
+/** The sample's clock without its half of the day: `9:45`. */
+export function formatNow() {
+  return dropHalf(formatClock(`0000-00-00T${NOW}`))
+}
+
+const dropHalf = (clock: string) => clock.replace(/ [AP]M/, "")
+
+const MONEY = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+})
+
+export const formatMoney = (value: number) => MONEY.format(value)
 
 const STEP = 15
 
@@ -101,3 +131,69 @@ export const EARLIER: {
     app: "support",
   },
 ]
+
+export type SaasMoment = {
+  id: string
+  from: string
+  to?: string
+  title: string
+  detail: string
+  app: SaasApp
+  recordId?: string
+  state: "past" | "now" | "next" | "later"
+}
+
+/** The day so far and the meetings left in it, on one clock. */
+export function getMoments(state: SaasState): SaasMoment[] {
+  const agenda = getAgenda(state)
+  const clock = (value: string) => value.slice(11, 16)
+  const next = agenda.find(({ start }) => clock(start) > NOW)
+  return [
+    ...EARLIER.map(({ at, ...entry }): SaasMoment => ({
+      ...entry,
+      id: entry.title,
+      from: at,
+      state: "past",
+    })),
+    ...agenda.map((event): SaasMoment => {
+      const from = clock(event.start)
+      const to = clock(event.end ?? event.start)
+      const isNow = from <= NOW && to > NOW
+      const time = isNow ? "Now" : dropHalf(formatClock(event.start))
+      return {
+        id: event.id,
+        from,
+        to,
+        // Short enough for the hour and a half it has.
+        title: event.id === NORTHWIND.event ? "Renewal call" : event.title,
+        detail: [time, event.location].filter(Boolean).join(", "),
+        app: "calendar",
+        recordId: event.id,
+        state:
+          to <= NOW
+            ? "past"
+            : isNow
+              ? "now"
+              : event === next
+                ? "next"
+                : "later",
+      }
+    }),
+  ]
+}
+
+/**
+ * A few lines of what a file changes, for its preview. Once its fix is merged
+ * nothing differs, so the file itself shows.
+ */
+export function getFilePreview(file: SaasFile | undefined) {
+  if (!file) return { lines: [], added: 0 }
+  const all = getDiffLines(file.main ?? "", file.saved)
+  const changed = all.filter(({ kind }) => kind !== "context")
+  return {
+    added: changed.filter(({ kind }) => kind === "added").length,
+    lines: (changed.length ? changed : all)
+      .filter(({ content }) => content.trim() !== "")
+      .slice(0, 6),
+  }
+}

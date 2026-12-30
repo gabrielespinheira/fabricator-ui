@@ -3,16 +3,13 @@
 import * as React from "react"
 
 import { notifyBoard } from "@/registry/bases/__base__/blocks/board-01/components/board-controls"
-import {
-  BoardHeader,
-  type BoardRows,
-} from "@/registry/bases/__base__/blocks/board-01/components/board-header"
+import { BoardHeader } from "@/registry/bases/__base__/blocks/board-01/components/board-header"
 import { boardIcons } from "@/registry/bases/__base__/blocks/board-01/components/board-icons"
 import { BoardNewTicket } from "@/registry/bases/__base__/blocks/board-01/components/board-new-ticket"
 import { BoardSidebar } from "@/registry/bases/__base__/blocks/board-01/components/board-sidebar"
 import { BoardTicketView } from "@/registry/bases/__base__/blocks/board-01/components/board-ticket"
 import { useBoard } from "@/registry/bases/__base__/blocks/board-01/hooks/use-board"
-import { BOARD_ME } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
+import { type BoardRows } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
   type BoardTicket,
   type BoardTicketDraft,
@@ -197,22 +194,7 @@ function Board() {
                 onModeChange={setMode}
                 onClose={() => setOpenId(null)}
                 onTicketChange={state.updateTicket}
-                onComment={(ticketId, text) => {
-                  const at = Date.now()
-                  state.updateTicket(ticketId, (ticket) => ({
-                    ...ticket,
-                    activity: [
-                      ...ticket.activity,
-                      {
-                        id: crypto.randomUUID(),
-                        kind: "comment",
-                        personId: BOARD_ME,
-                        at,
-                        text,
-                      },
-                    ],
-                  }))
-                }}
+                onComment={state.addComment}
               />
             </>
           )}

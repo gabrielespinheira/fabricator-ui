@@ -14,25 +14,27 @@ import {
   SaasStatusLabel,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
-  PEOPLE,
-  TEAM,
-} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
+  CUSTOMER_COLUMNS,
+  CUSTOMER_PROPERTIES,
+  setCustomerValue,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-customer-data"
+import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
+  CUSTOMER_FILTERS,
+  getCustomerLinks,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-lists"
+import {
+  createCustomer,
   getHealthStatus,
-  getLinkedRecords,
-  ME,
-  NORTHWIND,
   type SaasCustomer,
-  type SaasLink,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
   createDataTableColumnHelper,
-  type DataTableOption,
   useDataTable,
 } from "@/registry/bases/__base__/hooks/use-data-table"
 import {
@@ -55,10 +57,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/registry/bases/__base__/ui/empty"
-import {
-  type PropertyDefinition,
-  PropertyList,
-} from "@/registry/bases/__base__/ui/properties"
+import { PropertyList } from "@/registry/bases/__base__/ui/properties"
 import {
   RecordView,
   type RecordViewMode,
@@ -69,95 +68,12 @@ import {
   ToggleGroupItem,
 } from "@/registry/bases/__base__/ui/toggle-group"
 
-const FILTERS = [
-  { value: "all", label: "All", matches: () => true },
-  {
-    value: "risk",
-    label: "At risk",
-    matches: ({ health }: SaasCustomer) => health === "risk",
-  },
-  {
-    value: "enterprise",
-    label: "Enterprise",
-    matches: ({ plan }: SaasCustomer) => plan === "Enterprise",
-  },
-]
-
-const OWNERS: DataTableOption[] = TEAM.map((id) => ({
-  value: id,
-  label: PEOPLE[id].name,
-  image: PEOPLE[id].image,
-}))
-const PLANS: DataTableOption[] = ["Enterprise", "Team", "Starter"].map(
-  (plan) => ({ value: plan, label: plan })
-)
-const HEALTH: DataTableOption[] = [
-  { value: "risk", label: "At risk", tone: "destructive" },
-  { value: "watch", label: "Watch", tone: "warning" },
-  { value: "healthy", label: "Healthy", tone: "success" },
-]
-
 const column = createDataTableColumnHelper<SaasCustomer>()
 
 const COLUMNS = column.columns([
   createDataTableSelectColumn<SaasCustomer>(),
-  column.accessor("name", {
-    meta: {
-      type: "text",
-      label: "Customer",
-      primary: true,
-      pin: "start",
-      aggregate: "count",
-    },
-    size: 220,
-  }),
-  column.accessor("owner", {
-    meta: { type: "person", label: "Owner", options: OWNERS, editable: true },
-    size: 160,
-  }),
-  column.accessor("plan", {
-    meta: { type: "status", label: "Plan", options: PLANS, editable: true },
-    size: 130,
-  }),
-  column.accessor("health", {
-    meta: { type: "status", label: "Health", options: HEALTH, editable: true },
-    size: 130,
-  }),
-  column.accessor("renews", {
-    meta: { type: "date", label: "Renews", editable: true },
-    size: 140,
-  }),
-  column.accessor("value", {
-    meta: {
-      type: "currency",
-      label: "Yearly value",
-      format: { fractionDigits: 0 },
-      aggregate: "sum",
-      editable: true,
-    },
-    size: 170,
-  }),
+  ...CUSTOMER_COLUMNS,
 ])
-
-const PROPERTIES: PropertyDefinition[] = [
-  { id: "owner", name: "Owner", type: "person", options: OWNERS },
-  { id: "plan", name: "Plan", type: "select", options: PLANS },
-  {
-    id: "health",
-    name: "Health",
-    type: "select",
-    options: [
-      { value: "risk", label: "At risk", color: "red" },
-      { value: "watch", label: "Watch", color: "yellow" },
-      { value: "healthy", label: "Healthy", color: "green" },
-    ],
-  },
-  { id: "renews", name: "Renews", type: "date" },
-  { id: "value", name: "Yearly value", type: "number" },
-]
-
-const setValue = (customer: SaasCustomer, id: string, value: unknown) =>
-  ({ ...customer, [id]: value }) as SaasCustomer
 
 export default function SaasCustomers() {
   const { state, dispatch, open } = useSaas()
@@ -165,7 +81,9 @@ export default function SaasCustomers() {
   const { size } = useAppShell()
   const [filter, setFilter] = React.useState("all")
   const [isAdding, setAdding] = React.useState(false)
-  const matches = FILTERS.find(({ value }) => value === filter)?.matches
+  const matches = CUSTOMER_FILTERS.find(
+    ({ value }) => value === filter
+  )?.matches
   const customers = React.useMemo(
     () => (isLoading || !matches ? [] : state.customers.filter(matches)),
     [isLoading, matches, state.customers]
@@ -179,7 +97,9 @@ export default function SaasCustomers() {
         type: "customers",
         change: (list) =>
           list.map((entry) =>
-            entry.id === row.id ? setValue(entry, columnId, value) : entry
+            entry.id === row.id
+              ? setCustomerValue(entry, columnId, value)
+              : entry
           ),
       }),
   })
@@ -232,7 +152,7 @@ export default function SaasCustomers() {
         if (next) setFilter(next)
       }}
     >
-      {FILTERS.map(({ value, label }) => (
+      {CUSTOMER_FILTERS.map(({ value, label }) => (
         <ToggleGroupItem key={value} value={value}>
           {label}
         </ToggleGroupItem>
@@ -312,28 +232,16 @@ export default function SaasCustomers() {
         submitLabel="Add customer"
         onSubmit={(name) => {
           const isTaken = state.customers.some(
-            (customer) => customer.name.toLowerCase() === name.toLowerCase()
+            (entry) => entry.name.toLowerCase() === name.toLowerCase()
           )
           if (isTaken) return `${name} is already a customer`
-          const id = crypto.randomUUID()
+          const customer = createCustomer(name, state.today)
           dispatch({
             type: "customers",
-            change: (list) => [
-              {
-                id,
-                name,
-                owner: ME,
-                plan: "Starter",
-                value: 0,
-                health: "healthy",
-                renews: `${Number(state.today.slice(0, 4)) + 1}${state.today.slice(4)}`,
-                since: Number(state.today.slice(0, 4)),
-              },
-              ...list,
-            ],
+            change: (list) => [customer, ...list],
           })
           setFilter("all")
-          open("customers", id)
+          open("customers", customer.id)
           return undefined
         }}
       />
@@ -346,19 +254,7 @@ function CustomerRecord() {
   const [mode, setMode] = React.useState<RecordViewMode>("side")
   const openId = state.isDetail ? state.open.customers : undefined
   const customer = state.customers.find(({ id }) => id === openId)
-  const links: SaasLink[] =
-    openId === NORTHWIND.customer
-      ? getLinkedRecords(state)
-          .filter(({ app }) => app !== "customers")
-          .map((record) => ({ ...record, detail: record.status.label }))
-      : state.cases
-          .filter(({ customerId }) => customerId === openId)
-          .map(({ id, subject }) => ({
-            app: "support",
-            recordId: id,
-            title: subject,
-            detail: `Case ${id}`,
-          }))
+  const links = getCustomerLinks(state, openId)
 
   return (
     <RecordView
@@ -379,7 +275,7 @@ function CustomerRecord() {
         customer && (
           <PropertyList
             key={customer.id}
-            properties={PROPERTIES}
+            properties={CUSTOMER_PROPERTIES}
             getValue={(id) => customer[id as keyof SaasCustomer]}
             onValueChange={(id, value) =>
               dispatch({
@@ -387,7 +283,7 @@ function CustomerRecord() {
                 change: (list) =>
                   list.map((entry) =>
                     entry.id === customer.id
-                      ? setValue(entry, id, value)
+                      ? setCustomerValue(entry, id, value)
                       : entry
                   ),
               })

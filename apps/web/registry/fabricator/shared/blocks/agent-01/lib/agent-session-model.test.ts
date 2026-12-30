@@ -4,6 +4,8 @@ import {
   getAgentTasks,
   hasPassingTests,
   parseGoalCommand,
+  toSessionStatus,
+  toSessionTitle,
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-session-model"
 import {
   type ChainStep,
@@ -122,5 +124,28 @@ describe("hasPassingTests", () => {
       false
     )
     expect(hasPassingTests([reply("r1", [devServer])])).toBe(false)
+  })
+})
+
+describe("toSessionStatus", () => {
+  it("shows a session that waits for an answer as waiting, not working", () => {
+    expect(toSessionStatus("awaiting")).toBe("pending")
+    expect(toSessionStatus("submitted")).toBe("running")
+    expect(toSessionStatus("streaming")).toBe("running")
+    expect(toSessionStatus("error")).toBe("error")
+    expect(toSessionStatus("ready")).toBe("success")
+  })
+})
+
+describe("toSessionTitle", () => {
+  it("names a session after its first message's first line", () => {
+    expect(toSessionTitle("  Fix the drafts\nThey vanish. ")).toBe(
+      "Fix the drafts"
+    )
+  })
+
+  it("cuts a long line to fit the sidebar", () => {
+    expect(toSessionTitle("a".repeat(48))).toBe("a".repeat(48))
+    expect(toSessionTitle("a".repeat(49))).toBe(`${"a".repeat(47)}…`)
   })
 })

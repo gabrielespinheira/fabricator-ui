@@ -6,6 +6,7 @@ import {
   OnboardingLayoutChoice,
   OnboardingSizeSlider,
 } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-controls"
+import { getSizeNote } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-copy"
 import {
   ONBOARDING_SIZES,
   ONBOARDING_USES,
@@ -17,13 +18,6 @@ import {
   FieldGroup,
   FieldTitle,
 } from "@/registry/bases/__base__/ui/field"
-
-function getSizeNote(size: number) {
-  const teams = ONBOARDING_SIZES[size]?.teams ?? 0
-  if (teams === 0) return "Just your own work, with nothing to set up."
-  if (teams === 1) return "One team that sees everything."
-  return `Starts with ${teams} teams. Each has its own page.`
-}
 
 /** How many people, and how they like to see their work. */
 export function OnboardingStepTeam({

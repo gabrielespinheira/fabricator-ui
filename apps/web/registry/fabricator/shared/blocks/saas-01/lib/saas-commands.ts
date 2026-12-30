@@ -118,7 +118,7 @@ function listFolder(files: readonly SaasFile[], folder = ""): TerminalLine[] {
     return [rest.length ? `${first}/` : first]
   })
   if (names.length === 0) return [missing("ls", folder)]
-  return [{ text: [...new Set(names)].toSorted().join("  ") }]
+  return [{ text: [...new Set(names)].sort().join("  ") }]
 }
 
 function getStatus(files: readonly SaasFile[], branch: string) {

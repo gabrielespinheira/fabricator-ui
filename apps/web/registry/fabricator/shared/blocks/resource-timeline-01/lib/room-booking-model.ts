@@ -1,16 +1,49 @@
 import {
   type Room,
   type RoomBooking,
+  type RoomData,
   type RoomFeature,
 } from "@/registry/bases/__base__/blocks/resource-timeline-01/lib/room-bookings"
-import { getEventTimes } from "@/registry/bases/__base__/lib/event-calendar-model"
+import {
+  type EventCalendarBusinessHours,
+  getEventTimes,
+} from "@/registry/bases/__base__/lib/event-calendar-model"
 
 // The booking page's rules, free of React and of the clock: which rooms fit,
 // whether one is free now, and where the next booking can go.
 
 const MINUTE = 60_000
 
+/** The hours the day shows, and the ones a booking can start in. */
+export const ROOM_HOURS = { start: 7, end: 20 }
+
+export const ROOM_WORK_HOURS: EventCalendarBusinessHours = {
+  days: [1, 2, 3, 4, 5],
+  start: "08:00",
+  end: "18:00",
+}
+
 export type RoomFilter = { seats: number; features: RoomFeature[] }
+
+export const NO_ROOM_FILTER: RoomFilter = { seats: 1, features: [] }
+
+/** The heading a room sits under. */
+export const getRoomFloor = (room: { data?: RoomData }) =>
+  room.data?.floor ?? "Other"
+
+/** A room can't hold more people than it seats. */
+export function fitsRoom({
+  event,
+  resource,
+}: {
+  event: RoomBooking
+  resource: Room
+}) {
+  const seats = resource.data?.seats ?? 0
+  return (
+    (event.data?.people ?? 1) <= seats || `${resource.title} seats ${seats}`
+  )
+}
 
 export function filterRooms(rooms: readonly Room[], filter: RoomFilter) {
   return rooms.filter(
@@ -61,6 +94,26 @@ export function getRoomStatus(
   return busyUntil === undefined
     ? { isFree: true }
     : { isFree: false, until: new Date(busyUntil) }
+}
+
+const HOUR_FORMAT = new Intl.DateTimeFormat("en-US", { hour: "numeric" })
+const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+})
+
+/** "9 AM" or "9:30 AM". */
+const formatHour = (date: Date) =>
+  (date.getMinutes() === 0 ? HOUR_FORMAT : TIME_FORMAT).format(date)
+
+/** "Free", "Free until 11 AM" or "Busy until 9:30 AM". */
+export function describeRoomStatus(
+  spans: readonly Span[] | undefined,
+  now: Date
+) {
+  const { isFree, until } = getRoomStatus(spans, now)
+  if (!until) return "Free"
+  return `${isFree ? "Free" : "Busy"} until ${formatHour(until)}`
 }
 
 export type OpenHours = { start: number; end: number }

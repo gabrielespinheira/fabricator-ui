@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
+  createId,
   ME,
   type PersonId,
   type SaasChat,
@@ -19,16 +20,16 @@ const ANSWERS = ["Perfect, thank you 🙌", "Got it 👍", "On it", "Sounds good
 export function useSaasChat(chat: SaasChat | undefined) {
   const { dispatch } = useSaas()
   const [typing, setTyping] = React.useState<{ id: string; by: PersonId }>()
-  const timers = React.useRef(new Set<number>())
+  const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>())
   const answers = React.useRef(0)
 
   React.useEffect(() => {
     const pending = timers.current
-    return () => pending.forEach((timer) => window.clearTimeout(timer))
+    return () => pending.forEach(clearTimeout)
   }, [])
 
   const wait = (delay: number, then: () => void) => {
-    const timer = window.setTimeout(() => {
+    const timer = setTimeout(() => {
       timers.current.delete(timer)
       then()
     }, delay)
@@ -50,7 +51,7 @@ export function useSaasChat(chat: SaasChat | undefined) {
       type: "chat-message",
       id,
       message: {
-        id: crypto.randomUUID(),
+        id: createId("message"),
         author: ME,
         time: "Now",
         receipt: "sent",
@@ -64,7 +65,7 @@ export function useSaasChat(chat: SaasChat | undefined) {
         type: "chat-message",
         id,
         message: {
-          id: crypto.randomUUID(),
+          id: createId("message"),
           author: by,
           time: "Now",
           text: ANSWERS[answers.current++ % ANSWERS.length],

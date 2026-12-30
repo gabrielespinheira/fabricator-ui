@@ -191,6 +191,7 @@ export function BoardTicketView({
             }
           />
           <BoardActivityList
+            key={`activity-${ticket.id}`}
             activity={ticket.activity}
             properties={properties}
             now={now}

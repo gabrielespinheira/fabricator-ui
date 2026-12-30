@@ -1,4 +1,7 @@
-import { type CanvasStep } from "@/registry/bases/__base__/lib/canvas-automation-model"
+import {
+  type CanvasRunEvent,
+  type CanvasStep,
+} from "@/registry/bases/__base__/lib/canvas-automation-model"
 import {
   type CanvasEdge,
   type CanvasNode,
@@ -148,3 +151,16 @@ export const WORKFLOW_RESULTS = [
   { stepId: "post", output: "Posted by Assist", durationMs: 180 },
   { stepId: "health", output: "Northwind, now Healthy", durationMs: 120 },
 ]
+
+/** A run that already happened, as the canvas shows it. */
+export const WORKFLOW_RUN: CanvasRunEvent[] = [
+  { type: "run-start" },
+  ...WORKFLOW_RESULTS.map((result) => ({
+    type: "step-finish" as const,
+    ...result,
+  })),
+  { type: "run-finish" },
+]
+
+/** How long a test run takes over each step, in milliseconds. */
+export const WORKFLOW_STEP_TIME = 450

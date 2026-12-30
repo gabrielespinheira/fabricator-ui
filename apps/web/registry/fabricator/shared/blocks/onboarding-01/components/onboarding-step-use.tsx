@@ -1,4 +1,5 @@
 import { OnboardingChoiceCards } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-controls"
+import { ONBOARDING_USE_CHOICES } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-copy"
 import {
   isOnboardingUse,
   type OnboardingAnswers,
@@ -12,58 +13,35 @@ import {
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-const OPTIONS: {
-  value: OnboardingUse
-  title: string
-  consequence: string
-  icon: React.ReactNode
-}[] = [
-  {
-    value: "projects",
-    title: "Plan and ship work",
-    consequence: "Starts with projects, owners and dates.",
-    icon: (
-      <IconPlaceholder
-        lucide="SquareCheckIcon"
-        tabler="IconSquareCheck"
-        hugeicons="CheckmarkSquare02Icon"
-        phosphor="CheckSquareIcon"
-        remixicon="RiCheckboxLine"
-      />
-    ),
-  },
-  {
-    value: "customers",
-    title: "Look after customers",
-    consequence: "Starts with a pipeline and owners.",
-    icon: (
-      <IconPlaceholder
-        lucide="UsersIcon"
-        tabler="IconUsers"
-        hugeicons="UserGroupIcon"
-        phosphor="UsersIcon"
-        remixicon="RiGroupLine"
-      />
-    ),
-  },
-  {
-    value: "reports",
-    title: "Follow the numbers",
-    consequence: "Starts with charts that update every hour.",
-    icon: (
-      <IconPlaceholder
-        lucide="ChartLineIcon"
-        tabler="IconChartLine"
-        hugeicons="Chart03Icon"
-        phosphor="ChartLineIcon"
-        remixicon="RiLineChartLine"
-      />
-    ),
-  },
-]
-
-/** The use behind the keys 1 to 3. */
-export const ONBOARDING_USE_KEYS = OPTIONS.map(({ value }) => value)
+const ICONS: Record<OnboardingUse, React.ReactNode> = {
+  projects: (
+    <IconPlaceholder
+      lucide="SquareCheckIcon"
+      tabler="IconSquareCheck"
+      hugeicons="CheckmarkSquare02Icon"
+      phosphor="CheckSquareIcon"
+      remixicon="RiCheckboxLine"
+    />
+  ),
+  customers: (
+    <IconPlaceholder
+      lucide="UsersIcon"
+      tabler="IconUsers"
+      hugeicons="UserGroupIcon"
+      phosphor="UsersIcon"
+      remixicon="RiGroupLine"
+    />
+  ),
+  reports: (
+    <IconPlaceholder
+      lucide="ChartLineIcon"
+      tabler="IconChartLine"
+      hugeicons="Chart03Icon"
+      phosphor="ChartLineIcon"
+      remixicon="RiLineChartLine"
+    />
+  ),
+}
 
 /** What the workspace is for. It decides every step after this one. */
 export function OnboardingStepUse({
@@ -82,12 +60,12 @@ export function OnboardingStepUse({
       onValueChange={(use) => {
         if (isOnboardingUse(use)) onChange(withUse(answers, use))
       }}
-      options={OPTIONS.map((option, index) => ({
+      options={ONBOARDING_USE_CHOICES.map((option, index) => ({
         value: option.value,
         content: (
           <span className="flex items-start gap-(--density-12)">
             <span className="mt-0.5 shrink-0 text-muted-foreground [&>svg]:size-(--density-icon-16) [&>svg]:[stroke-width:var(--density-icon-stroke-16)]">
-              {option.icon}
+              {ICONS[option.value]}
             </span>
             <span className="flex flex-1 flex-col gap-0.5">
               <FieldTitle>{option.title}</FieldTitle>

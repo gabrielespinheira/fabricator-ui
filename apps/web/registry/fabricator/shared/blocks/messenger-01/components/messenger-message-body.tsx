@@ -11,7 +11,6 @@ import {
   ME,
   type Person,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
-import { AspectRatio } from "@/registry/bases/__base__/ui/aspect-ratio"
 import {
   Attachment,
   AttachmentAction,
@@ -23,6 +22,7 @@ import {
 } from "@/registry/bases/__base__/ui/attachment"
 import { AudioPlayer } from "@/registry/bases/__base__/ui/audio-player"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import { MediaGridItem } from "@/registry/bases/__base__/ui/media-grid"
 import {
   MessageBubble,
   MessageBubbleContent,
@@ -30,7 +30,7 @@ import {
 } from "@/registry/bases/__base__/ui/message"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-export type Photo = { src: string; alt: string; caption?: string }
+type Photo = { src: string; alt: string; caption?: string }
 
 // Files and voice messages are drawn on the bubble's own fill. Their captions
 // are muted text, which is too faint on a wash.
@@ -150,25 +150,17 @@ function FileBody({
   )
 }
 
-function PhotoBody({
-  photo,
-  onOpen,
-}: {
-  photo: Photo
-  onOpen: (photo: Photo) => void
-}) {
+/** A photo to the bubble's edges. It opens with the conversation's others. */
+function PhotoBody({ photo }: { photo: Photo }) {
   return (
     <>
-      <button
-        type="button"
-        aria-label={`Open photo: ${photo.alt}`}
-        onClick={() => onOpen(photo)}
-        className="relative block w-full cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-      >
-        <AspectRatio ratio={4 / 3}>
-          <img src={photo.src} alt="" className="size-full object-cover" />
-        </AspectRatio>
-      </button>
+      <MediaGridItem
+        file={{ name: photo.caption ?? photo.alt, src: photo.src }}
+        alt={photo.alt}
+        width={4}
+        height={3}
+        className="rounded-none"
+      />
       {photo.caption && (
         <p className="px-(--density-14) py-(--density-8)">{photo.caption}</p>
       )}
@@ -186,7 +178,6 @@ export function MessengerMessageBody({
   people,
   senderName,
   onReact,
-  onOpenPhoto,
   onDownload,
   onShowOriginal,
   children,
@@ -197,7 +188,6 @@ export function MessengerMessageBody({
   people: Person[]
   senderName: string
   onReact: (emoji: string) => void
-  onOpenPhoto: (photo: Photo) => void
   onDownload: (name: string) => void
   onShowOriginal: (id: string) => void
   children?: React.ReactNode
@@ -231,7 +221,7 @@ export function MessengerMessageBody({
       )}
       {body.kind === "image" && (
         <MessageBubbleContent className="w-80 border-0 p-0">
-          <PhotoBody photo={body} onOpen={onOpenPhoto} />
+          <PhotoBody photo={body} />
         </MessageBubbleContent>
       )}
       {body.kind === "file" && (

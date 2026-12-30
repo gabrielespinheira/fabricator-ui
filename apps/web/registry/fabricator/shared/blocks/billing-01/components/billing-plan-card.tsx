@@ -72,7 +72,7 @@ export function BillingPlanCard({
     },
     {
       label: "Billed",
-      value: `${interval === "month" ? "Monthly" : "Yearly"}, next on ${formatDay(account.periodEnd, SAMPLE_NOW)}`,
+      value: `${interval === "month" ? "Monthly" : "Yearly"}, next on ${formatDay(account.periodEnd, SAMPLE_NOW).replace(" ", "\u00a0")}`,
     },
     {
       label: "Includes",

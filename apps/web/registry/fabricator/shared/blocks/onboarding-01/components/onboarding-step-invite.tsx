@@ -10,7 +10,9 @@ import {
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-data"
 import {
   getInviteProblem,
+  getInviteProblems,
   type OnboardingAnswers,
+  settleInvite,
   toggleValue,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
@@ -44,10 +46,7 @@ export function OnboardingStepInvite({
   const id = React.useId()
   const { invites } = answers
   const setInvites = (next: string[]) => onChange({ ...answers, invites: next })
-  const problems = invites.flatMap((email) => {
-    const problem = getInviteProblem(email, ONBOARDING_OWNER.email)
-    return problem ? [{ email, ...problem }] : []
-  })
+  const problems = getInviteProblems(invites, ONBOARDING_OWNER.email)
 
   return (
     <FieldGroup>
@@ -83,21 +82,7 @@ export function OnboardingStepInvite({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() =>
-                    setInvites(
-                      problem.suggestion
-                        ? [
-                            ...new Set(
-                              invites.map((email) =>
-                                email === problem.email
-                                  ? (problem.suggestion ?? email)
-                                  : email
-                              )
-                            ),
-                          ]
-                        : invites.filter((email) => email !== problem.email)
-                    )
-                  }
+                  onClick={() => setInvites(settleInvite(invites, problem))}
                 >
                   {problem.suggestion ? "Fix" : "Remove"}
                 </Button>

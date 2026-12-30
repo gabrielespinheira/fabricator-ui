@@ -8,7 +8,6 @@ import {
   MoreIcon,
   ReactIcon,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
-import { type Photo } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message-body"
 import { QUICK_REACTIONS } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import {
   AlertDialog,
@@ -29,12 +28,6 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/registry/bases/__base__/ui/context-menu"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/registry/bases/__base__/ui/dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -158,34 +151,6 @@ export function MessengerConfirmDialog({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
-}
-
-/** A photo at full size. */
-export function MessengerPhotoDialog({
-  photo,
-  open,
-  onOpenChange,
-}: {
-  photo: Photo | undefined
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl">
-        <DialogHeader>
-          <DialogTitle className="pe-(--density-36)">
-            {photo?.caption ?? photo?.alt}
-          </DialogTitle>
-        </DialogHeader>
-        <img
-          src={photo?.src}
-          alt={photo?.alt}
-          className="max-h-[75svh] w-full rounded-(--radius-control) object-contain"
-        />
-      </DialogContent>
-    </Dialog>
   )
 }
 

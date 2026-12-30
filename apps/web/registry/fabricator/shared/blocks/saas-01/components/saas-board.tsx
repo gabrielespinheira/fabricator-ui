@@ -13,127 +13,29 @@ import {
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
-  PEOPLE,
-  TEAM,
-} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
+  BOARD_COLUMNS,
+  BOARD_VIEW,
+  BUG_LINKS,
+  getTicketValue,
+  setTicketValue,
+  TICKET_PROPERTIES,
+  waitForTickets,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-board-data"
 import {
-  ME,
+  createTicket,
   NORTHWIND,
-  type SaasLink,
   type SaasTicket,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
 import { AppShellContent } from "@/registry/bases/__base__/ui/app-shell"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import {
-  Kanban,
-  KanbanBoard,
-  type KanbanColumnDefinition,
-} from "@/registry/bases/__base__/ui/kanban"
-import {
-  type PropertyDefinition,
-  PropertyList,
-} from "@/registry/bases/__base__/ui/properties"
+import { Kanban, KanbanBoard } from "@/registry/bases/__base__/ui/kanban"
+import { PropertyList } from "@/registry/bases/__base__/ui/properties"
 import {
   RecordView,
   type RecordViewMode,
   RecordViewSection,
 } from "@/registry/bases/__base__/ui/record-view"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
-
-const COLUMNS: KanbanColumnDefinition[] = [
-  { id: "planned", name: "Planned", icon: "status-todo", color: "purple" },
-  {
-    id: "progress",
-    name: "In progress",
-    icon: "status-progress",
-    color: "yellow",
-  },
-  { id: "review", name: "In review", icon: "status-review", color: "blue" },
-  { id: "done", name: "Done", icon: "status-done", color: "green" },
-]
-
-const PROPERTIES: PropertyDefinition[] = [
-  {
-    id: "status",
-    name: "Status",
-    type: "status",
-    required: true,
-    options: COLUMNS.map(({ id, name, icon, color }) => ({
-      value: id,
-      label: name,
-      icon,
-      color,
-    })),
-  },
-  { id: "id", name: "ID", type: "key", isSystem: true, isReadOnly: true },
-  {
-    id: "priority",
-    name: "Priority",
-    type: "select",
-    options: [
-      {
-        value: "urgent",
-        label: "Urgent",
-        icon: "priority-urgent",
-        color: "destructive",
-      },
-      { value: "high", label: "High", icon: "priority-high" },
-      { value: "medium", label: "Medium", icon: "priority-medium" },
-      { value: "low", label: "Low", icon: "priority-low" },
-    ],
-  },
-  {
-    id: "assignee",
-    name: "Assignee",
-    type: "person",
-    options: TEAM.map((id) => ({
-      value: id,
-      label: PEOPLE[id].name,
-      image: PEOPLE[id].image,
-    })),
-  },
-  {
-    id: "labels",
-    name: "Labels",
-    type: "multi-select",
-    options: [
-      { value: "bug", label: "Bug", color: "red" },
-      { value: "feature", label: "Feature", color: "blue" },
-      { value: "api", label: "API", color: "teal" },
-      { value: "design", label: "Design", color: "purple" },
-    ],
-  },
-  { id: "due", name: "Due date", type: "date" },
-]
-
-/** Where the export bug came from, and what fixes it. */
-const BUG_LINKS: SaasLink[] = [
-  {
-    app: "support",
-    recordId: NORTHWIND.case,
-    title: "Case 2214",
-    detail: "Northwind",
-  },
-  {
-    app: "files",
-    recordId: NORTHWIND.file,
-    title: "export.ts",
-    detail: "The fix",
-  },
-]
-
-/** Never answers, so each column shows the cards it waits for. */
-const waitForTickets = () => new Promise<never>(() => {})
-
-const VIEW = {
-  visibleProperties: ["id", "priority", "assignee", "labels", "due"],
-}
-
-const getValue = (ticket: SaasTicket, id: string) =>
-  ticket[id as keyof SaasTicket]
-
-const setValue = (ticket: SaasTicket, id: string, value: unknown) =>
-  ({ ...ticket, [id]: value }) as SaasTicket
 
 export default function SaasBoard() {
   const { state, dispatch, open } = useSaas()
@@ -165,22 +67,16 @@ export default function SaasBoard() {
           fit="fill"
           className="min-h-0 flex-1 gap-0"
           {...(isLoading ? { load: waitForTickets } : { items: state.tickets })}
-          columns={COLUMNS}
-          properties={PROPERTIES}
+          columns={BOARD_COLUMNS}
+          properties={TICKET_PROPERTIES}
           groupBy="status"
-          defaultView={VIEW}
+          defaultView={BOARD_VIEW}
           getTitle={({ title }) => title}
-          getValue={getValue}
-          setValue={setValue}
-          createItem={({ title, value }) => ({
-            id: `ACME-${Math.max(...state.tickets.map(({ id }) => Number(id.split("-")[1]))) + 1}`,
-            title,
-            status: String(value),
-            priority: "medium",
-            assignee: ME,
-            labels: [],
-            due: state.today,
-          })}
+          getValue={getTicketValue}
+          setValue={setTicketValue}
+          createItem={({ title, value }) =>
+            createTicket(state, title, String(value))
+          }
           onCardsChange={({ apply }) =>
             dispatch({ type: "tickets", change: apply })
           }
@@ -219,10 +115,10 @@ export default function SaasBoard() {
           ticket && (
             <PropertyList
               key={ticket.id}
-              properties={PROPERTIES}
-              getValue={(id) => getValue(ticket, id)}
+              properties={TICKET_PROPERTIES}
+              getValue={(id) => getTicketValue(ticket, id)}
               onValueChange={(id, value) =>
-                update(ticket.id, (entry) => setValue(entry, id, value))
+                update(ticket.id, (entry) => setTicketValue(entry, id, value))
               }
             />
           )

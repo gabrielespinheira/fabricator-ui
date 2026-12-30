@@ -7,12 +7,17 @@ import {
   type RoomBookingMode,
 } from "@/registry/bases/__base__/blocks/resource-timeline-01/components/room-booking-header"
 import { RoomBookingSidebar } from "@/registry/bases/__base__/blocks/resource-timeline-01/components/room-booking-sidebar"
+import { useRoomBookingNow } from "@/registry/bases/__base__/blocks/resource-timeline-01/hooks/use-room-booking-now"
 import {
+  describeRoomStatus,
   filterRooms,
   findNextOpening,
+  fitsRoom,
+  getRoomFloor,
   getRoomSpans,
-  getRoomStatus,
-  type RoomFilter,
+  NO_ROOM_FILTER,
+  ROOM_HOURS,
+  ROOM_WORK_HOURS,
 } from "@/registry/bases/__base__/blocks/resource-timeline-01/lib/room-booking-model"
 import {
   createRoomBookings,
@@ -22,10 +27,7 @@ import {
   type RoomData,
   ROOMS,
 } from "@/registry/bases/__base__/blocks/resource-timeline-01/lib/room-bookings"
-import {
-  createEventDraft,
-  type EventCalendarBusinessHours,
-} from "@/registry/bases/__base__/lib/event-calendar-model"
+import { createEventDraft } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
   AppShell,
   AppShellContent,
@@ -49,7 +51,6 @@ import {
   ResourceTimeline,
   type ResourceTimelineColumn,
   ResourceTimelineContent,
-  type ResourceTimelineDropDetails,
   useResourceTimeline,
 } from "@/registry/bases/__base__/ui/resource-timeline"
 
@@ -57,54 +58,6 @@ import {
 // to the ones that fit, with the next free one a click away. Your bookings
 // move; everyone else's stay put. Each change reports itself in a toast with
 // Undo: mount your Toaster once in the app's layout.
-
-const MINUTE = 60_000
-const NO_FILTER: RoomFilter = { seats: 1, features: [] }
-const HOURS = { start: 7, end: 20 }
-const WORK: EventCalendarBusinessHours = {
-  days: [1, 2, 3, 4, 5],
-  start: "08:00",
-  end: "18:00",
-}
-
-const getFloor = (room: { data?: RoomData }) => room.data?.floor ?? "Other"
-
-const HOUR_FORMAT = new Intl.DateTimeFormat("en-US", { hour: "numeric" })
-const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-})
-
-/** "9 AM" or "9:30 AM". */
-const formatHour = (date: Date) =>
-  (date.getMinutes() === 0 ? HOUR_FORMAT : TIME_FORMAT).format(date)
-
-/** A room can't hold more people than it seats. */
-function fitsRoom({
-  event,
-  resource,
-}: ResourceTimelineDropDetails<RoomBookingData, RoomData>) {
-  const seats = resource.data?.seats ?? 0
-  return (
-    (event.data?.people ?? 1) <= seats || `${resource.title} seats ${seats}`
-  )
-}
-
-/** The current minute; nothing on the server, whose clock differs. */
-function useMinute() {
-  const minute = React.useSyncExternalStore<number | undefined>(
-    (onChange) => {
-      const timer = window.setInterval(onChange, MINUTE / 6)
-      return () => window.clearInterval(timer)
-    },
-    () => Math.floor(Date.now() / MINUTE),
-    () => undefined
-  )
-  return React.useMemo(
-    () => (minute === undefined ? undefined : new Date(minute * MINUTE)),
-    [minute]
-  )
-}
 
 export default function RoomBookingPage() {
   return (
@@ -117,9 +70,9 @@ export default function RoomBookingPage() {
 function RoomBookingApp() {
   const { size } = useAppShell()
   const isPhone = size === "phone"
-  const now = useMinute()
+  const now = useRoomBookingNow()
   const [mode, setMode] = React.useState<RoomBookingMode>("rooms")
-  const [filter, setFilter] = React.useState(NO_FILTER)
+  const [filter, setFilter] = React.useState(NO_ROOM_FILTER)
   const [date, setDate] = React.useState(() => new Date())
 
   // Replace with your bookings, or pass `load` to fetch them by month.
@@ -159,12 +112,8 @@ function RoomBookingApp() {
         id: "now",
         header: "Now",
         width: 152,
-        value: (room) => {
-          if (!now) return ""
-          const { isFree, until } = getRoomStatus(spans.get(room.id), now)
-          if (!until) return "Free"
-          return `${isFree ? "Free" : "Busy"} until ${formatHour(until)}`
-        },
+        value: (room) =>
+          now ? describeRoomStatus(spans.get(room.id), now) : "",
       },
     ],
     [now, spans]
@@ -172,17 +121,17 @@ function RoomBookingApp() {
   const timeline = useResourceTimeline<RoomBookingData, RoomData>({
     resources: rooms,
     columns,
-    groupBy: getFloor,
+    groupBy: getRoomFloor,
     resourceLabel: "Room",
     events: bookings,
     calendars: ROOM_CALENDARS,
     onEventChange: (change) => setBookings(change.apply),
     date,
     onDateChange: setDate,
-    visibleHours: HOURS,
+    visibleHours: ROOM_HOURS,
     // Half an hour is wide enough to read.
     defaultZoom: 1.5,
-    businessHours: WORK,
+    businessHours: ROOM_WORK_HOURS,
     allowOverlap: false,
     canDrop: fitsRoom,
   })
@@ -195,7 +144,7 @@ function RoomBookingApp() {
       now,
       slotMinutes: timeline.settings.slotMinutes,
       minutes: timeline.settings.eventMinutes,
-      hours: HOURS,
+      hours: ROOM_HOURS,
     })
   const openRoom = ROOMS.find(({ id }) => id === opening?.roomId)
 
@@ -250,7 +199,10 @@ function RoomBookingApp() {
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
-                <Button variant="outline" onClick={() => setFilter(NO_FILTER)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setFilter(NO_ROOM_FILTER)}
+                >
                   Show every room
                 </Button>
               </EmptyContent>

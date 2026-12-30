@@ -3,10 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import {
-  findOnboardingPerson,
-  OnboardingAvatar,
-} from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-avatar"
+import { OnboardingAvatar } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-avatar"
 import { OnboardingMark } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-mark"
 import { OnboardingPreviewView } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-preview-view"
 import {
@@ -20,6 +17,7 @@ import {
   type OnboardingAnswers,
   type OnboardingUse,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
+import { findOnboardingPerson } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-people"
 import { DensityProvider } from "@/registry/bases/__base__/ui/density"
 import {
   Empty,
