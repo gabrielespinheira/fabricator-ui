@@ -11,8 +11,8 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
 type HoverCardTriggerRef = React.RefObject<HoverCardPrimitive.TriggerRef | null>
@@ -118,7 +118,7 @@ function HoverCardContent({
 }: Omit<HoverCardPrimitive.ContentProps, "side"> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
-  const density = useDensity()
+  const scope = usePortalScope()
   // The primitive clamps to the screen and never flips, so this is what renders.
   const renderedSide = getVerticalSide(side)
   const { entering, exiting, origin } = useSurfaceAnimation("popup", {
@@ -127,7 +127,7 @@ function HoverCardContent({
   })
   return (
     <HoverCardPrimitive.Portal data-slot="hover-card-portal">
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <HoverCardFeedback />
         <HoverCardPrimitive.Overlay aria-modal className="absolute inset-0">
           <HoverCardPrimitive.Content
@@ -154,7 +154,7 @@ function HoverCardContent({
             </Animated.View>
           </HoverCardPrimitive.Content>
         </HoverCardPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </HoverCardPrimitive.Portal>
   )
 }

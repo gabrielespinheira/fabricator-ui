@@ -50,9 +50,9 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 type DropdownMenuTriggerRef =
@@ -201,7 +201,7 @@ function DropdownMenuContent({
   side?: "top" | "right" | "bottom" | "left"
   children?: React.ReactNode
 }) {
-  const density = useDensity()
+  const scope = usePortalScope()
   const { width, height } = useWindowDimensions()
   const safeArea = useSafeAreaInsets()
   const { triggerPosition } = DropdownMenuPrimitive.useRootContext()
@@ -234,7 +234,7 @@ function DropdownMenuContent({
   })
   return (
     <DropdownMenuPortal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <DropdownMenuPrimitive.Overlay aria-modal className="absolute inset-0">
           <DropdownMenuPrimitive.Content
             align={align}
@@ -274,7 +274,7 @@ function DropdownMenuContent({
             </Animated.View>
           </DropdownMenuPrimitive.Content>
         </DropdownMenuPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </DropdownMenuPortal>
   )
 }

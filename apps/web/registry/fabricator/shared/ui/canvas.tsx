@@ -31,6 +31,7 @@ import {
   isTypingTarget,
 } from "@/registry/bases/__base__/lib/canvas-keyboard"
 import {
+  CANVAS_LABELS,
   getAnnouncementText,
   getNoticeText,
 } from "@/registry/bases/__base__/lib/canvas-labels"
@@ -51,6 +52,7 @@ import {
 } from "@/registry/bases/__base__/lib/canvas-viewport"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { useChangedLabels } from "@/registry/bases/__base__/lib/locale"
 import { getNetwork } from "@/registry/bases/__base__/lib/network"
 import {
   useTracked,
@@ -644,7 +646,7 @@ function Canvas({
     nodeTypes,
     library,
     commands,
-    labels: ownLabels,
+    labels: useChangedLabels(CANVAS_LABELS, ownLabels),
     mode: ownMode,
     viewReason,
     disabled,
@@ -748,6 +750,7 @@ export {
   defineCanvasCommand,
   type CanvasCommand,
   type CanvasCommandContext,
+  type CanvasCommands,
 } from "@/registry/bases/__base__/lib/canvas-command-model"
 export {
   parseCanvasDocument,
@@ -776,6 +779,7 @@ export {
 
 export {
   Canvas,
+  CANVAS_LABELS,
   CANVAS_NODE_TYPES,
   canvasClipboard,
   CanvasConnectionLine,

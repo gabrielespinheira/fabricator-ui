@@ -9,6 +9,10 @@ import { ScopedVariables, Uniwind, useCSSVariable } from "uniwind"
 
 import { ICON_STYLES } from "@/registry/fabricator/icon-style"
 import {
+  type LabelSet,
+  LocaleProvider,
+} from "@/registry/fabricator/shared/lib/locale"
+import {
   type Theme,
   type ThemeInput,
   themeToString,
@@ -89,6 +93,8 @@ function FabricatorRoot({
   theme,
   colorScheme,
   network = "auto",
+  locale,
+  labels,
   children,
 }: {
   /** From `defineTheme` in fabricator.theme.ts. Leave it out to keep the stylesheet's. */
@@ -101,6 +107,10 @@ function FabricatorRoot({
    * doesn't report a metered connection, so pass what your app knows.
    */
   network?: NetworkMode
+  /** A BCP 47 tag for every date, number and time: "pt-BR". `en-US` when unset. */
+  locale?: string
+  /** Words by component: `[translate(CONTROL_LABELS, { close: "Fechar" })]`. */
+  labels?: readonly LabelSet[]
   children?: React.ReactNode
 }) {
   useApplyTheme(theme)
@@ -127,8 +137,10 @@ function FabricatorRoot({
         >
           <DeviceDensity>
             <ThemeIcons>
-              {children}
-              <PortalHost />
+              <LocaleProvider locale={locale} labels={labels}>
+                {children}
+                <PortalHost />
+              </LocaleProvider>
             </ThemeIcons>
           </DeviceDensity>
         </SafeAreaListener>

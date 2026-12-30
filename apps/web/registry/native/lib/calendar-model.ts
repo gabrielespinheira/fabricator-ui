@@ -28,6 +28,11 @@ import {
   startOfYear,
 } from "date-fns"
 
+import {
+  CONTROL_LABELS,
+  type ControlLabels,
+} from "@/registry/fabricator/shared/lib/control-labels"
+
 export type DateRange = { from: Date | undefined; to?: Date | undefined }
 
 export type Matcher =
@@ -558,22 +563,27 @@ export const formatYearDropdown = (year: Date, options?: FormatOptions) =>
 export const formatWeekNumber = (weekNumber: number) =>
   weekNumber < 10 ? `0${weekNumber}` : String(weekNumber)
 
+type DayWords = Pick<ControlLabels, "today" | "selected">
+
 /** What a screen reader says for a day. */
 export function getDayLabel(
   date: Date,
   modifiers: Pick<DayModifiers, "today" | "selected">,
-  options?: FormatOptions
+  {
+    locale,
+    labels = CONTROL_LABELS,
+  }: FormatOptions & { labels?: DayWords } = {}
 ) {
   // The number it shows, as a word ("December 18", not "18th"), so voice
   // control can say what it sees.
-  const name = date.toLocaleDateString(options?.locale?.code, {
+  const name = date.toLocaleDateString(locale?.code, {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
   })
-  const label = modifiers.today ? `Today, ${name}` : name
-  return modifiers.selected ? `${label}, selected` : label
+  const label = modifiers.today ? labels.today(name) : name
+  return modifiers.selected ? labels.selected(label) : label
 }
 
 /** A date field's name: its label, then the text it shows, so the two match. */

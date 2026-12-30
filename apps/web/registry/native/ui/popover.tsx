@@ -14,8 +14,8 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 type PopoverTriggerRef = React.RefObject<PopoverPrimitive.TriggerRef | null>
@@ -90,7 +90,7 @@ function PopoverContent({
 }: Omit<PopoverPrimitive.ContentProps, "side"> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
-  const density = useDensity()
+  const scope = usePortalScope()
   const { height } = useWindowDimensions()
   const safeArea = useSafeAreaInsets()
   const { triggerPosition } = PopoverPrimitive.useRootContext()
@@ -113,7 +113,7 @@ function PopoverContent({
   })
   return (
     <PopoverPrimitive.Portal>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <PopoverFeedback />
         <PopoverPrimitive.Overlay aria-modal className="absolute inset-0">
           <PopoverPrimitive.Content
@@ -144,7 +144,7 @@ function PopoverContent({
             </Animated.View>
           </PopoverPrimitive.Content>
         </PopoverPrimitive.Overlay>
-      </DensityScope>
+      </PortalScope>
     </PopoverPrimitive.Portal>
   )
 }

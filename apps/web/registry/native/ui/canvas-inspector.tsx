@@ -25,6 +25,7 @@ import {
 } from "@/registry/fabricator/shared/lib/canvas-inspector-model"
 import { CANVAS_COLORS } from "@/registry/fabricator/shared/lib/canvas-labels"
 import { type CanvasNode } from "@/registry/fabricator/shared/lib/canvas-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { useIsMobile } from "@/registry/native/hooks/use-mobile"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
@@ -208,10 +209,7 @@ function useInspection(
   { labels: ownLabels, lineStyles }: InspectorRowsProps
 ) {
   const { api, kit, labels, tools } = canvas
-  const words = React.useMemo(
-    () => ({ ...CANVAS_INSPECTOR_LABELS, ...ownLabels }),
-    [ownLabels]
-  )
+  const words = useLabels(CANVAS_INSPECTOR_LABELS, ownLabels)
   const hasLineStyles =
     lineStyles ?? tools.some(({ gesture }) => gesture === "line")
   const sources = useCanvasValue(canvas, getInspectionSources)

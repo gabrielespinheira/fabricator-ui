@@ -1,0 +1,101 @@
+---
+title: Language
+description: Set the language once at the root. Components take their words, dates and numbers from it, and any of them can say something else.
+---
+
+Components ship in English. Two props on `FabricatorRoot` change that for the whole app: `locale` for dates, numbers and times, and `labels` for words.
+
+```tsx title="app/providers.tsx"
+import { EVENT_CALENDAR_LABELS } from "@fab-js/react/event-calendar"
+import { FabricatorRoot } from "@fab-js/react/fabricator-root"
+import { translate } from "@fab-js/react/lib/locale"
+
+import { theme } from "../fabricator.theme"
+
+const labels = [
+  translate(EVENT_CALENDAR_LABELS, {
+    today: "Hoje",
+    create: "Criar",
+    moreEvents: (count) => `mais ${count}`,
+  }),
+]
+
+<FabricatorRoot theme={theme} locale="pt-BR" labels={labels}>
+  {children}
+</FabricatorRoot>
+```
+
+- **`locale`** is a BCP 47 tag. Months, weekdays, the first day of the week, the clock and numbers follow it. Without one it's `"en-US"` and not the browser's language, so the server and the browser draw the same text.
+- **`labels`** is a list of `translate(LABELS, words)`, one for each component. Words you leave out stay in English. Labels with a number or a name in them are functions, so each language puts it where it belongs and picks its own plural.
+
+Create the list outside your component, or memoize it by language. We don't ship translations: load yours however your app already does.
+
+## One component
+
+`locale` and `labels` on a component win over the root's, and a word doesn't have to be a translation:
+
+```tsx
+<EventCalendar labels={{ newEvent: "New booking" }} />
+```
+
+## One part of the page
+
+`LocaleProvider` sets the same two for what's inside it. It adds to the one around it, and it's all a project without `FabricatorRoot` needs:
+
+```tsx
+import { LocaleProvider } from "@/lib/locale"
+
+;<LocaleProvider locale="fr-FR" labels={french}>
+  <InvoicePreview />
+</LocaleProvider>
+```
+
+## Your own components
+
+`useLocale()` returns the language around a component, and `useLabels(defaults, own)` its words, merged:
+
+```tsx
+const PRICE_LABELS = {
+  perMonth: "a month",
+  seats: (count: number) => (count === 1 ? "1 seat" : `${count} seats`),
+}
+
+function Price({
+  value,
+  seats,
+  labels: own,
+}: {
+  value: number
+  seats: number
+  labels?: Partial<typeof PRICE_LABELS>
+}) {
+  const locale = useLocale()
+  const labels = useLabels(PRICE_LABELS, own)
+  const amount = value.toLocaleString(locale, {
+    style: "currency",
+    currency: "EUR",
+  })
+  return (
+    <p>
+      {amount} {labels.perMonth} · {labels.seats(seats)}
+    </p>
+  )
+}
+```
+
+`translate(PRICE_LABELS, { … })` at the root then reaches it too.
+
+## What follows it
+
+| Words                      | Components                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `EVENT_CALENDAR_LABELS`    | [Event Calendar](/docs/components/event-calendar) and [Resource Timeline](/docs/components/resource-timeline) |
+| `RESOURCE_TIMELINE_LABELS` | What only [Resource Timeline](/docs/components/resource-timeline) says                                        |
+| `CANVAS_LABELS`            | [Canvas](/docs/components/canvas)                                                                             |
+| `PROPERTY_LABELS`          | [Properties](/docs/components/properties), wherever they show                                                 |
+| `FILTER_BUILDER_LABELS`    | [Filter Builder](/docs/components/filter-builder) and its sort                                                |
+| `CONTROL_LABELS`           | Calendar, Combobox, Date Picker, Dialog, Sheet, Time Input and Toast                                          |
+
+The other components still have some English of their own, mostly names for screen readers. They're being converted one by one.
+
+React Native has the same root props, names and hooks.

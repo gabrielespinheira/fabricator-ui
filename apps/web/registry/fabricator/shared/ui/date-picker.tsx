@@ -13,6 +13,14 @@ import { cn } from "cn"
 import { type Locale } from "date-fns"
 
 import {
+  CONTROL_LABELS,
+  type ControlLabelName,
+} from "@/registry/bases/__base__/lib/control-labels"
+import {
+  getLocaleDateFormat,
+  useDateLocale,
+} from "@/registry/bases/__base__/lib/date-locale"
+import {
   commitDateText,
   type DateGranularity,
   type DateGridGranularity,
@@ -37,6 +45,7 @@ import {
   useFluidHover,
 } from "@/registry/bases/__base__/lib/fluid-hover"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import {
   formatTimeValue,
   getTimeOfDay,
@@ -98,6 +107,7 @@ function DatePickerPanel({
   onNow: () => Date | undefined
   onClear: () => void
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   // The shown month is held here so "Now" can turn the calendar to today.
   const [month, setMonth] = React.useState(
     () => defaultMonth ?? day ?? new Date()
@@ -152,7 +162,7 @@ function DatePickerPanel({
             data-slot="date-picker-time-header"
             className="cn-date-picker-time-header flex shrink-0 items-center justify-center"
           >
-            Time
+            {labels.time}
           </div>
           <TimeWheel
             id={timeListId}
@@ -184,7 +194,7 @@ function DatePickerPanel({
             if (now) setMonth(now)
           }}
         >
-          Now
+          {labels.now}
         </Button>
         <Button
           variant="ghost"
@@ -193,10 +203,10 @@ function DatePickerPanel({
           disabled={!day}
           onClick={onClear}
         >
-          Clear
+          {labels.clear}
         </Button>
         <Button size="sm" onClick={onTimeDone}>
-          Done
+          {labels.done}
         </Button>
       </div>
     </div>
@@ -216,10 +226,10 @@ const GRID_MOVES: Record<string, number> = {
 
 const GRID_PAGE_LABELS: Record<
   DateGridGranularity,
-  { previous: string; next: string }
+  { previous: ControlLabelName; next: ControlLabelName }
 > = {
-  month: { previous: "Previous year", next: "Next year" },
-  year: { previous: "Previous years", next: "Next years" },
+  month: { previous: "previousYear", next: "nextYear" },
+  year: { previous: "previousYears", next: "nextYears" },
 }
 
 function DatePickerGrid({
@@ -256,6 +266,7 @@ function DatePickerGrid({
     maxDate,
     locale,
   })
+  const labels = useLabels(CONTROL_LABELS)
   const pageLabels = GRID_PAGE_LABELS[granularity]
   const gridRef = React.useRef<HTMLDivElement>(null)
   const fluid = useFluidHover<HTMLDivElement>({
@@ -292,7 +303,7 @@ function DatePickerGrid({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={pageLabels.previous}
+          aria-label={labels[pageLabels.previous]}
           onClick={() => moveFocus(-12)}
         >
           <IconPlaceholder
@@ -313,7 +324,7 @@ function DatePickerGrid({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={pageLabels.next}
+          aria-label={labels[pageLabels.next]}
           onClick={() => moveFocus(12)}
         >
           <IconPlaceholder
@@ -378,16 +389,16 @@ function DatePickerGrid({
   )
 }
 
-const CALENDAR_LABELS: Record<DateGranularity, string> = {
-  day: "Choose date",
-  month: "Choose month",
-  year: "Choose year",
+const CALENDAR_LABELS: Record<DateGranularity, ControlLabelName> = {
+  day: "chooseDate",
+  month: "chooseMonth",
+  year: "chooseYear",
 }
 
-const PLACEHOLDERS: Record<DateGranularity, string> = {
-  day: "Pick a date",
-  month: "Pick a month",
-  year: "Pick a year",
+const PLACEHOLDERS: Record<DateGranularity, ControlLabelName> = {
+  day: "pickDate",
+  month: "pickMonth",
+  year: "pickYear",
 }
 
 function DatePicker(
@@ -417,26 +428,32 @@ function DatePicker(
     timeLabel?: string
   }
 ) {
+  const labels = useLabels(CONTROL_LABELS)
+  const locale = useDateLocale(props.locale)
   const {
     value,
     defaultValue,
     onValueChange,
     granularity = "day",
-    format = getDefaultDateFormat(granularity),
-    locale,
+    // The root's language writes a date its own way. A date-fns locale only
+    // brings the names, as it always has.
+    format = locale && !props.locale
+      ? getLocaleDateFormat(locale.code, granularity)
+      : getDefaultDateFormat(granularity),
+    locale: _locale,
     minDate,
     maxDate,
     name,
-    calendarLabel = CALENDAR_LABELS[granularity],
+    calendarLabel = labels[CALENDAR_LABELS[granularity]],
     editable = false,
     hasTime: hasTimeProp = false,
     hasSeconds = false,
     step = 1,
     hourCycle: hourCycleProp,
-    timeLabel = "Choose time",
+    timeLabel = labels.chooseTime,
     placeholder = hasTimeProp && granularity === "day"
-      ? "Pick a date and time"
-      : PLACEHOLDERS[granularity],
+      ? labels.pickDateTime
+      : labels[PLACEHOLDERS[granularity]],
     className,
     disabled,
     "aria-invalid": ariaInvalid,

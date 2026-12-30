@@ -14,6 +14,14 @@ import Animated, {
 } from "react-native-reanimated"
 
 import {
+  CONTROL_LABELS,
+  type ControlLabelName,
+} from "@/registry/fabricator/shared/lib/control-labels"
+import {
+  getLocaleDateFormat,
+  useDateLocale,
+} from "@/registry/fabricator/shared/lib/date-locale"
+import {
   commitDateText,
   type DateGranularity,
   type DateGridGranularity,
@@ -30,9 +38,9 @@ import {
   splitDateTimeText,
   startOfGranularity,
 } from "@/registry/fabricator/shared/lib/date-picker-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import {
   formatTimeValue,
-  getLocaleHourCycle,
   getTimeOfDay,
   type HourCycle,
   parseTimeText,
@@ -55,6 +63,7 @@ import {
   PopoverTrigger,
 } from "@/registry/native/ui/popover"
 import { Text } from "@/registry/native/ui/text"
+import { useHourCycle } from "@/registry/native/ui/time-input"
 import { TimeWheel } from "@/registry/native/ui/time-wheel"
 
 // Date Picker: a text field that takes a typed date or one picked from a
@@ -68,22 +77,22 @@ const ROW_STARTS = [0, 3, 6, 9]
 
 const GRID_PAGE_LABELS: Record<
   DateGridGranularity,
-  { previous: string; next: string }
+  { previous: ControlLabelName; next: ControlLabelName }
 > = {
-  month: { previous: "Previous year", next: "Next year" },
-  year: { previous: "Previous years", next: "Next years" },
+  month: { previous: "previousYear", next: "nextYear" },
+  year: { previous: "previousYears", next: "nextYears" },
 }
 
-const CALENDAR_LABELS: Record<DateGranularity, string> = {
-  day: "Choose date",
-  month: "Choose month",
-  year: "Choose year",
+const CALENDAR_LABELS: Record<DateGranularity, ControlLabelName> = {
+  day: "chooseDate",
+  month: "chooseMonth",
+  year: "chooseYear",
 }
 
-const PLACEHOLDERS: Record<DateGranularity, string> = {
-  day: "Pick a date",
-  month: "Pick a month",
-  year: "Pick a year",
+const PLACEHOLDERS: Record<DateGranularity, ControlLabelName> = {
+  day: "pickDate",
+  month: "pickMonth",
+  year: "pickYear",
 }
 
 /** A new page slides in from the side it came from, on the move timing. */
@@ -126,6 +135,7 @@ function DatePickerGrid({
   onSelect: (value: Date) => void
 }) {
   const feedback = useFeedback()
+  const labels = useLabels(CONTROL_LABELS)
   const [shownCell, setShownCell] = React.useState(() =>
     startOfGranularity(defaultFocus ?? new Date(), granularity)
   )
@@ -162,7 +172,7 @@ function DatePickerGrid({
           data-sound="none"
           variant="ghost"
           size="icon-sm"
-          accessibilityLabel={pageLabels.previous}
+          accessibilityLabel={labels[pageLabels.previous]}
           onPress={() => movePage(-1)}
         >
           <ChevronLeftIcon />
@@ -178,7 +188,7 @@ function DatePickerGrid({
           data-sound="none"
           variant="ghost"
           size="icon-sm"
-          accessibilityLabel={pageLabels.next}
+          accessibilityLabel={labels[pageLabels.next]}
           onPress={() => movePage(1)}
         >
           <ChevronRightIcon />
@@ -258,23 +268,29 @@ function DatePicker(
     className?: string
   }
 ) {
+  const labels = useLabels(CONTROL_LABELS)
+  const locale = useDateLocale(props.locale)
   const {
     value,
     defaultValue,
     onValueChange,
     granularity = "day",
-    format = getDefaultDateFormat(granularity),
-    locale,
+    // The root's language writes a date its own way. A date-fns locale only
+    // brings the names, as it always has.
+    format = locale && !props.locale
+      ? getLocaleDateFormat(locale.code, granularity)
+      : getDefaultDateFormat(granularity),
+    locale: _locale,
     minDate,
     maxDate,
     name: _name,
-    calendarLabel = CALENDAR_LABELS[granularity],
+    calendarLabel = labels[CALENDAR_LABELS[granularity]],
     editable = false,
     hasTime: withTime = false,
     hasSeconds = false,
     step = 1,
-    hourCycle = getLocaleHourCycle(),
-    timeLabel = "Choose time",
+    hourCycle: ownHourCycle,
+    timeLabel = labels.chooseTime,
     disabled = false,
     "aria-invalid": ariaInvalid,
     className,
@@ -283,6 +299,7 @@ function DatePicker(
     onSubmitEditing,
     ...inputProps
   } = props
+  const hourCycle = useHourCycle(ownHourCycle)
   const hasTime = withTime && granularity === "day"
   const isControlled = "value" in props
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
@@ -453,7 +470,7 @@ function DatePicker(
       ? `${dateText} ${timeText}`
       : text
     : (inputProps.placeholder ??
-      (hasTime ? "Pick a date and time" : PLACEHOLDERS[granularity]))
+      (hasTime ? labels.pickDateTime : labels[PLACEHOLDERS[granularity]]))
 
   const disabledDays = [
     ...(minDate ? [{ before: minDate }] : []),
@@ -576,7 +593,7 @@ function DatePicker(
                   month={shownMonth}
                   onMonthChange={setShownMonth}
                   onSelect={selectDate}
-                  locale={locale}
+                  locale={props.locale}
                   disabled={disabledDays}
                   startMonth={minDate}
                   endMonth={maxDate}
@@ -593,7 +610,7 @@ function DatePicker(
                         data-slot="date-picker-time-header"
                         className="cn-date-picker-time-header"
                       >
-                        Time
+                        {labels.time}
                       </Text>
                     )}
                     <TimeWheel
@@ -620,7 +637,7 @@ function DatePicker(
                     disabled={!canPickNow}
                     onPress={pickNow}
                   >
-                    Now
+                    {labels.now}
                   </Button>
                   <View className="flex-1" />
                   <Button
@@ -629,10 +646,10 @@ function DatePicker(
                     disabled={!draftDay}
                     onPress={clearValue}
                   >
-                    Clear
+                    {labels.clear}
                   </Button>
                   <Button size="sm" onPress={() => changeOpen(false)}>
-                    Done
+                    {labels.done}
                   </Button>
                 </View>
               )}
