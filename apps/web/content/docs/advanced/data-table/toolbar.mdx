@@ -3,19 +3,15 @@ title: "DataTableToolbar and Search"
 description: "Arrange search and page actions above a table."
 ---
 
-`DataTableToolbar` is a wrapping layout for controls. `DataTableSearch` reads and writes the global filter on `table`. Give the search a label that identifies the dataset.
+`DataTableToolbar` is a wrapping layout for controls. `DataTableSearch` reads and writes the global filter of the table around it. Give the search a label that identifies the dataset.
 
 ```tsx
 <DataTable table={table}>
   <DataTableToolbar>
-    <DataTableSearch
-      table={table}
-      label="Search deals"
-      placeholder="Company or owner"
-    />
+    <DataTableSearch label="Search deals" placeholder="Company or owner" />
     <Button onClick={createDeal}>New deal</Button>
   </DataTableToolbar>
-  <DataTableContent table={table} />
+  <DataTableContent />
 </DataTable>
 ```
 

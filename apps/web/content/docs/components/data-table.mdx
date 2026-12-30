@@ -1,6 +1,6 @@
 ---
 title: Data Table
-description: Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
+description: Typed columns, sorting, Notion-style filters, rows in groups, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table. Use it from one line, or take it apart.
 component: true
 links:
   doc: https://tanstack.com/table/latest/docs/overview
@@ -51,8 +51,63 @@ npm install @tanstack/react-table @tanstack/react-virtual
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource
+  src="styles/base-fabricator/lib/command-set.ts"
+  title="lib/command-set.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/control-labels.ts"
+  title="lib/control-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/palette-model.ts"
+  title="lib/palette-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/control-menu.tsx"
+  title="components/ui/control-menu.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-command-list.ts"
+  title="hooks/use-command-list.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/lib/data-table-model.ts"
   title="lib/data-table-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/data-table-labels.ts"
+  title="lib/data-table-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/data-table-group-model.ts"
+  title="lib/data-table-group-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/data-table-features.ts"
+  title="lib/data-table-features.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-data-table-loader.ts"
+  title="hooks/use-data-table-loader.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-data-table-commands.ts"
+  title="hooks/use-data-table-commands.ts"
 />
 
 <ComponentSource
@@ -61,8 +116,68 @@ npm install @tanstack/react-table @tanstack/react-virtual
 />
 
 <ComponentSource
+  src="styles/base-fabricator/ui/data-table-context.tsx"
+  title="components/ui/data-table-context.tsx"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/ui/data-table-cells.tsx"
   title="components/ui/data-table-cells.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-commands.tsx"
+  title="components/ui/data-table-commands.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-filters.tsx"
+  title="components/ui/data-table-filters.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-editors.tsx"
+  title="components/ui/data-table-editors.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-header.tsx"
+  title="components/ui/data-table-header.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-settings.tsx"
+  title="components/ui/data-table-settings.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-footer.tsx"
+  title="components/ui/data-table-footer.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-selection.tsx"
+  title="components/ui/data-table-selection.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-rows.tsx"
+  title="components/ui/data-table-rows.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-scroll.tsx"
+  title="components/ui/data-table-scroll.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-content.tsx"
+  title="components/ui/data-table-content.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/data-table-pagination.tsx"
+  title="components/ui/data-table-pagination.tsx"
 />
 
 <ComponentSource
@@ -148,11 +263,11 @@ export function Deals() {
   })
 
   return (
-    <DataTable className="h-[560px]">
+    <DataTable table={table} className="h-[560px]">
       <DataTableToolbar>
-        <DataTableSearch table={table} />
+        <DataTableSearch />
       </DataTableToolbar>
-      <DataTableContent table={table} />
+      <DataTableContent />
     </DataTable>
   )
 }
@@ -162,13 +277,86 @@ Keep `columns` outside the component (or memoize it), and give the table a heigh
 
 Rows already in memory go in `data` instead of `load`: the table sorts, filters and searches them itself.
 
+### From one line
+
+`DataTable` takes the hook's options itself. It draws the search, the rows, the bar for picked rows when there's a checkbox column, and the pages with `paginate`:
+
 ```tsx
-const table = useDataTable({
-  data: deals,
-  columns,
-  getRowId: (deal) => deal.id,
-})
+<DataTable
+  data={deals}
+  columns={columns}
+  getRowId={(deal) => deal.id}
+  onRowClick={(row) => setOpenId(row.id)}
+  openId={openId}
+  className="h-[560px]"
+/>
 ```
+
+`openId` lights the row that's open beside the table, apart from the ones that are picked. Pass `enableGlobalFilter={false}` to leave the search out.
+
+<ComponentPreview
+  name="data-table-line"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+## Make it yours
+
+What the table does by itself is a default. Each step below changes more and keeps everything before it.
+
+| To change            | Use                                                                      | You keep                                            |
+| -------------------- | ------------------------------------------------------------------------ | --------------------------------------------------- |
+| A word or a language | `labels`, `locale`                                                       | Everything                                          |
+| What happens         | [`commands`](/docs/advanced/data-table/commands)                         | The look, focus and keys                            |
+| One piece            | `cell`, `renderEditor`, `renderRow` and the like                         | Every other piece                                   |
+| The layout           | `DataTable` around [the parts](/docs/advanced/data-table/parts) you want | Scrolling, column widths, pinning                   |
+| The whole interface  | [`useDataTable`](/docs/advanced/data-table/controller)                   | Sorting, filters, groups, loading and the selection |
+
+This media library uses all of them but the last. A picture's thumbnail has an editor of its own, for the part a crop keeps. An upload is a row of its own. The other columns come from a [list of properties](#from-properties), the settings sit in the toolbar, and Download and Archive are commands, on each row and in the bar.
+
+<ComponentPreview
+  name="data-table-library"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+### Defaults
+
+| By default                                             | To change it                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Every word is English                                  | `labels`, or [the root's](/docs/foundations/language)                     |
+| Empty cells sort last, both ways                       | `emptyValues`, on the table or in a column's `meta`                       |
+| A press on a cell edits it                             | The `edit-cell` command: `false`, or `canRun` for some rows               |
+| The editor follows the column's type                   | `meta.renderEditor`                                                       |
+| A press on a row opens it, once there's `onRowClick`   | The `open-row` command                                                    |
+| Every row can be picked                                | `canRun` on `select`, or TanStack's `enableRowSelection`                  |
+| Rows have no menu                                      | A command with `surfaces: ["row-menu"]`                                   |
+| A column's menu sorts, filters, moves, pins and hides  | Those commands, or `renderColumnMenu`                                     |
+| Groups follow the options' order, with none last       | `getGroup` and `compareGroups`                                            |
+| Selecting all takes folded rows and leaves hidden ones | The `select-all` command                                                  |
+| The header ends in the settings                        | `settings: false`, then `DataTableSettings` anywhere, or `renderSettings` |
+| Rows are one height, by density                        | `--data-table-row-height` for all, `renderRow` for a row of its own       |
+| The footer shows each column's calculation             | `aggregates`, `view.footer`, a column's own `footer`, or `renderFooter`   |
+| The search reads text, statuses, people and tags       | `enableGlobalFilter` on a column, `globalFilterFn` on the table           |
+| No rows, no matches and a failed load have a message   | `empty` and `error`                                                       |
+
+## Groups
+
+`defaultGrouping` puts rows under a header each, by a status, a person or a checkbox. Headers fold, count their rows and stay in view while theirs scroll past; a group's menu selects its rows or hides it. Column menus gain Group, and the settings Group by.
+
+```tsx
+<DataTable data={tasks} columns={columns} defaultGrouping={{ by: "status" }} />
+```
+
+Here each row also has commands of the app's: Archive, with an Undo, from the row's menu, the `e` key and the bar.
+
+<ComponentPreview
+  name="data-table-groups"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+See [Groups](/docs/advanced/data-table/groups) for groups of your own, controlling them, and groups from a server.
 
 ## Loading rows
 
@@ -181,6 +369,7 @@ type DataTableQuery = {
   sorting: { id: string; desc: boolean }[]
   filters: { id: string; value: DataTableFilter }[]
   search: string
+  groupBy?: string // with groups on
 }
 
 type DataTablePage<Row> = {
@@ -188,8 +377,9 @@ type DataTablePage<Row> = {
   total: number
   aggregates?: Record<
     string,
-    Partial<Record<DataTableAggregate, number | null>>
+    Partial<Record<DataTableAggregate, number | string | null>>
   >
+  groups?: { id: string; label: string; count: number }[]
 }
 ```
 
@@ -227,7 +417,15 @@ export function answer(query: DataTableQuery) {
 }
 ```
 
-A database query reads the same `filters`: each value is a `DataTableFilter`, `{ operator, value?, to?, preset? }`, listed under [Filters](#filters).
+A database query reads the same `filters`: each value is a `DataTableFilter`, `{ operator, value?, to?, day?, toDay?, preset? }`, listed under [Filters](#filters). A server in another time zone, or one that doesn't know "the next week", gets plain days from `resolveDateFilter`:
+
+```ts
+import { resolveDateFilter } from "@/lib/data-table-model"
+
+// In the browser, before the request:
+resolveDateFilter({ operator: "within", preset: "nextWeek" })
+// { operator: "between", day: "2026-12-29", toDay: "2027-01-04" }
+```
 
 ## Columns
 
@@ -235,39 +433,76 @@ Columns are TanStack column definitions. `createDataTableColumnHelper` is TanSta
 
 ### Types
 
-| `meta.type` | Value                      | Cell                                        | Editor                     | Calculations                   |
-| ----------- | -------------------------- | ------------------------------------------- | -------------------------- | ------------------------------ |
-| `text`      | `string`                   | Text, truncated                             | An input                   | Count, filled, empty, unique   |
-| `number`    | `number`                   | Tabular figures, at the end                 | An input                   | Sum, average, median, min, max |
-| `currency`  | `number`                   | Money in `format.currency` (USD)            | An input                   | Sum, average, median, min, max |
-| `percent`   | `number`, a fraction       | `0.42` as 42%                               | An input, in percent       | Sum, average, median, min, max |
-| `progress`  | `number`, 0 to 100         | A Progress bar and its value                | An input                   | Sum, average, median, min, max |
-| `date`      | `Date`, ISO string, or ms  | Nov 3, 2026, or "3 days ago"                | A Calendar                 | Count, filled, empty, min, max |
-| `status`    | `string`, one of `options` | A Badge in the option's tone, with a dot    | A picker                   | Count, filled, empty, unique   |
-| `tags`      | `string[]` of `options`    | Badges on one line, fading where cut off    | A picker that toggles      | Count, filled, empty, unique   |
-| `person`    | `string`, one of `options` | An Avatar (`option.image`) and the name     | A picker                   | Count, filled, empty, unique   |
-| `link`      | URL `string`               | The host, opening in a new tab              | An input, and an open link | Count, filled, empty, unique   |
-| `email`     | `string`                   | A `mailto:` link                            | An input, and an open link | Count, filled, empty, unique   |
-| `boolean`   | `boolean`                  | A check or a dash; a Checkbox when editable | The Checkbox               | Count, checked, unchecked      |
+| `meta.type` | Value                                    | Cell                                        | Editor                     | Calculations                   |
+| ----------- | ---------------------------------------- | ------------------------------------------- | -------------------------- | ------------------------------ |
+| `text`      | `string`                                 | Text, truncated                             | An input                   | Count, filled, empty, unique   |
+| `number`    | `number`                                 | Tabular figures, at the end                 | An input                   | Sum, average, median, min, max |
+| `currency`  | `number`                                 | Money in `format.currency` (USD)            | An input                   | Sum, average, median, min, max |
+| `percent`   | `number`, a fraction                     | `0.42` as 42%                               | An input, in percent       | Sum, average, median, min, max |
+| `progress`  | `number`, 0 to 100                       | A Progress bar and its value                | An input                   | Sum, average, median, min, max |
+| `date`      | `"2026-12-29"`, `Date`, ISO string or ms | Nov 3, 2026, or "3 days ago"                | A Calendar                 | Count, filled, empty, min, max |
+| `status`    | `string`, one of `options`               | A Badge in the option's tone, with a dot    | A picker                   | Count, filled, empty, unique   |
+| `tags`      | `string[]` of `options`                  | Badges on one line, fading where cut off    | A picker that toggles      | Count, filled, empty, unique   |
+| `person`    | `string`, one of `options`               | An Avatar (`option.image`) and the name     | A picker                   | Count, filled, empty, unique   |
+| `link`      | URL `string`                             | The host, opening in a new tab              | An input, and an open link | Count, filled, empty, unique   |
+| `email`     | `string`                                 | A `mailto:` link                            | An input, and an open link | Count, filled, empty, unique   |
+| `boolean`   | `boolean`                                | A check or a dash; a Checkbox when editable | The Checkbox               | Count, checked, unchecked      |
 
-Statuses sort in the order of their `options`, like a pipeline. Numbers and dates sort descending first. Text, status, tags, person, link and email columns answer the search. A picker with more than a handful of options has a search field.
+A date without a time, `"2026-12-29"`, is that day in every time zone: it shows, sorts, filters and saves as December 29. A `Date`, milliseconds or an ISO string with a time is a moment, shown on the day it falls on where it's read.
+
+Statuses sort in the order of their `options`, like a pipeline. Numbers and dates sort descending first. Empty cells sort last both ways; `emptyValues: "first"` on the table, or in a column's `meta`, brings them to the top. Text, status, tags, person, link and email columns answer the search. A picker with more than a handful of options has a search field.
 
 ### Meta
 
-| Field       | Type                                              | What it does                                                                             |
-| ----------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `type`      | see above                                         | The cell, filter, editor, sort, alignment, width and calculations                        |
-| `label`     | `string`                                          | The header, and the column's name in menus                                               |
-| `icon`      | `ComponentType`                                   | Replaces the type's icon in the header                                                   |
-| `options`   | `{ value, label, tone?, image? }[]`               | Values of a status, tags or person column; `tone` colours the Badge                      |
-| `format`    | `{ currency, compact, fractionDigits, relative }` | How numbers and dates read                                                               |
-| `aggregate` | `"count" \| "sum" \| "average" \| …`              | The footer's calculation; people can change it                                           |
-| `editable`  | `boolean`                                         | Cells edit in place; needs `onCellChange`                                                |
-| `primary`   | `boolean`                                         | The record's name: foreground and medium weight                                          |
-| `pin`       | `"start" \| "end"`                                | Pins the column on first render                                                          |
-| `align`     | `"start" \| "center" \| "end"`                    | Overrides the type's alignment of cells and the footer; heads always read from the start |
+| Field          | Type                                              | What it does                                                                             |
+| -------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `type`         | see above                                         | The cell, filter, editor, sort, alignment, width and calculations                        |
+| `label`        | `string`                                          | The header, and the column's name in menus                                               |
+| `emptyValues`  | `"first" \| "last"`                               | Which end empty cells sort to; the table's own by default                                |
+| `icon`         | `ComponentType`                                   | Replaces the type's icon in the header                                                   |
+| `options`      | `{ value, label, tone?, color?, image? }[]`       | Values of a status, tags or person column; `tone` or `color` colours the Badge           |
+| `format`       | `{ currency, compact, fractionDigits, relative }` | How numbers and dates read                                                               |
+| `aggregate`    | `"count" \| "sum" \| "average" \| …`              | The footer's calculation; people can change it                                           |
+| `editable`     | `boolean`                                         | Cells edit in place; needs `onCellChange`                                                |
+| `renderEditor` | `(editor) => ReactNode`                           | An editor of yours, in place of the type's                                               |
+| `groupable`    | `boolean`                                         | Whether rows can group by it; a status, a person and a checkbox can                      |
+| `primary`      | `boolean`                                         | The record's name: foreground and medium weight                                          |
+| `pin`          | `"start" \| "end"`                                | Pins the column on first render                                                          |
+| `align`        | `"start" \| "center" \| "end"`                    | Overrides the type's alignment of cells and the footer; heads always read from the start |
 
-`tone` is `neutral`, `info`, `success`, `warning` or `destructive`, the Badge's status colours.
+`tone` is `neutral`, `info`, `success`, `warning` or `destructive`, the Badge's status colours. `color` takes one of the palette's names or any CSS color, for labels people color themselves, and wins over `tone`.
+
+A column's own `header` component takes the label's place, inside the button that sorts and beside the type's icon and the options. Give the column a `label` too: menus and screen readers use it. For a header with its own controls, set `enableSorting: false`.
+
+### From properties
+
+When the same fields also drive cards, filters or a record, make the columns from their [Properties](/docs/components/properties) definitions. A value then reads, edits, sorts and filters the same way everywhere:
+
+```bash
+npx fabcli@latest add data-table-properties
+```
+
+```tsx
+import { createPropertyColumns } from "@/components/ui/data-table-properties"
+
+const columns = React.useMemo(
+  () => [
+    createDataTableSelectColumn<Asset>(),
+    ...createPropertyColumns<Asset>(properties, { editable: true }),
+  ],
+  [properties]
+)
+```
+
+| Option                                          | Default                 | Description                                           |
+| ----------------------------------------------- | ----------------------- | ----------------------------------------------------- |
+| `getValue`                                      | `record.properties[id]` | A record's value for a property                       |
+| `editable`                                      | `false`                 | All of them, or `(property) => boolean`               |
+| `types`                                         | the built-in ones       | Your own types, from `createPropertyTypes`            |
+| `validate`                                      | -                       | Why a value can't be kept, shown under the field      |
+| `onOptionCreate`, `onFilesAdd`, `onOptionsEdit` | -                       | As on [`PropertyEditor`](/docs/components/properties) |
+
+Each is a plain column definition: put yours beside them, or change one by its `id`. A field takes its cell's place and a list or a calendar opens under it, with the property's own rules, and a value that can't be kept stays with the reason. `onCellChange` gets the value as the property saves it.
 
 ### Widths
 
@@ -318,6 +553,37 @@ cell: ({ row, table }) => (
 )
 ```
 
+### Custom editors
+
+`meta.renderEditor` draws the editor of an editable cell. Inside it, `useCellEditor` has the record, the value, `open`, `close` and `commit`, and `DataTableEditorPopover` is the cell as a button with your panel under it:
+
+```tsx
+function RatingEditor() {
+  const { value, commit, close } = useCellEditor<Review, number>()
+  return (
+    <DataTableEditorPopover>
+      <Rating
+        value={value}
+        onValueCommitted={(next) => {
+          commit(next)
+          close()
+        }}
+      />
+    </DataTableEditorPopover>
+  )
+}
+
+column.accessor("rating", {
+  meta: {
+    label: "Rating",
+    editable: true,
+    renderEditor: () => <RatingEditor />,
+  },
+})
+```
+
+`DataTableTextEditor`, `DataTableOptionEditor`, `DataTableDateEditor` and `DataTableCheckboxEditor` are the table's own, to use around yours.
+
 ### Selection and actions
 
 `createDataTableSelectColumn()` adds the checkbox column, pinned to the start. With row numbers on, each row shows its place until it's lit or picked. A display column with `meta: { kind: "actions" }` is pinned to the end and sized for one icon button, usually a Dropdown Menu. Its header holds the table's settings. A table without an actions column gets an empty one to hold them, so everything but the search happens inside the table.
@@ -328,9 +594,9 @@ Mark columns `editable` and pass `onCellChange`. A click on a cell opens the edi
 
 - Text, numbers, links and emails edit in an input. Enter or Tab saves, Escape cancels. On a focused cell, typing starts over with what you type, and F2 or Enter edits what's there.
 - Statuses and people open a picker; picking the current option clears it. Tags toggle in the same picker.
-- Dates open a Calendar. Checkboxes toggle.
+- Dates open a Calendar, and a moment keeps its time. Checkboxes toggle.
 
-`onCellChange` gets `{ row, rowId, columnId, value }`. Values arrive parsed: numbers as numbers, percents as fractions, dates in the shape the row had them. With `load`, call `replaceRow` with the updated row to show it at once, then save it. With `data`, update your state; the table keeps its page and scroll.
+`onCellChange` gets `{ row, rowId, columnId, value }`. Values arrive parsed: numbers as numbers, percents as fractions, dates in the form the cell had. An empty date takes the form of the rest of its column, or a day (`"2026-12-29"`) when there is none. With `load`, call `replaceRow` with the updated row to show it at once, then save it. With `data`, update your state; the table keeps its page and scroll.
 
 ```tsx
 const [deals, setDeals] = React.useState(initialDeals)
@@ -354,6 +620,20 @@ The button at the end of the header opens the table's settings: density (compact
 <DataTable defaultView={{ numbered: true, footer: false, size: "sm" }}>
 ```
 
+A table without an actions column gets a narrow one to hold the button. Pass `settings: false` to `useDataTable` to leave both out, and place `DataTableSettings` yourself, or not at all:
+
+```tsx
+const table = useDataTable({ data, columns, settings: false })
+
+<DataTable table={table}>
+  <DataTableToolbar>
+    <DataTableSearch />
+    <DataTableSettings render={<Button variant="outline" size="icon" />} />
+  </DataTableToolbar>
+  <DataTableContent />
+</DataTable>
+```
+
 ### Column order
 
 Drag a column by its head, or by its grip in the settings, to move it. A column moves among the columns on its side: pinned columns reorder among the pinned, the others among the others, and the checkbox and settings columns stay put. From the keyboard, a column's options have **Move left** and **Move right**, and in the settings Alt+Shift+Up and Alt+Shift+Down move the focused column. **Reset columns** puts them back.
@@ -371,19 +651,30 @@ const table = useDataTable({
 ## Composition
 
 ```text
-DataTable                      frame, variant, view
+DataTable                      frame, variant, view, the table
 ├── DataTableToolbar
-│   └── DataTableSearch        the global search
+│   ├── DataTableSearch        the global search
+│   └── DataTableSettings      with settings: false
 ├── DataTableContent           the scrolling table
-│   ├── header                 sort, type icon, options popover, resize
-│   │   └── settings           density, switches, columns, reset
-│   ├── virtual rows           cells that edit in place
-│   ├── footer                 one calculation per column, optional
+│   ├── DataTableColumnHeader  sort, icon, menu
+│   │   └── DataTableColumnMenu
+│   ├── DataTableGroupRow      with grouping
+│   ├── DataTableRow
+│   │   └── DataTableRowCells  or DataTableRowSpan, one cell across
+│   ├── DataTableFooterRow     one calculation per column
 │   └── DataTableSelectionBar  floats while rows are picked
-└── DataTablePagination        with useDataTable({ paginate: true })
+└── DataTablePagination        with paginate
 ```
 
-Every part takes the `table` from `useDataTable`, so each one is typed by your rows. `DataTableColumnFilter` is the filter editor on its own, for a column filter somewhere else.
+`DataTable` hands its `table` to the parts inside. One elsewhere on the page takes `table` itself. This is everything `<DataTable data columns paginate />` draws, piece by piece:
+
+<ComponentPreview
+  name="data-table-composed"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+See [Rows and parts](/docs/advanced/data-table/parts) for what each one takes.
 
 ## Examples
 
@@ -433,26 +724,38 @@ Without a loader, `DataTableContent` takes the states as props. `loading` withou
 
 Every TanStack `useTable` option except `features`, plus:
 
-| Option             | Type                                                    | Default         |                                                               |
-| ------------------ | ------------------------------------------------------- | --------------- | ------------------------------------------------------------- |
-| `load`             | `(query, signal) => Promise<Page>`                      | -               | Rows a window at a time; the recommended source               |
-| `data`             | `TData[]`                                               | -               | Rows in memory, instead of `load`                             |
-| `columns`          | `ColumnDef[]`                                           | -               | Keep them stable: outside the component or memoized           |
-| `getRowId`         | `(row) => string`                                       | the index       | Keeps selection, edits and scroll stable                      |
-| `maxCachedWindows` | `number`                                                | unlimited       | Target number of resident windows while scrolling             |
-| `pageSize`         | `number`                                                | `100`           | Rows `load` asks for at a time while scrolling                |
-| `paginate`         | `boolean`                                               | `false`         | Pages instead of one scroll                                   |
-| `onCellChange`     | `({ row, rowId, columnId, value, replaceRow }) => void` | -               | An edited cell's new value                                    |
-| `manual`           | `boolean`                                               | `false`         | `data` is already sorted, filtered and paged; pass `rowCount` |
-| `locale`           | `string`                                                | `"en-US"`       | Numbers and dates                                             |
-| `now`              | `number`                                                | when it mounted | What relative dates count from                                |
+| Option                        | Type                                                    | Default         | Description                                                   |
+| ----------------------------- | ------------------------------------------------------- | --------------- | ------------------------------------------------------------- |
+| `load`                        | `(query, signal) => Promise<Page>`                      | -               | Rows a window at a time; the recommended source               |
+| `data`                        | `TData[]`                                               | -               | Rows in memory, instead of `load`                             |
+| `columns`                     | `ColumnDef[]`                                           | -               | Keep them stable: outside the component or memoized           |
+| `getRowId`                    | `(row) => string`                                       | the index       | Keeps selection, edits and scroll stable                      |
+| `maxCachedWindows`            | `number`                                                | unlimited       | Target number of resident windows while scrolling             |
+| `pageSize`                    | `number`                                                | `100`           | Rows `load` asks for at a time while scrolling                |
+| `paginate`                    | `boolean`                                               | `false`         | Pages instead of one scroll                                   |
+| `onCellChange`                | `({ row, rowId, columnId, value, replaceRow }) => void` | -               | An edited cell's new value                                    |
+| `commands`                    | `DataTableCommands`                                     | -               | [What people can do](/docs/advanced/data-table/commands)      |
+| `labels`                      | `Partial<DataTableLabels>`                              | -               | Replaces any of the table's words                             |
+| `queryKey`                    | `unknown`                                               | -               | Loads again when it changes, for a filter of your own         |
+| `grouping`, `defaultGrouping` | `{ by, collapsed, hidden }`                             | -               | [Rows in groups](/docs/advanced/data-table/groups)            |
+| `onGroupingChange`            | `(grouping) => void`                                    | -               | People grouped, folded or hid one                             |
+| `getGroup`                    | `(record, by) => group`                                 | the column's    | A record's group: an id, or `{ id, label, color }`            |
+| `compareGroups`               | `(a, b) => number`                                      | options, name   | The order of groups                                           |
+| `manual`                      | `boolean`                                               | `false`         | `data` is already sorted, filtered and paged; pass `rowCount` |
+| `emptyValues`                 | `"first" \| "last"`                                     | `"last"`        | Which end empty cells sort to, both ways                      |
+| `settings`                    | `boolean`                                               | `true`          | The settings button and its column                            |
+| `locale`                      | `string`                                                | the root's      | Numbers and dates                                             |
+| `now`                         | `number`                                                | when it mounted | What relative dates count from                                |
 
 It returns the TanStack table. The sort, filters, search and page live in the hook so a change can reload and go back to the first page; pass them in `state` with `on…Change` to control them.
 
 ### DataTable
 
+Takes `table`, or the options of `useDataTable` to make one. The props of `DataTableContent` work here too.
+
 | Prop           | Type                            | Default  |
 | -------------- | ------------------------------- | -------- |
+| `table`        | the table                       | -        |
 | `variant`      | `"card" \| "flat"`              | `"card"` |
 | `defaultView`  | `Partial<DataTableView>`        | -        |
 | `view`         | `Partial<DataTableView>`        | -        |
@@ -462,18 +765,26 @@ It returns the TanStack table. The sort, filters, search and page live in the ho
 
 ### DataTableContent
 
-| Prop                | Type            | Default         |
-| ------------------- | --------------- | --------------- |
-| `table`             | the table       | -               |
-| `loading`           | `boolean`       | from the loader |
-| `loadingMore`       | `boolean`       | `false`         |
-| `hasMore`           | `boolean`       | `false`         |
-| `onLoadMore`        | `() => void`    | -               |
-| `loadMoreThreshold` | `number`        | `20`            |
-| `overscan`          | `number`        | `5`             |
-| `empty`             | `ReactNode`     | an Empty        |
-| `error`             | `ReactNode`     | from the loader |
-| `onRowClick`        | `(row) => void` | -               |
+| Prop                 | Type                                                        | Default                  |
+| -------------------- | ----------------------------------------------------------- | ------------------------ |
+| `table`              | the table                                                   | -                        |
+| `loading`            | `boolean`                                                   | from the loader          |
+| `loadingMore`        | `boolean`                                                   | `false`                  |
+| `hasMore`            | `boolean`                                                   | `false`                  |
+| `onLoadMore`         | `() => void`                                                | -                        |
+| `loadMoreThreshold`  | `number`                                                    | `20`                     |
+| `overscan`           | `number`                                                    | `5`                      |
+| `empty`              | `ReactNode`                                                 | an Empty                 |
+| `error`              | `ReactNode`                                                 | from the loader          |
+| `onRowClick`         | `(row) => void`                                             | -                        |
+| `openId`             | `string`                                                    | -                        |
+| `renderRow`          | `({ row, number, isSelected, isOpen, group }) => ReactNode` | `<DataTableRow />`       |
+| `renderGroup`        | `(group) => ReactNode`                                      | `<DataTableGroupRow />`  |
+| `renderColumnMenu`   | `(column) => ReactNode`                                     | ours                     |
+| `renderSettings`     | `() => ReactNode`                                           | ours                     |
+| `renderFooter`       | `() => ReactNode`                                           | `<DataTableFooterRow />` |
+| `aggregates`         | `Record<string, DataTableAggregate \| undefined>`           | the columns' own         |
+| `onAggregatesChange` | `(aggregates) => void`                                      | -                        |
 
 ### DataTablePagination
 
@@ -484,7 +795,7 @@ It returns the TanStack table. The sort, filters, search and page live in the ho
 
 ### Other parts
 
-`DataTableSearch` takes the table and Search's props. `DataTableSelectionBar` takes the table and the actions as children.
+`DataTableSearch` takes Search's props. `DataTableSelectionBar` shows the commands of the `selection-bar`, then its children. [Rows and parts](/docs/advanced/data-table/parts) has the rest.
 
 ### Data attributes
 
@@ -492,6 +803,8 @@ It returns the TanStack table. The sort, filters, search and page live in the ho
 | --------------------------------------------- | -------------------- | ------------------------ |
 | `data-slot="data-table-row"`                  | each row             | always                   |
 | `data-state="selected"`                       | a row                | it's picked              |
+| `data-open`                                   | a row                | it's the `openId`        |
+| `data-slot="data-table-group-row"`            | a group's header     | rows are in groups       |
 | `data-pinned="start" \| "end"`                | a cell or head       | its column is pinned     |
 | `data-pin-edge="start" \| "end"`              | a cell or head       | it draws the pinned line |
 | `data-editable`                               | a cell               | its column edits         |
@@ -514,6 +827,7 @@ It returns the TanStack table. The sort, filters, search and page live in the ho
 - Columns move without a pointer: **Move left** and **Move right** in a column's options, and Alt+Shift+Up and Alt+Shift+Down on a column in the settings, which keeps its focus as it moves.
 - The resize edge is a focusable `separator` with its width as its value: Left and Right resize by 16px, with Shift by 48px. Enter or a double-click fits the column to its contents.
 - Checkboxes are named "Select row N" and "Select all rows"; Shift with a click or Space picks a range. Rows excluded by `enableRowSelection` have disabled checkboxes and are skipped in ranges. The selection bar announces the count.
+- A group's header is a button with its name, its count and `aria-expanded`. A row's menu opens from its button at the end, with a right-click, or with the Menu key.
 - With `onRowClick`, rows are focusable and Enter activates them; clicks on buttons, links and checkboxes inside a row don't.
 
 ## Performance

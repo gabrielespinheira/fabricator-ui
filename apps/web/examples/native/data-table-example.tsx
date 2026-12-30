@@ -2,12 +2,14 @@ import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import {
   ArchiveIcon,
+  CopyIcon,
   DownloadIcon,
   MoreHorizontalIcon,
 } from "@fabricator-ui/icons-react-native"
 
 import type {
   DataTableCellChange,
+  DataTableCommands,
   DataTableOption,
 } from "@/registry/fabricator/shared/hooks/use-data-table"
 import { Button } from "@/registry/native/ui/button"
@@ -22,6 +24,7 @@ import {
   DataTableToolbar,
   useDataTable,
 } from "@/registry/native/ui/data-table"
+import { createPropertyColumns } from "@/registry/native/ui/data-table-properties"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +33,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/registry/native/ui/dropdown-menu"
+import { type PropertyDefinition } from "@/registry/native/ui/properties"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/registry/native/ui/sheet"
+import { toast } from "@/registry/native/ui/toast"
 
 type Account = {
   id: string
@@ -306,6 +318,253 @@ function PagedTable() {
   )
 }
 
+type Task = {
+  id: string
+  title: string
+  status: string | null
+  owner: string
+  isBlocked: boolean
+  due: string
+}
+
+// The website's grouped tasks.
+const TASK_STATUSES: DataTableOption[] = [
+  { value: "todo", label: "To do", color: "gray" },
+  { value: "doing", label: "In progress", color: "blue" },
+  { value: "review", label: "In review", color: "#c026d3" },
+  { value: "done", label: "Done", color: "green" },
+]
+const TASK_OWNERS: DataTableOption[] = [
+  "Maya Chen",
+  "Leo Park",
+  "Ana Souza",
+].map((name) => ({ value: name, label: name }))
+
+const initialTasks: Task[] = [
+  "Port the drag layer",
+  "Check the date filters",
+  "Write the release notes",
+  "Record the demo",
+  "Review the empty states",
+  "Trace the slow scroll",
+  "Name the new tokens",
+  "Plan the beta",
+  "Answer the feedback",
+  "Update the icons",
+  "Measure the first load",
+  "Clean up the flags",
+].map((title, index) => ({
+  id: `task-${index + 1}`,
+  title,
+  status: index === 7 ? null : (TASK_STATUSES[(index * 3) % 4]?.value ?? null),
+  owner: TASK_OWNERS[index % 3]?.value ?? "",
+  isBlocked: index % 5 === 4,
+  due: `2026-12-${String(index * 2 + 3).padStart(2, "0")}`,
+}))
+
+const task = createDataTableColumnHelper<Task>()
+const taskColumns = task.columns([
+  createDataTableSelectColumn<Task>(),
+  task.accessor("title", {
+    meta: { type: "text", label: "Task", primary: true, editable: true },
+    size: 200,
+  }),
+  task.accessor("status", {
+    meta: {
+      type: "status",
+      label: "Status",
+      options: TASK_STATUSES,
+      editable: true,
+    },
+    size: 140,
+  }),
+  task.accessor("owner", {
+    meta: {
+      type: "person",
+      label: "Owner",
+      options: TASK_OWNERS,
+      editable: true,
+    },
+    size: 160,
+  }),
+  task.accessor("isBlocked", {
+    meta: { type: "boolean", label: "Blocked" },
+    size: 100,
+  }),
+  task.accessor("due", {
+    meta: { type: "date", label: "Due", editable: true },
+  }),
+])
+
+function GroupedTable() {
+  const [tasks, setTasks] = React.useState(initialTasks)
+  const commands: DataTableCommands<Task> = {
+    "copy-link": {
+      label: "Copy link",
+      icon: <CopyIcon />,
+      surfaces: ["row-menu"],
+      canRun: ({ rows }) => rows.length === 1,
+      // An app writes the link to its clipboard here.
+      run: ({ row }) => {
+        toast.add({ title: `Copied the link to ${row?.original.title}` })
+      },
+    },
+    archive: {
+      label: "Archive",
+      icon: <ArchiveIcon />,
+      surfaces: ["row-menu", "selection-bar"],
+      // Every picked row, wherever the menu was opened.
+      run: ({ rows, table }) => {
+        const ids = new Set(rows.map(({ id }) => id))
+        setTasks((current) => current.filter(({ id }) => !ids.has(id)))
+        table.resetRowSelection()
+        toast.add({ title: `${ids.size} archived` })
+      },
+    },
+  }
+  return (
+    <DataTable
+      data={tasks}
+      columns={taskColumns}
+      getRowId={(item) => item.id}
+      defaultGrouping={{ by: "status" }}
+      commands={commands}
+      onCellChange={({ rowId, columnId, value }) =>
+        setTasks((current) =>
+          current.map((item) =>
+            item.id === rowId ? { ...item, [columnId]: value } : item
+          )
+        )
+      }
+      accessibilityLabel="Tasks"
+      className="h-120 w-full"
+    />
+  )
+}
+
+type Asset = {
+  id: string
+  name: string
+  properties: Record<string, unknown>
+}
+
+// The same list can drive a board's cards, a filter builder and a record.
+const properties: PropertyDefinition[] = [
+  {
+    id: "status",
+    name: "Status",
+    type: "status",
+    options: [
+      { value: "draft", label: "Draft", group: "todo" },
+      { value: "review", label: "In review", group: "inProgress" },
+      { value: "approved", label: "Approved", group: "complete" },
+    ],
+  },
+  {
+    id: "channels",
+    name: "Channels",
+    type: "multi-select",
+    options: ["Website", "Newsletter", "Social", "Print"].map((label) => ({
+      value: label.toLowerCase(),
+      label,
+    })),
+  },
+  {
+    id: "run",
+    name: "Runs",
+    type: "date",
+    settings: { hasRange: true, dateFormat: "short", isDue: false },
+  },
+  { id: "alt", name: "Alt text", type: "text" },
+  { id: "rating", name: "Rating", type: "rating" },
+  { id: "isLicensed", name: "Licensed", type: "switch" },
+]
+
+const assetStatuses = ["approved", "review", "draft"]
+const assetChannels = [["website"], ["website", "print"], [], ["social"]]
+const initialAssets: Asset[] = [
+  "Front desk",
+  "Meeting room",
+  "Quiet floor",
+  "Lake at dawn",
+  "Ridge line",
+  "Hallway",
+  "Shop window",
+].map((name, index) => ({
+  id: `asset-${index + 1}`,
+  name,
+  properties: {
+    status: assetStatuses[index % 3],
+    channels: assetChannels[index % 4],
+    run:
+      index % 3 === 2
+        ? null
+        : { start: `2026-12-0${index + 1}`, end: `2026-12-1${index + 1}` },
+    alt: index % 2 ? "" : `${name}, without people`,
+    rating: (index % 5) + 1,
+    isLicensed: index % 4 !== 1,
+  },
+}))
+
+const asset = createDataTableColumnHelper<Asset>()
+const assetColumns = [
+  createDataTableSelectColumn<Asset>(),
+  ...asset.columns([
+    asset.accessor("name", {
+      meta: { type: "text", label: "Name", primary: true, editable: true },
+      size: 160,
+    }),
+  ]),
+  ...createPropertyColumns<Asset>(properties, { editable: true }),
+]
+
+function AssetsTable() {
+  const [assets, setAssets] = React.useState(initialAssets)
+  const [openId, setOpenId] = React.useState<string | null>(null)
+  const open = assets.find(({ id }) => id === openId)
+  return (
+    <>
+      <DataTable
+        data={assets}
+        columns={assetColumns}
+        getRowId={(item) => item.id}
+        openId={openId}
+        onRowClick={(row) => setOpenId(row.id)}
+        onCellChange={({ rowId, columnId, value }) =>
+          setAssets((current) =>
+            current.map((item) => {
+              if (item.id !== rowId) return item
+              return columnId === "name"
+                ? { ...item, name: String(value) }
+                : {
+                    ...item,
+                    properties: { ...item.properties, [columnId]: value },
+                  }
+            })
+          )
+        }
+        accessibilityLabel="Media library"
+        className="h-120 w-full"
+      />
+      <Sheet
+        open={open !== undefined}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setOpenId(null)
+        }}
+      >
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{open?.name}</SheetTitle>
+            <SheetDescription>
+              {String(open?.properties.alt || "No alt text yet.")}
+            </SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+    </>
+  )
+}
+
 function DataTableExample() {
   return (
     <ExampleWrapper>
@@ -314,6 +573,12 @@ function DataTableExample() {
       </Example>
       <Example title="Pages, flat and striped" framed={false}>
         <PagedTable />
+      </Example>
+      <Example title="Groups and a menu per row" framed={false}>
+        <GroupedTable />
+      </Example>
+      <Example title="Columns from properties" framed={false}>
+        <AssetsTable />
       </Example>
     </ExampleWrapper>
   )
