@@ -23,6 +23,7 @@ import {
   getAttachmentSwipe,
   getAttachmentWheelScale,
   isAttachmentThumbnail,
+  isSameAttachmentFile,
   moveAttachmentIndex,
   stepAttachmentZoom,
   toggleAttachmentZoom,
@@ -79,16 +80,6 @@ type PreviewStore = ReturnType<typeof createPreviewStore>
 
 const NO_ENTRIES: PreviewEntry[] = []
 
-function isSameFile(a: AttachmentFile, b: AttachmentFile) {
-  return (
-    a.name === b.name &&
-    a.src === b.src &&
-    a.type === b.type &&
-    a.size === b.size &&
-    a.thumbnail === b.thumbnail
-  )
-}
-
 // The tiles inside a preview, in document order. Tiles write themselves in
 // on every render; only a change the preview shows wakes it.
 function createPreviewStore() {
@@ -119,7 +110,7 @@ function createPreviewStore() {
       if (
         !previous ||
         previous.element !== entry.element ||
-        !isSameFile(previous.file, entry.file)
+        !isSameAttachmentFile(previous.file, entry.file)
       )
         emit()
     },
@@ -139,6 +130,12 @@ const AttachmentItemContext = React.createContext<{
   label: string | undefined
   open: (() => void) | undefined
 }>({ label: undefined, open: undefined })
+
+/** For a tile drawn by hand: opens its file, inside an `AttachmentPreview`. */
+function useAttachment() {
+  const { open } = React.use(AttachmentItemContext)
+  return { open }
+}
 
 function useMergedRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
   return React.useCallback(
@@ -1643,6 +1640,7 @@ export {
   AttachmentTrigger,
   AttachmentRemove,
   AttachmentPreview,
+  useAttachment,
   type AttachmentFile,
   type AttachmentPreviewProps,
 }

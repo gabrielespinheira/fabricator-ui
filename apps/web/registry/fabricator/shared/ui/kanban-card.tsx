@@ -118,7 +118,9 @@ function KanbanCardFace<Item>({
       value={board.getValue(item, field.id)}
     />
   )
-  const hasHead = fields.keys.length > 0 || fields.people.length > 0
+  const people = fields.people.map(draw)
+  // Faces alone don't earn a line of their own: they end the title's.
+  const hasHead = fields.keys.length > 0
   return (
     <>
       {cover && (
@@ -141,12 +143,13 @@ function KanbanCardFace<Item>({
                 {fields.keys.map(draw)}
               </span>
               {actions}
-              {fields.people.map(draw)}
+              {people}
             </div>
           )}
-          <div className="flex min-w-0 items-start">
+          <div className="cn-kanban-card-line flex min-w-0 items-start">
             {title}
             {!hasHead && actions}
+            {!hasHead && people}
           </div>
           {fields.tags.length + fields.meta.length > 0 && (
             <div

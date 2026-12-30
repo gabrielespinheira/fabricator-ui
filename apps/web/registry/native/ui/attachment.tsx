@@ -53,6 +53,7 @@ import {
   getAttachmentLabel,
   getAttachmentSwipe,
   isAttachmentThumbnail,
+  isSameAttachmentFile,
   moveAttachmentIndex,
   stepAttachmentZoom,
   toggleAttachmentZoom,
@@ -130,6 +131,12 @@ const AttachmentContext = React.createContext<{
   /** Opens this attachment's file in the preview it's inside. */
   open?: () => void
 }>({ state: "done", size: "default", orientation: "horizontal" })
+
+/** For a tile drawn by hand: opens its file, inside an `AttachmentPreview`. */
+function useAttachment() {
+  const { open } = React.use(AttachmentContext)
+  return { open }
+}
 
 function isPart(child: React.ReactNode, part: unknown) {
   return React.isValidElement(child) && child.type === part
@@ -699,7 +706,7 @@ function createPreviewStore() {
     getSnapshot: () => entries,
     set(id: string, file: AttachmentFile) {
       const existing = entries.find((entry) => entry.id === id)
-      if (existing?.file === file) return
+      if (existing && isSameAttachmentFile(existing.file, file)) return
       if (existing) {
         entries = entries.map((entry) =>
           entry.id === id ? { ...entry, file } : entry
@@ -1485,6 +1492,7 @@ export {
   AttachmentRemove,
   AttachmentTitle,
   AttachmentTrigger,
+  useAttachment,
   type AttachmentFile,
   type AttachmentPreviewProps,
 }

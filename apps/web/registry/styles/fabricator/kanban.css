@@ -156,8 +156,11 @@
 
 /* The block padding is room for the tracks' focus rings and the cards'
      shadows, which a scroller would crop. */
+/* `--kanban-surface` is what every wash on the board is mixed into: nothing, so
+     the page shows through, or the page's colour over a picture, deeper in dark
+     so the cards still rise from it. */
 .cn-kanban-board {
-  @apply gap-(--density-gap-20) overscroll-x-contain pb-(--density-8) data-dragging:cursor-grabbing;
+  @apply gap-(--density-gap-20) overscroll-x-contain pb-(--density-8) [--kanban-surface:transparent] data-dragging:cursor-grabbing data-[surface=solid]:[--kanban-surface:var(--background)] dark:data-[surface=solid]:[--kanban-surface:color-mix(in_oklab,var(--background)_65%,black)];
 }
 
 .cn-kanban-lane {
@@ -180,7 +183,7 @@
      tinted whole. In dark its colour is darkened first, so the track gains hue
      without rising to the cards' lightness. */
 .cn-kanban-column {
-  @apply w-[min(calc(var(--density-36)*8),84vw)] rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,transparent)] ring-1 ring-transparent transition-[background-color,box-shadow] duration-feedback ease-feedback [--muted-foreground:color-mix(in_oklab,var(--foreground)_64%,var(--background))] ring-inset data-blocked:cursor-not-allowed data-blocked:bg-warning/8! data-blocked:ring-warning/25 data-collapsed:w-(--density-48) data-drop-target:bg-[color-mix(in_oklab,var(--foreground)_4.5%,transparent)] data-drop-target:ring-foreground/12 data-tinted:bg-[color-mix(in_oklab,var(--palette-light)_14%,transparent)] data-tinted:data-drop-target:bg-[color-mix(in_oklab,var(--palette-light)_19%,transparent)] dark:data-tinted:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_45%,black)_42%,transparent)] dark:data-tinted:data-drop-target:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_50%,black)_48%,transparent)];
+  @apply w-[min(calc(var(--density-36)*8),84vw)] rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,var(--kanban-surface,transparent))] ring-1 ring-transparent transition-[background-color,box-shadow] duration-feedback ease-feedback [--muted-foreground:color-mix(in_oklab,var(--foreground)_64%,var(--background))] ring-inset in-data-[surface=solid]:max-h-full in-data-[surface=solid]:self-start data-blocked:cursor-not-allowed data-blocked:bg-warning/8! data-blocked:ring-warning/25 data-collapsed:w-(--density-48) data-drop-target:bg-[color-mix(in_oklab,var(--foreground)_4.5%,var(--kanban-surface,transparent))] data-drop-target:ring-foreground/12 data-tinted:bg-[color-mix(in_oklab,var(--palette-light)_14%,var(--kanban-surface,transparent))] data-tinted:data-drop-target:bg-[color-mix(in_oklab,var(--palette-light)_19%,var(--kanban-surface,transparent))] dark:data-tinted:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_45%,black)_42%,var(--kanban-surface,transparent))] dark:data-tinted:data-drop-target:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_50%,black)_48%,var(--kanban-surface,transparent))];
 }
 
 /* The header spans the cards: the mark's box starts on their edge and the
@@ -275,6 +278,10 @@
 }
 
 /* The title opens the card from anywhere on it: its hit area is the card. */
+.cn-kanban-card-line {
+  @apply gap-(--density-4);
+}
+
 .cn-kanban-card-title {
   @apply line-clamp-3 cursor-pointer text-(length:--type-base-size) leading-(--type-base-leading) font-medium wrap-break-word text-foreground outline-none after:absolute after:inset-0 after:rounded-(--radius-control) focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset in-data-[slot=kanban-drag-overlay]:after:hidden;
 }
@@ -333,7 +340,7 @@
 /* Waits for the column to be pointed at, keeping its place so nothing jumps.
      In an empty column it stands where the first card would, always shown. */
 .cn-kanban-add-card {
-  @apply opacity-0 transition-[opacity,background-color,color] group-hover/kanban-column:opacity-100 focus-visible:opacity-100 in-data-dragging:invisible data-first:mt-0 data-first:opacity-100 pointer-coarse:opacity-100;
+  @apply opacity-0 transition-[opacity,background-color,color] group-hover/kanban-column:opacity-100 focus-visible:opacity-100 in-data-dragging:invisible in-data-[surface=solid]:opacity-100 data-first:mt-0 data-first:opacity-100 pointer-coarse:opacity-100;
 }
 
 .cn-kanban-composer {
@@ -376,7 +383,7 @@
 /* One narrow column after the last: its first line is as tall as a column's
      header, and its icons and text share two edges. */
 .cn-kanban-end {
-  @apply w-48 gap-(--density-8);
+  @apply w-48 gap-(--density-8) in-data-[surface=solid]:h-fit in-data-[surface=solid]:rounded-(--radius-surface) in-data-[surface=solid]:bg-background;
 }
 
 .cn-kanban-hidden {

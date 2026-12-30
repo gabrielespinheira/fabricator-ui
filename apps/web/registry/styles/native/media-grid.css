@@ -1,0 +1,64 @@
+/* MARK: Media Grid */
+
+/* Two to four pictures share one 16:9 frame, so a feed's rows keep one height
+     whatever was taken. A hairline of the page shows between them, and only
+     the block's own corners are round. */
+.cn-media-grid {
+  @apply data-[single=false]:corner-curve gap-(--density-2) data-[single=false]:rounded-(--radius-card);
+}
+
+.cn-media-grid-row {
+  @apply gap-(--density-2);
+}
+
+.cn-media-grid-column {
+  @apply gap-(--density-2);
+}
+
+/* Each tile is its picture and nothing else. One on its own keeps its shape
+     and takes the block's corners. */
+.cn-media-grid-item {
+  @apply data-[single=true]:corner-curve w-full rounded-none border-0 bg-muted p-0 shadow-none data-[single=true]:rounded-(--radius-card) dark:shadow-none;
+}
+
+/* The website's inset hairline is left out: a view's border would push the
+     picture in. */
+.cn-media-grid-media {
+  @apply data-[dimmed=true]:opacity-60;
+}
+
+.cn-media-grid-trigger {
+  @apply rounded-none;
+}
+
+/* Attachment's play mark, larger with the picture it's on. */
+.cn-media-grid-play {
+  @apply size-(--density-40) rounded-full bg-background/80 ps-0.5;
+}
+
+/* White on black at any theme: it reads over the picture, not the page. */
+.cn-media-grid-duration {
+  @apply end-(--density-6) bottom-(--density-6) rounded-(--radius-mark) bg-black/75 px-(--density-6);
+}
+
+.cn-media-grid-duration-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white tabular-nums;
+}
+
+/* How many more there are, over the last picture. */
+.cn-media-grid-more {
+  @apply bg-black/60;
+}
+
+.cn-media-grid-more-text {
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-white tabular-nums;
+}
+
+.cn-media-grid-progress {
+  @apply bg-transparent;
+}
+
+/* Inside the corner, since the tile clips. */
+.cn-media-grid-remove {
+  @apply end-(--density-6) top-(--density-6) size-(--density-24);
+}

@@ -1,0 +1,154 @@
+---
+title: Media Grid
+description: Up to four pictures or videos in one block, each opening full screen to swipe through them all.
+component: true
+---
+
+<ComponentPreview name="media-grid-demo" previewClassName="h-auto" />
+
+For the photos of a post, a message or a listing. Two to four share a 16:9 frame, so every row of a feed keeps one height. The last tile counts what doesn't fit, and the full-screen preview has them all: swipe, zoom, or use the arrow keys.
+
+Each tile is an [Attachment](/docs/components/attachment) and takes the same `file`. For files that aren't pictures, use Attachment.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add media-grid
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Add the [Attachment](/docs/components/attachment), [Video
+  Player](/docs/components/video-player) and [Spinner](/docs/components/spinner)
+  components.
+</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/media-grid-model.ts"
+  title="lib/media-grid-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/media-grid.tsx"
+  title="components/ui/media-grid.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { MediaGrid, MediaGridItem } from "@/components/ui/media-grid"
+```
+
+```tsx showLineNumbers
+<MediaGrid>
+  {photos.map((photo) => (
+    <MediaGridItem
+      key={photo.id}
+      file={{ name: photo.name, src: photo.url, thumbnail: photo.small }}
+      alt={photo.description}
+    />
+  ))}
+</MediaGrid>
+```
+
+`thumbnail` is what the tile shows, and `src` is what opens. Give a small picture to the first, and a feed loads faster.
+
+## Examples
+
+### One picture
+
+On its own a picture keeps its shape, from a phone held upright (3:4) to a wide film (16:9). Anything past those is cropped. Pass `width` and `height` so its place is held before it loads.
+
+<ComponentPreview name="media-grid-shapes" previewClassName="h-auto" />
+
+### A video
+
+A video shows its poster, a play mark and, with `duration`, how long it is. It plays in the preview, in a [Video Player](/docs/components/video-player). Without a `thumbnail` its first frame stands in.
+
+<ComponentPreview name="media-grid-video" previewClassName="h-auto" />
+
+### Before sending
+
+`state` dims a picture that's uploading, and `onRemove` adds a button that takes it out. The rest close the gap.
+
+<ComponentPreview name="media-grid-edit" previewClassName="h-auto" />
+
+### One preview for a whole conversation
+
+Turn the grid's own preview off, and put every grid in one `AttachmentPreview`. Swiping then goes from one message's photos to the next.
+
+```tsx showLineNumbers
+<AttachmentPreview>
+  {messages.map((message) => (
+    <MediaGrid key={message.id} preview={false}>
+      {message.photos.map((photo) => (
+        <MediaGridItem key={photo.id} file={photo} />
+      ))}
+    </MediaGrid>
+  ))}
+</AttachmentPreview>
+```
+
+## API Reference
+
+### MediaGrid
+
+Every `div` prop, plus:
+
+| Prop        | Type      | Default | What it does                                         |
+| ----------- | --------- | ------- | ---------------------------------------------------- |
+| `max`       | `number`  | `4`     | How many tiles show, from 1 to 4                     |
+| `maxHeight` | `number`  | `512`   | How tall a picture on its own can get, in pixels     |
+| `preview`   | `boolean` | `true`  | Opens the tiles full screen, in a preview of its own |
+
+### MediaGridItem
+
+Every [Attachment](/docs/components/attachment#api-reference) prop except `size` and `orientation`, plus:
+
+| Prop              | Type             | Default         | What it does                                       |
+| ----------------- | ---------------- | --------------- | -------------------------------------------------- |
+| `file`            | `AttachmentFile` | -               | The picture or video                               |
+| `alt`             | `string`         | the file's name | What it shows, for screen readers                  |
+| `width`, `height` | `number`         | 4:3             | Its own size, which shapes it when it's on its own |
+| `duration`        | `number`         | -               | A video's length in seconds                        |
+
+`children` go over the picture: a badge, or a button with a `z-20`.
+
+### Data attributes
+
+| Attribute                         | Element                                           |
+| --------------------------------- | ------------------------------------------------- |
+| `data-slot="media-grid"`          | the block, with `data-count`, how many tiles show |
+| `data-slot="media-grid-item"`     | one tile, with `data-state`                       |
+| `data-slot="media-grid-media"`    | its picture                                       |
+| `data-slot="media-grid-play"`     | a video's play mark                               |
+| `data-slot="media-grid-duration"` | a video's length                                  |
+| `data-slot="media-grid-more"`     | the count over the last tile                      |
+
+## Accessibility
+
+- Each tile is one button, named by what it shows and its place: "Open Rowing boats on the lake, 1 of 6". The last one adds how many more there are.
+- The preview is a dialog. The arrow keys go through the pictures, Escape closes it, and focus goes back to the tile it came from.

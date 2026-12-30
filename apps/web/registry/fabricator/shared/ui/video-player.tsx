@@ -10,6 +10,11 @@ import {
 } from "@/registry/bases/__base__/lib/media-progress"
 import { useNetwork } from "@/registry/bases/__base__/lib/network"
 import {
+  claimVideoPlayback,
+  releaseVideoPlayback,
+  type VideoPlayback,
+} from "@/registry/bases/__base__/lib/video-playback"
+import {
   clampVideoTime,
   formatVideoRate,
   formatVideoTime,
@@ -46,6 +51,7 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // captions in a settings menu, picture in picture and full screen. The
 // controls fade while a video plays untouched. `variant="compact"` keeps
 // play, a slim seek bar, the time, mute and full screen, for cards and feeds.
+// `playbackId` lets a playing video move to another place in the app.
 // The keyboard follows the common web players: Space or K, J and L, the
 // arrows, M, F, C, the digits, and < and >.
 
@@ -57,6 +63,15 @@ type VideoPlayerTrack = {
   kind?: "captions" | "subtitles"
   /** Show this track from the start. */
   default?: boolean
+}
+
+/** What an app can ask of the player, through `actionsRef`. */
+type VideoPlayerActions = {
+  play: () => void
+  pause: () => void
+  /** Moves to a time in seconds, and stays playing or paused. */
+  seek: (seconds: number) => void
+  getTime: () => number
 }
 
 type VideoPlayerProps = Omit<React.ComponentProps<"div">, "title"> & {
@@ -77,7 +92,19 @@ type VideoPlayerProps = Omit<React.ComponentProps<"div">, "title"> & {
   /** Start muted; browsers only autoplay a muted video. */
   muted?: boolean
   loop?: boolean
+  /** Where the video starts, in seconds, such as where it was left. */
+  defaultTime?: number
+  /** Leave out the player's own controls, for an app that draws its own. */
+  controls?: boolean
+  /**
+   * Names the playback, so it can move. When a player with the same id mounts
+   * somewhere else, it takes the video over and it goes on playing.
+   */
+  playbackId?: string
+  actionsRef?: React.Ref<VideoPlayerActions>
   onPlayingChange?: (isPlaying: boolean) => void
+  /** The time in seconds, a few times a second while it plays. */
+  onTimeChange?: (seconds: number) => void
   onEnded?: () => void
 }
 
@@ -159,7 +186,12 @@ function VideoPlayer({
   autoPlay = false,
   muted = false,
   loop = false,
+  defaultTime = 0,
+  controls = true,
+  playbackId,
+  actionsRef,
   onPlayingChange,
+  onTimeChange,
   onEnded,
   className,
   onKeyDown,
@@ -173,6 +205,8 @@ function VideoPlayer({
   const { lite: isLite } = useNetwork()
   const rootRef = React.useRef<HTMLDivElement>(null)
   const videoRef = React.useRef<HTMLVideoElement>(null)
+  const hostRef = React.useRef<HTMLDivElement>(null)
+  const playbackRef = React.useRef<VideoPlayback>(null)
   const seekRef = React.useRef<HTMLDivElement>(null)
   const settingsRef = React.useRef<HTMLButtonElement>(null)
   const idleTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -202,6 +236,11 @@ function VideoPlayer({
   const volumeReadoutTimer =
     React.useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  // Another player took the playback. This one keeps its poster, and play
+  // brings the video back to it.
+  const [isTaken, setIsTaken] = React.useState(false)
+  const shouldPlayOnClaim = React.useRef(false)
+
   const status = getVideoPlayerStatus(state)
   const isPlaying = !state.isPaused && !state.isEnded
   const isControlsVisible = isVideoControlsVisible({
@@ -213,12 +252,106 @@ function VideoPlayer({
 
   const chaptersRef = React.useRef(chapters)
   const onPlayingChangeRef = React.useRef(onPlayingChange)
+  const onTimeChangeRef = React.useRef(onTimeChange)
   const onEndedRef = React.useRef(onEnded)
   React.useEffect(() => {
     chaptersRef.current = chapters
     onPlayingChangeRef.current = onPlayingChange
+    onTimeChangeRef.current = onTimeChange
     onEndedRef.current = onEnded
   })
+
+  // Before the paint, so the video never leaves the page between two players.
+  React.useLayoutEffect(() => {
+    const host = hostRef.current
+    if (!playbackId || !host || isTaken) return
+    const onTaken = () => {
+      videoRef.current = null
+      playbackRef.current = null
+      setIsTaken(true)
+      setState((current) => ({ ...INITIAL_STATE, isMuted: current.isMuted }))
+    }
+    const playback = claimVideoPlayback(playbackId, host, onTaken)
+    const { video, captionIndex: heldCaptionIndex } = playback
+    video.dataset.slot = "video-player-video"
+    video.className = "cn-video-player-video absolute inset-0 size-full"
+    videoRef.current = video
+    playbackRef.current = playback
+    if (heldCaptionIndex !== undefined) setCaptionIndex(heldCaptionIndex)
+    if (video.readyState > 0)
+      setState((current) => ({
+        ...current,
+        ...readVideoState(video),
+        hasStarted: !video.paused || video.currentTime > 0,
+      }))
+    return () => {
+      releaseVideoPlayback(playbackId, onTaken)
+      videoRef.current = null
+      playbackRef.current = null
+    }
+  }, [playbackId, isTaken])
+
+  // A moving video is one element the page doesn't render, so its attributes
+  // are written here. The source comes last: setting it loads the video.
+  const trackKey = tracks.map((track) => track.src).join(" ")
+  const createTracks = React.useEffectEvent(() =>
+    tracks.map((track) => {
+      const element = document.createElement("track")
+      element.kind = track.kind ?? "captions"
+      element.src = track.src
+      element.srclang = track.srcLang
+      element.label = track.label
+      return element
+    })
+  )
+  React.useLayoutEffect(() => {
+    const video = playbackRef.current?.video
+    if (!video) return
+    video.loop = loop
+    video.preload = isLite ? "none" : preload
+    video.autoplay = autoPlay && !isLite
+    if (poster) video.poster = poster
+    else video.removeAttribute("poster")
+    if (video.getAttribute("src") === src) return
+    video.muted = muted
+    video.replaceChildren(...createTracks())
+    video.setAttribute("src", src)
+  }, [
+    autoPlay,
+    isLite,
+    isTaken,
+    loop,
+    muted,
+    playbackId,
+    poster,
+    preload,
+    src,
+    trackKey,
+  ])
+
+  // Where a source starts. One that was already loaded keeps its place.
+  const pendingTime = React.useRef(0)
+  const startAt = React.useEffectEvent(() => defaultTime)
+  React.useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    pendingTime.current = video.currentTime > 0 ? 0 : startAt()
+    if (video.readyState > 0 && pendingTime.current > 0) {
+      video.currentTime = clampVideoTime(pendingTime.current, video.duration)
+      pendingTime.current = 0
+    }
+    // Safari only counts a play that a press asked for, never `autoplay`.
+    const isAsked = shouldPlayOnClaim.current
+    shouldPlayOnClaim.current = false
+    if (
+      video.paused &&
+      (isAsked ||
+        (video.autoplay &&
+          video.currentTime === 0 &&
+          navigator.userActivation?.isActive))
+    )
+      video.play().catch(() => undefined)
+  }, [src, playbackId, isTaken])
 
   // Transport and buffering events read the media element. A clock tick only updates the displayed time.
   React.useEffect(() => {
@@ -250,8 +383,23 @@ function VideoPlayer({
       sync()
       onEndedRef.current?.()
     }
+    const onLoaded = () => {
+      if (pendingTime.current > 0)
+        video.currentTime = clampVideoTime(pendingTime.current, video.duration)
+      pendingTime.current = 0
+      sync()
+    }
+    // Another source took this one's place: it hasn't started.
+    const onEmptied = () =>
+      setState((current) => ({
+        ...current,
+        ...readVideoState(video),
+        hasStarted: false,
+        isWaiting: false,
+      }))
     const events: [string, () => void][] = [
-      ["loadedmetadata", sync],
+      ["loadedmetadata", onLoaded],
+      ["emptied", onEmptied],
       ["durationchange", sync],
       [
         "timeupdate",
@@ -261,10 +409,17 @@ function VideoPlayer({
           setState((current) =>
             updateMediaClock(current, time, paused, chaptersRef.current, video)
           )
+          onTimeChangeRef.current?.(time)
         },
       ],
       ["progress", sync],
-      ["seeked", sync],
+      [
+        "seeked",
+        () => {
+          sync()
+          onTimeChangeRef.current?.(video.currentTime)
+        },
+      ],
       ["volumechange", sync],
       ["ratechange", sync],
       ["error", sync],
@@ -278,11 +433,13 @@ function VideoPlayer({
     for (const [name, listener] of events)
       video.addEventListener(name, listener)
     sync()
+    // A video that came over already playing won't say so again.
+    if (playbackRef.current && !video.paused) onPlayingChangeRef.current?.(true)
     return () => {
       for (const [name, listener] of events)
         video.removeEventListener(name, listener)
     }
-  }, [])
+  }, [playbackId, isTaken])
 
   // The played bar follows the playhead every frame through a CSS variable,
   // so a playing video doesn't re-render the player 60 times a second.
@@ -292,13 +449,14 @@ function VideoPlayer({
     if (!video || !seek || !isPlaying || isSeeking) return
     if (!isControlsVisible) return
     return watchMediaProgress(video, seek, "--video-player-progress")
-  }, [isControlsVisible, isPlaying, isSeeking, isCompact])
+  }, [controls, isControlsVisible, isPlaying, isSeeking, isCompact])
 
   // Captions are drawn by the player, above the controls when they show: the
   // chosen track is "hidden" (it loads and fires cues), the others disabled.
   React.useEffect(() => {
     const video = videoRef.current
     if (!video) return
+    if (playbackRef.current) playbackRef.current.captionIndex = captionIndex
     const textTracks = Array.from(video.textTracks)
     textTracks.forEach((track, index) => {
       track.mode = index === captionIndex ? "hidden" : "disabled"
@@ -312,7 +470,7 @@ function VideoPlayer({
     onCueChange()
     selected.addEventListener("cuechange", onCueChange)
     return () => selected.removeEventListener("cuechange", onCueChange)
-  }, [captionIndex, tracks.length])
+  }, [captionIndex, isTaken, playbackId, trackKey])
 
   React.useEffect(() => {
     const video = videoRef.current
@@ -332,7 +490,7 @@ function VideoPlayer({
       video.removeEventListener("enterpictureinpicture", onEnter)
       video.removeEventListener("leavepictureinpicture", onLeave)
     }
-  }, [])
+  }, [playbackId, isTaken])
 
   React.useEffect(
     () => () => {
@@ -364,7 +522,12 @@ function VideoPlayer({
 
   const togglePlay = React.useCallback((showFlash: boolean) => {
     const video = videoRef.current
-    if (!video) return
+    if (!video) {
+      // Another player has the video: take it back, playing.
+      shouldPlayOnClaim.current = true
+      setIsTaken(false)
+      return
+    }
     const willPlay = video.paused || video.ended
     if (showFlash)
       setFlash((current) => ({
@@ -384,6 +547,8 @@ function VideoPlayer({
     const video = videoRef.current
     if (!video) return
     const next = clampVideoTime(time, video.duration)
+    // Before the source loads there's nowhere to go: it starts there instead.
+    if (video.readyState === 0) pendingTime.current = next
     video.currentTime = next
     seekRef.current?.style.setProperty(
       "--video-player-progress",
@@ -391,6 +556,19 @@ function VideoPlayer({
     )
     setState((current) => ({ ...current, time: next, isEnded: false }))
   }, [])
+
+  React.useImperativeHandle(
+    actionsRef,
+    () => ({
+      play: () => {
+        if (videoRef.current?.paused !== false) togglePlay(false)
+      },
+      pause: () => videoRef.current?.pause(),
+      seek: seekTo,
+      getTime: () => videoRef.current?.currentTime ?? 0,
+    }),
+    [seekTo, togglePlay]
+  )
 
   const setVolume = React.useCallback((volume: number) => {
     const video = videoRef.current
@@ -598,38 +776,49 @@ function VideoPlayer({
       }}
       {...props}
     >
-      <video
-        ref={videoRef}
-        data-slot="video-player-video"
-        className="cn-video-player-video absolute inset-0 size-full"
-        src={src}
-        poster={poster}
-        autoPlay={autoPlay && !isLite}
-        muted={muted}
-        loop={loop}
-        playsInline
-        preload={isLite ? "none" : preload}
-      >
-        {tracks.map((track) => (
-          <track
-            key={track.src}
-            kind={track.kind ?? "captions"}
-            src={track.src}
-            srcLang={track.srcLang}
-            label={track.label}
-          />
-        ))}
-      </video>
+      {playbackId ? (
+        <div
+          ref={hostRef}
+          data-slot="video-player-host"
+          className="absolute inset-0 bg-contain bg-center bg-no-repeat"
+          style={poster ? { backgroundImage: `url("${poster}")` } : undefined}
+        />
+      ) : (
+        <video
+          ref={videoRef}
+          data-slot="video-player-video"
+          className="cn-video-player-video absolute inset-0 size-full"
+          src={src}
+          poster={poster}
+          autoPlay={autoPlay && !isLite}
+          muted={muted}
+          loop={loop}
+          playsInline
+          preload={isLite ? "none" : preload}
+        >
+          {tracks.map((track) => (
+            <track
+              key={track.src}
+              kind={track.kind ?? "captions"}
+              src={track.src}
+              srcLang={track.srcLang}
+              label={track.label}
+            />
+          ))}
+        </video>
+      )}
 
-      <div
-        data-slot="video-player-surface"
-        aria-hidden
-        className="cn-video-player-surface absolute inset-0"
-        onClick={handleSurfaceClick}
-        onDoubleClick={isCompact ? undefined : toggleFullscreen}
-      />
+      {controls && (
+        <div
+          data-slot="video-player-surface"
+          aria-hidden
+          className="cn-video-player-surface absolute inset-0"
+          onClick={handleSurfaceClick}
+          onDoubleClick={isCompact ? undefined : toggleFullscreen}
+        />
+      )}
 
-      {title && !isCompact && (
+      {title && !isCompact && controls && (
         <div
           data-slot="video-player-header"
           className="cn-video-player-header pointer-events-none absolute inset-x-0 top-0 flex items-center"
@@ -647,7 +836,7 @@ function VideoPlayer({
         data-slot="video-player-center"
         className="cn-video-player-center pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
       >
-        {hasCentrePlay && (
+        {controls && hasCentrePlay && (
           <div
             data-slot="video-player-transport"
             className="cn-video-player-transport flex items-center"
@@ -719,6 +908,7 @@ function VideoPlayer({
           </div>
         )}
         {isCompact &&
+          controls &&
           flash &&
           (status === "playing" || status === "paused") && (
             <span
@@ -760,209 +950,211 @@ function VideoPlayer({
         </div>
       )}
 
-      <div
-        data-slot="video-player-controls"
-        className="cn-video-player-controls absolute inset-x-0 bottom-0 flex flex-col"
-      >
-        {!isCompact && (
-          <VideoPlayerSeek
-            seekRef={seekRef}
-            time={state.time}
-            duration={state.duration}
-            progress={progress}
-            buffered={buffered}
-            chapters={chapters}
-            chapterMask={chapterMask}
-            onSeek={seekTo}
-            onSeekingChange={setIsSeeking}
-            videoRef={videoRef}
-          />
-        )}
+      {controls && (
         <div
-          data-slot="video-player-bar"
-          className="cn-video-player-bar flex items-center"
+          data-slot="video-player-controls"
+          className="cn-video-player-controls absolute inset-x-0 bottom-0 flex flex-col"
         >
-          <VideoPlayerControl
-            label={isPlaying ? "Pause" : "Play"}
-            control="play"
-            shortcut="k"
-            onClick={() => togglePlay(false)}
-          >
-            {isPlaying ? (
-              <IconPlaceholder
-                lucide="PauseIcon"
-                tabler="IconPlayerPause"
-                hugeicons="PauseIcon"
-                phosphor="PauseIcon"
-                remixicon="RiPauseFill"
-              />
-            ) : (
-              <IconPlaceholder
-                lucide="PlayIcon"
-                tabler="IconPlayerPlay"
-                hugeicons="PlayIcon"
-                phosphor="PlayIcon"
-                remixicon="RiPlayFill"
-              />
-            )}
-          </VideoPlayerControl>
-          {isCompact && (
+          {!isCompact && (
             <VideoPlayerSeek
               seekRef={seekRef}
               time={state.time}
               duration={state.duration}
               progress={progress}
               buffered={buffered}
-              chapters={[]}
-              chapterMask="none"
+              chapters={chapters}
+              chapterMask={chapterMask}
               onSeek={seekTo}
               onSeekingChange={setIsSeeking}
               videoRef={videoRef}
             />
           )}
           <div
-            data-slot="video-player-volume"
-            className="cn-video-player-volume group/video-player-volume relative flex items-center"
-            style={volumeStyle}
+            data-slot="video-player-bar"
+            className="cn-video-player-bar flex items-center"
           >
             <VideoPlayerControl
-              label={volumeLevel === "muted" ? "Unmute" : "Mute"}
-              control="mute"
-              shortcut="m"
-              onClick={toggleMute}
+              label={isPlaying ? "Pause" : "Play"}
+              control="play"
+              shortcut="k"
+              onClick={() => togglePlay(false)}
             >
-              <VideoPlayerVolumeIcon level={volumeLevel} />
+              {isPlaying ? (
+                <IconPlaceholder
+                  lucide="PauseIcon"
+                  tabler="IconPlayerPause"
+                  hugeicons="PauseIcon"
+                  phosphor="PauseIcon"
+                  remixicon="RiPauseFill"
+                />
+              ) : (
+                <IconPlaceholder
+                  lucide="PlayIcon"
+                  tabler="IconPlayerPlay"
+                  hugeicons="PlayIcon"
+                  phosphor="PlayIcon"
+                  remixicon="RiPlayFill"
+                />
+              )}
             </VideoPlayerControl>
-            {!isCompact && (
-              <VideoPlayerVolumeSlider
-                volume={state.isMuted ? 0 : state.volume}
-                onVolumeChange={(volume) => {
-                  setVolume(volume)
-                  showVolumeReadout()
-                }}
+            {isCompact && (
+              <VideoPlayerSeek
+                seekRef={seekRef}
+                time={state.time}
+                duration={state.duration}
+                progress={progress}
+                buffered={buffered}
+                chapters={[]}
+                chapterMask="none"
+                onSeek={seekTo}
+                onSeekingChange={setIsSeeking}
+                videoRef={videoRef}
               />
             )}
             <div
-              role="status"
-              aria-hidden={!isVolumeReadoutVisible}
-              data-slot="video-player-volume-readout"
-              data-visible={isVolumeReadoutVisible ? "" : undefined}
-              className="cn-video-player-volume-readout pointer-events-none absolute -translate-x-1/2 text-center whitespace-nowrap tabular-nums"
+              data-slot="video-player-volume"
+              className="cn-video-player-volume group/video-player-volume relative flex items-center"
+              style={volumeStyle}
             >
-              <span className="sr-only">Volume </span>
-              {formatVideoVolume(state.volume, state.isMuted)}
+              <VideoPlayerControl
+                label={volumeLevel === "muted" ? "Unmute" : "Mute"}
+                control="mute"
+                shortcut="m"
+                onClick={toggleMute}
+              >
+                <VideoPlayerVolumeIcon level={volumeLevel} />
+              </VideoPlayerControl>
+              {!isCompact && (
+                <VideoPlayerVolumeSlider
+                  volume={state.isMuted ? 0 : state.volume}
+                  onVolumeChange={(volume) => {
+                    setVolume(volume)
+                    showVolumeReadout()
+                  }}
+                />
+              )}
+              <div
+                role="status"
+                aria-hidden={!isVolumeReadoutVisible}
+                data-slot="video-player-volume-readout"
+                data-visible={isVolumeReadoutVisible ? "" : undefined}
+                className="cn-video-player-volume-readout pointer-events-none absolute -translate-x-1/2 text-center whitespace-nowrap tabular-nums"
+              >
+                <span className="sr-only">Volume </span>
+                {formatVideoVolume(state.volume, state.isMuted)}
+              </div>
             </div>
-          </div>
-          <span
-            data-slot="video-player-time"
-            className="cn-video-player-time tabular-nums"
-          >
-            {isCompact ? (
-              status === "idle" ? (
-                formatVideoTime(state.duration)
-              ) : (
-                `-${formatVideoTime(Math.max(0, state.duration - state.time), state.duration)}`
-              )
-            ) : (
-              <>
-                {formatVideoTime(state.time, state.duration)}
-                <span className="cn-video-player-time-separator"> / </span>
-                {formatVideoTime(state.duration)}
-              </>
-            )}
-          </span>
-          {!isCompact && chapterTitle && (
             <span
-              data-slot="video-player-chapter"
-              className="cn-video-player-chapter min-w-0 truncate"
+              data-slot="video-player-time"
+              className="cn-video-player-time tabular-nums"
             >
-              {chapterTitle}
+              {isCompact ? (
+                status === "idle" ? (
+                  formatVideoTime(state.duration)
+                ) : (
+                  `-${formatVideoTime(Math.max(0, state.duration - state.time), state.duration)}`
+                )
+              ) : (
+                <>
+                  {formatVideoTime(state.time, state.duration)}
+                  <span className="cn-video-player-time-separator"> / </span>
+                  {formatVideoTime(state.duration)}
+                </>
+              )}
             </span>
-          )}
-          {!isCompact && <span className="flex-1" />}
-          {!isCompact && tracks.length > 0 && (
-            <VideoPlayerControl
-              label="Captions"
-              control="captions"
-              shortcut="c"
-              aria-pressed={captionIndex >= 0}
-              onClick={() => runAction({ type: "toggle-captions" })}
-            >
-              <IconPlaceholder
-                lucide="CaptionsIcon"
-                tabler="IconBadgeCc"
-                hugeicons="ClosedCaptionIcon"
-                phosphor="ClosedCaptioningIcon"
-                remixicon="RiClosedCaptioningLine"
-              />
-            </VideoPlayerControl>
-          )}
-          {!isCompact && (
-            <VideoPlayerControl
-              ref={settingsRef}
-              label="Settings"
-              control="settings"
-              aria-haspopup="menu"
-              aria-expanded={menuView !== null}
-              aria-controls={menuView !== null ? menuId : undefined}
-              onClick={() =>
-                setMenuView((current) => (current === null ? "main" : null))
-              }
-            >
-              <IconPlaceholder
-                lucide="SettingsIcon"
-                tabler="IconSettings"
-                hugeicons="Settings01Icon"
-                phosphor="GearIcon"
-                remixicon="RiSettings3Line"
-              />
-            </VideoPlayerControl>
-          )}
-          {!isCompact && canPictureInPicture && (
-            <VideoPlayerControl
-              label={
-                isPictureInPicture
-                  ? "Exit picture in picture"
-                  : "Picture in picture"
-              }
-              control="picture-in-picture"
-              onClick={togglePictureInPicture}
-            >
-              <IconPlaceholder
-                lucide="PictureInPicture2Icon"
-                tabler="IconPictureInPicture"
-                hugeicons="PictureInPictureOnIcon"
-                phosphor="PictureInPictureIcon"
-                remixicon="RiPictureInPictureLine"
-              />
-            </VideoPlayerControl>
-          )}
-          <VideoPlayerControl
-            label={isFullscreen ? "Exit full screen" : "Full screen"}
-            control="fullscreen"
-            shortcut="f"
-            onClick={toggleFullscreen}
-          >
-            {isFullscreen ? (
-              <IconPlaceholder
-                lucide="MinimizeIcon"
-                tabler="IconMinimize"
-                hugeicons="ArrowShrinkIcon"
-                phosphor="CornersInIcon"
-                remixicon="RiFullscreenExitLine"
-              />
-            ) : (
-              <IconPlaceholder
-                lucide="MaximizeIcon"
-                tabler="IconMaximize"
-                hugeicons="ArrowExpandIcon"
-                phosphor="CornersOutIcon"
-                remixicon="RiFullscreenLine"
-              />
+            {!isCompact && chapterTitle && (
+              <span
+                data-slot="video-player-chapter"
+                className="cn-video-player-chapter min-w-0 truncate"
+              >
+                {chapterTitle}
+              </span>
             )}
-          </VideoPlayerControl>
+            {!isCompact && <span className="flex-1" />}
+            {!isCompact && tracks.length > 0 && (
+              <VideoPlayerControl
+                label="Captions"
+                control="captions"
+                shortcut="c"
+                aria-pressed={captionIndex >= 0}
+                onClick={() => runAction({ type: "toggle-captions" })}
+              >
+                <IconPlaceholder
+                  lucide="CaptionsIcon"
+                  tabler="IconBadgeCc"
+                  hugeicons="ClosedCaptionIcon"
+                  phosphor="ClosedCaptioningIcon"
+                  remixicon="RiClosedCaptioningLine"
+                />
+              </VideoPlayerControl>
+            )}
+            {!isCompact && (
+              <VideoPlayerControl
+                ref={settingsRef}
+                label="Settings"
+                control="settings"
+                aria-haspopup="menu"
+                aria-expanded={menuView !== null}
+                aria-controls={menuView !== null ? menuId : undefined}
+                onClick={() =>
+                  setMenuView((current) => (current === null ? "main" : null))
+                }
+              >
+                <IconPlaceholder
+                  lucide="SettingsIcon"
+                  tabler="IconSettings"
+                  hugeicons="Settings01Icon"
+                  phosphor="GearIcon"
+                  remixicon="RiSettings3Line"
+                />
+              </VideoPlayerControl>
+            )}
+            {!isCompact && canPictureInPicture && (
+              <VideoPlayerControl
+                label={
+                  isPictureInPicture
+                    ? "Exit picture in picture"
+                    : "Picture in picture"
+                }
+                control="picture-in-picture"
+                onClick={togglePictureInPicture}
+              >
+                <IconPlaceholder
+                  lucide="PictureInPicture2Icon"
+                  tabler="IconPictureInPicture"
+                  hugeicons="PictureInPictureOnIcon"
+                  phosphor="PictureInPictureIcon"
+                  remixicon="RiPictureInPictureLine"
+                />
+              </VideoPlayerControl>
+            )}
+            <VideoPlayerControl
+              label={isFullscreen ? "Exit full screen" : "Full screen"}
+              control="fullscreen"
+              shortcut="f"
+              onClick={toggleFullscreen}
+            >
+              {isFullscreen ? (
+                <IconPlaceholder
+                  lucide="MinimizeIcon"
+                  tabler="IconMinimize"
+                  hugeicons="ArrowShrinkIcon"
+                  phosphor="CornersInIcon"
+                  remixicon="RiFullscreenExitLine"
+                />
+              ) : (
+                <IconPlaceholder
+                  lucide="MaximizeIcon"
+                  tabler="IconMaximize"
+                  hugeicons="ArrowExpandIcon"
+                  phosphor="CornersOutIcon"
+                  remixicon="RiFullscreenLine"
+                />
+              )}
+            </VideoPlayerControl>
+          </div>
         </div>
-      </div>
+      )}
 
       {menuView !== null && (
         <VideoPlayerMenu
@@ -1588,6 +1780,7 @@ function VideoPlayerMenuCheck({ isChecked }: { isChecked: boolean }) {
 
 export {
   VideoPlayer,
+  type VideoPlayerActions,
   type VideoPlayerChapter,
   type VideoPlayerProps,
   type VideoPlayerTrack,

@@ -48,6 +48,11 @@ type KanbanBoardProps<Item> = React.ComponentProps<"div"> &
     board: KanbanController<Item>
     /** The app's items in a card's menu. */
     getCardActions?: (item: Item) => readonly ControlMenuItem[]
+    /**
+     * What the columns stand on. `wash` tints the page behind them; `solid`
+     * covers it, no taller than its cards, for a board over a picture.
+     */
+    surface?: "wash" | "solid"
   }
 
 type KanbanProps<Item> = KanbanOptions<Item> &
@@ -75,6 +80,7 @@ function Kanban<Item>({
   addLabel,
   hasHeaderAdd,
   paging,
+  surface,
   onOpenCard,
   getHref,
   getCover,
@@ -107,6 +113,7 @@ function Kanban<Item>({
             addLabel={addLabel}
             hasHeaderAdd={hasHeaderAdd}
             paging={paging}
+            surface={surface}
             onOpenCard={onOpenCard}
             getHref={getHref}
             getCover={getCover}
@@ -138,6 +145,7 @@ function KanbanBoard<Item>({
   addLabel,
   hasHeaderAdd,
   paging,
+  surface = "wash",
   onOpenCard,
   getHref,
   getCover,
@@ -229,6 +237,7 @@ function KanbanBoard<Item>({
           {...props}
           ref={root}
           data-slot="kanban-board"
+          data-surface={surface}
           data-dragging={drag?.phase === "dragging" || undefined}
           className={cn(
             "cn-kanban-board relative flex min-h-0 min-w-0 flex-1 scroll-fade-x flex-col overflow-x-auto",

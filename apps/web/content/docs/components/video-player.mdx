@@ -40,6 +40,11 @@ npx fabcli@latest add video-player
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/video-playback.ts"
+  title="lib/video-playback.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/ui/video-player.tsx"
   title="components/ui/video-player.tsx"
 />
@@ -94,6 +99,37 @@ Browsers only play a video on their own when it's muted, so pass `muted` with `a
 
 <ComponentPreview name="video-player-autoplay" previewClassName="h-auto" />
 
+### Read and set the time
+
+`onTimeChange` reports the time in seconds a few times a second while the video plays, and after a seek. `actionsRef` moves it: `seek`, `play`, `pause` and `getTime`. Together they make a time in a comment or a transcript a link into the video. `defaultTime` starts it where someone left it.
+
+<ComponentPreview name="video-player-time" previewClassName="h-auto" />
+
+### Keep playing in another place
+
+Give the player a `playbackId`, and mount another with the same id where the video should go: a corner of the next page, or a bar over the tabs. The video moves there and doesn't stop. If a route change leaves a gap between the two, it goes on from the same moment. When both are on the page the last one mounted has the video, and the other shows its poster until someone presses play on it.
+
+<ComponentPreview name="video-player-move" previewClassName="h-auto" />
+
+### Your own controls
+
+`controls={false}` leaves only the picture, its captions and its errors, for a bar too small for the player's controls. Play and pause it through `actionsRef`, and follow it with `onPlayingChange`.
+
+```tsx
+const player = React.useRef<VideoPlayerActions>(null)
+const [isPlaying, setIsPlaying] = React.useState(false)
+
+<VideoPlayer
+  src="/media/launch.mp4"
+  controls={false}
+  actionsRef={player}
+  onPlayingChange={setIsPlaying}
+/>
+<Button onClick={() => (isPlaying ? player.current?.pause() : player.current?.play())}>
+  {isPlaying ? "Pause" : "Play"}
+</Button>
+```
+
 ### Error
 
 A source that fails to load shows a message in place of the controls.
@@ -135,23 +171,37 @@ They work while focus is anywhere in the player. Click the picture to focus it.
 
 All other props go to the root `<div>`. In a feed, pass `preload="none"` to defer the media source until playback. Duration and seeking become available after metadata loads. `autoPlay` takes precedence.
 
-| Prop              | Type                           | Default                                    |
-| ----------------- | ------------------------------ | ------------------------------------------ |
-| `src`             | `string`                       | required                                   |
-| `poster`          | `string`                       | -                                          |
-| `title`           | `string`                       | -                                          |
-| `variant`         | `"default" \| "compact"`       | `"default"`                                |
-| `tracks`          | `VideoPlayerTrack[]`           | `[]`                                       |
-| `chapters`        | `VideoPlayerChapter[]`         | `[]`                                       |
-| `playbackRates`   | `number[]`                     | `[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]` |
-| `preload`         | `"metadata" \| "none"`         | `"metadata"`                               |
-| `autoPlay`        | `boolean`                      | `false`                                    |
-| `muted`           | `boolean`                      | `false`                                    |
-| `loop`            | `boolean`                      | `false`                                    |
-| `onPlayingChange` | `(isPlaying: boolean) => void` | -                                          |
-| `onEnded`         | `() => void`                   | -                                          |
+| Prop              | Type                            | Default                                    |
+| ----------------- | ------------------------------- | ------------------------------------------ |
+| `src`             | `string`                        | required                                   |
+| `poster`          | `string`                        | -                                          |
+| `title`           | `string`                        | -                                          |
+| `variant`         | `"default" \| "compact"`        | `"default"`                                |
+| `tracks`          | `VideoPlayerTrack[]`            | `[]`                                       |
+| `chapters`        | `VideoPlayerChapter[]`          | `[]`                                       |
+| `playbackRates`   | `number[]`                      | `[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]` |
+| `preload`         | `"metadata" \| "none"`          | `"metadata"`                               |
+| `autoPlay`        | `boolean`                       | `false`                                    |
+| `muted`           | `boolean`                       | `false`                                    |
+| `loop`            | `boolean`                       | `false`                                    |
+| `defaultTime`     | `number`                        | `0`                                        |
+| `controls`        | `boolean`                       | `true`                                     |
+| `playbackId`      | `string`                        | -                                          |
+| `actionsRef`      | `React.Ref<VideoPlayerActions>` | -                                          |
+| `onPlayingChange` | `(isPlaying: boolean) => void`  | -                                          |
+| `onTimeChange`    | `(seconds: number) => void`     | -                                          |
+| `onEnded`         | `() => void`                    | -                                          |
 
 `title` names the player for screen readers ("Video player" without one) and shows over the top of the default variant.
+
+### VideoPlayerActions
+
+| Method          | Does                                                       |
+| --------------- | ---------------------------------------------------------- |
+| `play()`        | Plays, and brings a video that moved away back to this one |
+| `pause()`       | Pauses                                                     |
+| `seek(seconds)` | Moves to a time, and stays playing or paused               |
+| `getTime()`     | The time now, in seconds                                   |
 
 ### VideoPlayerTrack
 
@@ -179,7 +229,8 @@ All other props go to the root `<div>`. In a feed, pass `preload="none"` to defe
 | `data-status`                             | root                           | `idle`, `playing`, `paused`, `buffering`, `ended`, `error`                                      |
 | `data-controls`                           | root                           | `visible`, `hidden`                                                                             |
 | `data-fullscreen`                         | root                           | the player is in full screen                                                                    |
-| `data-slot="video-player-video"`          | the `<video>`                  | always                                                                                          |
+| `data-slot="video-player-video"`          | the `<video>`                  | always, except where another player with the same `playbackId` has it                           |
+| `data-slot="video-player-host"`           | what holds a moving `<video>`  | with `playbackId`                                                                               |
 | `data-slot="video-player-transport"`      | play and pause in the middle   | default variant once started; compact before the first play and at the end                      |
 | `data-slot="video-player-controls"`       | the scrim with the controls    | always                                                                                          |
 | `data-slot="video-player-seek"`           | the seek slider                | always                                                                                          |
