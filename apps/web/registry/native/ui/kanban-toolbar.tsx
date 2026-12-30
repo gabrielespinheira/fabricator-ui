@@ -867,3 +867,8 @@ export {
   KanbanToolbar,
   KanbanViewOptions,
 }
+// The web file exports them too.
+export {
+  KanbanNotices,
+  KanbanSelectionBar,
+} from "@/registry/native/ui/kanban-messages"
