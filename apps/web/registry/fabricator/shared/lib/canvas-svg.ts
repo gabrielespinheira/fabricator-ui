@@ -15,7 +15,6 @@ import {
   getEdgeLanes,
   getEdgeMarkers,
   getEdgeWidth,
-  getMarkerParts,
 } from "./canvas-edge-model"
 import {
   type CanvasFormatNote,
@@ -35,6 +34,7 @@ import {
   getKindSize,
   getTextBox,
 } from "./canvas-kit-model"
+import { type CanvasLook, getLookLine, getLookMarker } from "./canvas-look"
 import {
   type CanvasEdge,
   type CanvasEdgeMarker,
@@ -45,6 +45,7 @@ import {
   type CanvasSize,
   getPaintOrder,
 } from "./canvas-model"
+import { type CanvasShapeOutline } from "./canvas-outline"
 import { getImageProblem, getSafeImage } from "./canvas-safety"
 import {
   CANVAS_SHADES,
@@ -70,7 +71,10 @@ type CanvasSvgTheme = {
   scheme: CanvasSvgScheme
   /** CSS colours a drawing can hold: hex, rgb, hsl or oklch. */
   colors: Record<CanvasSvgColor | "secondary", string>
-  fonts: Record<CanvasSvgFont, string>
+  fonts: Record<Exclude<CanvasSvgFont, "hand">, string> & {
+    /** Its own handwriting when unset. */
+    hand?: string
+  }
   /** Each text size in pixels, with its line height. */
   text: Record<CanvasSvgTextSize, { size: number; leading: number }>
   /** A card's corners. */
@@ -78,6 +82,10 @@ type CanvasSvgTheme = {
   /** The app's density next to the default one. */
   scale: number
 }
+
+/** What a canvas drawn by hand is written in, and what stands in for it. */
+const HAND_FONT = "Shantell Sans Sketch"
+const HAND_STACK = `"${HAND_FONT}", "Comic Sans MS", cursive`
 
 const SANS = "Inter, ui-sans-serif, system-ui, sans-serif"
 
@@ -162,6 +170,9 @@ const WIDTHS: [RegExp, number][] = [
   [/[A-Z]/, 0.66],
 ]
 
+/** How wide that handwriting runs next to Inter, on average. */
+const HAND_FIT = 1.05
+
 type CanvasMeasureText = (
   text: string,
   font: { family: string; size: number; weight: number }
@@ -170,10 +181,11 @@ type CanvasMeasureText = (
 /** Near enough where nothing can measure: Inter's widths, by kind of letter. */
 const guessTextWidth: CanvasMeasureText = (text, { family, size, weight }) => {
   if (family.includes("mono")) return text.length * size * 0.6
+  const fit = family.includes(HAND_FONT) ? HAND_FIT : 1
   let width = 0
   for (const letter of text)
     width += WIDTHS.find(([kind]) => kind.test(letter))?.[1] ?? 0.6
-  return width * size * (weight >= 600 ? 1.02 : 1)
+  return width * size * fit * (weight >= 600 ? 1.02 : 1)
 }
 
 /** Lines no wider than `width`, breaking inside a word only when it has to. */
@@ -250,6 +262,9 @@ type CanvasSvgDrawing = CanvasSize & {
   images: string[]
 }
 
+/** Lines that fill a shape stand back, so words over them can be read. */
+const HATCH_OPACITY = 0.4
+
 const LEAST_SHAPE: CanvasSize = { width: 144, height: 60 }
 const CARD_WIDTH = 240
 
@@ -261,12 +276,15 @@ function isArea(
   return Boolean(definition?.container) && !node.collapsed
 }
 
-function createPainter({
-  theme = SVG_THEMES.light,
-  measureText = guessTextWidth,
-  getIcon,
-  images,
-}: CanvasSvgOptions) {
+function createPainter(
+  {
+    theme = SVG_THEMES.light,
+    measureText = guessTextWidth,
+    getIcon,
+    images,
+  }: CanvasSvgOptions,
+  look?: CanvasLook
+) {
   const base = SVG_THEMES[theme.scheme].colors
   const colors = { ...base }
   for (const key of Object.keys(base) as (keyof typeof base)[])
@@ -305,7 +323,7 @@ function createPainter({
     weight = 400,
   }: Pick<CanvasSvgWords, "size" | "font" | "weight">) => ({
     ...theme.text[size],
-    family: theme.fonts[font],
+    family: theme.fonts[font] ?? HAND_STACK,
     weight,
   })
 
@@ -403,6 +421,7 @@ function createPainter({
       size,
       name,
       scheme: theme.scheme,
+      look,
       colors,
       getColor,
       unit: (length) => length * theme.scale,
@@ -430,7 +449,17 @@ function createPainter({
     return context
   }
 
-  return { colors, theme, getColor, words, measure, box, createContext, used }
+  return {
+    colors,
+    theme,
+    look,
+    getColor,
+    words,
+    measure,
+    box,
+    createContext,
+    used,
+  }
 }
 
 type Painter = ReturnType<typeof createPainter>
@@ -454,32 +483,63 @@ function drawShape(
   definition: CanvasNodeDefinition,
   context: CanvasSvgContext
 ) {
-  const { size, getColor, unit, words } = context
+  const { size, unit, words, look } = context
   const shape = getNodeOutline(definition, node.data, size)?.outline
   if (!shape) return ""
-  const line = `${paint("stroke", getColor(node.color, "line"))} stroke-width="1.5" stroke-linejoin="round"`
   const text = getTextBox(size, definition.inset)
   const pad = { x: unit(12), y: unit(8) }
   return [
-    `<path d="${shape.path}" ${paint("fill", getColor(node.color, "fill"))} ${line}/>`,
-    shape.detail
-      ? `<path d="${shape.detail}" fill="none" ${line} stroke-linecap="round"/>`
-      : "",
+    look
+      ? drawLookShape(node, shape, look, context)
+      : drawPlainShape(node, shape, context),
     words(readText(node.data[definition.text ?? "text"]), {
       x: text.x + pad.x,
       y: text.y,
       width: Math.max(1, text.width - 2 * pad.x),
       height: text.height,
+      font: look?.font,
       align: "center",
       place: "middle",
     }),
   ].join("")
 }
 
+function drawPlainShape(
+  { color }: CanvasNode,
+  shape: CanvasShapeOutline,
+  { getColor }: CanvasSvgContext
+) {
+  const line = `${paint("stroke", getColor(color, "line"))} stroke-width="1.5" stroke-linejoin="round"`
+  const detail = shape.detail
+    ? `<path d="${shape.detail}" fill="none" ${line} stroke-linecap="round"/>`
+    : ""
+  return `<path d="${shape.path}" ${paint("fill", getColor(color, "fill"))} ${line}/>${detail}`
+}
+
+/** A shape in the canvas's own look: its tint, the lines in it, its edge. */
+function drawLookShape(
+  { id, data, color }: CanvasNode,
+  shape: CanvasShapeOutline,
+  look: CanvasLook,
+  { getColor }: CanvasSvgContext
+) {
+  const drawn = look.drawShape(shape, { id, data })
+  const ink = `fill="none" ${paint("stroke", getColor(color, color ? "line" : "text"))} stroke-linecap="round" stroke-linejoin="round"`
+  return [
+    drawn.isTinted &&
+      `<path d="${shape.path}" ${paint("fill", color ? getColor(color, "paper") : getColor(color, "fill"))}/>`,
+    drawn.hatch &&
+      `<path d="${drawn.hatch}" ${ink} stroke-width="${drawn.hatchWidth}" opacity="${HATCH_OPACITY}"/>`,
+    `<path d="${drawn.line}" ${ink} stroke-width="${drawn.lineWidth}"${drawn.dashes ? ` stroke-dasharray="${drawn.dashes}"` : ""}/>`,
+  ]
+    .filter(Boolean)
+    .join("")
+}
+
 function drawArea(
   node: CanvasNode,
   definition: CanvasNodeDefinition | undefined,
-  { size, colors, getColor, unit, words, box }: CanvasSvgContext
+  { size, colors, getColor, unit, words, box, look }: CanvasSvgContext
 ) {
   const { width, height } = size
   return [
@@ -490,6 +550,7 @@ function drawArea(
       width: width - unit(24),
       height: unit(18),
       size: "sm",
+      font: look?.font,
       weight: 500,
       color: node.color ? getColor(node.color, "text") : colors.muted,
       maxLines: 1,
@@ -499,7 +560,7 @@ function drawArea(
 
 function drawNote(
   node: CanvasNode,
-  { size, colors, getColor, unit, words, box }: CanvasSvgContext
+  { size, colors, getColor, unit, words, box, look }: CanvasSvgContext
 ) {
   const { width, height } = size
   const pad = unit(12)
@@ -516,6 +577,7 @@ function drawNote(
       y: pad,
       width: width - 2 * pad,
       height: height - 2 * pad,
+      font: look?.font,
     }),
   ].join("")
 }
@@ -614,7 +676,8 @@ function drawCard(
 function getExpectedSize(
   node: CanvasNode,
   definition: CanvasNodeDefinition | undefined,
-  measure: CanvasSvgContext["measure"] = createPainter({}).measure
+  measure: CanvasSvgContext["measure"] = createPainter({}).measure,
+  font?: CanvasSvgFont
 ): CanvasSize {
   const size = getKindSize(definition, node.data)
   const width = node.measured?.width ?? node.width ?? size.width
@@ -624,7 +687,7 @@ function getExpectedSize(
   if (definition?.outline) {
     const inset = definition.inset
     const wrap = width ? Math.max(24, width - 24) : 216
-    const content = measure(text, { width: wrap })
+    const content = measure(text, { width: wrap, font })
     const fitted = getFittedSize(
       { width: content.width + 24, height: content.height + 16 },
       inset
@@ -635,7 +698,10 @@ function getExpectedSize(
     }
   }
   if (definition?.text && !definition.container) {
-    const content = measure(text, { width: (width ?? CARD_WIDTH) - 24 })
+    const content = measure(text, {
+      width: (width ?? CARD_WIDTH) - 24,
+      font,
+    })
     return {
       width: Math.ceil(width ?? content.width + 24),
       height: Math.ceil(height ?? content.height + 24),
@@ -682,22 +748,24 @@ function getPortPoint(
     : { x: rect.x + rect.width * share, y: middle.y, side }
 }
 
-function getEdgeColor(edge: CanvasEdge, { colors, getColor }: Painter) {
+function getEdgeColor(edge: CanvasEdge, { colors, getColor, look }: Painter) {
   if (edge.line?.color) return getColor(edge.line.color, "line")
   if (edge.state === "flowing") return colors.info
-  return edge.state === "taken" ? colors.success : colors.line
+  if (edge.state === "taken") return colors.success
+  return look ? colors.foreground : colors.line
 }
 
 function drawMarker(
   marker: CanvasEdgeMarker,
   tip: CanvasEdgeTip,
+  id: string,
   color: string,
-  background: string
+  { colors, look }: Painter
 ) {
-  return getMarkerParts(marker, tip)
+  return getLookMarker(look, marker, tip, id)
     .map(
       ({ path, fill }) =>
-        `<path d="${path}" ${fill === "none" ? 'fill="none"' : paint("fill", fill === "line" ? color : background)}/>`
+        `<path d="${path}" ${fill === "none" ? 'fill="none"' : paint("fill", fill === "line" ? color : colors.background)}/>`
     )
     .join("")
 }
@@ -707,10 +775,11 @@ function drawLabel(
   text: string,
   { x, y }: CanvasPosition,
   isBadge: boolean,
-  { colors, words, measure, box, theme }: Painter
+  { colors, words, measure, box, theme, look }: Painter
 ) {
   if (!text) return ""
-  const size = measure(text, { size: "sm" })
+  const font = look?.font
+  const size = measure(text, { size: "sm", font })
   const pad = (isBadge ? 6 : 4) * theme.scale
   const height = isBadge ? 20 * theme.scale : size.height
   const rect = {
@@ -731,6 +800,7 @@ function drawLabel(
       width: rect.width + 4,
       x: rect.x - 2,
       size: "sm",
+      font,
       color: colors.muted,
       align: "center",
       place: "middle",
@@ -750,7 +820,7 @@ function writeCanvasSvg(
     [...source.edges]
   )
   const { padding = 32, isTransparent = false, css } = options
-  const painter = createPainter(options)
+  const painter = createPainter(options, kit.look)
   const { colors } = painter
   const notes: CanvasFormatNote[] = []
   const shown = nodes.filter((node) => !node.hidden)
@@ -862,7 +932,10 @@ function writeCanvasSvg(
     for (const point of [drawing.start, drawing.end, ...drawing.points])
       cover(point)
     if (said.middle) {
-      const { width } = painter.measure(said.middle, { size: "sm" })
+      const { width } = painter.measure(said.middle, {
+        size: "sm",
+        font: kit.look?.font,
+      })
       cover({
         x: drawing.label.x - width / 2 - 8,
         y: drawing.label.y - 12,
@@ -871,7 +944,7 @@ function writeCanvasSvg(
       })
     }
     const faded = edge.state === "skipped" ? ' opacity="0.35"' : ""
-    return `<g fill="none" ${paint("stroke", color)} stroke-width="${getEdgeWidth(edge.line)}" stroke-linecap="round" stroke-linejoin="round"${faded}><path d="${drawing.path}"${dashes ? ` stroke-dasharray="${dashes}"` : ""}/>${drawMarker(markers.start, drawing.start, color, colors.background)}${drawMarker(markers.end, drawing.end, color, colors.background)}</g>`
+    return `<g fill="none" ${paint("stroke", color)} stroke-width="${getEdgeWidth(edge.line)}" stroke-linecap="round" stroke-linejoin="round"${faded}><path d="${getLookLine(kit.look, drawing.path, edge.id, Boolean(dashes))}"${dashes ? ` stroke-dasharray="${dashes}"` : ""}/>${drawMarker(markers.start, drawing.start, `${edge.id}-start`, color, painter)}${drawMarker(markers.end, drawing.end, `${edge.id}-end`, color, painter)}</g>`
   }
 
   const body = [
@@ -908,6 +981,9 @@ export {
   escapeXml,
   getExpectedSize,
   guessTextWidth,
+  HAND_FONT,
+  HAND_STACK,
+  HATCH_OPACITY,
   SVG_THEMES,
   wrapText,
   writeCanvasSvg,

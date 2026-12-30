@@ -228,7 +228,13 @@ A layout generated with the header inside it works while every page has the same
 
 ## Look
 
-The planes are the depth: frame and sidebar a step darker, main column and panels as cards on it. Change the look in this order:
+The planes are the depth, in three layers:
+
+1. **The base:** the frame, painted once by `AppShell` itself. The sidebar, the titlebar and the status bar are see-through on it, solid window or glass.
+2. **The cards:** the main column and the side panels, a step lighter, each with its own surface.
+3. **What floats:** a peeking sidebar, a phone's sheet, the bottom bar, menus. Each has its own surface, because the page is under it.
+
+Never give a part of the base a background, and set `--app-shell-frame` on `AppShell`, not on `Sidebar`. Change the look in this order:
 
 1. The project's surface tint and brand ([setup/theming.md](setup/theming.md)).
 2. The shell's tokens, in its `style`: `--app-shell-frame`, `--app-shell-main`, `--app-shell-panel`, `--app-shell-card-shadow`, with a surface or a shadow.

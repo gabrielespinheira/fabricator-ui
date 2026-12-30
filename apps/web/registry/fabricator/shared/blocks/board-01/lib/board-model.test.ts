@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest"
 
-import { BOARD_PROPERTIES, createBoardProjects } from "./board-data"
+import {
+  BOARD_PROPERTIES,
+  createBoardProjects,
+  getBoardPerson,
+} from "./board-data"
 import {
   type BoardTicket,
   countOpenTickets,
+  createBoardId,
   createFilters,
+  describeActivity,
   describeChange,
   formatTicketTime,
   getActiveViewId,
@@ -201,6 +207,39 @@ describe("describeChange", () => {
 
   it("falls back when the property is gone", () => {
     expect(change("ghost", 1, 2)).toBe("changed this ticket")
+  })
+})
+
+describe("describeActivity", () => {
+  it("tells a creation and a change, each by someone", () => {
+    const by = { id: "1", personId: "nora", at: NOW }
+    expect(describeActivity({ ...by, kind: "created" }, BOARD_PROPERTIES)).toBe(
+      "created this ticket"
+    )
+    expect(
+      describeActivity(
+        {
+          ...by,
+          kind: "change",
+          propertyId: "priority",
+          from: null,
+          to: "low",
+        },
+        BOARD_PROPERTIES
+      )
+    ).toBe("set the priority to Low")
+  })
+
+  it("still names someone who has left", () => {
+    expect(getBoardPerson("nora").label).toBe("Nora Ahmed")
+    expect(getBoardPerson("gone").label).toBe("Someone")
+  })
+})
+
+describe("createBoardId", () => {
+  it("never repeats, even within a millisecond", () => {
+    const ids = Array.from({ length: 50 }, createBoardId)
+    expect(new Set(ids).size).toBe(50)
   })
 })
 

@@ -1,0 +1,32 @@
+{
+  "name": "@fabricator-ui/code-editor-native",
+  "version": "0.15.0",
+  "description": "The page behind Fabricator UI's Code Editor on React Native: the web editor with every language, in one offline file.",
+  "keywords": [
+    "code-editor",
+    "codemirror",
+    "expo",
+    "fabricator-ui",
+    "react-native"
+  ],
+  "homepage": "https://fabricator.sharphaw.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabrielespinheira/fabricator-ui",
+    "directory": "packages/code-editor-native"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run --cwd ../../apps/web code-editor-page:build"
+  }
+}

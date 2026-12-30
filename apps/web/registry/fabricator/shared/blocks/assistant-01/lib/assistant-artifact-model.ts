@@ -40,17 +40,25 @@ export type AssistantArtifact = {
 
 const count = new Intl.NumberFormat("en-US")
 
-const MILLION = 1_000_000
+const MONEY_STEPS = [
+  { from: 999_500_000, divisor: 1_000_000_000, suffix: "B", digits: 2 },
+  { from: 999_500, divisor: 1_000_000, suffix: "M", digits: 2 },
+  { from: 999.5, divisor: 1_000, suffix: "K", digits: 0 },
+]
 
+const DOLLARS = { divisor: 1, suffix: "", digits: 0 }
+
+/** "$348K" and "$1.50M". React Native ignores Intl's compact notation. */
 function formatMoney(value: number) {
-  const digits = Math.abs(value) >= MILLION ? 2 : 0
-  return new Intl.NumberFormat("en-US", {
+  const step = MONEY_STEPS.find(({ from }) => Math.abs(value) >= from)
+  const { divisor, suffix, digits } = step ?? DOLLARS
+  const amount = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    notation: "compact",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  }).format(value)
+  }).format(value / divisor)
+  return `${amount}${suffix}`
 }
 
 function formatPercent(value: number) {
@@ -90,7 +98,7 @@ export function getArtifactChartData({ rows, chart }: AssistantArtifact) {
     value: Number(row[chart.value] ?? 0),
   }))
   if (!chart.isRanked) return data
-  return data.toSorted((a, b) => b.value - a.value)
+  return data.sort((a, b) => b.value - a.value)
 }
 
 /** The table as raw values, the header first. */

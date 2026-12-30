@@ -45,10 +45,11 @@
 }
 
 /* Folded into the current tab, the tabs drop their gaps with their
-     neighbours. Unfolding beside an accessory, they wait a beat while it
-     lifts out of their way. */
+     neighbours. On a page outside the tabs it's the first one that stays.
+     Unfolding beside an accessory, they wait a beat while it lifts out of
+     their way. */
 .cn-bottom-nav-tabs {
-  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0;
+  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0 data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:visible! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:max-w-(--bottom-nav-item)! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)]! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:opacity-100!;
 }
 
 /* The current tab's highlight: one bg-active shape on the tab's corner

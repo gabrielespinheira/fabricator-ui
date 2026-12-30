@@ -42,13 +42,17 @@ const UPSTREAM_SOURCES_WITH_UNCHECKED_INDEX = [
 
 const fileOf = (problem: string) => problem.slice(0, problem.indexOf(":"))
 
-it("typechecks installed sources with strict consumer index access", () => {
+it("typechecks installed sources with the options new apps turn on", () => {
   const problems = typecheckAsConsumer({
     cwd: WEB,
     extends: path.join(WEB, "tsconfig.json"),
     files: SOURCES.map((source) => path.join(WEB, source)),
     compilerOptions: {
       noUncheckedIndexedAccess: true,
+      // A new Vite app turns these on, and its build fails on them.
+      erasableSyntaxOnly: true,
+      noUnusedLocals: true,
+      noUnusedParameters: true,
       // The monorepo's base.json emits declarations, so every export's type must
       // be nameable from outside.
       declaration: true,

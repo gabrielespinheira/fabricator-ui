@@ -3,12 +3,13 @@
 import * as React from "react"
 
 import { boardIcons } from "@/registry/bases/__base__/blocks/board-01/components/board-icons"
-import { BOARD_PEOPLE } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
+import { getBoardPerson } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
   type BoardActivity,
-  describeChange,
+  describeActivity,
   formatTicketTime,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
 import {
   InputGroup,
   InputGroupAddon,
@@ -21,24 +22,6 @@ import {
 } from "@/registry/bases/__base__/ui/properties"
 import { RecordViewSection } from "@/registry/bases/__base__/ui/record-view"
 
-function getPerson(id: string) {
-  return (
-    BOARD_PEOPLE.find(({ value }) => value === id) ?? {
-      value: id,
-      label: "Someone",
-    }
-  )
-}
-
-function describe(
-  entry: Exclude<BoardActivity, { kind: "comment" }>,
-  properties: readonly PropertyDefinition[]
-) {
-  return entry.kind === "created"
-    ? "created this ticket"
-    : describeChange(entry, properties)
-}
-
 /** What was said and what changed, oldest first. */
 export function BoardActivityList({
   activity,
@@ -49,21 +32,35 @@ export function BoardActivityList({
   properties: readonly PropertyDefinition[]
   now: number
 }) {
+  const format = usePropertyFormat()
+  const lastRef = React.useRef<HTMLLIElement>(null)
+  const seen = React.useRef(activity.length)
+  // A comment just sent lands below the fold, so it's brought into view.
+  React.useEffect(() => {
+    if (activity.length > seen.current)
+      lastRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    seen.current = activity.length
+  }, [activity.length])
+
   return (
     <RecordViewSection title="Activity">
       <ol className="flex flex-col gap-(--density-16)">
         {activity.map((entry) => {
-          const person = getPerson(entry.personId)
+          const person = getBoardPerson(entry.personId)
           const time = (
             <time
               dateTime={new Date(entry.at).toISOString()}
               className="text-(length:--type-sm-size) leading-(--type-sm-leading) whitespace-nowrap text-muted-foreground"
             >
-              {formatTicketTime(entry.at, now)}
+              {formatTicketTime(entry.at, now, format.locale)}
             </time>
           )
           return (
-            <li key={entry.id} className="flex gap-(--density-10)">
+            <li
+              key={entry.id}
+              ref={entry.id === activity.at(-1)?.id ? lastRef : undefined}
+              className="flex scroll-my-(--density-16) gap-(--density-10)"
+            >
               <PropertyAvatar
                 person={person}
                 className="size-(--density-24) shrink-0"
@@ -81,7 +78,7 @@ export function BoardActivityList({
               ) : (
                 <p className="min-w-0 flex-1 pt-0.5 leading-normal text-muted-foreground">
                   <span className="text-foreground">{person.label}</span>{" "}
-                  {describe(entry, properties)} {time}
+                  {describeActivity(entry, properties, format)} {time}
                 </p>
               )}
             </li>

@@ -56,7 +56,7 @@ React Native reads the same variables, in points.
 
 ## Density and platforms
 
-On the web, text is the same at every [density](/docs/foundations/density): compact and spacious change the room around it. A control's `size="sm"` takes 14px text and `size="lg"` 16px.
+On the web, text is the same at every [density](/docs/foundations/density): compact and spacious change the room around it. [Code](#code) is the exception, and follows the density. A control's `size="sm"` takes 14px text and `size="lg"` 16px.
 
 React Native defaults to 16pt body text and 32pt `h1` on phones, and 15pt body text and 30pt `h1` on tablets. Compact reduces body text by one point and Spacious increases it by one point. React Native also follows the device's text size setting.
 
@@ -91,17 +91,23 @@ Each face keeps its own fit. When Geist sets the headings and Inter sets the tex
 
 ## Code
 
-Code follows the typeface. Set a block of it in `font-mono type-code`: 13px on a 20px line, the type Syntax Highlight, Code Editor and File Diff share. Inline code is 0.875em of the text around it.
+Every block of code is Geist Mono at weight 500, with ligatures, and its own italic for comments. It is the same in Syntax Highlight, Code Editor, File Diff, the Editor, Markdown and tool output, on the web, desktop, iOS and Android, whatever typeface the text uses. Set your own in `font-mono type-code`:
 
-| Typeface     | Code font                                      |
-| ------------ | ---------------------------------------------- |
-| Inter, Geist | Geist Mono                                     |
-| Noto Sans    | Noto Sans Mono                                 |
-| SF Pro       | SF Mono in Safari, the system's mono elsewhere |
+| Density  | Size | Line |
+| -------- | ---- | ---- |
+| Compact  | 14px | 24px |
+| Default  | 15px | 26px |
+| Spacious | 16px | 28px |
 
-Code is matched to the same capital height as text, so any mono stays in proportion. `code`, `kbd`, `samp` and `pre` get this by default. Add the `code-fit` utility next to `font-mono` on other elements.
+Inline code is 0.875em of the text around it, matched to the text's capital height. `code`, `kbd`, `samp` and `pre` get this by default. Add the `code-fit` utility next to `font-mono` on other elements.
 
-Projects that install [components as source](/docs/installation) keep the mono font of their template. Set `--font-mono` to change it.
+`@fab-js/react` ships the font, and the CLI adds it to new projects that install [components as source](/docs/installation). To add it to one you have, install `@fab-js/theme`, import this in your global stylesheet, and remove any `--font-mono` your layout sets:
+
+```css title="app/globals.css"
+@import "@fab-js/theme/code-font.css";
+```
+
+Set `--font-mono` to use another font. Turn ligatures off with `font-variant-ligatures: none`. In [React Native](/docs/installation/react-native#fonts), the CLI embeds the font in the app.
 
 ## Weights
 

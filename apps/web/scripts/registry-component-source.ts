@@ -7,8 +7,9 @@ type RegistryFile = NonNullable<RegistryItem["files"]>[number]
 type Edit = { start: number; end: number; text: string }
 
 /**
- * A block's pictures live in the website's `public/media`, which an installed
- * page doesn't have: point them at the website until the project adds its own.
+ * A block's pictures live in the website's `public/media`, and the pages a
+ * browser opens are its `/view` previews. An installed page has neither: point
+ * them at the website until the project adds its own.
  */
 export function resolveMediaUrls(
   file: RegistryFile,
@@ -17,7 +18,7 @@ export function resolveMediaUrls(
   if (!file.content) return file
   return {
     ...file,
-    content: resolvePublicUrls(file.content, siteUrl, ["media"]),
+    content: resolvePublicUrls(file.content, siteUrl, ["media", "view"]),
   }
 }
 

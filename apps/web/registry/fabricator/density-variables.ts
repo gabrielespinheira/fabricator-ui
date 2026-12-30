@@ -12,7 +12,7 @@ import { getNativeTypeVariables } from "@/registry/fabricator/type-scale"
 /** A density's size tokens as numbers, the form React Native reads. */
 export function getDensityVariables(density: Density) {
   return {
-    ...getNativeTypeVariables(density.typeRung),
+    ...getNativeTypeVariables(density.typeRung, density.code),
     ...Object.fromEntries(
       DENSITY_SPACE_STEPS.map((step) => [
         `--density-${step}`,

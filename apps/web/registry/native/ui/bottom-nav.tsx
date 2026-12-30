@@ -99,7 +99,12 @@ type BottomNavContextValue = {
 const BottomNavContext = React.createContext<BottomNavContextValue | null>(null)
 const BottomNavKeyContext = React.createContext<string | undefined>(undefined)
 /** Whether the tabs around a tab are folded into the current one. */
-const BottomNavTabsContext = React.createContext(false)
+const BottomNavTabsContext = React.createContext({
+  isCollapsed: false,
+  hasCurrent: true,
+  /** A current tab says so, wherever it is in the bar. Returns how to stop. */
+  markCurrent: () => () => {},
+})
 
 /**
  * The bar around a part: its mode, which tab names show, and a way back to
@@ -508,6 +513,9 @@ function BottomNav({
             // Presses between the clusters reach a minimized accessory under
             // the row.
             pointerEvents="box-none"
+            // Flattened, its place would be part of each cluster's, and they
+            // would jump up and settle whenever an accessory joins the bar.
+            collapsable={false}
             onLayout={
               hasAccessory
                 ? (event: LayoutChangeEvent) => {
@@ -581,6 +589,15 @@ function BottomNavTabs({
 }: React.ComponentProps<typeof View> & { className?: string }) {
   const nav = React.use(BottomNavContext)
   const isCollapsed = nav?.isFolded ?? false
+  const [current, setCurrent] = React.useState(0)
+  const markCurrent = React.useCallback(() => {
+    setCurrent((count) => count + 1)
+    return () => setCurrent((count) => count - 1)
+  }, [])
+  const tabs = React.useMemo(
+    () => ({ isCollapsed, hasCurrent: current > 0, markCurrent }),
+    [isCollapsed, current, markCurrent]
+  )
   const items = React.Children.toArray(children).filter(React.isValidElement)
   const selected = items.findIndex((child) => {
     const props = child.props as { active?: boolean; isActive?: boolean }
@@ -613,7 +630,7 @@ function BottomNavTabs({
             data-labels={nav?.labels}
             className="cn-bottom-nav-selection"
           />
-          <BottomNavTabsContext value={isCollapsed}>
+          <BottomNavTabsContext value={tabs}>
             {items.map((child, index) => (
               <BottomNavKeyContext
                 key={child.key ?? index}
@@ -805,7 +822,12 @@ function BottomNavTab({
 }: BottomNavItemProps & { role: "tab" | "link" }) {
   const key = React.use(BottomNavKeyContext)
   const nav = React.use(BottomNavContext)
-  const isCollapsed = React.use(BottomNavTabsContext)
+  const { isCollapsed, hasCurrent, markCurrent } =
+    React.use(BottomNavTabsContext)
+  React.useLayoutEffect(
+    () => (active ? markCurrent() : undefined),
+    [active, markCurrent]
+  )
   const labels = nav?.labels ?? "active"
   const feedback = useFeedback()
   const request = useChangeFeedback(active)
@@ -876,7 +898,8 @@ function BottomNavTab({
     onHoverOut,
   })
   // Folded, every tab but the current one goes; the capsule closes round it.
-  if (isCollapsed && !active) return null
+  // On a page outside the tabs it's the first one that stays.
+  if (isCollapsed && !active && (hasCurrent || key !== "0")) return null
   const isStacked = labels === "always"
   return (
     <Animated.View

@@ -1,8 +1,8 @@
 import {
   type CalendarEvent,
   type CalendarSource,
-  type TimelineResource,
-} from "@/registry/bases/__base__/ui/resource-timeline"
+} from "@/registry/bases/__base__/lib/event-calendar-model"
+import { type TimelineResource } from "@/registry/bases/__base__/lib/resource-timeline-model"
 
 // The rooms, who booked them today, and you. Replace with your own data: the
 // page reads nothing else.

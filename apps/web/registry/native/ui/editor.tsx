@@ -606,8 +606,8 @@ function useEditorTheme(size: MarkdownSize) {
     "--type-code-size",
     "--type-code-leading",
   ])
-  const codeSize = parseNumber(codeSizeToken, 13)
-  const codeLeading = parseNumber(codeLeadingToken, 20)
+  const codeSize = parseNumber(codeSizeToken, 15)
+  const codeLeading = parseNumber(codeLeadingToken, 26)
   // One object while nothing changes, so the view doesn't restyle.
   return React.useMemo(
     () =>

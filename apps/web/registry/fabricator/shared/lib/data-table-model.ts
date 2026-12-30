@@ -65,13 +65,21 @@ export type DataTableDatePreset =
  * for text columns, a number (or a day, in ms) for numbers and dates, and a
  * list of option values for statuses, people and tags. `to` closes a
  * `between`; `preset` is the range of `within`.
+ *
+ * A date filter also names its days, `day` and `toDay` (`2026-12-29`), which
+ * win over the milliseconds: a server in another time zone reads the same day.
  */
 export type DataTableFilter = {
   operator: DataTableOperator
   value?: string | number | string[]
   to?: number
+  day?: string
+  toDay?: string
   preset?: DataTableDatePreset
 }
+
+/** Which end empty values sort to, whichever way the column is sorted. */
+export type DataTableEmptyValues = "first" | "last"
 
 export type DataTableAlign = "start" | "center" | "end"
 
@@ -87,6 +95,20 @@ export type DataTableAggregate =
   | "max"
   | "checked"
   | "unchecked"
+
+/** Colours a status, person or tag, as Badge's status variants do. */
+export type DataTableTone =
+  "neutral" | "info" | "success" | "warning" | "destructive"
+
+export type DataTableOption = {
+  value: string
+  label: string
+  tone?: DataTableTone
+  /** A color by its palette name, or any CSS color. Wins over `tone`. */
+  color?: string
+  /** A person's picture. */
+  image?: string
+}
 
 export type DataTableFormatOptions = {
   /** BCP 47 locale for every number and date. Fixed so the server and the browser agree. */
@@ -289,7 +311,30 @@ export function getColumnTypeDefaults(
 
 // MARK: Reading values
 
-/** A date-like value as milliseconds, or null when it isn't one. */
+const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
+/** A date without a time (`2026-12-29`) as that day's local midnight, or null. */
+function parseDay(value: unknown): Date | null {
+  const match =
+    typeof value === "string" ? DAY_PATTERN.exec(value.trim()) : null
+  if (!match) return null
+  const month = Number(match[2]) - 1
+  const date = new Date(Number(match[1]), month, Number(match[3]))
+  // February 30 would roll over into March.
+  return date.getMonth() === month ? date : null
+}
+
+/** The local day a moment falls on, as `2026-12-29`. */
+export function toDayText(date: Date) {
+  const pad = (part: number, length: number) =>
+    String(part).padStart(length, "0")
+  return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`
+}
+
+/**
+ * A date-like value as milliseconds, or null when it isn't one. A date
+ * without a time is that day wherever it's read; anything else is a moment.
+ */
 export function toTimestamp(value: unknown): number | null {
   if (value instanceof Date) {
     const time = value.getTime()
@@ -297,6 +342,8 @@ export function toTimestamp(value: unknown): number | null {
   }
   if (typeof value === "number") return Number.isFinite(value) ? value : null
   if (typeof value === "string" && value.trim() !== "") {
+    if (DAY_PATTERN.test(value.trim()))
+      return parseDay(value)?.getTime() ?? null
     const time = Date.parse(value)
     return Number.isNaN(time) ? null : time
   }
@@ -362,10 +409,18 @@ export function readFilter(
   const scalar =
     typeof raw === "string" || typeof raw === "number" ? raw : undefined
   const to = toNumber(value.to)
+  const readDay = (day: unknown) =>
+    kind === "date" && typeof day === "string" && parseDay(day)
+      ? day.trim()
+      : undefined
+  const day = readDay(value.day)
+  const toDay = readDay(value.toDay)
   return {
     operator: value.operator,
     ...(list ? { value: list } : scalar === undefined ? {} : { value: scalar }),
     ...(to === null ? {} : { to }),
+    ...(day === undefined ? {} : { day }),
+    ...(toDay === undefined ? {} : { toDay }),
     ...(isDatePreset(value.preset) ? { preset: value.preset } : {}),
   }
 }
@@ -376,11 +431,12 @@ export function readFilter(
 export function isFilterActive(kind: DataTableFilterKind, filter: unknown) {
   const read = readFilter(kind, filter)
   if (!read) return false
-  const { operator, value, to, preset } = read
+  const { operator, value, to, day, toDay, preset } = read
   if (!needsFilterValue(operator)) return true
   if (operator === "within") return preset !== undefined
+  if (day !== undefined) return true
   if (operator === "between") {
-    return typeof value === "number" || to !== undefined
+    return typeof value === "number" || to !== undefined || toDay !== undefined
   }
   if (kind === "text") return typeof value === "string" && value.trim() !== ""
   if (kind === "option" || kind === "multi") {
@@ -438,11 +494,8 @@ function matchesNumber(
   }
 }
 
-function matchesDate(
-  cell: unknown,
-  { operator, value, to, preset }: DataTableFilter,
-  now: number
-) {
+function matchesDate(cell: unknown, filter: DataTableFilter, now: number) {
+  const { operator, preset } = filter
   const time = toTimestamp(cell)
   if (time === null) return false
   if (operator === "within") {
@@ -450,12 +503,12 @@ function matchesDate(
     const range = getDatePresetRange(preset, now)
     return isWithin(time, range.from, range.to)
   }
-  const day = toNumber(value)
+  const { from: day, to } = getFilterDays(filter)
   if (operator === "between") {
     return isWithin(
       time,
       day === null ? undefined : startOfDay(day),
-      to === undefined ? undefined : endOfDay(to)
+      to === null ? undefined : endOfDay(to)
     )
   }
   if (day === null) return true
@@ -572,6 +625,52 @@ function shift(time: number, { days = 0, months = 0, years = 0 }) {
   ).getTime()
 }
 
+/** The days a date filter compares with, as local midnights: `day` before `value`. */
+export function getFilterDays({ value, to, day, toDay }: DataTableFilter) {
+  return {
+    from: parseDay(day)?.getTime() ?? toNumber(value),
+    to: parseDay(toDay)?.getTime() ?? toNumber(to),
+  }
+}
+
+/** A picked day as a date filter holds it: the day, and its milliseconds. */
+export function toFilterDay(
+  date: Date | undefined,
+  end: "from" | "to" = "from"
+) {
+  const time = date?.getTime()
+  const day = date && toDayText(date)
+  return end === "from" ? { value: time, day } : { to: time, toDay: day }
+}
+
+/**
+ * A date filter as days, for a request: "within the next week" becomes the
+ * two days it covers here and now, so a server in another time zone, or one
+ * that doesn't know the ranges, answers for the same days.
+ */
+export function resolveDateFilter<Filter extends DataTableFilter>(
+  filter: Filter,
+  now: number = Date.now()
+): Filter {
+  if (filter.operator === "within") {
+    if (!filter.preset) return filter
+    const range = getDatePresetRange(filter.preset, now)
+    const { preset: _, value: _value, to: _to, ...rest } = filter
+    return {
+      ...(rest as Filter),
+      operator: "between",
+      day: toDayText(new Date(range.from)),
+      toDay: toDayText(new Date(range.to)),
+    }
+  }
+  const { from, to } = getFilterDays(filter)
+  return {
+    ...filter,
+    ...(from === null ? {} : { day: toDayText(new Date(from)) }),
+    ...(to === null ? {} : { toDay: toDayText(new Date(to)) }),
+  }
+}
+
 /** The whole local days a relative range covers, as seen from `now`. */
 export function getDatePresetRange(
   preset: DataTableDatePreset,
@@ -626,9 +725,21 @@ function getNumberFormat(locale: string, options: Intl.NumberFormatOptions) {
 function getDateFormat(locale: string) {
   const cached = dateFormats.get(locale)
   if (cached) return cached
-  const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
+  const format = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  })
   dateFormats.set(locale, format)
   return format
+}
+
+// The formatter outlives a change of time zone, so it writes the local
+// calendar day in UTC.
+function formatDay(time: number, locale: string) {
+  const date = new Date(time)
+  return getDateFormat(locale).format(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  )
 }
 
 type RelativeFormat = {
@@ -741,6 +852,13 @@ function formatNumberLike(
   }).format(value)
 }
 
+/** What `<time dateTime>` takes: the day itself, or the moment in ISO. */
+export function getDateAttribute(value: unknown) {
+  if (parseDay(value)) return String(value).trim()
+  const time = toTimestamp(value)
+  return time === null ? undefined : new Date(time).toISOString()
+}
+
 /** A cell's value as text, the way its column shows it. */
 export function formatDataTableValue(
   type: DataTableColumnType,
@@ -761,9 +879,13 @@ export function formatDataTableValue(
       const time = toTimestamp(value)
       if (time === null) return ""
       if (options.relative) {
-        return formatRelativeDate(time, options.now ?? Date.now(), locale)
+        const now = options.now ?? Date.now()
+        // A day has no hours to count.
+        return parseDay(value)
+          ? formatRelativeDays(time, now, getRelativeFormat(locale))
+          : formatRelativeDate(time, now, locale)
       }
-      return getDateFormat(locale).format(time)
+      return formatDay(time, locale)
     }
     case "boolean":
       return value ? "Yes" : "No"
@@ -886,7 +1008,7 @@ const COUNTING: ReadonlySet<DataTableAggregate> = new Set([
 export function formatDataTableAggregate(
   type: DataTableColumnType,
   aggregate: DataTableAggregate,
-  value: number | null,
+  value: number | string | null,
   options: DataTableFormatOptions = {}
 ) {
   if (value === null) return "–"
@@ -1138,6 +1260,48 @@ const NUMERIC: ReadonlySet<DataTableColumnType> = new Set([
   "progress",
 ])
 
+const LOCAL_TIME_PATTERN =
+  /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/
+
+/**
+ * A picked day as its cell stores it: a day (`2026-12-29`), a Date, ms or an
+ * ISO moment, whichever the cell had, with a moment keeping its time. An
+ * empty cell takes the form of the first of `others` that has one, or a day.
+ */
+export function toDateCellValue(
+  day: Date | undefined,
+  previous: unknown,
+  others: Iterable<unknown> = []
+): string | number | Date | null {
+  if (!day) return null
+  let sample = previous
+  const empty = toTimestamp(previous) === null
+  if (empty) {
+    for (const other of others) {
+      if (toTimestamp(other) === null) continue
+      sample = other
+      break
+    }
+  }
+  const time = toTimestamp(sample)
+  if (time === null || parseDay(sample)) return toDayText(day)
+  const local =
+    typeof sample === "string" ? LOCAL_TIME_PATTERN.exec(sample.trim()) : null
+  if (local) return `${toDayText(day)}${empty ? "T00:00" : local[1]}`
+  const moment = new Date(day)
+  if (!empty) {
+    const before = new Date(time)
+    moment.setHours(
+      before.getHours(),
+      before.getMinutes(),
+      before.getSeconds(),
+      before.getMilliseconds()
+    )
+  }
+  if (sample instanceof Date) return moment
+  return typeof sample === "number" ? moment.getTime() : moment.toISOString()
+}
+
 /**
  * What an editor's text means for its column: a number for numeric types
  * (symbols and separators dropped, percents back to fractions, progress
@@ -1160,6 +1324,9 @@ type ColumnDescription = {
   type: DataTableColumnType
   options?: readonly Option<string>[]
 }
+
+/** A column of a query, which can also say where its empty values go. */
+type QueryColumn = ColumnDescription & { emptyValues?: DataTableEmptyValues }
 
 const collators = new Map<string, Intl.Collator>()
 
@@ -1214,6 +1381,22 @@ export function compareCellValues(
   locale = DATA_TABLE_LOCALE
 ) {
   return compareValues(a, b, column, locale)
+}
+
+/**
+ * How a sorted column orders empty cells: at the same end both ways, last
+ * unless asked otherwise. Undefined when neither cell is empty.
+ */
+export function compareEmptyValues(
+  a: unknown,
+  b: unknown,
+  emptyValues: DataTableEmptyValues = "last"
+): number | undefined {
+  const blankA = isBlank(a)
+  const blankB = isBlank(b)
+  if (!blankA && !blankB) return undefined
+  const order = Number(blankA) - Number(blankB)
+  return emptyValues === "last" ? order : -order
 }
 
 /** Reuse the column's option order and labels across all row comparisons. */
@@ -1295,6 +1478,8 @@ export type DataTableRowQuery = {
   sorting?: readonly { id: string; desc: boolean }[]
   filters?: readonly { id: string; value: unknown }[]
   search?: string
+  /** Where empty cells sort, both ways. A column's own `emptyValues` wins. Default last. */
+  emptyValues?: DataTableEmptyValues
 }
 
 /**
@@ -1303,8 +1488,8 @@ export type DataTableRowQuery = {
  */
 export function queryRows<TRow>(
   rows: readonly TRow[],
-  { sorting = [], filters = [], search = "" }: DataTableRowQuery,
-  columns: Readonly<Record<string, ColumnDescription>>,
+  { sorting = [], filters = [], search = "", emptyValues }: DataTableRowQuery,
+  columns: Readonly<Record<string, QueryColumn>>,
   read: (row: TRow, columnId: string) => unknown,
   now: number = Date.now()
 ): TRow[] {
@@ -1327,12 +1512,25 @@ export function queryRows<TRow>(
   })
   const sorts = sorting.flatMap((sort) => {
     const column = columns[sort.id]
-    return column ? [{ ...sort, compare: createCellComparator(column) }] : []
+    return column
+      ? [
+          {
+            ...sort,
+            compare: createCellComparator(column),
+            emptyValues: column.emptyValues ?? emptyValues,
+          },
+        ]
+      : []
   })
   if (sorts.length === 0) return result
   return result.sort((a, b) => {
     for (const sort of sorts) {
-      const order = sort.compare(read(a, sort.id), read(b, sort.id))
+      const left = read(a, sort.id)
+      const right = read(b, sort.id)
+      const empty = compareEmptyValues(left, right, sort.emptyValues)
+      if (empty) return empty
+      if (empty === 0) continue
+      const order = sort.compare(left, right)
       if (order !== 0) return sort.desc ? -order : order
     }
     return 0
@@ -1348,17 +1546,26 @@ export function summarizeRows<TRow>(
   rows: readonly TRow[],
   columns: Readonly<Record<string, ColumnDescription>>,
   read: (row: TRow, columnId: string) => unknown
-): Record<string, Partial<Record<DataTableAggregate, number | null>>> {
+): Record<string, Partial<Record<DataTableAggregate, number | string | null>>> {
   return Object.fromEntries(
     Object.entries(columns).map(([id, column]) => {
       const values = rows.map((row) => read(row, id))
+      // Milliseconds would be the day before for a browser west of here.
+      const inDays =
+        column.type === "date" &&
+        values.every((value) => isBlank(value) || parseDay(value) !== null)
       return [
         id,
         Object.fromEntries(
-          getAggregateOptions(column.type).map((aggregate) => [
-            aggregate,
-            getAggregateValue(aggregate, values, column.type),
-          ])
+          getAggregateOptions(column.type).map((aggregate) => {
+            const value = getAggregateValue(aggregate, values, column.type)
+            return [
+              aggregate,
+              inDays && value !== null && !COUNTING.has(aggregate)
+                ? toDayText(new Date(value))
+                : value,
+            ]
+          })
         ),
       ]
     })

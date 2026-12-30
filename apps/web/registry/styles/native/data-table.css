@@ -64,9 +64,9 @@
   @apply size-1.5 rounded-full bg-primary-mark;
 }
 
-/* The view's sliders hold the head's end over the card's surface. */
-.cn-data-table-view-trigger {
-  @apply h-(--density-32) w-(--density-40) bg-card data-[variant=flat]:bg-background;
+/* The settings hold the head's end, and each row's menu lines up under them. */
+.cn-data-table-options {
+  @apply w-(--density-40) self-end;
 }
 
 /* MARK: Rows */
@@ -75,10 +75,10 @@
   @apply min-h-(--density-40) border-b border-border/60;
 }
 
-/* The row's wash: chosen, pressed, or every other row when striped. Pinned
-     cells draw it too, over their own surface. */
+/* The row's wash: open beside the table, chosen, pressed, or every other row
+     when striped. Pinned cells draw it too, over their own surface. */
 .cn-data-table-tint {
-  @apply data-[tint=pressed]:bg-hover data-[tint=selected]:bg-active data-[tint=striped]:bg-muted/45;
+  @apply data-[tint=open]:bg-primary-mark/10 data-[tint=pressed]:bg-hover data-[tint=selected]:bg-active data-[tint=striped]:bg-muted/45;
 }
 
 /* Grid lines: a hairline after each column. A cell being edited gives its
@@ -95,6 +95,48 @@
 
 .cn-data-table-pin-edge {
   @apply absolute inset-y-0 w-px bg-border data-[pin-edge=end]:start-0 data-[pin-edge=start]:end-0;
+}
+
+.cn-data-table-row-menu-trigger {
+  @apply self-center;
+}
+
+/* One cell across a row, for content of an app's own: it stays in view and
+     the row grows with it. */
+.cn-data-table-row-span {
+  @apply min-h-(--density-40) px-(--density-12);
+}
+
+/* MARK: Groups */
+
+/* A group's header is as tall as a row and holds the top while its rows pass
+     under it, so it paints the table's surface. */
+.cn-data-table-group-row {
+  @apply min-h-(--density-40) items-center border-b border-border/60 bg-card data-[variant=flat]:bg-background;
+}
+
+.cn-data-table-group {
+  @apply gap-(--density-4) px-(--density-8);
+}
+
+.cn-data-table-group-trigger {
+  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-4) active:bg-hover;
+}
+
+.cn-data-table-group-chevron {
+  @apply text-muted-foreground;
+}
+
+.cn-data-table-group-value {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[empty=true]:text-muted-foreground;
+}
+
+.cn-data-table-group-count {
+  @apply shrink-0 text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-data-table-group-menu {
+  @apply shrink-0;
 }
 
 /* Numbered rows: the figure where the checkbox will be, until a long press
@@ -146,6 +188,33 @@
      behind it. */
 .cn-data-table-edit-input {
   @apply h-(--density-40) min-h-0 self-stretch rounded-none border-0 px-(--density-12) data-[align=end]:text-right;
+}
+
+/* The way out of a link's cell, which edits. */
+.cn-data-table-edit-link {
+  @apply h-(--density-40) shrink-0 ps-(--density-8) opacity-60;
+}
+
+/* A sheet over the cell, for a day or an editor of the app's own. */
+.cn-data-table-picker {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-data-table-calendar {
+  @apply p-0;
+}
+
+.cn-data-table-panel-item {
+  @apply px-(--density-8);
+}
+
+/* A property's value in one line, and its field in the cell. */
+.cn-data-table-property {
+  @apply max-w-full overflow-hidden;
+}
+
+.cn-data-table-property-panel {
+  @apply px-(--density-4);
 }
 
 /* MARK: Footer */

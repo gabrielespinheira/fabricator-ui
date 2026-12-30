@@ -162,6 +162,7 @@ export const navigationItems: Registry["items"] = [
       "@fabricator/density",
       "@fabricator/drawer",
       "@fabricator/dropdown-menu",
+      "@fabricator/feedback",
       "@fabricator/motion",
       "@fabricator/overlay-model",
       "@fabricator/render",

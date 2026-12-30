@@ -7,7 +7,7 @@ export type RegistryWatchTargets = {
   styles: readonly string[]
   /** The styles to republish to public/r, where the demos read blocks from. */
   registries: readonly string[]
-  /** Whether to rebuild the React Native registry and its demo catalog. */
+  /** Whether to rebuild the React Native registry, its demo catalog and the Code Editor's page. */
   native: boolean
 }
 
@@ -73,6 +73,11 @@ function isNativeSource(path: string) {
     // The token modules at the top, and the models native installs.
     /^registry\/fabricator\/[^/]+\.ts$/.test(path) ||
     path.startsWith("registry/fabricator/shared/lib/") ||
+    path.startsWith("registry/fabricator/shared/hooks/") ||
+    // The web Code Editor is what native's page runs.
+    /^registry\/(?:fabricator\/shared\/ui|styles\/fabricator)\/code-editor/.test(
+      path
+    ) ||
     // Docs pages title the native demo's components.
     /^content\/docs\/components\/[^/]+\.mdx$/.test(path)
   )

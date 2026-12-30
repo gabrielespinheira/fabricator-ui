@@ -2,9 +2,9 @@
 
 import {
   CodeEditor,
+  CodeEditorCommands,
   CodeEditorContent,
   CodeEditorFind,
-  CodeEditorMinimap,
   CodeEditorStatus,
 } from "@/styles/base-fabricator/ui/code-editor"
 
@@ -60,7 +60,7 @@ export function CodeEditorDemo() {
     >
       <CodeEditorContent aria-label="export-invoices.ts">
         <CodeEditorFind />
-        <CodeEditorMinimap className="max-sm:hidden" />
+        <CodeEditorCommands />
       </CodeEditorContent>
       <CodeEditorStatus />
     </CodeEditor>

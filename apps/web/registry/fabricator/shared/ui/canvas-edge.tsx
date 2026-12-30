@@ -36,10 +36,13 @@ import {
   getEdgeMarkers,
   getEdgeWidth,
   getFacingSides,
-  getMarkerParts,
 } from "@/registry/bases/__base__/lib/canvas-edge-model"
 import { type CanvasSide } from "@/registry/bases/__base__/lib/canvas-geometry"
 import { getEdgeRoute } from "@/registry/bases/__base__/lib/canvas-kit-model"
+import {
+  getLookLine,
+  getLookMarker,
+} from "@/registry/bases/__base__/lib/canvas-look"
 import {
   type CanvasData,
   type CanvasEdge as CanvasEdgeRecord,
@@ -259,15 +262,18 @@ function useRouteUpdates(routes: CanvasRouteIndex, id: string) {
 
 /** What an end shows: an arrowhead, a crow's foot, or nothing. */
 function CanvasEdgeMark({
+  id,
   marker,
   tip,
   width,
 }: {
+  id: string
   marker: CanvasEdgeMarker
   tip: CanvasEdgeTip
   width: number
 }) {
-  return getMarkerParts(marker, tip).map(({ path, fill }) => (
+  const { look } = useCanvasContext("CanvasEdge").kit
+  return getLookMarker(look, marker, tip, id).map(({ path, fill }) => (
     <path
       key={path}
       d={path}
@@ -363,7 +369,9 @@ function CanvasEdgeView({
   const definition = edge.type ? kit.edges.get(edge.type) : undefined
   const Component = definition?.component
   const width = getEdgeWidth(edge.line)
+  const dashes = getEdgeDashes(edge.line)
   const color = edge.line?.color
+  const isRunning = isAnimated || edge.state === "flowing"
   const canChange = isEditable && !mark
 
   const attributes = {
@@ -379,11 +387,12 @@ function CanvasEdgeView({
     <g
       data-slot="canvas-edge-line"
       data-colored={color ? true : undefined}
+      data-look={kit.look?.name}
       {...attributes}
       onPointerEnter={() => setNear(true)}
       onPointerLeave={() => setNear(false)}
       onClick={mark ? () => canvas.store.get().draft?.onPick?.(id) : undefined}
-      className="cn-canvas-edge-line group/canvas-edge"
+      className="cn-canvas-edge-line cn-canvas-edge-ink group/canvas-edge"
       style={color ? getPaletteVariables(color) : undefined}
     >
       {highlight && (
@@ -399,19 +408,29 @@ function CanvasEdgeView({
       ) : (
         <>
           <path
-            d={drawing.path}
+            d={getLookLine(
+              kit.look,
+              drawing.path,
+              id,
+              isRunning ||
+                mark === "added" ||
+                mark === "removed" ||
+                Boolean(dashes)
+            )}
             data-slot="canvas-edge"
             {...attributes}
             strokeWidth={width}
-            strokeDasharray={getEdgeDashes(edge.line)}
+            strokeDasharray={dashes}
             className="cn-canvas-edge"
           />
           <CanvasEdgeMark
+            id={`${id}-start`}
             marker={markers.start}
             tip={drawing.start}
             width={width}
           />
           <CanvasEdgeMark
+            id={`${id}-end`}
             marker={markers.end}
             tip={drawing.end}
             width={width}
@@ -476,7 +495,7 @@ function CanvasEdgeWords({
   isNear: boolean
   canChange: boolean
 }) {
-  const { api, labels } = useCanvasContext("CanvasEdge")
+  const { api, labels, kit } = useCanvasContext("CanvasEdge")
   const { state } = useEdgeSetup("CanvasEdge")
   const showsInsert = useTrackedSelector(state, (value) => value.showsInsert)
   const words = getEdgeLabels(edge)
@@ -493,7 +512,8 @@ function CanvasEdgeWords({
             data-slot="canvas-edge-end-label"
             data-end={end}
             data-selected={isSelected || undefined}
-            className="cn-canvas-edge-end-label pointer-events-none absolute whitespace-nowrap"
+            data-look={kit.look?.name}
+            className="cn-canvas-edge-end-label cn-canvas-written pointer-events-none absolute whitespace-nowrap"
             style={{
               ...getCentredAt(
                 end === "start" ? drawing.startLabel : drawing.endLabel
@@ -549,10 +569,15 @@ function CanvasEdgeLabel({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const { kit } = useCanvasContext("CanvasEdgeLabel")
   return (
     <span
       data-slot="canvas-edge-label"
-      className={cn("cn-canvas-edge-label max-w-48 truncate", className)}
+      data-look={kit.look?.name}
+      className={cn(
+        "cn-canvas-edge-label cn-canvas-written max-w-48 truncate",
+        className
+      )}
       {...props}
     />
   )
@@ -868,16 +893,22 @@ function CanvasConnectionLine({
       className="cn-canvas-connection"
     >
       <path
-        d={drawing.path}
+        d={getLookLine(kit.look, drawing.path, CONNECTION_ID)}
         strokeWidth={width}
         className="cn-canvas-connection-line fill-none"
       />
       <CanvasEdgeMark
+        id="connection-start"
         marker={markers.start}
         tip={drawing.start}
         width={width}
       />
-      <CanvasEdgeMark marker={markers.end} tip={drawing.end} width={width} />
+      <CanvasEdgeMark
+        id="connection-end"
+        marker={markers.end}
+        tip={drawing.end}
+        width={width}
+      />
       <circle
         cx={to ? tip.x : toX}
         cy={to ? tip.y : toY}

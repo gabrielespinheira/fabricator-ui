@@ -45,7 +45,7 @@ export function OnboardingTopBar({
         <Button
           variant="ghost"
           size="sm"
-          className="ms-auto -me-3"
+          className="ms-auto -me-3 shrink-0"
           onClick={onExit}
         >
           Save and exit

@@ -14,11 +14,13 @@ import {
   resolveLanguage,
   type SyntaxLine,
   type SyntaxLineRange,
-  type SyntaxToken,
-  type SyntaxTokenKind,
   type SyntaxViewport,
 } from "@/registry/bases/__base__/lib/syntax-highlight-model"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
+import {
+  getSyntaxTokenClassName,
+  SyntaxHighlightTokens,
+} from "@/registry/bases/__base__/ui/syntax-highlight-tokens"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // Code with its syntax coloured by the foundations' --syntax-* tokens. The
@@ -226,20 +228,23 @@ type SyntaxHighlightCopyProps = Omit<
   React.ComponentProps<"button">,
   "children"
 > & {
-  /** What to copy. The code, by default. */
+  /** What to copy. The code, by default; needed outside SyntaxHighlight. */
   value?: string
+  /** The same as HTML, for apps that paste it with its form, such as a sheet. */
+  html?: () => string
   /** Called once the text is on the clipboard. */
   onCopied?: (value: string) => void
 }
 
 function SyntaxHighlightCopy({
   value,
+  html,
   onCopied,
   className,
   onClick,
   ...props
 }: SyntaxHighlightCopyProps) {
-  const { code } = useSyntaxHighlight()
+  const code = React.useContext(SyntaxHighlightContext)?.code ?? ""
   const [isCopied, setIsCopied] = React.useState(false)
   // Set by the first copy: the icons turn in when they swap, not when the
   // button first appears.
@@ -254,7 +259,16 @@ function SyntaxHighlightCopy({
   async function copy() {
     const text = value ?? code
     try {
-      await navigator.clipboard.writeText(text)
+      if (html && typeof ClipboardItem !== "undefined") {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": new Blob([text], { type: "text/plain" }),
+            "text/html": new Blob([html()], { type: "text/html" }),
+          }),
+        ])
+      } else {
+        await navigator.clipboard.writeText(text)
+      }
     } catch {
       // No clipboard (an insecure page, a denied permission): leave the
       // button as it was rather than claim a copy that didn't happen.
@@ -309,59 +323,46 @@ function SyntaxHighlightCopy({
   )
 }
 
-// One class per kind. Each is a cva() of its own, where the build reaches
-// the placeholder; a token is not a variant anyone picks.
-const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, string> = {
-  plain: "",
-  comment: cva("cn-syntax-highlight-token-comment")(),
-  keyword: cva("cn-syntax-highlight-token-keyword")(),
-  string: cva("cn-syntax-highlight-token-string")(),
-  constant: cva("cn-syntax-highlight-token-constant")(),
-  function: cva("cn-syntax-highlight-token-function")(),
-  type: cva("cn-syntax-highlight-token-type")(),
-  tag: cva("cn-syntax-highlight-token-tag")(),
-  attribute: cva("cn-syntax-highlight-token-attribute")(),
-  property: cva("cn-syntax-highlight-token-property")(),
-  variable: cva("cn-syntax-highlight-token-variable")(),
-  regex: cva("cn-syntax-highlight-token-regex")(),
-  operator: cva("cn-syntax-highlight-token-operator")(),
-  punctuation: cva("cn-syntax-highlight-token-punctuation")(),
-  inserted: cva("cn-syntax-highlight-token-inserted")(),
-  deleted: cva("cn-syntax-highlight-token-deleted")(),
-  heading: cva("cn-syntax-highlight-token-heading")(),
-  link: cva("cn-syntax-highlight-token-link")(),
-}
-const strongClassName = cva("cn-syntax-highlight-token-strong")()
-const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")()
+/** Compact's line, the shortest: the first page never comes up short. */
+const UNMEASURED_LINE_HEIGHT = 24
 
-function renderToken(token: SyntaxToken, index: number) {
-  if (token.kind === "plain" && !token.isStrong && !token.isEmphasis) {
-    return token.content
-  }
-  return (
-    <span
-      key={index}
-      data-token={token.kind}
-      // A plain join: token classes never clash, and a long file has
-      // thousands of tokens to skip class merging for.
-      className={[
-        TOKEN_CLASS_NAMES[token.kind],
-        token.isStrong ? strongClassName : "",
-        token.isEmphasis ? emphasisClassName : "",
-      ].join(" ")}
-    >
-      {token.content}
-    </span>
-  )
-}
-
-/** A line's tokens in their colours, for parts that lay out their own rows. */
-function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
-  return <>{tokens.map(renderToken)}</>
+/**
+ * The first line on screen and how tall a line is, read from the drawn code:
+ * its line follows the density and the page's text size.
+ */
+function useDrawnLines(isWindowed: boolean, givenLineHeight?: number) {
+  const codeRef = React.useRef<HTMLElement>(null)
+  const [view, setView] = React.useState({
+    topLine: 0,
+    lineHeight: givenLineHeight || UNMEASURED_LINE_HEIGHT,
+  })
+  const readView = React.useCallback(() => {
+    const code = codeRef.current
+    const scroller = code?.parentElement
+    if (!code || !scroller) return
+    const lineHeight =
+      Number.parseFloat(getComputedStyle(code).lineHeight) ||
+      UNMEASURED_LINE_HEIGHT
+    const topLine = Math.floor(scroller.scrollTop / lineHeight)
+    setView((last) =>
+      last.topLine === topLine && last.lineHeight === lineHeight
+        ? last
+        : { topLine, lineHeight }
+    )
+  }, [])
+  React.useLayoutEffect(() => {
+    if (!isWindowed || !codeRef.current) return
+    readView()
+    // Another line height resizes the code, whatever changed it.
+    const observer = new ResizeObserver(readView)
+    observer.observe(codeRef.current)
+    return () => observer.disconnect()
+  }, [isWindowed, readView])
+  return { codeRef, readView, ...view }
 }
 
 type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
-  /** Fixed viewport and row height for large, unwrapped files. */
+  /** Fixed height for large, unwrapped files: only the lines on screen mount. */
   viewport?: SyntaxViewport
   /** Numbers each line, out of the way of selection and copy. */
   showLineNumbers?: boolean
@@ -395,13 +396,17 @@ function SyntaxHighlightContent({
 }: SyntaxHighlightContentProps) {
   usePointerFocus()
   const { lines } = useSyntaxHighlight()
-  const [topLine, setTopLine] = React.useState(0)
-  const fixed =
-    !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
-      ? viewport
-      : undefined
-  const lineHeight = fixed?.lineHeight
-  const { start, end } = getSyntaxWindow(lines.length, topLine, fixed)
+  const fixed = !wrap && viewport && viewport.height > 0 ? viewport : undefined
+  const isWindowed = fixed !== undefined
+  const { codeRef, readView, topLine, lineHeight } = useDrawnLines(
+    isWindowed,
+    fixed?.lineHeight
+  )
+  const { start, end } = getSyntaxWindow(
+    lines.length,
+    topLine,
+    fixed && { height: fixed.height, lineHeight }
+  )
   const lastLine = startLine + lines.length - 1
   const rows = React.useMemo(() => {
     const highlighted = getLineNumbers(
@@ -438,7 +443,7 @@ function SyntaxHighlightContent({
         <span
           key={number}
           data-slot="syntax-highlight-line"
-          style={lineHeight ? { height: lineHeight } : undefined}
+          style={isWindowed ? { height: "1lh" } : undefined}
           data-highlighted={highlighted.has(number) ? "" : undefined}
           data-diff={diff}
           className="cn-syntax-highlight-line flex"
@@ -456,11 +461,11 @@ function SyntaxHighlightContent({
             data-slot="syntax-highlight-line-content"
             className="cn-syntax-highlight-line-content min-w-0 flex-1"
           >
-            {line.tokens.length > 0
-              ? line.tokens.map(renderToken)
-              : hasCaret
-                ? null
-                : "\n"}
+            {line.tokens.length > 0 ? (
+              <SyntaxHighlightTokens tokens={line.tokens} />
+            ) : hasCaret ? null : (
+              "\n"
+            )}
             {hasCaret ? (
               <span
                 // Keyed by the line's length: each character restarts the
@@ -479,7 +484,7 @@ function SyntaxHighlightContent({
     lines,
     start,
     end,
-    lineHeight,
+    isWindowed,
     showLineNumbers,
     startLine,
     highlightLines,
@@ -497,9 +502,7 @@ function SyntaxHighlightContent({
       onScroll={
         fixed
           ? (event) => {
-              setTopLine(
-                Math.floor(event.currentTarget.scrollTop / fixed.lineHeight)
-              )
+              readView()
               onScroll?.(event)
             }
           : onScroll
@@ -514,18 +517,22 @@ function SyntaxHighlightContent({
           "--syntax-highlight-gutter": `${String(lastLine).length}ch`,
           ...style,
           ...(fixed && { height: fixed.height }),
+          // The text's own line too, so a shorter row never overlaps the next.
+          ...(fixed?.lineHeight && { lineHeight: `${fixed.lineHeight}px` }),
         } as React.CSSProperties
       }
       {...props}
     >
       <code
+        ref={codeRef}
         data-slot="syntax-highlight-code"
         className="cn-syntax-highlight-code grid"
+        // In lines rather than pixels, so the height is right before a measure.
         style={
-          lineHeight
+          isWindowed
             ? {
-                paddingBlockStart: start * lineHeight,
-                paddingBlockEnd: (lines.length - end) * lineHeight,
+                paddingBlockStart: `calc(${start} * 1lh)`,
+                paddingBlockEnd: `calc(${lines.length - end} * 1lh)`,
               }
             : undefined
         }
@@ -537,6 +544,7 @@ function SyntaxHighlightContent({
 }
 
 export {
+  getSyntaxTokenClassName,
   SyntaxHighlight,
   SyntaxHighlightContent,
   SyntaxHighlightCopy,

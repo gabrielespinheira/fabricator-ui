@@ -11,7 +11,14 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type EventCommand,
+  type EventCommandContext,
+  type EventCommands,
+  type EventDragItem,
+} from "@/registry/bases/__base__/hooks/use-event-commands"
+import {
   type EventCalendarChangeEvent,
+  type EventNotice,
   type EventStore,
   useEventStore,
 } from "@/registry/bases/__base__/hooks/use-event-store"
@@ -23,11 +30,20 @@ import {
   type UseResourceTimelineOptions,
 } from "@/registry/bases/__base__/hooks/use-resource-timeline"
 import {
+  EVENT_CALENDAR_LABELS,
+  RESOURCE_TIMELINE_LABELS,
+  type ResourceTimelineLabels,
+} from "@/registry/bases/__base__/lib/event-calendar-labels"
+import {
   type CalendarEvent,
   type CalendarSource,
   type EventCalendarColor,
-  getShortcut,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import {
+  LocaleProvider,
+  translate,
+  useLabels,
+} from "@/registry/bases/__base__/lib/locale"
 import {
   type ResourceTimelineRow,
   type TimelineResource,
@@ -54,9 +70,9 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/registry/bases/__base__/ui/empty"
+import { useEventMenu } from "@/registry/bases/__base__/ui/event-calendar-details"
 import {
   EventCalendarCreateButton,
-  EventCalendarEventMenu,
   EventCalendarNavigation,
   EventCalendarSettings,
   EventCalendarTitle,
@@ -64,18 +80,21 @@ import {
   EventCalendarViewSelect,
   EventPanels,
   EventPanelsProvider,
-  startCreateAtNextSlot,
   TEXT_FIELDS,
   useEventPanels,
   useEventPanelsUi,
 } from "@/registry/bases/__base__/ui/event-calendar-panels"
 import {
+  EventDragSource,
+  type EventDragSourceProps,
+} from "@/registry/bases/__base__/ui/event-drag-source"
+import {
   ResourceTimelineEvent,
   type ResourceTimelineRenderEventProps,
 } from "@/registry/bases/__base__/ui/resource-timeline-event"
 import { ResourceTimelineGrid } from "@/registry/bases/__base__/ui/resource-timeline-grid"
+import { type ResourceTimelineTickProps } from "@/registry/bases/__base__/ui/resource-timeline-header"
 import { ResourceTimelineSkeleton } from "@/registry/bases/__base__/ui/resource-timeline-row"
-import { toast } from "@/registry/bases/__base__/ui/toast"
 
 // --- Context -----------------------------------------------------------------
 
@@ -84,6 +103,7 @@ type ResourceTimelineUi<TData, TResource> = {
   renderEvent?: (
     props: ResourceTimelineRenderEventProps<TData>
   ) => React.ReactNode
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
 }
 
 const ResourceTimelineContext = React.createContext<ResourceTimelineUi<
@@ -130,6 +150,13 @@ type ResourceTimelineOwnProps<TData, TResource> = {
   renderEvent?: (
     props: ResourceTimelineRenderEventProps<TData>
   ) => React.ReactNode
+  /** Replaces what a slot of the time header shows. */
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
+  /**
+   * Replaces the menu of a right-clicked event. Return a `ContextMenuContent`
+   * of yours, `EventCalendarEventMenu` with more items in it, or nothing.
+   */
+  renderEventMenu?: (event: CalendarEvent<TData>) => React.ReactNode
   /** Optional feedback below the selected slot in quick create. */
   renderDraftNotice?: (event: CalendarEvent<TData>) => React.ReactNode
   /** Keyboard shortcuts in the timeline (default) or off. */
@@ -152,31 +179,31 @@ const SIZE_DENSITY: Record<"sm" | "lg", Density> = {
   lg: "spacious",
 }
 
-const ZOOM_STEP = 1.25
 const COMPACT_WIDTH = 640
 
-const RESOURCE_TIMELINE_SHORTCUTS = [
-  { keys: ["t"], label: "Today" },
-  { keys: ["j"], label: "Next period" },
-  { keys: ["k"], label: "Previous period" },
-  { keys: ["d"], label: "Day view" },
-  { keys: ["w"], label: "Week view" },
-  { keys: ["m"], label: "Month view" },
-  { keys: ["+"], label: "Zoom in" },
-  { keys: ["−"], label: "Zoom out" },
-  { keys: ["c"], label: "Create event" },
-  { keys: ["↑", "↓", "←", "→"], label: "Move between rows and times" },
-  { keys: ["Enter"], label: "Open an event, or create one in free time" },
-  { keys: ["e"], label: "Edit the focused event" },
-  { keys: ["Delete"], label: "Delete the focused event" },
-  { keys: ["Space"], label: "Pick up the focused event; arrows move it" },
-  { keys: ["Shift", "←→"], label: "Change a picked-up event's length" },
-  { keys: ["⌘", "Z"], label: "Undo" },
-  { keys: ["⌘", "Shift", "Z"], label: "Redo" },
-  { keys: ["?"], label: "Keyboard shortcuts" },
-]
+/** The whole timeline. Children take the header's and the grid's place. */
+function ResourceTimeline<TData = unknown, TResource = unknown>({
+  children,
+  ...props
+}: ResourceTimelineProps<TData, TResource>) {
+  return (
+    <ResourceTimelineRoot {...props}>
+      {children ?? (
+        <>
+          <ResourceTimelineHeader />
+          <ResourceTimelineContent />
+        </>
+      )}
+      <EventPanels />
+    </ResourceTimelineRoot>
+  )
+}
 
-function ResourceTimeline<TData = unknown, TResource = unknown>(
+/**
+ * The timeline's frame and behavior, with nothing drawn in it: place the
+ * pieces you want, or your own.
+ */
+function ResourceTimelineRoot<TData = unknown, TResource = unknown>(
   props: ResourceTimelineProps<TData, TResource>
 ) {
   if (props.timeline) {
@@ -194,6 +221,12 @@ function ResourceTimelineWithController<TData, TResource>({
   onEventChange,
   onEventOpen,
   onRangeChange,
+  onNotice,
+  panel,
+  onPanelChange,
+  selectedIds,
+  commands,
+  labels,
   calendars,
   columns,
   groupBy,
@@ -236,6 +269,12 @@ function ResourceTimelineWithController<TData, TResource>({
     onEventChange,
     onEventOpen,
     onRangeChange,
+    onNotice,
+    panel,
+    onPanelChange,
+    selectedIds,
+    commands,
+    labels,
     calendars,
     columns,
     groupBy,
@@ -276,7 +315,9 @@ function ResourceTimelineFrame<TData, TResource>({
   variant = "card",
   size = "default",
   renderEvent,
+  renderTimeLabel,
   renderDraftNotice,
+  renderEventMenu,
   shortcuts = true,
   className,
   children,
@@ -287,8 +328,8 @@ function ResourceTimelineFrame<TData, TResource>({
     timeline: ResourceTimelineController<TData, TResource>
   }) {
   const panels = useEventPanelsUi<TData>(timeline)
-  const { rootRef, setFormOpen, setHelpOpen } = panels
-  const { refusal, setCompact } = timeline
+  const { rootRef } = panels
+  const { labels, setCompact } = timeline
 
   // Before the first paint: a phone would otherwise draw the wide layout
   // first and swap it.
@@ -302,17 +343,9 @@ function ResourceTimelineFrame<TData, TResource>({
     return () => observer.disconnect()
   }, [rootRef, setCompact])
 
-  // A refused change says why, once.
-  const refusedId = React.useRef(refusal?.id)
-  React.useEffect(() => {
-    if (!refusal || refusedId.current === refusal.id) return
-    refusedId.current = refusal.id
-    toast.add({ title: refusal.reason, type: "error" })
-  }, [refusal])
-
   const ui = React.useMemo<ResourceTimelineUi<TData, TResource>>(
-    () => ({ timeline, renderEvent }),
-    [renderEvent, timeline]
+    () => ({ timeline, renderEvent, renderTimeLabel }),
+    [renderEvent, renderTimeLabel, timeline]
   )
 
   const handleKeyDown = (keyboard: React.KeyboardEvent<HTMLDivElement>) => {
@@ -320,50 +353,24 @@ function ResourceTimelineFrame<TData, TResource>({
     if (keyboard.defaultPrevented || !shortcuts) return
     const target = keyboard.target
     if (!(target instanceof HTMLElement) || target.closest(TEXT_FIELDS)) return
-    if (!keyboard.metaKey && !keyboard.ctrlKey && !keyboard.altKey) {
-      const step = ["+", "="].includes(keyboard.key)
-        ? ZOOM_STEP
-        : ["-", "_"].includes(keyboard.key)
-          ? 1 / ZOOM_STEP
-          : undefined
-      if (step !== undefined) {
-        keyboard.preventDefault()
-        timeline.setZoom(timeline.zoom * step)
-        return
-      }
-    }
-    const shortcut = getShortcut(keyboard.key, keyboard)
-    if (!shortcut) return
-    keyboard.preventDefault()
-    switch (shortcut.kind) {
-      case "view":
-        if (timeline.views.some((view) => view === shortcut.view))
-          timeline.setView(shortcut.view)
-        break
-      case "today":
-        timeline.today()
-        break
-      case "next":
-        timeline.next()
-        break
-      case "previous":
-        timeline.previous()
-        break
-      case "create":
-        startCreateAtNextSlot(timeline)
-        setFormOpen(true)
-        break
-      case "help":
-        setHelpOpen(true)
-        break
-      case "undo":
-        timeline.undo()
-        break
-      case "redo":
-        timeline.redo()
-        break
-    }
+    if (timeline.runShortcut(keyboard) !== undefined) keyboard.preventDefault()
   }
+
+  // The words of this timeline reach every part in it, an app's own included.
+  const words = React.useMemo(
+    () => [
+      translate(EVENT_CALENDAR_LABELS, labels),
+      translate(RESOURCE_TIMELINE_LABELS, labels),
+    ],
+    [labels]
+  )
+  const shortcutRows = React.useMemo(
+    () => ({
+      create: [{ keys: ["↑", "↓", "←", "→"], label: labels.moveBetween }],
+      "pick-up": [{ keys: ["Shift", "←→"], label: labels.changeLength }],
+    }),
+    [labels]
+  )
 
   const formResources = React.useMemo(
     () =>
@@ -376,42 +383,39 @@ function ResourceTimelineFrame<TData, TResource>({
   )
 
   const frame = (
-    <EventPanelsProvider
-      ui={panels}
-      renderDraftNotice={renderDraftNotice}
-      panelSide="bottom"
-      shortcuts={RESOURCE_TIMELINE_SHORTCUTS}
-      resources={formResources}
-      resourceLabel={timeline.resourceLabel}
-      getConflict={timeline.getConflict}
-    >
-      <ResourceTimelineContext.Provider
-        value={ui as ResourceTimelineUi<unknown, unknown>}
+    <LocaleProvider locale={timeline.locale} labels={words}>
+      <EventPanelsProvider
+        ui={panels}
+        renderDraftNotice={renderDraftNotice}
+        renderEventMenu={renderEventMenu}
+        panelSide="bottom"
+        shortcutRows={shortcutRows}
+        resources={formResources}
+        resourceLabel={timeline.resourceLabel}
+        getConflict={timeline.getConflict}
       >
-        <div
-          ref={rootRef}
-          tabIndex={-1}
-          data-slot="resource-timeline"
-          data-variant={variant}
-          data-view={timeline.view}
-          data-compact={timeline.isCompact || undefined}
-          className={cn(
-            "cn-event-calendar cn-resource-timeline group/event-calendar group/resource-timeline flex flex-col",
-            className
-          )}
-          onKeyDown={handleKeyDown}
-          {...props}
+        <ResourceTimelineContext.Provider
+          value={ui as ResourceTimelineUi<unknown, unknown>}
         >
-          {children ?? (
-            <>
-              <ResourceTimelineHeader />
-              <ResourceTimelineContent />
-            </>
-          )}
-          <EventPanels />
-        </div>
-      </ResourceTimelineContext.Provider>
-    </EventPanelsProvider>
+          <div
+            ref={rootRef}
+            tabIndex={-1}
+            data-slot="resource-timeline"
+            data-variant={variant}
+            data-view={timeline.view}
+            data-compact={timeline.isCompact || undefined}
+            className={cn(
+              "cn-event-calendar cn-resource-timeline group/event-calendar group/resource-timeline flex flex-col",
+              className
+            )}
+            onKeyDown={handleKeyDown}
+            {...props}
+          >
+            {children}
+          </div>
+        </ResourceTimelineContext.Provider>
+      </EventPanelsProvider>
+    </LocaleProvider>
   )
   if (size === "default") return frame
   return <DensityProvider density={SIZE_DENSITY[size]}>{frame}</DensityProvider>
@@ -553,19 +557,35 @@ function getHeaderTiers<TData, TResource>({
   return { tiers: count(axis), compactTiers: count(compact) } as const
 }
 
+type ResourceTimelineContentProps = React.ComponentProps<"div"> & {
+  /** Shown over the grid while events load, in place of the line on top. */
+  loading?: React.ReactNode
+  /** Shown while the resources themselves load, in place of the skeleton. */
+  loadingResources?: React.ReactNode
+  /** Shown when events can't load, in place of the message and its button. */
+  error?: React.ReactNode
+  /** Shown when there are no resources. */
+  empty?: React.ReactNode
+}
+
+/** The rows and their time. Children draw over them. */
 function ResourceTimelineContent({
   className,
+  children,
+  loading = <ResourceTimelineLoading />,
+  loadingResources,
+  error = <ResourceTimelineLoadError />,
+  empty = <ResourceTimelineEmpty />,
   ...props
-}: React.ComponentProps<"div">) {
+}: ResourceTimelineContentProps) {
   const context = React.useContext(ResourceTimelineContext)
-  const { isMounted, setAnchor, setFormOpen } = useEventPanels(
-    "ResourceTimelineContent"
-  )
+  const { isMounted, setAnchor } = useEventPanels("ResourceTimelineContent")
   // The bar under a right-click names itself before the menu opens; empty
   // time opens nothing.
   const menuTarget = React.useRef<CalendarEvent>(undefined)
   const menuGate = React.useRef<(() => boolean) | null>(null)
   const [menuEvent, setMenuEvent] = React.useState<CalendarEvent>()
+  const getEventMenu = useEventMenu("ResourceTimelineContent")
   const rememberMenuTarget = React.useCallback(
     (event: CalendarEvent | undefined) => {
       menuTarget.current = event
@@ -574,7 +594,7 @@ function ResourceTimelineContent({
   )
   if (!context)
     throw new ResourceTimelineContextError("ResourceTimelineContent")
-  const { timeline, renderEvent } = context
+  const { timeline, renderEvent, renderTimeLabel } = context
 
   return (
     <div
@@ -586,26 +606,14 @@ function ResourceTimelineContent({
       )}
       {...props}
     >
-      {timeline.isLoading ? (
-        <div
-          aria-hidden
-          className="cn-event-calendar-loading absolute inset-x-0 top-0 z-40"
-        />
-      ) : null}
-      {timeline.hasLoadError ? (
-        <div role="alert" className="cn-event-calendar-error flex items-center">
-          <span className="min-w-0 flex-1">
-            Some events couldn&apos;t load.
-          </span>
-          <Button variant="outline" size="sm" onClick={() => timeline.retry()}>
-            Try again
-          </Button>
-        </div>
-      ) : null}
+      {timeline.isLoading ? loading : null}
+      {timeline.hasLoadError ? error : null}
       {!isMounted || timeline.isLoadingResources ? (
-        <ResourceTimelineSkeleton {...getHeaderTiers(timeline)} />
+        (loadingResources ?? (
+          <ResourceTimelineSkeleton {...getHeaderTiers(timeline)} />
+        ))
       ) : timeline.rows.length === 0 ? (
-        <ResourceTimelineEmpty />
+        empty
       ) : (
         <ContextMenu
           open={menuEvent !== undefined}
@@ -614,9 +622,9 @@ function ResourceTimelineContent({
               setMenuEvent(undefined)
               return
             }
-            if (menuTarget.current && menuGate.current?.() !== false) {
-              setMenuEvent(menuTarget.current)
-            }
+            const target = menuTarget.current
+            if (!target || menuGate.current?.() === false) return
+            if (getEventMenu(target)) setMenuEvent(target)
           }}
         >
           <ContextMenuTrigger
@@ -625,17 +633,62 @@ function ResourceTimelineContent({
             <ResourceTimelineGrid
               timeline={timeline}
               renderEvent={renderEvent}
+              renderTimeLabel={renderTimeLabel}
               onAnchor={setAnchor}
-              onEdit={(event) => {
-                timeline.editEvent(event)
-                setFormOpen(true)
-              }}
               onMenuTarget={rememberMenuTarget}
               menuGateRef={menuGate}
             />
           </ContextMenuTrigger>
-          {menuEvent ? <EventCalendarEventMenu event={menuEvent} /> : null}
+          {menuEvent ? getEventMenu(menuEvent) : null}
         </ContextMenu>
+      )}
+      {children}
+    </div>
+  )
+}
+
+/** The line that moves over the grid while events load. */
+function ResourceTimelineLoading({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      aria-hidden
+      data-slot="resource-timeline-loading"
+      className={cn(
+        "cn-event-calendar-loading absolute inset-x-0 top-0 z-40",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** Says that events couldn't load, with a button that tries again. */
+function ResourceTimelineLoadError({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { labels, retry } = useTimelinePart<unknown, unknown>(
+    "ResourceTimelineLoadError",
+    undefined
+  )
+  return (
+    <div
+      role="alert"
+      data-slot="resource-timeline-load-error"
+      className={cn("cn-event-calendar-error flex items-center", className)}
+      {...props}
+    >
+      {children ?? (
+        <>
+          <span className="min-w-0 flex-1">{labels.loadFailed}</span>
+          <Button variant="outline" size="sm" onClick={() => retry()}>
+            {labels.tryAgain}
+          </Button>
+        </>
       )}
     </div>
   )
@@ -647,7 +700,8 @@ function ResourceTimelineEmpty({
   ...props
 }: React.ComponentProps<"div">) {
   const context = React.useContext(ResourceTimelineContext)
-  const label = context?.timeline.resourceLabel.toLowerCase() ?? "resource"
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
+  const { resource } = useLabels(EVENT_CALENDAR_LABELS)
   return (
     <Empty
       data-slot="resource-timeline-empty"
@@ -656,9 +710,9 @@ function ResourceTimelineEmpty({
     >
       {children ?? (
         <EmptyHeader>
-          <EmptyTitle>Nothing to schedule</EmptyTitle>
+          <EmptyTitle>{labels.nothingToSchedule}</EmptyTitle>
           <EmptyDescription>
-            {`Add a ${label} and its row appears here.`}
+            {labels.addResource(context?.timeline.resourceLabel ?? resource)}
           </EmptyDescription>
         </EmptyHeader>
       )}
@@ -666,31 +720,79 @@ function ResourceTimelineEmpty({
   )
 }
 
+/** The controller of the timeline around a part of yours. */
+function useResourceTimelineContext<TData = unknown, TResource = unknown>() {
+  return useTimelinePart<TData, TResource>(
+    "useResourceTimelineContext",
+    undefined
+  )
+}
+
+// The panels and the form are the Event Calendar's, and a timeline of your own
+// needs them too.
 export {
+  EventCalendarDetails,
+  EventCalendarEventActions,
+  EventCalendarEventDetails,
+  EventCalendarEventForm,
+  EventCalendarEventMenu,
+  EventCalendarFormDialog,
+  EventCalendarMessages,
+  EventCalendarQuickCreate,
+  EventCalendarScopeDialog,
+  EventCalendarShortcuts,
+  EventFormActions,
+  EventFormCalendar,
+  EventFormDescription,
+  EventFormLocation,
+  EventFormRepeat,
+  EventFormResource,
+  EventFormSummary,
+  EventFormTimes,
+  EventFormTitle,
+  useCommands,
+  useEventForm,
+} from "@/registry/bases/__base__/ui/event-calendar-panels"
+export {
+  EVENT_CALENDAR_LABELS,
+  EventDragSource,
+  RESOURCE_TIMELINE_LABELS,
   ResourceTimeline,
   ResourceTimelineContent,
   ResourceTimelineCreateButton,
   ResourceTimelineEmpty,
   ResourceTimelineEvent,
   ResourceTimelineHeader,
+  ResourceTimelineLoadError,
+  ResourceTimelineLoading,
   ResourceTimelineNavigation,
+  ResourceTimelineRoot,
   ResourceTimelineSettings,
   ResourceTimelineTitle,
   ResourceTimelineToday,
   ResourceTimelineViewSelect,
   useEventStore,
   useResourceTimeline,
+  useResourceTimelineContext,
   type CalendarEvent,
   type CalendarSource,
   type EventCalendarChangeEvent,
   type EventCalendarColor,
+  type EventCommand,
+  type EventCommandContext,
+  type EventCommands,
+  type EventDragItem,
+  type EventDragSourceProps,
+  type EventNotice,
   type EventStore,
   type ResourceTimelineColumn,
   type ResourceTimelineController,
   type ResourceTimelineDropDetails,
+  type ResourceTimelineLabels,
   type ResourceTimelineProps,
   type ResourceTimelineRenderEventProps,
   type ResourceTimelineRow,
+  type ResourceTimelineTickProps,
   type TimelineResource,
   type TimelineView,
 }

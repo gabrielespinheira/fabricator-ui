@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { MessengerAvatar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-avatar"
-import { SearchIcon } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
+import { FindIcon } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
 import {
   getAdjacentId,
   type Person,
@@ -57,7 +57,7 @@ export function MessengerPeopleList({
       <Empty className="p-(--density-gap-24)">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <SearchIcon />
+            <FindIcon />
           </EmptyMedia>
           <EmptyTitle>Nobody found</EmptyTitle>
           <EmptyDescription>

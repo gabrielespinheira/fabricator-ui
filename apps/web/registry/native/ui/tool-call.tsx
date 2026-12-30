@@ -25,6 +25,11 @@ import {
   isAgentStatusSettled,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
+  getAnsiLines,
+  hasAnsi,
+  stripAnsi,
+} from "@/registry/fabricator/shared/lib/ansi-model"
+import {
   getToolCallArguments,
   getToolCallGroupSummary,
   getToolCallGroupWindow,
@@ -291,7 +296,9 @@ function ToolCall({
           <>
             <ToolCallHeader accessibilityLabel={label}>
               {isInGroup ? <ToolCallIcon persistent /> : null}
-              {React.isValidElement(title) && title.type === ToolCallPhrase ? (
+              {React.isValidElement(title) &&
+              (title.type === ToolCallPhrase ||
+                title.type === ToolCallTitle) ? (
                 title
               ) : (
                 <ToolCallTitle>{title}</ToolCallTitle>
@@ -331,6 +338,8 @@ type ToolCallHeaderProps = Omit<
 function ToolCallHeader({
   actions,
   accessibilityLabel,
+  accessibilityActions,
+  onAccessibilityAction,
   className,
   children,
   ...props
@@ -351,6 +360,8 @@ function ToolCallHeader({
       {isCollapsible ? (
         <AgentDisclosureTrigger
           accessibilityLabel={accessibilityLabel}
+          accessibilityActions={accessibilityActions}
+          onAccessibilityAction={onAccessibilityAction}
           data-in-group={isInGroup}
           className="cn-agent-line cn-tool-call-trigger shrink"
         >
@@ -461,23 +472,33 @@ function ToolCallIcon({
 
 /** The work in words. It pulses while the call works, unless it asks. */
 function ToolCallTitle({
+  mark,
   className,
   children,
   ...props
 }: Omit<React.ComponentProps<typeof Text>, "children"> & {
+  /** Who did it, before the words: a face can't sit inside a line of text. */
+  mark?: React.ReactNode
   children?: React.ReactNode
 }) {
   const { status, approval } = useToolCall()
   const isLive = isToolCallLive(status, approval)
   const pulseStyle = usePulse(isLive)
   return (
-    <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+    <Animated.View
+      className="cn-tool-call-title-row min-w-0 shrink flex-row items-center"
+      style={pulseStyle}
+    >
+      {mark}
       <Text
         data-slot="tool-call-title"
         data-status={status}
         data-live={isLive}
         numberOfLines={1}
-        className={cn("cn-agent-line-text cn-tool-call-title", className)}
+        className={cn(
+          "cn-agent-line-text cn-tool-call-title shrink",
+          className
+        )}
         {...props}
       >
         {children}
@@ -876,8 +897,17 @@ function ToolCallOutput({
   const [isExpanded, setIsExpanded] = React.useState(false)
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   const isFollowingRef = React.useRef(true)
-  const tail = getToolOutputTail(output, isExpanded ? undefined : maxLines)
-  const isEmpty = output.trim() === ""
+  // A terminal's own colours win over the ones Bash would give its words.
+  const terminal = React.useMemo(
+    () =>
+      hasAnsi(output)
+        ? { text: stripAnsi(output), lines: getAnsiLines(output) }
+        : undefined,
+    [output]
+  )
+  const text = terminal?.text ?? output
+  const tail = getToolOutputTail(text, isExpanded ? undefined : maxLines)
+  const isEmpty = text.trim() === ""
   const waitingPulse = usePulse(isEmpty && isStreaming)
   return (
     <View
@@ -899,7 +929,16 @@ function ToolCallOutput({
         </View>
       ) : (
         <View>
-          <SyntaxHighlight variant="well" code={tail.text} language={language}>
+          <SyntaxHighlight
+            variant="well"
+            code={tail.text}
+            tokenizedLines={
+              tail.hiddenLines > 0
+                ? terminal?.lines.slice(tail.hiddenLines)
+                : terminal?.lines
+            }
+            language={language}
+          >
             <ScrollView
               ref={scrollRef}
               nestedScrollEnabled
@@ -924,7 +963,7 @@ function ToolCallOutput({
               <SyntaxHighlightContent wrap streaming={isStreaming} />
             </ScrollView>
             <SyntaxHighlightCopy
-              value={output}
+              value={text}
               accessibilityLabel="Copy output"
             />
           </SyntaxHighlight>

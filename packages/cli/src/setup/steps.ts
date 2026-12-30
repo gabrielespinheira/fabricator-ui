@@ -39,8 +39,8 @@ import { ensureRegistry, readComponentsJson } from "../utils/config"
 import { detectFramework } from "../utils/frameworks"
 import {
   findCssEntry,
+  getNativeFontNote,
   isReactNativeProject,
-  NATIVE_FONT_NOTE,
   planNativeSetup,
   readPackageJson,
 } from "../utils/native"
@@ -922,7 +922,7 @@ async function setUpNativeApp(context: SetupContext, appDir: string) {
   const environment = planNativeSetup(appDir, context.baseUrl, {
     themedIcons: usesThemedIcons(context.setup),
   })
-  if (environment.needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
+  if (environment.needsFontConfig) context.notes.push(getNativeFontNote())
   const peerPins = pinNativePeers(context)
   await sourceStep(
     context,

@@ -10,12 +10,15 @@ import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 
 function KanbanComposer({
   label,
-  placeholder = "Card title",
+  placeholder,
+  hint,
   onCreate,
   onClose,
 }: {
   label: string
   placeholder?: string
+  /** What the keys do, under the field. */
+  hint?: React.ReactNode
   onCreate: (title: string) => void
   onClose: () => void
 }) {
@@ -66,9 +69,11 @@ function KanbanComposer({
           onClose()
         }}
       />
-      <p className="cn-kanban-composer-hint" aria-hidden="true">
-        Enter to add, Esc to close
-      </p>
+      {hint && (
+        <p className="cn-kanban-composer-hint" aria-hidden="true">
+          {hint}
+        </p>
+      )}
     </div>
   )
 }

@@ -124,7 +124,7 @@ function EditorExample() {
         <View className="w-full gap-3">
           <Text
             selectable
-            className="rounded-xl bg-muted p-4 font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground"
+            className="rounded-xl bg-muted p-4 font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-muted-foreground"
           >
             {value}
           </Text>

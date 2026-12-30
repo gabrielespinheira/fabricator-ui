@@ -50,9 +50,6 @@ export function getInstallHeadingFont(installedFont: string, heading: string) {
  */
 export const CAP_HEIGHT_FIT = "cap-height 0.7275"
 
-/** The code faces, each with the proportions of the typeface it sits beside. */
-export type CodeFace = "geist-mono" | "noto-sans-mono" | "system-mono"
-
 export type TypefaceFit = {
   /**
    * The face's `font-size-adjust`. Inter is the reference and takes none: the
@@ -65,14 +62,13 @@ export type TypefaceFit = {
    * once; one without takes it twice.
    */
   tracking: number
-  code: CodeFace
 }
 
 export const TYPEFACE_FIT: Record<Typeface, TypefaceFit> = {
-  inter: { fit: "none", tracking: 1, code: "geist-mono" },
-  geist: { fit: CAP_HEIGHT_FIT, tracking: 2, code: "geist-mono" },
-  "sf-pro": { fit: CAP_HEIGHT_FIT, tracking: 1, code: "system-mono" },
-  "noto-sans": { fit: CAP_HEIGHT_FIT, tracking: 2, code: "noto-sans-mono" },
+  inter: { fit: "none", tracking: 1 },
+  geist: { fit: CAP_HEIGHT_FIT, tracking: 2 },
+  "sf-pro": { fit: CAP_HEIGHT_FIT, tracking: 1 },
+  "noto-sans": { fit: CAP_HEIGHT_FIT, tracking: 2 },
 }
 
 /**

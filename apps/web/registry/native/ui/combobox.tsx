@@ -19,6 +19,8 @@ import {
 } from "react-native"
 import { useCSSVariable } from "uniwind"
 
+import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import {
@@ -338,12 +340,13 @@ function ComboboxClear({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const combobox = useCombobox()
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <Button
       data-slot="combobox-clear"
       variant="ghost"
       size="icon-xs"
-      accessibilityLabel="Clear"
+      accessibilityLabel={labels.clear}
       onPress={combobox.clear}
       className={cn("cn-combobox-clear", className)}
       {...props}
@@ -371,6 +374,7 @@ function ComboboxInput({
   showClear?: boolean
   "aria-invalid"?: boolean
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   const combobox = useCombobox()
   const isDisabled = disabled || combobox.disabled
   const hasClear = showClear && combobox.selection.length > 0
@@ -390,7 +394,7 @@ function ComboboxInput({
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="off"
-          placeholder={placeholder ?? "Search"}
+          placeholder={placeholder ?? labels.search}
           placeholderTextColorClassName="accent-muted-foreground"
           selectionColorClassName="accent-primary"
           value={combobox.query}
@@ -432,7 +436,7 @@ function ComboboxInput({
         <ComboboxTrigger
           data-slot="input-group-button"
           disabled={isDisabled}
-          accessibilityLabel="Open"
+          accessibilityLabel={labels.open}
         />
       )}
       {hasClear && <ComboboxClear disabled={isDisabled} />}
@@ -770,6 +774,7 @@ function ComboboxChip({
   /** The item it stands for; found from the text when left out. */
   value?: unknown
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   const combobox = useCombobox()
   const remove = () => {
     if (value !== undefined) {
@@ -799,7 +804,7 @@ function ComboboxChip({
             data-slot="combobox-chip-remove"
             variant="ghost"
             size="icon-xs"
-            accessibilityLabel={`Remove ${getChildrenText(children)}`}
+            accessibilityLabel={labels.remove(getChildrenText(children))}
             disabled={combobox.disabled}
             onPress={remove}
             className="cn-combobox-chip-remove"

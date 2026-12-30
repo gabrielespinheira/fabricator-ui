@@ -3,12 +3,43 @@
 import * as React from "react"
 
 import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
+import {
+  getKanbanCardPlace,
+  type KanbanCommandDetails,
+} from "@/registry/bases/__base__/hooks/use-kanban-commands"
 
 const FOCUS = "[data-kanban-focus]"
 
-function getCard(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement) || !target.matches(FOCUS)) return null
-  return target.closest<HTMLElement>("[data-kanban-id]")
+const TYPING = "input, textarea, select, [contenteditable=true]"
+
+function getCard(target: HTMLElement) {
+  return target.matches(FOCUS)
+    ? target.closest<HTMLElement>("[data-kanban-id]")
+    : null
+}
+
+function focusCard(root: HTMLElement | null, id: string | undefined) {
+  const card =
+    id === undefined
+      ? null
+      : root?.querySelector<HTMLElement>(
+          `[data-kanban-id="${CSS.escape(id)}"] ${FOCUS}`
+        )
+  card?.focus()
+  return !!card
+}
+
+/** The search on the board around an element: its field, or what opens it. */
+function getSearch(element: HTMLElement) {
+  const search = element
+    .closest("[data-slot=kanban]")
+    ?.querySelector<HTMLElement>("[data-kanban-search]")
+  if (!search) return undefined
+  return () => {
+    // Where there is no room, the search is a button that opens it.
+    if (search instanceof HTMLButtonElement) search.click()
+    else search.focus()
+  }
 }
 
 /** The card beside this one: the next in its column, or the nearest by height across columns. */
@@ -51,141 +82,93 @@ function getNeighbour(
   return null
 }
 
-const MOVES = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]
+const ARROWS = [
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "Home",
+  "End",
+]
 
 /**
- * The board's keyboard. Arrows move between cards, ⌥⇧ and an arrow moves the
- * card itself, and single letters work only while a card has focus, so they
- * never take a key from something being typed.
+ * The board's keyboard. Arrows, Home and End walk between cards; every other
+ * key belongs to a command, so an app changes it with `commands`. Nothing here
+ * takes a key from something being typed.
  */
 function useKanbanKeys<Item>({
   board,
   root,
-  onCompose,
+  getDetails,
 }: {
   board: KanbanController<Item>
   root: React.RefObject<HTMLElement | null>
-  onCompose: (columnId: string, laneId: string | null) => void
+  /** What the parts around the cards know: how one opens, how one is added. */
+  getDetails?: (
+    details: KanbanCommandDetails<Item>
+  ) => KanbanCommandDetails<Item>
 }) {
-  // A card that changes column is drawn again somewhere else, so focus is put
-  // back on it once it is there.
-  const follow = React.useRef<string | null>(null)
+  // A command can take the card that has focus to another column, or off the
+  // board, now or once someone has said yes. Focus then goes with it, or to
+  // the card beside it, unless a press elsewhere let go of it.
+  const kept = React.useRef<{ id: string; nextId?: string } | null>(null)
   React.useLayoutEffect(() => {
-    if (!follow.current) return
-    const card = root.current?.querySelector<HTMLElement>(
-      `[data-kanban-id="${CSS.escape(follow.current)}"] ${FOCUS}`
-    )
-    follow.current = null
-    card?.focus()
+    const { current } = kept
+    const { activeElement, body } = document
+    if (!current || (activeElement && activeElement !== body)) return
+    if (!focusCard(root.current, current.id))
+      focusCard(root.current, current.nextId)
   })
-
-  function moveCard(card: HTMLElement, key: string) {
-    const id = card.dataset.kanbanId
-    const column = card.closest<HTMLElement>("[data-kanban-column]")
-    const columnId = column?.dataset.kanbanColumn
-    if (!id || columnId === undefined) return
-    const laneId = column?.dataset.kanbanLane ?? null
-    const index = Number(card.dataset.kanbanIndex)
-    if (key === "ArrowUp" || key === "ArrowDown") {
-      follow.current = id
-      board.move(
-        [id],
-        columnId,
-        key === "ArrowUp" ? index - 1 : index + 2,
-        laneId
-      )
-      return
+  React.useEffect(() => {
+    const release = () => {
+      kept.current = null
     }
-    const columns = board.groups.filter(
-      ({ column: entry }) => !board.view.hiddenColumns?.includes(entry.id)
-    )
-    const place = columns.findIndex(
-      ({ column: entry }) => entry.id === columnId
-    )
-    const next = columns[place + (key === "ArrowRight" ? 1 : -1)]
-    if (!next) return
-    follow.current = id
-    board.move([id], next.column.id, 0, laneId)
-  }
-
-  function selectColumn(card: HTMLElement) {
-    const columnId = card.closest<HTMLElement>("[data-kanban-column]")?.dataset
-      .kanbanColumn
-    const group = board.groups.find(({ column }) => column.id === columnId)
-    if (!group) return
-    board.select(group.items.map(board.getId))
-  }
+    document.addEventListener("pointerdown", release, true)
+    return () => document.removeEventListener("pointerdown", release, true)
+  }, [])
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLElement>) {
     // The app's own shortcut already answered.
     if (event.defaultPrevented) return
-    const card = getCard(event.target)
-    const isCommand = event.metaKey || event.ctrlKey
-    const isTyping =
-      event.target instanceof HTMLElement &&
-      event.target.matches("input, textarea, select, [contenteditable=true]")
-    if (isTyping) return
-    if (isCommand && event.key === "z" && !event.shiftKey && board.undo) {
-      event.preventDefault()
-      void board.undo()
+    const { target, currentTarget } = event
+    // A menu or a dialog opened from here bubbles too, and has its own keys.
+    if (!(target instanceof HTMLElement) || !currentTarget.contains(target))
       return
-    }
-    if (event.key === "/" && !isCommand) {
-      const search = event.currentTarget
-        .closest("[data-slot=kanban]")
-        ?.querySelector<HTMLElement>("[data-kanban-search]")
-      if (search) {
-        event.preventDefault()
-        // Where there is no room, the search is a button that opens it.
-        if (search instanceof HTMLButtonElement) search.click()
-        else search.focus()
-      }
-      return
-    }
-    if (!card || !root.current) return
-    const id = card.dataset.kanbanId
-    if (!id) return
-    if (MOVES.includes(event.key)) {
+    if (target.matches(TYPING)) return
+    const card = getCard(target)
+    const id = card?.dataset.kanbanId
+    kept.current = null
+    if (card && ARROWS.includes(event.key)) {
       event.preventDefault()
-      if (event.altKey && event.shiftKey) {
-        if (board.isMutable && event.key.startsWith("Arrow"))
-          moveCard(card, event.key)
+      if (!event.altKey || !event.shiftKey) {
+        getNeighbour(currentTarget, card, event.key)
+          ?.querySelector<HTMLElement>(FOCUS)
+          ?.focus()
         return
       }
-      const next = getNeighbour(root.current, card, event.key)
-      next?.querySelector<HTMLElement>(FOCUS)?.focus()
-      return
     }
-    if (isCommand && event.key === "a" && board.isMutable) {
-      event.preventDefault()
-      selectColumn(card)
-      return
+    const item = id === undefined ? undefined : board.byId.get(id)
+    const place =
+      item === undefined ? undefined : getKanbanCardPlace(board, item)
+    const next =
+      card &&
+      (getNeighbour(currentTarget, card, "ArrowDown") ??
+        getNeighbour(currentTarget, card, "ArrowUp"))
+    const details: KanbanCommandDetails<Item> = {
+      item,
+      // Without a card, a key has nothing of the board's to act on.
+      ...(item === undefined ? { items: [] } : undefined),
+      column: place?.column,
+      laneId: place?.laneId,
+      focusSearch: getSearch(currentTarget),
+      source: "key",
     }
-    if (isCommand || event.altKey || !board.isMutable) return
-    if (event.key === "x") {
-      event.preventDefault()
-      board.toggleSelection(id)
-    }
-    if (event.key === "c") {
-      const column = card.closest<HTMLElement>("[data-kanban-column]")
-      if (column?.dataset.kanbanColumn === undefined) return
-      event.preventDefault()
-      onCompose(column.dataset.kanbanColumn, column.dataset.kanbanLane ?? null)
-    }
-    if (event.key === "Escape" && board.selectedIds.size) {
-      event.stopPropagation()
-      board.clearSelection()
-    }
-    if (event.key === "Delete" || event.key === "Backspace") {
-      const ids = board.selectedIds.has(id) ? [...board.selectedIds] : [id]
-      if (!ids.every(board.canDelete)) return
-      event.preventDefault()
-      const next =
-        getNeighbour(root.current, card, "ArrowDown") ??
-        getNeighbour(root.current, card, "ArrowUp")
-      follow.current = next?.dataset.kanbanId ?? null
-      board.remove(ids)
-    }
+    const ran = board.runShortcut(event, getDetails?.(details) ?? details)
+    if (ran === undefined) return
+    event.preventDefault()
+    // What Escape lets go of here is the selection, not a dialog around it.
+    if (ran === "clear-selection") event.stopPropagation()
+    if (id !== undefined) kept.current = { id, nextId: next?.dataset.kanbanId }
   }
 
   return handleKeyDown

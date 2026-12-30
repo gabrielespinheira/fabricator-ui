@@ -1,7 +1,7 @@
 "use client"
 
-import { BoardDetails } from "@/registry/bases/__base__/blocks/whiteboard-01/components/board-details"
-import { BoardHeader } from "@/registry/bases/__base__/blocks/whiteboard-01/components/board-header"
+import { WhiteboardDetails } from "@/registry/bases/__base__/blocks/whiteboard-01/components/whiteboard-details"
+import { WhiteboardHeader } from "@/registry/bases/__base__/blocks/whiteboard-01/components/whiteboard-header"
 import {
   BOARD_EDGES,
   BOARD_NAME,
@@ -44,7 +44,7 @@ function Whiteboard() {
   })
   return (
     <AppShellMain>
-      <BoardHeader
+      <WhiteboardHeader
         canvas={canvas}
         name={BOARD_NAME}
         // Go to your list of boards here.
@@ -65,7 +65,7 @@ function Whiteboard() {
             hasHistory={isMobile}
           />
           <CanvasMinimap />
-          <BoardDetails />
+          <WhiteboardDetails />
         </Canvas>
       </div>
     </AppShellMain>

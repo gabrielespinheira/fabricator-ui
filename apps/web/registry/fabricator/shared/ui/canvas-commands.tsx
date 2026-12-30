@@ -179,7 +179,7 @@ function CanvasPickerAt({
           className="cn-canvas-picker-sheet"
         >
           <SheetHeader>
-            <SheetTitle>{title}</SheetTitle>
+            <SheetTitle className="cn-canvas-sheet-title">{title}</SheetTitle>
           </SheetHeader>
           {list}
         </SheetContent>

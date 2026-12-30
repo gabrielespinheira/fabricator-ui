@@ -5,6 +5,7 @@ import { View } from "react-native"
 import { Button } from "@/registry/native/ui/button"
 import {
   Markdown,
+  type MarkdownCodeProps,
   type MarkdownComponents,
 } from "@/registry/native/ui/markdown"
 import { Text } from "@/registry/native/ui/text"
@@ -104,6 +105,69 @@ function MarkdownStreaming() {
   )
 }
 
+// A language the app draws itself. The block shows as code until it's whole,
+// so a chart cut in half never draws, and one it can't read stays code too.
+
+type Bar = { label: string; value: number }
+
+function readBars(code: string): Bar[] | undefined {
+  try {
+    const bars: unknown = JSON.parse(code)
+    return Array.isArray(bars) ? (bars as Bar[]) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function BarsBlock({ code, streaming }: MarkdownCodeProps) {
+  const bars = streaming ? undefined : readBars(code)
+  if (!bars) return <Text className="font-mono text-sm">{code}</Text>
+  const top = Math.max(...bars.map((bar) => bar.value))
+  return (
+    <View className="gap-2 rounded-xl bg-muted p-4">
+      {bars.map(({ label, value }) => (
+        <View key={label} className="flex-row items-center gap-3">
+          <Text className="w-16 text-sm text-muted-foreground">{label}</Text>
+          <View className="flex-1">
+            <View
+              className="h-2 rounded-full bg-primary"
+              style={{ width: `${(value / top) * 100}%` }}
+            />
+          </View>
+          <Text className="text-sm text-foreground tabular-nums">
+            {value} ms
+          </Text>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+const CODE_COMPONENTS = { code: { bars: BarsBlock } }
+
+const CODE_TEXT = `The new endpoint halves the slowest requests:
+
+\`\`\`bars
+[
+  { "label": "Before", "value": 480 },
+  { "label": "After", "value": 210 }
+]
+\`\`\`
+
+| Route | Before | After |
+| ----- | -----: | ----: |
+| \`/cart\` | 480 ms | 210 ms |
+| \`/checkout\` | 390 ms | 240 ms |
+
+[![The Fabricator icon](https://fabricator.sharphaw.com/android-chrome-192x192.png)](https://fabricator.sharphaw.com)
+
+Any other language still draws as code:
+
+\`\`\`ts
+const total = lines.reduce((sum, line) => sum + line.price, 0)
+\`\`\`
+`
+
 function MarkdownExample() {
   return (
     <ExampleWrapper>
@@ -124,6 +188,9 @@ function MarkdownExample() {
       </Example>
       <Example title="Custom links">
         <Markdown components={components}>{links}</Markdown>
+      </Example>
+      <Example title="Your own code blocks">
+        <Markdown components={CODE_COMPONENTS}>{CODE_TEXT}</Markdown>
       </Example>
     </ExampleWrapper>
   )

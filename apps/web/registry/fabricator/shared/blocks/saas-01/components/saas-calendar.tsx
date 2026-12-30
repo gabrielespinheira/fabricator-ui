@@ -5,12 +5,12 @@ import * as React from "react"
 import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
 import { SaasHeader } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import { EVENT_CALENDARS } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-calendar-data"
 import { getRoomConflict } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
-import { type CalendarSource } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
   AppShellContent,
   useAppShell,
@@ -27,12 +27,6 @@ import {
   EventCalendarViewSelect,
   useEventCalendar,
 } from "@/registry/bases/__base__/ui/event-calendar"
-
-const CALENDARS: CalendarSource[] = [
-  { id: "mine", name: "Ada Lovelace", color: "blue" },
-  { id: "team", name: "Product team", color: "green" },
-  { id: "personal", name: "Personal", color: "orange" },
-]
 
 const SETTINGS = { weekStartsOn: 1 } as const
 const GRID = { scrollTime: "07:45:00" }
@@ -51,7 +45,7 @@ export default function SaasCalendar() {
   )
   const calendar = useEventCalendar({
     events,
-    calendars: CALENDARS,
+    calendars: EVENT_CALENDARS,
     defaultView: isPhone ? "day" : "week",
     defaultSettings: SETTINGS,
     businessHours: true,

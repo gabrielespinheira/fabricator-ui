@@ -1,5 +1,9 @@
+import { type PersonId } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+
 // The videos on the customers' academy. Replace them with your own, and give
 // each its file: the sample plays one trailer for all of them.
+
+export type SaasVideoComment = { id: string; author: PersonId; text: string }
 
 export type SaasVideo = {
   id: string
@@ -88,3 +92,32 @@ export const VIDEOS: SaasVideo[] = [
     ],
   },
 ]
+
+/** What people said under a video, by its id. */
+export const VIDEO_COMMENTS: Record<string, SaasVideoComment[]> = {
+  exporting: [
+    {
+      id: "schedule",
+      author: "sofia",
+      text: "Our finance team will use the schedule. Thank you.",
+    },
+    {
+      id: "chapter",
+      author: "lucas",
+      text: "The chapter on schedules is at 0:30.",
+    },
+  ],
+}
+
+/** The video to play: the one asked for, or the newest. */
+export function getVideo(id: string | undefined) {
+  return VIDEOS.find((video) => video.id === id) ?? VIDEOS[0]
+}
+
+/** What to watch after a video, or every match of a search. */
+export function getOtherVideos(playing: SaasVideo | undefined, search = "") {
+  const query = search.trim().toLowerCase()
+  return VIDEOS.filter(({ id, title }) =>
+    query ? title.toLowerCase().includes(query) : id !== playing?.id
+  )
+}

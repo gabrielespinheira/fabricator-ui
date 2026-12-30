@@ -9,6 +9,7 @@ import {
   ONBOARDING_COLORS,
   type OnboardingAnswers,
   toAddress,
+  toAddressDraft,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { ColorPickerPopover } from "@/registry/bases/__base__/ui/color-picker"
@@ -124,7 +125,10 @@ export function OnboardingStepWorkspace({
             aria-describedby={`${id}-address-help`}
             onChange={(event) => {
               setAddressOwn(true)
-              onChange({ ...answers, address: toAddress(event.target.value) })
+              onChange({
+                ...answers,
+                address: toAddressDraft(event.target.value),
+              })
             }}
           />
           <InputGroupAddon align="inline-end">

@@ -3,19 +3,15 @@
 import * as React from "react"
 
 import {
-  type CopilotProposalInput,
-  type CopilotProposalOutput,
-  PROPOSE_CHANGE,
-} from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-replies"
+  getApplyLabel,
+  type ProposalInput,
+  proposeChange,
+} from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-proposal-model"
+import { type CopilotProposalOutput } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-replies"
 import {
-  type CopilotChange,
   type CopilotTask,
   describeChange,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-tasks"
-import {
-  defineChatComponent,
-  type JsonSchemaObject,
-} from "@/registry/bases/__base__/lib/chat-component-model"
 import {
   Artifact,
   ArtifactFooter,
@@ -25,51 +21,9 @@ import {
 import { Button } from "@/registry/bases/__base__/ui/button"
 import type { ChatComponentPropsOf } from "@/registry/bases/__base__/ui/chat-component"
 
-// A change the copilot wants to make to the page, waiting for the person.
-// Defined once: the same definition becomes the agent's tool on the server.
-// It asks one question and its button says what will happen; answering sends
+// A change the copilot wants to make to the page, waiting for the person. It
+// asks one question and its button says what will happen; answering sends
 // { applied: true } back, the page changes, and the card becomes one line.
-
-type ProposalInput = Partial<CopilotProposalInput>
-
-// The input is JSON Schema, which a model reads; it types as a plain record,
-// so the renderer reads it through ProposalInput.
-export const proposeChange = defineChatComponent({
-  name: PROPOSE_CHANGE,
-  title: "Proposed change",
-  description:
-    "Propose changes to the tasks on the page. The person applies or discards them; wait for their answer before saying it's done.",
-  input: {
-    type: "object",
-    properties: {
-      summary: { type: "string", description: "What the change does." },
-      changes: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            id: { type: "string" },
-            field: { type: "string", enum: ["owner", "due"] },
-            to: { type: "string" },
-          },
-          required: ["id", "field", "to"],
-        },
-      },
-    },
-    required: ["summary", "changes"],
-  },
-  mode: "ask",
-  text: ({ input, output }) => {
-    const { summary } = input as ProposalInput
-    const result = output as CopilotProposalOutput | undefined
-    if (!result) return summary ?? "Proposing a change"
-    return result.applied ? `Applied: ${summary}` : "Discarded the change"
-  },
-  modelOutput: ({ output }) =>
-    (output as CopilotProposalOutput).applied
-      ? "The person applied the change."
-      : "The person discarded the change.",
-})
 
 const CopilotTasksContext = React.createContext<readonly CopilotTask[]>([])
 
@@ -82,15 +36,6 @@ export function CopilotTasksProvider({
   children: React.ReactNode
 }) {
   return <CopilotTasksContext value={tasks}>{children}</CopilotTasksContext>
-}
-
-/** What pressing the button does: "Move both", "Apply all 3". */
-function getApplyLabel(changes: readonly Partial<CopilotChange>[]) {
-  const verb = changes.every((change) => change.field === "owner")
-    ? "Move"
-    : "Apply"
-  if (changes.length === 1) return `${verb} it`
-  return changes.length === 2 ? `${verb} both` : `${verb} all ${changes.length}`
 }
 
 function ProposalCard(props: ChatComponentPropsOf<typeof proposeChange>) {

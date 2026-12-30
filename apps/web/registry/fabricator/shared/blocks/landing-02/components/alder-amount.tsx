@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { cn } from "cn"
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]

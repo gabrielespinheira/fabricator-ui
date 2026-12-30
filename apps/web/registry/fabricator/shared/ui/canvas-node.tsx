@@ -82,6 +82,9 @@ function useIsTabStop(id: string) {
   )
 }
 
+/** What a person writes on, which a canvas's look reaches; cards keep their type. */
+const WRITTEN: ReadonlySet<string> = new Set(["shape", "text", "note", "group"])
+
 function CanvasNode({
   variant = "default",
   className,
@@ -93,7 +96,7 @@ function CanvasNode({
     "default" | "note" | "group" | "placeholder" | "shape" | "text" | "unknown"
 }) {
   const node = useCanvasNode()
-  const { api, labels, store } = useCanvasContext("CanvasNode")
+  const { api, labels, store, kit } = useCanvasContext("CanvasNode")
   const isTabStop = useIsTabStop(node.id)
   const describedBy = React.useId()
   const palette = node.color ? getPaletteVariables(node.color) : undefined
@@ -115,6 +118,7 @@ function CanvasNode({
       data-mark={node.mark}
       data-current={node.isCurrent || undefined}
       data-colored={palette ? true : undefined}
+      data-look={WRITTEN.has(variant) ? kit.look?.name : undefined}
       role="group"
       aria-roledescription={labels.node}
       aria-label={node.name}
@@ -128,7 +132,7 @@ function CanvasNode({
       }}
       onDoubleClick={() => api.openNode(node.id)}
       className={cn(
-        "cn-canvas-node group/canvas-node relative flex flex-col",
+        "cn-canvas-node cn-canvas-written group/canvas-node relative flex flex-col",
         className
       )}
       style={{ ...palette, ...style }}
@@ -925,7 +929,10 @@ function useCanvasPortsMoved(key: string) {
   usePortsMoved(useCanvasNode().id, key)
 }
 
-/** The shape of a kind with an `outline`, drawn at the node's size. */
+/**
+ * The shape of a kind with an `outline`, drawn at the node's size and in the
+ * canvas's look when a kit brings one.
+ */
 function CanvasShape({
   definition,
   data,
@@ -939,7 +946,51 @@ function CanvasShape({
   width?: number
   height?: number
 }) {
+  const { id } = useCanvasNode()
+  const { look } = useCanvasContext("CanvasShape").kit
   const drawn = getNodeOutline(definition, data, { width, height })
+  if (drawn && look) {
+    const inked = look.drawShape(drawn.outline, { id, data })
+    return (
+      <svg
+        aria-hidden
+        data-slot="canvas-shape"
+        data-outline={definition.type}
+        data-look={look.name}
+        className={cn(
+          "cn-canvas-shape-ink absolute inset-0 size-full overflow-visible",
+          className
+        )}
+        {...props}
+      >
+        {/* Pressed anywhere inside, even where nothing fills it. */}
+        <path
+          data-slot="canvas-shape-path"
+          data-tinted={inked.isTinted || undefined}
+          d={drawn.outline.path}
+          className="cn-canvas-shape-area"
+        />
+        {drawn.outline.hit && (
+          <path d={drawn.outline.hit} className="cn-canvas-shape-hit" />
+        )}
+        {inked.hatch && (
+          <path
+            data-slot="canvas-shape-hatch"
+            d={inked.hatch}
+            strokeWidth={inked.hatchWidth}
+            className="cn-canvas-shape-hatch pointer-events-none"
+          />
+        )}
+        <path
+          data-slot="canvas-shape-line"
+          d={inked.line}
+          strokeWidth={inked.lineWidth}
+          strokeDasharray={inked.dashes}
+          className="cn-canvas-shape-line pointer-events-none"
+        />
+      </svg>
+    )
+  }
   return (
     <svg
       aria-hidden

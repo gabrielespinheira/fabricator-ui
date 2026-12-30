@@ -2,7 +2,8 @@
 
 // A column: a quiet track under a header that says where work stands. The body
 // scrolls on its own, draws only the cards in view once there are many, and
-// answers for its own loading, error and empty states.
+// answers for its own loading, error and empty states. The header and the empty
+// state are parts an app can redraw.
 import * as React from "react"
 import {
   defaultRangeExtractor,
@@ -11,27 +12,27 @@ import {
 } from "@tanstack/react-virtual"
 import { cn } from "cn"
 
-import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
+import {
+  type KanbanController,
+  useKanbanPart,
+} from "@/registry/bases/__base__/hooks/use-kanban"
 import {
   createKanbanSizes,
   getKanbanCardShift,
   getKanbanLimitState,
   type KanbanColumn as KanbanColumnDefinition,
-  renameKanbanColumn,
 } from "@/registry/bases/__base__/lib/kanban-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
-import {
-  getPaletteVariables,
-  PALETTE_COLORS,
-} from "@/registry/bases/__base__/lib/palette-model"
+import { getPaletteVariables } from "@/registry/bases/__base__/lib/palette-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Input } from "@/registry/bases/__base__/ui/input"
-import { KanbanComposer } from "@/registry/bases/__base__/ui/kanban-composer"
-import type { KanbanDragState } from "@/registry/bases/__base__/ui/kanban-drag"
 import {
   ControlMenu,
   type ControlMenuItem,
-} from "@/registry/bases/__base__/ui/property-controls"
+} from "@/registry/bases/__base__/ui/control-menu"
+import { Input } from "@/registry/bases/__base__/ui/input"
+import { getKanbanCommandGroups } from "@/registry/bases/__base__/ui/kanban-actions"
+import { KanbanComposer } from "@/registry/bases/__base__/ui/kanban-composer"
+import type { KanbanDragState } from "@/registry/bases/__base__/ui/kanban-drag"
 import { PropertyMark } from "@/registry/bases/__base__/ui/property-icons"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -42,14 +43,14 @@ import {
   type KanbanCardRenderers,
 } from "./kanban-card"
 
-const countFormat = new Intl.NumberFormat("en-US")
 const VIRTUAL_FROM = 30
 const ESTIMATED_HEIGHT = 112
 
 type KanbanColumnProps<Item> = React.ComponentProps<"section"> &
   KanbanCardRenderers<Item> &
   Pick<KanbanCardProps<Item>, "onMenu"> & {
-    board: KanbanController<Item>
+    /** The board around it, by default. */
+    board?: KanbanController<Item>
     column: KanbanColumnDefinition
     items: readonly Item[]
     laneId?: string | null
@@ -70,10 +71,63 @@ type KanbanColumnProps<Item> = React.ComponentProps<"section"> &
     hasHeaderAdd?: boolean
     /** Loads the next page on reaching the end, or behind a button. */
     paging?: "scroll" | "button"
+    /**
+     * Your own header: `KanbanColumnHeader` with children, or a line of yours
+     * with `KanbanColumnTitle`, `KanbanColumnCount` and
+     * `KanbanColumnActions` where they belong.
+     */
+    renderColumnHeader?: (column: KanbanColumnState<Item>) => React.ReactNode
+    /** What a column without cards shows, over its add button. */
+    renderEmptyColumn?: (column: KanbanColumnState<Item>) => React.ReactNode
   }
 
+// MARK: The column around a part
+
+type KanbanColumnState<Item> = {
+  board: KanbanController<Item>
+  column: KanbanColumnDefinition
+  laneId: string | null
+  /** The cards shown. */
+  items: readonly Item[]
+  /** Every card it holds, on the board or not. */
+  count: number
+  /** Whether a search or a filter leaves some out. */
+  isFiltered: boolean
+  /** Until the first page lands, the column can't know how many it holds. */
+  isCounting: boolean
+  /** Whether there are more cards than `count` says. */
+  isPartial: boolean
+  /** Why a card held over it can't land, or where it would. */
+  hint: string | null
+  isBlocked: boolean
+  /** What its title is known by. */
+  headingId: string
+  /** Which of its fields is open in the header. */
+  editing: { field: "name" | "limit"; isFromMenu: boolean } | null
+  setEditing: (editing: KanbanColumnState<Item>["editing"]) => void
+  addLabel: string
+  /** Starts a card here; none when the column takes none. */
+  add?: (end: "start" | "end") => void
+  /** Whether the header has an add button, as `hasHeaderAdd` asks. */
+  hasHeaderAdd: boolean
+  isLoading: boolean
+  /** The app's items in its menu. */
+  actions: readonly ControlMenuItem[]
+}
+
+// A context can't know the cards of the board in it: each reader names its own.
+const KanbanColumnContext = React.createContext<unknown>(null)
+
+/** The column around a part of it, or around a component of yours. */
+function useKanbanColumn<Item = unknown>(): KanbanColumnState<Item> {
+  const column = React.use(KanbanColumnContext)
+  if (!column) throw new Error("A column's part must be inside <KanbanColumn>.")
+  // Only `KanbanColumn` writes it, with a column.
+  return column as KanbanColumnState<Item>
+}
+
 function KanbanColumn<Item>({
-  board,
+  board: ownBoard,
   column,
   items,
   laneId = null,
@@ -83,21 +137,29 @@ function KanbanColumn<Item>({
   onComposingChange,
   onAddCard,
   getColumnActions,
-  addLabel = "New card",
+  addLabel: ownAddLabel,
   hasHeaderAdd = false,
   paging = "scroll",
+  renderColumnHeader,
+  renderEmptyColumn,
   onMenu,
   onOpenCard,
   getHref,
   getCover,
   renderCard,
+  renderCardParts,
   openId,
   children,
   className,
   style,
   ...props
 }: KanbanColumnProps<Item>) {
+  const board = useKanbanPart("KanbanColumn", ownBoard)
+  const { labels } = board
+  const addLabel = ownAddLabel ?? labels.newCard
   const heading = React.useId()
+  const [editing, setEditing] =
+    React.useState<KanbanColumnState<Item>["editing"]>(null)
   const collapsed = board.view.collapsedColumns?.includes(column.id)
   const count =
     laneId === null && !board.lanes?.length
@@ -112,26 +174,47 @@ function KanbanColumn<Item>({
       ? drag.target
       : null
   const isSource = drag?.columnId === column.id && drag.laneId === laneId
-  const isSorted = !!board.view.sort?.length
-  const isFiltered = !!(board.view.search?.trim() || board.view.filters)
+  const dragged = drag ? board.byId.get(drag.id) : undefined
+  // A sorted board opens no slot, unless the app lets its cards be reordered.
+  const isSorted =
+    !!board.view.sort?.length &&
+    !(
+      target &&
+      drag &&
+      dragged !== undefined &&
+      board.canRunCommand("move", {
+        item: dragged,
+        column: board.groups.find((entry) => entry.column.id === drag.columnId)
+          ?.column,
+        laneId: drag.laneId,
+        index: drag.index,
+        source: "drag",
+      })
+    )
+  const { isFiltered } = board
   // Until the first page lands, the column can't know how many it holds.
   const isCounting =
     !!isLoading && items.length === 0 && page?.total === undefined
-  const isAddable = !column.isLocked && (onAddCard ? true : board.canCreate)
+  // Where a new card is written: the app's own way, or the composer.
+  const startAdding = (end: "start" | "end") =>
+    onAddCard
+      ? () => onAddCard(column.id, laneId)
+      : board.canCreate && onComposingChange
+        ? () => onComposingChange(end)
+        : undefined
+  const getAdding = (end: "start" | "end") => ({
+    column,
+    laneId,
+    end,
+    startAdding: startAdding(end),
+  })
+  const adding = board.getCommand("add-card", getAdding("end"))
+  const isAddable = adding?.canRun ?? false
   const canAdd = isAddable && !isLoading
-  function add(end: "start" | "end") {
-    if (onAddCard) onAddCard(column.id, laneId)
-    else onComposingChange?.(end)
+  const add = (end: "start" | "end") => {
+    board.runCommand("add-card", { ...getAdding(end), source: "button" })
   }
-  function setCollapsed(next: boolean) {
-    const previous = board.view.collapsedColumns ?? []
-    board.setView({
-      ...board.view,
-      collapsedColumns: next
-        ? [...previous, column.id]
-        : previous.filter((id) => id !== column.id),
-    })
-  }
+  const collapse = { column, value: false, source: "button" as const }
   const shared = {
     "data-slot": "kanban-column",
     "data-kanban-column": column.id,
@@ -148,6 +231,38 @@ function KanbanColumn<Item>({
     },
   }
 
+  const state: KanbanColumnState<Item> = {
+    board,
+    column,
+    laneId,
+    items,
+    count,
+    isFiltered,
+    isCounting,
+    isPartial:
+      page !== undefined &&
+      page.total === undefined &&
+      page.nextCursor !== null,
+    hint:
+      target?.blocked ??
+      (target && isSorted
+        ? labels.sortedBy(
+            board.properties.find(
+              ({ id }) => id === board.view.sort?.[0]?.propertyId
+            )?.name
+          )
+        : null),
+    isBlocked: !!target?.blocked,
+    headingId: heading,
+    editing,
+    setEditing,
+    addLabel,
+    add: isAddable ? add : undefined,
+    hasHeaderAdd,
+    isLoading: !!isLoading,
+    actions: getColumnActions?.(column) ?? [],
+  }
+
   if (collapsed)
     return (
       <section
@@ -160,15 +275,18 @@ function KanbanColumn<Item>({
         <button
           type="button"
           aria-expanded={false}
-          aria-label={`Expand ${column.name}`}
+          aria-label={labels.expandColumn(column.name)}
+          disabled={!board.canRunCommand("collapse-column", collapse)}
           className="cn-kanban-rail flex flex-1 flex-col items-center"
-          onClick={() => setCollapsed(false)}
+          onClick={() => board.runCommand("collapse-column", collapse)}
         >
           <PropertyMark mark={column} />
           {isCounting ? (
             <Skeleton className="cn-kanban-count-skeleton" />
           ) : (
-            <span className="cn-kanban-column-count tabular-nums">{count}</span>
+            <span className="cn-kanban-column-count tabular-nums">
+              {board.formatCount(count)}
+            </span>
           )}
           <span id={heading} className="cn-kanban-rail-name truncate">
             {column.name}
@@ -187,249 +305,151 @@ function KanbanColumn<Item>({
         className
       )}
     >
-      <KanbanColumnHeader
-        id={heading}
-        board={board}
-        column={column}
-        count={count}
-        isCounting={isCounting}
-        shown={isFiltered ? items.length : null}
-        isPartial={
-          page !== undefined &&
-          page.total === undefined &&
-          page.nextCursor !== null
-        }
-        hint={
-          target?.blocked ??
-          (target && isSorted
-            ? `Sorted by ${board.properties.find(({ id }) => id === board.view.sort?.[0]?.propertyId)?.name ?? "a property"}`
-            : null)
-        }
-        isBlocked={!!target?.blocked}
-        addLabel={addLabel}
-        onAdd={hasHeaderAdd && isAddable ? () => add("start") : undefined}
-        isAddDisabled={!canAdd}
-        onCollapse={() => setCollapsed(true)}
-        actions={getColumnActions?.(column) ?? []}
-      />
-      <KanbanColumnBody
-        board={board}
-        column={column}
-        items={items}
-        isLoading={!!isLoading}
-        isAdding={composing ?? null}
-        onCreate={(title, end) => board.create(title, column.id, laneId, end)}
-        onComposingClose={() => onComposingChange?.(null)}
-        drag={drag}
-        isSource={isSource}
-        target={isSorted || target?.blocked ? null : target}
-        addLabel={addLabel}
-        onAdd={canAdd ? () => add("end") : undefined}
-        paging={paging}
-        tabStopId={tabStopId}
-        onMenu={onMenu}
-        onOpenCard={onOpenCard}
-        getHref={getHref}
-        getCover={getCover}
-        renderCard={renderCard}
-        openId={openId}
-      >
-        {children}
-      </KanbanColumnBody>
+      <KanbanColumnContext value={state}>
+        {renderColumnHeader ? (
+          renderColumnHeader(state)
+        ) : (
+          <KanbanColumnHeader />
+        )}
+        <KanbanColumnBody
+          board={board}
+          column={column}
+          items={items}
+          isLoading={!!isLoading}
+          isAdding={composing ?? null}
+          onCreate={(title, end) => {
+            board.runCommand("add-card", {
+              ...getAdding(end),
+              value: title,
+              source: "key",
+            })
+          }}
+          onComposingClose={() => onComposingChange?.(null)}
+          drag={drag}
+          isSource={isSource}
+          target={isSorted || target?.blocked ? null : target}
+          addLabel={addLabel}
+          onAdd={canAdd ? () => add("end") : undefined}
+          paging={paging}
+          renderEmptyColumn={
+            renderEmptyColumn && (() => renderEmptyColumn(state))
+          }
+          tabStopId={tabStopId}
+          onMenu={onMenu}
+          onOpenCard={onOpenCard}
+          getHref={getHref}
+          getCover={getCover}
+          renderCard={renderCard}
+          renderCardParts={renderCardParts}
+          openId={openId}
+        >
+          {children}
+        </KanbanColumnBody>
+      </KanbanColumnContext>
     </section>
   )
 }
 
-function KanbanColumnHeader<Item>({
-  id,
-  board,
-  column,
-  count,
-  isCounting,
-  shown,
-  isPartial,
-  hint,
-  isBlocked,
-  addLabel,
-  onAdd,
-  isAddDisabled,
-  onCollapse,
-  actions,
-}: {
-  id: string
-  board: KanbanController<Item>
-  column: KanbanColumnDefinition
-  count: number
-  isCounting: boolean
-  /** How many pass the filters, when any are on. */
-  shown: number | null
-  isPartial: boolean
-  hint: string | null
-  isBlocked: boolean
-  addLabel: string
-  onAdd?: () => void
-  /** While a page loads: the button stays, so the menu beside it doesn't move. */
-  isAddDisabled: boolean
-  onCollapse: () => void
-  actions: readonly ControlMenuItem[]
-}) {
-  const [editing, setEditing] = React.useState<{
-    field: "name" | "limit"
-    /** A menu hands focus back as it closes, so its field waits for that. */
-    isFromMenu: boolean
-  } | null>(null)
-  const Heading = board.lanes?.length ? "h3" : "h2"
-  const limit = getKanbanLimitState(column, count)
-  const onColumnsChange = board.onColumnsChange
-  const index = board.columns.findIndex((entry) => entry.id === column.id)
-  const isOwn = index >= 0
-  const canManage = !!onColumnsChange && isOwn
-  function change(next: KanbanColumnDefinition) {
-    onColumnsChange?.(
-      board.columns.map((entry) => (entry.id === column.id ? next : entry))
-    )
-  }
-  function moveTo(to: number) {
-    const columns = [...board.columns]
-    const [entry] = columns.splice(index, 1)
-    if (!entry) return
-    columns.splice(to, 0, entry)
-    onColumnsChange?.(columns)
-  }
-  const manage: ControlMenuItem[] = canManage
-    ? [
-        {
-          id: "rename",
-          label: "Rename",
-          icon: (
-            <IconPlaceholder
-              lucide="PencilIcon"
-              tabler="IconPencil"
-              hugeicons="EditIcon"
-              phosphor="PencilIcon"
-              remixicon="RiPencilLine"
-            />
-          ),
-          onSelect: () => setEditing({ field: "name", isFromMenu: true }),
-        },
-        {
-          type: "submenu",
-          id: "color",
-          label: "Color",
-          icon: (
-            <IconPlaceholder
-              lucide="PaletteIcon"
-              tabler="IconPalette"
-              hugeicons="PaintBoardIcon"
-              phosphor="PaletteIcon"
-              remixicon="RiPaletteLine"
-            />
-          ),
-          groups: [
-            {
-              id: "color",
-              items: Object.keys(PALETTE_COLORS).map((name) => ({
-                type: "check" as const,
-                id: name,
-                label: name.charAt(0).toUpperCase() + name.slice(1),
-                icon: <PropertyMark mark={{ color: name }} />,
-                isChecked: column.color === name,
-                onSelect: () => change({ ...column, color: name }),
-              })),
-            },
-          ],
-        },
-        {
-          id: "limit",
-          label: column.limit === undefined ? "Set a limit" : "Change limit",
-          icon: (
-            <IconPlaceholder
-              lucide="CircleAlertIcon"
-              tabler="IconExclamationCircle"
-              hugeicons="AlertCircleIcon"
-              phosphor="WarningCircleIcon"
-              remixicon="RiErrorWarningLine"
-            />
-          ),
-          onSelect: () => setEditing({ field: "limit", isFromMenu: true }),
-        },
-        {
-          id: "left",
-          label: "Move left",
-          icon: (
-            <IconPlaceholder
-              lucide="ArrowLeftIcon"
-              tabler="IconArrowLeft"
-              hugeicons="ArrowLeft02Icon"
-              phosphor="ArrowLeftIcon"
-              remixicon="RiArrowLeftLine"
-            />
-          ),
-          isDisabled: index === 0,
-          onSelect: () => moveTo(index - 1),
-        },
-        {
-          id: "right",
-          label: "Move right",
-          icon: (
-            <IconPlaceholder
-              lucide="ArrowRightIcon"
-              tabler="IconArrowForward"
-              hugeicons="ArrowRightIcon"
-              phosphor="ShareFatIcon"
-              remixicon="RiShareForwardLine"
-            />
-          ),
-          isDisabled: index === board.columns.length - 1,
-          onSelect: () => moveTo(index + 1),
-        },
-      ]
-    : []
-  const isEmpty = !board.isPaged && count === 0
-
+/** A column's first line: what it is, how much is in it, and what to do. */
+function KanbanColumnHeader({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"header">) {
+  const { column } = useKanbanColumn()
   return (
     <header
       data-slot="kanban-column-header"
-      className="cn-kanban-column-header flex items-center"
+      className={cn("cn-kanban-column-header flex items-center", className)}
+      {...props}
     >
-      <PropertyMark mark={column} />
-      {editing?.field === "name" ? (
-        <KanbanHeaderField
-          isFromMenu={editing.isFromMenu}
-          label={`Name of ${column.name}`}
-          initial={column.name}
-          onClose={() => setEditing(null)}
-          onCommit={(text) => {
-            const next = renameKanbanColumn(board.columns, column.id, text)
-            if (next) onColumnsChange?.(next)
-          }}
-        />
-      ) : (
-        <Heading
-          id={id}
-          data-editable={canManage || undefined}
-          className="cn-kanban-column-title min-w-0 truncate"
-          onDoubleClick={
-            canManage
-              ? () => setEditing({ field: "name", isFromMenu: false })
-              : undefined
-          }
-        >
-          {column.name}
-        </Heading>
+      {children ?? (
+        <>
+          <PropertyMark mark={column} />
+          <KanbanColumnTitle />
+          <KanbanColumnCount />
+          <KanbanColumnHint />
+          <KanbanColumnActions />
+        </>
       )}
+    </header>
+  )
+}
+
+/** The column's name, and the field it becomes. `children` change the text. */
+function KanbanColumnTitle({
+  className,
+  children,
+}: React.ComponentProps<"h2">) {
+  const { board, column, headingId, editing, setEditing } = useKanbanColumn()
+  const Heading = board.lanes?.length ? "h3" : "h2"
+  if (editing?.field === "name")
+    return (
+      <KanbanHeaderField
+        isFromMenu={editing.isFromMenu}
+        label={board.labels.nameOf(column.name)}
+        initial={column.name}
+        onClose={() => setEditing(null)}
+        onCommit={(value) => {
+          board.runCommand("rename-column", { column, value, source: "key" })
+        }}
+      />
+    )
+  const rename = {
+    column,
+    source: "pointer" as const,
+    startEditing: () => setEditing({ field: "name", isFromMenu: false }),
+  }
+  const canRename = board.canRunCommand("rename-column", rename)
+  return (
+    <Heading
+      id={headingId}
+      data-editable={canRename || undefined}
+      className={cn("cn-kanban-column-title min-w-0 truncate", className)}
+      onDoubleClick={
+        canRename
+          ? () => {
+              board.runCommand("rename-column", rename)
+            }
+          : undefined
+      }
+    >
+      {children ?? column.name}
+    </Heading>
+  )
+}
+
+/** How many cards the column holds, its limit, and whether it's locked. */
+function KanbanColumnCount() {
+  const {
+    board,
+    column,
+    items,
+    count,
+    isFiltered,
+    isCounting,
+    isPartial,
+    editing,
+    setEditing,
+  } = useKanbanColumn()
+  const { labels, formatCount } = board
+  const limit = getKanbanLimitState(column, count)
+  const limitText =
+    column.limit === undefined ? undefined : formatCount(column.limit)
+  return (
+    <>
       {editing?.field === "limit" ? (
         <KanbanHeaderField
           isNumeric
           isFromMenu={editing.isFromMenu}
-          label={`Card limit for ${column.name}`}
-          placeholder="No limit"
+          label={labels.limitOf(column.name)}
+          placeholder={labels.noLimit}
           initial={column.limit === undefined ? "" : String(column.limit)}
           onClose={() => setEditing(null)}
           onCommit={(text) => {
-            const next = text === "" ? undefined : Number(text)
-            if (next === undefined || (Number.isInteger(next) && next >= 0))
-              change({ ...column, limit: next })
+            const value = text === "" ? null : Number(text)
+            if (value === null || (Number.isInteger(value) && value >= 0))
+              board.runCommand("limit-column", { column, value, source: "key" })
           }}
         />
       ) : (
@@ -449,22 +469,24 @@ function KanbanColumnHeader<Item>({
           )}
           {isCounting ? (
             <Skeleton className="cn-kanban-count-skeleton" />
-          ) : shown === null ? (
-            `${countFormat.format(count)}${isPartial ? "+" : ""}${column.limit === undefined ? "" : `/${column.limit}`}`
+          ) : isFiltered && !board.isManual ? (
+            labels.shownOf(formatCount(items.length), formatCount(count))
           ) : (
-            `${countFormat.format(shown)} of ${countFormat.format(count)}`
+            labels.cardCount(
+              `${formatCount(count)}${isPartial ? "+" : ""}`,
+              limitText
+            )
           )}
           <span className="sr-only">
-            {column.limit === undefined
-              ? " cards"
-              : limit === "over"
-                ? ` cards, over the limit of ${column.limit}`
-                : ` cards, limit ${column.limit}`}
+            {labels.countHint(limitText, limit === "over")}
           </span>
         </span>
       )}
       {column.isLocked && (
-        <span title="Locked" className="cn-kanban-column-lock inline-flex">
+        <span
+          title={labels.locked}
+          className="cn-kanban-column-lock inline-flex"
+        >
           <IconPlaceholder
             lucide="LockIcon"
             tabler="IconLock"
@@ -472,96 +494,89 @@ function KanbanColumnHeader<Item>({
             phosphor="LockIcon"
             remixicon="RiLockLine"
           />
-          <span className="sr-only">Locked</span>
+          <span className="sr-only">{labels.locked}</span>
         </span>
       )}
-      {/* The name's field takes the hint's room. */}
-      {editing?.field !== "name" && (
-        <span
-          data-slot="kanban-column-hint"
-          data-blocked={isBlocked || undefined}
-          className="cn-kanban-column-hint peer/kanban-hint min-w-0 flex-1 truncate text-end"
-        >
-          {hint}
-        </span>
+    </>
+  )
+}
+
+/** What happens to a card held over the column. It also takes the free room. */
+function KanbanColumnHint() {
+  const { editing, hint, isBlocked } = useKanbanColumn()
+  // The name's field takes the hint's room.
+  if (editing?.field === "name") return null
+  return (
+    <span
+      data-slot="kanban-column-hint"
+      data-blocked={isBlocked || undefined}
+      className="cn-kanban-column-hint peer/kanban-hint min-w-0 flex-1 truncate text-end"
+    >
+      {hint}
+    </span>
+  )
+}
+
+/** The column's menu, its add button, and what you put before them. */
+function KanbanColumnActions({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const {
+    board,
+    column,
+    laneId,
+    actions,
+    add,
+    addLabel,
+    hasHeaderAdd,
+    isLoading,
+    setEditing,
+  } = useKanbanColumn()
+  const { labels } = board
+  const startEditing = (field: "name" | "limit") => () =>
+    setEditing({ field, isFromMenu: true })
+  // The name and the limit are typed in different places of the header.
+  const groups = getKanbanCommandGroups(board, "column-menu", {
+    column,
+    laneId,
+    startEditing: startEditing("name"),
+  }).map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.id === "limit-column" && item.type !== "submenu"
+        ? {
+            ...item,
+            onSelect: () => {
+              board.runCommand("limit-column", {
+                column,
+                laneId,
+                startEditing: startEditing("limit"),
+                source: "menu",
+                surface: "column-menu",
+              })
+            },
+          }
+        : item
+    ),
+  }))
+  const menu = [{ id: "app", items: actions }, ...groups]
+  return (
+    <div
+      className={cn(
+        "cn-kanban-column-actions flex shrink-0 items-center",
+        className
       )}
-      <div className="cn-kanban-column-actions flex shrink-0 items-center">
+      {...props}
+    >
+      {children}
+      {menu.some(({ items }) => items.length > 0) && (
         <ControlMenu
-          label={`${column.name} options`}
+          label={labels.columnOptions(column.name)}
           align="end"
           className="cn-kanban-column-more"
-          groups={[
-            { id: "app", items: actions },
-            { id: "manage", items: manage },
-            {
-              id: "view",
-              items: [
-                {
-                  id: "collapse",
-                  label: "Collapse",
-                  icon: (
-                    <IconPlaceholder
-                      lucide="MinusIcon"
-                      tabler="IconMinus"
-                      hugeicons="MinusSignIcon"
-                      phosphor="MinusIcon"
-                      remixicon="RiSubtractLine"
-                    />
-                  ),
-                  onSelect: onCollapse,
-                },
-                {
-                  id: "hide",
-                  label: "Hide from view",
-                  icon: (
-                    <IconPlaceholder
-                      lucide="EyeOffIcon"
-                      tabler="IconEyeClosed"
-                      hugeicons="ViewOffIcon"
-                      phosphor="EyeSlashIcon"
-                      remixicon="RiEyeOffLine"
-                    />
-                  ),
-                  onSelect: () =>
-                    board.setView({
-                      ...board.view,
-                      hiddenColumns: [
-                        ...(board.view.hiddenColumns ?? []),
-                        column.id,
-                      ],
-                    }),
-                },
-              ],
-            },
-            {
-              id: "danger",
-              items: canManage
-                ? [
-                    {
-                      id: "delete",
-                      label: isEmpty ? "Delete column" : "Delete when empty",
-                      icon: (
-                        <IconPlaceholder
-                          lucide="Trash2Icon"
-                          tabler="IconTrash"
-                          hugeicons="Delete02Icon"
-                          phosphor="TrashIcon"
-                          remixicon="RiDeleteBinLine"
-                        />
-                      ),
-                      variant: "destructive",
-                      isDisabled: !isEmpty,
-                      onSelect: () =>
-                        onColumnsChange?.(
-                          board.columns.filter(
-                            (entry) => entry.id !== column.id
-                          )
-                        ),
-                    },
-                  ]
-                : [],
-            },
-          ]}
+          groups={menu}
         >
           <IconPlaceholder
             lucide="EllipsisIcon"
@@ -571,27 +586,28 @@ function KanbanColumnHeader<Item>({
             remixicon="RiMoreLine"
           />
         </ControlMenu>
-        {onAdd && (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={`${addLabel} in ${column.name}`}
-            disabled={isAddDisabled}
-            focusableWhenDisabled
-            className="cn-kanban-column-more"
-            onClick={onAdd}
-          >
-            <IconPlaceholder
-              lucide="PlusIcon"
-              tabler="IconPlus"
-              hugeicons="PlusSignIcon"
-              phosphor="PlusIcon"
-              remixicon="RiAddLine"
-            />
-          </Button>
-        )}
-      </div>
-    </header>
+      )}
+      {/* While a page loads the button stays, so the menu beside it doesn't move. */}
+      {hasHeaderAdd && add && (
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={labels.addIn(addLabel, column.name)}
+          disabled={isLoading}
+          focusableWhenDisabled
+          className="cn-kanban-column-more"
+          onClick={() => add("start")}
+        >
+          <IconPlaceholder
+            lucide="PlusIcon"
+            tabler="IconPlus"
+            hugeicons="PlusSignIcon"
+            phosphor="PlusIcon"
+            remixicon="RiAddLine"
+          />
+        </Button>
+      )}
+    </div>
   )
 }
 
@@ -670,6 +686,7 @@ type KanbanColumnBodyProps<Item> = KanbanCardRenderers<Item> &
     board: KanbanController<Item>
     column: KanbanColumnDefinition
     items: readonly Item[]
+    renderEmptyColumn?: () => React.ReactNode
     isLoading: boolean
     isAdding: "start" | "end" | null
     onCreate: (title: string, end: "start" | "end") => void
@@ -698,6 +715,7 @@ function KanbanColumnBody<Item>({
   addLabel,
   onAdd,
   paging,
+  renderEmptyColumn,
   tabStopId,
   children,
   onMenu,
@@ -715,16 +733,16 @@ function KanbanColumnBody<Item>({
   const isPagedByButton = paging === "button"
   const isLoadingMore = isLoading && items.length > 0
   const isVirtual = items.length > VIRTUAL_FROM
-  const { getId } = board
+  const { getId, getCardKey, labels } = board
   const keepMounted = [drag?.id, tabStopId, renderers.openId].flatMap((id) =>
     id ? items.findIndex((item) => getId(item) === id) : []
   )
   const getItemKey = React.useCallback(
     (index: number) => {
       const item = items[index]
-      return item === undefined ? index : getId(item)
+      return item === undefined ? index : getCardKey(getId(item))
     },
-    [items, getId]
+    [items, getCardKey, getId]
   )
   // Cards are placed at their measured or most common height before they are
   // drawn, so a new page or a fast scroll doesn't open gaps that then close.
@@ -795,7 +813,7 @@ function KanbanColumnBody<Item>({
   // Cards slide only while one is held. On a drop the list already has the
   // card in place, so the slide ends in the same frame, with nothing to play.
   const isSliding = isDragging || drag?.phase === "cancelling"
-  const isFiltered = !!(board.view.search || board.view.filters)
+  const { isFiltered } = board
   const canAdd = !!onAdd && !hasMore
   // An empty column offers the add row in place of a message, where the first
   // card would sit.
@@ -810,7 +828,7 @@ function KanbanColumnBody<Item>({
     const id = getId(item)
     return (
       <KanbanCard
-        key={id}
+        key={getCardKey(id)}
         {...renderers}
         board={board}
         item={item}
@@ -829,7 +847,16 @@ function KanbanColumnBody<Item>({
             : 0
         }
         onMenu={onMenu}
-        onSelectRange={(to) => board.extendSelection(to, items.map(getId))}
+        onSelectRange={(to) => {
+          const range = items.map(getId)
+          const picked = new Set(board.getSelectionRange(to, range))
+          board.runCommand("select", {
+            item,
+            items: items.filter((entry) => picked.has(getId(entry))),
+            range,
+            source: "pointer",
+          })
+        }}
         data-index={index}
         data-virtual={position !== undefined || undefined}
         style={
@@ -860,15 +887,16 @@ function KanbanColumnBody<Item>({
         <>
           {isAdding === "start" && (
             <KanbanComposer
-              label={`${addLabel} in ${column.name}`}
+              label={labels.addIn(addLabel, column.name)}
+              placeholder={labels.cardTitle}
+              hint={labels.composerHint}
               onCreate={(title) => onCreate(title, "start")}
               onClose={onComposingClose}
             />
           )}
           <ul
             ref={list}
-
-            aria-label={`Cards in ${column.name}`}
+            aria-label={labels.cardsIn(column.name)}
             data-slot="kanban-card-list"
             data-sliding={isSliding || undefined}
             className="cn-kanban-card-list relative flex list-none flex-col"
@@ -894,16 +922,15 @@ function KanbanColumnBody<Item>({
               />
             )}
           </ul>
-          <KanbanColumnState
+          <KanbanColumnStatus
             board={board}
             column={column}
             isEmpty={items.length === 0}
             isLoading={isLoading}
             hasButton={isPagedByButton}
-            isFiltered={isFiltered}
             error={page?.error}
             hasRoom={!!target}
-            isAddShown={isAdding === "end" || canAdd}
+            renderEmpty={renderEmptyColumn}
           />
           {hasMore && !isPagedByButton && (
             <KanbanMoreSentinel
@@ -918,12 +945,14 @@ function KanbanColumnBody<Item>({
               className="cn-kanban-add w-full"
               onClick={() => board.loadMore(column.id)}
             >
-              Load more
+              {labels.loadMore}
             </Button>
           )}
           {isAdding === "end" ? (
             <KanbanComposer
-              label={`${addLabel} in ${column.name}`}
+              label={labels.addIn(addLabel, column.name)}
+              placeholder={labels.cardTitle}
+              hint={labels.composerHint}
               onCreate={(title) => onCreate(title, "end")}
               onClose={onComposingClose}
             />
@@ -1005,16 +1034,15 @@ function KanbanCardSkeleton({ isShort = false }: { isShort?: boolean }) {
   )
 }
 
-function KanbanColumnState<Item>({
+function KanbanColumnStatus<Item>({
   board,
   column,
   isEmpty,
   isLoading,
   hasButton,
-  isFiltered,
   error,
   hasRoom,
-  isAddShown,
+  renderEmpty,
 }: {
   board: KanbanController<Item>
   column: KanbanColumnDefinition
@@ -1022,15 +1050,15 @@ function KanbanColumnState<Item>({
   isLoading: boolean
   /** "Load more" shows the wait for the next page itself. */
   hasButton: boolean
-  isFiltered: boolean
   error: unknown
   hasRoom: boolean
-  isAddShown: boolean
+  renderEmpty?: () => React.ReactNode
 }) {
+  const { labels } = board
   if (isLoading && hasButton && !isEmpty)
     return (
       <span role="status" className="sr-only">
-        Loading more cards…
+        {labels.loadingMore}
       </span>
     )
   if (isLoading)
@@ -1042,7 +1070,7 @@ function KanbanColumnState<Item>({
         className="cn-kanban-loading flex flex-col"
       >
         <span className="sr-only">
-          {isEmpty ? "Loading cards…" : "Loading more cards…"}
+          {isEmpty ? labels.loading : labels.loadingMore}
         </span>
         <KanbanCardSkeleton />
         <KanbanCardSkeleton isShort />
@@ -1063,24 +1091,53 @@ function KanbanColumnState<Item>({
           remixicon="RiErrorWarningLine"
         />
         <p role="alert">
-          {isEmpty ? "Couldn’t load cards." : "Couldn’t load more cards."}
+          {isEmpty ? labels.loadFailed : labels.loadMoreFailed}
         </p>
         <Button
           size="sm"
           variant="outline"
           onClick={() => board.retry(column.id)}
         >
-          Try again
+          {labels.tryAgain}
         </Button>
       </div>
     )
   if (!isEmpty || hasRoom) return null
-  if (!isFiltered && isAddShown) return null
+  return renderEmpty ? renderEmpty() : <KanbanColumnEmpty />
+}
+
+/**
+ * What a column without cards says: nothing over its add button, unless a
+ * filter leaves its cards out. `children` say something else, always.
+ */
+function KanbanColumnEmpty({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"p">) {
+  const { board, isFiltered, add } = useKanbanColumn()
+  const { labels } = board
+  if (children === undefined && !isFiltered && add) return null
   return (
-    <p data-slot="kanban-column-empty" className="cn-kanban-column-message">
-      {isFiltered ? "No matching cards" : "No cards yet"}
+    <p
+      data-slot="kanban-column-empty"
+      className={cn("cn-kanban-column-message", className)}
+      {...props}
+    >
+      {children ?? (isFiltered ? labels.noMatches : labels.empty)}
     </p>
   )
 }
 
-export { KanbanColumn, type KanbanColumnProps }
+export {
+  KanbanColumn,
+  KanbanColumnActions,
+  KanbanColumnCount,
+  KanbanColumnEmpty,
+  KanbanColumnHeader,
+  KanbanColumnHint,
+  KanbanColumnTitle,
+  useKanbanColumn,
+  type KanbanColumnProps,
+  type KanbanColumnState,
+}

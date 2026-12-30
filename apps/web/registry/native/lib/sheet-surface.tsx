@@ -26,6 +26,7 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import { useSurfaceFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import {
   type DrawerOverlay,
   getClosedOffset,
@@ -38,7 +39,6 @@ import {
   type SheetSide,
   shouldDismissSheet,
 } from "@/registry/native/lib/sheet-model"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 
 // A finger travels this far along the sheet's axis before the swipe starts, or
 // across it before the swipe gives way to whatever is underneath.
@@ -55,6 +55,9 @@ type SheetSurfaceContextValue = {
 
 const SheetSurfaceContext =
   React.createContext<SheetSurfaceContextValue | null>(null)
+
+/** Whether a sheet or a drawer is what's behind, so a card can drop its own. */
+const useIsInSheet = () => React.use(SheetSurfaceContext) !== null
 
 /**
  * The scrim. Its opacity follows the panel, so it fades as the sheet is swiped
@@ -498,7 +501,7 @@ function SheetSurface({
   hostName,
   ...props
 }: SheetSurfaceProps) {
-  const density = useDensity()
+  const scope = usePortalScope()
   const name = React.useId()
   useSurfaceFeedback("panel", open)
   const [isMounted, setIsMounted] = React.useState(open)
@@ -507,7 +510,7 @@ function SheetSurface({
   if (!isMounted) return null
   return (
     <Portal name={name} hostName={hostName}>
-      <DensityScope key={name} density={density}>
+      <PortalScope key={name} {...scope}>
         <SheetPanel
           open={open}
           onExited={handleExited}
@@ -516,9 +519,14 @@ function SheetSurface({
           modal={modal}
           {...props}
         />
-      </DensityScope>
+      </PortalScope>
     </Portal>
   )
 }
 
-export { SheetSurface, SheetSurfaceOverlay, SheetSurfaceScrollView }
+export {
+  SheetSurface,
+  SheetSurfaceOverlay,
+  SheetSurfaceScrollView,
+  useIsInSheet,
+}

@@ -13,6 +13,8 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import {
   isMotionStill,
   subscribeToMotionPolicy,
@@ -491,7 +493,7 @@ function TimeWheel({
   step = 1,
   minTime,
   maxTime,
-  label = "Time",
+  label,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "defaultValue"> & {
@@ -506,6 +508,7 @@ function TimeWheel({
   maxTime?: string
   label?: string
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   const [now] = React.useState(() => getTimeOfDay(new Date()))
   const parts = splitTime(value ?? now)
   const { hour, meridiem } = toHour12(parts.hours)
@@ -559,7 +562,7 @@ function TimeWheel({
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={label ?? labels.time}
       data-slot="time-wheel"
       className={cn("cn-time-wheel relative flex justify-center", className)}
       {...props}
@@ -570,7 +573,7 @@ function TimeWheel({
         className="cn-time-wheel-band pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2"
       />
       <TimeWheelColumn
-        label="Hours"
+        label={labels.hours}
         items={hourItems}
         value={hourCycle === 12 ? hour : parts.hours}
         onValueChange={(next) =>
@@ -583,14 +586,14 @@ function TimeWheel({
         }
       />
       <TimeWheelColumn
-        label="Minutes"
+        label={labels.minutes}
         items={minuteItems}
         value={parts.minutes}
         onValueChange={(minutes) => change({ minutes })}
       />
       {hasSeconds && (
         <TimeWheelColumn
-          label="Seconds"
+          label={labels.seconds}
           items={secondItems}
           value={parts.seconds}
           onValueChange={(seconds) => change({ seconds })}
@@ -598,7 +601,7 @@ function TimeWheel({
       )}
       {hourCycle === 12 && (
         <TimeWheelColumn
-          label="AM or PM"
+          label={labels.meridiem}
           items={meridiemItems}
           value={meridiem === "AM" ? 0 : 1}
           isLooping={false}

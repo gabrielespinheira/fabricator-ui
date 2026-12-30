@@ -33,7 +33,7 @@ export function getPillContour(width: number, height: number, round = 1) {
 /** Bends an outline round a circle without thinning it. Positive arches up, like a smiling eye. */
 export function bendContour(points: number[], degrees: number, width: number) {
   const bend = (degrees * RAD) / width
-  const bent = points.map((value, index) => {
+  const bent = points.map((_, index) => {
     const angle = points[index - (index % 2)]! * bend
     const y = points[index - (index % 2) + 1]!
     return index % 2 === 0

@@ -3,6 +3,7 @@
 // demos from apps/web/examples/native, and the App Shell model and theme from
 // the registry's source. Everything else resolves from this app's own
 // node_modules: React Native pins its own React.
+const fs = require("node:fs")
 const path = require("node:path")
 const { getDefaultConfig } = require("expo/metro-config")
 const { withUniwindConfig } = require("uniwind/metro")
@@ -29,6 +30,24 @@ require("../scripts/registry-watch-client.cjs").startRegistryWatch(
   { watch: true }
 )
 
+// The Code Editor's page loads on its own, and Metro serves such a file only
+// from inside the app: the installed files are the built ones, linked, so a
+// build after the install reaches them.
+const pagePackage = "code-editor-native/dist"
+const installedPage = path.join(
+  __dirname,
+  "node_modules/@fabricator-ui",
+  pagePackage
+)
+fs.rmSync(installedPage, { recursive: true, force: true })
+fs.mkdirSync(installedPage)
+for (const file of ["index.js", "index.d.ts"]) {
+  fs.linkSync(
+    path.join(repo, "packages", pagePackage, file),
+    path.join(installedPage, file)
+  )
+}
+
 const registryAlias = "@/registry/fabricator/"
 const nativeAlias = "@/registry/native/"
 const examplesAlias = "@/examples/native/"
@@ -42,14 +61,13 @@ const SHARED_LIB = new Set([
   "@/lib/icon-explorer",
   "@/lib/release-badges",
   "@/lib/block-gallery",
+  "@/lib/preview-theme",
   "@/lib/shuffle-theme",
 ])
 
-// The screen blocks' logic, shared with the website: the Blocks menu runs each
-// block's own models and sample data (src/blocks). They import each other, and
-// the shared models, through the website's base alias.
+// The shared modules the demo reads from source import each other through the
+// website's base alias.
 const baseAliases = {
-  "@/registry/bases/__base__/blocks/": path.join(registry, "shared/blocks"),
   "@/registry/bases/__base__/lib/": path.join(registry, "shared/lib"),
   "@/registry/bases/__base__/hooks/": path.join(registry, "shared/hooks"),
 }
@@ -59,7 +77,6 @@ const config = getDefaultConfig(__dirname)
 function resolveSource(base, moduleName, alias) {
   const relative = moduleName.slice(alias.length)
   const stem = path.join(base, relative)
-  const fs = require("node:fs")
   const match = [".tsx", ".ts"].find((extension) =>
     fs.existsSync(`${stem}${extension}`)
   )
@@ -94,11 +111,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       filePath: path.join(icons, "dist/esm/themed.js"),
     }
   }
-  if (
-    moduleName === "@fabricator-ui/icons-react-native/brands" ||
-    // A block's sample data names its brands from the website's icons.
-    moduleName === "@fabricator-ui/icons/brands"
-  ) {
+  if (moduleName === "@fabricator-ui/icons-react-native/brands") {
     return {
       type: "sourceFile",
       filePath: path.join(icons, "dist/esm/brands.js"),
@@ -121,6 +134,20 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     return {
       type: "sourceFile",
       filePath: path.join(repo, iconSources[moduleName]),
+    }
+  }
+  // The handwriting of a hand-drawn Canvas, before the theme package is built.
+  const themeFonts = "@fabricator-ui/theme/fonts/"
+  if (moduleName.startsWith(themeFonts)) {
+    return {
+      type: "assetFiles",
+      filePaths: [
+        path.join(
+          registry,
+          "assets/fonts/hand",
+          moduleName.slice(themeFonts.length)
+        ),
+      ],
     }
   }
   if (SHARED_LIB.has(moduleName)) {

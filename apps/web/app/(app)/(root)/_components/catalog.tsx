@@ -379,6 +379,13 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/editor-comment"),
   },
   {
+    slug: "emoji-picker",
+    title: "Emoji Picker",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/emoji-picker-demo"),
+  },
+  {
     slug: "empty",
     title: "Empty",
     height: "lg",
@@ -395,6 +402,13 @@ const SOURCES: CatalogSource[] = [
     title: "File Diff",
     height: "md",
     load: () => import("@/examples/__styles__/base-fabricator/file-diff-demo"),
+  },
+  {
+    slug: "filter-builder",
+    title: "Filter Builder",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/filter-builder-inline"),
   },
   {
     slug: "file-upload",

@@ -2,21 +2,34 @@
 
 // Kanban: cards in columns that people drag, sort and open. The app owns the
 // records and the rules; useKanban owns everything between a gesture and a
-// saved change, and the parts below draw it. Each part takes the controller, so
-// any of them can be replaced without giving up the rest.
+// saved change. `KanbanRoot` holds that and the keyboard, the parts below draw
+// it, and `Kanban` is those parts put together.
 import * as React from "react"
 import { cn } from "cn"
 
 import {
   type KanbanController,
   type KanbanOptions,
+  KanbanProvider,
+  splitKanbanOptions,
   useKanban,
   useKanbanBoardGroups,
+  useKanbanContext,
+  useKanbanPart,
 } from "@/registry/bases/__base__/hooks/use-kanban"
+import {
+  getKanbanCardPlace,
+  type KanbanCommandDetails,
+} from "@/registry/bases/__base__/hooks/use-kanban-commands"
 import { useKanbanKeys } from "@/registry/bases/__base__/hooks/use-kanban-keys"
-import type { KanbanLane } from "@/registry/bases/__base__/lib/kanban-model"
+import { KANBAN_LABELS } from "@/registry/bases/__base__/lib/kanban-labels"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { LocaleProvider, translate } from "@/registry/bases/__base__/lib/locale"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  ControlMenu,
+  type ControlMenuItem,
+} from "@/registry/bases/__base__/ui/control-menu"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { getKanbanCardGroups } from "@/registry/bases/__base__/ui/kanban-actions"
 import {
@@ -27,16 +40,16 @@ import {
   KanbanColumn,
   type KanbanColumnProps,
 } from "@/registry/bases/__base__/ui/kanban-column"
-import { KanbanDrag } from "@/registry/bases/__base__/ui/kanban-drag"
 import {
+  KanbanDrag,
+  type KanbanDropTarget,
+} from "@/registry/bases/__base__/ui/kanban-drag"
+import {
+  KanbanFloats,
   KanbanNotices,
   KanbanSelectionBar,
-  KanbanToolbar,
-} from "@/registry/bases/__base__/ui/kanban-toolbar"
-import {
-  ControlMenu,
-  type ControlMenuItem,
-} from "@/registry/bases/__base__/ui/property-controls"
+} from "@/registry/bases/__base__/ui/kanban-messages"
+import { KanbanToolbar } from "@/registry/bases/__base__/ui/kanban-toolbar"
 import { PropertyMark } from "@/registry/bases/__base__/ui/property-icons"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -44,29 +57,136 @@ type KanbanBoardProps<Item> = React.ComponentProps<"div"> &
   KanbanCardRenderers<Item> &
   Pick<
     KanbanColumnProps<Item>,
-    "onAddCard" | "getColumnActions" | "addLabel" | "hasHeaderAdd" | "paging"
+    | "onAddCard"
+    | "getColumnActions"
+    | "addLabel"
+    | "hasHeaderAdd"
+    | "paging"
+    | "renderColumnHeader"
+    | "renderEmptyColumn"
   > & {
-    board: KanbanController<Item>
+    /** The board around it, by default. */
+    board?: KanbanController<Item>
     /** The app's items in a card's menu. */
     getCardActions?: (item: Item) => readonly ControlMenuItem[]
+    /**
+     * What the columns stand on. `wash` tints the page behind them; `solid`
+     * covers it, no taller than its cards, for a board over a picture.
+     */
+    surface?: "wash" | "solid"
   }
 
+type KanbanFrameProps = {
+  className?: string
+  /** What the board is called, for a screen reader. */
+  label?: string
+  /** `fill` takes the height it is given; columns scroll inside it. */
+  fit?: "content" | "fill"
+  /**
+   * Room kept free at the foot, in pixels or any CSS length, for something of
+   * yours that floats there: the last cards and the messages stay clear of it.
+   */
+  bottomInset?: number | string
+}
+
 type KanbanProps<Item> = KanbanOptions<Item> &
+  KanbanFrameProps &
   Omit<
     KanbanBoardProps<Item>,
     "board" | "children" | keyof React.ComponentProps<"div">
   > & {
-    className?: string
-    label?: string
-    /** `fill` takes the height it is given; columns scroll inside it. */
-    fit?: "content" | "fill"
     children?: (board: KanbanController<Item>) => React.ReactNode
     renderToolbar?: (board: KanbanController<Item>) => React.ReactNode
   }
 
-function Kanban<Item>({
-  label = "Kanban board",
+type KanbanRootProps<Item> = KanbanFrameProps &
+  Omit<React.ComponentProps<"section">, "children"> & {
+    children?: React.ReactNode
+  } & (
+    | (KanbanOptions<Item> & { board?: undefined })
+    /** A board made with `useKanban`, for an app that needs it outside. */
+    | { board: KanbanController<Item> }
+  )
+
+/**
+ * The board without a look: its cards, its commands, its keyboard and its
+ * words, for the parts inside it. It draws none of them by itself.
+ */
+function KanbanRoot<Item>(props: KanbanRootProps<Item>) {
+  if (props.board !== undefined) return <KanbanFrame {...props} />
+  return <KanbanOwnRoot {...props} />
+}
+
+function KanbanOwnRoot<Item>(
+  props: Extract<KanbanRootProps<Item>, { board?: undefined }>
+) {
+  const { options, frame } = splitKanbanOptions<Item>(props)
+  const board = useKanban(options)
+  return <KanbanFrame {...frame} board={board} />
+}
+
+function KanbanFrame<Item>({
+  board,
+  label,
   fit = "content",
+  bottomInset,
+  className,
+  style,
+  children,
+  onKeyDown,
+  ...props
+}: Extract<KanbanRootProps<Item>, { board: KanbanController<Item> }>) {
+  const root = React.useRef<HTMLElement>(null)
+  const { labels } = board
+  // Cards outside a `KanbanBoard`, and the keys no card needs.
+  const handleKeyDown = useKanbanKeys({ board, root })
+  // The words of this board reach every part in it, an app's own included.
+  const words = React.useMemo(
+    () => [translate(KANBAN_LABELS, labels)],
+    [labels]
+  )
+  return (
+    <LocaleProvider locale={board.locale} labels={words}>
+      <KanbanProvider board={board}>
+        <section
+          {...props}
+          ref={root}
+          aria-label={label ?? labels.board}
+          data-slot="kanban"
+          data-fit={fit}
+          className={cn("cn-kanban relative flex min-w-0 flex-col", className)}
+          style={getInsetStyle(bottomInset, style)}
+          onKeyDown={(event) => {
+            onKeyDown?.(event)
+            handleKeyDown(event)
+          }}
+        >
+          {children}
+          <p className="sr-only" role="status" data-slot="kanban-announcer">
+            {board.announcement}
+          </p>
+        </section>
+      </KanbanProvider>
+    </LocaleProvider>
+  )
+}
+
+function getInsetStyle(
+  bottomInset: number | string | undefined,
+  style: React.CSSProperties | undefined
+): React.CSSProperties | undefined {
+  if (bottomInset === undefined) return style
+  const inset: Record<`--${string}`, string> = {
+    "--kanban-bottom-inset":
+      typeof bottomInset === "number" ? `${bottomInset}px` : bottomInset,
+  }
+  return { ...style, ...inset }
+}
+
+function Kanban<Item>({
+  label,
+  fit,
+  bottomInset,
   className,
   children,
   renderToolbar,
@@ -76,62 +196,60 @@ function Kanban<Item>({
   addLabel,
   hasHeaderAdd,
   paging,
+  surface,
+  renderColumnHeader,
+  renderEmptyColumn,
   onOpenCard,
   getHref,
   getCover,
   renderCard,
+  renderCardParts,
   openId,
   ...options
 }: KanbanProps<Item>) {
   const board = useKanban(options)
   return (
-    <section
-      aria-label={label}
-      data-slot="kanban"
-      data-fit={fit}
-      className={cn("cn-kanban relative flex min-w-0 flex-col", className)}
+    <KanbanRoot
+      board={board}
+      label={label}
+      fit={fit}
+      bottomInset={bottomInset}
+      className={className}
     >
       {children ? (
         children(board)
       ) : (
         <>
-          {renderToolbar ? (
-            renderToolbar(board)
-          ) : (
-            <KanbanToolbar board={board} />
-          )}
-          <KanbanBoard
-            board={board}
+          {renderToolbar ? renderToolbar(board) : <KanbanToolbar />}
+          <KanbanBoard<Item>
             onAddCard={onAddCard}
             getColumnActions={getColumnActions}
             getCardActions={getCardActions}
             addLabel={addLabel}
             hasHeaderAdd={hasHeaderAdd}
             paging={paging}
+            surface={surface}
+            renderColumnHeader={renderColumnHeader}
+            renderEmptyColumn={renderEmptyColumn}
             onOpenCard={onOpenCard}
             getHref={getHref}
             getCover={getCover}
             renderCard={renderCard}
+            renderCardParts={renderCardParts}
             openId={openId}
           />
         </>
       )}
-      <p className="sr-only" role="status" data-slot="kanban-announcer">
-        {board.announcement}
-      </p>
-      <div
-        data-slot="kanban-floats"
-        className="cn-kanban-floats pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center"
-      >
-        <KanbanNotices board={board} />
-        <KanbanSelectionBar board={board} />
-      </div>
-    </section>
+      <KanbanFloats>
+        <KanbanNotices />
+        <KanbanSelectionBar />
+      </KanbanFloats>
+    </KanbanRoot>
   )
 }
 
 function KanbanBoard<Item>({
-  board,
+  board: ownBoard,
   className,
   onAddCard,
   getColumnActions,
@@ -139,44 +257,84 @@ function KanbanBoard<Item>({
   addLabel,
   hasHeaderAdd,
   paging,
+  surface = "wash",
+  renderColumnHeader,
+  renderEmptyColumn,
   onOpenCard,
   getHref,
   getCover,
   renderCard,
+  renderCardParts,
   openId,
   children,
+  onKeyDown,
+  onFocus,
+  onContextMenu,
   ...props
 }: KanbanBoardProps<Item>) {
+  const board = useKanbanPart("KanbanBoard", ownBoard)
+  const { labels, composing } = board
   const root = React.useRef<HTMLDivElement>(null)
   const [focusedId, setFocusedId] = React.useState<string | null>(null)
   const [menu, setMenu] = React.useState<{
     id: string
     point: { x: number; y: number }
   } | null>(null)
-  const [composing, setComposing] = React.useState<{
-    columnId: string
-    laneId: string | null
-    end: "start" | "end"
-  } | null>(null)
   const { hidden, visible, laneGroups, hasLanes } = useKanbanBoardGroups(board)
+  const heldId = focusedId === null ? null : board.resolveId(focusedId)
   const tabStopId =
-    focusedId !== null && board.byId.has(focusedId)
-      ? focusedId
+    heldId !== null && board.byId.has(heldId)
+      ? heldId
       : (visible
           .flatMap(({ items }) => items.slice(0, 1))
           .map(board.getId)[0] ?? null)
-  const handleKeyDown = useKanbanKeys({
+  const handleKeyDown = useKanbanKeys<Item>({
     board,
     root,
-    onCompose: (columnId, laneId) => {
-      if (onAddCard) onAddCard(columnId, laneId)
-      else if (board.canCreate) setComposing({ columnId, laneId, end: "end" })
+    getDetails: (details) => {
+      const { item, column, laneId = null } = details
+      return {
+        ...details,
+        ...(item !== undefined && onOpenCard
+          ? { openCard: () => onOpenCard(item) }
+          : undefined),
+        ...(column && onAddCard
+          ? { startAdding: () => onAddCard(column.id, laneId) }
+          : undefined),
+      }
     },
   })
-  const getIds = (id: string) =>
-    board.selectedIds.has(id)
-      ? [id, ...[...board.selectedIds].filter((entry) => entry !== id)]
-      : [id]
+  /** The cards a drag of one takes, that one first. */
+  const getItems = (id: string) => {
+    const others = board.selectedIds.has(id)
+      ? [...board.selectedIds].filter((entry) => entry !== id)
+      : []
+    return [id, ...others].flatMap((entry) => {
+      const item = board.byId.get(entry)
+      return item === undefined ? [] : [item]
+    })
+  }
+  const getDrop = (
+    id: string,
+    target: Omit<KanbanDropTarget, "blocked">
+  ): KanbanCommandDetails<Item> => ({
+    item: board.byId.get(id),
+    items: getItems(id),
+    column: board.groups.find(({ column }) => column.id === target.columnId)
+      ?.column,
+    laneId: target.laneId,
+    index: target.index,
+    source: "drag",
+  })
+  /** Whether a drop only asks for another place in its own sorted column. */
+  const isSortedPlace = (id: string, columnId: string) => {
+    const item = board.byId.get(id)
+    return (
+      !!board.view.sort?.length &&
+      item !== undefined &&
+      getKanbanCardPlace(board, item)?.column.id === columnId
+    )
+  }
   const opened = menu ? board.byId.get(menu.id) : undefined
 
   function closeMenu() {
@@ -197,18 +355,26 @@ function KanbanBoard<Item>({
   return (
     <KanbanDrag
       root={root}
-      getCount={(id) => getIds(id).length}
+      getCount={(id) => getItems(id).length}
       getBlocked={(id, target) =>
         board.getMoveBlock(
-          getIds(id),
+          getItems(id).map(board.getId),
           target.columnId,
           target.index,
           target.laneId
-        )
+        ) ??
+        (board.canRunCommand("move", getDrop(id, target)) ||
+        isSortedPlace(id, target.columnId)
+          ? null
+          : labels.cannotMove)
       }
-      onDrop={(id, target) =>
-        board.move(getIds(id), target.columnId, target.index, target.laneId)
-      }
+      onDrop={(id, target) => {
+        const drop = getDrop(id, target)
+        if (!board.canRunCommand("move", drop)) return false
+        const answer = board.startCommand("move", drop)
+        // One that asks first leaves the card where it was until then.
+        return answer !== false && !(answer instanceof Promise)
+      }}
       renderOverlay={(id, count) => {
         const item = board.byId.get(id)
         return item === undefined ? null : (
@@ -217,6 +383,7 @@ function KanbanBoard<Item>({
             item={item}
             count={count}
             renderCard={renderCard}
+            renderCardParts={renderCardParts}
             getCover={getCover}
           />
         )
@@ -230,19 +397,26 @@ function KanbanBoard<Item>({
           {...props}
           ref={root}
           data-slot="kanban-board"
+          data-surface={surface}
           data-dragging={drag?.phase === "dragging" || undefined}
           className={cn(
             "cn-kanban-board relative flex min-h-0 min-w-0 flex-1 scroll-fade-x flex-col overflow-x-auto",
             className
           )}
-          onKeyDown={handleKeyDown}
+          onKeyDown={(event) => {
+            onKeyDown?.(event)
+            handleKeyDown(event)
+          }}
           onFocus={(event) => {
+            onFocus?.(event)
             const id =
               event.target.closest<HTMLElement>("[data-kanban-id]")?.dataset
                 .kanbanId
             if (id) setFocusedId(id)
           }}
           onContextMenu={(event) => {
+            onContextMenu?.(event)
+            if (event.defaultPrevented) return
             const id =
               event.target instanceof Element
                 ? event.target.closest<HTMLElement>("[data-kanban-id]")?.dataset
@@ -296,7 +470,7 @@ function KanbanBoard<Item>({
                         />
                         <span>{lane.name}</span>
                         <span className="cn-kanban-column-count tabular-nums">
-                          {count}
+                          {board.formatCount(count)}
                         </span>
                       </button>
                     )}
@@ -317,25 +491,24 @@ function KanbanBoard<Item>({
                                 ? composing.end
                                 : null
                             }
-                            onComposingChange={(end) =>
-                              setComposing(
-                                end && {
-                                  columnId: column.id,
-                                  laneId: lane.id,
-                                  end,
-                                }
-                              )
-                            }
+                            onComposingChange={(end) => {
+                              if (end)
+                                board.startAdding(column.id, lane.id, end)
+                              else board.stopAdding()
+                            }}
                             onAddCard={onAddCard}
                             getColumnActions={getColumnActions}
                             addLabel={addLabel}
                             hasHeaderAdd={hasHeaderAdd}
                             paging={paging}
+                            renderColumnHeader={renderColumnHeader}
+                            renderEmptyColumn={renderEmptyColumn}
                             onMenu={(id, point) => setMenu({ id, point })}
                             onOpenCard={onOpenCard}
                             getHref={getHref}
                             getCover={getCover}
                             renderCard={renderCard}
+                            renderCardParts={renderCardParts}
                             openId={openId}
                           />
                         ))}
@@ -348,7 +521,7 @@ function KanbanBoard<Item>({
                 )
               })}
               {!visible.length && !hidden.length && (
-                <p className="cn-kanban-column-message">No columns to show.</p>
+                <p className="cn-kanban-column-message">{labels.noColumns}</p>
               )}
             </>
           )}
@@ -360,7 +533,7 @@ function KanbanBoard<Item>({
                 if (!open) closeMenu()
               }}
               point={menu.point}
-              label={`Actions for ${board.getTitle(opened)}`}
+              label={labels.cardActions(board.getTitle(opened))}
               groups={getKanbanCardGroups(board, menu.id, {
                 onOpen: onOpenCard ? () => onOpenCard(opened) : undefined,
                 extra: getCardActions?.(opened),
@@ -381,15 +554,19 @@ function KanbanEnd<Item>({
   board: KanbanController<Item>
   hidden: KanbanController<Item>["groups"]
 }) {
-  if (!board.onColumnsChange && !hidden.length) return null
+  const canAdd = board.getCommand("add-column") !== undefined
+  const showable = hidden.filter(({ column }) =>
+    board.canRunCommand("hide-column", { column, value: false })
+  )
+  if (!canAdd && !showable.length) return null
   return (
     <div
       data-slot="kanban-end"
       className="cn-kanban-end flex shrink-0 flex-col"
     >
-      {board.onColumnsChange && <KanbanColumnCreate board={board} />}
-      {hidden.length > 0 && (
-        <KanbanHiddenColumns board={board} hidden={hidden} />
+      {canAdd && <KanbanColumnCreate board={board} />}
+      {showable.length > 0 && (
+        <KanbanHiddenColumns board={board} hidden={showable} />
       )}
     </div>
   )
@@ -403,34 +580,34 @@ function KanbanHiddenColumns<Item>({
   board: KanbanController<Item>
   hidden: KanbanController<Item>["groups"]
 }) {
+  const { labels } = board
   return (
     <section
-      aria-label="Hidden columns"
+      aria-label={labels.hiddenColumns}
       data-slot="kanban-hidden-columns"
       className="cn-kanban-hidden flex flex-col"
     >
-      <p className="cn-kanban-hidden-label">Hidden</p>
+      <p className="cn-kanban-hidden-label">{labels.hidden}</p>
       {hidden.map(({ column, items }) => (
         <Button
           key={column.id}
           variant="ghost"
           className="cn-kanban-hidden-item w-full"
+          aria-label={labels.showColumn(column.name)}
           onClick={() =>
-            board.setView({
-              ...board.view,
-              hiddenColumns: board.view.hiddenColumns?.filter(
-                (id) => id !== column.id
-              ),
+            board.runCommand("hide-column", {
+              column,
+              value: false,
+              source: "button",
             })
           }
         >
           <PropertyMark mark={column} />
           <span className="min-w-0 flex-1 truncate text-start">
-            <span className="sr-only">Show </span>
             {column.name}
           </span>
           <span className="cn-kanban-column-count tabular-nums">
-            {board.totals.get(column.id) ?? items.length}
+            {board.formatCount(board.totals.get(column.id) ?? items.length)}
           </span>
         </Button>
       ))}
@@ -444,22 +621,20 @@ function KanbanColumnCreate<Item>({
   board: KanbanController<Item>
 }) {
   const [isOpen, setIsOpen] = React.useState(false)
+  const { labels } = board
+  const adding = board.getCommand("add-column")
   function commit(text: string) {
     const name = text.trim()
     setIsOpen(false)
-    if (!name) return
-    board.onColumnsChange?.([
-      ...board.columns,
-      { id: crypto.randomUUID(), name, color: "gray" },
-    ])
+    if (name) board.runCommand("add-column", { value: name, source: "key" })
   }
   return (
     <div data-slot="kanban-column-create" className="cn-kanban-column-create">
       {isOpen ? (
         <Input
           autoFocus
-          aria-label="New column name"
-          placeholder="Column name"
+          aria-label={labels.newColumnName}
+          placeholder={labels.columnName}
           onBlur={(event) => commit(event.target.value)}
           onKeyDown={(event) => {
             if (isImeComposing(event.nativeEvent)) return
@@ -475,7 +650,13 @@ function KanbanColumnCreate<Item>({
           variant="ghost"
           size="default"
           className="cn-kanban-column-add w-full"
-          onClick={() => setIsOpen(true)}
+          disabled={!adding?.canRun}
+          onClick={() =>
+            board.runCommand("add-column", {
+              source: "button",
+              startAdding: () => setIsOpen(true),
+            })
+          }
         >
           <IconPlaceholder
             lucide="PlusIcon"
@@ -484,47 +665,85 @@ function KanbanColumnCreate<Item>({
             phosphor="PlusIcon"
             remixicon="RiAddLine"
           />
-          Add column
+          {adding?.label ?? labels.addColumn}
         </Button>
       )}
     </div>
   )
 }
 
-export { Kanban, KanbanBoard, useKanban }
+export { Kanban, KanbanBoard, KanbanRoot, useKanban, useKanbanContext }
 export {
   KanbanCard,
+  KanbanCardBadges,
+  KanbanCardDetails,
+  KanbanCardFooter,
+  KanbanCardTitle,
+  useKanbanCard,
   type KanbanCardProps,
   type KanbanCardRenderers,
+  type KanbanCardState,
 } from "@/registry/bases/__base__/ui/kanban-card"
 export {
   KanbanColumn,
+  KanbanColumnActions,
+  KanbanColumnCount,
+  KanbanColumnEmpty,
+  KanbanColumnHeader,
+  KanbanColumnHint,
+  KanbanColumnTitle,
+  useKanbanColumn,
   type KanbanColumnProps,
+  type KanbanColumnState,
 } from "@/registry/bases/__base__/ui/kanban-column"
+export {
+  KanbanFloats,
+  KanbanNotices,
+  KanbanSelectionBar,
+} from "@/registry/bases/__base__/ui/kanban-messages"
 export {
   KanbanFilter,
   KanbanGroup,
-  KanbanNotices,
   KanbanSearch,
-  KanbanSelectionBar,
   KanbanSort,
   KanbanToolbar,
   KanbanViewOptions,
 } from "@/registry/bases/__base__/ui/kanban-toolbar"
-export type { KanbanBoardProps, KanbanController, KanbanOptions, KanbanProps }
+export {
+  KANBAN_LABELS,
+  type KanbanLabels,
+} from "@/registry/bases/__base__/lib/kanban-labels"
+export type {
+  KanbanBoardProps,
+  KanbanController,
+  KanbanOptions,
+  KanbanProps,
+  KanbanRootProps,
+}
 export type {
   KanbanDraft,
+  KanbanNotice,
   KanbanView,
 } from "@/registry/bases/__base__/hooks/use-kanban"
 export type {
+  KanbanCommand,
+  KanbanCommandContext,
+  KanbanCommandDetails,
+  KanbanCommands,
+  KanbanCommandSource,
+  KanbanCommandSurface,
+} from "@/registry/bases/__base__/hooks/use-kanban-commands"
+export type {
   KanbanChange,
+  KanbanChangeReason,
+  KanbanColumn as KanbanColumnDefinition,
+  KanbanEdit,
   KanbanLane,
   KanbanLoader,
   KanbanPage,
   KanbanPlacement,
 } from "@/registry/bases/__base__/lib/kanban-model"
-export type { KanbanColumn as KanbanColumnDefinition } from "@/registry/bases/__base__/lib/kanban-model"
 export type {
   ControlMenuGroup as KanbanMenuGroup,
   ControlMenuItem as KanbanMenuItem,
-} from "@/registry/bases/__base__/ui/property-controls"
+} from "@/registry/bases/__base__/ui/control-menu"

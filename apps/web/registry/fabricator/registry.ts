@@ -130,6 +130,50 @@ export const fabricatorItems = [
     files: [{ path: "lib/command-model.ts", type: "registry:lib" }],
   },
   {
+    name: "command-set",
+    type: "registry:lib",
+    title: "Component commands",
+    description:
+      "What people can do in a component as one list: an app turns a command off, changes it, wraps it or adds its own, and every menu, bar, key and gesture follows.",
+    files: [
+      { path: "lib/command-set.ts", type: "registry:lib" },
+      { path: "hooks/use-command-list.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "locale",
+    type: "registry:lib",
+    title: "Language",
+    description:
+      "The locale and the words components use, set once at the root or on one component.",
+    files: [
+      { path: "lib/locale.ts", type: "registry:lib" },
+      { path: "lib/control-labels.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "date-locale",
+    type: "registry:lib",
+    title: "Date language",
+    description:
+      "Month and weekday names, the first day of the week and the way a date is written, from the root's locale.",
+    dependencies: ["date-fns"],
+    registryDependencies: ["locale"],
+    files: [{ path: "lib/date-locale.ts", type: "registry:lib" }],
+  },
+  {
+    name: "notices",
+    type: "registry:lib",
+    title: "Component messages",
+    description:
+      "What a component tells people, saved, failed or refused, for an app to show its own way.",
+    files: [
+      { path: "lib/notice-model.ts", type: "registry:lib" },
+      { path: "lib/saved-ids.ts", type: "registry:lib" },
+      { path: "hooks/use-notices.ts", type: "registry:hook" },
+    ],
+  },
+  {
     name: "foundations",
     type: "registry:lib",
     title: "Foundations",
@@ -145,7 +189,11 @@ export const fabricatorItems = [
     description:
       "Wraps the app once: the theme on the page (shape, density, motion, loader, typeface and colours), light and dark, and the providers the components share.",
     dependencies: ["@fabricator-ui/theme"],
-    registryDependencies: ["@fabricator/tooltip", "@fabricator/network"],
+    registryDependencies: [
+      "@fabricator/tooltip",
+      "@fabricator/network",
+      "locale",
+    ],
     files: [{ path: "ui/fabricator-root.tsx", type: "registry:ui" }],
     meta: {
       fabricator: true,
@@ -346,6 +394,8 @@ export const fabricatorItems = [
     files: [
       { path: "ui/tool-call.tsx", type: "registry:ui" },
       { path: "lib/tool-call-model.ts", type: "registry:lib" },
+      { path: "lib/ansi-model.ts", type: "registry:lib" },
+      { path: "lib/tool-content-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -474,9 +524,12 @@ export const fabricatorItems = [
       "citation",
       "markdown",
       "syntax-highlight",
+      "bot-face",
     ],
     files: [
       { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
+      { path: "ui/agent-mark.tsx", type: "registry:ui" },
+      { path: "ui/tool-result.tsx", type: "registry:ui" },
       { path: "lib/chain-of-thought-model.ts", type: "registry:lib" },
     ],
     meta: {
@@ -495,11 +548,14 @@ export const fabricatorItems = [
     description:
       "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager. Approvals and questions wait at the end of the reply, or are answered in words in the composer. One line over the composer says what is happening now and opens onto the plan and the queue. Nothing already written moves while a reply runs. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
     registryDependencies: [
+      "bot-face",
       "button",
       "chain-of-thought",
       "chat-component",
       "chat-input",
       "citation",
+      "keyboard",
+      "markdown",
       "message",
       "file-diff",
       "message-actions",
@@ -756,6 +812,7 @@ export const fabricatorItems = [
     files: [
       { path: "ui/file-diff.tsx", type: "registry:ui" },
       { path: "lib/file-diff-model.ts", type: "registry:lib" },
+      { path: "lib/word-diff-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -861,11 +918,12 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Video Player",
     description:
-      "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen.",
+      "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen, and a playing video can move to another place in the app.",
     registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
+      { path: "lib/video-playback.ts", type: "registry:lib" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
     ],
     meta: {
@@ -874,6 +932,28 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/video-player",
         examples:
           "https://fabricator.sharphaw.com/docs/components/video-player#examples",
+      },
+    },
+  },
+  {
+    name: "media-grid",
+    type: "registry:ui",
+    title: "Media Grid",
+    description:
+      "Up to four pictures or videos in one block, each opening full screen to swipe through them all. More than four are counted on the last one, and a picture on its own keeps its shape.",
+    registryDependencies: ["attachment", "locale", "spinner"],
+    files: [
+      { path: "ui/media-grid.tsx", type: "registry:ui" },
+      { path: "lib/media-grid-labels.ts", type: "registry:lib" },
+      { path: "lib/media-grid-model.ts", type: "registry:lib" },
+      { path: "lib/video-player-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/media-grid",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/media-grid#examples",
       },
     },
   },
@@ -1268,11 +1348,13 @@ export const fabricatorItems = [
     registryDependencies: [
       "button",
       "calendar",
+      "date-locale",
       "fluid-hover",
       "input-group",
       "popover",
       "time-input",
       "keyboard",
+      "locale",
     ],
     files: [
       { path: "ui/date-picker.tsx", type: "registry:ui" },
@@ -1336,7 +1418,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Data Table",
     description:
-      "A TanStack table drawn as one sticky-headed grid: typed columns, sorting, Notion-style filters in header popovers, cells that edit in place, pinned and resizable columns, 10,000 virtual rows, infinite scroll or pages from a loader, loading and empty states, a selection bar, table settings and an optional footer of calculations.",
+      "A TanStack table drawn as one sticky-headed grid: typed columns, sorting, Notion-style filters in header popovers, rows in groups, cells that edit in place, pinned and resizable columns, 10,000 virtual rows, infinite scroll or pages from a loader, loading and empty states, a selection bar, table settings and an optional footer of calculations. From one line, or in parts of your own.",
     // @internationalized/date is for the React Aria date filter's
     // RangeCalendar, as with Date Picker.
     dependencies: [
@@ -1345,6 +1427,10 @@ export const fabricatorItems = [
       "@internationalized/date",
     ],
     registryDependencies: [
+      "command-set",
+      "control-menu",
+      "locale",
+      "palette-model",
       "avatar",
       "badge",
       "button",
@@ -1368,7 +1454,24 @@ export const fabricatorItems = [
     files: [
       { path: "ui/data-table.tsx", type: "registry:ui" },
       { path: "ui/data-table-cells.tsx", type: "registry:ui" },
+      { path: "ui/data-table-commands.tsx", type: "registry:ui" },
+      { path: "ui/data-table-content.tsx", type: "registry:ui" },
+      { path: "ui/data-table-context.tsx", type: "registry:ui" },
+      { path: "ui/data-table-editors.tsx", type: "registry:ui" },
+      { path: "ui/data-table-filters.tsx", type: "registry:ui" },
+      { path: "ui/data-table-footer.tsx", type: "registry:ui" },
+      { path: "ui/data-table-header.tsx", type: "registry:ui" },
+      { path: "ui/data-table-pagination.tsx", type: "registry:ui" },
+      { path: "ui/data-table-rows.tsx", type: "registry:ui" },
+      { path: "ui/data-table-scroll.tsx", type: "registry:ui" },
+      { path: "ui/data-table-selection.tsx", type: "registry:ui" },
+      { path: "ui/data-table-settings.tsx", type: "registry:ui" },
       { path: "hooks/use-data-table.ts", type: "registry:hook" },
+      { path: "hooks/use-data-table-commands.ts", type: "registry:hook" },
+      { path: "hooks/use-data-table-loader.ts", type: "registry:hook" },
+      { path: "lib/data-table-features.ts", type: "registry:lib" },
+      { path: "lib/data-table-group-model.ts", type: "registry:lib" },
+      { path: "lib/data-table-labels.ts", type: "registry:lib" },
       { path: "lib/data-table-model.ts", type: "registry:lib" },
     ],
     categories: ["data"],
@@ -1453,12 +1556,23 @@ export const fabricatorItems = [
     title: "Record Properties Model",
     description: "Shared field formatting, filtering and comparison.",
     files: [
+      { path: "lib/file-upload-model.ts", type: "registry:lib" },
+      { path: "lib/property-labels.ts", type: "registry:lib" },
       { path: "lib/data-table-model.ts", type: "registry:lib" },
       { path: "lib/property-model.ts", type: "registry:lib" },
       { path: "lib/property-types.ts", type: "registry:lib" },
       { path: "lib/phone-model.ts", type: "registry:lib" },
       { path: "hooks/use-property-types.ts", type: "registry:hook" },
     ],
+  },
+  {
+    name: "control-menu",
+    type: "registry:lib",
+    title: "Control menu",
+    description:
+      "A menu written as data, from its own button or at a point of the window.",
+    registryDependencies: ["button", "dropdown-menu", "tooltip"],
+    files: [{ path: "ui/control-menu.tsx", type: "registry:ui" }],
   },
   {
     name: "properties",
@@ -1469,6 +1583,11 @@ export const fabricatorItems = [
     // @internationalized/date is for React Aria's calendar in the date picker.
     dependencies: ["@internationalized/date"],
     registryDependencies: [
+      "command-set",
+      "control-menu",
+      "date-locale",
+      "locale",
+      "notices",
       "palette-model",
       "record-properties-model",
       "sortable",
@@ -1499,11 +1618,65 @@ export const fabricatorItems = [
       { path: "ui/property-editor.tsx", type: "registry:ui" },
       { path: "ui/property-files.tsx", type: "registry:ui" },
       { path: "ui/property-icons.tsx", type: "registry:ui" },
+      { path: "ui/property-list.tsx", type: "registry:ui" },
+      { path: "ui/property-list-root.tsx", type: "registry:ui" },
       { path: "ui/property-manager.tsx", type: "registry:ui" },
       { path: "ui/property-settings.tsx", type: "registry:ui" },
+      { path: "ui/property-settings-panels.tsx", type: "registry:ui" },
       { path: "ui/property-value.tsx", type: "registry:ui" },
       { path: "hooks/use-delayed-save.ts", type: "registry:hook" },
-      { path: "lib/file-upload-model.ts", type: "registry:lib" },
+      { path: "hooks/use-property-commands.ts", type: "registry:hook" },
+      { path: "hooks/use-property-files.ts", type: "registry:hook" },
+      { path: "hooks/use-property-format.ts", type: "registry:hook" },
+      { path: "hooks/use-property-list.ts", type: "registry:hook" },
+      { path: "hooks/use-property-settings.ts", type: "registry:hook" },
+      { path: "lib/property-list-model.ts", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "data-table-properties",
+    type: "registry:lib",
+    title: "Data Table Properties",
+    description:
+      "Data Table columns made from a list of properties: the same values, editors, order and filters as a card and a record.",
+    registryDependencies: [
+      "data-table",
+      "properties",
+      "record-properties-model",
+      "keyboard",
+    ],
+    files: [
+      { path: "ui/data-table-properties.tsx", type: "registry:ui" },
+      { path: "lib/property-columns.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "filter-builder",
+    type: "registry:ui",
+    title: "Filter Builder",
+    description:
+      "Filters people build from their own properties: conditions in groups that match all or any, and a sort by several properties, in the page, a popover or a drawer.",
+    registryDependencies: [
+      "command-set",
+      "locale",
+      "properties",
+      "record-properties-model",
+      "sortable",
+      "button",
+      "drawer",
+      "input",
+      "popover",
+      "use-mobile",
+    ],
+    files: [
+      { path: "ui/filter-builder.tsx", type: "registry:ui" },
+      { path: "ui/filter-builder-controls.tsx", type: "registry:ui" },
+      { path: "ui/sort-builder.tsx", type: "registry:ui" },
+      { path: "hooks/use-filter-builder.ts", type: "registry:hook" },
+      { path: "hooks/use-sort-builder.ts", type: "registry:hook" },
+      { path: "lib/filter-builder-labels.ts", type: "registry:lib" },
+      { path: "lib/filter-builder-model.ts", type: "registry:lib" },
     ],
     meta: { fabricator: true },
   },
@@ -1514,17 +1687,25 @@ export const fabricatorItems = [
     description:
       "One record in a side panel over a live screen, a center dialog or a full page.",
     registryDependencies: [
+      "command-set",
+      "control-menu",
+      "locale",
       "button",
       "density",
       "dialog",
       "dropdown-menu",
       "skeleton",
+      "spinner",
       "keyboard",
     ],
     files: [
       { path: "ui/record-view.tsx", type: "registry:ui" },
       { path: "ui/record-view-parts.tsx", type: "registry:ui" },
+      { path: "ui/record-view-header.tsx", type: "registry:ui" },
+      { path: "ui/record-view-title.tsx", type: "registry:ui" },
+      { path: "hooks/use-record-view.ts", type: "registry:hook" },
       { path: "lib/record-view-model.ts", type: "registry:lib" },
+      { path: "lib/record-view-labels.ts", type: "registry:lib" },
     ],
     meta: { fabricator: true },
   },
@@ -1536,6 +1717,10 @@ export const fabricatorItems = [
       "A board of columns and cards: drag and drop, keyboard moves, swimlanes, typed properties, filters, grouping, selection, quick create, limits and cursor pagination.",
     dependencies: ["@tanstack/react-virtual@^3.15.4"],
     registryDependencies: [
+      "command-set",
+      "control-menu",
+      "locale",
+      "notices",
       "palette-model",
       "record-properties-model",
       "properties",
@@ -1556,11 +1741,15 @@ export const fabricatorItems = [
       { path: "ui/kanban-column.tsx", type: "registry:ui" },
       { path: "ui/kanban-composer.tsx", type: "registry:ui" },
       { path: "ui/kanban-drag.tsx", type: "registry:ui" },
+      { path: "ui/kanban-messages.tsx", type: "registry:ui" },
       { path: "ui/kanban-toolbar.tsx", type: "registry:ui" },
       { path: "hooks/use-kanban.ts", type: "registry:hook" },
+      { path: "hooks/use-kanban-commands.ts", type: "registry:hook" },
       { path: "hooks/use-kanban-keys.ts", type: "registry:hook" },
       { path: "hooks/use-kanban-pages.ts", type: "registry:hook" },
+      { path: "lib/kanban-labels.ts", type: "registry:lib" },
       { path: "lib/kanban-model.ts", type: "registry:lib" },
+      { path: "lib/kanban-steps.ts", type: "registry:lib" },
     ],
     meta: { fabricator: true },
   },
@@ -1571,12 +1760,15 @@ export const fabricatorItems = [
     description:
       "Events, recurrence, the month loader and the store that saves changes with undo, shared by the Event Calendar and the Resource Timeline.",
     dependencies: ["@date-fns/tz@^1.5.0", "date-fns"],
-    registryDependencies: ["palette-model"],
+    registryDependencies: ["command-set", "locale", "notices", "palette-model"],
     files: [
       { path: "lib/event-calendar-model.ts", type: "registry:lib" },
       { path: "lib/event-calendar-recurrence.ts", type: "registry:lib" },
       { path: "lib/event-calendar-loader.ts", type: "registry:lib" },
+      { path: "lib/event-calendar-labels.ts", type: "registry:lib" },
       { path: "hooks/use-event-store.ts", type: "registry:hook" },
+      { path: "hooks/use-event-commands.ts", type: "registry:hook" },
+      { path: "hooks/use-event-form.ts", type: "registry:hook" },
     ],
     meta: { fabricator: true },
   },
@@ -1588,7 +1780,11 @@ export const fabricatorItems = [
     description:
       "The header's parts, event details, form, menu and dialogs the Event Calendar and the Resource Timeline share.",
     registryDependencies: [
+      "command-set",
       "event-calendar-model",
+      "frame-scheduler",
+      "locale",
+      "use-render",
       "toast",
       "button",
       "calendar",
@@ -1610,7 +1806,14 @@ export const fabricatorItems = [
     ],
     files: [
       { path: "ui/event-calendar-panels.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-context.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-controls.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-details.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-dialogs.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-form.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-event.tsx", type: "registry:ui" },
+      { path: "ui/event-drag-source.tsx", type: "registry:ui" },
+      { path: "hooks/use-event-drop.ts", type: "registry:hook" },
     ],
     meta: { fabricator: true },
   },
@@ -1634,10 +1837,12 @@ export const fabricatorItems = [
       "context-menu",
       "density",
       "empty",
+      "locale",
       "motion-policy",
     ],
     files: [
       { path: "ui/event-calendar.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-root.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-engine.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-agenda.tsx", type: "registry:ui" },
       { path: "hooks/use-event-calendar.ts", type: "registry:hook" },
@@ -1666,9 +1871,10 @@ export const fabricatorItems = [
       "context-menu",
       "density",
       "empty",
+      "command-set",
       "frame-scheduler",
+      "locale",
       "popover",
-      "toast",
     ],
     files: [
       { path: "ui/resource-timeline.tsx", type: "registry:ui" },
@@ -1703,6 +1909,7 @@ export const fabricatorItems = [
     // and the --xy-* variables it sets win without a layer order to set up.
     dependencies: ["@xyflow/react@^13.1.0"],
     registryDependencies: [
+      "command-set",
       "palette-model",
       "toast",
       "properties",
@@ -1724,6 +1931,7 @@ export const fabricatorItems = [
       "toolbar",
       "tracked-store",
       "use-mobile",
+      "locale",
     ],
     css: { '@import "@xyflow/react/dist/base.css" layer(base)': {} },
     files: [
@@ -1760,6 +1968,7 @@ export const fabricatorItems = [
       { path: "lib/canvas-space.ts", type: "registry:lib" },
       { path: "lib/canvas-arrange.ts", type: "registry:lib" },
       { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-look.ts", type: "registry:lib" },
       { path: "lib/canvas-outline.ts", type: "registry:lib" },
       { path: "lib/canvas-anchors.ts", type: "registry:lib" },
       { path: "lib/canvas-edge-model.ts", type: "registry:lib" },
@@ -1814,6 +2023,7 @@ export const fabricatorItems = [
       "sheet",
       "toggle-group",
       "use-mobile",
+      "locale",
     ],
     files: [
       { path: "ui/canvas-inspector.tsx", type: "registry:ui" },
@@ -1908,7 +2118,10 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Canvas Whiteboard",
     description:
-      "The whiteboard kit for the Canvas: a pen that follows pressure, a highlighter, an eraser and loose arrows, with notes, shapes, words, frames, pictures and links.",
+      "The whiteboard kit for the Canvas: a pen that follows pressure, a highlighter, an eraser and loose arrows, with notes, shapes, words, frames, pictures and links, drawn clean or as if by hand.",
+    // The handwriting of a hand-drawn board, which a page loads only for one.
+    dependencies: ["@fabricator-ui/theme"],
+    css: { '@import "@fabricator-ui/theme/hand-font.css"': {} },
     registryDependencies: [
       "canvas",
       "canvas-diagram",
@@ -1917,6 +2130,7 @@ export const fabricatorItems = [
     ],
     files: [
       { path: "ui/canvas-whiteboard.tsx", type: "registry:ui" },
+      { path: "lib/canvas-sketch-look.ts", type: "registry:lib" },
       { path: "lib/canvas-whiteboard-model.ts", type: "registry:lib" },
     ],
     categories: ["diagram"],
@@ -1993,6 +2207,7 @@ export const fabricatorItems = [
       "popover",
       "sheet",
       "use-mobile",
+      "locale",
     ],
     files: [
       { path: "ui/canvas-agent.tsx", type: "registry:ui" },
@@ -2496,6 +2711,7 @@ export const fabricatorItems = [
       "popover",
       "spring-model",
       "keyboard",
+      "locale",
       "motion-policy",
     ],
     files: [
@@ -2528,7 +2744,9 @@ export const fabricatorItems = [
     registryDependencies: ["button", "pointer-focus"],
     files: [
       { path: "ui/syntax-highlight.tsx", type: "registry:ui" },
+      { path: "ui/syntax-highlight-tokens.tsx", type: "registry:ui" },
       { path: "lib/syntax-highlight-model.ts", type: "registry:lib" },
+      { path: "lib/syntax-language-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -2545,10 +2763,12 @@ export const fabricatorItems = [
     title: "Markdown",
     description:
       "Markdown drawn with the Editor's document typography in three sizes: headings, lists and tasks, quotes, code, tables, images and links, with anything it doesn't model kept as its source. Its own parser, no dependencies.",
-    registryDependencies: ["syntax-highlight"],
+    registryDependencies: ["button", "dialog", "syntax-highlight"],
     files: [
       { path: "ui/markdown.tsx", type: "registry:ui" },
       { path: "ui/markdown-image.tsx", type: "registry:ui" },
+      { path: "ui/markdown-table.tsx", type: "registry:ui" },
+      { path: "ui/markdown-viewer.tsx", type: "registry:ui" },
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
@@ -2607,11 +2827,76 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Code Editor",
     description:
-      "An editor for code on the browser's own text area: Syntax Highlight's colours, line numbers, marks on added and changed lines, find, a minimap and a status bar. Tab indents, Enter keeps the indent, and undo, input methods and screen readers are the browser's. No dependencies.",
-    registryDependencies: ["button", "keyboard", "syntax-highlight", "toggle"],
+      "An editor for code with VS Code's keys: over a hundred languages in Syntax Highlight's colours, folding, several carets, find and replace, a diff, merge conflicts, problems, a language picker and an optional minimap. Agents get their own carets, changes to keep or undo, and suggestions as you type. Built on CodeMirror, loaded when an editor is on the page.",
+    dependencies: [
+      "@codemirror/autocomplete@^6.20.4",
+      "@codemirror/commands@^6.11.2",
+      "@codemirror/lang-javascript@^6.2.5",
+      "@codemirror/lang-markdown@^6.5.3",
+      "@codemirror/language@^6.13.1",
+      "@codemirror/language-data@^6.5.2",
+      "@codemirror/lint@^6.9.8",
+      "@codemirror/merge@^6.13.0",
+      "@codemirror/search@^6.7.3",
+      "@codemirror/state@^6.7.6",
+      "@codemirror/view@^6.44.5",
+      "@lezer/common@^1.5.7",
+      "@lezer/highlight@^1.2.5",
+      "class-variance-authority",
+      "cn",
+    ],
+    registryDependencies: [
+      "button",
+      "combobox",
+      "command",
+      "file-diff",
+      "kbd",
+      "keyboard",
+      "spinner",
+      "syntax-highlight",
+      "toggle",
+      "tracked-store",
+    ],
     files: [
       { path: "ui/code-editor.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-agent.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-commands.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-context.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-diff.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-find.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-language.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-language-menu.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-marks.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-minimap.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-problems.tsx", type: "registry:ui" },
+      { path: "ui/code-editor-surface.tsx", type: "registry:ui" },
+      { path: "hooks/use-code-editor-root.ts", type: "registry:hook" },
+      { path: "lib/code-document.ts", type: "registry:lib" },
+      { path: "lib/code-editor-authors.ts", type: "registry:lib" },
+      { path: "lib/code-editor-chunks.ts", type: "registry:lib" },
+      { path: "lib/code-editor-keymap.ts", type: "registry:lib" },
+      { path: "lib/code-editor-conflicts.ts", type: "registry:lib" },
+      { path: "lib/code-editor-merge.ts", type: "registry:lib" },
+      { path: "lib/code-editor-display.ts", type: "registry:lib" },
+      { path: "lib/code-editor-drawn.ts", type: "registry:lib" },
+      { path: "lib/code-editor-engine.ts", type: "registry:lib" },
+      { path: "lib/code-editor-highlight.ts", type: "registry:lib" },
+      { path: "lib/code-editor-languages.ts", type: "registry:lib" },
+      { path: "lib/code-editor-decorations.ts", type: "registry:lib" },
       { path: "lib/code-editor-model.ts", type: "registry:lib" },
+      { path: "lib/code-editor-overview.ts", type: "registry:lib" },
+      { path: "lib/code-editor-draft.ts", type: "registry:lib" },
+      { path: "lib/code-editor-prism.ts", type: "registry:lib" },
+      { path: "lib/code-editor-diagnostics.ts", type: "registry:lib" },
+      { path: "lib/code-editor-proposals.ts", type: "registry:lib" },
+      { path: "lib/code-editor-search.ts", type: "registry:lib" },
+      { path: "lib/code-editor-selection.ts", type: "registry:lib" },
+      { path: "lib/code-editor-store.ts", type: "registry:lib" },
+      { path: "lib/code-editor-suggestions.ts", type: "registry:lib" },
+      { path: "lib/code-editor-theme.ts", type: "registry:lib" },
+      { path: "lib/code-editor-tokens.ts", type: "registry:lib" },
+      { path: "lib/code-editor-types.ts", type: "registry:lib" },
+      { path: "lib/code-editor-words.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -2621,6 +2906,33 @@ export const fabricatorItems = [
           "https://fabricator.sharphaw.com/docs/components/code-editor#examples",
       },
     },
+  },
+  {
+    name: "code-editor-lsp",
+    type: "registry:lib",
+    title: "Code Editor Language Server",
+    description:
+      "Connects Code Editor to a language server: names as you type, documentation under the pointer, go to definition, references, rename, format and the problems it finds.",
+    dependencies: [
+      "@codemirror/lint@^6.9.8",
+      "@codemirror/lsp-client@^6.3.2",
+      "@codemirror/state@^6.7.6",
+      "@codemirror/view@^6.44.5",
+    ],
+    registryDependencies: ["code-editor", "syntax-highlight"],
+    files: [{ path: "lib/code-editor-lsp.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "code-editor-textmate",
+    type: "registry:lib",
+    title: "Code Editor TextMate Grammars",
+    description:
+      "Colours Code Editor with Shiki's TextMate grammars, for languages CodeMirror has none for: Svelte, Astro, Prisma, fish and any VS Code has.",
+    dependencies: ["shiki@^4.8.2"],
+    registryDependencies: ["code-editor", "syntax-highlight"],
+    files: [{ path: "lib/code-editor-textmate.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
   },
   {
     name: "color-picker",
@@ -2650,6 +2962,36 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/color-picker",
         examples:
           "https://fabricator.sharphaw.com/docs/components/color-picker#examples",
+      },
+    },
+  },
+  {
+    name: "emoji-picker",
+    type: "registry:ui",
+    title: "Emoji Picker",
+    description:
+      "Every emoji by group, with search by name or meaning, the ones used lately, skin tones and the keyboard.",
+    dependencies: ["@tanstack/react-virtual@^3.15.4"],
+    registryDependencies: [
+      "button",
+      "input-group",
+      "keyboard",
+      "locale",
+      "skeleton",
+    ],
+    files: [
+      { path: "ui/emoji-picker.tsx", type: "registry:ui" },
+      { path: "lib/emoji-picker-labels.ts", type: "registry:lib" },
+      { path: "lib/emoji-model.ts", type: "registry:lib" },
+      { path: "lib/emoji-data.ts", type: "registry:lib" },
+    ],
+    categories: ["forms"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/emoji-picker",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/emoji-picker#examples",
       },
     },
   },

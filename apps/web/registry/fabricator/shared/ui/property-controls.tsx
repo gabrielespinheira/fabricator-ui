@@ -4,8 +4,8 @@
 // their popups as data, and this file draws them with the base's own parts, so
 // nothing above it depends on a base's trigger or selection API.
 import * as React from "react"
-import { cn } from "cn"
 
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Calendar } from "@/registry/bases/__base__/ui/calendar"
@@ -20,19 +20,12 @@ import {
   CommandShortcut,
 } from "@/registry/bases/__base__/ui/command"
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/registry/bases/__base__/ui/dropdown-menu"
+  ControlMenu,
+  type ControlMenuGroup,
+  type ControlMenuItem,
+  type ControlMenuProps,
+  ControlTooltip,
+} from "@/registry/bases/__base__/ui/control-menu"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   Popover,
@@ -40,69 +33,7 @@ import {
   PopoverTrigger,
 } from "@/registry/bases/__base__/ui/popover"
 import { Switch } from "@/registry/bases/__base__/ui/switch"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/registry/bases/__base__/ui/tooltip"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
-
-type ControlMenuItem =
-  | {
-      type?: "item"
-      id: string
-      label: string
-      icon?: React.ReactNode
-      shortcut?: string
-      variant?: "default" | "destructive"
-      isDisabled?: boolean
-      onSelect: () => void
-    }
-  | {
-      type: "check"
-      id: string
-      label: string
-      icon?: React.ReactNode
-      isChecked: boolean
-      isDisabled?: boolean
-      /** Keeps the menu open, for choices made several at a time. */
-      staysOpen?: boolean
-      onSelect: () => void
-    }
-  | {
-      type: "submenu"
-      id: string
-      label: string
-      icon?: React.ReactNode
-      groups: readonly ControlMenuGroup[]
-    }
-
-type ControlMenuGroup = {
-  id: string
-  label?: string
-  items: readonly ControlMenuItem[]
-}
-
-type ControlMenuProps = {
-  /** Names the trigger. */
-  label: string
-  groups: readonly ControlMenuGroup[]
-  children?: React.ReactNode
-  variant?: React.ComponentProps<typeof Button>["variant"]
-  size?: React.ComponentProps<typeof Button>["size"]
-  align?: "start" | "end"
-  className?: string
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  /** On a panel or a dialog, where a popup's own level would sink into it. */
-  isRaised?: boolean
-  /** Opens at a point of the window instead of from the trigger, which stays hidden. */
-  point?: { x: number; y: number }
-  /** The trigger itself, such as a toolbar's own button, in place of a Button. */
-  render?: React.ReactElement
-  /** Said on hover and focus, for a trigger that shows no words. */
-  tooltip?: string
-}
 
 type ControlPopoverProps = {
   /** Names the popup, and its trigger unless that has text of its own. */
@@ -134,6 +65,8 @@ type ControlPopoverProps = {
   tooltip?: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Where the focus goes as it closes, unless that is the trigger. */
+  finalFocus?: () => HTMLElement | null | undefined
 }
 
 type ControlOption = {
@@ -203,127 +136,6 @@ type ControlNumberProps = {
   onEscape: () => void
 }
 
-type ControlTooltipProps = {
-  label: string
-  children: React.ReactElement
-}
-
-const hiddenTrigger = "pointer-events-none fixed size-0 opacity-0"
-
-function ControlMenuEntry({ item }: { item: ControlMenuItem }) {
-  if (item.type === "submenu")
-    return (
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          {item.icon}
-          <span className="truncate">{item.label}</span>
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="cn-properties-menu">
-          <ControlMenuGroups groups={item.groups} />
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-    )
-  if (item.type === "check")
-    return (
-      <DropdownMenuCheckboxItem
-        checked={item.isChecked}
-        disabled={item.isDisabled}
-        closeOnClick={!item.staysOpen}
-        onCheckedChange={item.onSelect}
-      >
-        {item.icon}
-        <span className="truncate">{item.label}</span>
-      </DropdownMenuCheckboxItem>
-    )
-  return (
-    <DropdownMenuItem
-      variant={item.variant}
-      disabled={item.isDisabled}
-      onClick={item.onSelect}
-    >
-      {item.icon}
-      <span className="truncate">{item.label}</span>
-      {item.shortcut && (
-        <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut>
-      )}
-    </DropdownMenuItem>
-  )
-}
-
-function ControlMenuGroups({
-  groups,
-}: {
-  groups: readonly ControlMenuGroup[]
-}) {
-  return groups
-    .filter(({ items }) => items.length > 0)
-    .map(({ id, label, items }, index) => (
-      <React.Fragment key={id}>
-        {index > 0 && <DropdownMenuSeparator />}
-        <DropdownMenuGroup>
-          {label && <DropdownMenuLabel>{label}</DropdownMenuLabel>}
-          {items.map((item) => (
-            <ControlMenuEntry key={item.id} item={item} />
-          ))}
-        </DropdownMenuGroup>
-      </React.Fragment>
-    ))
-}
-
-function ControlMenu({
-  label,
-  groups,
-  children,
-  variant = "ghost",
-  size = "icon-xs",
-  align = "start",
-  className,
-  open,
-  onOpenChange,
-  isRaised,
-  point,
-  render,
-  tooltip,
-}: ControlMenuProps) {
-  const trigger = (
-    <DropdownMenuTrigger
-      render={
-        render ?? (
-          <Button
-            aria-label={label}
-            aria-hidden={point ? true : undefined}
-            tabIndex={point ? -1 : undefined}
-            variant={variant}
-            size={size}
-            className={cn(point && hiddenTrigger, className)}
-            style={point ? { left: point.x, top: point.y } : undefined}
-            data-sortable-ignore=""
-          />
-        )
-      }
-    >
-      {children}
-    </DropdownMenuTrigger>
-  )
-  return (
-    <DropdownMenu open={open} onOpenChange={onOpenChange}>
-      {tooltip ? (
-        <ControlTooltip label={tooltip}>{trigger}</ControlTooltip>
-      ) : (
-        trigger
-      )}
-      <DropdownMenuContent
-        align={align}
-        data-raised={isRaised || undefined}
-        className="cn-properties-menu"
-        finalFocus={point ? false : undefined}
-      >
-        <ControlMenuGroups groups={groups} />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
 function ControlPopover({
   label,
   triggerLabel = label,
@@ -339,6 +151,7 @@ function ControlPopover({
   tooltip,
   open,
   onOpenChange,
+  finalFocus,
 }: ControlPopoverProps) {
   const popoverTrigger = (
     <PopoverTrigger
@@ -358,10 +171,7 @@ function ControlPopover({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       {tooltip ? (
-        <Tooltip>
-          <TooltipTrigger delay={400} render={popoverTrigger} />
-          <TooltipContent>{tooltip}</TooltipContent>
-        </Tooltip>
+        <ControlTooltip label={tooltip}>{popoverTrigger}</ControlTooltip>
       ) : (
         popoverTrigger
       )}
@@ -371,10 +181,44 @@ function ControlPopover({
         data-layout={layout}
         data-raised={isRaised || undefined}
         className="cn-properties-popover"
+        finalFocus={finalFocus && (() => finalFocus() ?? true)}
       >
         {children}
       </PopoverContent>
     </Popover>
+  )
+}
+
+/** A panel an editor is already in, such as a table cell's. */
+const ControlPanelContext = React.createContext<{ onClose: () => void } | null>(
+  null
+)
+
+/** Whether a value's popover is open. In a panel, closing it closes the panel. */
+function useValuePopover() {
+  const panel = React.use(ControlPanelContext)
+  const [open, setOpen] = React.useState(false)
+  return [
+    open,
+    (next: boolean) => {
+      setOpen(next)
+      if (!next) panel?.onClose()
+    },
+  ] as const
+}
+
+/** The popover of a value that is its own button. In a panel, only what it holds. */
+function ControlValuePopover(
+  props: Omit<ControlPopoverProps, "triggerLabel" | "isRaised" | "className">
+) {
+  if (React.use(ControlPanelContext)) return props.children
+  return (
+    <ControlPopover
+      {...props}
+      isRaised
+      triggerLabel={null}
+      className="cn-properties-trigger"
+    />
   )
 }
 
@@ -394,11 +238,12 @@ function ControlOptions({
   selected,
   onSelect,
   onCreate,
-  placeholder = "Search…",
-  emptyText = "No results.",
+  placeholder,
+  emptyText,
   hasFocus = true,
   action,
 }: ControlOptionsProps) {
+  const { labels } = usePropertyFormat()
   const [query, setQuery] = React.useState("")
   const name = query.trim()
   const isNew =
@@ -409,12 +254,12 @@ function ControlOptions({
     <Command label={label} size="sm">
       <CommandInput
         autoFocus={hasFocus}
-        placeholder={placeholder}
+        placeholder={placeholder ?? labels.search}
         value={query}
         onValueChange={setQuery}
       />
       <CommandList>
-        {!isNew && <CommandEmpty>{emptyText}</CommandEmpty>}
+        {!isNew && <CommandEmpty>{emptyText ?? labels.noResults}</CommandEmpty>}
         {groupOptions(options).map((group) => (
           <CommandGroup key={group.heading ?? "all"} heading={group.heading}>
             {group.options.map((option) => (
@@ -458,7 +303,7 @@ function ControlOptions({
                 phosphor="PlusIcon"
                 remixicon="RiAddLine"
               />
-              <span className="truncate">Create “{name}”</span>
+              <span className="truncate">{labels.create(name)}</span>
             </CommandItem>
           </CommandGroup>
         )}
@@ -546,23 +391,24 @@ function ControlNumber({
   onValueCommit,
   onEscape,
 }: ControlNumberProps) {
+  const { locale, labels } = usePropertyFormat()
   return (
     <Input
       type="number"
-      locale="en-US"
+      locale={locale}
       value={value}
       min={min}
       max={max}
       step={step}
       format={format}
       steppers="end"
-      decrementLabel={`Decrease ${label}`}
-      incrementLabel={`Increase ${label}`}
+      decrementLabel={labels.decrease(label)}
+      incrementLabel={labels.increase(label)}
       endAddon={suffix || undefined}
       aria-label={label}
       aria-invalid={isInvalid || undefined}
       aria-describedby={describedBy}
-      placeholder="Empty"
+      placeholder={labels.empty}
       data-escape="undo"
       className="cn-properties-number-group"
       onKeyDown={(event) => handleNumberKeys(event, onEscape)}
@@ -602,25 +448,19 @@ function ControlCheckbox({
   )
 }
 
-function ControlTooltip({ label, children }: ControlTooltipProps) {
-  return (
-    <Tooltip>
-      <TooltipTrigger delay={400} render={children} />
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  )
-}
-
 export {
   ControlCalendar,
   ControlCheckbox,
   ControlMenu,
   ControlNumber,
   ControlOptions,
+  ControlPanelContext,
   ControlPopover,
   ControlRangeCalendar,
   ControlSwitch,
   ControlTooltip,
+  ControlValuePopover,
+  useValuePopover,
   type ControlMenuGroup,
   type ControlMenuItem,
   type ControlMenuProps,

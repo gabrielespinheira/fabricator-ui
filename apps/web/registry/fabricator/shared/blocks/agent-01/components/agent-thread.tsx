@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { AgentReview } from "@/registry/bases/__base__/blocks/agent-01/components/agent-review"
+import { AGENT_SUGGESTIONS } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-commands"
 import {
   type ChainChanges,
   getChainChanges,
@@ -26,12 +27,6 @@ import {
 // The line is reserved from the start of a reply, so a plan that arrives
 // doesn't move the composer.
 const CHAIN = { expectWork: true }
-
-const SUGGESTIONS = [
-  "Drafts vanish when a file upload fails. Fix it and add a test.",
-  "Find what slowed the nightly build",
-  "Write tests for the upload retry",
-]
 
 type ThreadComposerProps = ReturnType<typeof useThreadComposer>
 
@@ -83,7 +78,7 @@ export function AgentThread({
               What should we work on in{" "}
               <span className="font-mono">{repository}</span>?
             </h2>
-            <ThreadSuggestions suggestions={SUGGESTIONS} />
+            <ThreadSuggestions suggestions={AGENT_SUGGESTIONS} />
           </ThreadEmpty>
         )}
         <ThreadMessages />

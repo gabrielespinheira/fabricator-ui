@@ -146,6 +146,60 @@ describe("writeBlockRoutes", () => {
     expect(get("src/main.tsx").match(/<Pages>/g)).toHaveLength(1)
   })
 
+  it("draws a native block's screen in Expo, and takes its links", () => {
+    const pages = ["/settings", "/calendar", "/sketch"].map((route, index) => {
+      const name = ["settings-01", "calendar-app-01", "sketch-01"][index]
+      return { route, file: `src/blocks/${name}/${name}.tsx` }
+    })
+    put("src/app/index.tsx", "home")
+    put(
+      "src/blocks/settings-01/settings-01.tsx",
+      `type Settings01Props = {
+  onNavigate?: (href: string) => void
+  onSignOut?: () => void
+}
+
+function Row({
+  onBack,
+}: {
+  onBack?: () => void
+}) {
+  return null
+}
+
+export function Settings01(props: Settings01Props) {
+  return null
+}
+`
+    )
+    put(
+      "src/blocks/calendar-app-01/calendar-app-01.tsx",
+      "export function CalendarApp01() {\n  return null\n}\n"
+    )
+    put(
+      "src/blocks/sketch-01/sketch-01.tsx",
+      `export function Sketch01({
+  onBack,
+}: {
+  /** Leaves the sketch. */
+  onBack?: () => void
+}) {
+  return null
+}
+`
+    )
+    expect(writeBlockRoutes(dir, "expo", pages)).toEqual([])
+    const settings = get("src/app/settings.tsx")
+    expect(settings).toContain(
+      'import { Settings01 } from "../blocks/settings-01/settings-01"'
+    )
+    expect(settings).toContain("<Settings01 onNavigate={push} />")
+    expect(settings).not.toContain("goBack")
+    expect(get("src/app/calendar.tsx")).toContain("<CalendarApp01 />")
+    expect(get("src/app/calendar.tsx")).not.toContain("expo-router")
+    expect(get("src/app/sketch.tsx")).toContain("<Sketch01 onBack={goBack} />")
+  })
+
   it("says so where it knows no router", () => {
     expect(writeBlockRoutes(dir, "laravel", [page])).toEqual([
       "Render blocks/members-01/page.tsx at /settings/members in your router.",
@@ -193,6 +247,18 @@ describe("getMissingDependencies", () => {
     ])
     expect(Object.keys(missing)).toEqual(["input-otp"])
     expect(missing["input-otp"]).not.toBe("latest")
+  })
+
+  it("asks npm for the native modules this repo publishes, at this release", () => {
+    put(
+      "package.json",
+      JSON.stringify({ dependencies: { "react-native": "0.88.2" } })
+    )
+    const missing = getMissingDependencies(dir, [
+      'import { Editor } from "@fab-js/react-native/editor"',
+    ])
+    expect(missing["@fabricator-ui/editor-native"]).toMatch(/^\d+\.\d+\.\d+/)
+    expect(Object.values(missing).join()).not.toContain("workspace:")
   })
 })
 

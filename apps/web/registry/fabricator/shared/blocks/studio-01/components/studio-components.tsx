@@ -7,17 +7,18 @@ import {
   type FilmOutput,
   getPosterColumns,
   getPosterPhoto,
-  getPosterRatio,
   type PosterInput,
   type PosterOutput,
   STUDIO_FILM,
 } from "@/registry/bases/__base__/blocks/studio-01/lib/studio-media"
 import {
-  askUser,
-  type ChatReference,
-  defineChatComponent,
-  type JsonSchemaObject,
-} from "@/registry/bases/__base__/lib/chat-component-model"
+  film,
+  getMomentReference,
+  getTakeReference,
+  posters,
+  pressKit,
+} from "@/registry/bases/__base__/blocks/studio-01/lib/studio-tools"
+import { askUser } from "@/registry/bases/__base__/lib/chat-component-model"
 import {
   Artifact,
   ArtifactActions,
@@ -31,82 +32,12 @@ import {
 } from "@/registry/bases/__base__/ui/artifact"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import type { ChatComponentPropsOf } from "@/registry/bases/__base__/ui/chat-component"
-import { VideoPlayer } from "@/registry/bases/__base__/ui/video-player"
+import {
+  VideoPlayer,
+  type VideoPlayerActions,
+} from "@/registry/bases/__base__/ui/video-player"
 
-// The studio's chat components. Each definition is shared with the server,
-// where it becomes the agent's tool; the renderers are the app's own UI.
-// Inputs are JSON Schema, which types as a plain record, so each renderer
-// reads its input through the types in studio-media.
-
-export const posters = defineChatComponent({
-  name: "generate_posters",
-  title: "Posters",
-  description:
-    "Make poster takes. The person chooses one; their choice comes back as a reference to the take.",
-  input: {
-    type: "object",
-    properties: {
-      prompt: { type: "string" },
-      count: { type: "number", minimum: 1, maximum: 4 },
-      aspect: { type: "string", enum: ["3:4", "1:1", "16:9"] },
-    },
-    required: ["prompt"],
-  },
-  displays: ["inline", "panel", "fullscreen"],
-  artifact: () => "posters:launch",
-  // The takes side by side, so the box is their size before they're made.
-  size: ({ input }) => ({ aspectRatio: getPosterRatio(input as PosterInput) }),
-  text: ({ input, output }) => {
-    const takes = (output as PosterOutput | undefined)?.takes.length
-    return takes
-      ? `Made ${takes} posters`
-      : `Making posters: ${(input as PosterInput).prompt ?? ""}`
-  },
-  modelOutput: () => "Made the takes. Wait for the person to choose one.",
-})
-
-export const film = defineChatComponent({
-  name: "render_film",
-  title: "Launch film",
-  description:
-    "Render the launch film. Notes come back as references with a time; each render is a new version.",
-  input: {
-    type: "object",
-    properties: { title: { type: "string" }, notes: { type: "array" } },
-  },
-  displays: ["inline", "panel", "pip", "fullscreen"],
-  artifact: () => "film:launch",
-  size: () => ({ aspectRatio: "16 / 9" }),
-  text: ({ output }) =>
-    output
-      ? `Rendered a ${(output as FilmOutput).seconds}s film`
-      : "Rendering the film",
-})
-
-/** No renderer on purpose: the call shows as its text line. */
-export const pressKit = defineChatComponent({
-  name: "export_press_kit",
-  title: "Press kit",
-  text: ({ output }) =>
-    output ? "Exported the press kit" : "Exporting the press kit",
-})
-
-function getTakeReference(
-  artifact: ChatComponentPropsOf<typeof posters>["artifact"],
-  take: number
-): ChatReference[] {
-  if (!artifact) return []
-  return [
-    {
-      kind: "artifact",
-      id: `${artifact.key}#${take}`,
-      label: "Poster",
-      key: artifact.key,
-      version: artifact.version,
-      take: String(take),
-    },
-  ]
-}
+// What the agent's tools look like in the chat.
 
 function PosterTakes(props: ChatComponentPropsOf<typeof posters>) {
   const { artifact, draft, send } = props
@@ -194,29 +125,17 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
   const { artifact, draft, setPlaying, display } = props
   const output = props.output as FilmOutput | undefined
   const input = props.input as FilmInput
-  const playerRef = React.useRef<HTMLDivElement>(null)
+  const playerRef = React.useRef<VideoPlayerActions>(null)
   const version = artifact?.version ?? 1
 
   // The player keeps its own clock; a note reads it when pressed.
-  const note = () => {
-    const video = playerRef.current?.querySelector("video")
-    const at = Math.floor(video?.currentTime ?? 0)
+  const note = () =>
     draft?.("", {
-      references: artifact
-        ? [
-            {
-              kind: "artifact",
-              id: `${artifact.key}@${version}~${at}`,
-              // The chip adds the time: "Launch film v1 at 0:04".
-              label: `Launch film v${version}`,
-              key: artifact.key,
-              version,
-              at,
-            },
-          ]
-        : [],
+      references: getMomentReference(
+        artifact,
+        playerRef.current?.getTime() ?? 0
+      ),
     })
-  }
 
   return (
     <Artifact {...props}>
@@ -232,16 +151,15 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
       </ArtifactHeader>
       <ArtifactContent>
         {output ? (
-          <div ref={playerRef} className="size-full">
-            <VideoPlayer
-              src={STUDIO_FILM.src}
-              poster={STUDIO_FILM.poster}
-              title={`Launch film v${version}`}
-              variant={display === "pip" ? "compact" : "default"}
-              onPlayingChange={setPlaying}
-              className="size-full"
-            />
-          </div>
+          <VideoPlayer
+            actionsRef={playerRef}
+            src={STUDIO_FILM.src}
+            poster={STUDIO_FILM.poster}
+            title={`Launch film v${version}`}
+            variant={display === "pip" ? "compact" : "default"}
+            onPlayingChange={setPlaying}
+            className="size-full"
+          />
         ) : null}
       </ArtifactContent>
       {output && draft && display !== "pip" ? (

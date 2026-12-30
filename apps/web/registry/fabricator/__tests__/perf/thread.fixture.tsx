@@ -22,10 +22,12 @@ import {
 
 import { mountFixture } from "./mount"
 
-// 200 turns: a question, then a reply that read, searched and ran a command
+// 1,000 turns: a question, then a reply that read, searched and ran a command
 // before it answered, its chain folded. Then a new reply streams at 60
-// tokens a second while the person types the next question.
-const TURNS = 200
+// tokens a second while the person types the next question. The same again
+// with a reply that has worked for hours, 2,000 steps, before it answers.
+const TURNS = 1000
+const STEPS = 2000
 // Longer than the typing, so every key lands while the reply streams.
 const TOKENS = 600
 
@@ -126,8 +128,10 @@ function renderRow(message: ThreadMessage) {
 
 function streamAnswer(
   update: (change: (run: ChainRun, now: number) => ChainRun) => void,
-  signal: AbortSignal
+  signal: AbortSignal,
+  steps: ChainRun["steps"]
 ) {
+  if (steps.length > 0) update((run) => ({ ...run, steps }))
   update((run, now) =>
     applyChainEvent(
       run,
@@ -163,10 +167,41 @@ function streamAnswer(
   })
 }
 
-function Chat({ history }: { history: readonly ThreadMessageInit[] }) {
+const LONG_RUN: ChainRun["steps"] = Array.from({ length: STEPS }, (_, index) =>
+  index % 20 === 0
+    ? {
+        id: `step-${index}`,
+        type: "message",
+        status: "success",
+        text: `Part ${index / 20} is next.`,
+        startedAt: index * 1_000,
+        endedAt: index * 1_000 + 900,
+      }
+    : {
+        id: `step-${index}`,
+        type: "tool",
+        name: index % 2 ? "Read" : "Grep",
+        kind: index % 2 ? "read" : "search",
+        status: "success",
+        input: index % 2 ? undefined : { pattern: `retry${index}` },
+        locations: index % 2 ? [`src/upload-${index}.ts`] : undefined,
+        startedAt: index * 1_000,
+        endedAt: index * 1_000 + 900,
+      }
+)
+
+const NO_STEPS: ChainRun["steps"] = []
+
+function Chat({
+  history,
+  steps = NO_STEPS,
+}: {
+  history: readonly ThreadMessageInit[]
+  steps?: ChainRun["steps"]
+}) {
   const thread = useLocalThread({
     initial: { messages: history },
-    run: ({ update, signal }) => streamAnswer(update, signal),
+    run: ({ update, signal }) => streamAnswer(update, signal, steps),
   })
   return (
     <div className="h-[900px] w-full max-w-3xl">
@@ -183,4 +218,5 @@ function Chat({ history }: { history: readonly ThreadMessageInit[] }) {
 mountFixture({
   empty: () => <Chat history={[]} />,
   long: () => <Chat history={HISTORY} />,
+  steps: () => <Chat history={[]} steps={LONG_RUN} />,
 })

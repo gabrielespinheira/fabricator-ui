@@ -57,19 +57,21 @@ describe("getBlockFilters", () => {
   it("offers everything, then each category that has a block", () => {
     expect(getBlockFilters(BLOCKS)).toEqual([
       { id: "all", title: "All" },
-      { id: "application", title: "Application" },
+      { id: "dashboards", title: "Dashboards" },
+      { id: "applications", title: "Applications" },
       { id: "marketing", title: "Marketing" },
     ])
     expect(
       getBlockFilters([block("mail-01", ["mail"])]).map(({ id }) => id)
-    ).toEqual(["all", "application"])
+    ).toEqual(["all", "applications"])
   })
 })
 
 describe("isBlockFilter", () => {
   it("knows the categories and the filter for all of them", () => {
     expect(isBlockFilter(ALL_BLOCKS)).toBe(true)
-    expect(isBlockFilter("application")).toBe(true)
+    expect(isBlockFilter("dashboards")).toBe(true)
+    expect(isBlockFilter("applications")).toBe(true)
     expect(isBlockFilter("marketing")).toBe(true)
     expect(isBlockFilter("chat")).toBe(false)
     expect(isBlockFilter("app-shell")).toBe(false)
@@ -78,12 +80,14 @@ describe("isBlockFilter", () => {
 })
 
 describe("filterBlocks", () => {
-  it("parts landing pages from the screens of a product, or keeps all", () => {
+  it("parts dashboards, whole apps and landing pages, or keeps all", () => {
     expect(namesOf(filterBlocks(BLOCKS, "marketing"))).toEqual(["landing-01"])
-    expect(namesOf(filterBlocks(BLOCKS, "application"))).toEqual([
+    expect(namesOf(filterBlocks(BLOCKS, "dashboards"))).toEqual([
       "auth-01",
       "finance-01",
       "settings-01",
+    ])
+    expect(namesOf(filterBlocks(BLOCKS, "applications"))).toEqual([
       "mail-01",
       "assistant-01",
     ])
@@ -98,8 +102,9 @@ describe("getHashHref", () => {
 
   it("sends an old topic link to its category's filter", () => {
     expect(getHashHref("#authentication", BLOCKS)).toBe(
-      "/blocks?category=application"
+      "/blocks?category=dashboards"
     )
+    expect(getHashHref("#chat", BLOCKS)).toBe("/blocks?category=applications")
     expect(getHashHref("#marketing", BLOCKS)).toBe("/blocks?category=marketing")
   })
 

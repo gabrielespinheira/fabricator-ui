@@ -59,12 +59,12 @@ function createSampledEasing(samples: number[]) {
   const segments = samples.length - 1
   return (progress: number) => {
     "worklet"
-    if (progress <= 0) return samples[0]
-    if (progress >= 1) return samples[segments]
+    if (progress <= 0) return samples[0]!
+    if (progress >= 1) return samples[segments]!
     const position = progress * segments
     const index = Math.floor(position)
-    const from = samples[index]
-    return from + (samples[index + 1] - from) * (position - index)
+    const from = samples[index]!
+    return from + (samples[index + 1]! - from) * (position - index)
   }
 }
 

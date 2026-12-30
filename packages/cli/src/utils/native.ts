@@ -1,8 +1,13 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { CODE_FONT_FAMILY } from "@fabricator-ui/setup"
 import { z } from "zod"
 
-import { NATIVE_FONT_FILES, registerNativeFonts } from "../setup/expo-config"
+import {
+  getNativeCodeFontFiles,
+  NATIVE_FONT_FILES,
+  registerNativeFonts,
+} from "../setup/expo-config"
 import {
   type ComponentsJson,
   getRegistryUrl,
@@ -123,28 +128,61 @@ export function buildNativeComponentsJson(
 
 export type SetupChange = { file: string; action: "created" | "updated" }
 
+/** The theme package a copy-in app installs: registry items name this scope. */
+const SOURCE_THEME_PACKAGE = "@fabricator-ui/theme"
+
 /** What to do by hand when app.json can't take the fonts (a dynamic app config). */
-export const NATIVE_FONT_NOTE = `Embed Inter in the app binary with expo-font's config plugin: ios.fonts ${NATIVE_FONT_FILES.map((font) => font.path).join(", ")}, and on Android the same files as fontFamily "Inter" with their weights (400, 500, 600, 700). Then rebuild the app.`
+export function getNativeFontNote(themePackage = SOURCE_THEME_PACKAGE) {
+  const code = getNativeCodeFontFiles(themePackage)
+  return `Embed Inter and the code font in the app binary with expo-font's config plugin: ios.fonts ${[...NATIVE_FONT_FILES, ...code].map((font) => font.path).join(", ")}, and on Android the same files as fontFamily "Inter" with their weights (400, 500, 600, 700) and fontFamily "${CODE_FONT_FAMILY}" (500, 500 italic, 700). Then add ${CODE_FONT_THEME.trim().replace(/\s+/g, " ")} to the stylesheet and rebuild the app.`
+}
+
+const CODE_FONT_THEME = `@theme inline {
+  --font-mono: "${CODE_FONT_FAMILY}";
+}
+`
+
+/**
+ * The stylesheet with code in the embedded font. A `--font-mono` the app's own
+ * `@theme` sets stays. React Native draws a family it can't find in the
+ * proportional system font, so this goes in only beside the app.json entry.
+ */
+export function withCodeFont(css: string) {
+  if (/@theme\b[^{]*\{[^}]*--font-mono\s*:/.test(css)) return css
+  return `${css.trimEnd()}\n\n/* Code's font, embedded by the expo-font entry in app.json. */\n${CODE_FONT_THEME}`
+}
 
 type Write = (file: string, contents: string) => void
 
 export function writeNativeEnvironment(
   cwd: string,
+  themePackage: string,
   write: Write = writeFileSync
 ): {
   cssEntry: string
   changes: SetupChange[]
   hasCustomMetro: boolean
-  /** app.json couldn't take Inter, so NATIVE_FONT_NOTE applies. */
+  /** app.json couldn't take the fonts, so getNativeFontNote applies. */
   needsFontConfig: boolean
 } {
   const resolve = (relative: string) => path.join(cwd, relative)
   const changes: SetupChange[] = []
   const cssEntry = findCssEntry((relative) => existsSync(resolve(relative)))
 
+  // The fonts' cuts go into the binary, one family each (registerNativeFonts).
+  const appJsonPath = resolve("app.json")
+  const fonts = existsSync(appJsonPath)
+    ? registerNativeFonts(
+        JSON.parse(readFileSync(appJsonPath, "utf8")),
+        themePackage
+      )
+    : ({ status: "unknown" } as const)
+  const needsFontConfig = fonts.status === "unknown"
+
   const hadCss = existsSync(resolve(cssEntry))
   const css = hadCss ? readFileSync(resolve(cssEntry), "utf8") : ""
-  const nextCss = ensureCssImports(css)
+  const imported = ensureCssImports(css)
+  const nextCss = needsFontConfig ? imported : withCodeFont(imported)
   if (!hadCss || nextCss !== css) {
     write(resolve(cssEntry), nextCss)
     changes.push({ file: cssEntry, action: hadCss ? "updated" : "created" })
@@ -179,11 +217,6 @@ export function writeNativeEnvironment(
     changes.push({ file: types, action: "created" })
   }
 
-  // Inter's cuts go into the binary under one family (registerNativeFonts).
-  const appJsonPath = resolve("app.json")
-  const fonts = existsSync(appJsonPath)
-    ? registerNativeFonts(JSON.parse(readFileSync(appJsonPath, "utf8")))
-    : ({ status: "unknown" } as const)
   if (fonts.status === "added") {
     write(appJsonPath, `${JSON.stringify(fonts.appJson, null, 2)}\n`)
     changes.push({ file: "app.json", action: "updated" })
@@ -193,7 +226,7 @@ export function writeNativeEnvironment(
     cssEntry,
     changes,
     hasCustomMetro,
-    needsFontConfig: fonts.status === "unknown",
+    needsFontConfig,
   }
 }
 
@@ -216,7 +249,7 @@ export function writeNativeSetup(
   { themedIcons = false } = {},
   write: Write = writeFileSync
 ) {
-  const result = writeNativeEnvironment(cwd, write)
+  const result = writeNativeEnvironment(cwd, SOURCE_THEME_PACKAGE, write)
   const componentsPath = path.join(cwd, "components.json")
   if (!existsSync(componentsPath)) {
     write(

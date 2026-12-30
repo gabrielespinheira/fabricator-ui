@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
 
+import { TIME_ZONES } from "./settings-data"
 import {
   formatAmount,
   formatLongDate,
   formatTimeIn,
   getZoneCity,
   getZoneOffset,
+  getZoneOffsetMinutes,
   getZoneOptions,
 } from "./settings-format-model"
 
@@ -54,5 +56,29 @@ describe("dates and times", () => {
         NOW
       ).map(({ label }) => label)
     ).toEqual(["New York", "Lisbon", "Kolkata"])
+  })
+
+  it("reads a zone's clock across midnight and in summer time", () => {
+    const minutes = getZoneOffsetMinutes
+    expect(minutes("Asia/Tokyo", "2026-11-24T20:30:00Z")).toBe(540)
+    expect(minutes("America/Los_Angeles", "2026-11-24T03:00:00Z")).toBe(-480)
+    expect(minutes("Europe/Lisbon", "2026-07-01T12:00:00Z")).toBe(60)
+    // November is summer in Auckland.
+    expect(minutes("Pacific/Auckland", NOW)).toBe(780)
+  })
+
+  it("agrees with Intl's own offsets where the runtime has them", () => {
+    for (const zone of TIME_ZONES) {
+      const name = new Intl.DateTimeFormat("en", {
+        timeZone: zone,
+        timeZoneName: "longOffset",
+      })
+        .formatToParts(new Date(NOW))
+        .find(({ type }) => type === "timeZoneName")?.value
+      expect([zone, getZoneOffset(zone, NOW)]).toEqual([
+        zone,
+        name?.replace("GMT", "") || "+00:00",
+      ])
+    }
   })
 })

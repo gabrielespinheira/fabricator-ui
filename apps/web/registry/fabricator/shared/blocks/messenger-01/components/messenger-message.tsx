@@ -9,14 +9,11 @@ import {
   MessengerMessageToolbar,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-controls"
 import {
-  ReplyIcon,
+  AnswerIcon,
   RetryIcon,
   WarningIcon,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
-import {
-  MessengerMessageBody,
-  type Photo,
-} from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message-body"
+import { MessengerMessageBody } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message-body"
 import {
   canReact,
   type ChatMessage,
@@ -41,7 +38,6 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 export type MessengerMessageHandlers = {
   onAction: (action: MessageActionId, message: ChatMessage) => void
   onReact: (message: ChatMessage, emoji: string) => void
-  onOpenPhoto: (photo: Photo) => void
   onDownload: (name: string) => void
 }
 
@@ -49,7 +45,7 @@ const ACTIONS: Record<
   MessageActionId,
   { label: string; icon: React.ReactNode; isInToolbar?: boolean }
 > = {
-  reply: { label: "Reply", icon: <ReplyIcon />, isInToolbar: true },
+  reply: { label: "Reply", icon: <AnswerIcon />, isInToolbar: true },
   retry: { label: "Retry", icon: <RetryIcon /> },
   copy: {
     label: "Copy text",
@@ -192,7 +188,6 @@ export function MessengerMessage({
             people={people}
             senderName={senderName}
             onReact={react}
-            onOpenPhoto={handlers.onOpenPhoto}
             onDownload={handlers.onDownload}
             onShowOriginal={onShowOriginal}
           >

@@ -107,7 +107,7 @@ export const SURFACE_BASE_STEP: { light: LightStep; dark: DarkStep } = {
 // level above the dark one. The opaque selection fill keeps its own lightness.
 export const MUTED_STEPS: { light: LightStep; dark: DarkStep } = {
   light: { up: -0.018, share: 0.4, top: 1, drop: 0.5 },
-  dark: SURFACE_STEPS.dark[1],
+  dark: SURFACE_STEPS.dark[1]!,
 }
 export const SELECTED_STEPS = {
   light: { l: 0.87, share: 0.3 },
@@ -390,7 +390,7 @@ export function hexToOklch(hex: string) {
   if (!digits) return undefined
   const [r, g, b] = [0, 2, 4].map((at) =>
     toLinear(parseInt(digits.slice(at, at + 2), 16) / 255)
-  )
+  ) as [number, number, number]
   const lp = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const mp = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const sp = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)

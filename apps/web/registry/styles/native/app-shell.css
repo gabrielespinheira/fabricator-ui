@@ -6,6 +6,9 @@
      surface 1 darkened, so the cards read apart from it. React Native has no
      color-mix(), so registry/fabricator/native-theme.ts resolves these tokens.
 
+     The root alone paints the frame. The sidebar, the titlebar and the status bar
+     are see-through on it, so a surface change reaches them as one.
+
      The sidebar, the status bar and the titlebar read the frame's muted text,
      which darkens a step in light mode to keep 4.5:1 on it: the shell sets it for
      them through scoped variables. */
@@ -25,9 +28,9 @@
   @apply data-[reveal=closed]:bg-transparent data-[reveal=open]:bg-transparent;
 }
 
-/* The full-width row above everything, under the status bar. */
+/* The full-width row above everything, under the status bar, on the frame. */
 .cn-app-shell-titlebar {
-  @apply bg-app-shell-frame;
+  @apply bg-transparent;
 }
 
 .cn-app-shell-titlebar-row {

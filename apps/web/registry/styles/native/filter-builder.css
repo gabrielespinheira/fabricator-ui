@@ -1,0 +1,124 @@
+/* MARK: Filter Builder */
+
+/* Conditions as sentences: a property, what is asked of it, a value. A phone
+     gives the value a line of its own; from 512pt a condition is one line and
+     the rows share their columns. */
+.cn-filter-builder {
+  @apply gap-(--density-8);
+}
+
+.cn-filter-builder-match {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-match-picker {
+  @apply px-(--density-8);
+}
+
+.cn-filter-builder-match-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+.cn-filter-builder-empty {
+  @apply px-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+/* On two lines, a condition stands further from the next than its own lines. */
+.cn-filter-builder-rows {
+  @apply gap-(--density-16) data-[wide=true]:gap-(--density-8);
+}
+
+/* A picker looks like the fields beside it: its text starts at the field's
+     padding, in the field's weight, with a chevron at the end. */
+.cn-filter-builder-picker {
+  @apply justify-start gap-(--density-8) px-(--density-10);
+}
+
+.cn-filter-builder-text {
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground data-[placeholder=true]:text-muted-foreground;
+}
+
+.cn-filter-builder-condition {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-property {
+  @apply basis-[36%] data-[wide=true]:w-40 data-[wide=true]:basis-auto;
+}
+
+.cn-filter-builder-operator {
+  @apply basis-[36%] data-[wide=true]:w-38 data-[wide=true]:basis-auto;
+}
+
+.cn-filter-builder-value {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-and {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+.cn-filter-builder-choices {
+  @apply gap-(--density-10);
+}
+
+.cn-filter-builder-choice {
+  @apply gap-(--density-6);
+}
+
+/* A group sits in a quiet box of its own, one step in from the rows. */
+.cn-filter-builder-group {
+  @apply gap-(--density-8);
+}
+
+.cn-filter-builder-group-box {
+  @apply corner-curve rounded-(--radius-card) border border-border/60 bg-muted/40 p-(--density-8);
+}
+
+.cn-filter-builder-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-filter-builder-add {
+  @apply px-(--density-8);
+}
+
+/* The one that undoes the rest, apart from the ones that add. */
+.cn-filter-builder-clear {
+  @apply ms-auto px-(--density-8);
+}
+
+.cn-filter-builder-trigger {
+  @apply px-(--density-10);
+}
+
+.cn-filter-builder-count {
+  @apply h-(--density-16) min-w-(--density-16) rounded-full bg-primary/12 px-(--density-4);
+}
+
+.cn-filter-builder-count-text {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-primary-text;
+}
+
+.cn-filter-builder-drawer {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-filter-builder-drawer-title {
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading);
+}
+
+/* MARK: Sort Builder */
+
+/* Held, a row lifts off the ones it passes. */
+.cn-sort-builder-row {
+  @apply corner-curve gap-(--density-6) rounded-(--radius-control) data-[dragging=true]:bg-surface-6 data-[dragging=true]:shadow-surface-6;
+}
+
+.cn-sort-builder-direction {
+  @apply basis-0;
+}
+
+.cn-sort-builder-order {
+  @apply w-15 text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}

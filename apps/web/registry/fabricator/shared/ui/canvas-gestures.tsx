@@ -12,12 +12,12 @@ import {
   useReactFlowStoreApi,
   useViewportStore,
 } from "@xyflow/react"
-import { cn } from "cn"
 
 import {
   type CanvasController,
   type CanvasStore,
 } from "@/registry/bases/__base__/lib/canvas-controller"
+import { type CanvasLook } from "@/registry/bases/__base__/lib/canvas-look"
 import {
   getEdgesBetween,
   getMarqueeHits,
@@ -559,8 +559,15 @@ function CanvasSketchView({ sketches }: { sketches: Sketches }) {
   return sketch ? <CanvasOpenSketch sketch={sketch} /> : null
 }
 
+/** The path a drag has reached, in the canvas's look. */
+function drawPreview(look: CanvasLook | undefined, path: string) {
+  return look ? look.drawLine(path, "preview") : path
+}
+
 function CanvasOpenSketch({ sketch }: { sketch: CanvasSketch }) {
-  const { tool, tools, getToolSettings } = useCanvasContext("CanvasGestures")
+  const { tool, tools, getToolSettings, kit } =
+    useCanvasContext("CanvasGestures")
+  const { look } = kit
   const [x, y, zoom] = useViewportStore((state) => state.transform)
   const isBox = sketch.kind === "select"
   const preview = isBox
@@ -585,13 +592,16 @@ function CanvasOpenSketch({ sketch }: { sketch: CanvasSketch }) {
           <CanvasSketchStroke points={sketch.points} width={width} />
         ) : sketch.kind === "line" ? (
           <path
-            d={`M${sketch.from.x} ${sketch.from.y}L${sketch.to.x} ${sketch.to.y}`}
+            d={drawPreview(
+              look,
+              `M${sketch.from.x} ${sketch.from.y}L${sketch.to.x} ${sketch.to.y}`
+            )}
             strokeWidth={width}
             className="cn-canvas-sketch-line fill-none"
           />
         ) : outline ? (
           <path
-            d={outline(sketch.rect).path}
+            d={drawPreview(look, outline(sketch.rect).path)}
             transform={`translate(${sketch.rect.x} ${sketch.rect.y})`}
             vectorEffect="non-scaling-stroke"
             className="cn-canvas-sketch-box"

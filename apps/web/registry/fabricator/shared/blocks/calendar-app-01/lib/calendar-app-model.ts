@@ -131,7 +131,7 @@ export function orderGuests(guests: CalendarAppGuest[]) {
     guest.isOrganizer
       ? -1
       : RESPONSE_ORDER.indexOf(guest.response ?? "awaiting")
-  return guests.toSorted((a, b) => rank(a) - rank(b))
+  return [...guests].sort((a, b) => rank(a) - rank(b))
 }
 
 // --- Up next -------------------------------------------------------------------

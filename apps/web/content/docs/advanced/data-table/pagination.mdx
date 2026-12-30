@@ -9,7 +9,7 @@ description: "Offer page navigation and a page-size selector."
   previewClassName="items-start h-auto px-4 md:px-8"
 />
 
-Pass `paginate: true` to `useDataTable` and put `DataTablePagination` after the content. Pass the same table to both parts so the displayed range reflects the filtered dataset.
+Pass `paginate: true` to `useDataTable` and put `DataTablePagination` after the content. `<DataTable paginate>` adds it by itself.
 
 ```tsx
 const table = useDataTable({
@@ -21,8 +21,8 @@ const table = useDataTable({
 
 return (
   <DataTable table={table}>
-    <DataTableContent table={table} />
-    <DataTablePagination table={table} pageSizes={[25, 50, 100]} />
+    <DataTableContent />
+    <DataTablePagination pageSizes={[25, 50, 100]} />
   </DataTable>
 )
 ```

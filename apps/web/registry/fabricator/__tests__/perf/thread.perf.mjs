@@ -1,7 +1,9 @@
-// Thread: 200 turns with folded chains, then a reply streaming at 60 tokens
-// a second while the person types the next question. No task on the main
+// Thread: 1,000 turns with folded chains, then a reply streaming at 60 tokens
+// a second while the person types the next question, and the same with one
+// reply that has 2,000 steps behind it. No task on the main
 // thread runs past a frame, no earlier turn renders, and a keystroke reaches
-// the screen as fast as it does in an empty thread doing the same.
+// the screen within half a frame of an empty thread doing the same: React and
+// layout still pass 2,000 settled rows, and the profiling build adds to it.
 export const stylesheet = true
 
 const QUESTION = "Why does upload retry once?"
@@ -116,6 +118,9 @@ async function typeWhileStreaming(
   await watchKeys(page)
   const name = `${scene}: type while a reply streams`
   const before = await sumRenders(page)
+  const readStatus = () =>
+    page.$eval("[data-slot=thread]", (thread) => thread.dataset.status)
+  const statusAtStart = await readStatus()
   let tasks
   await measure(name, async () => {
     tasks = await traceTasks(
@@ -126,6 +131,7 @@ async function typeWhileStreaming(
   })
   Object.assign(results[name], tasks, await readKeys(page), {
     earlierRenders: (await sumRenders(page)) - before,
+    streamed: statusAtStart === "streaming",
   })
   await page.waitForFunction(() => window.__perf.streamed, { timeout: 20000 })
 }
@@ -133,32 +139,46 @@ async function typeWhileStreaming(
 export async function run(session) {
   await typeWhileStreaming(session, "empty")
   await typeWhileStreaming(session, "long")
+  await typeWhileStreaming(session, "steps")
 }
 
 // Elements restyled each time a token or a key changes the page. A rule that
 // asks `:has()` of the message restyles all of it, and adds half as many again.
 const RESTYLED_PER_PASS = 28
+const HALF_FRAME_MS = 8
 
 export function check(results) {
   const failures = []
-  for (const [name, { restyled, styleRecalcs }] of Object.entries(results)) {
+  for (const [name, { restyled, styleRecalcs, streamed }] of Object.entries(
+    results
+  )) {
+    if (!streamed)
+      failures.push(
+        `${name}: the reply ended before the typing began, so this measured nothing; run it on a quieter machine`
+      )
     const perPass = Math.round(restyled / styleRecalcs)
     if (perPass > RESTYLED_PER_PASS)
       failures.push(`${name} restyles ${perPass} elements at a time`)
   }
   const empty = results["empty: type while a reply streams"]
-  const long = results["long: type while a reply streams"]
-  if (long.longTasks > 0)
-    failures.push(
-      `${long.longTasks} main-thread tasks ran over 16 ms in a 200-turn thread, the longest ${long.longestTaskMs} ms`
-    )
-  if (long.earlierRenders > 0)
-    failures.push(
-      `earlier turns rendered ${long.earlierRenders} times while a reply streamed`
-    )
-  if (long.keyMeanMs > empty.keyMeanMs * 1.1)
-    failures.push(
-      `a keystroke takes ${long.keyMeanMs} ms to reach the screen in a 200-turn thread, ${empty.keyMeanMs} ms in an empty one`
-    )
+  for (const [scene, where] of [
+    ["long", "in a 1,000-turn thread"],
+    ["steps", "after 2,000 steps"],
+  ]) {
+    const { longTasks, longestTaskMs, earlierRenders, keyMeanMs } =
+      results[`${scene}: type while a reply streams`]
+    if (longTasks > 0)
+      failures.push(
+        `${longTasks} main-thread tasks ran over 16 ms ${where}, the longest ${longestTaskMs} ms`
+      )
+    if (earlierRenders > 0)
+      failures.push(
+        `earlier turns rendered ${earlierRenders} times ${where} while a reply streamed`
+      )
+    if (keyMeanMs > empty.keyMeanMs + HALF_FRAME_MS)
+      failures.push(
+        `a keystroke takes ${keyMeanMs} ms to reach the screen ${where}, ${empty.keyMeanMs} ms in an empty thread`
+      )
+  }
   return failures
 }

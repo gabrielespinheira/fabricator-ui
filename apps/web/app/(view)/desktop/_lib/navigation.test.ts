@@ -9,9 +9,11 @@ import {
 
 import {
   createDesktopTabs,
+  getBlockTabId,
   getDesktopHref,
   getDesktopLink,
   getDesktopTabId,
+  getTabBlock,
   openDesktopTab,
 } from "./navigation"
 
@@ -40,12 +42,23 @@ describe("desktop documentation navigation", () => {
     )
   })
 
-  it.each(["overview", "icons", "agents", "new-1"])(
+  it.each(["overview", "icons", "agents", "blocks", "new-1"])(
     "routes the %s tab",
     (id) => {
       expect(getDesktopTabId(getDesktopHref(id))).toBe(id)
     }
   )
+
+  it("opens a block in a tab of its own, beside a component's", () => {
+    const id = getBlockTabId("mail-01")
+    expect(getDesktopHref(id, "tabs=titlebar")).toBe(
+      "/desktop/blocks/mail-01?tabs=titlebar"
+    )
+    expect(getDesktopTabId("/desktop/blocks/mail-01")).toBe(id)
+    expect(getTabBlock(id)).toBe("mail-01")
+    expect(getTabBlock("button")).toBeNull()
+    expect(getTabBlock(null)).toBeNull()
+  })
 
   it("keeps shell settings when switching, closing and reopening tabs", () => {
     const initial = createDesktopTabs("kbd")

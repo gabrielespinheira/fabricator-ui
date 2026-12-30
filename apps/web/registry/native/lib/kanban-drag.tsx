@@ -33,7 +33,11 @@ function contains(bounds: Bounds, x: number, y: number) {
   )
 }
 
-function useKanbanDrag(onDrop: (id: string, target: Target) => void) {
+function useKanbanDrag(
+  onDrop: (id: string, target: Target) => void,
+  /** Why the card held can't land there, or null when it can. */
+  getBlocked?: (id: string, target: Target) => string | null
+) {
   const elements = React.useRef(new Map<string, Registration>())
   const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   const scrollerBounds = React.useRef<Bounds | null>(null)
@@ -216,6 +220,10 @@ function useKanbanDrag(onDrop: (id: string, target: Target) => void) {
     scrollOffset,
     activeId,
     target,
+    blocked:
+      activeId !== null && target
+        ? (getBlocked?.(activeId, target) ?? null)
+        : null,
     overlayStyle,
   }
 }
@@ -291,4 +299,5 @@ export {
   KanbanNativeDragOverlay,
   useKanbanDrag,
   type KanbanNativeDrag,
+  type Target as KanbanNativeDropTarget,
 }

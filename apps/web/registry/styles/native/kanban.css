@@ -22,6 +22,10 @@
   @apply gap-(--density-4);
 }
 
+.cn-kanban-saving {
+  @apply px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
 .cn-kanban-toolbar-controls {
   @apply gap-px;
 }
@@ -129,7 +133,7 @@
 }
 
 .cn-kanban-view-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* MARK: Kanban board */
@@ -139,7 +143,7 @@
 }
 
 .cn-kanban-lanes {
-  @apply min-h-full gap-(--density-16);
+  @apply gap-(--density-16) data-[fit=fill]:min-h-full;
 }
 
 .cn-kanban-lane {
@@ -162,7 +166,11 @@
      board. Over a column it deepens a step. A coloured
      column is tinted whole. */
 .cn-kanban-column {
-  @apply corner-curve rounded-(--radius-surface) bg-foreground/3 data-[drop-target=true]:bg-foreground/5;
+  @apply corner-curve rounded-(--radius-surface) data-[surface=wash]:bg-foreground/3 data-[surface=wash]:data-[drop-target=true]:bg-foreground/5;
+}
+
+.cn-kanban-column-ground {
+  @apply corner-curve rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,var(--background))] data-[drop-target=true]:bg-[color-mix(in_oklab,var(--foreground)_6%,var(--background))] dark:bg-[color-mix(in_oklab,var(--background)_70%,black)] dark:data-[drop-target=true]:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--background))];
 }
 
 /* The header spans the cards: its glyph starts on their edge and the menu's
@@ -176,7 +184,7 @@
 }
 
 .cn-kanban-header-field {
-  @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+  @apply h-full min-w-0 p-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-column-count {
@@ -189,7 +197,7 @@
 }
 
 .cn-kanban-column-body {
-  @apply h-[28rem] px-(--density-10) data-[fit=fill]:h-auto data-[fit=fill]:flex-1;
+  @apply max-h-[28rem] min-h-24 px-(--density-10) data-[fit=fill]:max-h-none data-[fit=fill]:min-h-0 data-[fit=fill]:flex-1;
 }
 
 /* MARK: Kanban card */
@@ -226,6 +234,10 @@
   @apply gap-(--density-6);
 }
 
+.cn-kanban-card-line {
+  @apply gap-(--density-6);
+}
+
 .cn-kanban-card-title {
   @apply text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium text-foreground;
 }
@@ -240,6 +252,10 @@
 
 .cn-kanban-card-meta {
   @apply gap-(--density-10);
+}
+
+.cn-kanban-card-footer {
+  @apply mt-(--density-8) gap-(--density-8);
 }
 
 /* A card at rest: its rows are the card's own, so the cards take its place
@@ -274,6 +290,11 @@
   @apply pb-(--density-8);
 }
 
+/* What happens to a card held over the column, in its header. */
+.cn-kanban-column-hint {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[blocked=true]:text-warning-text;
+}
+
 .cn-kanban-column-message {
   @apply px-(--density-12) py-(--density-16) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
@@ -303,7 +324,7 @@
 
 /* One narrow column after the last. */
 .cn-kanban-end {
-  @apply w-52 gap-(--density-8);
+  @apply w-52 gap-(--density-8) data-[surface=solid]:self-start data-[surface=solid]:rounded-(--radius-surface) data-[surface=solid]:bg-background;
 }
 
 .cn-kanban-hidden {
@@ -324,7 +345,11 @@
 }
 
 .cn-kanban-float {
-  @apply corner-curve max-w-full gap-px rounded-(--radius-surface) bg-surface-5 p-(--density-4) shadow-surface-5;
+  @apply corner-curve max-w-full rounded-(--radius-surface) bg-surface-5 shadow-surface-5;
+}
+
+.cn-kanban-selection-bar {
+  @apply gap-px p-(--density-4);
 }
 
 .cn-kanban-selection-count {
@@ -332,7 +357,7 @@
 }
 
 .cn-kanban-notice {
-  @apply corner-curve max-w-full gap-(--density-8) rounded-(--radius-surface) bg-surface-5 py-(--density-6) ps-(--density-12) pe-(--density-6) shadow-surface-5;
+  @apply gap-(--density-8) py-(--density-6) ps-(--density-12) pe-(--density-6);
 }
 
 .cn-kanban-notice-text {

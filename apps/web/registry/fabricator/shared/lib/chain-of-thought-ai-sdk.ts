@@ -30,6 +30,7 @@ import {
   getToolCallStatus,
   type ToolCallKind,
 } from "./tool-call-model"
+import { getExitCode, toToolContent } from "./tool-content-model"
 
 /** The parts of an AI SDK message this adapter reads. */
 type AiSdkPart = { type: string } & Record<string, unknown>
@@ -167,11 +168,21 @@ function toToolStep(
   const mcp = getMcpToolName(name)
   const isPreliminary = part.preliminary === true
   const output = part.output
+  const kind = inferToolKind(name, kinds)
+  const requestReason = asString(answer?.requestReason)
+  // An MCP client hands over the server's whole result.
+  const result = asRecord(output)
+  const content = toToolContent(result?.content)
+  const data = Array.isArray(result?.content)
+    ? result.structuredContent
+    : undefined
+  const exitCode =
+    kind === "terminal" && !isPreliminary ? getExitCode(output) : undefined
   return {
     id: asString(part.toolCallId) ?? `tool-${index}`,
     type: "tool",
     name,
-    kind: inferToolKind(name, kinds),
+    kind,
     // A preliminary output is progress: the call is still running.
     status: isPreliminary ? "running" : status,
     ...(asString(part.title) ? { phrase: asString(part.title) } : {}),
@@ -183,6 +194,10 @@ function toToolStep(
       : {}),
     ...(approval ? { approval } : {}),
     ...(approvalReason ? { approvalReason } : {}),
+    ...(requestReason ? { request: { reason: requestReason } } : {}),
+    ...(exitCode !== undefined ? { exitCode } : {}),
+    ...(content && !isPreliminary ? { content } : {}),
+    ...(data != null && !isPreliminary ? { data } : {}),
     ...(isAutomatic ? { autoApproved: true } : {}),
     ...(diffs.length > 0 ? { diffs } : {}),
     ...(mcp ? { server: mcp.server } : {}),

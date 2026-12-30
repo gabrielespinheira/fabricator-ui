@@ -60,15 +60,42 @@ export function getZoneCity(timeZone: string) {
   return (timeZone.split("/").at(-1) ?? timeZone).replaceAll("_", " ")
 }
 
+// "11/24/2026, 19:50", as en-US writes a 24-hour date and time.
+const WALL_CLOCK = /(\d+)\/(\d+)\/(\d+),?\s+(\d+):(\d+)/
+
+/**
+ * Minutes the zone's clock is ahead of UTC at that moment: 330 in Kolkata.
+ * React Native has no "longOffset" time zone names, so it compares the clocks.
+ */
+export function getZoneOffsetMinutes(timeZone: string, iso: string) {
+  const date = new Date(iso)
+  const text = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date)
+  const match = WALL_CLOCK.exec(text)
+  if (!match) return 0
+  const [month = 1, day = 1, year = 1970, hour = 0, minute = 0] = match
+    .slice(1)
+    .map(Number)
+  // Some engines write midnight as 24.
+  const wall = Date.UTC(year, month - 1, day, hour % 24, minute)
+  const utc = Math.floor(date.getTime() / 60_000) * 60_000
+  return Math.round((wall - utc) / 60_000)
+}
+
 /** "+05:30", for a list that sorts by distance from UTC. */
 export function getZoneOffset(timeZone: string, iso: string) {
-  const name = new Intl.DateTimeFormat("en", {
-    timeZone,
-    timeZoneName: "longOffset",
-  })
-    .formatToParts(new Date(iso))
-    .find(({ type }) => type === "timeZoneName")?.value
-  return name?.replace("GMT", "") || "+00:00"
+  const minutes = getZoneOffsetMinutes(timeZone, iso)
+  const size = Math.abs(minutes)
+  const hours = String(Math.floor(size / 60)).padStart(2, "0")
+  const rest = String(size % 60).padStart(2, "0")
+  return `${minutes < 0 ? "-" : "+"}${hours}:${rest}`
 }
 
 export type ZoneOption = { value: string; label: string; detail: string }
@@ -77,12 +104,14 @@ export function getZoneOptions(
   zones: readonly string[],
   iso: string
 ): ZoneOption[] {
-  const minutes = (zone: string) => {
-    const [hours = "0", rest = "0"] = getZoneOffset(zone, iso).split(":")
-    return Number(hours) * 60 + (hours.startsWith("-") ? -1 : 1) * Number(rest)
-  }
-  return zones
-    .toSorted((a, b) => minutes(a) - minutes(b) || a.localeCompare(b))
+  const minutes = new Map(
+    zones.map((zone) => [zone, getZoneOffsetMinutes(zone, iso)])
+  )
+  return [...zones]
+    .sort(
+      (a, b) =>
+        (minutes.get(a) ?? 0) - (minutes.get(b) ?? 0) || a.localeCompare(b)
+    )
     .map((zone) => ({
       value: zone,
       label: getZoneCity(zone),

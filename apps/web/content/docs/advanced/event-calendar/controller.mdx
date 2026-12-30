@@ -31,3 +31,35 @@ return (
 ```
 
 Use a stable loader and forward its `signal`. Return events that overlap the requested range, including events that begin earlier and end inside it. Save the edits from `onEventChange` and return the promise so the controller can track pending changes and recover from a failed save.
+
+## With an interface of your own
+
+The controller doesn't need our grid. `visibleEvents` are the events in the period, each occurrence of a series on its own, and `runCommand` changes them with the same rules, questions, saving and undo:
+
+```tsx
+function DaySheet() {
+  const calendar = useEventCalendar({
+    events,
+    onEventChange,
+    defaultView: "day",
+  })
+  return (
+    <ul>
+      {calendar.visibleEvents.map((event) => (
+        <li key={calendar.getEventKey(event)}>
+          {event.title}
+          <Button
+            onClick={() =>
+              calendar.runCommand("move", { event, next: addHour(event) })
+            }
+          >
+            An hour later
+          </Button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+`getEventKey` stays the same when your server gives a new event its id, so nothing draws again. Put an `EventCalendarRoot` around it when you want the details, the form or the messages too.

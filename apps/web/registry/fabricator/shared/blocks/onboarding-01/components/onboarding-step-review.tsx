@@ -2,10 +2,7 @@
 
 import * as React from "react"
 
-import {
-  findOnboardingPerson,
-  OnboardingAvatar,
-} from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-avatar"
+import { OnboardingAvatar } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-avatar"
 import { OnboardingMark } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-mark"
 import { ONBOARDING_SOURCE_MARKS } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-data"
 import {
@@ -13,6 +10,7 @@ import {
   type OnboardingAnswers,
   type OnboardingQuestion,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
+import { findOnboardingPerson } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-people"
 import { Button } from "@/registry/bases/__base__/ui/button"
 
 /** The answer as the thing it is: the mark, the sources, the people. */

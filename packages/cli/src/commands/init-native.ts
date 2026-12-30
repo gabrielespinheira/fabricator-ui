@@ -3,8 +3,8 @@ import { spawn } from "node:child_process"
 import { exitLike, formatRegistryCommand, runRegistry } from "../registry/run"
 import { highlight, logger } from "../utils/logger"
 import {
+  getNativeFontNote,
   isExpoProject,
-  NATIVE_FONT_NOTE,
   planNativeSetup,
   readPackageJson,
 } from "../utils/native"
@@ -91,7 +91,7 @@ export async function initNative(
       (new URL(options.initUrl).searchParams.get("iconStyle") ?? "outline") !==
       "outline",
   })
-  if (setup.needsFontConfig) logger.warn(NATIVE_FONT_NOTE)
+  if (setup.needsFontConfig) logger.warn(getNativeFontNote())
   if (setup.hasCustomMetro) {
     logger.warn(
       `${highlight.info("metro.config.js")} exists, so it was left alone. Wrap its export in ${highlight.info("withUniwindConfig")} from ${highlight.info("uniwind/metro")}, with cssEntryFile "./${setup.cssEntry}".`

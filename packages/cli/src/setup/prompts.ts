@@ -275,7 +275,7 @@ export async function askForSetup(
     )
   }
 
-  if (!flags.blocks && canHaveBlocks(apps)) {
+  if (!flags.blocks && canHaveBlocks(resolveApps(next))) {
     next.blocks = await promptCheckboxes(
       "Start with some pages? (space selects, enter skips)",
       BLOCKS.map(({ value, label, route }) => ({

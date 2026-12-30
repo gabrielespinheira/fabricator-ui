@@ -10,27 +10,26 @@ import { OnboardingStepInvite } from "@/registry/bases/__base__/blocks/onboardin
 import { OnboardingStepReady } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-step-ready"
 import { OnboardingStepReview } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-step-review"
 import { OnboardingStepTeam } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-step-team"
-import {
-  ONBOARDING_USE_KEYS,
-  OnboardingStepUse,
-} from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-step-use"
+import { OnboardingStepUse } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-step-use"
 import { OnboardingStepWorkspace } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-step-workspace"
 import { OnboardingTopBar } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-top-bar"
 import {
   useOnboarding,
   useOnboardingKeys,
 } from "@/registry/bases/__base__/blocks/onboarding-01/hooks/use-onboarding"
-import { useOnboardingSources } from "@/registry/bases/__base__/blocks/onboarding-01/hooks/use-onboarding-sources"
+import { useOnboardingFlow } from "@/registry/bases/__base__/blocks/onboarding-01/hooks/use-onboarding-flow"
+import {
+  getContinueLabel,
+  getStepCopy,
+  ONBOARDING_USE_CHOICES,
+} from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-copy"
 import {
   ONBOARDING_COLLEAGUES,
   ONBOARDING_OWNER,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-data"
 import {
-  getOpenStep,
-  getStepIssue,
   getStepPosition,
   ONBOARDING_USES,
-  type OnboardingAnswers,
   type OnboardingQuestion,
   type OnboardingStep,
   toggleValue,
@@ -45,80 +44,26 @@ import { Kbd } from "@/registry/bases/__base__/ui/kbd"
 // mostly by choosing. The signature is the workspace itself, beside the
 // question, redrawn by every answer.
 
-// Swap the timer for the call that creates the workspace.
-const CREATE_TIME = 1100
-
-// Phones have room for a glimpse of the workspace on the short steps.
-const PEEK_STEPS: OnboardingStep[] = ["use", "team", "workspace", "ready"]
-const OPTIONAL_STEPS: OnboardingStep[] = ["connect", "invite"]
-
-function getContinueLabel({
-  isReview,
-  editing,
-}: {
-  isReview: boolean
-  editing: OnboardingQuestion | null
-}) {
-  if (!isReview) return "Continue"
-  return editing ? "Done" : "Create workspace"
-}
-
-function getCopy(step: OnboardingStep, answers: OnboardingAnswers) {
-  const name = answers.name.trim() || "The workspace"
-  const invited = answers.size > 0 ? answers.invites.length : 0
-  const copy = {
-    use: {
-      title: "What will you run here first?",
-      lead: "The rest can join later.",
-    },
-    team: {
-      title: "How does your team work?",
-      lead: "We guessed from acme.com.",
-    },
-    workspace: {
-      title: "Make it yours",
-      lead: "What people see when they sign in.",
-    },
-    connect: {
-      title: "Bring your work along",
-      lead: "It stays where it is and shows up here too.",
-    },
-    invite: {
-      title: "Who else is in?",
-      lead: "They join with the same view as you.",
-    },
-    review: {
-      title: "Ready to create it?",
-      lead:
-        invited > 0
-          ? `This sends ${invited} ${invited === 1 ? "invitation" : "invitations"} from ada@acme.com.`
-          : "Nothing is sent to anyone.",
-    },
-    ready: {
-      title: `${name} is ready`,
-      lead:
-        invited > 0
-          ? `${invited} ${invited === 1 ? "invitation is" : "invitations are"} on the way.`
-          : "It's just you for now.",
-    },
-  } satisfies Record<OnboardingStep, { title: string; lead: string }>
-  return copy[step]
-}
-
 export default function OnboardingPage() {
   const id = React.useId()
   const isMobile = useIsMobile()
   const { answers, step, isBackward, setAnswers, goNext, goBack } =
     useOnboarding(ONBOARDING_OWNER.email)
-  const sources = useOnboardingSources(answers.sources, (connected) =>
-    setAnswers({ sources: connected })
-  )
-  const [triedStep, setTriedStep] = React.useState<OnboardingStep | null>(null)
-  const [editing, setEditing] = React.useState<OnboardingQuestion | null>(null)
-  const [isCreating, setCreating] = React.useState(false)
+  const flow = useOnboardingFlow({
+    email: ONBOARDING_OWNER.email,
+    answers,
+    step,
+    setAnswers,
+    goNext,
+    goBack,
+    onBlocked: () =>
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus()
+      ),
+  })
+  const { editing, isReady, isReview, sources, submit } = flow
   const headingRef = React.useRef<HTMLHeadingElement>(null)
   const shownStep = React.useRef<OnboardingStep | null>(null)
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
 
   // A new question is read out from its heading, and the first is left alone.
   React.useEffect(() => {
@@ -127,61 +72,13 @@ export default function OnboardingPage() {
     }
     shownStep.current = step
   }, [step])
-  React.useEffect(() => () => clearTimeout(timer.current), [])
 
-  const { title, lead } = getCopy(step, answers)
-  const hasTried = triedStep === step
-  const issue = getStepIssue(step, answers, ONBOARDING_OWNER.email)
-  const isFirst = step === "use"
-  const isReady = step === "ready"
-  const isReview = step === "review"
-  const openStep = isReview ? getOpenStep(answers) : null
-  const open = openStep === "review" ? null : openStep
-  const isOptional = OPTIONAL_STEPS.includes(step)
-  const hasAnswer =
-    (step === "connect" && answers.sources.length > 0) ||
-    (step === "invite" && answers.invites.length > 0)
-
-  const advance = () => {
-    setTriedStep(null)
-    setEditing(null)
-    goNext()
-  }
-
-  const submit = () => {
-    if (isCreating || isReady) return
-    if (isReview && open) {
-      setTriedStep(step)
-      setEditing(open)
-      return
-    }
-    if (isReview && editing) {
-      setTriedStep(null)
-      setEditing(null)
-      return
-    }
-    if (issue) {
-      setTriedStep(step)
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus()
-      )
-      return
-    }
-    if (!isReview) {
-      advance()
-      return
-    }
-    setCreating(true)
-    timer.current = setTimeout(() => {
-      setCreating(false)
-      advance()
-    }, CREATE_TIME)
-  }
+  const { title, lead } = getStepCopy(step, answers)
 
   const pick = (index: number) => {
-    const question = isReview ? editing : step
+    const { question } = flow
     if (question === "use") {
-      const use = ONBOARDING_USE_KEYS[index]
+      const use = ONBOARDING_USE_CHOICES[index]?.value
       if (use) setAnswers(withUse(answers, use))
     }
     if (question === "connect") {
@@ -196,7 +93,7 @@ export default function OnboardingPage() {
     }
   }
 
-  useOnboardingKeys({ onPick: pick, onContinue: submit })
+  useOnboardingKeys({ onPick: pick, onContinue: () => submit() })
 
   const renderQuestion = (question: OnboardingQuestion, labelledBy: string) => {
     const props = { answers, onChange: setAnswers }
@@ -206,7 +103,7 @@ export default function OnboardingPage() {
       case "team":
         return <OnboardingStepTeam {...props} />
       case "workspace":
-        return <OnboardingStepWorkspace hasTried={hasTried} {...props} />
+        return <OnboardingStepWorkspace hasTried={flow.hasTried} {...props} />
       case "connect":
         return (
           <OnboardingStepConnect
@@ -259,26 +156,33 @@ export default function OnboardingPage() {
                   {lead}
                 </p>
               </div>
-              <fieldset disabled={isCreating} className="flex min-w-0 flex-col">
+              <fieldset
+                disabled={flow.isCreating}
+                className="flex min-w-0 flex-col"
+              >
                 <legend className="sr-only">{title}</legend>
                 {isReview && (
                   <OnboardingStepReview
                     answers={answers}
                     editing={editing}
-                    onEditingChange={setEditing}
+                    onEditingChange={flow.setEditing}
                     renderQuestion={renderQuestion}
                   />
                 )}
                 {isReady && (
                   <OnboardingStepReady answers={answers} onStart={() => {}} />
                 )}
-                {!isReview && !isReady && renderQuestion(step, `${id}-title`)}
-                {hasTried && issue && step !== "workspace" && (
-                  <FieldError className="pt-(--density-12)">{issue}</FieldError>
+                {step !== "review" &&
+                  step !== "ready" &&
+                  renderQuestion(step, `${id}-title`)}
+                {flow.problem && (
+                  <FieldError className="pt-(--density-12)">
+                    {flow.problem}
+                  </FieldError>
                 )}
               </fieldset>
             </div>
-            {isMobile && PEEK_STEPS.includes(step) && (
+            {isMobile && flow.hasPeek && (
               <OnboardingPreview
                 isCompact
                 answers={answers}
@@ -287,18 +191,22 @@ export default function OnboardingPage() {
             )}
             {!isReady && (
               <div className="sticky bottom-0 mt-auto flex items-center gap-(--density-8) bg-surface-0 px-(--density-16) pt-(--density-12) pb-[max(var(--density-16),env(safe-area-inset-bottom))] md:mt-0 md:px-(--density-gap-40) md:pb-(--density-gap-40)">
-                {!isFirst && (
-                  <Button variant="ghost" className="-ms-4" onClick={goBack}>
+                {flow.canGoBack && (
+                  <Button
+                    variant="ghost"
+                    className="-ms-4"
+                    onClick={flow.goBack}
+                  >
                     Back
                   </Button>
                 )}
                 <span className="ms-auto flex items-center gap-(--density-8)">
-                  {isOptional && !hasAnswer && (
-                    <Button variant="ghost" onClick={advance}>
+                  {flow.canSkip && (
+                    <Button variant="ghost" onClick={flow.advance}>
                       Skip for now
                     </Button>
                   )}
-                  <Button type="submit" loading={isCreating}>
+                  <Button type="submit" loading={flow.isCreating}>
                     {getContinueLabel({ isReview, editing })}
                     <Kbd className="bg-primary-foreground/15 text-primary-foreground pointer-coarse:hidden">
                       ↵

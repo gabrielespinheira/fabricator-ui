@@ -1,50 +1,67 @@
 # Maintaining
 
-Pinned tools, releases and deploys. Most of this is the maintainer's job; contributors need only the toolchain notes.
-
-## Upstream
-
-Fabricator UI is a hard fork of shadcn/ui since 0.12.0: nothing syncs from upstream and nothing is compared with it. A fix or idea from upstream is ported by hand like any other change, and its file keeps shadcn's MIT attribution ([NOTICE.md](../NOTICE.md)). The `shadcn` CLI stays the engine of ours; bump it as a tested change of its own and run the CLI's e2e tests.
-
-## Toolchain
-
-- `bunfig.toml` sets `linker = "hoisted"`. Isolated installs make one copy of a package per peer set (`fumadocs-core` with Zod 3 and Zod 4), which breaks type identity and caused a Fumadocs stack overflow.
-- Bun 1.5 is the whole toolchain: `bun fmt` (Prettier style with import and Tailwind class order), `bun lint` (Bun's default ESLint, typescript-eslint, React and Next.js rules, type-aware), `bun check` for types and `bun test` for tests. `bunfig.toml` holds the `[fmt]` and `[lint]` settings for the whole repo, including the generated files neither touches (`scripts/package-scripts.test.ts` keeps the lint list a superset of the format list); `bun fmt --doctor` and `bun lint --print-config <file>` show what a run uses. `bun fmt` and `bun lint` run once from the root over every package, so only the root exposes the pipeline's `format:check` and `lint` scripts. The latter passes `--no-script` to reach Bun's built-in linter. Type errors come from each package's `bun check`, not from lint. The root `tsconfig.json` covers `scripts/`.
-- `bun install` points `core.hooksPath` at `scripts/git-hooks`. The pre-commit hook runs `bun lint --fix` and `bun fmt` on the staged paths, then stages them again; `bunfig.toml`'s ignore lists skip generated output. It doesn't use `--staged`: Bun 1.5.0 formats the staged copy without `bunfig.toml`, in tabs. A partly staged file is staged whole; `git config --unset core.hooksPath` turns hooks off in one clone. The commit-msg hook runs commitlint with the `commitlint` config in the root `package.json`.
-- `packageManager`, CI's `bun-version` and `@types/bun` move together. If a new Bun needs an exception to `minimumReleaseAge`, limit it to the exact versions of `@types/bun` and `bun-types` in `bunfig.toml` and drop it after 48 hours. CI's Node.js comes from `engines.node` in the root `package.json`.
-- No script calls `bun lint`, `bun fmt`, `bun check` or `bun compile` from a `package.json` with a script of that name, unless it passes `--no-script`: `bun` runs the script instead, and on a Bun before 1.5, which has no `bun lint`, a `lint` script calling it runs itself until the machine runs out of processes. So the root `typecheck` checks `scripts/` with `bun check --no-script`, and the demos' full checks are `check:all`. `scripts/package-scripts.test.ts` and the `tooling-bun` e2e scenario enforce it.
-- Prettier stays for the registry build alone: it formats generated source with `apps/web/prettier.generated.json`, a name `bun fmt` doesn't read as the site's config. Root `overrides` pin `prettier` and `mdast-util-to-markdown` like every other dependency; bump them as a change of their own and rebuild the registry. The [registry output table](REGISTRY.md#authored-and-generated) lists the generator-owned files.
-- The root keeps tasks that span the repo and the entry points for the [Relay pipeline](../relay.json). Run individual tasks with `bun run --cwd <package> <script>`. The site’s package builds and `perf` live in `apps/web`, icon tools (`validate`, `sheet`, `brands`, `compare`, `animated`, `files`) in `packages/icons-core`, the CLI build and `skills:sync` in `packages/cli`, and the end-to-end tests in `packages/tests`. The root uses `bun run --filter` without a separate task runner or cache. `typecheck` and `test` build the three icon packages first because the site, `html`, `react` and the demos import their `dist`. They then run the workspace tasks with `--parallel`.
-- The web typecheck runs Next type generation and checks the web project and registry scripts. `check` runs `bun fmt --check`, `bun lint` and then `typecheck`. Native UI is typechecked by the separately installed Expo demo through `bun run demo check`.
-- The web suite uses four Bun workers because it shares the Mac with the other packages and Relay jobs. Using every core caused individual tests to exceed their five-second timeout during builds. The standalone `perf` job builds the web icons in its own checkout before bundling the fixtures.
-- `bun check` (TypeScript 7.1 rules) runs the workspace typechecks, and `next build` calls the installed TypeScript 7 `tsc`. The generators still use `@typescript/typescript6` for the compiler API. TypeScript 7.1 exposes a different API in subpaths such as `typescript/ast` and `typescript/sync`. Switching imports requires porting the generators and comparing their output. Consumer typecheck tests (`registry/fabricator/__tests__/consumer-typecheck.ts`) run the installed `tsc`, so they check what a project on TypeScript 7 sees.
-- Test `ts-morph` against the registry compiler, native parity analysis, displayed code and v0 export. Keep the compatibility client pinned inside the isolated E2E fixture. The workspace, generated packages and their builds must resolve independently.
-- Keep `@base-ui/react` at 1.9.0 until `bun run --cwd apps/web perf controls` passes with a newer version. In 1.10.0 each edge-aligned slider thumb forces a synchronous update on mount.
-- The workspace and the separately installed Expo demo override `css-select` and `minimatch`. Remove each override when `react-native-svg` and the Expo and Vercel tooling respectively resolve patched versions on their own. Run `bun audit` in both installs and check SVG styles and Expo bundling after changing them.
-- Test Reanimated and Worklets together in the native builds. Expo 58.1.5's Android adapter does not define the C++ API target Worklets 0.15 requires, so the tested pair stays on Reanimated 4.8 and Worklets 0.14.
-- `create`'s backends pin their versions in `BACKEND_VERSIONS` (`packages/cli/src/setup/backend.ts`): the Convex package and both self-hosted Docker images (one convex-backend commit, so they always match), the Supabase CLI and `@supabase/supabase-js`, Hono and `@hono/node-server`, `tsx`, and `expo-crypto` at the Expo SDK's pin. The same list pins what `--auth` installs: `@convex-dev/auth`, `@convex-dev/resend`, `convex-helpers`, `@supabase/ssr`, `expo-secure-store` and AsyncStorage. After bumping Convex Auth, regenerate `templates/auth/convex/backend/_generated` too and run the sign-in flow. Bump one as its own change; regenerate `templates/backend-convex/convex/_generated` with `convex codegen` or `templates/backend-supabase/src/database.types.ts` with `db:types` when its CLI changes, then run the `backend-*` e2e scenarios with Docker running.
-- The stack skills `create` and `agents add` install are pinned to one commit per repository in `packages/cli/src/setup/agent-skills.lock.json`. `bun run --cwd packages/cli skills:sync` moves every repository to its latest commit and relists the files. Read the skills' diff before committing it, as you would a dependency's: they are instructions agents follow. A new or renamed skill starts in `SKILL_SETS` (`packages/setup/src/agent-skills.ts`).
-- Fabricator owns the UI icon catalog. The Lucide import and its compatibility fixtures stay at the recorded version. `compare` reports differences against another tag. `animated` refreshes the animation references, and `files` compiles the Files drawings to their committed SVGs (all in `packages/icons-core`). See [Icon contributions](../packages/icons-core/CONTRIBUTING.md).
+How to release Fabricator UI and bump what it pins.
 
 ## Releases
 
-- One version for the whole repository, in lockstep: the root `package.json`, every workspace package (the CLI, icon packages, `editor-native`, `sweep-native`, private apps and packages), the Tauri and Cargo manifests, `bun.lock`, the wireframe reference `skills/fabricator/wireframes/elements.md` (its first line names the `@fabricator-ui/html` version; `html:build` writes it) and the root `DESIGN.md`'s `fabricatorVersion` (its `version: alpha` is the DESIGN.md format's and stays). There are no changesets and no release bot.
-- `/release` (or `/release X.Y.Z`) cuts it: a version commit that writes every version file and a `## [X.Y.Z]` section at the top of [`CHANGELOG.md`](../CHANGELOG.md), the only changelog, on a `release/v*` branch with its pull request. The same commit renames `apps/web/content/docs/changelog/unreleased.mdx` to `vX-Y-Z.mdx`, titles it `Version X.Y.Z`, dates it, adds the GitHub release link, and leaves a fresh `unreleased.mdx` only when changes remain. Its `new` and `updated` frontmatter moves with it; the docs sidebar badges then roll forward on their own ([`WEBSITE.md`](WEBSITE.md#docs)). Feature PRs never touch versions or `CHANGELOG.md`.
-- The separately installed React Native demo follows the same version in `demos/react-native/package.json` and `demos/react-native/app.json`. When the release writer omits it, update these mirrors on the source release branch before cutting. Scaffold templates keep their own starter versions.
-- CI runs `bun run check-versions`, which fails when a version file is out of step or a `release/v*` branch doesn't carry its version (`bun run test` covers it).
-- CI doesn't run the CLI end-to-end tests: a full run takes about 20 minutes. Before pushing a release branch, run every scenario locally (`bun run build`, `bun run --cwd apps/web react:build`, `bun run --cwd apps/web react-native:build`, `bun run --cwd packages/cli build`, `next start --port 4000` in `apps/web`, then `bun run --cwd packages/tests test:e2e`) and say in the release PR that all scenarios passed ([`packages/tests`](../packages/tests/README.md)).
+The whole repository shares one version. Feature pull requests never change it, or `CHANGELOG.md`.
 
-## Relay pipeline
+1. **Cut.** `/release` opens a `release/v*` pull request into `main`. If it misses one of these, commit it on the source branch before the cut:
+   - `demos/react-native/package.json` and `app.json`
+   - each Tauri app's `tauri.conf.json`, `Cargo.toml` and `Cargo.lock`
+   - `fabricatorVersion` in `DESIGN.md`, not its `version`
+   - `skills/fabricator/wireframes/elements.md`, written by `bun run --cwd apps/web html:build`
+   - the docs changelog: `unreleased.mdx` becomes `vX-Y-Z.mdx`, with a title, date and GitHub release link ([format](WEBSITE.md#docs))
+2. **Test.** CI skips the [CLI end-to-end tests](../packages/tests/README.md), which take about 20 minutes. Run them all and say so in the pull request:
 
-[relay.json](../relay.json) sets `next` as development and `main` as production. Relay installs dependencies and runs `registry:build` before the checks. Each check gets its own checkout with the setup output. The generated-output checks need a clean Git tree. The HTML and performance checks need Chrome.
+   ```bash
+   bun run build
+   bun run --cwd apps/web react:build
+   bun run --cwd apps/web react-native:build
+   bun run --cwd packages/cli build
+   bun run --cwd apps/web start # leave running
+   bun run --cwd packages/tests test:e2e
+   ```
 
-On the pull request into `main`, two jobs run on the Mac.
+3. **Merge.** On the pull request, Relay runs the checks in [`relay.json`](../relay.json), packs the npm packages and uploads the site without making it live. Merge when it's green.
+4. **Publish.** Approve npm in Relay. It then puts the site live, tags the release and syncs `next`.
+5. **Verify.** Run the live site's install command in a fresh project, for web and React Native.
 
-- `bun run pack:npm` checks versions, clears `dist/npm`, then runs `pack:packages` and `pack:cli`. Bun packs the icons, Expo modules, theme, component packages, HTML and CLI there. [mirror-package.ts](../scripts/mirror-package.ts) produces the five `@fab-js` packages and `fabcli` from the same builds. To inspect the archives locally, run `bun run registry:build` first.
-- `vercel:stage` uses the Mac's Vercel login for the `sharphaw` team. It pulls production settings, builds locally and uploads the prebuilt archive with `--skip-domain`. The current site stays live.
+Good to know:
 
-After the merge, follow Relay’s prompt to approve publishing on npm. Relay 4.3 accepts one npm folder from one job, so the CLI ships in the same batch as the libraries. The site needs those packages for installs and the `/html.js` redirect. Until promotion, the new CLI can still reach the previous registry. Keep CLI changes compatible with it during that window.
+- npm goes out before the site, so a new CLI must still work with the previous registry.
+- Only a site built from the exact merged code can go live. Without one, publishing stops.
+- The upload uses this Mac's Vercel login, on the `sharphaw` team.
+- To inspect the npm packages, run `bun run registry:build && bun run pack:npm` and open `dist/npm`. `@fab-js/*` and `fabcli` are the same builds under short names.
+- `bun run deploy` is the old flow and also publishes. Never run it alongside Relay. For a manual preview, use `./scripts/deploy.sh --preview`.
 
-Once the packages are available, `vercel:promote` selects a ready production deployment by Git tree ID. If none matches, the step stops. Relay handles the tag, GitHub release and sync back to `next`. Verify the live site's package command in a fresh project against `fabcli@latest` and both published component packages.
+## Bumping a pin
 
-The GitHub workflow and manual scripts remain during migration. `bun run deploy` runs the old production flow, including publishing. Do not run it alongside Relay. For a manual preview, use `./scripts/deploy.sh --preview`.
+Give each bump its own change.
+
+- **Bun:** move `packageManager`, CI's `bun-version` and `@types/bun` together. Installs reject packages newer than 48 hours. If you can't wait, exempt the exact `@types/bun` and `bun-types` versions in `bunfig.toml`, then remove the exemption.
+- **Base UI:** stay on 1.9.0 until `bun run --cwd apps/web perf controls` passes on a newer version. In 1.10.0, edge-aligned slider thumbs force a synchronous update on mount.
+- **Reanimated and Worklets:** bump together and test the native builds. Stay on 4.8 and 0.14: Expo 58.1.5 can't build Worklets 0.15 on Android.
+- **TypeScript:** the generators stay on `@typescript/typescript6`, because 7.1 has a different compiler API. To move them, port them and compare their output.
+- **`ts-morph`:** check the registry build, native parity, displayed code and v0 export.
+- **Prettier and `mdast-util-to-markdown`:** rebuild the registry. Prettier formats only generated source; `bun fmt` does the rest.
+- **`css-select` and `minimatch`:** overridden in the root and `demos/react-native`. Drop the first when `react-native-svg` resolves a patched version, the second when the Expo and Vercel tools do. Then run `bun audit` in both and check SVG styles and Expo bundling.
+- **`create` backends:** versions are in `BACKEND_VERSIONS`. After a bump, regenerate that template's files in `packages/cli/templates`, then run the `backend-*` end-to-end tests with Docker running.
+  - Convex: `backend-convex/convex/_generated`, with `convex codegen`
+  - Convex Auth: `auth/convex/backend/_generated`, then try the sign-in flow
+  - Supabase: `backend-supabase/src/database.types.ts`, with `db:types`
+- **Agent skills `create` installs:** run `bun run --cwd packages/cli skills:sync` and read the diff before committing, because agents follow these files. Add or rename a skill in `SKILL_SETS`.
+- **Lucide:** frozen. `bun run --cwd packages/icons-core compare --ref <version>` shows what changed since our import.
+
+## Toolchain traps
+
+- `bun run check` skips React Native UI. `bun run demo check` covers it.
+- Source that people copy must compile in stricter apps: no enums, parameter properties, unused imports or unchecked index access. `apps/web/tsconfig.copied.json` and `strict-consumer.test.ts` check it.
+- In a `package.json` script, `bun lint`, `fmt`, `check` and `compile` run the script of that name if there is one, which can loop until the machine runs out of processes. Pass `--no-script`.
+- The pre-commit hook stages the whole of a partly staged file. `git config --unset core.hooksPath` turns hooks off until the next `bun install`.
+- Keep the web tests at four workers. With more, they time out during builds.
+- The generated-file checks need a clean Git tree. The HTML and performance checks need Chrome.
+
+## Upstream
+
+Fabricator UI is a hard fork of shadcn/ui since 0.12.0. Nothing syncs from it. Port a fix by hand and keep shadcn's MIT attribution ([NOTICE.md](../NOTICE.md)).

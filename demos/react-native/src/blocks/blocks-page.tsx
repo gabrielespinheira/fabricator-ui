@@ -2,6 +2,8 @@ import * as React from "react"
 import {
   CalendarIcon,
   ChevronRightIcon,
+  CodeIcon,
+  GlobeIcon,
   type IconComponent,
   KanbanIcon,
   KeyRoundIcon,
@@ -11,6 +13,8 @@ import {
   RocketIcon,
   SettingsIcon,
   ShapesIcon,
+  UsersRoundIcon,
+  VideoIcon,
   WorkflowIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
@@ -50,8 +54,12 @@ const CATEGORY_ICONS: Record<BlockCategoryId, IconComponent> = {
   mail: MailIcon,
   calendar: CalendarIcon,
   projects: KanbanIcon,
+  code: CodeIcon,
+  video: VideoIcon,
+  social: UsersRoundIcon,
   automation: WorkflowIcon,
   canvas: ShapesIcon,
+  browser: GlobeIcon,
   settings: SettingsIcon,
   onboarding: RocketIcon,
   authentication: KeyRoundIcon,

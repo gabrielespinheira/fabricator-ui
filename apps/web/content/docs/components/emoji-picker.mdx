@@ -1,0 +1,202 @@
+---
+title: Emoji Picker
+description: Every emoji by group or by search, with skin tones and what was used lately, for reactions, statuses and icons.
+component: true
+---
+
+<ComponentPreview name="emoji-picker-demo" previewClassName="h-auto" />
+
+Type to search, or browse the nine groups your phone's keyboard has. Search reads names and keywords, so "tada", "party" and `:+1` all find something. Keep what people picked with `addRecentEmoji` and it comes first next time.
+
+The picker writes a character, such as 👋🏽, and draws the system's own emoji. It has every emoji of Unicode 17. Their names are 31 KB, and load when a picker first opens. To draw one emoji the same on every device, see [Emoji](/docs/icons/emoji).
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add emoji-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Install the following dependency:</Step>
+
+```bash
+npm install @tanstack/react-virtual
+```
+
+<Step>
+  Add the [Button](/docs/components/button), [Input
+  Group](/docs/components/input-group) and [Skeleton](/docs/components/skeleton)
+  components.
+</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/emoji-model.ts"
+  title="lib/emoji-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/emoji-picker-labels.ts"
+  title="lib/emoji-picker-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/emoji-picker.tsx"
+  title="components/ui/emoji-picker.tsx"
+/>
+
+<Step>
+  Copy [the emoji and their names](/r/fabricator/emoji-picker.json) to
+  `lib/emoji-data.ts`.
+</Step>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { EmojiPicker } from "@/components/ui/emoji-picker"
+```
+
+```tsx showLineNumbers
+<EmojiPicker onEmojiSelect={(emoji) => addReaction(emoji)} />
+```
+
+`onEmojiSelect` gets the character in the chosen skin tone, then `{ name }`, such as "waving hand".
+
+## Composition
+
+Without children, the picker shows every part. Pass the ones you want to change or leave out.
+
+```text
+EmojiPicker
+├── EmojiPickerSearch
+├── EmojiPickerGroups
+├── EmojiPickerContent
+└── EmojiPickerFooter (the highlighted emoji's name, and the skin tone)
+```
+
+## Examples
+
+### In a popover
+
+The usual place: a button opens it, and picking closes it. The search field takes focus as it opens.
+
+<ComponentPreview name="emoji-picker-popover" />
+
+### Drawn by Fabricator
+
+`renderEmoji` draws each emoji your way. Here it's [Emoji](/docs/icons/emoji), so everyone sees the same pictures.
+
+<ComponentPreview name="emoji-picker-drawn" previewClassName="h-auto" />
+
+### Only search and the list
+
+<ComponentPreview name="emoji-picker-compact" previewClassName="h-auto" />
+
+## Recently used
+
+The picker doesn't store anything. Keep the list where your app keeps preferences: `addRecentEmoji` puts one first, drops its older copy and stops at 18.
+
+```tsx showLineNumbers
+import { addRecentEmoji } from "@/lib/emoji-model"
+
+const [recent, setRecent] = React.useState<readonly string[]>([])
+
+<EmojiPicker
+  recent={recent}
+  onEmojiSelect={(emoji) =>
+    setRecent((current) => addRecentEmoji(current, emoji))
+  }
+/>
+```
+
+## Words
+
+`labels` changes what one picker says, from the search field to the names of the groups and the skin tones:
+
+```tsx showLineNumbers
+<EmojiPicker
+  labels={{ search: "Find a reaction", recent: "Your favourites" }}
+/>
+```
+
+`translate(EMOJI_PICKER_LABELS, { … })` changes them [at the root](/docs/foundations/language). The names of the emoji, which search reads, are Unicode's own in English.
+
+## API Reference
+
+### EmojiPicker
+
+Every `div` prop, plus:
+
+| Prop               | Type                                                                            | Default     |
+| ------------------ | ------------------------------------------------------------------------------- | ----------- |
+| `onEmojiSelect`    | `(emoji: string, details: { name: string }) => void`                            | -           |
+| `recent`           | `readonly string[]`                                                             | -           |
+| `skinTone`         | `"default" \| "light" \| "medium-light" \| "medium" \| "medium-dark" \| "dark"` | -           |
+| `defaultSkinTone`  | `EmojiSkinTone`                                                                 | `"default"` |
+| `onSkinToneChange` | `(tone: EmojiSkinTone) => void`                                                 | -           |
+| `columns`          | `number`                                                                        | `9`         |
+| `renderEmoji`      | `(emoji: string) => React.ReactNode`                                            | -           |
+| `size`             | `"sm" \| "default" \| "lg"`                                                     | `"default"` |
+| `labels`           | `Partial<EmojiPickerLabels>`                                                    | English     |
+
+### EmojiPickerSearch
+
+Every [Input Group](/docs/components/input-group) input prop, except its value. `placeholder` is also its name to screen readers, and says `labels.search` without one.
+
+### EmojiPickerContent
+
+Every `div` prop, plus `empty`, what a search without matches says. It's `labels.empty` by default.
+
+### emoji-model
+
+| Function                                | What it does                                             |
+| --------------------------------------- | -------------------------------------------------------- |
+| `addRecentEmoji(recent, emoji, limit?)` | The list with `emoji` first, once, up to `limit` (18)    |
+| `applySkinTone(entry, tone)`            | An emoji in a skin tone. Things without one are the same |
+| `parseEmojiData(EMOJI_DATA)`            | The groups and their emoji, for a picker of your own     |
+| `searchEmojis(groups, query)`           | The matches, best first                                  |
+
+### Data attributes
+
+| Attribute                          | Element                                     |
+| ---------------------------------- | ------------------------------------------- |
+| `data-slot="emoji-picker"`         | the picker, with `data-size`                |
+| `data-slot="emoji-picker-search"`  | the search field                            |
+| `data-slot="emoji-picker-groups"`  | the group buttons                           |
+| `data-slot="emoji-picker-content"` | the list                                    |
+| `data-slot="emoji-picker-emoji"`   | one emoji, `aria-selected` when highlighted |
+| `data-slot="emoji-picker-footer"`  | the name and the skin tone                  |
+
+## Accessibility
+
+- The search field is a combobox and the emoji are its grid. Focus stays in the field: Up and Down enter the grid, all four arrows move through it, Enter picks, and typing goes on searching.
+- Each emoji is a cell named by its Unicode name. Its picture is hidden from screen readers, so the name is read once.
+- Group buttons are named, and the group in view reports `aria-current`.
+- The hand in the footer opens the six skin tones as toggle buttons. Escape closes them without closing the popover around the picker.

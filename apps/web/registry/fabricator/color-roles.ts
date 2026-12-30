@@ -151,8 +151,8 @@ const LADDER_CHROMA: Record<Mode, { share: number; cap: number }> = {
 const SURFACE_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8] as const
 
 function ladderSlot(mode: Mode, level: number): Slot {
-  const l = LADDER_L[mode][level - 1]
-  const taper = LADDER_TAPER[level - 1]
+  const l = LADDER_L[mode][level - 1]!
+  const taper = LADDER_TAPER[level - 1]!
   const { share, cap } = LADDER_CHROMA[mode]
   return {
     l: [l, l],
@@ -592,7 +592,7 @@ export function roleSeeds(colors: Record<ColorRole, RoleColor>) {
     changed.flatMap((role) =>
       ["hue", "chroma", "lightness"].map((part) => {
         const name = `${role}-${part}`
-        return [name, all[name]]
+        return [name, all[name]!]
       })
     )
   )
@@ -644,13 +644,13 @@ function paletteEntries(
   tokens: Record<string, string>
 ): Record<PaletteToken, string> {
   return {
-    primary: tokens.primary,
-    "primary-foreground": tokens["primary-foreground"],
-    secondary: tokens.secondary,
-    "secondary-foreground": tokens["secondary-foreground"],
-    destructive: tokens.destructive,
-    "sidebar-primary": tokens.primary,
-    "sidebar-primary-foreground": tokens["primary-foreground"],
+    primary: tokens.primary!,
+    "primary-foreground": tokens["primary-foreground"]!,
+    secondary: tokens.secondary!,
+    "secondary-foreground": tokens["secondary-foreground"]!,
+    destructive: tokens.destructive!,
+    "sidebar-primary": tokens.primary!,
+    "sidebar-primary-foreground": tokens["primary-foreground"]!,
   }
 }
 

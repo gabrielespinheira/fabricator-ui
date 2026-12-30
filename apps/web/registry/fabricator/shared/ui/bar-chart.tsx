@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { cn } from "cn"
 
 import { type ChartDatum } from "@/registry/bases/__base__/lib/chart-model"

@@ -77,7 +77,7 @@ Use the project's sans family (Inter by default; Geist, SF Pro or Noto Sans) for
 | Badge-size mark, fine print     | `variant="xs"`              | `type-xs`                                                                 |
 | Hero                            |                             | `text-5xl md:text-6xl tracking-tight font-medium text-balance`            |
 
-Each `type-<style>` sets size, line height and tracking, and is the same at every density: body text is 15px, and 17pt on a React Native phone.
+Each `type-<style>` sets size, line height and tracking, and is the same at every density: body text is 15px, and 17pt on a React Native phone. Code is the exception: `font-mono type-code` is 14, 15 or 16px by density on every platform, and Syntax Highlight already uses it.
 
 - Use regular for reading, medium for actions and labels, semibold for titles. Hover changes colour.
 - Text is foreground. Muted is for what supports it (a description, a timestamp), never a whole block of copy.
@@ -103,7 +103,7 @@ Page padding comes from `AppShellContent`. Use `gap`, and let siblings own no ma
 
 ## Density
 
-One setting sizes every control, row and gap. Text and icons stay the same:
+One setting sizes every control, row and gap. Text and icons stay the same (code moves 1px):
 
 | Density    | For                                   | Controls | Text | Card inset |
 | ---------- | ------------------------------------- | -------- | ---- | ---------- |

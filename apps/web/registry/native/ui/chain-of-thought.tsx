@@ -39,6 +39,8 @@ import {
   getChainWindow,
   getLineSources,
   getOnlyTool,
+  getStepQuestions,
+  getToolEntry,
   getToolStepPhrase,
   getToolStepResult,
   isChainEmpty,
@@ -56,7 +58,12 @@ import type { CitationSource } from "@/registry/fabricator/shared/lib/citation-m
 import { splitFilePath } from "@/registry/fabricator/shared/lib/file-diff-model"
 import { useStreamingText } from "@/registry/fabricator/shared/lib/markdown-stream"
 import { getLanguageFromFilename } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
+import {
+  getTerminalText,
+  getToolResult,
+} from "@/registry/fabricator/shared/lib/tool-content-model"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
+import { type Agent, AgentMark } from "@/registry/native/ui/agent-mark"
 import {
   AgentDisclosure,
   AgentDisclosureChevron,
@@ -79,7 +86,10 @@ import {
 } from "@/registry/native/ui/chat-component"
 import { CitationFavicon } from "@/registry/native/ui/citation"
 import { FileDiffContent, FileDiffStats } from "@/registry/native/ui/file-diff"
-import { Markdown } from "@/registry/native/ui/markdown"
+import {
+  Markdown,
+  type MarkdownComponents,
+} from "@/registry/native/ui/markdown"
 import { useMessageSize } from "@/registry/native/ui/message"
 import {
   Reasoning,
@@ -94,9 +104,15 @@ import {
   ToolCallApproval,
   ToolCallArguments,
   ToolCallChildren,
+  ToolCallContent,
+  ToolCallHeader,
+  ToolCallIcon,
   ToolCallOutput,
+  ToolCallStatus,
   ToolCallText,
+  ToolCallTitle,
 } from "@/registry/native/ui/tool-call"
+import { ToolResult } from "@/registry/native/ui/tool-result"
 
 // Chain of Thought: one reply's work, as lines in the reply. The turn's own
 // line comes first, "Working for 7s" and then "Worked for 7s" in the same
@@ -172,6 +188,48 @@ type ChainRenderStep = (
   step: ChainStep,
   render: (step: ChainStep) => React.ReactNode
 ) => React.ReactNode
+
+/** A line in the app's words; a part with an `href` is a link. */
+type ChainToolPhrase =
+  string | readonly (string | { text: string; href?: string })[]
+
+/** How an app draws one of its tools. */
+type ChainToolView = {
+  /** What the line opens onto, or the whole of it when pinned. */
+  view: React.ComponentType<{ step: ChainToolStep }>
+  /** The line's words. The kit's own without it. */
+  phrase?: (step: ChainToolStep) => ChainToolPhrase
+  /** Always on screen, outside the fold, with no line over it. */
+  isPinned?: boolean
+}
+
+/**
+ * Views by the tool's name, then `mcp__server__*`, then its kind. A call that
+ * waits for approval, was denied, or whose view throws draws as usual.
+ */
+type ChainToolViews = Readonly<Record<string, ChainToolView>>
+
+type ChainViewContextValue = {
+  tools?: ChainToolViews
+  /** Who a sub-agent call is, for its mark and name. */
+  resolveAgent?: (step: ChainToolStep) => Agent | undefined
+  markdownComponents?: MarkdownComponents
+}
+
+const ChainViewContext = React.createContext<ChainViewContextValue>({})
+
+function getToolView(tools: ChainToolViews | undefined, step: ChainStep) {
+  if (!tools || step.type !== "tool") return undefined
+  if (step.approval === "requested" || step.approval === "denied") {
+    return undefined
+  }
+  return getToolEntry(tools, step)
+}
+
+/** Whether an app's view keeps a call on screen, outside the fold. */
+function isToolViewPinned(tools: ChainToolViews | undefined, step: ChainStep) {
+  return getToolView(tools, step)?.isPinned ?? false
+}
 
 type ChainActions = {
   /** Answers an approval at the end of the work. Leave out where the app asks. */
@@ -312,15 +370,45 @@ type ChainOfThoughtProps = React.ComponentProps<typeof View> &
      * A `step` component draws among the work; a `pinned` one outside it.
      */
     components?: readonly ChatComponentItem[]
+    /**
+     * The app's own view for a tool, by its name, `mcp__server__*` or its
+     * kind: `{ run_browser: { view: BrowserRun } }`.
+     */
+    tools?: ChainToolViews
+    /** Who a sub-agent call is, for its face and name on its line. */
+    resolveAgent?: (step: ChainToolStep) => Agent | undefined
+    /** How what the agent says between its steps draws links and code. */
+    markdownComponents?: MarkdownComponents
   }
 
 function ChainOfThought({
   isPinned: isPinnedProp,
   components,
+  tools,
+  resolveAgent,
+  markdownComponents,
   ...props
 }: ChainOfThoughtProps) {
-  const isPinned = useChatComponentPinning(isPinnedProp, components)
-  const chain = <ChainOfThoughtRoot {...props} isPinned={isPinned} />
+  const isToolPinned = React.useMemo(
+    () =>
+      tools
+        ? (step: ChainStep) =>
+            (isPinnedProp?.(step) ?? false) || isToolViewPinned(tools, step)
+        : isPinnedProp,
+    [tools, isPinnedProp]
+  )
+  const isPinned = useChatComponentPinning(isToolPinned, components)
+  const views = React.useMemo(
+    () => ({ tools, resolveAgent, markdownComponents }),
+    [tools, resolveAgent, markdownComponents]
+  )
+  const root = <ChainOfThoughtRoot {...props} isPinned={isPinned} />
+  const chain =
+    tools || resolveAgent || markdownComponents ? (
+      <ChainViewContext value={views}>{root}</ChainViewContext>
+    ) : (
+      root
+    )
   return components ? (
     <ChatComponents components={components}>{chain}</ChatComponents>
   ) : (
@@ -331,12 +419,14 @@ function ChainOfThought({
 /** Steps the app's components draw among the work, each on its own line. */
 function useIsOwnStep() {
   const components = useChatComponents()?.components
+  const { tools } = React.use(ChainViewContext)
   return React.useMemo(() => {
-    if (!components?.length) return undefined
+    if (!components?.length && !tools) return undefined
     return (step: ChainStep) =>
-      (step.type === "tool" || step.type === "data") &&
-      matchChatComponent(step, components) !== undefined
-  }, [components])
+      getToolView(tools, step) !== undefined ||
+      ((step.type === "tool" || step.type === "data") &&
+        matchChatComponent(step, components) !== undefined)
+  }, [components, tools])
 }
 
 function ChainOfThoughtRoot({
@@ -1065,6 +1155,8 @@ type ChainOfThoughtStepsProps = React.ComponentProps<typeof View> & {
   steps: readonly ChainStep[]
   /** The same list the chain got, when no ChatComponents is around both. */
   components?: readonly ChatComponentItem[]
+  /** The same views the chain got. */
+  tools?: ChainToolViews
 }
 
 /**
@@ -1074,10 +1166,24 @@ type ChainOfThoughtStepsProps = React.ComponentProps<typeof View> & {
 function ChainOfThoughtSteps({
   steps,
   components,
+  tools,
   className,
   ...props
 }: ChainOfThoughtStepsProps) {
+  const views = React.useMemo(() => ({ tools }), [tools])
   if (steps.length === 0) return null
+  if (tools) {
+    return (
+      <ChainViewContext value={views}>
+        <ChainOfThoughtSteps
+          steps={steps}
+          components={components}
+          className={className}
+          {...props}
+        />
+      </ChainViewContext>
+    )
+  }
   if (components) {
     return (
       <ChatComponents components={components}>
@@ -1181,8 +1287,10 @@ const ChainStepView = React.memo(function ChainStepView({
   step: ChainStep
 }) {
   const { renderStep } = React.use(ChainStepContext)
+  const { tools } = React.use(ChainViewContext)
   const place = React.use(ChainStepPlaceContext)
   const entry = useChatComponentEntry(step)
+  const view = getToolView(tools, step)
   // A matched call draws as the app's component; `render` draws it too.
   const render = entry
     ? (next: ChainStep) =>
@@ -1194,7 +1302,16 @@ const ChainStepView = React.memo(function ChainStepView({
         ) : (
           renderChainStep(next)
         )
-    : renderChainStep
+    : view
+      ? (next: ChainStep) =>
+          next.type === "tool" ? (
+            <ChainToolBoundary step={next}>
+              <ChainToolViewStep step={next} view={view} />
+            </ChainToolBoundary>
+          ) : (
+            renderChainStep(next)
+          )
+      : renderChainStep
   if (renderStep) return <>{renderStep(step, render)}</>
   return <>{render(step)}</>
 })
@@ -1240,6 +1357,127 @@ function useLineOpen(id: string, wantsOpen: boolean) {
   return { open: choice ?? wantsOpen, onOpenChange }
 }
 
+/** A view that throws gives way to the plain call; the thread carries on. */
+class ChainToolBoundary extends React.Component<
+  { step: ChainToolStep; children: React.ReactNode },
+  { hasFailed: boolean; step: ChainToolStep }
+> {
+  state = { hasFailed: false, step: this.props.step }
+  static getDerivedStateFromError() {
+    return { hasFailed: true }
+  }
+  static getDerivedStateFromProps(
+    { step }: { step: ChainToolStep },
+    state: { step: ChainToolStep }
+  ) {
+    // The next state of the call tries the view again.
+    return step === state.step ? null : { hasFailed: false, step }
+  }
+  render() {
+    return this.state.hasFailed ? (
+      <ChainToolStepView step={this.props.step} />
+    ) : (
+      this.props.children
+    )
+  }
+}
+
+/** A tool as the app draws it: its line and view, or the view alone. */
+function ChainToolViewStep({
+  step,
+  view: { view: View, phrase },
+}: {
+  step: ChainToolStep
+  view: ChainToolView
+}) {
+  const place = React.use(ChainStepPlaceContext)
+  const { onRetry, endingStep } = React.use(ChainStepContext)
+  const Link = React.use(ChainViewContext).markdownComponents?.a
+  const { open, onOpenChange } = useLineOpen(step.id, endingStep === step.id)
+  if (place === "pinned") return <View step={step} />
+  const words = phrase?.(step)
+  const parts = typeof words === "string" ? [words] : words
+  const links = (parts ?? []).flatMap((part) =>
+    typeof part !== "string" && part.href
+      ? [{ name: part.href, label: `Open ${part.text}` }]
+      : []
+  )
+  const text = parts
+    ?.map((part) => (typeof part === "string" ? part : part.text))
+    .join("")
+  const isLive = step.status === "running" || step.status === "pending"
+  const result = getToolStepResult(step)
+  return (
+    <ToolCall
+      data-step={step.id}
+      status={step.status}
+      kind={step.kind}
+      server={step.server}
+      onRetry={
+        onRetry && step.status === "error" ? () => onRetry(step) : undefined
+      }
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      {/* A screen reader reads the line as one button, so its links are
+          actions on it. */}
+      <ToolCallHeader
+        accessibilityLabel={links.length > 0 ? text : undefined}
+        accessibilityActions={links.length > 0 ? links : undefined}
+        onAccessibilityAction={(event) => {
+          void Linking.openURL(event.nativeEvent.actionName)
+        }}
+      >
+        {place === "list" ? <ToolCallIcon persistent /> : null}
+        <ToolCallTitle>
+          {parts ? (
+            parts.map((part, index) =>
+              typeof part === "string" || !part.href ? (
+                <React.Fragment key={index}>
+                  {typeof part === "string" ? part : part.text}
+                </React.Fragment>
+              ) : Link ? (
+                <Link key={index} href={part.href}>
+                  {part.text}
+                </Link>
+              ) : (
+                <Text
+                  key={index}
+                  accessibilityRole="link"
+                  className="cn-tool-call-link"
+                  onPress={() => void Linking.openURL(part.href!)}
+                >
+                  {part.text}
+                </Text>
+              )
+            )
+          ) : (
+            <ChainPhraseText step={step} />
+          )}
+        </ToolCallTitle>
+        <ToolCallStatus result={isLive ? undefined : result} />
+      </ToolCallHeader>
+      <ToolCallContent>
+        <View step={step} />
+      </ToolCallContent>
+    </ToolCall>
+  )
+}
+
+/**
+ * A sub-agent by name, with its face where the app gives one. An element, not
+ * a component: Tool Call reads what kind of title it got.
+ */
+const getAgentTitle = (agent: Agent) => (
+  <ToolCallTitle
+    mark={
+      <AgentMark agent={agent} className="cn-chain-of-thought-agent-mark" />
+    }
+  >
+    {agent.name}
+  </ToolCallTitle>
+)
+
 /** A step's words, its command or its answer set apart. */
 function ChainPhraseText({ step }: { step: ChainToolStep }) {
   const { verb, target, isCode } = getToolStepPhrase(step)
@@ -1281,6 +1519,7 @@ function ChainGroupLine({
   line: Exclude<ChainLine, { type: "step" }>
 }) {
   const { renderStep } = React.use(ChainStepContext)
+  const { resolveAgent } = React.use(ChainViewContext)
   const steps: readonly ChainStep[] = line.steps
   // One call alone, with what a search found as its body.
   const single = getOnlyTool(steps)
@@ -1323,7 +1562,11 @@ function ChainGroupLine({
       </ChainStepPlaceContext>
     </ToolCallChildren>
   )
-  const title = single ? (
+  const agent =
+    single && line.type === "agents" ? resolveAgent?.(single) : undefined
+  const title = agent ? (
+    getAgentTitle(agent)
+  ) : single ? (
     <ChainPhraseText step={single} />
   ) : (
     getChainLineTitle(line)
@@ -1353,6 +1596,8 @@ function ChainGroupLine({
           `${failed} failed`
         ) : line.type === "edit" ? (
           <ChainChangeCounts steps={tools} />
+        ) : agent && single ? (
+          getAgentTask(single)
         ) : (
           (sources ?? (single ? getToolStepResult(single) : undefined))
         )
@@ -1410,6 +1655,7 @@ function ChainOfThoughtMessage({
   ...props
 }: ChainOfThoughtMessageProps) {
   const place = React.use(ChainStepPlaceContext)
+  const { markdownComponents } = React.use(ChainViewContext)
   const isLead = React.use(ChainLeadContext)
   const size = useMessageSize()
   const text = step?.text ?? children ?? ""
@@ -1427,6 +1673,7 @@ function ChainOfThoughtMessage({
     >
       <Markdown
         size={isNote ? "sm" : size}
+        components={markdownComponents}
         className={isNote ? noteVariants() : undefined}
         streaming={step?.status === "running" || revealed.isRevealing}
       >
@@ -1450,10 +1697,22 @@ const hasArguments = (step: ChainToolStep) =>
   step.input !== undefined &&
   (step.kind === "mcp" || step.kind === "custom" || step.kind === "request")
 
-const getOutput = (step: ChainToolStep) =>
-  step.output !== undefined && step.output !== "" && !step.question
-    ? stringify(step.output)
-    : undefined
+/** A result drawn by its parts; a sub-agent's reply is prose. */
+const getResult = (step: ChainToolStep) =>
+  step.kind === "agent" || step.kind === "terminal"
+    ? undefined
+    : getToolResult(step)
+
+/** The output as text, for a result with no parts of its own. */
+function getOutput(step: ChainToolStep) {
+  if (step.output === undefined || getStepQuestions(step).length > 0) {
+    return undefined
+  }
+  if (getResult(step)) return undefined
+  const terminal =
+    step.kind === "terminal" ? getTerminalText(step.output) : undefined
+  return (terminal ?? stringify(step.output)) || undefined
+}
 
 /** Whether a tool's line has anything behind it, and so a chevron. */
 function hasToolBody(step: ChainToolStep) {
@@ -1462,6 +1721,7 @@ function hasToolBody(step: ChainToolStep) {
     getShownDiffs(step).length > 0 ||
     hasArguments(step) ||
     Boolean(step.steps?.length) ||
+    getResult(step) !== undefined ||
     getOutput(step) !== undefined ||
     Boolean(step.error)
   )
@@ -1500,6 +1760,7 @@ function ChainToolBody({ step }: { step: ChainToolStep }) {
   const isLive = step.status === "running" || step.status === "pending"
   const diffs = getShownDiffs(step)
   const output = getOutput(step)
+  const parts = getResult(step)
   const command =
     step.kind === "terminal"
       ? typeof step.input === "object" &&
@@ -1526,6 +1787,7 @@ function ChainToolBody({ step }: { step: ChainToolStep }) {
       {step.steps && step.steps.length > 0 ? (
         <ChainNestedSteps steps={step.steps} />
       ) : null}
+      {parts ? <ToolResult {...parts} /> : null}
       {step.kind === "terminal" ? (
         printed ? (
           <ToolCallOutput output={printed} streaming={isLive} />
@@ -1567,6 +1829,7 @@ function ChainNestedSteps({ steps }: { steps: readonly ChainStep[] }) {
 
 function ChainToolStepView({ step }: { step: ChainToolStep }) {
   const { onRetry, endingStep } = React.use(ChainStepContext)
+  const { resolveAgent } = React.use(ChainViewContext)
   const place = React.use(ChainStepPlaceContext)
   const iconSize = useIconSize()
   const isLive = step.status === "running" || step.status === "pending"
@@ -1579,7 +1842,8 @@ function ChainToolStepView({ step }: { step: ChainToolStep }) {
   const isAgentRow = isList && step.kind === "agent"
   const { name } = splitFilePath(edited?.path ?? "")
   const result = getToolStepResult(step)
-  const activity = isAgentRow ? getAgentActivity(step) : undefined
+  const agent = step.kind === "agent" ? resolveAgent?.(step) : undefined
+  const activity = isAgentRow || agent ? getAgentActivity(step) : undefined
   return (
     <ToolCall
       data-step={step.id}
@@ -1587,6 +1851,12 @@ function ChainToolStepView({ step }: { step: ChainToolStep }) {
       title={
         isFileRow ? (
           name
+        ) : agent && step.approval !== "requested" ? (
+          isList ? (
+            agent.name
+          ) : (
+            getAgentTitle(agent)
+          )
         ) : isAgentRow ? (
           getAgentName(step)
         ) : (
@@ -1597,16 +1867,22 @@ function ChainToolStepView({ step }: { step: ChainToolStep }) {
       icon={
         isFileRow ? (
           <FileTypeIcon name={name} kind="file" size={iconSize} />
+        ) : agent?.face || agent?.avatar ? (
+          <AgentMark agent={agent} className="size-full" />
         ) : undefined
       }
-      tool={step.kind === "agent" || step.question ? undefined : step.name}
+      tool={
+        step.kind === "agent" || getStepQuestions(step).length > 0
+          ? undefined
+          : step.name
+      }
       server={step.server}
       progress={isLive ? (activity ?? result) : undefined}
       result={
         isLive || step.approval === "requested" ? undefined : step.kind ===
             "edit" && step.status === "success" ? (
           <ChainChangeCounts steps={[step]} />
-        ) : isAgentRow && step.status === "success" ? (
+        ) : (isAgentRow || agent) && step.status === "success" ? (
           getAgentTask(step)
         ) : (
           result
@@ -1956,9 +2232,13 @@ export {
   ChainOfThoughtSource,
   ChainOfThoughtSources,
   ChainOfThoughtSteps,
+  isToolViewPinned,
   renderChainStep,
   useChainOfThought,
   useChainTiming,
   type ChainOfThoughtProps,
   type ChainRenderStep,
+  type ChainToolPhrase,
+  type ChainToolView,
+  type ChainToolViews,
 }

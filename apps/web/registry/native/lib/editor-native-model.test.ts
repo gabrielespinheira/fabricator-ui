@@ -69,6 +69,19 @@ describe("getEditorTheme", () => {
     expect(getEditorFonts('"Geist", sans-serif', undefined).regular).toBe(
       "Geist-Regular"
     )
+    expect(getEditorFonts("Noto Sans", undefined).semibold).toBe(
+      "NotoSans-SemiBold"
+    )
+  })
+
+  it("draws code in the code font's medium cut", () => {
+    expect(getEditorFonts("Inter", '"Geist Mono Code"').mono).toBe(
+      "GeistMonoCode-Medium"
+    )
+    expect(getEditorFonts("Inter", "JetBrains Mono, Menlo").mono).toBe(
+      "JetBrainsMono-Regular"
+    )
+    expect(getEditorFonts("Inter", undefined).mono).toBe("Menlo-Regular")
   })
 
   it("carries a custom heading family into the editor separately from its body cuts", () => {
@@ -185,22 +198,38 @@ describe("getDeleteInput", () => {
   it("leaves Backspace at a paragraph's start to the core", () => {
     expect(
       getDeleteInput("deleteBackward", { from: 4, to: 5 }, { start: 5, end: 5 })
-    ).toEqual({ kind: "deleteBackward", caret: 5 })
+    ).toEqual({
+      kind: "deleteBackward",
+      caret: 5,
+    })
     expect(
       getDeleteInput("deleteBackward", { from: 0, to: 0 }, { start: 0, end: 0 })
-    ).toEqual({ kind: "deleteBackward", caret: 0 })
+    ).toEqual({
+      kind: "deleteBackward",
+      caret: 0,
+    })
   })
 
   it("removes a selection as it is", () => {
     expect(
       getDeleteInput("deleteBackward", { from: 2, to: 9 }, { start: 2, end: 9 })
-    ).toEqual({ kind: "replace", from: 2, to: 9, text: "" })
+    ).toEqual({
+      kind: "replace",
+      from: 2,
+      to: 9,
+      text: "",
+    })
   })
 
   it("removes a longer range from a caret as it is", () => {
     expect(
       getDeleteInput("deleteBackward", { from: 1, to: 6 }, { start: 6, end: 6 })
-    ).toEqual({ kind: "replace", from: 1, to: 6, text: "" })
+    ).toEqual({
+      kind: "replace",
+      from: 1,
+      to: 6,
+      text: "",
+    })
   })
 
   it("finds the caret without a reported selection", () => {

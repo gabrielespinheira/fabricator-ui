@@ -215,7 +215,7 @@ To trim the bundle, remove languages from `BUNDLED_LANGUAGES` in `lib/syntax-hig
 
 ## Large files
 
-Set `viewport={{ height: 320, lineHeight: 20 }}` on `SyntaxHighlightContent` for a fixed-height, unwrapped viewer. It mounts the visible lines plus overscan. Use a line height that accommodates the reader’s font size. Leave out `viewport` for whole-document browser find, printing, selection across distant lines, or variable-height text. The copy button always copies the complete source.
+Set `viewport={{ height: 320 }}` on `SyntaxHighlightContent` for a fixed-height, unwrapped viewer. It mounts the visible lines plus overscan, and reads their height from the drawn code, so it follows the density and the reader’s text size. A `lineHeight` in pixels replaces the code’s own. Leave out `viewport` for whole-document browser find, printing, selection across distant lines, or variable-height text. The copy button always copies the complete source.
 
 To move tokenization out of the render path, call `highlightCode(code, language)` from the installed `@/lib/syntax-highlight-model` ahead of time, then pass the returned `tokenizedLines` alongside the matching `code` and language. A worker or server can produce those tokens. When the source changes, keep the tokens and source from the same revision.
 
@@ -238,16 +238,16 @@ All other props go to the root `<div>`.
 
 All other props go to the `<pre>`.
 
-| Prop              | Type                                     | Default |
-| ----------------- | ---------------------------------------- | ------- |
-| `showLineNumbers` | `boolean`                                | `false` |
-| `viewport`        | `{ height: number, lineHeight: number }` | -       |
-| `startLine`       | `number`                                 | `1`     |
-| `highlightLines`  | `Array<number \| [number, number]>`      | -       |
-| `insertedLines`   | `Array<number \| [number, number]>`      | -       |
-| `deletedLines`    | `Array<number \| [number, number]>`      | -       |
-| `wrap`            | `boolean`                                | `false` |
-| `streaming`       | `boolean`                                | `false` |
+| Prop              | Type                                      | Default |
+| ----------------- | ----------------------------------------- | ------- |
+| `showLineNumbers` | `boolean`                                 | `false` |
+| `viewport`        | `{ height: number, lineHeight?: number }` | -       |
+| `startLine`       | `number`                                  | `1`     |
+| `highlightLines`  | `Array<number \| [number, number]>`       | -       |
+| `insertedLines`   | `Array<number \| [number, number]>`       | -       |
+| `deletedLines`    | `Array<number \| [number, number]>`       | -       |
+| `wrap`            | `boolean`                                 | `false` |
+| `streaming`       | `boolean`                                 | `false` |
 
 ### SyntaxHighlightCopy
 

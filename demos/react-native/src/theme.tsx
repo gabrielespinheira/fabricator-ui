@@ -8,6 +8,7 @@ import {
 } from "react-native"
 import { Uniwind } from "uniwind"
 
+import { withPreviewTheme } from "@/lib/preview-theme"
 import type { FabricatorLook } from "@/registry/fabricator/look"
 import {
   DEFAULT_NATIVE_LOOK,
@@ -23,6 +24,7 @@ import {
   DEMO_FONTS,
   FONT_FAMILIES,
   FONT_OPTIONS,
+  getCodeFamily,
 } from "./look-fonts"
 
 export type Theme = NativeTheme
@@ -47,6 +49,8 @@ type ThemeContextValue = {
   look: FabricatorLook
   fonts: typeof FONT_OPTIONS
   setLook: (look: FabricatorLook) => void
+  /** A block's suggested theme, drawn over the look while the block is open. */
+  setBlockTheme: (theme: string | undefined) => void
   themeChoice: ThemeChoice
   setThemeChoice: (choice: ThemeChoice) => void
   isSoundOn: boolean
@@ -56,7 +60,12 @@ type ThemeContextValue = {
 const ThemeContext = React.createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [look, setLook] = React.useState(DEFAULT_NATIVE_LOOK)
+  const [chosenLook, setLook] = React.useState(DEFAULT_NATIVE_LOOK)
+  const [blockTheme, setBlockTheme] = React.useState<string>()
+  const look = React.useMemo(
+    () => (blockTheme ? withPreviewTheme(chosenLook, blockTheme) : chosenLook),
+    [chosenLook, blockTheme]
+  )
   const [themeChoice, setThemeChoice] = React.useState<ThemeChoice>("system")
   const [isSoundOn, setIsSoundOn] = React.useState(true)
   const [motionScale, setMotionScale] = React.useState(1)
@@ -89,10 +98,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const variables = {
       "--demo-font": family(look.font),
       "--demo-heading": family(heading),
+      "--demo-mono": getCodeFamily(fontsLoaded),
     }
     Uniwind.updateCSSVariables("light", variables)
     Uniwind.updateCSSVariables("dark", variables)
-  }, [look.font, look.fontHeading, fonts])
+  }, [look.font, look.fontHeading, fonts, fontsLoaded])
 
   // A browser's settings can't reach the app; a link carries them.
   React.useEffect(() => {
@@ -113,14 +123,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     () => ({
       theme: getNativeTheme(mode, look),
       fonts,
-      look,
+      look: chosenLook,
       setLook,
+      setBlockTheme,
       themeChoice,
       setThemeChoice,
       isSoundOn,
       setIsSoundOn,
     }),
-    [mode, look, themeChoice, isSoundOn, fonts]
+    [mode, look, chosenLook, themeChoice, isSoundOn, fonts]
   )
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

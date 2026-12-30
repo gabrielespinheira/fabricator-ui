@@ -60,6 +60,7 @@ import {
   useCanvasScheme,
   useClassColor,
 } from "@/registry/native/lib/canvas-color"
+import { useLookFont } from "@/registry/native/lib/canvas-look-font"
 import { CanvasPicture } from "@/registry/native/lib/canvas-picture"
 import { Button } from "@/registry/native/ui/button"
 import {
@@ -203,8 +204,11 @@ function useSvgTheme(): CanvasSvgTheme {
     destructive: useClassColor("text-destructive-mark", own.destructive),
   }
   const [sans, heading] = useCSSVariable(["--font-sans", "--font-heading"])
+  // The one family React Native has for it, without the web's stand-ins.
+  const hand = useLookFont(useCanvas().kit.look)
   const fonts = {
     ...base.fonts,
+    hand: hand ?? (typeof sans === "string" ? sans : base.fonts.sans),
     ...(typeof sans === "string" ? { sans } : {}),
     ...(typeof heading === "string" ? { heading } : {}),
   }

@@ -23,6 +23,7 @@ import { LinearGradient } from "expo-linear-gradient"
 import {
   isPictureInPictureSupported,
   useVideoPlayer,
+  type VideoPlayer as ExpoVideoPlayer,
   VideoView,
 } from "expo-video"
 import {
@@ -71,6 +72,11 @@ import {
   parseVideoCaptions,
   type VideoCaptionCue,
 } from "@/registry/native/lib/video-captions-model"
+import {
+  hasVideoPlayback,
+  openVideoPlayback,
+  useVideoPlaybackClaim,
+} from "@/registry/native/lib/video-playback"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 import {
   Sheet,
@@ -87,7 +93,8 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // website hands them to the browser; expo-video only plays captions inside the
 // stream), speed and captions in a sheet, picture in picture and the system's
 // full screen. A tap shows or hides the controls and a double tap plays or
-// pauses; the controls fade while a video plays untouched. The device's
+// pauses; the controls fade while a video plays untouched. `playbackId` lets
+// a playing video move to another place in the app. The device's
 // buttons set the volume, so there's no volume slider, as on the website's
 // touch screens.
 
@@ -99,6 +106,15 @@ type VideoPlayerTrack = {
   kind?: "captions" | "subtitles"
   /** Show this track from the start. */
   default?: boolean
+}
+
+/** What an app can ask of the player, through `actionsRef`. */
+type VideoPlayerActions = {
+  play: () => void
+  pause: () => void
+  /** Moves to a time in seconds, and stays playing or paused. */
+  seek: (seconds: number) => void
+  getTime: () => number
 }
 
 type VideoPlayerProps = Omit<React.ComponentProps<typeof View>, "children"> & {
@@ -119,7 +135,19 @@ type VideoPlayerProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   /** Start muted. */
   muted?: boolean
   loop?: boolean
+  /** Where the video starts, in seconds, such as where it was left. */
+  defaultTime?: number
+  /** Leave out the player's own controls, for an app that draws its own. */
+  controls?: boolean
+  /**
+   * Names the playback, so it can move. When a player with the same id mounts
+   * somewhere else, it takes the video over and it goes on playing.
+   */
+  playbackId?: string
+  actionsRef?: React.Ref<VideoPlayerActions>
   onPlayingChange?: (isPlaying: boolean) => void
+  /** The time in seconds, a few times a second while it plays. */
+  onTimeChange?: (seconds: number) => void
   onEnded?: () => void
   className?: string
 }
@@ -183,12 +211,20 @@ function VideoPlayer(props: VideoPlayerProps) {
   // Nothing to fetch until someone presses play.
   const { lite: isLite } = useNetwork()
   const preload = isLite ? "none" : props.preload
+  // Another player can take the playback. This one keeps its poster then, and
+  // play brings the video back to it.
+  const [hold, setHold] = React.useState<"held" | "taken" | "retaken">("held")
+  const isTaken = hold === "taken"
   return (
     <VideoPlayerSurface
-      key={preload === "none" ? props.src : undefined}
+      key={isTaken ? "taken" : props.src}
       {...props}
-      preload={preload}
-      autoPlay={props.autoPlay && !isLite}
+      preload={isTaken ? "none" : preload}
+      autoPlay={!isTaken && props.autoPlay && !isLite}
+      isTaken={isTaken}
+      isRetaken={hold === "retaken"}
+      onTaken={() => setHold("taken")}
+      onRetake={() => setHold("retaken")}
     />
   )
 }
@@ -205,12 +241,26 @@ function VideoPlayerSurface({
   autoPlay = false,
   muted = false,
   loop = false,
+  defaultTime = 0,
+  controls = true,
+  playbackId,
+  actionsRef,
   onPlayingChange,
+  onTimeChange,
   onEnded,
+  isTaken,
+  isRetaken,
+  onTaken,
+  onRetake,
   className,
   onLayout,
   ...props
-}: VideoPlayerProps) {
+}: VideoPlayerProps & {
+  isTaken: boolean
+  isRetaken: boolean
+  onTaken: () => void
+  onRetake: () => void
+}) {
   const isCompact = variant === "compact"
   const viewRef = React.useRef<VideoView>(null)
   const idleTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -225,14 +275,25 @@ function VideoPlayerSurface({
   const moveMotion = useMotion("move")
 
   const [activated, setActivated] = React.useState(false)
-  const dormant = preload === "none" && !autoPlay && !activated
-  const playWhenReady = React.useRef(false)
-  const player = useVideoPlayer(dormant ? null : src, (created) => {
+  // A video already playing somewhere else comes over whatever `preload` says.
+  const [isMoving] = React.useState(
+    () => isRetaken || (!isTaken && hasVideoPlayback(playbackId, src))
+  )
+  const dormant = preload === "none" && !autoPlay && !activated && !isMoving
+  const playWhenReady = React.useRef(isRetaken)
+  // Where the source starts, until it has loaded and can go there.
+  const pendingTime = React.useRef(isMoving ? 0 : defaultTime)
+  const setup = (created: ExpoVideoPlayer) => {
     created.loop = loop
     created.muted = muted
     created.timeUpdateEventInterval = TIME_UPDATE_SECONDS
     if (autoPlay) created.play()
-  })
+  }
+  const isShared = playbackId !== undefined && !isTaken && !dormant
+  const own = useVideoPlayer(dormant || isShared ? null : src, setup)
+  const playback = isShared ? openVideoPlayback(playbackId, src, setup) : null
+  const player = playback?.player ?? own
+  useVideoPlaybackClaim(playbackId, playback, onTaken)
 
   const { isPlaying } = useEvent(player, "playingChange", {
     isPlaying: player.playing,
@@ -263,7 +324,9 @@ function VideoPlayerSurface({
     playbackRate: player.playbackRate,
   })
   const [duration, setDuration] = React.useState(Number.NaN)
-  const [hasStarted, setHasStarted] = React.useState(false)
+  const [hasStarted, setHasStarted] = React.useState(
+    () => isMoving && (player.playing || player.currentTime > 0)
+  )
   const [isEnded, setIsEnded] = React.useState(false)
   const [isIdle, setIsIdle] = React.useState(true)
   const [isSeeking, setIsSeeking] = React.useState(false)
@@ -271,9 +334,12 @@ function VideoPlayerSurface({
   const [menuView, setMenuView] = React.useState<VideoPlayerMenuView | null>(
     null
   )
-  const [captionIndex, setCaptionIndex] = React.useState(() =>
-    tracks.findIndex((track) => track.default)
+  const [captionIndex, setCaptionIndex] = React.useState(
+    () => playback?.captionIndex ?? tracks.findIndex((track) => track.default)
   )
+  React.useEffect(() => {
+    if (playback) playback.captionIndex = captionIndex
+  }, [captionIndex, playback])
   const [canPictureInPicture] = React.useState(isPictureInPictureSupported)
   const [isPictureInPicture, setIsPictureInPicture] = React.useState(false)
   // Full screen is the system player's, and our controls stay behind on the
@@ -289,9 +355,9 @@ function VideoPlayerSurface({
     return () => cancelAnimationFrame(frame)
   }, [isFullscreen])
 
-  const latest = React.useRef({ onPlayingChange, onEnded })
+  const latest = React.useRef({ onPlayingChange, onTimeChange, onEnded })
   React.useEffect(() => {
-    latest.current = { onPlayingChange, onEnded }
+    latest.current = { onPlayingChange, onTimeChange, onEnded }
   })
 
   React.useEffect(() => {
@@ -308,9 +374,18 @@ function VideoPlayerSurface({
         setDuration(toKnownDuration(event.duration))
       ),
       player.addListener("statusChange", (event) => {
-        if (event.status === "readyToPlay")
-          setDuration(toKnownDuration(player.duration))
+        if (event.status !== "readyToPlay") return
+        setDuration(toKnownDuration(player.duration))
+        if (pendingTime.current > 0)
+          player.currentTime = clampVideoTime(
+            pendingTime.current,
+            toKnownDuration(player.duration)
+          )
+        pendingTime.current = 0
       }),
+      player.addListener("timeUpdate", (event) =>
+        latest.current.onTimeChange?.(event.currentTime)
+      ),
       player.addListener("playToEnd", () => {
         // A looping video passes its end without stopping.
         if (player.loop) return
@@ -379,6 +454,10 @@ function VideoPlayerSurface({
           easing: sheetMotion.exitEasing,
         })
       }
+      if (isTaken) {
+        onRetake()
+        return
+      }
       if (dormant) {
         playWhenReady.current = true
         setActivated(true)
@@ -392,15 +471,32 @@ function VideoPlayerSurface({
       if (isEnded) player.replay()
       player.play()
     },
-    [dormant, feedback, flash, isEnded, player, sheetMotion]
+    [dormant, feedback, flash, isEnded, isTaken, onRetake, player, sheetMotion]
   )
 
   const seekTo = React.useCallback(
     (next: number) => {
-      player.currentTime = clampVideoTime(next, duration)
+      const target = clampVideoTime(next, duration)
+      // Before the source loads there's nowhere to go: it starts there instead.
+      if (player.status !== "readyToPlay") pendingTime.current = target
+      else player.currentTime = target
       setIsEnded(false)
+      latest.current.onTimeChange?.(target)
     },
     [duration, player]
+  )
+
+  React.useImperativeHandle(
+    actionsRef,
+    () => ({
+      play: () => {
+        if (!player.playing) togglePlay(false)
+      },
+      pause: () => player.pause(),
+      seek: seekTo,
+      getTime: () => player.currentTime,
+    }),
+    [player, seekTo, togglePlay]
   )
 
   const toggleMute = () => {
@@ -545,15 +641,17 @@ function VideoPlayerSurface({
           />
         )}
 
-        <Pressable
-          data-slot="video-player-surface"
-          onPress={handleSurfacePress}
-          accessible={false}
-          importantForAccessibility="no"
-          className="cn-video-player-surface absolute inset-0"
-        />
+        {controls && (
+          <Pressable
+            data-slot="video-player-surface"
+            onPress={handleSurfacePress}
+            accessible={false}
+            importantForAccessibility="no"
+            className="cn-video-player-surface absolute inset-0"
+          />
+        )}
 
-        {title && !isCompact && (
+        {title && !isCompact && controls && (
           <Animated.View
             data-slot="video-player-header"
             pointerEvents="none"
@@ -580,28 +678,30 @@ function VideoPlayerSurface({
           pointerEvents="box-none"
           className="cn-video-player-center absolute inset-0 items-center justify-center"
         >
-          {isCompact && (status === "idle" || status === "ended") && (
-            <Pressable
-              data-slot="video-player-play"
-              data-action={status === "ended" ? "replay" : "play"}
-              role="button"
-              accessibilityLabel={status === "ended" ? "Replay" : "Play"}
-              className="cn-video-player-play items-center justify-center"
-              onPress={() => {
-                togglePlay(false)
-                wake()
-              }}
-            >
-              <IconProvider color="white" size={centerIconSize}>
-                {status === "ended" ? (
-                  <RotateCcwIcon strokeWidth={1.75} />
-                ) : (
-                  <PlayIcon fill="white" strokeWidth={1.75} />
-                )}
-              </IconProvider>
-            </Pressable>
-          )}
-          {!isCompact && status !== "error" && (
+          {isCompact &&
+            controls &&
+            (status === "idle" || status === "ended") && (
+              <Pressable
+                data-slot="video-player-play"
+                data-action={status === "ended" ? "replay" : "play"}
+                role="button"
+                accessibilityLabel={status === "ended" ? "Replay" : "Play"}
+                className="cn-video-player-play items-center justify-center"
+                onPress={() => {
+                  togglePlay(false)
+                  wake()
+                }}
+              >
+                <IconProvider color="white" size={centerIconSize}>
+                  {status === "ended" ? (
+                    <RotateCcwIcon strokeWidth={1.75} />
+                  ) : (
+                    <PlayIcon fill="white" strokeWidth={1.75} />
+                  )}
+                </IconProvider>
+              </Pressable>
+            )}
+          {!isCompact && controls && status !== "error" && (
             <Animated.View
               data-slot="video-player-transport"
               pointerEvents={isControlsVisible ? "box-none" : "none"}
@@ -664,7 +764,7 @@ function VideoPlayerSurface({
               </Text>
             </View>
           )}
-          {isCompact && (
+          {isCompact && controls && (
             <Animated.View
               data-slot="video-player-flash"
               pointerEvents="none"
@@ -701,161 +801,163 @@ function VideoPlayerSurface({
           </View>
         )}
 
-        <Animated.View
-          data-slot="video-player-controls"
-          data-variant={variant}
-          pointerEvents={isControlsVisible ? "box-none" : "none"}
-          className="cn-video-player-controls absolute inset-x-0 bottom-0"
-          style={controlsStyle}
-        >
-          <LinearGradient
-            colors={BOTTOM_SCRIM}
-            pointerEvents="none"
-            style={{ position: "absolute", inset: 0 }}
-          />
-          {!isCompact && seek}
-          <TextStyle className="cn-video-player-bar-text">
-            <IconProvider color="white" size={iconSize}>
-              <View
-                data-slot="video-player-bar"
-                className="cn-video-player-bar flex-row items-center"
-              >
-                <VideoPlayerControl
-                  label={isPlaying ? "Pause" : "Play"}
-                  control="play"
-                  height={control.height}
-                  onPress={() => {
-                    togglePlay(false)
-                    wake()
-                  }}
-                >
-                  {isPlaying ? (
-                    <PauseIcon fill="white" />
-                  ) : (
-                    <PlayIcon fill="white" />
-                  )}
-                </VideoPlayerControl>
-                {isCompact && seek}
+        {controls && (
+          <Animated.View
+            data-slot="video-player-controls"
+            data-variant={variant}
+            pointerEvents={isControlsVisible ? "box-none" : "none"}
+            className="cn-video-player-controls absolute inset-x-0 bottom-0"
+            style={controlsStyle}
+          >
+            <LinearGradient
+              colors={BOTTOM_SCRIM}
+              pointerEvents="none"
+              style={{ position: "absolute", inset: 0 }}
+            />
+            {!isCompact && seek}
+            <TextStyle className="cn-video-player-bar-text">
+              <IconProvider color="white" size={iconSize}>
                 <View
-                  data-slot="video-player-volume"
-                  className="cn-video-player-volume flex-row items-center"
+                  data-slot="video-player-bar"
+                  className="cn-video-player-bar flex-row items-center"
                 >
                   <VideoPlayerControl
-                    label={volumeLevel === "muted" ? "Unmute" : "Mute"}
-                    control="mute"
+                    label={isPlaying ? "Pause" : "Play"}
+                    control="play"
                     height={control.height}
-                    onPress={toggleMute}
-                  >
-                    {volumeLevel === "muted" && <VolumeXIcon />}
-                    {volumeLevel === "low" && <Volume1Icon />}
-                    {volumeLevel === "high" && <Volume2Icon />}
-                  </VideoPlayerControl>
-                </View>
-                <Text
-                  data-slot="video-player-time"
-                  data-variant={variant}
-                  numberOfLines={1}
-                  className="cn-video-player-time tabular-nums"
-                >
-                  {isCompact ? (
-                    status === "idle" ? (
-                      formatVideoTime(duration)
-                    ) : (
-                      `-${formatVideoTime(Math.max(0, duration - shownTime), duration)}`
-                    )
-                  ) : (
-                    <>
-                      {formatVideoTime(shownTime, duration)}
-                      <Text className="cn-video-player-time-separator">
-                        {" / "}
-                      </Text>
-                      {formatVideoTime(duration)}
-                    </>
-                  )}
-                </Text>
-                {!isCompact && chapterTitle !== "" && (
-                  <Text
-                    data-slot="video-player-chapter"
-                    numberOfLines={1}
-                    className="cn-video-player-chapter min-w-0 shrink"
-                  >
-                    {chapterTitle}
-                  </Text>
-                )}
-                {!isCompact && <View className="flex-1" />}
-                {!isCompact && tracks.length > 0 && (
-                  <VideoPlayerControl
-                    label="Captions"
-                    control="captions"
-                    height={control.height}
-                    isPressed={captionIndex >= 0}
                     onPress={() => {
-                      feedback(captionIndex >= 0 ? "toggle-off" : "toggle-on")
-                      selectCaptions(
-                        toggleVideoCaptions({
-                          current: captionIndex,
-                          previous: previousCaptions.current,
-                          count: tracks.length,
-                        })
-                      )
+                      togglePlay(false)
                       wake()
                     }}
                   >
-                    <CaptionsIcon />
+                    {isPlaying ? (
+                      <PauseIcon fill="white" />
+                    ) : (
+                      <PlayIcon fill="white" />
+                    )}
                   </VideoPlayerControl>
-                )}
-                {!isCompact && (
-                  <VideoPlayerControl
-                    label="Settings"
-                    control="settings"
-                    height={control.height}
-                    accessibilityState={{ expanded: isMenuOpen }}
-                    onPress={() => {
-                      feedback("tap")
-                      setMenuView("main")
-                    }}
+                  {isCompact && seek}
+                  <View
+                    data-slot="video-player-volume"
+                    className="cn-video-player-volume flex-row items-center"
                   >
-                    <SettingsIcon />
-                  </VideoPlayerControl>
-                )}
-                {!isCompact && !isNarrow && canPictureInPicture && (
-                  <VideoPlayerControl
-                    label={
-                      isPictureInPicture
-                        ? "Exit picture in picture"
-                        : "Picture in picture"
-                    }
-                    control="picture-in-picture"
-                    height={control.height}
-                    onPress={() => {
-                      feedback("tap")
-                      if (isPictureInPicture) {
-                        void viewRef.current?.stopPictureInPicture()
-                        return
+                    <VideoPlayerControl
+                      label={volumeLevel === "muted" ? "Unmute" : "Mute"}
+                      control="mute"
+                      height={control.height}
+                      onPress={toggleMute}
+                    >
+                      {volumeLevel === "muted" && <VolumeXIcon />}
+                      {volumeLevel === "low" && <Volume1Icon />}
+                      {volumeLevel === "high" && <Volume2Icon />}
+                    </VideoPlayerControl>
+                  </View>
+                  <Text
+                    data-slot="video-player-time"
+                    data-variant={variant}
+                    numberOfLines={1}
+                    className="cn-video-player-time tabular-nums"
+                  >
+                    {isCompact ? (
+                      status === "idle" ? (
+                        formatVideoTime(duration)
+                      ) : (
+                        `-${formatVideoTime(Math.max(0, duration - shownTime), duration)}`
+                      )
+                    ) : (
+                      <>
+                        {formatVideoTime(shownTime, duration)}
+                        <Text className="cn-video-player-time-separator">
+                          {" / "}
+                        </Text>
+                        {formatVideoTime(duration)}
+                      </>
+                    )}
+                  </Text>
+                  {!isCompact && chapterTitle !== "" && (
+                    <Text
+                      data-slot="video-player-chapter"
+                      numberOfLines={1}
+                      className="cn-video-player-chapter min-w-0 shrink"
+                    >
+                      {chapterTitle}
+                    </Text>
+                  )}
+                  {!isCompact && <View className="flex-1" />}
+                  {!isCompact && tracks.length > 0 && (
+                    <VideoPlayerControl
+                      label="Captions"
+                      control="captions"
+                      height={control.height}
+                      isPressed={captionIndex >= 0}
+                      onPress={() => {
+                        feedback(captionIndex >= 0 ? "toggle-off" : "toggle-on")
+                        selectCaptions(
+                          toggleVideoCaptions({
+                            current: captionIndex,
+                            previous: previousCaptions.current,
+                            count: tracks.length,
+                          })
+                        )
+                        wake()
+                      }}
+                    >
+                      <CaptionsIcon />
+                    </VideoPlayerControl>
+                  )}
+                  {!isCompact && (
+                    <VideoPlayerControl
+                      label="Settings"
+                      control="settings"
+                      height={control.height}
+                      accessibilityState={{ expanded: isMenuOpen }}
+                      onPress={() => {
+                        feedback("tap")
+                        setMenuView("main")
+                      }}
+                    >
+                      <SettingsIcon />
+                    </VideoPlayerControl>
+                  )}
+                  {!isCompact && !isNarrow && canPictureInPicture && (
+                    <VideoPlayerControl
+                      label={
+                        isPictureInPicture
+                          ? "Exit picture in picture"
+                          : "Picture in picture"
                       }
-                      void viewRef.current?.startPictureInPicture()
+                      control="picture-in-picture"
+                      height={control.height}
+                      onPress={() => {
+                        feedback("tap")
+                        if (isPictureInPicture) {
+                          void viewRef.current?.stopPictureInPicture()
+                          return
+                        }
+                        void viewRef.current?.startPictureInPicture()
+                      }}
+                    >
+                      <PictureInPicture2Icon />
+                    </VideoPlayerControl>
+                  )}
+                  <VideoPlayerControl
+                    label="Full screen"
+                    control="fullscreen"
+                    height={control.height}
+                    onPress={() => {
+                      feedback("tap")
+                      setIsFullscreen(true)
                     }}
                   >
-                    <PictureInPicture2Icon />
+                    <MaximizeIcon />
                   </VideoPlayerControl>
-                )}
-                <VideoPlayerControl
-                  label="Full screen"
-                  control="fullscreen"
-                  height={control.height}
-                  onPress={() => {
-                    feedback("tap")
-                    setIsFullscreen(true)
-                  }}
-                >
-                  <MaximizeIcon />
-                </VideoPlayerControl>
-              </View>
-            </IconProvider>
-          </TextStyle>
-        </Animated.View>
+                </View>
+              </IconProvider>
+            </TextStyle>
+          </Animated.View>
+        )}
 
-        {!isCompact && (
+        {!isCompact && controls && (
           <VideoPlayerMenu
             view={menuView}
             onViewChange={(view) => {
@@ -1344,6 +1446,7 @@ function VideoPlayerMenuCheck({ isChecked }: { isChecked: boolean }) {
 
 export {
   VideoPlayer,
+  type VideoPlayerActions,
   type VideoPlayerChapter,
   type VideoPlayerProps,
   type VideoPlayerTrack,

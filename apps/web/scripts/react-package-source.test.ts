@@ -43,6 +43,18 @@ export const Dialog = ({ className }) => <Button data-slot="dialog" className={c
     ])
   })
 
+  it("marks elements the browser styles, so the reset reaches them", () => {
+    const { content, candidates } = transformPackageSource(
+      "ui/thread.tsx",
+      `const list = <ul id="queue"><li><p className="flex">a</p><p {...props} /><Card /></li></ul>`,
+      new Set(["ui/thread.tsx"])
+    )
+    expect(content).toBe(
+      `const list = <ul className="fab:reset" id="queue"><li><p className={"fab:flex"}>a</p><p {...props} /><Card /></li></ul>`
+    )
+    expect(candidates).toEqual(["fab:flex"])
+  })
+
   it("rewrites a lazy import like any other", () => {
     const result = transformPackageSource(
       "ui/control-color.tsx",
@@ -78,6 +90,15 @@ export const Cell = ({ i, on }) => <td className={cn(on && hidden, WIDTHS[i])} t
     expect(content).toContain('const hidden = "fab:sr-only fab:fixed"')
     expect(content).toContain('const label = "Open"')
     expect(candidates).toContain("fab:sr-only")
+  })
+
+  it("prefixes the class a component falls back to", () => {
+    const { content } = transformPackageSource(
+      "ui/link.tsx",
+      `export const Link = ({ className }) => <a className={className ?? "flex p-2"} />`,
+      new Set()
+    )
+    expect(content).toContain(`className ?? "fab:flex fab:p-2"`)
   })
 
   it("adds extensions to relative imports on the web", () => {

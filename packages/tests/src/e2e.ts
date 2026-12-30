@@ -269,6 +269,9 @@ function monorepoScenario(
         ),
         "The app doesn't embed Inter's weights"
       )
+      createRequire(path.join(mobile, "package.json")).resolve(
+        "@fabricator-ui/theme/fonts/GeistMonoCode-Medium.ttf"
+      )
 
       // Assistants and the first commit.
       assert(
@@ -914,6 +917,9 @@ const scenarios: Scenario[] = [
       assert(fonts.includes('"fontFamily":"Inter"'), "Inter isn't registered")
       createRequire(manifest).resolve(
         "@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+      )
+      createRequire(manifest).resolve(
+        "@fab-js/theme/fonts/GeistMonoCode-Bold.ttf"
       )
       const stylesheet = createRequire(manifest).resolve(
         "@fab-js/react-native/styles.css"
@@ -1930,6 +1936,7 @@ const packedPackages = [
   "packages/icons",
   "packages/icons-react-native",
   "packages/editor-native",
+  "packages/code-editor-native",
   "packages/sweep-native",
   // Copy-in fabricator-root imports the theme package too, so every scenario
   // needs it until it is on npm.

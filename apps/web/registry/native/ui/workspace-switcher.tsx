@@ -30,6 +30,7 @@ import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
 import { MenuSheet } from "@/registry/native/lib/menu-sheet"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { useShellShortcut } from "@/registry/native/ui/app-shell"
 import {
   CommandDialog,
@@ -40,7 +41,6 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/registry/native/ui/command"
-import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -145,11 +145,11 @@ function WorkspaceRow({ workspace }: { workspace: Workspace }) {
 
 function SwitchingOverlay({ workspace }: { workspace: Workspace }) {
   const name = React.useId()
-  const density = useDensity()
+  const scope = usePortalScope()
   const { entering, exiting } = useSurfaceAnimation("move")
   return (
     <Portal name={name}>
-      <DensityScope density={density}>
+      <PortalScope {...scope}>
         <Animated.View
           data-slot="workspace-switcher-overlay"
           role="status"
@@ -171,7 +171,7 @@ function SwitchingOverlay({ workspace }: { workspace: Workspace }) {
             </Text>
           </View>
         </Animated.View>
-      </DensityScope>
+      </PortalScope>
     </Portal>
   )
 }

@@ -9,7 +9,24 @@ Everything a canvas offers is a command: an id, a label, a key, where it shows a
 
 ## Changing the list
 
-`commands` gets the defaults, with the kits' own among them, and returns the ones you want. Add, reorder, replace or remove:
+`commands` takes an object by id. `false` turns a command off, an object changes part of it, and an id the canvas doesn't have adds one:
+
+```tsx
+const commands: CanvasCommands = {
+  color: false,
+  duplicate: { label: "Copy this step" },
+  // Ask first, then do what the canvas would have done.
+  delete: {
+    run: async ({ nodes, runDefault }) => {
+      if (await confirmDelete(nodes)) runDefault()
+    },
+  },
+}
+
+<Canvas kits={kits} commands={commands} />
+```
+
+A function gets the whole list, with the kits' own among them, and returns the ones you want, in your order:
 
 ```tsx
 const duplicateFirst = (defaults: CanvasCommand[]) => [

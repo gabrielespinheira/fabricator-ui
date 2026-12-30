@@ -29,7 +29,10 @@ import {
   type ChatInputPart,
   findChatInputMentionAt,
   getChatInputFolder,
+  getChatInputPartsText,
+  parseChatInputParts,
   removeChatInputMentionCut,
+  serializeChatInputParts,
   snapChatInputCaret,
   splitChatInputParts,
 } from "@/registry/bases/__base__/lib/chat-input-mentions-model"
@@ -321,6 +324,8 @@ type ChatInputContextValue = {
   disabled: boolean
   isBusy: boolean
   isReady: boolean
+  /** The message is on its way to being accepted, with `clearOn="accept"`. */
+  isSending: boolean
   canStop: boolean
   sendAction: ChatInputSendAction
   isStacked: boolean
@@ -398,6 +403,7 @@ type ChatInputStateValue = Pick<
   | "disabled"
   | "isBusy"
   | "isReady"
+  | "isSending"
   | "canStop"
   | "sendAction"
   | "isStacked"
@@ -455,6 +461,10 @@ type ChatInputApi = {
    * the label in the draft with `setValue`.
    */
   addMention: (mention: ChatInputMention, icon?: React.ReactNode) => void
+  /** The draft as text and mentions. `serializeChatInputParts` stores it. */
+  getParts: () => ChatInputPart[]
+  /** Replaces the draft and its mentions, such as a stored one. */
+  setParts: (parts: readonly ChatInputPart[], caret?: number) => void
 }
 
 class ChatInputContextError extends Error {
@@ -520,9 +530,17 @@ type ChatInputProps = Omit<
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  /** Sends the draft; the input clears through `onValueChange("")`. */
-  /** The draft, and the same draft as text and mention parts for a message's data parts. */
-  onSubmit?: (value: string, parts: ChatInputPart[]) => void
+  /**
+   * Sends the draft, given as text and as parts with its mentions. The input
+   * clears through `onValueChange("")`.
+   */
+  onSubmit?: (value: string, parts: ChatInputPart[]) => unknown
+  /**
+   * With `accept`, the draft stays and send spins until the promise
+   * `onSubmit` returns settles; if it rejects, nothing typed is lost. The
+   * promise means the message was accepted, not answered.
+   */
+  clearOn?: "submit" | "accept"
   /** Stops the reply. Without it, send only spins while a reply is on its way. */
   onStop?: () => void
   /** The reply's progress. Pass `useChat`'s `status` as it is. */
@@ -566,6 +584,7 @@ function ChatInput({
   defaultValue = "",
   onValueChange,
   onSubmit,
+  clearOn = "submit",
   onStop,
   status = "ready",
   layout = "default",
@@ -690,9 +709,11 @@ function ChatInput({
     [ref]
   )
 
+  const [isSending, setSending] = React.useState(false)
   const isBusy = isChatInputBusy(status)
   // A command missing a required argument holds send until it's typed.
   const isReady =
+    !isSending &&
     !commandHint?.blockedReason &&
     isChatInputReady({
       value,
@@ -703,28 +724,41 @@ function ChatInput({
       isUploading,
     })
   const canStop = isBusy && onStop !== undefined && !disabled
-  const sendAction = getChatInputSendAction({
-    hasMessage: hasContent || value.trim() !== "",
-    isUploading,
-    isBusy,
-    canStop,
-    queue,
-    hasVoice: onVoiceActiveChange !== undefined,
-    isVoiceActive,
-  })
+  const sendAction = isSending
+    ? "busy"
+    : getChatInputSendAction({
+        hasMessage: hasContent || value.trim() !== "",
+        isUploading,
+        isBusy,
+        canStop,
+        queue,
+        hasVoice: onVoiceActiveChange !== undefined,
+        isVoiceActive,
+      })
 
   // Stable: they read the draft when they run, not when they were made.
-  const submit = useStableCallback(() => {
-    if (!isReady) return
-    onSubmit?.(
-      value,
-      splitChatInputParts(
-        value,
-        pickedMentions.map((picked) => picked.mention)
-      )
+  const getParts = useStableCallback(() =>
+    splitChatInputParts(
+      valueRef.current,
+      pickedMentions.map((picked) => picked.mention)
     )
+  )
+  const clearDraft = useStableCallback(() => {
     setValue("")
     setPickedMentions([])
+  })
+  const submit = useStableCallback(() => {
+    if (!isReady) return
+    const accepted = onSubmit?.(value, getParts())
+    if (clearOn === "submit" || !(accepted instanceof Promise)) {
+      clearDraft()
+      return
+    }
+    setSending(true)
+    accepted
+      // A rejection keeps the draft; saying why is the app's.
+      .then(clearDraft, () => {})
+      .finally(() => setSending(false))
   })
   const stop = useStableCallback(() => {
     if (canStop) onStop?.()
@@ -744,8 +778,30 @@ function ChatInput({
       },
       focus: () => textarea?.focus(),
       addMention: (mention, icon) => addMention({ mention, icon }),
+      getParts,
+      setParts: (parts, nextCaret) => {
+        const text = getChatInputPartsText(parts)
+        valueRef.current = text
+        setPickedMentions(
+          parts.flatMap((part) =>
+            part.type === "mention"
+              ? [
+                  {
+                    mention: {
+                      label: part.label,
+                      kind: part.kind,
+                      id: part.id,
+                    },
+                  },
+                ]
+              : []
+          )
+        )
+        if (nextCaret === undefined) setValue(text)
+        else replaceValue(text, nextCaret)
+      },
     }),
-    [addMention, setValue, replaceValue, textarea]
+    [addMention, getParts, setValue, replaceValue, textarea]
   )
 
   const isStackedNow = layout === "default" && isStacked
@@ -770,6 +826,7 @@ function ChatInput({
       disabled,
       isBusy,
       isReady,
+      isSending,
       canStop,
       sendAction,
       isStacked: isStackedNow,
@@ -786,6 +843,7 @@ function ChatInput({
       disabled,
       isBusy,
       isReady,
+      isSending,
       canStop,
       sendAction,
       isStackedNow,
@@ -860,6 +918,7 @@ function ChatInput({
               data-voice={isVoiceActive ? "" : undefined}
               data-dropping={isDropping ? "" : undefined}
               data-disabled={disabled ? "" : undefined}
+              aria-busy={isSending || undefined}
               style={height === undefined ? style : { height, ...style }}
               className={cn(
                 "cn-chat-input group/chat-input @container/chat-input relative isolate flex cursor-text flex-col justify-end overflow-clip",
@@ -1072,6 +1131,7 @@ function useChatInputAttachments({
   upload,
 }: {
   initial?: ChatInputAttached[]
+  /** Resolving to an address keeps it as the entry's `url`. */
   upload?: (file: File) => Promise<unknown>
 } = {}) {
   const [attachments, dispatch] = React.useReducer(
@@ -1119,7 +1179,12 @@ function useChatInputAttachments({
     if (!upload) return
     for (const entry of added)
       upload(entry.file).then(
-        () => dispatch({ type: "land", id: entry.id }),
+        (landed) =>
+          dispatch({
+            type: "land",
+            id: entry.id,
+            url: typeof landed === "string" ? landed : undefined,
+          }),
         (error: unknown) => {
           release(entry)
           dispatch({ type: "remove", id: entry.id })
@@ -1133,11 +1198,25 @@ function useChatInputAttachments({
     dispatch({ type: "clear" })
   })
 
+  const take = useStableCallback(() => {
+    for (const { src } of attachments) if (src) previews.delete(src)
+    dispatch({ type: "clear" })
+    return attachments
+  })
+
+  const restore = useStableCallback((entries: readonly ChatInputAttached[]) =>
+    dispatch({ type: "add", entries: [...entries] })
+  )
+
   return {
     attachments,
     attach,
     remove,
     clear,
+    /** Empties the draft's files into a message: their previews stay valid. */
+    take,
+    /** Puts files back, such as a queued message's. */
+    restore,
     /** For the root's `hasContent`: files send without text. */
     hasContent: attachments.length > 0,
     /** For the root's `isUploading`: send waits while one uploads. */
@@ -1204,6 +1283,19 @@ type ChatInputTextareaProps = Omit<
   mentionChips?: boolean
 }
 
+/**
+ * React writes a controlled field's `defaultValue` on every key. In a textarea
+ * that swaps its text node, and the browser then checks every `:has()` rule
+ * against the page. `value` is what the field shows, so the write is dropped.
+ */
+function holdDefaultValue(field: HTMLTextAreaElement) {
+  Object.defineProperty(field, "defaultValue", {
+    configurable: true,
+    get: () => field.textContent,
+    set: () => {},
+  })
+}
+
 /** A tinted run of the draft, or the draft as it is, for the overlay. */
 function renderMentionSegments(
   text: string,
@@ -1256,6 +1348,7 @@ function ChatInputTextarea({
     disabled,
     isBusy,
     isStacked,
+    isSending,
     canAttach,
     canRecall,
     commandHint,
@@ -1304,6 +1397,7 @@ function ChatInputTextarea({
 
   const setRefs = React.useCallback(
     (node: HTMLTextAreaElement | null) => {
+      if (node) holdDefaultValue(node)
       fieldRef.current = node
       setTextarea(node)
       if (typeof ref === "function") ref(node)
@@ -1465,6 +1559,8 @@ function ChatInputTextarea({
         placeholder={phrases[0] ?? ""}
         enterKeyHint={submitOn === "enter" ? "send" : "enter"}
         disabled={disabled}
+        // It keeps focus and the draft until the message is accepted.
+        readOnly={isSending}
         value={value}
         onChange={(event) => {
           onChange?.(event)
@@ -2101,6 +2197,10 @@ function ChatInputOption({
 type ChatInputCommand = {
   /** The name after the sigil, such as `goal` or `code-review`. */
   value: string
+  /** What its row says, when that isn't the text it writes. */
+  label?: string
+  /** Other words that find it. */
+  keywords?: readonly string[]
   description?: React.ReactNode
   icon?: React.ReactNode
   /** A short tag at the end of the row, such as "project". */
@@ -2128,6 +2228,8 @@ type ChatInputCommandsProps = Omit<
   /** What opens the menu. Default `/`. */
   sigil?: string
   commands: readonly ChatInputCommand[]
+  /** With `false`, `commands` already answer what's typed and show in their order. */
+  filter?: boolean
   /** A command with `runs`: it's taken out of the draft and handed here, with what was typed for each argument. */
   onRun?: (command: ChatInputCommand, args: Record<string, string>) => void
   /** Names of commands used lately, newest first: they lead an empty query under "Recent". */
@@ -2197,6 +2299,7 @@ function ChatInputCommands({
   className,
   sigil = "/",
   commands,
+  filter: isFiltered = true,
   onRun,
   recent,
   onSearch,
@@ -2284,10 +2387,17 @@ function ChatInputCommands({
     ? [
         {
           label: opened.label,
-          options: toOptions(filterChatInputCommands(opened.items, query)),
+          options: toOptions(
+            isFiltered
+              ? filterChatInputCommands(opened.items, query)
+              : opened.items
+          ),
         },
       ].filter((section) => section.options.length > 0)
-    : groupChatInputCommands(commands, { query, recent }).map((group) => ({
+    : groupChatInputCommands(commands, {
+        query: isFiltered ? query : "",
+        recent: isFiltered || !query ? recent : undefined,
+      }).map((group) => ({
         label: group.label,
         options: toOptions(group.commands),
       }))
@@ -2331,6 +2441,9 @@ function ChatInputCommands({
         ? [{ options: [{ type: "browse" }] }]
         : listed
   const options = sections.flatMap((section) => section.options)
+  const isEmpty = listed.every(
+    (section) => section.options.length === 0 && !section.isLoading
+  )
   const menuQuery = choices
     ? value
     : `${path.join("/")}:${filtered ?? ""}:${query}`
@@ -2484,7 +2597,8 @@ function ChatInputCommands({
       setAnnouncement(blockedReason)
       return true
     }
-    if (!draft.command.runs) return false
+    // Escape closed the menu over this name: it's text now, and sends.
+    if (!draft.command.runs || (trigger && menuKey === dismissed)) return false
     event.preventDefault()
     replaceValue("", 0)
     onRun?.(draft.command, draft.args)
@@ -2676,7 +2790,7 @@ function ChatInputCommands({
               ))}
             </div>
           )}
-          {!choices && localSections.length === 0 && (
+          {!choices && isEmpty && (
             <p className="cn-chat-input-commands-empty">{emptyText}</p>
           )}
           {options.length > 0 ? (
@@ -2730,7 +2844,7 @@ function ChatInputCommands({
                         className="cn-chat-input-command cn-chat-input-command-connect flex cursor-pointer items-center"
                       >
                         <span className="cn-chat-input-command-name min-w-0 truncate">
-                          Connect {option.command.value}
+                          Connect {option.command.label ?? option.command.value}
                         </span>
                       </div>
                     )
@@ -2801,8 +2915,11 @@ function ChatInputCommands({
                       )}
                       <span className="cn-chat-input-command-name shrink-0">
                         {/* A mention names a thing, not a command: no sigil. */}
-                        {command.target ? null : sigil}
-                        <CommandName name={command.value} query={query} />
+                        {command.target || command.label ? null : sigil}
+                        <CommandName
+                          name={command.label ?? command.value}
+                          query={query}
+                        />
                       </span>
                       {command.description && (
                         <span className="cn-chat-input-command-description min-w-0 flex-1 truncate">
@@ -3202,6 +3319,8 @@ export {
   getChatInputVoiceTheme,
   smoothChatInputVoiceLevel,
   splitChatInputMentions,
+  serializeChatInputParts,
+  parseChatInputParts,
   findChatInputTrigger,
   applyChatInputPick,
   filterChatInputCommands,

@@ -211,13 +211,15 @@ type ChatInputAttachedEntry<FileType = unknown> = {
   size?: number
   /** The file, to send with the message. */
   file?: FileType
+  /** Where the upload put it, when `upload` resolves to its address. */
+  url?: string
   /** True while its upload runs; send waits for it. */
   isUploading: boolean
 }
 
 type ChatInputAttachmentsAction<Entry> =
   | { type: "add"; entries: Entry[] }
-  | { type: "land"; id: string }
+  | { type: "land"; id: string; url?: string }
   | { type: "remove"; id: string }
   | { type: "clear" }
 
@@ -231,7 +233,13 @@ function reduceChatInputAttachments<
     case "land":
       if (!entries.some((entry) => entry.id === action.id)) return entries
       return entries.map((entry) =>
-        entry.id === action.id ? { ...entry, isUploading: false } : entry
+        entry.id === action.id
+          ? {
+              ...entry,
+              isUploading: false,
+              ...(action.url ? { url: action.url } : {}),
+            }
+          : entry
       )
     case "remove":
       return entries.filter((entry) => entry.id !== action.id)
@@ -342,23 +350,29 @@ function applyChatInputPick(
 }
 
 /** Commands whose name holds the query: names starting with it first, each group in order. */
-function filterChatInputCommands<Command extends { value: string }>(
-  commands: readonly Command[],
-  query: string
-) {
+function filterChatInputCommands<
+  Command extends {
+    value: string
+    label?: string
+    keywords?: readonly string[]
+  },
+>(commands: readonly Command[], query: string) {
   const needle = query.toLowerCase()
   if (!needle) return [...commands]
-  const matches = commands.filter((command) =>
-    command.value.toLowerCase().includes(needle)
+  // 0 starts with it, 1 holds it, 2 only a keyword does.
+  const getRank = ({ value, label, keywords = [] }: Command) => {
+    const names = [value, label ?? ""].map((name) => name.toLowerCase())
+    if (names.some((name) => name.startsWith(needle))) return 0
+    if (names.some((name) => name.includes(needle))) return 1
+    return keywords.some((word) => word.toLowerCase().includes(needle)) ? 2 : 3
+  }
+  const ranked = commands.map((command) => ({
+    command,
+    rank: getRank(command),
+  }))
+  return [0, 1, 2].flatMap((rank) =>
+    ranked.filter((entry) => entry.rank === rank).map(({ command }) => command)
   )
-  return [
-    ...matches.filter((command) =>
-      command.value.toLowerCase().startsWith(needle)
-    ),
-    ...matches.filter(
-      (command) => !command.value.toLowerCase().startsWith(needle)
-    ),
-  ]
 }
 
 /** How long something has run: 4s, 3m 04s, 1h 02m. */

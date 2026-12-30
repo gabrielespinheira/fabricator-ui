@@ -21,6 +21,12 @@ export async function run({ page, measure, settle, results }) {
   await measure("type 40 characters", async () => {
     await page.keyboard.type(WORDS.trim(), { delay: 5 })
   })
+  // React would write the draft into the textarea as its default, and each
+  // write makes the browser recheck the page's `:has()` rules.
+  results["type 40 characters"].fieldText = await page.$eval(
+    "[data-slot=chat-input] textarea",
+    (field) => field.textContent
+  )
   const states = []
   await measure("wrap the draft, then delete it", async () => {
     for (let step = 0; step < 6; step += 1) {
@@ -49,6 +55,8 @@ export function check(results, before) {
   // One commit per keystroke. The caret and the selection used to add two.
   if (typing.commits > 48)
     failures.push(`typing 40 characters committed ${typing.commits} times`)
+  if (typing.fieldText)
+    failures.push(`typing wrote "${typing.fieldText}" into the textarea`)
   const wrapping = "wrap the draft, then delete it"
   if (!results[wrapping].states.includes("stacked"))
     failures.push("the pill never stacked")

@@ -103,7 +103,7 @@ function getDay(date: Date) {
 }
 
 function sortByRecency<T extends { updatedAt: string }>(chats: readonly T[]) {
-  return chats.toSorted(
+  return [...chats].sort(
     (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
   )
 }

@@ -12,14 +12,17 @@ import {
   SaasStatusLabel,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import { createId } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
   WORKFLOW_EDGES,
   WORKFLOW_NODES,
   WORKFLOW_RESULTS,
+  WORKFLOW_RUN,
+  WORKFLOW_STEP_TIME,
   WORKFLOW_STEPS,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-workflow"
 import {
@@ -34,7 +37,6 @@ import {
 } from "@/registry/bases/__base__/ui/canvas"
 import {
   applyRunEvents,
-  type CanvasRunEvent,
   commitRunEvents,
   createAutomationKit,
 } from "@/registry/bases/__base__/ui/canvas-automation"
@@ -50,18 +52,6 @@ const KITS = [
   }),
 ]
 
-/** A run that already happened, as the canvas shows it. */
-const FINISHED: CanvasRunEvent[] = [
-  { type: "run-start" },
-  ...WORKFLOW_RESULTS.map((result) => ({
-    type: "step-finish" as const,
-    ...result,
-  })),
-  { type: "run-finish" },
-]
-
-const STEP_TIME = 450
-
 export default function SaasAutomations() {
   const { isLoading } = useSaasQuery("automations")
   // A canvas keeps the graph it opened with, so the one that arrives opens it.
@@ -72,11 +62,11 @@ function Workflow({ isLoading }: { isLoading: boolean }) {
   const { state, dispatch } = useSaas()
   const { size } = useAppShell()
   const [isTesting, setTesting] = React.useState(false)
-  const timer = React.useRef<number>(undefined)
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const [opening] = React.useState(() => {
     if (isLoading) return { nodes: [], edges: [] }
     const graph = { nodes: WORKFLOW_NODES, edges: WORKFLOW_EDGES }
-    return state.isMerged ? applyRunEvents(graph, FINISHED) : graph
+    return state.isMerged ? applyRunEvents(graph, WORKFLOW_RUN) : graph
   })
   const canvas = useCanvasController({
     defaultNodes: opening.nodes,
@@ -88,7 +78,7 @@ function Workflow({ isLoading }: { isLoading: boolean }) {
     viewReason: "A test run is playing. You can edit when it ends.",
   })
 
-  React.useEffect(() => () => window.clearTimeout(timer.current), [])
+  React.useEffect(() => () => clearTimeout(timer.current), [])
 
   // Replace the timer with your run's events from your backend.
   const test = () => {
@@ -99,17 +89,17 @@ function Workflow({ isLoading }: { isLoading: boolean }) {
       if (!result) {
         commitRunEvents(canvas.api, [{ type: "run-finish" }])
         setTesting(false)
-        dispatch({ type: "test-run", id: crypto.randomUUID() })
+        dispatch({ type: "test-run", id: createId("run") })
         notifySaas("Test run passed. Nothing was sent.")
         return
       }
       commitRunEvents(canvas.api, [
         { type: "step-start", stepId: result.stepId },
       ])
-      timer.current = window.setTimeout(() => {
+      timer.current = setTimeout(() => {
         commitRunEvents(canvas.api, [{ type: "step-finish", ...result }])
         play(index + 1)
-      }, STEP_TIME)
+      }, WORKFLOW_STEP_TIME)
     }
     play(0)
   }

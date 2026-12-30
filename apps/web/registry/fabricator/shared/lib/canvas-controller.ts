@@ -24,6 +24,7 @@ import {
   canRunCommand,
   type CanvasCommand,
   type CanvasCommandContext,
+  type CanvasCommands,
   type CanvasCommandTarget,
   type CanvasKeyPress,
   checkCanvasShortcuts,
@@ -162,6 +163,12 @@ import {
   isUnderPanel,
   NO_INSETS,
 } from "./canvas-viewport"
+import {
+  isDevelopment,
+  resolveCommands,
+  type Resolved,
+  startCommand,
+} from "./command-set"
 import { createTrackedStore } from "./tracked-store"
 
 /** `edit` changes the graph; `view` pans, zooms and selects; `static` is a picture. */
@@ -755,8 +762,12 @@ type CanvasControllerOptions<
   nodeTypes?: Record<string, CanvasNodeComponent>
   /** More to add from the library, besides the kits' kinds. */
   library?: readonly CanvasLibraryEntry[]
-  /** Changes the list of commands: add, reorder, replace or remove. */
-  commands?: (defaults: CanvasCommand[]) => readonly CanvasCommand[]
+  /**
+   * Changes the list of commands. By id: `false` removes one, an object
+   * changes part of it, and a new id adds one. A function gets the whole
+   * list, to reorder it.
+   */
+  commands?: CanvasCommands
   labels?: Partial<CanvasLabels>
   mode?: CanvasMode
   /** Shown while the canvas can only be viewed, such as who can edit it. */
@@ -867,12 +878,6 @@ function getGestureState(changes: readonly CanvasNodeChange[]) {
     }
   }
   return { isMoving, isEnding }
-}
-
-// Bundlers fill this in; without one there is no `process` to ask.
-declare const process: { env: { NODE_ENV?: string } }
-function isDevelopment() {
-  return typeof process !== "undefined" && process.env.NODE_ENV !== "production"
 }
 
 /** Marks a copied part, so text from somewhere else isn't taken for one. */
@@ -1070,7 +1075,7 @@ function createController(
     kit: CanvasKitRegistry
     change: CanvasControllerOptions["commands"]
   } | null = null
-  let latestCommands: readonly CanvasCommand[] = []
+  let latestCommands: readonly Resolved<CanvasCommand>[] = []
   let shownCommands: readonly CanvasCommand[] = []
 
   function readCommands(labels: CanvasLabels, kit: CanvasKitRegistry) {
@@ -1083,7 +1088,7 @@ function createController(
       return shownCommands
     commandSource = { labels, kit, change }
     const defaults = [...createDefaultCommands(labels), ...kit.commands]
-    latestCommands = change ? change(defaults) : defaults
+    latestCommands = resolveCommands(defaults, change)
     if (isDevelopment())
       checkCanvasShortcuts([
         ...getAllCommands(latestCommands),
@@ -3021,7 +3026,7 @@ function createController(
       !canRunCommand(command, context)
     )
       return false
-    void command.run(context)
+    void startCommand<CanvasCommandContext, CanvasCommand>(command, context)
     return true
   }
 
@@ -3058,11 +3063,14 @@ function createController(
       command.variant !== "destructive" &&
       getCommandView(command, { ...context, nodes: [] }) === null
     if (!needsSelection) {
-      void command.run?.(context)
+      void startCommand<CanvasCommandContext, CanvasCommand>(command, context)
       return
     }
     select({ nodeIds: [focused.id] })
-    void command.run?.(getCommandContext(context.target))
+    void startCommand<CanvasCommandContext, CanvasCommand>(
+      command,
+      getCommandContext(context.target)
+    )
   }
 
   /** One step back: out of a gesture, a tool, a part, then the selection. */

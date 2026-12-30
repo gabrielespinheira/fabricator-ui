@@ -1,0 +1,83 @@
+/* MARK: Emoji Picker */
+
+/* A card nine emoji wide, on surface 2 with its shadow ring. In a popover the
+     popup is the card, so the picker drops its own and fills it. */
+.cn-emoji-picker {
+  @apply w-[calc(var(--density-36)*var(--emoji-columns)+var(--density-8)*2)] max-w-full rounded-(--radius-surface) bg-card pt-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:shadow-none data-[size=lg]:control-lg data-[size=sm]:control-sm;
+}
+
+/* The field and everything under it share one inset, so the first emoji sits
+     under the field's edge. */
+.cn-emoji-picker-search {
+  @apply mx-(--density-8) w-auto;
+}
+
+/* The groups spread over the picker's width: the last one ends where the grid
+     does, whether or not Recent is there. */
+.cn-emoji-picker-groups {
+  @apply justify-between px-(--density-8) pt-(--density-6);
+}
+
+/* Muted until its group is the one at the top. */
+.cn-emoji-picker-group {
+  @apply text-muted-foreground aria-[current=true]:bg-active aria-[current=true]:text-foreground;
+}
+
+/* Eight rows, so the ninth shows half and says there's more. A fling at either
+     end stays in the list. */
+.cn-emoji-picker-content {
+  @apply mt-(--density-4) h-[calc(var(--density-36)*8)] overscroll-contain px-(--density-8);
+}
+
+/* A group's name keeps its place at the top while its emoji pass under it, so
+     it needs the surface it sits on. */
+.cn-emoji-picker-label {
+  @apply h-(--density-32) bg-card text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground in-data-[slot=popover-content]:bg-popover;
+}
+
+.cn-emoji-picker-row {
+  @apply h-(--density-36);
+}
+
+/* The system's emoji, at the size it draws them well. */
+.cn-emoji-picker-emoji {
+  @apply cursor-pointer text-[calc(var(--density-24)-2px)] leading-none transition-transform duration-feedback ease-feedback active:scale-90;
+}
+
+/* One highlight that glides from emoji to emoji. */
+.cn-emoji-picker-highlight {
+  @apply rounded-(--radius-nested) bg-hover transition-transform duration-feedback ease-feedback motion-reduce:transition-none;
+}
+
+.cn-emoji-picker-empty {
+  @apply flex h-full flex-col items-center justify-center gap-(--density-12) text-muted-foreground;
+}
+
+.cn-emoji-picker-loading {
+  @apply pt-(--density-32);
+}
+
+.cn-emoji-picker-loading-emoji {
+  @apply m-(--density-6) h-(--density-24) rounded-full;
+}
+
+/* The highlighted emoji in words, for the ones too alike to tell apart. */
+.cn-emoji-picker-footer {
+  @apply h-(--density-48) gap-(--density-8) border-t border-border/60 px-(--density-12);
+}
+
+.cn-emoji-picker-preview {
+  @apply text-[calc(var(--density-24)-2px)] leading-none;
+}
+
+.cn-emoji-picker-hint {
+  @apply text-muted-foreground;
+}
+
+.cn-emoji-picker-tones {
+  @apply gap-(--density-4);
+}
+
+.cn-emoji-picker-tone {
+  @apply text-(length:--type-lg-size) leading-none aria-pressed:bg-active;
+}

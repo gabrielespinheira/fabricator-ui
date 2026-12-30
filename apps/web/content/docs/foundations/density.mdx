@@ -22,6 +22,7 @@ Compare the same controls at each density. These examples keep their own setting
 | For                         | Dashboards, toolbars, dense tables | Apps    | Websites and landing pages |
 | Body text                   | 15px                               | 15px    | 15px                       |
 | Descriptions                | 13px                               | 13px    | 13px                       |
+| Code                        | 14px                               | 15px    | 16px                       |
 | Controls and menu rows      | 34px                               | 36px    | 38px (44px on touch)       |
 | Icons                       | 16px                               | 16px    | 16px                       |
 | Card spacing                | 14px                               | 16px    | 18px                       |
@@ -30,7 +31,7 @@ Compare the same controls at each density. These examples keep their own setting
 
 Density changes the room, not the size:
 
-- **Text and icons stay the same,** so a compact screen reads as easily as a spacious one.
+- **Text and icons stay the same,** so a compact screen reads as easily as a spacious one. Only [code](/docs/foundations/typography#code) moves, by 1px.
 - **Controls move 2px.**
 - **Space moves about 15%.** Most of the difference comes from here.
 
@@ -150,6 +151,7 @@ Components size themselves with CSS variables, never fixed pixels, and your own 
 | `--density-8`               | 7px     | 8px     | 9px      | Row padding, gaps             |
 | `--type-base-size`          | 15px    | 15px    | 15px     | Body and control text         |
 | `--type-sm-size`            | 13px    | 13px    | 13px     | Descriptions and captions     |
+| `--type-code-size`          | 14px    | 15px    | 16px     | Blocks of code                |
 | `--density-icon-20`         | 20px    | 20px    | 20px     | Leading icons in a sidebar    |
 | `--density-icon-18`         | 18px    | 18px    | 18px     | Icons in a card's list        |
 | `--density-icon-16` / `-14` | 16 / 14 | 16 / 14 | 16 / 14  | Icons / auxiliary icons       |

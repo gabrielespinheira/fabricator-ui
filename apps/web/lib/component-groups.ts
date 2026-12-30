@@ -73,6 +73,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "color-picker": "Forms",
   combobox: "Forms",
   "date-picker": "Forms",
+  "emoji-picker": "Forms",
   field: "Forms",
   "file-upload": "Forms",
   "hold-button": "Forms",
@@ -161,8 +162,10 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "image-compare": "Advanced",
   kanban: "Advanced",
   markdown: "Advanced",
+  "media-grid": "Advanced",
   "morph-island": "Advanced",
   properties: "Advanced",
+  "filter-builder": "Advanced",
   "record-view": "Advanced",
   sweep: "Advanced",
   "syntax-highlight": "Advanced",
@@ -218,7 +221,7 @@ export function orderAppShellPages<T>(pages: T[], slug: (page: T) => string) {
     const index = APP_SHELL_ORDER.indexOf(slug(page))
     return index === -1 ? APP_SHELL_ORDER.length : index
   }
-  return pages.toSorted((a, b) => rank(a) - rank(b))
+  return [...pages].sort((a, b) => rank(a) - rank(b))
 }
 
 /** Pages that sit under the component they only work with, in this order. */

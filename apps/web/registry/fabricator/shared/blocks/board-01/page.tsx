@@ -3,16 +3,13 @@
 import * as React from "react"
 
 import { notifyBoard } from "@/registry/bases/__base__/blocks/board-01/components/board-controls"
-import {
-  BoardHeader,
-  type BoardRows,
-} from "@/registry/bases/__base__/blocks/board-01/components/board-header"
+import { BoardHeader } from "@/registry/bases/__base__/blocks/board-01/components/board-header"
 import { boardIcons } from "@/registry/bases/__base__/blocks/board-01/components/board-icons"
 import { BoardNewTicket } from "@/registry/bases/__base__/blocks/board-01/components/board-new-ticket"
 import { BoardSidebar } from "@/registry/bases/__base__/blocks/board-01/components/board-sidebar"
 import { BoardTicketView } from "@/registry/bases/__base__/blocks/board-01/components/board-ticket"
 import { useBoard } from "@/registry/bases/__base__/blocks/board-01/hooks/use-board"
-import { BOARD_ME } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
+import { type BoardRows } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
   type BoardTicket,
   type BoardTicketDraft,
@@ -38,14 +35,38 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/registry/bases/__base__/ui/empty"
-import { Kanban, KanbanBoard } from "@/registry/bases/__base__/ui/kanban"
+import {
+  Kanban,
+  KanbanBoard,
+  type KanbanCommands,
+  type KanbanOptions,
+} from "@/registry/bases/__base__/ui/kanban"
 import { PropertyIconProvider } from "@/registry/bases/__base__/ui/properties"
 import { type RecordViewMode } from "@/registry/bases/__base__/ui/record-view"
 
 // For a team that plans and ships from one board: the board is the page, edge
 // to edge, under one row that says what it shows. Each project keeps its saved
 // views in the sidebar, and a ticket opens beside a board that stays live.
-// Toasts report a new ticket: mount your Toaster once in the app's layout.
+// Toasts report what happens to tickets: mount your Toaster once in the app's
+// layout.
+
+// Tickets are archived, or deleted for good from the same menu. Both have an
+// Undo in the app's own toasts, which every message of the board goes to.
+const COMMANDS = { archive: true } satisfies KanbanCommands<BoardTicket>
+const showNotice: KanbanOptions<BoardTicket>["onNotice"] = ({
+  message,
+  status,
+  action,
+  isQuiet,
+}) => {
+  if (!isQuiet)
+    notifyBoard(
+      message,
+      action && { label: action.label, onSelect: action.run },
+      { isFailed: status === "failed" }
+    )
+  return false
+}
 
 const ICONS = { comments: boardIcons.comments }
 const LOADING: KanbanPage<BoardTicket> = {
@@ -159,6 +180,8 @@ function Board() {
           }
           onCardsChange={(change) => updateTickets(change.apply)}
           onColumnsChange={state.setColumns}
+          commands={COMMANDS}
+          onNotice={showNotice}
           view={view}
           onViewChange={state.setView}
         >
@@ -197,22 +220,7 @@ function Board() {
                 onModeChange={setMode}
                 onClose={() => setOpenId(null)}
                 onTicketChange={state.updateTicket}
-                onComment={(ticketId, text) => {
-                  const at = Date.now()
-                  state.updateTicket(ticketId, (ticket) => ({
-                    ...ticket,
-                    activity: [
-                      ...ticket.activity,
-                      {
-                        id: crypto.randomUUID(),
-                        kind: "comment",
-                        personId: BOARD_ME,
-                        at,
-                        text,
-                      },
-                    ],
-                  }))
-                }}
+                onComment={state.addComment}
               />
             </>
           )}

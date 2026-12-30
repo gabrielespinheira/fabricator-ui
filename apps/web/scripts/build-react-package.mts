@@ -12,8 +12,14 @@ import ts from "@typescript/typescript6"
 
 import manifest from "../../../packages/react/package.json" with { type: "json" }
 import web from "../package.json" with { type: "json" }
+import {
+  getCodeFontFaces,
+  getHandFontFace,
+} from "../registry/fabricator/package-fonts"
+import { copyCodeFonts, copyHandFonts } from "./code-font-files"
 import { getPageBase } from "./html-package/page-css"
 import {
+  isSharedEngine,
   OPTIONAL_PEERS,
   readPackageCatalog,
   toPackageName,
@@ -164,7 +170,14 @@ try {
     entries.push(entry)
   }
   emitTypeScript(entries)
-  await writeFile(path.join(output, BASE_STYLES), stylesheets.base)
+  // The code font and the Canvas's handwriting travel with the styles: an app
+  // has nothing to import, and a browser downloads one only when it's drawn.
+  await writeFile(
+    path.join(output, BASE_STYLES),
+    `${stylesheets.base}\n${getCodeFontFaces("./fonts")}\n${getHandFontFace("./fonts")}\n`
+  )
+  await copyCodeFonts(path.join(output, "fonts"), "web")
+  await copyHandFonts(path.join(output, "fonts"), "web")
   await writeFile(
     path.join(output, TAILWIND_THEME),
     await buildPackageTailwindTheme()
@@ -199,7 +212,12 @@ try {
     ...manifest,
     exports,
     dependencies: Object.fromEntries(
-      [...dependencies].sort().map((name) => [name, dependencyVersion(name)])
+      [...dependencies]
+        .sort()
+        .map((name) => [
+          name,
+          `${isSharedEngine(name) ? "^" : ""}${dependencyVersion(name)}`,
+        ])
     ),
     peerDependencies: {
       ...REQUIRED_PEERS,

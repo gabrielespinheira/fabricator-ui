@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { cn } from "cn"
 
 import {
@@ -8,6 +9,11 @@ import {
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
 import { PersonAvatar } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import {
+  QUICK_REACTIONS,
+  VOICE_PEAKS,
+  VOICE_SOURCE,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-chat-data"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
   ME,
@@ -24,6 +30,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/registry/bases/__base__/ui/dropdown-menu"
+import { EmojiPicker } from "@/registry/bases/__base__/ui/emoji-picker"
 import {
   Message,
   MessageAvatar,
@@ -32,15 +39,7 @@ import {
   MessageContent,
   MessageReactions,
 } from "@/registry/bases/__base__/ui/message"
-
-const VOICE_SRC = "https://fabricator.sharphaw.com/media/sintel-trailer.m4a"
-const PEAKS = [
-  0.1, 0.3, 0.62, 0.44, 0.27, 0.9, 1, 0.67, 0.21, 0.94, 0.81, 0.48, 0.26, 0.28,
-  0.75, 0.55, 0.3, 0.36, 0.62, 0.59, 0.95, 1, 0.54, 0.36, 0.22, 0.72, 0.49,
-  0.23, 0.75, 0.47, 0.36, 0.18, 0.33, 0.85, 0.61, 0.19,
-]
-
-const QUICK_REACTIONS = ["👍", "❤️", "😂", "👏"]
+import { Popover, PopoverContent } from "@/registry/bases/__base__/ui/popover"
 
 export function SaasChatBubble({
   message,
@@ -104,8 +103,8 @@ export function SaasChatBubble({
               {message.voice !== undefined && (
                 <AudioPlayer
                   variant="compact"
-                  src={VOICE_SRC}
-                  peaks={PEAKS}
+                  src={VOICE_SOURCE}
+                  peaks={VOICE_PEAKS}
                   preload="none"
                   title={`Voice message from ${name}, ${message.voice} seconds`}
                   className="w-60 max-w-full bg-transparent shadow-none! ring-0 data-[variant=compact]:rounded-none"
@@ -226,47 +225,76 @@ function MessageMenu({
   onReact: (emoji: string) => void
   onReply: () => void
 }) {
+  const [isPicking, setPicking] = React.useState(false)
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={label}
-            className="text-muted-foreground opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
-          />
-        }
-      >
-        {saasIcons.more}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-fit min-w-44">
-        <DropdownMenuGroup className="flex">
-          {QUICK_REACTIONS.map((emoji) => (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          ref={triggerRef}
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={label}
+              data-picking={isPicking || undefined}
+              className="text-muted-foreground opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 aria-expanded:opacity-100 data-picking:opacity-100 pointer-coarse:opacity-100"
+            />
+          }
+        >
+          {saasIcons.more}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-fit min-w-44">
+          <DropdownMenuGroup className="flex">
+            {QUICK_REACTIONS.map((emoji) => (
+              <DropdownMenuItem
+                key={emoji}
+                aria-label={`React with ${emoji}`}
+                className="flex-1 justify-center text-(length:--type-h3-size)"
+                onClick={() => onReact(emoji)}
+              >
+                {emoji}
+              </DropdownMenuItem>
+            ))}
             <DropdownMenuItem
-              key={emoji}
-              aria-label={`React with ${emoji}`}
-              className="flex-1 justify-center text-(length:--type-h3-size)"
-              onClick={() => onReact(emoji)}
+              aria-label="Find another reaction"
+              className="flex-1 justify-center"
+              onClick={() => setPicking(true)}
             >
-              {emoji}
+              {saasIcons.react}
             </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={onReply}>
-          {saasIcons.comment}
-          Reply
-        </DropdownMenuItem>
-        {message.text && (
-          <DropdownMenuItem
-            onClick={() => navigator.clipboard.writeText(message.text ?? "")}
-          >
-            {saasIcons.doc}
-            Copy text
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={onReply}>
+            {saasIcons.comment}
+            Reply
           </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {message.text && (
+            <DropdownMenuItem
+              onClick={() => navigator.clipboard.writeText(message.text ?? "")}
+            >
+              {saasIcons.doc}
+              Copy text
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Popover open={isPicking} onOpenChange={setPicking}>
+        <PopoverContent
+          anchor={triggerRef}
+          finalFocus={triggerRef}
+          className="w-auto p-0"
+        >
+          <EmojiPicker
+            recent={QUICK_REACTIONS}
+            onEmojiSelect={(emoji) => {
+              onReact(emoji)
+              setPicking(false)
+            }}
+          />
+        </PopoverContent>
+      </Popover>
+    </>
   )
 }

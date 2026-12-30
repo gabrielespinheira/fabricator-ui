@@ -144,6 +144,11 @@
       "reviewed": "2026-12-08"
     },
     {
+      "name": "filter-builder",
+      "reason": "Every example needs React state: a filter is data the app keeps. In a wireframe, draw the button that opens it, or a row of fab-select and fab-input.",
+      "reviewed": "2026-12-30"
+    },
+    {
       "name": "heat-calendar",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
@@ -167,6 +172,11 @@
       "name": "mcp-app",
       "reason": "An MCP App is a third-party page running in a sandboxed frame, talking to its host in script. In a wireframe, draw an Artifact around a placeholder.",
       "reviewed": "2026-12-19"
+    },
+    {
+      "name": "media-grid",
+      "reason": "Examples build their items with code. In HTML, write each fab-media-grid-item with its file attribute as JSON.",
+      "reviewed": "2026-12-30"
     },
     {
       "name": "message-actions",

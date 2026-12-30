@@ -1,0 +1,213 @@
+---
+title: Filter Builder
+description: Filters people build from their own properties, in groups that match all or any, and a sort by several properties.
+component: true
+---
+
+<ComponentPreview name="filter-builder-example" previewClassName="h-auto" />
+
+A condition is a property, what is asked of it, and a value. The property decides the rest: a date asks for a day or a range such as Next week, a status for any of its options, a number for one or two numbers. A condition with no value yet filters nothing, so the list doesn't empty while someone is still choosing.
+
+## Installation
+
+```bash
+npx fabcli@latest add filter-builder
+```
+
+## Usage
+
+```tsx
+const [filter, setFilter] = React.useState<PropertyFilterGroup>(NO_FILTERS)
+
+<FilterBuilderPopover
+  properties={properties}
+  value={filter}
+  onValueChange={setFilter}
+/>
+```
+
+`properties` are the definitions [Properties](./properties), [Kanban](./kanban) and [Data Table](./data-table) take. The filter is plain data to save with a view or send to a server:
+
+```json
+{
+  "match": "all",
+  "filters": [
+    { "propertyId": "status", "operator": "anyOf", "value": ["doing"] },
+    {
+      "match": "any",
+      "filters": [
+        { "propertyId": "points", "operator": "gt", "value": 5 },
+        { "propertyId": "due", "operator": "within", "preset": "nextWeek" }
+      ]
+    }
+  ]
+}
+```
+
+Kanban filters its cards by it as `view.filters`. For a list of your own, `queryRecords` keeps what matches and sorts it:
+
+```tsx
+const found = queryRecords(issues, {
+  properties,
+  getValue: (issue, propertyId) => issue.values[propertyId],
+  filter,
+  sort,
+})
+```
+
+`getActiveFilters(filter, propertiesById)` drops unfinished conditions, empty groups and conditions on deleted properties, for a request that should only carry what counts.
+
+## In the page
+
+<ComponentPreview name="filter-builder-inline" previewClassName="h-auto" />
+
+`FilterBuilder` is the same builder without the button. It answers to its own width: under 32rem each condition takes two lines. `FilterBuilderPopover` opens in a drawer on a phone.
+
+## Sorting
+
+<ComponentPreview name="sort-builder-example" previewClassName="h-auto" />
+
+`SortBuilder` and `SortBuilderPopover` hold a list of `{ propertyId, direction }`. The second sort decides only between records the first finds equal. Rows drag by their grips, or move with ⌥⇧ and an arrow, or from their menus. Each direction is named by what it sorts, such as Latest first. Empty values stay at the end both ways, unless `queryRecords` is told `emptyValues: "first"`.
+
+## Make it yours
+
+What the builder does by itself is a default, and [the same steps](/docs/foundations/composing) change it as in every large component.
+
+<ComponentPreview name="filter-builder-composed" previewClassName="h-auto" />
+
+This one has its own word for adding a condition, no groups, three conditions to choose from, a slider for the rent and a Save view button in its layout.
+
+| By default                                               | To change it                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------------- |
+| Every condition its kind has is offered                  | `operators={{ text: ["contains", "is"] }}`, or a function      |
+| A new condition starts with the first one                | The order of `operators`                                       |
+| A group can go inside the filter, not inside a group     | `maxDepth`; `0` for none                                       |
+| A new group matches the other way from the one around it | `add-group` with `next`                                        |
+| Add condition asks for the property first                | `add` with `next`, or your own button and `builder.runCommand` |
+| Remove and Clear all don't ask                           | `remove` and `clear` with a `run`                              |
+| A value is typed, picked from a list, or a day           | `renderValue`, or children of `FilterBuilderValue`             |
+| A condition whose property is gone stays, to be removed  | Take it out of `value` with `getActiveFilters`                 |
+| Every change is told at once, each letter included       | Wait in `onValueChange`, or keep a draft and an Apply button   |
+| A popover, or a drawer under 768px                       | `FilterBuilder` in a container of yours                        |
+
+### What happens
+
+```tsx
+<FilterBuilder
+  commands={{
+    wrap: false,
+    clear: {
+      run: async ({ runDefault }) => {
+        if (await confirm("Clear this filter?")) runDefault()
+      },
+    },
+    "save-as-segment": {
+      label: "Save as a segment",
+      surfaces: ["filter-menu"],
+      isShown: ({ item }) => !!item && isFilterGroup(item),
+      run: ({ item }) => saveSegment(item),
+    },
+  }}
+/>
+```
+
+| Command            | Where                              | By default                                |
+| ------------------ | ---------------------------------- | ----------------------------------------- |
+| `add`, `add-group` | The buttons under a group          | Puts `next` at the end of the group       |
+| `duplicate`        | The menu of a condition or a group | A copy right after it                     |
+| `wrap`             | A condition's menu                 | Puts it in a group of its own             |
+| `remove`           | Both menus                         | Takes it away, and a group it was last in |
+| `clear`            | Clear all                          | Takes every condition away                |
+
+A command is told the `builder`, the `path` of what it's about, and the `item` and `property` there. A path is its place in each group on the way: `[2, 0]` is the first condition of the third item. `SortBuilder` has `add`, `change`, `reorder`, `move-up`, `move-down`, `remove` and `clear`, with an `index` in place of the path, and its menu is `sort-menu`.
+
+### A value field of your own
+
+`renderValue` draws a condition's value; return `undefined` to keep ours. `useFilterCondition` reads the condition anywhere inside it:
+
+```tsx
+function RentValue() {
+  const { filter, change } = useFilterCondition()
+  return (
+    <RentSlider
+      value={filter.value}
+      onChange={(value) => change({ ...filter, value })}
+    />
+  )
+}
+
+;<FilterBuilder
+  renderValue={({ property }) =>
+    property?.id === "rent" ? <RentValue /> : undefined
+  }
+/>
+```
+
+### The layout
+
+`FilterBuilderRoot` holds the filter and draws nothing. This is the whole of `<FilterBuilder>`:
+
+```tsx
+<FilterBuilderRoot
+  properties={properties}
+  value={filter}
+  onValueChange={setFilter}
+>
+  <FilterBuilderGroup>
+    <FilterBuilderMatch />
+    <FilterBuilderRows />
+    <FilterBuilderActions>
+      <FilterBuilderAdd />
+      <FilterBuilderAddGroup />
+      <FilterBuilderClear />
+    </FilterBuilderActions>
+  </FilterBuilderGroup>
+</FilterBuilderRoot>
+```
+
+`FilterBuilderRows` takes a function to draw a row in place of ours, and `FilterBuilderCondition` takes `FilterBuilderProperty`, `FilterBuilderOperator`, `FilterBuilderValue` and `FilterBuilderMenu` as children. `FilterBuilderPopover` takes the layout as its children too, and `trigger` for what its button shows. `useFilterBuilder` is the state alone, for an interface of your own.
+
+`SortBuilderRoot` works the same way, around `SortBuilderPanel`, `SortBuilderRows`, `SortBuilderRow`, `SortBuilderActions` and their parts.
+
+### Words
+
+```tsx
+<FilterBuilder labels={{ addCondition: "Add a rule", any: "at least one" }} />
+```
+
+`translate(FILTER_BUILDER_LABELS, { … })` changes them [at the root](/docs/foundations/language), and `operator: (id, name) => …` renames the conditions. Days and numbers follow `locale`.
+
+## API Reference
+
+### FilterBuilder
+
+| Prop            | Type                                        | Default    | Description                                  |
+| --------------- | ------------------------------------------- | ---------- | -------------------------------------------- |
+| `properties`    | `PropertyDefinition[]`                      | -          | What people can filter by, in this order     |
+| `value`         | `PropertyFilterGroup`                       | -          | The conditions; none when left out           |
+| `onValueChange` | `(value: PropertyFilterGroup) => void`      | -          | Every change, with the whole filter          |
+| `maxDepth`      | `number`                                    | `1`        | How many groups can sit inside each other    |
+| `operators`     | `FilterOperators`                           | -          | The conditions to offer, by kind or property |
+| `commands`      | `FilterCommands`                            | -          | What people can do                           |
+| `renderValue`   | `(condition: FilterCondition) => ReactNode` | -          | A condition's value in place of our field    |
+| `labels`        | `Partial<FilterBuilderLabels>`              | English    | The words                                    |
+| `locale`        | `string`                                    | the root's | Days and numbers                             |
+
+`FilterBuilderPopover` adds `trigger`, `variant`, `size`, `align`, `open` and `onOpenChange`. `SortBuilder` takes `properties`, `value` (`PropertySort[]`), `onValueChange`, `commands`, `labels` and `locale`.
+
+### Conditions
+
+| Kind      | Properties                                | Operators                                                               |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `text`    | Text, links, email, phone                 | `contains`, `notContains`, `is`, `isNot`, `startsWith`, `endsWith`      |
+| `number`  | Number, money, rating, duration, progress | `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `between`                        |
+| `date`    | Dates and times                           | `within`, `on`, `before`, `after`, `onOrBefore`, `onOrAfter`, `between` |
+| `option`  | Select, status, person                    | `anyOf`, `noneOf`                                                       |
+| `multi`   | Multi-select, relation, files             | `hasAny`, `hasAll`, `hasNone`                                           |
+| `boolean` | Checkbox, switch                          | `checked`, `unchecked`                                                  |
+
+All but `boolean` also have `empty` and `notEmpty`. A property with no options to pick from, such as files, has only those two. A type of your own says its kind with `filterAs`. A date condition holds the day as text, `day: "2026-12-29"`, so a server in another time zone reads the same day. `resolveDateFilter(condition)` turns a range such as Next week into its two days, for a server that doesn't know the ranges.
+
+## Accessibility
+
+Each condition is a group named by its property, and every picker says what it is and what it holds: "Condition: Is any of". After adding a condition the focus goes to its value, and after removing one, to the row that takes its place. A moved sort is announced with its new place.

@@ -120,3 +120,18 @@ it("keeps the other tasks going when one throws", () => {
   expect(write).toHaveBeenCalledTimes(2)
   stop()
 })
+
+it("runs tasks of the same rate on the same frames", () => {
+  const ran: string[] = []
+  const add = (name: string, rate: () => number | undefined) =>
+    startFrames({ write: ({ now }) => void ran.push(`${name}@${now}`), rate })
+  let rate: number | undefined = 20
+  const stops = [add("a", () => 20), add("b", () => rate)]
+  for (const now of [0, 17, 33, 50, 67, 83, 100]) runFrame(now)
+  expect(ran).toEqual(["a@0", "b@0", "a@50", "b@50", "a@100", "b@100"])
+  ran.length = 0
+  rate = undefined
+  for (const now of [117, 133, 150]) runFrame(now)
+  expect(ran).toEqual(["b@117", "b@133", "a@150", "b@150"])
+  for (const stop of stops) stop()
+})

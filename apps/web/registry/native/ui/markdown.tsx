@@ -1,8 +1,8 @@
 import * as React from "react"
-import { CheckIcon } from "@fabricator-ui/icons-react-native"
+import { CheckIcon, MaximizeIcon } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { Image, Linking, ScrollView, View } from "react-native"
+import { Image, Linking, Pressable, ScrollView, View } from "react-native"
 
 import { splitCitations } from "@/registry/fabricator/shared/lib/citation-model"
 import {
@@ -18,6 +18,7 @@ import {
 } from "@/registry/fabricator/shared/lib/markdown-stream"
 import {
   getHeadingLevel,
+  getLinkedImage,
   getMarkdownTree,
   getStringAttribute,
   getTableAlign,
@@ -31,6 +32,8 @@ import {
   getMentionName,
   splitMentions,
 } from "@/registry/fabricator/shared/lib/mention-model"
+import { Button } from "@/registry/native/ui/button"
+import { MarkdownViewer } from "@/registry/native/ui/markdown-viewer"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -46,6 +49,14 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // inheritance, so each text part takes the size as `data-size` (and a
 // heading its level) and the style map sizes it in points.
 
+/** What a language's own component gets, in place of the code. */
+type MarkdownCodeProps = {
+  code: string
+  language: string
+  /** The block is still being written, so the code may be cut anywhere. */
+  streaming: boolean
+}
+
 type MarkdownComponents = {
   /** Links, for example through the app's router. Renders inside a Text. */
   a?: React.ComponentType<{
@@ -60,6 +71,11 @@ type MarkdownComponents = {
    * `CitationGroup`. Renders inside a Text. Without it, markers stay text.
    */
   cite?: React.ComponentType<{ indexes: number[] }>
+  /**
+   * Code blocks by language: `{ mermaid: MermaidDiagram }`. The others draw
+   * as code.
+   */
+  code?: Readonly<Record<string, React.ComponentType<MarkdownCodeProps>>>
   /**
    * Mentions (`@checkout.ts`, `/review`, or inline code the app knows), for
    * example Message's `MessageMention`. Renders inside a Text. Without it,
@@ -353,6 +369,16 @@ function MarkdownInline({
       : 0
   )
   const rendered = runs.map((run, index) => {
+    const linked = getLinkedImage(run)
+    // A picture can't sit among words here, so its description is the link.
+    // One in a paragraph of its own draws: see MarkdownLinkedImages.
+    if (linked) {
+      return (
+        <React.Fragment key={index}>
+          {wrapInMark(linked.alt || "Image", linked.link, components, size)}
+        </React.Fragment>
+      )
+    }
     if (run.raw) {
       return (
         <TextStyle
@@ -430,7 +456,7 @@ const markdownTableTextVariants = cva("cn-markdown-table-text", {
   defaultVariants: { size: "default" },
 })
 
-function MarkdownTable({
+function MarkdownTableGrid({
   block,
   components,
 }: {
@@ -509,17 +535,138 @@ function MarkdownTable({
   )
 }
 
-function MarkdownImage({
+/** A table, with Copy and Expand on a row of their own: touch has no hover. */
+function MarkdownTable({
+  block,
+  components,
+}: {
+  block: EditorBlock
+  components?: MarkdownComponents
+}) {
+  const [isOpen, setOpen] = React.useState(false)
+  const text = React.use(MarkdownTextContext)
+  const link = components?.a
+  // The viewer draws in a portal, out of reach of a citation's or a
+  // mention's provider, so there they read as text.
+  const plain = React.useMemo(() => (link ? { a: link } : undefined), [link])
+  return (
+    <View data-slot="markdown-table-frame" className="cn-markdown-table-frame">
+      <MarkdownTableGrid block={block} components={components} />
+      <View
+        data-slot="markdown-table-actions"
+        className="cn-markdown-table-actions flex-row items-center"
+      >
+        <SyntaxHighlightCopy
+          value={block.source?.text ?? ""}
+          accessibilityLabel="Copy table"
+        />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          accessibilityLabel="Expand table"
+          className="cn-markdown-table-action"
+          onPress={() => setOpen(true)}
+        >
+          <MaximizeIcon />
+        </Button>
+      </View>
+      <MarkdownViewer title="Table" open={isOpen} onOpenChange={setOpen}>
+        <MarkdownTextContext value={text}>
+          <ScrollView
+            nestedScrollEnabled
+            className="cn-markdown-viewer-table grow-0"
+          >
+            <MarkdownTableGrid block={block} components={plain} />
+          </ScrollView>
+        </MarkdownTextContext>
+      </MarkdownViewer>
+    </View>
+  )
+}
+
+/** A paragraph that is only pictures with links, such as a row of badges. */
+function MarkdownLinkedImages({ runs }: { runs: readonly EditorInline[] }) {
+  return (
+    <View className="cn-markdown-linked-images">
+      {runs.map((run, index) => {
+        const linked = getLinkedImage(run)
+        if (!linked) return null
+        const { src, alt, title, link } = linked
+        return (
+          <MarkdownLinkedImage
+            key={index}
+            src={src}
+            alt={alt}
+            title={title}
+            href={link.attrs?.href ?? ""}
+          />
+        )
+      })}
+    </View>
+  )
+}
+
+/** Its own size, up to the line's; a badge's room until it loads. */
+function MarkdownLinkedImage({
   src,
   alt,
   title,
+  href,
 }: {
   src: string
   alt: string
   title?: string
+  href: string
 }) {
-  const [ratio, setRatio] = React.useState(16 / 9)
+  const [width, setWidth] = React.useState<number | undefined>(88)
   return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={alt || "Image"}
+      className="max-w-full"
+      style={{ width }}
+      onPress={() => openLink(href)}
+    >
+      <MarkdownImage
+        src={src}
+        alt={alt}
+        title={title}
+        canOpen={false}
+        onWidth={setWidth}
+      />
+    </Pressable>
+  )
+}
+
+const isOnlyLinkedImages = (runs: readonly EditorInline[]) =>
+  runs.some((run) => getLinkedImage(run)) &&
+  runs.every((run) => getLinkedImage(run) || run.text.trim() === "")
+
+/** A picture. Pressing it opens it large, where a pinch zooms in on iOS. */
+function MarkdownImage({
+  src,
+  alt,
+  title,
+  canOpen = true,
+  onWidth,
+}: {
+  src: string
+  alt: string
+  title?: string
+  /** Pressing it opens it large. Off inside a link, which it follows. */
+  canOpen?: boolean
+  /** Its own width once it loads; none when it can't be drawn. */
+  onWidth?: (width: number | undefined) => void
+}) {
+  const [size, setSize] = React.useState<{ width: number; height: number }>()
+  const [hasFailed, setFailed] = React.useState(false)
+  const [isOpen, setOpen] = React.useState(false)
+  const ratio = size ? size.width / size.height : canOpen ? 16 / 9 : 88 / 20
+  // An SVG badge is the common one: React Native can't draw it.
+  if (hasFailed) {
+    return <Text className="cn-markdown-image-alt">{alt || "Image"}</Text>
+  }
+  const image = (
     <Image
       data-slot="markdown-image"
       source={{ uri: src }}
@@ -527,12 +674,54 @@ function MarkdownImage({
       accessibilityHint={title}
       resizeMode="contain"
       className="cn-markdown-image w-full"
-      style={{ aspectRatio: ratio }}
+      // Never larger than it is.
+      style={{ aspectRatio: ratio, maxWidth: size?.width }}
       onLoad={(event) => {
         const { width, height } = event.nativeEvent.source
-        if (width > 0 && height > 0) setRatio(width / height)
+        if (width <= 0 || height <= 0) return
+        setSize({ width, height })
+        onWidth?.(width)
+      }}
+      onError={() => {
+        setFailed(true)
+        onWidth?.(undefined)
       }}
     />
+  )
+  if (!canOpen || !src) return image
+  return (
+    <>
+      <Pressable
+        data-slot="markdown-image-open"
+        role="button"
+        accessibilityLabel={alt ? `Open image: ${alt}` : "Open image"}
+        className="cn-markdown-image-open"
+        onPress={() => setOpen(true)}
+      >
+        {image}
+      </Pressable>
+      <MarkdownViewer
+        title={alt || "Image"}
+        open={isOpen}
+        onOpenChange={setOpen}
+      >
+        <ScrollView
+          maximumZoomScale={4}
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
+          className="cn-markdown-viewer-image grow-0"
+          contentContainerClassName="items-center"
+        >
+          <Image
+            source={{ uri: src }}
+            accessibilityLabel={alt}
+            resizeMode="contain"
+            className="w-full"
+            style={{ aspectRatio: ratio }}
+          />
+        </ScrollView>
+      </MarkdownViewer>
+    </>
   )
 }
 
@@ -544,16 +733,35 @@ function getCodeFilename(meta: string | null) {
 /** Code through Syntax Highlight: its panel, title bar, Copy and colours. */
 function MarkdownCodeBlock({
   block,
+  components,
   isStreamingEnd = false,
 }: {
   block: EditorBlock
+  components?: MarkdownComponents
   /** The end of a streaming reply: the caret follows the last line. */
   isStreamingEnd?: boolean
 }) {
+  const code = getRunsText(block.content)
+  const language = getStringAttribute(block, "language") ?? undefined
+  const languages = components?.code
+  const Code =
+    language && languages && Object.hasOwn(languages, language)
+      ? languages[language]
+      : undefined
+  if (Code && language) {
+    return (
+      <View
+        data-slot="markdown-code-custom"
+        className="cn-markdown-code-custom"
+      >
+        <Code code={code} language={language} streaming={isStreamingEnd} />
+      </View>
+    )
+  }
   return (
     <SyntaxHighlight
-      code={getRunsText(block.content)}
-      language={getStringAttribute(block, "language") ?? undefined}
+      code={code}
+      language={language}
       filename={getCodeFilename(getStringAttribute(block, "meta"))}
       data-slot="markdown-code-block"
       className="cn-markdown-code-block"
@@ -622,7 +830,13 @@ function MarkdownBlock({
         </View>
       )
     case "code":
-      return <MarkdownCodeBlock block={block} isStreamingEnd={isStreamingEnd} />
+      return (
+        <MarkdownCodeBlock
+          block={block}
+          components={components}
+          isStreamingEnd={isStreamingEnd}
+        />
+      )
     case "divider":
       return (
         <View
@@ -657,6 +871,9 @@ function MarkdownBlock({
         </View>
       )
     default:
+      if (isOnlyLinkedImages(block.content)) {
+        return <MarkdownLinkedImages runs={block.content} />
+      }
       return (
         <MarkdownText
           data-slot="markdown-paragraph"
@@ -961,8 +1178,14 @@ function Markdown({
 export {
   Markdown,
   MarkdownBlock,
+  MarkdownImage,
   MarkdownInline,
   MarkdownTaskCheck,
   markdownVariants,
 }
-export type { MarkdownComponents, MarkdownMentionProps, MarkdownSize }
+export type {
+  MarkdownCodeProps,
+  MarkdownComponents,
+  MarkdownMentionProps,
+  MarkdownSize,
+}

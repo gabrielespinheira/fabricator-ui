@@ -24,7 +24,7 @@ export const NATIVE_DIFFERENCES: Record<
 > = {
   "data-table": {
     tier: "engine",
-    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Tap a header for its sheet: sort, the filter its type offers, and hide. The sliders at the header's end set lines, stripes, row numbers, totals, density and visible columns. Hold a row to start a selection. Pinned columns hold their edge while the others scroll. Text and number cells edit in place; statuses, people and tags edit from a sheet. Native has no drag handles, hover menus or column resizing.",
+    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Tap a header for its sheet: sort, the filter its type offers, move, pin and hide. The sliders at the header's end set lines, stripes, row numbers, calculations, density, groups and visible columns. Tap a group's header to fold it. Hold a row to start a selection, or to open its menu in a table without checkboxes; the button at the row's end opens the menu too. Pinned columns hold their edge while the others scroll. Text and number cells edit in place; dates, statuses, people and tags edit from a sheet. For rows of another height, use `renderRow`: `--data-table-row-height` does nothing here. Native has no drag handles, hover menus or column resizing.",
   },
   "date-picker": {
     tier: "touch",
@@ -36,19 +36,23 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "event-calendar": {
     tier: "engine",
-    note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.",
+    note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. An event's commands are in its details and in VoiceOver's actions, since a hold picks it up: there is no menu, `renderEventMenu` or list of shortcuts. Create opens the short form. Press an `EventDragSource`, then the time it goes to. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only; `dayHeaders={false}` hides the day headers, as FullCalendar's option of that name does.",
   },
   "resource-timeline": {
     tier: "touch",
-    note: "Hold an event to pick it up, or hold near its end to change its length. Tap free time to create, hold and drag to draw a longer event, and pinch to zoom. A label beside the event shows its new times and why a drop is refused. The right-click menu, keyboard shortcuts, column resizing and right-to-left layout are web-only; VoiceOver's actions on an event cover moving, resizing and deleting it.",
+    note: "Hold an event to pick it up, or hold near its end to change its length. Tap free time to create, hold and drag to draw a longer event, and pinch to zoom. A label beside the event shows its new times and why a drop is refused. Commands are in the details and in VoiceOver's actions. The right-click menu, keyboard shortcuts, column resizing and right-to-left layout are web-only; VoiceOver's actions on an event cover moving, resizing and deleting it.",
   },
   properties: {
     tier: "touch",
     note: "Property editing and file actions use native controls. Import the public parts from `properties`. The web editor helper files are bundled differently.",
   },
+  "filter-builder": {
+    tier: "touch",
+    note: "`FilterBuilderPopover` and `SortBuilderPopover` open a drawer, and every picker is a sheet. A condition's value goes under it when the builder is narrower than 512 points. Hold a sort to drag it.",
+  },
   kanban: {
     tier: "touch",
-    note: "Use the board exports from `kanban`. Native handles dragging with touch gestures and bundles the column, card and toolbar controls in the board.",
+    note: "Use the board exports from `kanban`. Native handles dragging with touch gestures and bundles the column, card and toolbar controls in the board. A collapsed column keeps its header across the top, a new card opens at the end of its column, and `bottomInset` is a number of points. Keyboard shortcuts are web only.",
   },
   citation: {
     tier: "touch",
@@ -56,7 +60,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "record-view": {
     tier: "touch",
-    note: "Compose native record views from the exports of `record-view`. The web parts file is internal.",
+    note: "On a phone every mode is a drawer, and Full page fills the screen; a tablet has the side panel and the sheet in the middle. The side panel starts at 384 points, and its edge drags, or takes VoiceOver's swipe up and down, and tapping it twice brings its first width back. A command's shortcut is for the web's keyboard. The web keeps its parts in files of their own; here every part comes from `record-view`.",
   },
   "message-actions": {
     tier: "touch",
@@ -72,7 +76,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   thread: {
     tier: "engine",
-    note: "The transcript is an inverted list that sticks to the bottom. An edit happens in the composer under an “Editing message” line. A component never docks above the composer, and the side panel always opens as a sheet.",
+    note: "The transcript is an inverted list that sticks to the bottom. An edit happens in the composer under an “Editing message” line. A component moving to the sheet, the dock or full screen mounts again there, so give a Video Player a `playbackId` to keep it playing; its `setPlaying` also takes how to pause it, for the dock's Close. The side panel always opens as a sheet.",
   },
   "agent-chat": {
     tier: "same",
@@ -139,6 +143,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "engine",
     note: "Our own native module (`@fabricator-ui/sweep-native`) photographs the screen and plays the light, so the app needs a development build: in Expo Go the screen changes at once. `from` takes an edge, a ref to a view or a press event's `currentTarget`. When the change is a navigation, set that screen's own animation to `none`, or it slides under the light. On Android the screen changes at once while React Native's own `Modal` is open, because that is a window of its own; Fabricator's dialogs and sheets aren't.",
   },
+  "emoji-picker": {
+    tier: "touch",
+    note: "A row holds as many emoji as fit a finger, unless you set `columns`. A touch picks at once, so there is no highlight, and the footer offers the six skin tones instead of naming one. Inside a Drawer or a Sheet the picker has no card of its own; anywhere, give it a height.",
+  },
   "color-picker": {
     tier: "touch",
     note: "The color area follows touch and the sliders expose hue and opacity. HEX, RGB, HSL, OKLCH, swatches and popover triggers share the web model. There is no screen eyedropper or hover cursor.",
@@ -161,7 +169,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   canvas: {
     tier: "engine",
-    note: "Its own engine, with the website's controller, commands, kits and document. One finger pans and two pinch; a node drags once it's selected or small in the view, with guides, and its lines follow on the UI thread. The app hears about a drag when it starts and when it ends, not on each frame. A long press opens the menu a right click does; menus and pickers are sheets on phones and the command dialog on tablets. A phone's toolbar holds one tool at a time; a tablet has them all, with marquee selection and a pen that draws while fingers pan. Library rows are added with a press or dragged after a short hold. A running line keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. Hardware keys work on Android; React Native doesn't send them on iPad yet. Refusals and undo messages are toasts, so mount Toast's `Toaster` once in the app. `reactFlow` and `edgeTypes` are web only: a kit's own line kinds work on both.",
+    note: "Its own engine, with the website's controller, commands, kits and document. One finger pans and two pinch; a node drags once it's selected or small in the view, with guides, and its lines follow on the UI thread. The app hears about a drag when it starts and when it ends, not on each frame. A long press opens the menu a right click does; menus and pickers are sheets on phones and the command dialog on tablets. A phone has the tools behind one button and a tablet has them all, with marquee selection. While a tool draws, two fingers pan and zoom. Library rows are added with a press or dragged after a short hold. A running line keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. Hardware keys work on Android; React Native doesn't send them on iPad yet. Refusals and undo messages are toasts, so mount Toast's `Toaster` once in the app. `reactFlow` and `edgeTypes` are web only: a kit's own line kinds work on both.",
   },
   "canvas-inspector": {
     tier: "touch",
@@ -177,7 +185,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "canvas-whiteboard": {
     tier: "touch",
-    note: "The pen, highlighter and eraser start at tablet width; on a phone the kit has notes, shapes, arrows, words, frames and pictures. A stylus draws with its pressure while fingers pan. Pasting a picture needs the app to read it from the clipboard and call `api.pasteInput`.",
+    note: 'One finger draws and two pan and zoom; a stylus draws with its pressure while fingers pan. With `look: "sketch"` the handwriting comes from `@fabricator-ui/theme` and loads with `expo-font` when a hand-drawn board first opens, so the app needs no rebuild; until then words draw in the app\'s font. Pasting a picture needs the app to read it from the clipboard and call `api.pasteInput`.',
   },
   "canvas-wireframe": {
     tier: "engine",
@@ -295,6 +303,10 @@ export const NATIVE_DIFFERENCES: Record<
   "dropdown-menu": {
     tier: "same",
     note: "`side` takes `top` and `bottom`; `left` and `right` fall back to `bottom`. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard. Rows appear together; on the website they fall in one after another. A tap opens a submenu, so there is no pointer to aim at it; on the website the submenu stays open while the pointer crosses other rows on its way there.",
+  },
+  "code-editor": {
+    tier: "engine",
+    note: "The website's editor runs in a web view inside your app, from a file that ships with `@fabricator-ui/code-editor-native`, so it needs no network. The document, its undo and everything around the code stay in the app. Add `CodeEditorKeyboardBar` for the keys a phone's keyboard doesn't have; `CodeEditorKey` makes your own. `CodeEditorCommands` opens from `run(\"commands\")`, a key or a hardware keyboard. `extensions`, `highlighter`, `CodeEditorWidget` and the language server are web-only: they take code or elements that can't cross into the page. A mark's `className`, a custom code font and dragging a column selection are web-only too. The languages of `CodeEditorLanguage` open in a dialog, and `CodeEditorStatus` shows the indent and the line endings, when you ask for them, from 384pt of width. Without a height, the editor is as tall as its code, up to the window's height. It needs `KeyboardProvider` from `react-native-keyboard-controller` and a `PortalHost` at the app's root.",
   },
   editor: {
     tier: "engine",
@@ -418,7 +430,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   sidebar: {
     tier: "touch",
-    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing. A `SubSidebar` in the sidebar keeps the page's state and props, but not a context the page itself provides: put that provider above the App Shell.",
+    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. An action that opens a menu goes in `SidebarMenuActions`, even alone: a `DropdownMenu` draws a view of its own here, and the action would sit under its row. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing. A `SubSidebar` in the sidebar keeps the page's state and props, but not a context the page itself provides: put that provider above the App Shell.",
   },
   skeleton: {
     tier: "same",
@@ -435,7 +447,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "syntax-highlight": {
     tier: "same",
-    note: "The same tokenizer and colours. Lines scroll sideways in their own `ScrollView`, and Copy writes through `expo-clipboard` and announces the copy to VoiceOver and TalkBack. Android draws the code in its `monospace` font, as it has no Menlo. React Native text doesn't inherit from a view, so `SyntaxHighlightContent` takes `textClassName` for a caption-size block where the website sets the size on `className`.",
+    note: "The same tokenizer and colours. Lines scroll sideways in their own `ScrollView`, and Copy writes through `expo-clipboard` and announces the copy to VoiceOver and TalkBack. The CLI embeds the code font in the app; without it, code draws in Menlo on iOS and `monospace` on Android. React Native text doesn't inherit from a view, so `SyntaxHighlightContent` takes `textClassName` for a caption-size block where the website sets the size on `className`.",
   },
   switch: {
     tier: "same",

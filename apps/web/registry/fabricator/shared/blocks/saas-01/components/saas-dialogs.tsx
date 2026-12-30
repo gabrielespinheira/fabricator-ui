@@ -2,11 +2,13 @@
 
 import * as React from "react"
 
+import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
-  notifySaas,
-  useSaas,
-} from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
-import { ME } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+  createId,
+  createTicket,
+  ME,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   Dialog,
@@ -117,27 +119,13 @@ export function SaasNewTicket({
       placeholder="What needs to be done?"
       submitLabel="Create ticket"
       onSubmit={(title) => {
-        const last = Math.max(
-          ...state.tickets.map(({ id }) => Number(id.split("-")[1]))
-        )
-        const id = `ACME-${last + 1}`
+        const ticket = createTicket(state, title)
         dispatch({
           type: "tickets",
-          change: (tickets) => [
-            {
-              id,
-              title,
-              status: "planned",
-              priority: "medium",
-              assignee: ME,
-              labels: [],
-              due: state.today,
-            },
-            ...tickets,
-          ],
+          change: (tickets) => [ticket, ...tickets],
         })
         open("board")
-        notifySaas(`${id} created in Planned`)
+        notifySaas(`${ticket.id} created in Planned`)
         return undefined
       }}
     />
@@ -183,7 +171,7 @@ export function SaasMailCompose({
             dispatch({
               type: "mail-send",
               mail: {
-                id: crypto.randomUUID(),
+                id: createId("mail"),
                 from: `To ${read("to")}`,
                 personId: ME,
                 subject: read("subject") || "No subject",

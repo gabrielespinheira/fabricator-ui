@@ -12,8 +12,13 @@ import {
   CalendarDaysIcon,
   ChartColumnIcon,
   CodeXmlIcon,
+  Columns3Icon,
   CreditCardIcon,
   FrameIcon,
+  GlobeIcon,
+  HashIcon,
+  HeartIcon,
+  HighlighterIcon,
   LayersIcon,
   LayoutGridIcon,
   ListChecksIcon,
@@ -25,9 +30,11 @@ import {
   NetworkIcon,
   PaletteIcon,
   PencilIcon,
+  PlayIcon,
   RocketIcon,
   SettingsIcon,
   SparklesIcon,
+  SquareCodeIcon,
   UsersIcon,
   WandSparklesIcon,
   WorkflowIcon,
@@ -79,13 +86,18 @@ const BLOCK_ICONS: Record<BlockName, LucideIcon> = {
   "finance-01": ChartColumnIcon,
   "copilot-01": ListChecksIcon,
   "board-01": LayoutGridIcon,
+  "boards-01": Columns3Icon,
   "calendar-app-01": CalendarDaysIcon,
   "resource-timeline-01": CalendarClockIcon,
   "automation-01": WorkflowIcon,
   "mail-01": MailIcon,
   "messenger-01": MessageCircleIcon,
+  "team-chat-01": HashIcon,
+  "social-01": HeartIcon,
+  "video-01": PlayIcon,
   "assistant-01": MessageSquareIcon,
   "agent-01": CodeXmlIcon,
+  "ide-01": SquareCodeIcon,
   "studio-01": WandSparklesIcon,
   "settings-01": SettingsIcon,
   "members-01": UsersIcon,
@@ -93,7 +105,9 @@ const BLOCK_ICONS: Record<BlockName, LucideIcon> = {
   "onboarding-01": RocketIcon,
   "diagram-01": NetworkIcon,
   "whiteboard-01": PencilIcon,
+  "sketch-01": HighlighterIcon,
   "wireframe-01": FrameIcon,
+  "browser-01": GlobeIcon,
 }
 
 /** Sign-in pages wired to the backend chosen in the Project step. */
@@ -144,13 +158,11 @@ function SignIn({
   )
 }
 
-/** The registry's blocks, each a page of the web app. */
+/** The registry's blocks, each a page of the web app and of the Expo one. */
 function Pages({ choices, onChange }: Pick<StepProps, "choices" | "onChange">) {
   const isAvailable = canHaveBlocks(choices)
   return (
-    <StepSection
-      title={isAvailable ? "Pages" : "Pages: for web apps, but not Laravel"}
-    >
+    <StepSection title={isAvailable ? "Pages" : "Pages: not for Laravel yet"}>
       <div className="grid grid-cols-2 gap-3 max-sm:**:data-card-icon:hidden md:grid-cols-3">
         {BLOCKS.map(({ value, label }) => {
           const Icon = BLOCK_ICONS[value]

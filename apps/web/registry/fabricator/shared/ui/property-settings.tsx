@@ -3,113 +3,126 @@
 // What a property is and how it behaves, changed where it is read. One small
 // panel: its name and what it is for, then a row per setting that opens in its
 // place. The rows come from the type's own list of settings, so an app's type
-// is configured like a built-in one.
+// is configured like a built-in one. Each row is a part: an app draws the ones
+// it wants, in its order, with rows and panels of its own between them.
 import * as React from "react"
 
-import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
-import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
-import { PALETTE_COLORS } from "@/registry/bases/__base__/lib/palette-model"
 import {
-  convertiblePropertyTypes,
-  isChoiceProperty,
-  isMultiProperty,
-  previewPropertyConversion,
-  type PropertyConversion,
-  type PropertyConversionControls,
-  readPropertyKeys,
-} from "@/registry/bases/__base__/lib/property-model"
+  PROPERTY_SETTINGS_SURFACE,
+  type PropertyCommandDetails,
+} from "@/registry/bases/__base__/hooks/use-property-commands"
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
+import {
+  type PropertyListController,
+  PropertyListProvider,
+  useOptionalPropertyList,
+} from "@/registry/bases/__base__/hooks/use-property-list"
+import {
+  formatDefaultValue,
+  PROPERTY_VISIBILITIES,
+  PropertySettingsContext,
+  type PropertySettingsController,
+  PropertySettingsHost,
+  type PropertySettingsPanel,
+  type PropertySettingsProps,
+  type PropertySettingsShape,
+  readSettingText,
+  useLonePropertyList,
+  usePropertySettings,
+  usePropertySettingsState,
+  withVisibility,
+} from "@/registry/bases/__base__/hooks/use-property-settings"
+import { moveEntry } from "@/registry/bases/__base__/lib/property-list-model"
 import {
   formatSetting,
   getPropertySettings,
   getPropertyTypeName,
   type PropertyDefinition,
-  type PropertyOption,
-  type PropertyOptionGroup,
   type PropertySettingField,
-  type PropertySettingValue,
-  type PropertyVisibility,
   readSetting,
   writeSetting,
 } from "@/registry/bases/__base__/lib/property-types"
-import {
-  SortableProvider,
-  useSortableItem,
-} from "@/registry/bases/__base__/lib/sortable"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Input } from "@/registry/bases/__base__/ui/input"
+import { ControlSwitch } from "@/registry/bases/__base__/ui/property-controls"
+import { PropertyIcon } from "@/registry/bases/__base__/ui/property-icons"
 import {
-  ControlMenu,
-  type ControlMenuGroup,
-  ControlSwitch,
-} from "@/registry/bases/__base__/ui/property-controls"
-import {
-  PropertyIcon,
-  PropertyMark,
-  usePropertyIconNames,
-} from "@/registry/bases/__base__/ui/property-icons"
-import { Textarea } from "@/registry/bases/__base__/ui/textarea"
+  PropertyChoiceList,
+  PropertyDefaultList,
+  PropertyDescriptionInput,
+  PropertyIconGrid,
+  PropertyOptionList,
+  PropertySettingInput,
+  PropertyTypePanel,
+} from "@/registry/bases/__base__/ui/property-settings-panels"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-const paletteNames = Object.keys(PALETTE_COLORS)
-
-function moveEntry<Entry>(list: readonly Entry[], from: number, to: number) {
-  const next = [...list]
-  const moved = next.splice(from, 1)
-  next.splice(to, 0, ...moved)
-  return next
-}
-
-type PropertySettingsProps = {
-  property: PropertyDefinition
-  onChange: (property: PropertyDefinition) => void
-  /** Opens on the options, for "Edit options" in a picker. */
-  initialPanel?: "options"
-  /** Lets the type change, with a preview of what each value becomes. */
-  conversion?: PropertyConversionControls
-  /** Whether cards show its value. Left out, there is no such setting. */
-  isOnCard?: boolean
-  onCardChange?: (isOnCard: boolean) => void
-  onMoveUp?: () => void
-  onMoveDown?: () => void
-  onDuplicate?: () => void
-  onRemove?: () => void
-}
-
-type Panel =
-  | {
-      id:
-        | "root"
-        | "icon"
-        | "type"
-        | "options"
-        | "default"
-        | "visibility"
-        | "remove"
-    }
-  | { id: "setting"; field: PropertySettingField }
-
-const visibilities: readonly { value: PropertyVisibility; label: string }[] = [
-  { value: "show", label: "Always show" },
-  { value: "hide-empty", label: "Hide when empty" },
-  { value: "hide", label: "Always hide" },
-]
+// --- The settings ----------------------------------------------------------
 
 function PropertySettings({
   property,
   onChange,
   initialPanel,
-  conversion,
-  isOnCard,
-  onCardChange,
-  onMoveUp,
-  onMoveDown,
-  onDuplicate,
-  onRemove,
+  children,
+  panels,
+  ...alone
 }: PropertySettingsProps) {
-  const types = usePropertyTypes()
-  const [panel, setPanel] = React.useState<Panel>({
-    id: initialPanel ?? "root",
-  })
+  const list = useOptionalPropertyList()
+  const host = React.use(PropertySettingsHost)
+  const shown = property ?? host?.property
+  if (!shown)
+    throw new Error("`PropertySettings` needs a `property` outside a list.")
+  const frame = {
+    property: shown,
+    panels,
+    initialPanel: initialPanel ?? host?.initialPanel,
+    close: host?.close,
+    children,
+  }
+  if (onChange || !list)
+    return <LonePropertySettings {...alone} {...frame} onChange={onChange} />
+  return <PropertySettingsFrame {...frame} list={list} />
+}
+
+/** One property's settings with no list around: a list of one. */
+function LonePropertySettings({
+  property,
+  initialPanel,
+  close,
+  panels,
+  children,
+  ...options
+}: Omit<PropertySettingsProps, "property"> & {
+  property: PropertyDefinition
+  close?: () => void
+}) {
+  const list = useLonePropertyList(property, options)
+  return (
+    <PropertyListProvider list={list}>
+      <PropertySettingsFrame
+        property={property}
+        list={list}
+        initialPanel={initialPanel}
+        close={close}
+        panels={panels}
+      >
+        {children}
+      </PropertySettingsFrame>
+    </PropertyListProvider>
+  )
+}
+
+function PropertySettingsFrame({
+  panels,
+  children,
+  ...options
+}: PropertySettingsShape & {
+  property: PropertyDefinition
+  list: PropertyListController
+  initialPanel?: string
+  close?: () => void
+}) {
+  const settings = usePropertySettingsState(options)
+  const { panel } = settings
   const container = React.useRef<HTMLDivElement>(null)
   const isFirst = React.useRef(true)
   // A panel takes the place of the last one, and focus with it.
@@ -122,414 +135,333 @@ function PropertySettings({
       ?.querySelector<HTMLElement>("[data-panel-focus], button, input")
       ?.focus()
   }, [panel])
-  const back = () => setPanel({ id: "root" })
-  const canEdit = !property.isSystem && !property.isReadOnly
-  const isChoice = isChoiceProperty(property, types)
-  const hasOwnOptions = !!types.get(property.type)?.hasOptions
-  const isComputed = !!types.get(property.type)?.isReadOnly
-  const visibility = property.visibility ?? "show"
-
+  const own = panels?.[panel]
   return (
-    <div
-      ref={container}
-      data-slot="properties-settings"
-      data-panel={panel.id}
-      className="cn-properties-settings flex flex-col"
-    >
-      {panel.id === "root" && (
-        <>
-          <PropertyIdentity
-            property={property}
-            onChange={onChange}
-            onIcon={() => setPanel({ id: "icon" })}
-          />
-          <PropertySettingList>
-            <PropertySettingRow
-              label="Type"
-              value={getPropertyTypeName(property.type, types)}
-              onSelect={
-                conversion && canEdit
-                  ? () => setPanel({ id: "type" })
-                  : undefined
-              }
-            />
-            {hasOwnOptions && canEdit && (
-              <PropertySettingRow
-                label="Options"
-                value={String(property.options?.length ?? 0)}
-                onSelect={() => setPanel({ id: "options" })}
-              />
-            )}
-            {getPropertySettings(property, types).map((field) => (
-              <PropertySettingControl
-                key={field.id}
-                field={field}
-                value={readSetting(property, field.id, types)}
-                onChange={(next) =>
-                  onChange(writeSetting(property, field, next))
-                }
-                onOpen={() => setPanel({ id: "setting", field })}
-              />
-            ))}
-          </PropertySettingList>
-          <PropertySettingList>
-            <PropertySettingRow
-              label="Visibility"
-              value={
-                visibilities.find(({ value }) => value === visibility)?.label ??
-                ""
-              }
-              onSelect={() => setPanel({ id: "visibility" })}
-            />
-            {isOnCard !== undefined && onCardChange && (
-              <PropertySettingSwitch
-                label="Show on card"
-                checked={isOnCard}
-                onCheckedChange={onCardChange}
-              />
-            )}
-            {isChoice && canEdit && (
-              <PropertySettingRow
-                label="Default"
-                value={
-                  readPropertyKeys(property.defaultValue)
-                    .map(
-                      (key) =>
-                        property.options?.find(({ value }) => value === key)
-                          ?.label ?? key
-                    )
-                    .join(", ") || "None"
-                }
-                onSelect={() => setPanel({ id: "default" })}
-              />
-            )}
-            {!isComputed &&
-              canEdit &&
-              property.type !== "checkbox" &&
-              property.type !== "switch" && (
-                <PropertySettingSwitch
-                  label="Required"
-                  checked={property.required ?? false}
-                  onCheckedChange={(required) =>
-                    onChange({ ...property, required: required || undefined })
-                  }
-                />
-              )}
-          </PropertySettingList>
-          <PropertySettingActions
-            onMoveUp={onMoveUp}
-            onMoveDown={onMoveDown}
-            onDuplicate={onDuplicate}
-            onRemove={
-              onRemove && !property.isSystem
-                ? () => setPanel({ id: "remove" })
-                : undefined
-            }
-          />
-        </>
-      )}
-      {panel.id === "icon" && (
-        <PropertySettingPanel title="Icon" onBack={back}>
-          <PropertyIconGrid
-            property={property}
-            onSelect={(icon) => {
-              onChange({ ...property, icon })
-              back()
-            }}
-          />
-        </PropertySettingPanel>
-      )}
-      {panel.id === "type" && conversion && (
-        <PropertySettingPanel title="Type" onBack={back}>
-          <PropertyTypePanel
-            key={property.type}
-            property={property}
-            conversion={conversion}
-            onDone={back}
-          />
-        </PropertySettingPanel>
-      )}
-      {panel.id === "options" && (
-        <PropertySettingPanel title="Options" onBack={back}>
-          <PropertyOptionList
-            property={property}
-            onChange={(options) => onChange({ ...property, options })}
-          />
-        </PropertySettingPanel>
-      )}
-      {panel.id === "default" && (
-        <PropertySettingPanel title="Default" onBack={back}>
-          <PropertyDefaultList
-            property={property}
-            onChange={(defaultValue) => onChange({ ...property, defaultValue })}
-          />
-        </PropertySettingPanel>
-      )}
-      {panel.id === "visibility" && (
-        <PropertySettingPanel title="Visibility" onBack={back}>
-          <PropertyChoiceList
-            label="Visibility"
-            choices={visibilities}
-            selected={visibility}
-            onSelect={(value) => {
-              onChange({
-                ...property,
-                visibility: visibilities.find(
-                  (entry) => entry.value === value && value !== "show"
-                )?.value,
-              })
-              back()
-            }}
-          />
-        </PropertySettingPanel>
-      )}
-      {panel.id === "setting" && panel.field.kind === "choice" && (
-        <PropertySettingPanel title={panel.field.label} onBack={back}>
-          <PropertyChoiceList
-            label={panel.field.label}
-            choices={panel.field.choices}
-            selected={String(readSetting(property, panel.field.id, types))}
-            onSelect={(value) => {
-              onChange(writeSetting(property, panel.field, value))
-              back()
-            }}
-          />
-        </PropertySettingPanel>
-      )}
-      {panel.id === "remove" && (
-        <PropertySettingPanel title="Delete property" onBack={back}>
-          <div className="cn-properties-preview flex flex-col">
-            <p>
-              “{property.name}” and its values go from every record. This can’t
-              be undone.
-            </p>
-            <div className="cn-properties-form-row flex">
+    <PropertySettingsContext value={settings}>
+      <div
+        ref={container}
+        data-slot="properties-settings"
+        data-panel={panel.split(":")[0]}
+        className="cn-properties-settings flex flex-col"
+      >
+        {panel === "root" ? (
+          (children ?? <PropertySettingsDefault />)
+        ) : own ? (
+          <PropertySettingPanel title={own.title}>
+            {own.content}
+          </PropertySettingPanel>
+        ) : (
+          <PropertySettingsBuiltinPanel />
+        )}
+      </div>
+    </PropertySettingsContext>
+  )
+}
+
+/** Every part, as it comes. */
+function PropertySettingsDefault() {
+  return (
+    <>
+      <PropertySettingsIdentity />
+      <PropertySettingList>
+        <PropertySettingsType />
+        <PropertySettingsOptions />
+        <PropertySettingsFields />
+      </PropertySettingList>
+      <PropertySettingList>
+        <PropertySettingsVisibility />
+        <PropertySettingsCard />
+        <PropertySettingsDefaultValue />
+        <PropertySettingsRequired />
+      </PropertySettingList>
+      <PropertySettingsActions />
+    </>
+  )
+}
+
+// --- The rows --------------------------------------------------------------
+
+/** The icon, the name and what it is for. */
+function PropertySettingsIdentity() {
+  const { labels } = usePropertyFormat()
+  const { property, getCommand, runCommand } = usePropertySettings()
+  const icon = getCommand("change-icon")
+  const name = getCommand("rename")
+  const description = getCommand("describe")
+  if (!icon && !name && !description) return null
+  return (
+    <div className="cn-properties-identity flex flex-col">
+      {(icon || name) && (
+        <div className="cn-properties-form-row flex items-center">
+          {icon && (
+            <fieldset disabled={!icon.canRun} className="contents">
               <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => onRemove?.()}
+                variant="outline"
+                size="icon"
+                aria-label={labels.iconOf(property.name)}
+                className="cn-properties-icon-button shrink-0"
+                onClick={() => runCommand("change-icon")}
               >
-                Delete
+                <PropertyIcon property={property} />
               </Button>
-              <Button size="sm" variant="ghost" onClick={back}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </PropertySettingPanel>
+            </fieldset>
+          )}
+          {name && (
+            <PropertySettingInput
+              data-panel-focus=""
+              aria-label={name.label}
+              value={property.name}
+              disabled={!name.canRun}
+              onCommit={(text) =>
+                text !== "" &&
+                runCommand("rename", { next: { ...property, name: text } })
+              }
+            />
+          )}
+        </div>
+      )}
+      {description && (
+        <PropertyDescriptionInput
+          value={property.description ?? ""}
+          disabled={!description.canRun}
+          onCommit={(text) =>
+            runCommand("describe", {
+              next: { ...property, description: text || undefined },
+            })
+          }
+        />
       )}
     </div>
   )
 }
 
-/**
- * Text saved on Enter or on leaving it. Enter keeps the focus, so the next key
- * still belongs to the panel. What can't be kept goes back to what it was.
- */
-function PropertySettingInput({
-  value,
-  onCommit,
-  ...props
-}: Omit<React.ComponentProps<typeof Input>, "value" | "defaultValue"> & {
-  value: string
-  /** Whether the text was kept. */
-  onCommit: (text: string) => boolean
-}) {
-  const field = React.useRef<HTMLInputElement>(null)
-  React.useEffect(() => {
-    if (field.current) field.current.value = value
-  }, [value])
-  function commit(input: HTMLInputElement) {
-    const text = input.value.trim()
-    if (text === value || !onCommit(text)) input.value = value
-  }
+/** Its type, and the way to change it where the app converts values. */
+function PropertySettingsType() {
+  const { labels } = usePropertyFormat()
+  const { list, property } = usePropertySettings()
   return (
-    <Input
-      {...props}
-      ref={field}
-      defaultValue={value}
-      onBlur={(event) => commit(event.target)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" && !isImeComposing(event.nativeEvent))
-          commit(event.currentTarget)
-      }}
+    <PropertyCommandRow
+      command="change-type"
+      value={getPropertyTypeName(property.type, list.types, labels)}
     />
   )
 }
 
-/** The icon, the name and what it is for. */
-function PropertyIdentity({
-  property,
-  onChange,
-  onIcon,
-}: {
-  property: PropertyDefinition
-  onChange: (property: PropertyDefinition) => void
-  onIcon: () => void
-}) {
-  const isFixed = !!property.isSystem
+/** How many options it has, and the way to edit them. */
+function PropertySettingsOptions() {
+  const { property } = usePropertySettings()
   return (
-    <div className="cn-properties-identity flex flex-col">
-      <div className="cn-properties-form-row flex items-center">
-        <fieldset disabled={isFixed} className="contents">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={`Icon of ${property.name}`}
-            className="cn-properties-icon-button shrink-0"
-            onClick={onIcon}
-          >
-            <PropertyIcon property={property} />
-          </Button>
-        </fieldset>
-        <PropertySettingInput
-          data-panel-focus=""
-          aria-label="Property name"
-          value={property.name}
-          disabled={isFixed}
-          onCommit={(name) => {
-            if (!name) return false
-            onChange({ ...property, name })
-            return true
-          }}
-        />
-      </div>
-      {(!isFixed || property.description) && (
-        <PropertyDescriptionInput
-          value={property.description ?? ""}
-          disabled={isFixed}
-          onCommit={(text) =>
-            onChange({ ...property, description: text || undefined })
-          }
-        />
-      )}
-    </div>
+    <PropertyCommandRow
+      command="edit-options"
+      value={String(property.options?.length ?? 0)}
+    />
   )
 }
 
-/**
- * What a property is for, in up to three lines. At rest a copy of the text is
- * drawn over the field, clamped with an ellipsis; while it is edited the field
- * shows and scrolls. Both are as tall as three lines at most, so focusing it
- * moves nothing. Enter saves, Shift+Enter starts a new line.
- */
-function PropertyDescriptionInput({
-  value,
-  disabled,
-  onCommit,
-}: {
-  value: string
-  disabled?: boolean
-  onCommit: (text: string) => void
-}) {
-  const [draft, setDraft] = React.useState(value)
-  const [seen, setSeen] = React.useState(value)
-  if (seen !== value) {
-    setSeen(value)
-    setDraft(value)
-  }
-  function commit() {
-    const text = draft.trim()
-    setDraft(text)
-    if (text !== value) onCommit(text)
-  }
+/** The settings of its type: a choice opens a list, the rest change in place. */
+function PropertySettingsFields() {
+  const { list, property } = usePropertySettings()
+  return getPropertySettings(property, list.types).map((field) => (
+    <PropertySettingsField key={field.id} field={field} />
+  ))
+}
+
+function PropertySettingsField({ field }: { field: PropertySettingField }) {
+  const { labels } = usePropertyFormat()
+  const { list, property, getCommand, runCommand } = usePropertySettings()
+  const command = getCommand("change-settings", { field })
+  if (!command) return null
+  const value = readSetting(property, field.id, list.types)
+  const change = (next: Parameters<typeof writeSetting>[2]) =>
+    runCommand("change-settings", {
+      field,
+      next: writeSetting(property, field, next),
+    })
+  if (field.kind === "choice" || !command.canRun)
+    return (
+      <PropertyCommandRow
+        command="change-settings"
+        field={field}
+        value={formatSetting(field, value, labels)}
+      />
+    )
+  if (field.kind === "switch")
+    return (
+      <PropertySettingSwitch
+        label={command.label}
+        checked={value === true}
+        onCheckedChange={change}
+      />
+    )
+  // A press on the row's name puts the caret in its field.
   return (
-    <div
-      data-slot="properties-description"
-      className="cn-properties-description grid"
+    <label
+      data-slot="properties-setting"
+      data-control="input"
+      className="cn-properties-setting flex items-center"
     >
-      <Textarea
-        aria-label="Property description"
-        placeholder="Add a description"
-        rows={1}
-        value={draft}
-        disabled={disabled}
-        className="cn-properties-description-input peer field-sizing-content resize-none [grid-area:1/1]"
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (isImeComposing(event.nativeEvent)) return
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault()
-            commit()
-          }
+      <span className="min-w-0 flex-1 truncate">{command.label}</span>
+      <PropertySettingInput
+        aria-label={command.label}
+        placeholder={
+          field.placeholder && labels.settingHint(field.id, field.placeholder)
+        }
+        inputMode={field.kind === "number" ? "decimal" : undefined}
+        value={value === undefined ? "" : String(value)}
+        className="cn-properties-setting-input"
+        onCommit={(text) => {
+          const next = readSettingText(field, text)
+          return next !== null && change(next.value)
         }}
       />
-      <p
-        aria-hidden="true"
-        className="cn-properties-description-text pointer-events-none line-clamp-3 [grid-area:1/1]"
-      >
-        {draft}
-      </p>
-    </div>
+    </label>
   )
 }
 
+/** Whether its row always shows, only with a value, or never. */
+function PropertySettingsVisibility() {
+  const { labels } = usePropertyFormat()
+  const { property } = usePropertySettings()
+  const { visibility = "show" } = property
+  const current = PROPERTY_VISIBILITIES.find(
+    ({ value }) => value === visibility
+  )
+  return (
+    <PropertyCommandRow
+      command="set-visibility"
+      value={current ? labels[current.label] : ""}
+    />
+  )
+}
+
+/** Whether cards show it, where the app has cards. */
+function PropertySettingsCard() {
+  return (
+    <PropertyCommandSwitch
+      command="show-on-card"
+      getDetails={(isOnCard) => ({ isOnCard })}
+    />
+  )
+}
+
+/** The option a new record starts with. */
+function PropertySettingsDefaultValue() {
+  const { labels } = usePropertyFormat()
+  const { property } = usePropertySettings()
+  return (
+    <PropertyCommandRow
+      command="set-default"
+      value={formatDefaultValue(property, labels)}
+    />
+  )
+}
+
+/** Whether a record can go without it. */
+function PropertySettingsRequired() {
+  const { property } = usePropertySettings()
+  return (
+    <PropertyCommandSwitch
+      command="set-required"
+      getDetails={(required) => ({
+        next: { ...property, required: required || undefined },
+      })}
+    />
+  )
+}
+
+const actionIcons: Record<string, React.ReactNode> = {
+  "move-up": (
+    <IconPlaceholder
+      lucide="ArrowUpIcon"
+      tabler="IconArrowUp"
+      hugeicons="ArrowUpIcon"
+      phosphor="ArrowUpIcon"
+      remixicon="RiArrowUpLine"
+    />
+  ),
+  "move-down": (
+    <IconPlaceholder
+      lucide="ArrowDownIcon"
+      tabler="IconArrowDown"
+      hugeicons="ArrowDownIcon"
+      phosphor="ArrowDownIcon"
+      remixicon="RiArrowDownLine"
+    />
+  ),
+  duplicate: (
+    <IconPlaceholder
+      lucide="CopyIcon"
+      tabler="IconCopy"
+      hugeicons="Copy01Icon"
+      phosphor="CopyIcon"
+      remixicon="RiFileCopyLine"
+    />
+  ),
+  delete: (
+    <IconPlaceholder
+      lucide="Trash2Icon"
+      tabler="IconTrash"
+      hugeicons="Delete02Icon"
+      phosphor="TrashIcon"
+      remixicon="RiDeleteBinLine"
+    />
+  ),
+}
+
+/** Moving, copying and deleting it, and the app's own commands. */
+function PropertySettingsActions() {
+  const { list, property, runCommand } = usePropertySettings()
+  const actions = list
+    .getCommands(PROPERTY_SETTINGS_SURFACE, { property })
+    .flatMap((action) => action.items ?? [action])
+  if (!actions.length) return null
+  return (
+    <PropertySettingList>
+      {actions.map(({ id, label, icon, variant, canRun }) => (
+        <Button
+          key={id}
+          variant="ghost"
+          disabled={!canRun}
+          data-destructive={variant === "destructive" ? "" : undefined}
+          className="cn-properties-action w-full"
+          onClick={() => runCommand(id)}
+        >
+          {icon ?? actionIcons[id]}
+          {label}
+        </Button>
+      ))}
+    </PropertySettingList>
+  )
+}
+
+// --- Rows to build with ----------------------------------------------------
+
+/** Rows that belong together. */
 function PropertySettingList({ children }: { children: React.ReactNode }) {
   return (
-    <div className="cn-properties-setting-list flex flex-col">{children}</div>
-  )
-}
-
-function PropertySettingPanel({
-  title,
-  onBack,
-  children,
-}: {
-  title: string
-  onBack: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={title}
-      data-escape="back"
-      className="cn-properties-panel flex min-h-0 flex-col"
-      onKeyDown={(event) => {
-        // A menu opened from here is this element's child only in React.
-        const isOwn =
-          event.target instanceof Node &&
-          event.currentTarget.contains(event.target)
-        if (event.key !== "Escape" || !isOwn) return
-        event.preventDefault()
-        event.stopPropagation()
-        onBack()
-      }}
-    >
-      <div className="cn-properties-panel-header flex items-center">
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Back"
-          data-panel-focus=""
-          onClick={onBack}
-        >
-          <IconPlaceholder
-            lucide="ChevronLeftIcon"
-            tabler="IconChevronLeft"
-            hugeicons="ArrowLeft01Icon"
-            phosphor="CaretLeftIcon"
-            remixicon="RiArrowLeftSLine"
-          />
-        </Button>
-        <span className="cn-properties-panel-title">{title}</span>
-      </div>
+    <div className="cn-properties-setting-list flex flex-col empty:hidden">
       {children}
     </div>
   )
+}
+
+type PropertySettingRowProps = {
+  label: string
+  value: string
+  /** The panel it opens, by its id in `panels`. */
+  panel?: string
+  onSelect?: () => void
 }
 
 /** A row that says what a setting is and, with somewhere to go, opens it. */
 function PropertySettingRow({
   label,
   value,
+  panel,
   onSelect,
-}: {
-  label: string
-  value: string
-  onSelect?: () => void
-}) {
+}: PropertySettingRowProps) {
+  const { openPanel } = usePropertySettings()
+  const select = onSelect ?? (panel ? () => openPanel(panel) : undefined)
   const content = (
     <>
       <span className="shrink-0">{label}</span>
@@ -538,7 +470,7 @@ function PropertySettingRow({
       </span>
     </>
   )
-  if (!onSelect)
+  if (!select)
     return (
       <div
         data-slot="properties-setting"
@@ -551,7 +483,7 @@ function PropertySettingRow({
     <Button
       variant="ghost"
       className="cn-properties-setting w-full"
-      onClick={onSelect}
+      onClick={select}
     >
       {content}
       <IconPlaceholder
@@ -566,15 +498,40 @@ function PropertySettingRow({
   )
 }
 
+/** A command as a row: gone when it's off, plain when it can't run. */
+function PropertyCommandRow({
+  command: id,
+  value,
+  field,
+}: {
+  command: string
+  value: string
+  field?: PropertySettingField
+}) {
+  const { getCommand, runCommand } = usePropertySettings()
+  const command = getCommand(id, { field })
+  if (!command) return null
+  return (
+    <PropertySettingRow
+      label={command.label}
+      value={value}
+      onSelect={command.canRun ? () => runCommand(id, { field }) : undefined}
+    />
+  )
+}
+
+type PropertySettingSwitchProps = {
+  label: string
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+}
+
+/** A setting that is on or off. */
 function PropertySettingSwitch({
   label,
   checked,
   onCheckedChange,
-}: {
-  label: string
-  checked: boolean
-  onCheckedChange: (checked: boolean) => void
-}) {
+}: PropertySettingSwitchProps) {
   // The whole row is the switch's label, so a press anywhere on it toggles.
   return (
     <label
@@ -593,600 +550,248 @@ function PropertySettingSwitch({
   )
 }
 
-function PropertySettingControl({
-  field,
-  value,
-  onChange,
-  onOpen,
+function PropertyCommandSwitch({
+  command: id,
+  getDetails,
 }: {
-  field: PropertySettingField
-  value: PropertySettingValue | undefined
-  onChange: (value: PropertySettingValue | undefined) => void
-  onOpen: () => void
+  command: string
+  getDetails: (checked: boolean) => PropertyCommandDetails
 }) {
-  const text = formatSetting(field, value)
-  if (field.kind === "choice")
+  const { labels } = usePropertyFormat()
+  const { getCommand, runCommand } = usePropertySettings()
+  const command = getCommand(id)
+  if (!command) return null
+  if (!command.canRun)
     return (
-      <PropertySettingRow label={field.label} value={text} onSelect={onOpen} />
-    )
-  if (field.kind === "switch")
-    return (
-      <PropertySettingSwitch
-        label={field.label}
-        checked={value === true}
-        onCheckedChange={onChange}
+      <PropertySettingRow
+        label={command.label}
+        value={command.isActive ? labels.on : labels.off}
       />
     )
-  // A press on the row's name puts the caret in its field.
   return (
-    <label
-      data-slot="properties-setting"
-      data-control="input"
-      className="cn-properties-setting flex items-center"
-    >
-      <span className="min-w-0 flex-1 truncate">{field.label}</span>
-      <PropertySettingInput
-        aria-label={field.label}
-        placeholder={field.placeholder}
-        inputMode={field.kind === "number" ? "decimal" : undefined}
-        value={value === undefined ? "" : String(value)}
-        className="cn-properties-setting-input"
-        onCommit={(next) => {
-          if (field.kind === "text" || next === "") {
-            onChange(next || undefined)
-            return true
-          }
-          const number = Number(next)
-          const isValid =
-            Number.isFinite(number) &&
-            number >= (field.min ?? -Infinity) &&
-            number <= (field.max ?? Infinity)
-          if (isValid) onChange(number)
-          return isValid
-        }}
-      />
-    </label>
-  )
-}
-
-function PropertySettingActions({
-  onMoveUp,
-  onMoveDown,
-  onDuplicate,
-  onRemove,
-}: Pick<
-  PropertySettingsProps,
-  "onMoveUp" | "onMoveDown" | "onDuplicate" | "onRemove"
->) {
-  const actions = [
-    {
-      label: "Move up",
-      icon: (
-        <IconPlaceholder
-          lucide="ArrowUpIcon"
-          tabler="IconArrowUp"
-          hugeicons="ArrowUpIcon"
-          phosphor="ArrowUpIcon"
-          remixicon="RiArrowUpLine"
-        />
-      ),
-      onSelect: onMoveUp,
-    },
-    {
-      label: "Move down",
-      icon: (
-        <IconPlaceholder
-          lucide="ArrowDownIcon"
-          tabler="IconArrowDown"
-          hugeicons="ArrowDownIcon"
-          phosphor="ArrowDownIcon"
-          remixicon="RiArrowDownLine"
-        />
-      ),
-      onSelect: onMoveDown,
-    },
-    {
-      label: "Duplicate",
-      icon: (
-        <IconPlaceholder
-          lucide="CopyIcon"
-          tabler="IconCopy"
-          hugeicons="Copy01Icon"
-          phosphor="CopyIcon"
-          remixicon="RiFileCopyLine"
-        />
-      ),
-      onSelect: onDuplicate,
-    },
-    {
-      label: "Delete property",
-      icon: (
-        <IconPlaceholder
-          lucide="Trash2Icon"
-          tabler="IconTrash"
-          hugeicons="Delete02Icon"
-          phosphor="TrashIcon"
-          remixicon="RiDeleteBinLine"
-        />
-      ),
-      onSelect: onRemove,
-      isDestructive: true,
-    },
-  ].filter(({ onSelect }) => onSelect)
-  if (!actions.length) return null
-  return (
-    <PropertySettingList>
-      {actions.map(({ label, icon, onSelect, isDestructive }) => (
-        <Button
-          key={label}
-          variant="ghost"
-          data-destructive={isDestructive ? "" : undefined}
-          className="cn-properties-action w-full"
-          onClick={onSelect}
-        >
-          {icon}
-          {label}
-        </Button>
-      ))}
-    </PropertySettingList>
-  )
-}
-
-function PropertyChoiceList({
-  label,
-  choices,
-  selected,
-  onSelect,
-}: {
-  label: string
-  choices: readonly { value: string; label: string; icon?: React.ReactNode }[]
-  selected: string | readonly string[]
-  onSelect: (value: string) => void
-}) {
-  const picked = typeof selected === "string" ? [selected] : selected
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="cn-properties-choices flex flex-col overflow-y-auto"
-    >
-      {choices.map((choice) => (
-        <Button
-          key={choice.value}
-          variant="ghost"
-          aria-pressed={picked.includes(choice.value)}
-          className="cn-properties-setting w-full"
-          onClick={() => onSelect(choice.value)}
-        >
-          {choice.icon}
-          <span className="min-w-0 flex-1 truncate text-start">
-            {choice.label}
-          </span>
-          {picked.includes(choice.value) && (
-            <IconPlaceholder
-              data-icon="inline-end"
-              lucide="CheckIcon"
-              tabler="IconCheck"
-              hugeicons="Tick02Icon"
-              phosphor="CheckIcon"
-              remixicon="RiCheckLine"
-            />
-          )}
-        </Button>
-      ))}
-    </div>
-  )
-}
-
-function PropertyDefaultList({
-  property,
-  onChange,
-}: {
-  property: PropertyDefinition
-  onChange: (value: unknown) => void
-}) {
-  const picked = readPropertyKeys(property.defaultValue)
-  const isMultiple = isMultiProperty(property)
-  return (
-    <PropertyChoiceList
-      label="Default"
-      selected={picked.length ? picked : [""]}
-      choices={[
-        { value: "", label: "None" },
-        ...(property.options ?? [])
-          .filter(({ isArchived }) => !isArchived)
-          .map((option) => ({
-            value: option.value,
-            label: option.label,
-            icon: <PropertyMark mark={option} />,
-          })),
-      ]}
-      onSelect={(key) => {
-        if (!key) return onChange(undefined)
-        if (!isMultiple) return onChange(key)
-        const next = picked.includes(key)
-          ? picked.filter((entry) => entry !== key)
-          : [...picked, key]
-        onChange(next.length ? next : undefined)
-      }}
+    <PropertySettingSwitch
+      label={command.label}
+      checked={command.isActive}
+      onCheckedChange={(checked) => runCommand(id, getDetails(checked))}
     />
   )
 }
 
-function PropertyIconGrid({
-  property,
-  onSelect,
+// --- The panels ------------------------------------------------------------
+
+function PropertySettingPanel({
+  title,
+  children,
 }: {
-  property: PropertyDefinition
-  onSelect: (icon: string | undefined) => void
+  title: string
+  children: React.ReactNode
 }) {
-  const names = usePropertyIconNames()
-  const current = property.icon ?? property.type
+  const { labels } = usePropertyFormat()
+  const { closePanel } = usePropertySettings()
   return (
     <div
       role="group"
-      aria-label="Icon"
-      className="cn-properties-icon-grid grid overflow-y-auto"
+      aria-label={title}
+      data-escape="back"
+      className="cn-properties-panel flex min-h-0 flex-col"
+      onKeyDown={(event) => {
+        // A menu opened from here is this element's child only in React.
+        const isOwn =
+          event.target instanceof Node &&
+          event.currentTarget.contains(event.target)
+        if (event.key !== "Escape" || !isOwn) return
+        event.preventDefault()
+        event.stopPropagation()
+        closePanel()
+      }}
     >
-      {names.map((name) => (
+      <div className="cn-properties-panel-header flex items-center">
         <Button
-          key={name}
           variant="ghost"
-          size="icon-sm"
-          aria-label={name.replaceAll("-", " ")}
-          aria-pressed={name === current}
-          className="cn-properties-icon-choice"
-          onClick={() => onSelect(name === property.type ? undefined : name)}
-        >
-          <PropertyIcon property={{ type: "text", icon: name }} />
-        </Button>
-      ))}
-    </div>
-  )
-}
-
-/** The types it can become, and what that would do to its values first. */
-function PropertyTypePanel({
-  property,
-  conversion,
-  onDone,
-}: {
-  property: PropertyDefinition
-  conversion: PropertyConversionControls
-  onDone: () => void
-}) {
-  const types = usePropertyTypes()
-  const [preview, setPreview] = React.useState<PropertyConversion | null>(null)
-  const [isSaving, setIsSaving] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
-  const failed = preview?.invalidRecordIds.length ?? 0
-
-  async function convert(next: PropertyConversion) {
-    setIsSaving(true)
-    setError(null)
-    try {
-      await conversion.onConvert(next)
-      onDone()
-    } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "Could not change the property type."
-      )
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  return (
-    <div
-      data-slot="properties-type-conversion"
-      className="cn-properties-panel-body flex min-h-0 flex-col"
-    >
-      <PropertyChoiceList
-        label="Type"
-        selected={preview?.property.type ?? property.type}
-        choices={convertiblePropertyTypes.map((type) => ({
-          value: type,
-          label: getPropertyTypeName(type, types),
-          icon: <PropertyIcon property={{ type }} />,
-        }))}
-        onSelect={(value) => {
-          const type = convertiblePropertyTypes.find((name) => name === value)
-          setError(null)
-          setPreview(
-            !type || type === property.type
-              ? null
-              : previewPropertyConversion(
-                  property,
-                  type,
-                  conversion.getValues(property.id)
-                )
-          )
-        }}
-      />
-      {preview && (
-        <div className="cn-properties-preview flex flex-col">
-          <p role="status">
-            {failed
-              ? `${failed} of ${preview.values.length + failed} values can’t become ${getPropertyTypeName(preview.property.type, types).toLowerCase()}. Fix them first.`
-              : `All ${preview.values.length} values convert.`}
-          </p>
-          <div className="cn-properties-form-row flex">
-            <Button
-              size="sm"
-              loading={isSaving}
-              disabled={failed > 0}
-              onClick={() => void convert(preview)}
-            >
-              Change type
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={isSaving}
-              onClick={() => setPreview(null)}
-            >
-              Cancel
-            </Button>
-          </div>
-        </div>
-      )}
-      {error && (
-        <p role="alert" className="cn-properties-error">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function PropertyOptionList({
-  property,
-  onChange,
-}: {
-  property: PropertyDefinition
-  onChange: (options: PropertyOption[]) => void
-}) {
-  const options = property.options ?? []
-  const [label, setLabel] = React.useState("")
-  function add() {
-    const name = label.trim()
-    if (!name) return
-    onChange([
-      ...options,
-      {
-        value: crypto.randomUUID(),
-        label: name,
-        color: paletteNames[options.length % paletteNames.length],
-        ...(property.type === "status" ? { group: "todo" } : undefined),
-      },
-    ])
-    setLabel("")
-  }
-  return (
-    <div
-      data-slot="properties-options"
-      className="cn-properties-panel-body flex min-h-0 flex-col"
-    >
-      <SortableProvider
-        axis="y"
-        onMove={({ fromIndex, toIndex }) =>
-          onChange(moveEntry(options, fromIndex, toIndex))
-        }
-      >
-        <ul className="cn-properties-option-list flex list-none flex-col overflow-y-auto">
-          {options.map((option, index) => (
-            <PropertyOptionRow
-              key={option.value}
-              option={option}
-              index={index}
-              isStatus={property.type === "status"}
-              onChange={(next) =>
-                onChange(
-                  options.map((entry) =>
-                    entry.value === option.value ? next : entry
-                  )
-                )
-              }
-              onRemove={() =>
-                onChange(
-                  options.filter((entry) => entry.value !== option.value)
-                )
-              }
-            />
-          ))}
-        </ul>
-      </SortableProvider>
-      <div className="cn-properties-form-row flex items-center">
-        <Input
-          aria-label={`New option for ${property.name}`}
-          placeholder="Add an option"
-          value={label}
-          onChange={(event) => setLabel(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter") return
-            event.preventDefault()
-            add()
-          }}
-        />
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label="Add option"
-          onClick={add}
+          size="icon-xs"
+          aria-label={labels.back}
+          data-panel-focus=""
+          onClick={closePanel}
         >
           <IconPlaceholder
-            lucide="PlusIcon"
-            tabler="IconPlus"
-            hugeicons="PlusSignIcon"
-            phosphor="PlusIcon"
-            remixicon="RiAddLine"
+            lucide="ChevronLeftIcon"
+            tabler="IconChevronLeft"
+            hugeicons="ArrowLeft01Icon"
+            phosphor="CaretLeftIcon"
+            remixicon="RiArrowLeftSLine"
           />
         </Button>
+        <span className="cn-properties-panel-title">{title}</span>
       </div>
+      {children}
     </div>
   )
 }
 
-const statusGroups: readonly { value: PropertyOptionGroup; label: string }[] = [
-  { value: "todo", label: "To do" },
-  { value: "inProgress", label: "In progress" },
-  { value: "complete", label: "Complete" },
-]
+function PropertySettingsBuiltinPanel() {
+  const { labels } = usePropertyFormat()
+  const { list, property, panel, closePanel, runCommand } =
+    usePropertySettings()
+  const save = (command: string, next: PropertyDefinition) =>
+    runCommand(command, { next })
+  if (panel.startsWith("setting:"))
+    return <PropertySettingsChoicePanel id={panel.slice("setting:".length)} />
+  switch (panel) {
+    case "icon":
+      return (
+        <PropertySettingPanel title={labels.icon}>
+          <PropertyIconGrid
+            property={property}
+            onSelect={(icon) => {
+              save("change-icon", { ...property, icon })
+              closePanel()
+            }}
+          />
+        </PropertySettingPanel>
+      )
+    case "type":
+      return (
+        list.conversion && (
+          <PropertySettingPanel title={labels.type}>
+            <PropertyTypePanel
+              key={property.type}
+              property={property}
+              getValues={list.conversion.getValues}
+              onConvert={(conversion) =>
+                list.startCommand("change-type", {
+                  property,
+                  conversion,
+                  next: conversion.property,
+                  source: "button",
+                  surface: PROPERTY_SETTINGS_SURFACE,
+                })
+              }
+              onDone={closePanel}
+            />
+          </PropertySettingPanel>
+        )
+      )
+    case "options":
+      return (
+        <PropertySettingPanel title={labels.options}>
+          <PropertyOptionList
+            property={property}
+            colors={list.colors}
+            onChange={(options) =>
+              save("edit-options", { ...property, options })
+            }
+          />
+        </PropertySettingPanel>
+      )
+    case "default":
+      return (
+        <PropertySettingPanel title={labels.defaultValue}>
+          <PropertyDefaultList
+            property={property}
+            onChange={(defaultValue) =>
+              save("set-default", { ...property, defaultValue })
+            }
+          />
+        </PropertySettingPanel>
+      )
+    case "visibility":
+      return (
+        <PropertySettingPanel title={labels.visibility}>
+          <PropertyChoiceList
+            label={labels.visibility}
+            choices={PROPERTY_VISIBILITIES.map(({ value, label }) => ({
+              value,
+              label: labels[label],
+            }))}
+            selected={property.visibility ?? "show"}
+            onSelect={(value) => {
+              save("set-visibility", withVisibility(property, value))
+              closePanel()
+            }}
+          />
+        </PropertySettingPanel>
+      )
+    case "remove":
+      return <PropertySettingsRemovePanel />
+    default:
+      return null
+  }
+}
 
-function PropertyOptionRow({
-  option,
-  index,
-  isStatus,
-  onChange,
-  onRemove,
-}: {
-  option: PropertyOption
-  index: number
-  isStatus: boolean
-  onChange: (option: PropertyOption) => void
-  onRemove: () => void
-}) {
-  const { attach, attachHandle, isDragging } = useSortableItem({
-    id: option.value,
-    index,
-  })
-  const groups: ControlMenuGroup[] = [
-    {
-      id: "group",
-      label: "Group",
-      items: isStatus
-        ? statusGroups.map(({ value, label }) => ({
-            type: "check" as const,
-            id: value,
-            label,
-            isChecked: option.group === value,
-            onSelect: () => onChange({ ...option, group: value }),
-          }))
-        : [],
-    },
-    {
-      id: "option",
-      items: [
-        {
-          id: "archive",
-          label: option.isArchived ? "Restore" : "Archive",
-          icon: (
-            <IconPlaceholder
-              lucide="ArchiveIcon"
-              tabler="IconArchive"
-              hugeicons="Archive02Icon"
-              phosphor="ArchiveIcon"
-              remixicon="RiArchiveLine"
-            />
-          ),
-          onSelect: () =>
-            onChange({ ...option, isArchived: !option.isArchived }),
-        },
-        {
-          id: "delete",
-          label: "Delete option",
-          icon: (
-            <IconPlaceholder
-              lucide="Trash2Icon"
-              tabler="IconTrash"
-              hugeicons="Delete02Icon"
-              phosphor="TrashIcon"
-              remixicon="RiDeleteBinLine"
-            />
-          ),
-          variant: "destructive",
-          onSelect: onRemove,
-        },
-      ],
-    },
-  ]
+/** The choices of one of the type's settings. */
+function PropertySettingsChoicePanel({ id }: { id: string }) {
+  const { labels } = usePropertyFormat()
+  const { list, property, closePanel, runCommand } = usePropertySettings()
+  const field = getPropertySettings(property, list.types).find(
+    (entry) => entry.id === id
+  )
+  if (field?.kind !== "choice") return null
+  const title = labels.settingName(field.id, field.label)
   return (
-    <li
-      ref={attach}
-      data-slot="properties-option-row"
-      data-archived={option.isArchived || undefined}
-      data-dragging={isDragging || undefined}
-      className="cn-properties-option-row flex items-center"
-    >
-      <span
-        ref={attachHandle}
-        aria-hidden="true"
-        className="cn-properties-handle inline-flex shrink-0 touch-none"
-      >
-        <IconPlaceholder
-          lucide="GripVerticalIcon"
-          tabler="IconGripVertical"
-          hugeicons="DragDropVerticalIcon"
-          phosphor="DotsSixVerticalIcon"
-          remixicon="RiDraggable"
-        />
-      </span>
-      <PropertyColorMenu
-        label={`Color of ${option.label}`}
-        mark={option}
-        onColorChange={(color) => onChange({ ...option, color })}
-      />
-      <PropertySettingInput
-        aria-label={`Label of ${option.label}`}
-        value={option.label}
-        className="cn-properties-input"
-        onCommit={(label) => {
-          if (!label) return false
-          onChange({ ...option, label })
-          return true
+    <PropertySettingPanel title={title}>
+      <PropertyChoiceList
+        label={title}
+        choices={field.choices.map(({ value, label }) => ({
+          value,
+          label: labels.settingChoice(field.id, value, label),
+        }))}
+        selected={String(readSetting(property, field.id, list.types))}
+        onSelect={(value) => {
+          runCommand("change-settings", {
+            field,
+            next: writeSetting(property, field, value),
+          })
+          closePanel()
         }}
       />
-      <ControlMenu
-        label={`More for ${option.label}`}
-        align="end"
-        isRaised
-        groups={groups}
-      >
-        <IconPlaceholder
-          lucide="EllipsisIcon"
-          tabler="IconDots"
-          hugeicons="MoreHorizontalCircle01Icon"
-          phosphor="DotsThreeIcon"
-          remixicon="RiMoreLine"
-        />
-      </ControlMenu>
-    </li>
+    </PropertySettingPanel>
   )
 }
 
-/** The palette, as a menu behind the mark it colours. */
-function PropertyColorMenu({
-  label,
-  mark,
-  onColorChange,
-}: {
-  label: string
-  mark: Pick<PropertyOption, "color" | "icon" | "group">
-  onColorChange: (color: string) => void
-}) {
+/** What deleting it takes with it, and the button that does. */
+function PropertySettingsRemovePanel() {
+  const { labels } = usePropertyFormat()
+  const { property, closePanel, runCommand } = usePropertySettings()
   return (
-    <ControlMenu
-      label={label}
-      isRaised
-      groups={[
-        {
-          id: "color",
-          items: paletteNames.map((name) => ({
-            type: "check" as const,
-            id: name,
-            label: name.charAt(0).toUpperCase() + name.slice(1),
-            icon: <PropertyMark mark={{ color: name }} />,
-            isChecked: name === mark.color,
-            onSelect: () => onColorChange(name),
-          })),
-        },
-      ]}
-    >
-      <PropertyMark mark={{ ...mark, color: mark.color ?? "gray" }} />
-    </ControlMenu>
+    <PropertySettingPanel title={labels.deleteProperty}>
+      <div className="cn-properties-preview flex flex-col">
+        <p>{labels.deleteQuestion(property.name)}</p>
+        <div className="cn-properties-form-row flex">
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={() => runCommand("delete", { isConfirmed: true })}
+          >
+            {labels.delete}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={closePanel}>
+            {labels.cancel}
+          </Button>
+        </div>
+      </div>
+    </PropertySettingPanel>
   )
 }
 
-export { moveEntry, PropertySettings, type PropertySettingsProps }
+export {
+  moveEntry,
+  PropertySettingInput,
+  PropertySettingList,
+  PropertySettingRow,
+  PropertySettings,
+  PropertySettingsActions,
+  PropertySettingsCard,
+  PropertySettingsDefaultValue,
+  PropertySettingsFields,
+  PropertySettingsHost,
+  PropertySettingsIdentity,
+  PropertySettingsOptions,
+  PropertySettingsRequired,
+  PropertySettingsType,
+  PropertySettingsVisibility,
+  PropertySettingSwitch,
+  usePropertySettings,
+  type PropertySettingsController,
+  type PropertySettingsPanel,
+  type PropertySettingsProps,
+}

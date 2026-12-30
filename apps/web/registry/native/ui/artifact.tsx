@@ -590,10 +590,11 @@ function ArtifactFooter({
   className,
   ...props
 }: React.ComponentProps<typeof View>) {
-  const { variant } = useArtifact("ArtifactFooter")
+  const { display, variant } = useArtifact("ArtifactFooter")
   return (
     <View
       data-slot="artifact-footer"
+      data-display={display}
       data-flush={variant === "plain"}
       className={cn(
         "cn-artifact-footer min-w-0 flex-row flex-wrap items-center",

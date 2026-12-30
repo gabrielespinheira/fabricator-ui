@@ -10,7 +10,7 @@ export function CommandBox({ command }: { command: string }) {
     <View className="flex-row items-start gap-2 rounded-lg bg-foreground/5 py-2 pr-1 pl-3">
       <Text
         selectable
-        className="flex-1 font-mono text-(length:--density-text-11) text-foreground"
+        className="flex-1 font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground"
       >
         {command}
       </Text>

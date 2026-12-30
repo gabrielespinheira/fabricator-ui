@@ -19,9 +19,10 @@
 }
 
 /* The panel is surface 2 (bg-sidebar). Floating: a the surface corner surface whose
-     shadow ring is its edge. */
+     shadow ring is its edge. An App Shell's own sidebar is see-through: the shell's
+     frame is the one layer under it, and a phone's sheet paints its own. */
 .cn-sidebar-inner {
-  @apply corner-curve bg-sidebar data-[variant=floating]:overflow-hidden data-[variant=floating]:rounded-(--radius-surface) data-[variant=floating]:shadow-surface-2;
+  @apply corner-curve bg-sidebar data-[on-frame=true]:bg-transparent data-[variant=floating]:overflow-hidden data-[variant=floating]:rounded-(--radius-surface) data-[variant=floating]:shadow-surface-2;
 }
 
 .cn-sidebar-text {
@@ -79,7 +80,7 @@
 
 /* The revealed sidebar: behind the page, drifting a little as it uncovers. */
 .cn-sidebar-reveal {
-  @apply z-0 data-[aside=false]:hidden data-[side=left]:left-0 data-[side=right]:right-0;
+  @apply z-0 data-[side=left]:left-0 data-[side=right]:right-0;
 }
 
 /* The page in view beside the revealed sidebar: a tap closes, a drag follows. */

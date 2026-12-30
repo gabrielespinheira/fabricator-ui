@@ -630,7 +630,8 @@ describe("summarizeRows", () => {
       empty: 1,
     })
     expect(summary.paid).toEqual({ count: 3, checked: 2, unchecked: 1 })
-    expect(summary.due?.max).toBe(Date.parse("2026-11-20"))
+    // A column of days stays in days, whatever time zone reads the answer.
+    expect(summary.due?.max).toBe("2026-11-20")
   })
 })
 

@@ -1,7 +1,13 @@
 import { devNull } from "node:os"
 import { Command } from "commander"
 
-import { type BlockPage, writeBlockRoutes } from "../blocks/block-routes"
+import {
+  type BlockPage,
+  findShellRoot,
+  getWrittenRoutes,
+  stepAside,
+  writeBlockRoutes,
+} from "../blocks/block-routes"
 import { writeBlock } from "../blocks/install-blocks"
 import { checkRequests } from "../registry/catalog"
 import { exitLike, type RegistryResult, runRegistry } from "../registry/run"
@@ -143,8 +149,10 @@ async function finishWorkspaceAdd(cwd: string, silent?: boolean) {
   })
 }
 
-/** Which of `names` the registry serves as blocks, which install as source only. */
-export async function findBlocks(names: string[], baseUrl = getBaseUrl()) {
+type RegistryItem = { type?: unknown; files?: { target?: string }[] }
+
+/** The items among `names` the registry has. Offline, it has none. */
+async function fetchItems(names: string[], baseUrl: string) {
   const found = await Promise.all(
     names.map(async (name) => {
       try {
@@ -153,14 +161,39 @@ export async function findBlocks(names: string[], baseUrl = getBaseUrl()) {
           { signal: AbortSignal.timeout(10_000) }
         )
         if (!response.ok) return undefined
-        const item = (await response.json()) as { type?: unknown }
-        return item.type === "registry:block" ? name : undefined
+        return { name, item: (await response.json()) as RegistryItem }
       } catch {
         return undefined
       }
     })
   )
-  return found.filter((name): name is string => Boolean(name))
+  return found.filter((entry) => entry !== undefined)
+}
+
+/** Which of `names` the registry serves as blocks, which install as source only. */
+export async function findBlocks(names: string[], baseUrl = getBaseUrl()) {
+  const found = await fetchItems(names, baseUrl)
+  return found.flatMap(({ name, item }) =>
+    item.type === "registry:block" ? [name] : []
+  )
+}
+
+/** A block's page has a frame of its own, so the app's App Shell leaves it be. */
+export async function frameWrittenPages(
+  appDir: string,
+  items: string[],
+  baseUrl = getBaseUrl()
+) {
+  if (!findShellRoot(appDir)) return []
+  const names = items.flatMap((item) =>
+    item.startsWith(`${NAMESPACE}/`) ? [item.slice(NAMESPACE.length + 1)] : []
+  )
+  const targets = (await fetchItems(names, baseUrl)).flatMap(({ item }) =>
+    item.type === "registry:block"
+      ? (item.files ?? []).flatMap(({ target }) => (target ? [target] : []))
+      : []
+  )
+  return stepAside(appDir, getWrittenRoutes(appDir, targets))
 }
 
 /** Blocks are source in every app: their files, their packages and a route. */
@@ -335,6 +368,8 @@ export async function add(
   if (result.code === 0 && !result.signal && !preview) {
     await alignExpoDependencies(cwd, { silent: options.silent })
     await finishWorkspaceAdd(cwd, options.silent)
+    if (!isNative)
+      for (const note of await frameWrittenPages(cwd, items)) logger.log(note)
   }
   exitLike(result)
 }

@@ -5,7 +5,9 @@
 import * as React from "react"
 
 import { type ResourceTimelineColumn } from "@/registry/bases/__base__/hooks/use-resource-timeline"
+import { RESOURCE_TIMELINE_LABELS } from "@/registry/bases/__base__/lib/event-calendar-labels"
 import { type EventCalendarSettings } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import {
   getHeaderGroups,
   type TimelineAxis,
@@ -47,7 +49,7 @@ function ColumnResizer({
     <span
       role="separator"
       aria-orientation="vertical"
-      aria-label={`Resize ${label}`}
+      aria-label={useLabels(RESOURCE_TIMELINE_LABELS).resizeColumn(label)}
       aria-valuemin={MIN_COLUMN}
       aria-valuemax={MAX_COLUMN}
       aria-valuenow={width}
@@ -91,6 +93,18 @@ function ColumnResizer({
   )
 }
 
+/** What goes over a slot of time. */
+type ResourceTimelineTickProps = {
+  start: Date
+  unit: TimelineAxis["unit"]
+  /** The slot holds today; never set over hours. */
+  isToday: boolean
+  /** "9 AM" or "24", in the timeline's language. */
+  text: string
+  /** "Thu", where the slot is a day. */
+  weekday?: string
+}
+
 type ResourceTimelineAxisHeaderProps<TResource> = {
   ref: React.Ref<HTMLDivElement>
   axis: TimelineAxis
@@ -103,6 +117,8 @@ type ResourceTimelineAxisHeaderProps<TResource> = {
   to: number
   /** The start of today, or of this hour. */
   now: number
+  /** Replaces what a slot shows; the slot keeps its place. */
+  renderTimeLabel?: (props: ResourceTimelineTickProps) => React.ReactNode
   onColumnPreview: (index: number, width: number) => void
   onColumnCommit: (index: number, width: number) => void
 }
@@ -118,10 +134,12 @@ function ResourceTimelineAxisHeader<TResource>({
   from,
   to,
   now,
+  renderTimeLabel,
   onColumnPreview,
   onColumnCommit,
 }: ResourceTimelineAxisHeaderProps<TResource>) {
-  const groups = getHeaderGroups(axis, settings.showWeekNumbers)
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
+  const groups = getHeaderGroups(axis, settings.showWeekNumbers, labels.week)
   const every =
     axis.unit === "hour" ? Math.max(1, Math.ceil(LABEL_WIDTH / slot)) : 1
   const isShown = (item: Pick<TimelineGroup, "offset" | "size">) =>
@@ -165,7 +183,7 @@ function ResourceTimelineAxisHeader<TResource>({
         role="columnheader"
         className="cn-resource-timeline-ticks relative flex flex-col"
       >
-        <span className="sr-only">Time</span>
+        <span className="sr-only">{labels.time}</span>
         {groups.length > 0 ? (
           <div
             aria-hidden
@@ -208,14 +226,26 @@ function ResourceTimelineAxisHeader<TResource>({
                   to: tick.offset + tick.size,
                 })}
               >
-                {tick.weekday ? (
-                  <span className="cn-resource-timeline-tick-weekday">
-                    {slot < WEEKDAY_WIDTH
-                      ? tick.weekday.narrow
-                      : tick.weekday.short}
-                  </span>
-                ) : null}
-                {tick.label}
+                {renderTimeLabel ? (
+                  renderTimeLabel({
+                    start: new Date(tick.start),
+                    unit: axis.unit,
+                    isToday: isNow(tick.start, index),
+                    text: tick.label,
+                    weekday: tick.weekday?.short,
+                  })
+                ) : (
+                  <>
+                    {tick.weekday ? (
+                      <span className="cn-resource-timeline-tick-weekday">
+                        {slot < WEEKDAY_WIDTH
+                          ? tick.weekday.narrow
+                          : tick.weekday.short}
+                      </span>
+                    ) : null}
+                    {tick.label}
+                  </>
+                )}
               </div>
             ) : null
           )}
@@ -225,4 +255,4 @@ function ResourceTimelineAxisHeader<TResource>({
   )
 }
 
-export { ResourceTimelineAxisHeader }
+export { ResourceTimelineAxisHeader, type ResourceTimelineTickProps }

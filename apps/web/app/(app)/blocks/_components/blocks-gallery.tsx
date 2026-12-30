@@ -146,6 +146,7 @@ function BlockCard({ block }: { block: GalleryBlock }) {
         <h2 className="text-[14px] font-medium">{block.title}</h2>
         <span className="text-[13px] text-muted-foreground">
           {block.summary}
+          {block.inspiredBy && ` Inspired by ${block.inspiredBy}.`}
         </span>
       </span>
     </Link>

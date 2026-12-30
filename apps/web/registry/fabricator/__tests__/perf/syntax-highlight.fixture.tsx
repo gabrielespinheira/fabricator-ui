@@ -10,7 +10,7 @@ const code = Array.from(
   { length: 5000 },
   (_, index) => `export const entry${index} = { ready: true, count: ${index} }`
 ).join("\n")
-const viewport = { height: 320, lineHeight: 20 }
+const viewport = { height: 320 }
 
 let prepared: ReturnType<typeof highlightCode> | undefined
 window.__perf.prepareTokens = () => {

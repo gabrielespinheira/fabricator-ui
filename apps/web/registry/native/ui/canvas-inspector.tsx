@@ -25,6 +25,7 @@ import {
 } from "@/registry/fabricator/shared/lib/canvas-inspector-model"
 import { CANVAS_COLORS } from "@/registry/fabricator/shared/lib/canvas-labels"
 import { type CanvasNode } from "@/registry/fabricator/shared/lib/canvas-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { useIsMobile } from "@/registry/native/hooks/use-mobile"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
@@ -208,10 +209,7 @@ function useInspection(
   { labels: ownLabels, lineStyles }: InspectorRowsProps
 ) {
   const { api, kit, labels, tools } = canvas
-  const words = React.useMemo(
-    () => ({ ...CANVAS_INSPECTOR_LABELS, ...ownLabels }),
-    [ownLabels]
-  )
+  const words = useLabels(CANVAS_INSPECTOR_LABELS, ownLabels)
   const hasLineStyles =
     lineStyles ?? tools.some(({ gesture }) => gesture === "line")
   const sources = useCanvasValue(canvas, getInspectionSources)
@@ -416,7 +414,11 @@ function CanvasInspectorSheet({
   const { height: windowHeight } = useWindowDimensions()
   const height = Math.round(windowHeight * SHEET_SHARE)
   const isShown = isOpen && inspection !== null
-  if (isOpen && !inspection) onOpenChange(false)
+  // With nothing left to change it's closed, for the button that opens it too.
+  const isSpent = isOpen && inspection === null
+  React.useEffect(() => {
+    if (isSpent) onOpenChange(false)
+  }, [isSpent, onOpenChange])
 
   // The view treats the sheet as a panel, so what's being changed shows over it.
   const nodeId = inspection?.nodeIds[0]
@@ -449,7 +451,9 @@ function CanvasInspectorSheet({
         style={{ height }}
       >
         <SheetHeader>
-          <SheetTitle numberOfLines={1}>{title}</SheetTitle>
+          <SheetTitle numberOfLines={1} className="cn-canvas-sheet-title">
+            {title}
+          </SheetTitle>
         </SheetHeader>
         <SheetSurfaceScrollView className="min-h-0 flex-1">
           <View className="cn-canvas-inspector-body">{children}</View>

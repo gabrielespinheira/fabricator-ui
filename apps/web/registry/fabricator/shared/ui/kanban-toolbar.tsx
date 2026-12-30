@@ -5,12 +5,16 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
+import {
+  type KanbanController,
+  useKanbanPart,
+} from "@/registry/bases/__base__/hooks/use-kanban"
 import {
   getOptionFilter,
   isChoiceProperty,
   isMultiProperty,
   type PropertyDefinition,
+  type PropertySort,
   readPropertyKeys,
   toggleOptionFilter,
 } from "@/registry/bases/__base__/lib/property-model"
@@ -22,24 +26,26 @@ import {
 } from "@/registry/bases/__base__/ui/drawer"
 import { InputSearch } from "@/registry/bases/__base__/ui/input-group"
 import {
-  getKanbanChoiceItems,
-  getKanbanMoveItems,
-} from "@/registry/bases/__base__/ui/kanban-actions"
-import {
   ControlMenu,
   type ControlMenuGroup,
+  type ControlMenuItem,
   ControlOptions,
   ControlPopover,
   ControlSwitch,
 } from "@/registry/bases/__base__/ui/property-controls"
-import { getChoices } from "@/registry/bases/__base__/ui/property-editor"
 import {
+  getPropertyChoices,
   PropertyIcon,
   PropertyMark,
 } from "@/registry/bases/__base__/ui/property-icons"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-type KanbanPartProps<Item> = { board: KanbanController<Item> }
+type KanbanPartProps<Item> = {
+  /** The board around it, by default. */
+  board?: KanbanController<Item>
+}
+
+type KanbanOwnProps<Item> = { board: KanbanController<Item> }
 
 /** How much room the toolbar has, for what CSS can't decide. */
 type KanbanRoom = "wide" | "compact" | "narrow"
@@ -73,8 +79,9 @@ function useKanbanRoom(element: React.RefObject<HTMLElement | null>) {
  * start, how it is arranged at the end, then the app's own actions.
  */
 function KanbanToolbar<Item>({
-  board,
+  board: ownBoard,
   title,
+  controls,
   className,
   children,
   ...props
@@ -82,9 +89,15 @@ function KanbanToolbar<Item>({
   KanbanPartProps<Item> & {
     /** What the board is, at the start. */
     title?: React.ReactNode
+    /**
+     * How the board is arranged: grouping, sorting and view options. Pass your
+     * own, or null for a board that has one arrangement.
+     */
+    controls?: React.ReactNode
     /** The app's actions, last in the line. */
     children?: React.ReactNode
   }) {
+  const board = useKanbanPart("KanbanToolbar", ownBoard)
   const root = React.useRef<HTMLDivElement>(null)
   const room = useKanbanRoom(root)
   const [isSearching, setIsSearching] = React.useState(false)
@@ -120,7 +133,7 @@ function KanbanToolbar<Item>({
           >
             {board.isSaving && (
               <span role="status" className="cn-kanban-saving">
-                Saving…
+                {board.labels.saving}
               </span>
             )}
             <KanbanSearch
@@ -129,11 +142,17 @@ function KanbanToolbar<Item>({
               open={isSearchOpen}
               onOpenChange={setIsSearching}
             />
-            <div className="cn-kanban-toolbar-controls flex shrink-0 items-center">
-              <KanbanGroup board={board} />
-              <KanbanSort board={board} />
-              <KanbanViewOptions board={board} />
-            </div>
+            {controls !== null && (
+              <div className="cn-kanban-toolbar-controls flex shrink-0 items-center">
+                {controls ?? (
+                  <>
+                    <KanbanGroup board={board} />
+                    <KanbanSort board={board} />
+                    <KanbanViewOptions board={board} />
+                  </>
+                )}
+              </div>
+            )}
             {children && (
               <div className="cn-kanban-toolbar-actions flex shrink-0 items-center">
                 {children}
@@ -147,8 +166,8 @@ function KanbanToolbar<Item>({
 }
 
 function KanbanSearch<Item>({
-  board,
-  placeholder = "Search cards",
+  board: ownBoard,
+  placeholder,
   collapsible = false,
   open,
   onOpenChange,
@@ -159,13 +178,16 @@ function KanbanSearch<Item>({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
+  const board = useKanbanPart("KanbanSearch", ownBoard)
+  const label = placeholder ?? board.labels.search
   const value = board.view.search ?? ""
+  if (!board.getCommand("search")) return null
   if (collapsible && !open)
     return (
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label={placeholder}
+        aria-label={label}
         aria-expanded={false}
         data-kanban-search=""
         className="cn-kanban-search-trigger"
@@ -182,14 +204,16 @@ function KanbanSearch<Item>({
     )
   return (
     <InputSearch
-      aria-label={placeholder}
-      placeholder={placeholder}
+      aria-label={label}
+      placeholder={label}
       data-kanban-search=""
       className="cn-kanban-search"
       // Opened from its button, the field takes the focus.
       autoFocus={collapsible}
       value={value}
-      onValueChange={(search) => board.setView({ ...board.view, search })}
+      onValueChange={(search) =>
+        board.runCommand("search", { value: search, source: "key" })
+      }
       onKeyDown={(event) => {
         if (!collapsible || event.key !== "Escape" || value) return
         onOpenChange?.(false)
@@ -285,7 +309,7 @@ function toggleFilter<Item>(
 ) {
   board.setView({
     ...board.view,
-    filters: toggleOptionFilter(board.view.filters, property, key),
+    filters: toggleOptionFilter(board.view.filters, property, key, board.types),
   })
 }
 
@@ -311,7 +335,9 @@ function clearFilter<Item>(
  * The whole filter in one control. It says what it is on, each part opens where
  * it is changed, and one press clears it. With less room it is a count.
  */
-function KanbanFilter<Item>({ board }: KanbanPartProps<Item>) {
+function KanbanFilter<Item>({ board: ownBoard }: KanbanPartProps<Item>) {
+  const board = useKanbanPart("KanbanFilter", ownBoard)
+  const { labels } = board
   const [open, setOpen] = React.useState(false)
   const [propertyId, setPropertyId] = React.useState<string | null>(null)
   const properties = getFilterProperties(board)
@@ -337,7 +363,7 @@ function KanbanFilter<Item>({ board }: KanbanPartProps<Item>) {
       }}
     >
       <KanbanPanel
-        label="Filter cards"
+        label={labels.filterCards}
         layout="filter"
         className="cn-kanban-filter-trigger min-w-0"
         open={open}
@@ -352,10 +378,14 @@ function KanbanFilter<Item>({ board }: KanbanPartProps<Item>) {
               remixicon="RiFilter3Line"
             />
             {active.length === 0 ? (
-              <span className="@max-2xl/kanban-toolbar:sr-only">Filter</span>
+              <span className="@max-2xl/kanban-toolbar:sr-only">
+                {labels.filter}
+              </span>
             ) : (
               <>
-                <span className="sr-only">Filter: </span>
+                <span className="sr-only">
+                  {labels.filteredBy(active.map(({ name }) => name).join(", "))}
+                </span>
                 <span className="cn-kanban-filter-parts flex min-w-0 items-center @max-4xl/kanban-toolbar:sr-only">
                   {active.map((property) => (
                     <KanbanFilterPart
@@ -369,7 +399,7 @@ function KanbanFilter<Item>({ board }: KanbanPartProps<Item>) {
                   aria-hidden="true"
                   className="cn-kanban-filter-count hidden items-center justify-center tabular-nums @max-4xl/kanban-toolbar:inline-flex"
                 >
-                  {active.length}
+                  {board.formatCount(active.length)}
                 </span>
               </>
             )}
@@ -387,7 +417,7 @@ function KanbanFilter<Item>({ board }: KanbanPartProps<Item>) {
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label="Clear filters"
+          aria-label={labels.clearFilters}
           className="cn-kanban-filter-clear shrink-0"
           onClick={() => clearFilter(board)}
         >
@@ -408,9 +438,9 @@ function KanbanFilter<Item>({ board }: KanbanPartProps<Item>) {
 function KanbanFilterValue<Item>({
   board,
   property,
-}: KanbanPartProps<Item> & { property: PropertyDefinition }) {
+}: KanbanOwnProps<Item> & { property: PropertyDefinition }) {
   const picked = getOptionFilter(board.view.filters, property.id)
-  const choices = getChoices(property, picked).filter(({ value }) =>
+  const choices = getPropertyChoices(property, picked).filter(({ value }) =>
     picked.includes(value)
   )
   if (!choices.length) return null
@@ -425,7 +455,9 @@ function KanbanFilterValue<Item>({
         ))}
       </span>
       <span className="truncate">
-        {onlyChoice ? onlyChoice.label : `${choices.length} selected`}
+        {onlyChoice
+          ? onlyChoice.label
+          : board.labels.picked(board.formatCount(choices.length))}
       </span>
     </span>
   )
@@ -434,7 +466,7 @@ function KanbanFilterValue<Item>({
 function KanbanFilterPart<Item>({
   board,
   property,
-}: KanbanPartProps<Item> & { property: PropertyDefinition }) {
+}: KanbanOwnProps<Item> & { property: PropertyDefinition }) {
   return (
     <span
       data-slot="kanban-filter-part"
@@ -453,7 +485,7 @@ function KanbanFilterPanel<Item>({
   properties,
   property,
   onPropertyChange,
-}: KanbanPartProps<Item> & {
+}: KanbanOwnProps<Item> & {
   properties: readonly PropertyDefinition[]
   property: PropertyDefinition | undefined
   onPropertyChange: (property: PropertyDefinition | null) => void
@@ -463,6 +495,7 @@ function KanbanFilterPanel<Item>({
     ? getOptionFilter(board.view.filters, property.id)
     : []
   const isActive = property ? picked.length > 0 : !!board.view.filters
+  const { labels } = board
   return (
     <div
       data-slot="kanban-filter-panel"
@@ -480,7 +513,7 @@ function KanbanFilterPanel<Item>({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="All filters"
+            aria-label={labels.allFilters}
             onClick={() => onPropertyChange(null)}
           >
             <IconPlaceholder
@@ -493,7 +526,7 @@ function KanbanFilterPanel<Item>({
           </Button>
         )}
         <span className="cn-kanban-filter-title min-w-0 flex-1 truncate">
-          {property?.name ?? "Filter"}
+          {property?.name ?? labels.filter}
         </span>
         {isActive && (
           <Button
@@ -502,7 +535,7 @@ function KanbanFilterPanel<Item>({
             className="cn-kanban-filter-reset"
             onClick={() => clearFilter(board, property)}
           >
-            {property ? "Clear" : "Clear all"}
+            {property ? labels.clear : labels.clearAll}
           </Button>
         )}
       </div>
@@ -546,7 +579,7 @@ function KanbanFilterOptions<Item>({
   board,
   property,
   hasFocus,
-}: KanbanPartProps<Item> & {
+}: KanbanOwnProps<Item> & {
   property: PropertyDefinition
   hasFocus: boolean
 }) {
@@ -555,10 +588,10 @@ function KanbanFilterOptions<Item>({
   return (
     <ControlOptions
       label={property.name}
-      placeholder={`Search ${property.name.toLowerCase()}…`}
+      placeholder={board.labels.searchIn(property.name)}
       hasFocus={hasFocus}
       selected={picked}
-      options={getChoices(property, picked).map((option) => ({
+      options={getPropertyChoices(property, picked).map((option) => ({
         ...option,
         // Its check takes the place of the count.
         count: picked.includes(option.value)
@@ -570,17 +603,21 @@ function KanbanFilterOptions<Item>({
   )
 }
 
-function KanbanGroup<Item>({ board }: KanbanPartProps<Item>) {
+function KanbanGroup<Item>({ board: ownBoard }: KanbanPartProps<Item>) {
+  const board = useKanbanPart("KanbanGroup", ownBoard)
+  const { labels } = board
   const choices = board.properties.filter(
     (property) =>
-      (isChoiceProperty(property) && !isMultiProperty(property)) ||
+      (isChoiceProperty(property, board.types) && !isMultiProperty(property)) ||
       property.type === "checkbox" ||
       property.type === "switch"
   )
   if (choices.length < 2) return null
   return (
     <ControlMenu
-      label={board.group ? `Group cards by ${board.group.name}` : "Group cards"}
+      label={
+        board.group ? labels.groupCardsBy(board.group.name) : labels.groupCards
+      }
       variant="ghost"
       size="sm"
       align="end"
@@ -588,7 +625,7 @@ function KanbanGroup<Item>({ board }: KanbanPartProps<Item>) {
       groups={[
         {
           id: "group",
-          label: "Columns",
+          label: labels.columns,
           items: choices.map((property) => ({
             type: "check" as const,
             id: property.id,
@@ -614,24 +651,71 @@ function KanbanGroup<Item>({ board }: KanbanPartProps<Item>) {
         remixicon="RiLayoutColumnLine"
       />
       <span className="@max-5xl/kanban-toolbar:sr-only">
-        {board.group?.name ?? "Group"}
+        {board.group?.name ?? labels.group}
       </span>
     </ControlMenu>
   )
 }
 
-function KanbanSort<Item>({ board }: KanbanPartProps<Item>) {
-  const sort = board.view.sort?.[0]
-  const sorted = board.properties.find(({ id }) => id === sort?.propertyId)
-  if (!board.properties.length) return null
-  const setSort = (
-    propertyId: string | null,
-    direction: "asc" | "desc" = "asc"
-  ) =>
-    board.setView({
-      ...board.view,
-      sort: propertyId ? [{ propertyId, direction }] : [],
-    })
+const DIRECTIONS = ["asc", "desc"] as const
+
+/** What cards are sorted by: one property, then others where it ties. */
+function KanbanSort<Item>({ board: ownBoard }: KanbanPartProps<Item>) {
+  const board = useKanbanPart("KanbanSort", ownBoard)
+  const { labels, properties } = board
+  const sorts = board.view.sort ?? []
+  const [first, ...others] = sorts
+  const getName = ({ propertyId }: PropertySort) =>
+    properties.find(({ id }) => id === propertyId)?.name
+  if (!properties.length) return null
+  const setSorts = (sort: readonly PropertySort[]) =>
+    board.setView({ ...board.view, sort })
+  /** One level written over, the property it takes let go of by the rest. */
+  const setLevel = (index: number, level: PropertySort) =>
+    setSorts([
+      ...sorts
+        .slice(0, index)
+        .filter(({ propertyId }) => propertyId !== level.propertyId),
+      level,
+      ...sorts
+        .slice(index + 1)
+        .filter(({ propertyId }) => propertyId !== level.propertyId),
+    ])
+  const getProperties = (index: number): ControlMenuItem[] => {
+    // A later level offers what the ones before it left.
+    const taken = new Set(
+      sorts
+        .filter((_sort, at) => index > 0 && at !== index)
+        .map(({ propertyId }) => propertyId)
+    )
+    return properties
+      .filter(({ id }) => !taken.has(id))
+      .map((property) => ({
+        type: "check",
+        id: property.id,
+        label: property.name,
+        icon: <PropertyIcon property={property} />,
+        isChecked: property.id === sorts[index]?.propertyId,
+        onSelect: () =>
+          setLevel(index, {
+            propertyId: property.id,
+            direction: sorts[index]?.direction ?? "asc",
+          }),
+      }))
+  }
+  const getDirections = (index: number): ControlMenuItem[] => {
+    const sort = sorts[index]
+    if (!sort) return []
+    return DIRECTIONS.map((direction) => ({
+      type: "check",
+      id: direction,
+      label: direction === "asc" ? labels.ascending : labels.descending,
+      icon: <SortDirectionIcon direction={direction} />,
+      isChecked: sort.direction === direction,
+      onSelect: () => setLevel(index, { ...sort, direction }),
+    }))
+  }
+  const addable = getProperties(sorts.length)
   const groups: ControlMenuGroup[] = [
     {
       id: "manual",
@@ -639,7 +723,7 @@ function KanbanSort<Item>({ board }: KanbanPartProps<Item>) {
         {
           type: "check",
           id: "manual",
-          label: "Manual order",
+          label: labels.manualOrder,
           icon: (
             <IconPlaceholder
               lucide="GripVerticalIcon"
@@ -649,57 +733,79 @@ function KanbanSort<Item>({ board }: KanbanPartProps<Item>) {
               remixicon="RiDraggable"
             />
           ),
-          isChecked: !sort,
-          onSelect: () => setSort(null),
+          isChecked: !first,
+          onSelect: () => setSorts([]),
         },
       ],
     },
+    { id: "property", label: labels.sortBy, items: getProperties(0) },
+    { id: "direction", items: getDirections(0) },
     {
-      id: "property",
-      label: "Sort by",
-      items: board.properties.map((property) => ({
-        type: "check" as const,
-        id: property.id,
-        label: property.name,
-        icon: <PropertyIcon property={property} />,
-        isChecked: property.id === sort?.propertyId,
-        onSelect: () => setSort(property.id, sort?.direction),
-      })),
-    },
-    {
-      id: "direction",
-      items: sort
-        ? (["asc", "desc"] as const).map((direction) => ({
-            type: "check" as const,
-            id: direction,
-            label: direction === "asc" ? "Ascending" : "Descending",
-            icon:
-              direction === "asc" ? (
-                <IconPlaceholder
-                  lucide="ArrowUpIcon"
-                  tabler="IconArrowUp"
-                  hugeicons="ArrowUpIcon"
-                  phosphor="ArrowUpIcon"
-                  remixicon="RiArrowUpLine"
-                />
-              ) : (
-                <IconPlaceholder
-                  lucide="ArrowDownIcon"
-                  tabler="IconArrowDown"
-                  hugeicons="ArrowDown02Icon"
-                  phosphor="ArrowDownIcon"
-                  remixicon="RiArrowDownLine"
-                />
-              ),
-            isChecked: sort.direction === direction,
-            onSelect: () => setSort(sort.propertyId, direction),
-          }))
+      id: "then",
+      items: first
+        ? [
+            ...others.map((sort, at): ControlMenuItem => {
+              const index = at + 1
+              return {
+                type: "submenu",
+                id: `then-${sort.propertyId}`,
+                label: labels.thenByProperty(getName(sort) ?? sort.propertyId),
+                icon: <SortDirectionIcon direction={sort.direction} />,
+                groups: [
+                  { id: "property", items: getProperties(index) },
+                  { id: "direction", items: getDirections(index) },
+                  {
+                    id: "remove",
+                    items: [
+                      {
+                        id: "remove",
+                        label: labels.removeSort,
+                        icon: (
+                          <IconPlaceholder
+                            lucide="XIcon"
+                            tabler="IconX"
+                            hugeicons="Cancel01Icon"
+                            phosphor="XIcon"
+                            remixicon="RiCloseLine"
+                          />
+                        ),
+                        onSelect: () =>
+                          setSorts(sorts.filter((entry) => entry !== sort)),
+                      },
+                    ],
+                  },
+                ],
+              }
+            }),
+            ...(addable.length > 0
+              ? [
+                  {
+                    type: "submenu" as const,
+                    id: "then-by",
+                    label: labels.thenBy,
+                    icon: (
+                      <IconPlaceholder
+                        lucide="PlusIcon"
+                        tabler="IconPlus"
+                        hugeicons="PlusSignIcon"
+                        phosphor="PlusIcon"
+                        remixicon="RiAddLine"
+                      />
+                    ),
+                    groups: [{ id: "then-by", items: addable }],
+                  },
+                ]
+              : []),
+          ]
         : [],
     },
   ]
+  const names = sorts.flatMap((sort) => getName(sort) ?? [])
   return (
     <ControlMenu
-      label={sorted ? `Sort cards by ${sorted.name}` : "Sort cards"}
+      label={
+        names.length ? labels.sortCardsBy(names.join(", ")) : labels.sortCards
+      }
       variant="ghost"
       size="sm"
       align="end"
@@ -714,9 +820,33 @@ function KanbanSort<Item>({ board }: KanbanPartProps<Item>) {
         remixicon="RiArrowUpDownLine"
       />
       <span className="@max-5xl/kanban-toolbar:sr-only">
-        {sorted?.name ?? "Sort"}
+        {(first && getName(first)) ?? labels.sort}
       </span>
     </ControlMenu>
+  )
+}
+
+function SortDirectionIcon({
+  direction,
+}: {
+  direction: PropertySort["direction"]
+}) {
+  return direction === "asc" ? (
+    <IconPlaceholder
+      lucide="ArrowUpIcon"
+      tabler="IconArrowUp"
+      hugeicons="ArrowUpIcon"
+      phosphor="ArrowUpIcon"
+      remixicon="RiArrowUpLine"
+    />
+  ) : (
+    <IconPlaceholder
+      lucide="ArrowDownIcon"
+      tabler="IconArrowDown"
+      hugeicons="ArrowDown02Icon"
+      phosphor="ArrowDownIcon"
+      remixicon="RiArrowDownLine"
+    />
   )
 }
 
@@ -747,18 +877,21 @@ function KanbanOption({
   )
 }
 
-function KanbanViewOptions<Item>({ board }: KanbanPartProps<Item>) {
+function KanbanViewOptions<Item>({ board: ownBoard }: KanbanPartProps<Item>) {
+  const board = useKanbanPart("KanbanViewOptions", ownBoard)
+  const { labels } = board
   const [open, setOpen] = React.useState(false)
   const { view } = board
   const fields = board.properties.filter(
     (property) => board.isOnCard(property) !== undefined
   )
   const hidden = view.hiddenColumns ?? []
-  const toggle = (list: readonly string[], id: string, isOn: boolean) =>
-    isOn ? [...list, id] : list.filter((entry) => entry !== id)
+  const columns = board.columns.filter((column) =>
+    board.getCommand("hide-column", { column })
+  )
   return (
     <KanbanPanel
-      label="View options"
+      label={labels.viewOptions}
       align="end"
       className="cn-kanban-control"
       layout="view"
@@ -773,7 +906,7 @@ function KanbanViewOptions<Item>({ board }: KanbanPartProps<Item>) {
             phosphor="SlidersHorizontalIcon"
             remixicon="RiEqualizerLine"
           />
-          <span className="@max-5xl/kanban-toolbar:sr-only">View</span>
+          <span className="@max-5xl/kanban-toolbar:sr-only">{labels.view}</span>
         </>
       }
     >
@@ -783,14 +916,14 @@ function KanbanViewOptions<Item>({ board }: KanbanPartProps<Item>) {
       >
         <div className="cn-kanban-view-group flex flex-col">
           <KanbanOption
-            label="Color columns"
+            label={labels.colorColumns}
             checked={view.colorColumns ?? false}
             onCheckedChange={(colorColumns) =>
               board.setView({ ...view, colorColumns })
             }
           />
           <KanbanOption
-            label="Hide empty columns"
+            label={labels.hideEmptyColumns}
             checked={view.hideEmpty ?? false}
             onCheckedChange={(hideEmpty) =>
               board.setView({ ...view, hideEmpty })
@@ -800,7 +933,7 @@ function KanbanViewOptions<Item>({ board }: KanbanPartProps<Item>) {
         <KanbanCoverOptions board={board} />
         {fields.length > 0 && (
           <div className="cn-kanban-view-group flex flex-col">
-            <p className="cn-kanban-view-label">On cards</p>
+            <p className="cn-kanban-view-label">{labels.onCards}</p>
             {fields.map((property) => (
               <KanbanOption
                 key={property.id}
@@ -812,37 +945,40 @@ function KanbanViewOptions<Item>({ board }: KanbanPartProps<Item>) {
             ))}
           </div>
         )}
-        <div className="cn-kanban-view-group flex flex-col">
-          <p className="cn-kanban-view-label">Columns</p>
-          {board.columns.map((column) => (
-            <KanbanOption
-              key={column.id}
-              label={column.name}
-              icon={<PropertyMark mark={column} />}
-              checked={!hidden.includes(column.id)}
-              onCheckedChange={(isOn) =>
-                board.setView({
-                  ...view,
-                  hiddenColumns: toggle(hidden, column.id, !isOn),
-                })
-              }
-            />
-          ))}
-        </div>
+        {columns.length > 0 && (
+          <div className="cn-kanban-view-group flex flex-col">
+            <p className="cn-kanban-view-label">{labels.columns}</p>
+            {columns.map((column) => (
+              <KanbanOption
+                key={column.id}
+                label={column.name}
+                icon={<PropertyMark mark={column} />}
+                checked={!hidden.includes(column.id)}
+                onCheckedChange={(isOn) => {
+                  board.runCommand("hide-column", {
+                    column,
+                    value: !isOn,
+                    source: "button",
+                  })
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </KanbanPanel>
   )
 }
 
 /** Which pictures cover the cards, when there are any to choose from. */
-function KanbanCoverOptions<Item>({ board }: KanbanPartProps<Item>) {
-  const { view } = board
+function KanbanCoverOptions<Item>({ board }: KanbanOwnProps<Item>) {
+  const { labels, view } = board
   const sources = board.properties.filter(({ type }) => type === "files")
   if (!sources.length) return null
   const { cover } = board
   return (
     <div className="cn-kanban-view-group flex flex-col">
-      <p className="cn-kanban-view-label">Cover</p>
+      <p className="cn-kanban-view-label">{labels.cover}</p>
       <div
         data-slot="kanban-view-option"
         className="cn-kanban-view-option flex min-w-0 items-center"
@@ -854,9 +990,9 @@ function KanbanCoverOptions<Item>({ board }: KanbanPartProps<Item>) {
           phosphor="ImageIcon"
           remixicon="RiImageLine"
         />
-        <span className="min-w-0 flex-1 truncate">Picture</span>
+        <span className="min-w-0 flex-1 truncate">{labels.picture}</span>
         <ControlMenu
-          label={`Cover picture: ${cover?.name ?? "None"}`}
+          label={labels.coverPicture(cover?.name ?? labels.none)}
           size="sm"
           align="end"
           isRaised
@@ -868,7 +1004,7 @@ function KanbanCoverOptions<Item>({ board }: KanbanPartProps<Item>) {
                 {
                   type: "check",
                   id: "none",
-                  label: "None",
+                  label: labels.none,
                   isChecked: !cover,
                   onSelect: () => board.setCover(null),
                 },
@@ -887,7 +1023,7 @@ function KanbanCoverOptions<Item>({ board }: KanbanPartProps<Item>) {
             },
           ]}
         >
-          <span className="truncate">{cover?.name ?? "None"}</span>
+          <span className="truncate">{cover?.name ?? labels.none}</span>
           <IconPlaceholder
             lucide="ChevronDownIcon"
             tabler="IconChevronDown"
@@ -899,7 +1035,7 @@ function KanbanCoverOptions<Item>({ board }: KanbanPartProps<Item>) {
       </div>
       {cover && (
         <KanbanOption
-          label="Fit the whole picture"
+          label={labels.fitPicture}
           checked={view.coverFit === "fit"}
           onCheckedChange={(isFit) =>
             board.setView({ ...view, coverFit: isFit ? "fit" : "fill" })
@@ -910,213 +1046,16 @@ function KanbanCoverOptions<Item>({ board }: KanbanPartProps<Item>) {
   )
 }
 
-/** What can be done to the cards picked, while any are. */
-function KanbanSelectionBar<Item>({
-  board,
-  children,
-}: KanbanPartProps<Item> & { children?: React.ReactNode }) {
-  const ids = [...board.selectedIds].filter((id) => board.byId.has(id))
-  if (!ids.length) return null
-  const choices = getKanbanChoiceItems(board, ids)
-  return (
-    <div
-      role="toolbar"
-      aria-label="Selected cards"
-      data-slot="kanban-selection-bar"
-      className="cn-kanban-selection-bar cn-kanban-float flex max-w-full items-center"
-    >
-      <span role="status" className="cn-kanban-selection-count tabular-nums">
-        {ids.length} selected
-      </span>
-      <ControlMenu
-        label="Move selected cards"
-        variant="ghost"
-        size="sm"
-        groups={[{ id: "move", items: getKanbanMoveItems(board, ids) }]}
-      >
-        <IconPlaceholder
-          lucide="ArrowRightIcon"
-          tabler="IconArrowForward"
-          hugeicons="ArrowRightIcon"
-          phosphor="ShareFatIcon"
-          remixicon="RiShareForwardLine"
-        />
-        Move
-      </ControlMenu>
-      {choices.length > 0 && (
-        <ControlMenu
-          label="Edit selected cards"
-          variant="ghost"
-          size="sm"
-          groups={[{ id: "edit", items: choices }]}
-        >
-          <IconPlaceholder
-            lucide="SquarePenIcon"
-            tabler="IconEdit"
-            hugeicons="PencilEdit02Icon"
-            phosphor="NotePencilIcon"
-            remixicon="RiEditBoxLine"
-          />
-          Edit
-        </ControlMenu>
-      )}
-      {children}
-      {ids.every(board.canDelete) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="cn-kanban-selection-delete"
-          onClick={() => board.remove(ids)}
-        >
-          <IconPlaceholder
-            lucide="Trash2Icon"
-            tabler="IconTrash"
-            hugeicons="Delete02Icon"
-            phosphor="TrashIcon"
-            remixicon="RiDeleteBinLine"
-          />
-          Delete
-        </Button>
-      )}
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-label="Clear selection"
-        onClick={board.clearSelection}
-      >
-        <IconPlaceholder
-          lucide="XIcon"
-          tabler="IconX"
-          hugeicons="Cancel01Icon"
-          phosphor="XIcon"
-          remixicon="RiCloseLine"
-        />
-      </Button>
-    </div>
-  )
-}
-
-/** One line at the foot of the board: what went wrong, or what can be undone. */
-function KanbanNotices<Item>({ board }: KanbanPartProps<Item>) {
-  const { moveError, notice, failure, dismissMoveError, dismissNotice } = board
-  React.useEffect(() => {
-    if (!moveError && !notice) return
-    const timer = setTimeout(() => {
-      if (moveError) dismissMoveError()
-      else dismissNotice()
-    }, 6000)
-    return () => clearTimeout(timer)
-  }, [moveError, notice, dismissMoveError, dismissNotice])
-
-  if (failure)
-    return (
-      <div
-        data-slot="kanban-error"
-        data-tone="error"
-        className="cn-kanban-notice cn-kanban-float flex max-w-full items-center"
-      >
-        <IconPlaceholder
-          lucide="CircleAlertIcon"
-          tabler="IconExclamationCircle"
-          hugeicons="AlertCircleIcon"
-          phosphor="WarningCircleIcon"
-          remixicon="RiErrorWarningLine"
-        />
-        <p role="alert" className="min-w-0 flex-1">
-          {failure.message}
-        </p>
-        <Button variant="outline" size="sm" onClick={board.retryChange}>
-          Retry
-        </Button>
-        <Button variant="ghost" size="sm" onClick={board.dismissFailure}>
-          Dismiss
-        </Button>
-      </div>
-    )
-  if (moveError)
-    return (
-      <div
-        data-slot="kanban-move-error"
-        data-tone="warning"
-        className="cn-kanban-notice cn-kanban-float flex max-w-full items-center"
-      >
-        <IconPlaceholder
-          lucide="TriangleAlertIcon"
-          tabler="IconAlertTriangle"
-          hugeicons="Alert02Icon"
-          phosphor="WarningIcon"
-          remixicon="RiErrorWarningLine"
-        />
-        <p role="status" className="min-w-0 flex-1">
-          {moveError}
-        </p>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Dismiss"
-          onClick={dismissMoveError}
-        >
-          <IconPlaceholder
-            lucide="XIcon"
-            tabler="IconX"
-            hugeicons="Cancel01Icon"
-            phosphor="XIcon"
-            remixicon="RiCloseLine"
-          />
-        </Button>
-      </div>
-    )
-  if (!notice) return null
-  return (
-    <div
-      data-slot="kanban-notice"
-      className="cn-kanban-notice cn-kanban-float flex max-w-full items-center"
-    >
-      <p className="min-w-0 flex-1">{notice.message}</p>
-      {notice.canUndo && board.undo && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            void board.undo?.()
-            dismissNotice()
-          }}
-        >
-          <IconPlaceholder
-            lucide="Undo2Icon"
-            tabler="IconArrowBackUp"
-            hugeicons="Undo02Icon"
-            phosphor="ArrowUUpLeftIcon"
-            remixicon="RiArrowGoBackLine"
-          />
-          Undo
-        </Button>
-      )}
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-label="Dismiss"
-        onClick={dismissNotice}
-      >
-        <IconPlaceholder
-          lucide="XIcon"
-          tabler="IconX"
-          hugeicons="Cancel01Icon"
-          phosphor="XIcon"
-          remixicon="RiCloseLine"
-        />
-      </Button>
-    </div>
-  )
-}
-
 export {
   KanbanFilter,
   KanbanGroup,
-  KanbanNotices,
   KanbanSearch,
-  KanbanSelectionBar,
   KanbanSort,
   KanbanToolbar,
   KanbanViewOptions,
 }
+// They were in this file before they got their own.
+export {
+  KanbanNotices,
+  KanbanSelectionBar,
+} from "@/registry/bases/__base__/ui/kanban-messages"

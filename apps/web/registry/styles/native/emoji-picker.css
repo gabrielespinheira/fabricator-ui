@@ -1,0 +1,38 @@
+/* MARK: emoji-picker */
+/* It fills the sheet it opens in. On a page it's a card, and needs a height. */
+.cn-emoji-picker {
+  @apply data-[card=true]:corner-curve gap-(--density-8) data-[card=true]:overflow-hidden data-[card=true]:rounded-(--radius-surface) data-[card=true]:bg-surface-3 data-[card=true]:pt-(--density-12);
+}
+.cn-emoji-picker-search {
+  @apply px-(--density-16);
+}
+/* Ten groups in one row: each takes its share of the width. */
+.cn-emoji-picker-groups {
+  @apply px-(--density-12);
+}
+.cn-emoji-picker-group {
+  @apply rounded-(--radius-control);
+}
+.cn-emoji-picker-content {
+  @apply mx-(--density-12) flex-1;
+}
+/* A group's name stays at the top while its emoji pass under it. */
+.cn-emoji-picker-label {
+  @apply bg-surface-3 px-(--density-4);
+}
+.cn-emoji-picker-emoji {
+  @apply corner-curve rounded-(--radius-nested) active:bg-hover;
+}
+/* The system's emoji sit low in their line: the line is as tall as they are. */
+.cn-emoji-picker-glyph {
+  @apply text-[28px] leading-[34px];
+}
+.cn-emoji-picker-empty {
+  @apply p-(--density-24);
+}
+.cn-emoji-picker-footer {
+  @apply border-t border-border/60 px-(--density-16) py-(--density-8);
+}
+.cn-emoji-picker-tone {
+  @apply rounded-(--radius-control);
+}

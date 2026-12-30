@@ -5,15 +5,19 @@
 // Pure, with no React: the controllers run it, and React web and React
 // Native read the same thread.
 
+import type { BotFaceColor, BotFaceEyes, BotFaceShape } from "./bot-face-model"
 import {
   applyChainEvent,
+  type ChainAnswer,
   type ChainPlanStep,
   type ChainRun,
   type ChainStep,
   type ChainToolStep,
   type ChainUsage,
   createChainRun,
+  findStep,
   flattenSteps,
+  getChainAnswerOutput,
   getLatestPlan,
   isChainRequest,
   isChainRunLive,
@@ -30,13 +34,18 @@ type ThreadAttachment = {
   size?: number
   mediaType?: string
   url?: string
+  /** What was picked, for the app to upload. A stored thread loses it. */
+  file?: Blob
 }
 
 /** What the person sends: the composer's text, files and anything else. */
 type ThreadInput = {
   text: string
   attachments?: readonly ThreadAttachment[]
-  /** The app's own fields: mentions, the model chosen, a page's context. */
+  /**
+   * The app's own fields: the model chosen, a page's context. Thread adds
+   * `mentions`, the ones picked into the text.
+   */
   data?: Readonly<Record<string, unknown>>
 }
 
@@ -47,6 +56,18 @@ type ThreadAuthor = {
   avatar?: string
   /** A Bot Face colour. */
   color?: string
+  /** A Bot Face as its picture, instead of `avatar`. It holds still. */
+  face?: { shape?: BotFaceShape; color?: BotFaceColor; eyes?: BotFaceEyes }
+}
+
+/** What wrote a reply. */
+type ThreadReplyMeta = {
+  /** Shown beside the reply's actions: "Claude Opus 5.6". */
+  model?: string
+  provider?: string
+  /** How hard it thought: "high". */
+  effort?: string
+  costUsd?: number
 }
 
 type ThreadError = { message: string; code?: string }
@@ -73,12 +94,17 @@ type ThreadAssistantNode = ThreadNodeBase & {
   run: ChainRun
   author?: ThreadAuthor
   feedback?: MessageFeedback
+  meta?: ThreadReplyMeta
 }
 
 /** A line between turns: "Scout joined", "Compacted the conversation". */
 type ThreadSystemNode = ThreadNodeBase & {
   role: "system"
   text: string
+  /** Which of Thread's `notices` draws it. Its text shows without one. */
+  kind?: string
+  /** What that notice reads. */
+  data?: unknown
 }
 
 type ThreadNode = ThreadUserNode | ThreadAssistantNode | ThreadSystemNode
@@ -114,6 +140,8 @@ type ThreadState = {
   queue: readonly ThreadQueuedMessage[]
   /** Text handed back to the composer: queued messages after an edit or retry. */
   draft?: string
+  /** The same draft with its files and data. */
+  draftInput?: ThreadInput
   history?: ThreadHistory
   connection: ThreadConnection
   /** When a thread-wide rate limit lifts. */
@@ -133,10 +161,22 @@ type ThreadResponse =
       type: "approval"
       approved: boolean
       always?: boolean
+      /** With `always`, where: the id of the scope picked. */
+      scope?: string
       /** Why, for the model: "Read only for now." */
       reason?: string
     }
   | { type: "answer"; value: unknown }
+  /** Several questions, or one that takes several answers, in their order. */
+  | {
+      type: "answers"
+      answers: readonly ChainAnswer[]
+      /** The person moved on without answering. */
+      skipped?: boolean
+    }
+
+/** What Edit does: `branch` keeps the old version, `rewind` drops it and all after it. */
+type ThreadEditMode = "branch" | "rewind"
 
 type ThreadAction =
   | {
@@ -156,6 +196,8 @@ type ThreadAction =
       replyId: string
       author?: ThreadAuthor
     }
+  /** A queued message joins the reply that runs, as a line of its work. */
+  | { type: "queue-steer"; id: string }
   | { type: "draft-taken" }
   | {
       type: "run-update"
@@ -172,7 +214,13 @@ type ThreadAction =
   | { type: "run-error"; replyId: string; error: ThreadError }
   | { type: "stop" }
   | { type: "continue"; replyId: string }
-  | { type: "retry"; messageId: string; replyId: string; author?: ThreadAuthor }
+  | {
+      type: "retry"
+      messageId: string
+      replyId: string
+      author?: ThreadAuthor
+      mode?: ThreadEditMode
+    }
   | {
       type: "edit"
       messageId: string
@@ -180,6 +228,7 @@ type ThreadAction =
       userId: string
       replyId: string
       author?: ThreadAuthor
+      mode?: ThreadEditMode
     }
   | { type: "select-branch"; messageId: string; index: number }
   | {
@@ -197,7 +246,14 @@ type ThreadAction =
   | { type: "history"; history: Partial<ThreadHistory> }
   | { type: "connection"; connection: ThreadConnection; retryAt?: number }
   | { type: "feedback"; replyId: string; value: MessageFeedback }
-  | { type: "system"; id: string; text: string }
+  | { type: "meta"; replyId: string; meta: ThreadReplyMeta }
+  | {
+      type: "system"
+      id: string
+      text: string
+      kind?: string
+      data?: unknown
+    }
 
 /**
  * What Thread renders and calls. `send` is the only required action: a
@@ -212,13 +268,29 @@ type ThreadController = {
   queue?: readonly ThreadQueuedMessage[]
   /** Text handed back to the composer after an edit or retry. */
   draft?: string
+  /** The same draft with its files and data. */
+  draftInput?: ThreadInput
   history?: ThreadHistory
   connection?: ThreadConnection
   /** When a thread-wide rate limit lifts. */
   retryAt?: number
-  send: (input: ThreadInput) => void
+  /**
+   * Sends a message. A promise settles once it was accepted, not answered:
+   * with Chat Input's `clearOn="accept"` the draft waits for it, and stays
+   * if it rejects.
+   */
+  send: (input: ThreadInput) => void | Promise<unknown>
   stop?: () => void
   retry?: (messageId: string) => void
+  /** Which messages `retry` is offered on. All by default. */
+  canRetry?: (message: ThreadMessage) => boolean
+  /** Which of the person's messages `edit` is offered on. All by default. */
+  canEdit?: (message: ThreadMessage) => boolean
+  /**
+   * What `edit` does to the messages after it. With `rewind` it asks first,
+   * and there are no versions to page through.
+   */
+  editMode?: ThreadEditMode
   edit?: (messageId: string, input: ThreadInput) => void
   selectBranch?: (messageId: string, index: number) => void
   continue?: (messageId: string) => void
@@ -231,6 +303,8 @@ type ThreadController = {
   resume?: () => void
   removeQueued?: (id: string) => void
   sendQueuedNow?: (id: string) => void
+  /** Adds a queued message to the reply that runs, without stopping it. */
+  steerQueued?: (id: string) => void
   /** Takes the last queued message back into the composer (↑ in an empty field). */
   recallQueued?: () => void
   /** The composer took the draft. */
@@ -239,13 +313,6 @@ type ThreadController = {
 }
 
 const ROOT = ""
-
-const EMPTY_TREE: ThreadTree = {
-  nodes: {},
-  children: {},
-  headId: null,
-  lastViewed: {},
-}
 
 function childrenOf(tree: ThreadTree, id: string | null) {
   return tree.children[id ?? ROOT] ?? []
@@ -285,6 +352,32 @@ function removeNode(tree: ThreadTree, id: string): ThreadTree {
   }
 }
 
+/** Drops a message and everything after it, on every branch. */
+function removeBranch(tree: ThreadTree, id: string): ThreadTree {
+  const node = tree.nodes[id]
+  if (!node) return tree
+  const gone = new Set<string>()
+  const pending = [id]
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    gone.add(next)
+    pending.push(...childrenOf(tree, next))
+  }
+  const keep = <Value>(record: Readonly<Record<string, Value>>) =>
+    Object.fromEntries(Object.entries(record).filter(([key]) => !gone.has(key)))
+  const key = node.parentId ?? ROOT
+  const lastViewed = keep(tree.lastViewed)
+  if (lastViewed[key] === id) delete lastViewed[key]
+  return {
+    nodes: keep(tree.nodes),
+    children: {
+      ...keep(tree.children),
+      [key]: childrenOf(tree, node.parentId).filter((child) => child !== id),
+    },
+    lastViewed,
+    headId: tree.headId && gone.has(tree.headId) ? node.parentId : tree.headId,
+  }
+}
+
 function updateNode<Node extends ThreadNode>(
   tree: ThreadTree,
   id: string,
@@ -295,12 +388,25 @@ function updateNode<Node extends ThreadNode>(
   return { ...tree, nodes: { ...tree.nodes, [id]: update(node) } }
 }
 
-/** A linear tree from stored messages, oldest first. */
-function createThreadTree(messages: readonly ThreadMessageInit[] = []) {
-  return messages.reduce<ThreadTree>(
-    (tree, message) => addNode(tree, { ...message, parentId: tree.headId }),
-    EMPTY_TREE
-  )
+/**
+ * A linear tree from stored messages, oldest first. Filled in place: adding
+ * them one by one would copy the tree for each.
+ */
+function createThreadTree(
+  messages: readonly ThreadMessageInit[] = []
+): ThreadTree {
+  const nodes: Record<string, ThreadNode> = {}
+  const children: Record<string, string[]> = {}
+  const lastViewed: Record<string, string> = {}
+  let headId: string | null = null
+  for (const message of messages) {
+    const key = headId ?? ROOT
+    nodes[message.id] = { ...message, parentId: headId }
+    ;(children[key] ??= []).push(message.id)
+    lastViewed[key] = message.id
+    headId = message.id
+  }
+  return { nodes, children, lastViewed, headId }
 }
 
 function createThreadState({
@@ -390,13 +496,51 @@ function stopRunning(state: ThreadState, now: number): ThreadState {
   }
 }
 
-/** Queued texts go back to the draft, so nothing typed is lost (decision 8). */
+const asList = (value: unknown): readonly unknown[] =>
+  Array.isArray(value) ? value : []
+
+/** Several messages as one draft: their words in order, and every file. */
+function joinThreadInputs(inputs: readonly ThreadInput[]): ThreadInput {
+  const attachments = inputs.flatMap((input) => input.attachments ?? [])
+  const mentions = inputs.flatMap((input) => asList(input.data?.mentions))
+  const data = Object.assign(
+    {},
+    ...inputs.map((input) => input.data),
+    mentions.length > 0 ? { mentions } : undefined
+  ) as Record<string, unknown>
+  return {
+    text: inputs
+      .map((input) => input.text)
+      .filter((text) => text.trim())
+      .join("\n\n"),
+    ...(attachments.length > 0 ? { attachments } : {}),
+    ...(Object.keys(data).length > 0 ? { data } : {}),
+  }
+}
+
+/** The draft waiting for the composer, whole. */
+function getDraftInput({
+  draft,
+  draftInput,
+}: Pick<ThreadState, "draft" | "draftInput">): ThreadInput | undefined {
+  return draftInput ?? (draft === undefined ? undefined : { text: draft })
+}
+
+/** A draft in both its forms: the words alone, and the whole message. */
+function toDraft(input: ThreadInput) {
+  return { draft: input.text, draftInput: input }
+}
+
+/** Queued messages go back to the draft, so nothing typed is lost (decision 8). */
 function returnQueue(state: ThreadState): ThreadState {
   if (state.queue.length === 0) return state
-  const draft = [state.draft, ...state.queue.map((queued) => queued.input.text)]
-    .filter((text) => text && text.trim())
-    .join("\n\n")
-  return { ...state, queue: [], draft }
+  const draft = getDraftInput(state)
+  const queued = state.queue.map((entry) => entry.input)
+  return {
+    ...state,
+    queue: [],
+    ...toDraft(joinThreadInputs(draft ? [draft, ...queued] : queued)),
+  }
 }
 
 function createReply(
@@ -515,7 +659,14 @@ function respond(
         type: "step-update",
         id: stepId,
         patch: {
-          output: response.value,
+          output:
+            response.type === "answers"
+              ? getChainAnswerOutput(
+                  findStep(run.steps, stepId),
+                  response.answers,
+                  response.skipped
+                )
+              : response.value,
           awaiting: false,
         } as Partial<ChainStep>,
       },
@@ -561,8 +712,36 @@ function reduceThread(
       return {
         ...state,
         queue: state.queue.slice(0, -1),
-        draft: last.input.text,
+        ...toDraft(last.input),
       }
+    }
+    case "queue-steer": {
+      const queued = state.queue.find((entry) => entry.id === action.id)
+      const running = getRunningReply(state)
+      if (!queued || !running) return state
+      return updateRun(
+        {
+          ...state,
+          queue: state.queue.filter((entry) => entry.id !== action.id),
+        },
+        running.id,
+        (run) =>
+          applyChainEvent(
+            run,
+            {
+              type: "step-start",
+              step: {
+                id: `steer-${queued.id}`,
+                type: "notice",
+                severity: "info",
+                code: "steer",
+                message: `You added “${queued.input.text}”`,
+                status: "success",
+              },
+            },
+            now
+          )
+      )
     }
     case "queue-send-now": {
       const queued = state.queue.find((entry) => entry.id === action.id)
@@ -588,7 +767,7 @@ function reduceThread(
     }
     case "draft-taken": {
       if (state.draft === undefined) return state
-      const { draft: _draft, ...rest } = state
+      const { draft: _draft, draftInput: _input, ...rest } = state
       return rest
     }
     case "run-update":
@@ -644,9 +823,12 @@ function reduceThread(
       }
       if (!target.parentId) return state
       const current = next.tree.nodes[target.id] as ThreadAssistantNode
-      let tree = isEmptyFailure(current)
-        ? removeNode(next.tree, target.id)
-        : next.tree
+      let tree =
+        action.mode === "rewind"
+          ? removeBranch(next.tree, target.id)
+          : isEmptyFailure(current)
+            ? removeNode(next.tree, target.id)
+            : next.tree
       tree = addNode(
         tree,
         createReply(
@@ -662,7 +844,11 @@ function reduceThread(
     case "edit": {
       const target = state.tree.nodes[action.messageId]
       if (target?.role !== "user") return state
-      const next = returnQueue(stopRunning(state, now))
+      const returned = returnQueue(stopRunning(state, now))
+      const next =
+        action.mode === "rewind"
+          ? { ...returned, tree: removeBranch(returned.tree, target.id) }
+          : returned
       return sendMessage(next, { ...action, parentId: target.parentId }, now)
     }
     case "select-branch": {
@@ -775,6 +961,16 @@ function reduceThread(
         }),
       }
     }
+    case "meta":
+      if (state.tree.nodes[action.replyId]?.role !== "assistant") return state
+      return {
+        ...state,
+        tree: updateNode<ThreadAssistantNode>(
+          state.tree,
+          action.replyId,
+          (node) => ({ ...node, meta: { ...node.meta, ...action.meta } })
+        ),
+      }
     case "system":
       return {
         ...state,
@@ -783,6 +979,8 @@ function reduceThread(
           parentId: state.tree.headId,
           role: "system",
           text: action.text,
+          ...(action.kind ? { kind: action.kind } : {}),
+          ...(action.data !== undefined ? { data: action.data } : {}),
           createdAt: now,
         }),
       }
@@ -905,6 +1103,8 @@ function getThreadUsage(messages: readonly ThreadMessage[]) {
 type ThreadActivity = {
   /** The reply is on its way, or waits for an answer. */
   isLive: boolean
+  /** How the last reply ended; nothing while it runs, or without one. */
+  outcome?: "done" | "failed" | "stopped"
   /** The task under way, or how the plan stands. */
   label?: string
   /** The plan with its tasks, for the list the line opens. */
@@ -920,15 +1120,23 @@ function getThreadActivity(messages: readonly ThreadMessage[]): ThreadActivity {
   }
   const { run } = head
   const isLive = isChainRunLive(run.status)
+  const outcome = isLive
+    ? undefined
+    : run.status === "error"
+      ? "failed"
+      : run.status === "cancelled"
+        ? "stopped"
+        : "done"
   const plan = getLatestPlan(run.steps)
   const entries = plan?.entries
-  if (!entries?.length) return { isLive, completed: 0, total: 0 }
+  if (!entries?.length) return { isLive, outcome, completed: 0, total: 0 }
   const { completed, total, isDone } = getTodoProgress(entries)
   const next = entries.find(
     (entry) => entry.status === "in_progress" || entry.status === "pending"
   )
   return {
     isLive,
+    outcome,
     plan,
     completed,
     total,
@@ -961,6 +1169,72 @@ function getThreadMessageText(message: ThreadNode) {
   return splitChainTurn(message.run).answer
 }
 
+/** Whether Try again or Retry shows on a message. */
+function canRetryMessage(
+  { retry, canRetry }: Pick<ThreadController, "retry" | "canRetry">,
+  message: ThreadMessage
+) {
+  return retry !== undefined && (canRetry?.(message) ?? true)
+}
+
+/** Whether Edit shows on a message. */
+function canEditMessage(
+  { edit, canEdit }: Pick<ThreadController, "edit" | "canEdit">,
+  message: ThreadMessage
+) {
+  return edit !== undefined && (canEdit?.(message) ?? true)
+}
+
+const DAY = 86_400_000
+
+const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0)
+
+/** The day a message was written, for the label over its first message. */
+function getThreadDay(createdAt: number, now: number, locale?: string) {
+  const start = startOfDay(createdAt)
+  // Rounded, since a day the clocks change isn't 24 hours.
+  const ago = Math.round((startOfDay(now) - start) / DAY)
+  const isThisYear =
+    new Date(createdAt).getFullYear() === new Date(now).getFullYear()
+  return {
+    key: String(start),
+    label:
+      ago === 0
+        ? "Today"
+        : ago === 1
+          ? "Yesterday"
+          : new Intl.DateTimeFormat(locale, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              ...(isThisYear ? {} : { year: "numeric" }),
+            }).format(createdAt),
+  }
+}
+
+/**
+ * Messages under the day they were written, in order. One without a time
+ * stays with the day before it.
+ */
+function groupThreadDays(
+  messages: readonly ThreadMessage[],
+  now: number,
+  locale?: string
+) {
+  const days: { key: string; label?: string; messages: ThreadMessage[] }[] = []
+  for (const message of messages) {
+    const day =
+      message.createdAt === undefined
+        ? undefined
+        : getThreadDay(message.createdAt, now, locale)
+    const last = days.at(-1)
+    if (last && (!day || last.key === day.key)) last.messages.push(message)
+    else
+      days.push({ key: day?.key ?? "", label: day?.label, messages: [message] })
+  }
+  return days
+}
+
 const MAX_REQUEST_PARAMETERS = 4
 
 /** An argument's name in words: `party_size` and `partySize` are "Party size". */
@@ -990,17 +1264,23 @@ function getThreadRequestParameters({ input }: Pick<ChainToolStep, "input">) {
 }
 
 export {
+  canEditMessage,
+  canRetryMessage,
   createThreadState,
   createThreadTree,
+  getDraftInput,
   getReplySources,
   getThreadActivity,
+  getThreadDay,
   getThreadMessageText,
   getThreadPath,
   getThreadPresence,
   getThreadRequestParameters,
   getThreadStatus,
   getThreadUsage,
+  groupThreadDays,
   isThreadBusy,
+  joinThreadInputs,
   reduceThread,
   type ThreadAction,
   type ThreadActivity,
@@ -1009,6 +1289,7 @@ export {
   type ThreadAuthor,
   type ThreadConnection,
   type ThreadController,
+  type ThreadEditMode,
   type ThreadError,
   type ThreadHistory,
   type ThreadInput,
@@ -1017,6 +1298,7 @@ export {
   type ThreadNode,
   type ThreadPresenceState,
   type ThreadQueuedMessage,
+  type ThreadReplyMeta,
   type ThreadResponse,
   type ThreadState,
   type ThreadStatus,

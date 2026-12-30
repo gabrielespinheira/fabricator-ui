@@ -1,14 +1,14 @@
 ---
 title: Code Editor
-description: An editor for code, on the browser's own text area.
+description: An editor for code with VS Code's keys, diffs, merge conflicts, problems, and changes from an agent to keep or undo.
 component: true
 ---
 
 <ComponentPreview name="code-editor-demo" previewClassName="h-auto" />
 
-Code Editor puts [Syntax Highlight](/docs/components/syntax-highlight)'s colours under a plain `<textarea>`. The browser keeps the caret, the selection, undo, input methods and screen readers; the component adds what code needs: indenting, comments, find, line numbers, marks on changed lines and a minimap. It has no dependencies of its own.
+Code Editor has the keys, folding, carets, find and command menu people know from VS Code, in your theme's type, colours and controls. Its engine is [CodeMirror 6](https://codemirror.net), which loads as an editor comes near the screen: until then, and on the server, the first lines show in the same place, without their colours.
 
-Use it for the files, configs, queries and snippets in your app. For formatted writing, use the [Rich Text Editor](/docs/components/editor). It has no multiple cursors, folding or language server; a full IDE needs CodeMirror or Monaco.
+Use it for files, configs, queries and snippets. To only show code, use [Syntax Highlight](/docs/components/syntax-highlight); for a change nobody edits, [File Diff](/docs/components/file-diff); for formatted writing, the [Rich Text Editor](/docs/components/editor).
 
 ## Installation
 
@@ -30,20 +30,55 @@ npx fabcli@latest add code-editor
 
 <Steps className="mb-0 pt-2">
 
-<Step>
-  Add the [Button](/docs/components/button), [Toggle](/docs/components/toggle)
-  and [Syntax Highlight](/docs/components/syntax-highlight) components.
-</Step>
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @codemirror/autocomplete @codemirror/commands @codemirror/lang-javascript @codemirror/lang-markdown @codemirror/language @codemirror/language-data @codemirror/lint @codemirror/merge @codemirror/search @codemirror/state @codemirror/view @lezer/common @lezer/highlight
+```
 
 <Step>
-  Copy `components/ui/code-editor.tsx` and `lib/code-editor-model.ts` into your
-  project.
+  Add the [Button](/docs/components/button),
+  [Combobox](/docs/components/combobox), [Command](/docs/components/command),
+  [File Diff](/docs/components/file-diff), [Kbd](/docs/components/kbd),
+  [Spinner](/docs/components/spinner), [Syntax
+  Highlight](/docs/components/syntax-highlight) and
+  [Toggle](/docs/components/toggle) components.
 </Step>
+
+<Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource
   src="styles/base-fabricator/ui/code-editor.tsx"
   title="components/ui/code-editor.tsx"
 />
+
+<ComponentSource
+  src="styles/base-fabricator/lib/code-document.ts"
+  title="lib/code-document.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/code-editor-engine.ts"
+  title="lib/code-editor-engine.ts"
+/>
+
+<Step>
+  Copy the rest of the files the same way: `ui/code-editor-agent.tsx`,
+  `ui/code-editor-commands.tsx`, `ui/code-editor-context.tsx`,
+  `ui/code-editor-diff.tsx`, `ui/code-editor-find.tsx`,
+  `ui/code-editor-language.tsx`, `ui/code-editor-language-menu.tsx`,
+  `ui/code-editor-marks.tsx`, `ui/code-editor-minimap.tsx`,
+  `ui/code-editor-problems.tsx`, `ui/code-editor-surface.tsx`,
+  `hooks/use-code-editor-root.ts` and, in `lib/`, `code-editor-authors.ts`,
+  `code-editor-chunks.ts`, `code-editor-conflicts.ts`,
+  `code-editor-decorations.ts`, `code-editor-diagnostics.ts`,
+  `code-editor-display.ts`, `code-editor-drawn.ts`, `code-editor-highlight.ts`,
+  `code-editor-keymap.ts`, `code-editor-languages.ts`, `code-editor-merge.ts`,
+  `code-editor-model.ts`, `code-editor-overview.ts`, `code-editor-proposals.ts`,
+  `code-editor-search.ts`, `code-editor-selection.ts`, `code-editor-store.ts`,
+  `code-editor-suggestions.ts`, `code-editor-theme.ts`, `code-editor-tokens.ts`
+  and `code-editor-types.ts`.
+</Step>
 
 <Step>Update the import paths to match your project setup.</Step>
 
@@ -58,9 +93,9 @@ npx fabcli@latest add code-editor
 ```tsx
 import {
   CodeEditor,
+  CodeEditorCommands,
   CodeEditorContent,
   CodeEditorFind,
-  CodeEditorMinimap,
   CodeEditorStatus,
 } from "@/components/ui/code-editor"
 ```
@@ -78,7 +113,7 @@ const [code, setCode] = React.useState(file.content)
 >
   <CodeEditorContent aria-label={file.name}>
     <CodeEditorFind />
-    <CodeEditorMinimap />
+    <CodeEditorCommands />
   </CodeEditorContent>
   <CodeEditorStatus />
 </CodeEditor>
@@ -89,44 +124,350 @@ With no children it renders just the code. Give it a height, or it grows with th
 ## Composition
 
 ```text
-CodeEditor                the code, its language and the caret
-├── CodeEditorContent     line numbers, the coloured lines and the text area
-│   ├── CodeEditorFind    the bar ⌘F opens over the code
-│   └── CodeEditorMinimap the file in miniature, to scroll by
-└── CodeEditorStatus      line and column, indent and language
+CodeEditor                    the open file, its language and settings
+├── CodeEditorContent         line numbers and the code
+│   ├── CodeEditorFind        find, replace and go to line
+│   ├── CodeEditorMinimap     the file in miniature, to scroll by
+│   ├── CodeEditorCommands    every command by name, on F1
+│   ├── CodeEditorMark        a tint on lines, or on part of one
+│   ├── CodeEditorWidget      your own component between the lines
+│   ├── CodeEditorConflicts   the two sides of each merge conflict
+│   ├── CodeEditorProposal    a change to keep or undo
+│   ├── CodeEditorSuggestions what comes next, in grey
+│   └── CodeEditorAsk         a button under the selection
+├── CodeEditorDiff            in place of CodeEditorContent: against the saved file
+├── CodeEditorProblems        what a compiler or a linter found
+└── CodeEditorStatus          the row under the code, with anything of yours
+    └── CodeEditorLanguage    the language, and a menu to change it
 ```
 
+Every part is optional, and a key without its part stays the browser's: without `CodeEditorFind`, <Kbd>⌘F</Kbd> finds in the page. `useCodeEditor()` gives a part of your own the `document`, `caret`, `problems`, `languageLabel`, `setLanguage` and `isFocused`, and renders it again only when a field it reads changes.
+
 ## Examples
+
+### The row under the code
+
+`CodeEditorStatus` shows the language, and a press opens a menu to read the file in another. `items` adds the rest, in the order you give:
+
+```tsx
+<CodeEditorStatus
+  items={["problems", "caret", "indent", "lineEnding", "language"]}
+/>
+```
+
+What you put inside goes at the start: a save state, a branch, a count of your own.
+
+### Minimap
+
+The file in miniature, to scroll by, is a setting, and off until you turn it on. It takes 80px from the code, so leave it off on a phone.
+
+```tsx
+<CodeEditor settings={{ minimap: true }} filename="invoice.ts" />
+```
+
+To style it, or to show it above a width, put `CodeEditorMinimap` in `CodeEditorContent` instead: `<CodeEditorMinimap className="max-sm:hidden" />`.
 
 ### Saving
 
 `original` is the saved file. Lines that differ from it take a mark beside their number: green for added, blue for changed, red where lines went. `onSave` runs on ⌘S or Ctrl+S; what saving means is up to your app.
 
+The code comes back with the line endings it came with, `\n` or `\r\n`. A file that mixes them takes the one most of its lines have, at the first edit. Line endings alone never mark a line as changed.
+
 <ComponentPreview name="code-editor-save" />
+
+### Reviewing a change
+
+`CodeEditorDiff` shows the file against `original`, side by side or in one column, and you can still edit it. Each change has a button that puts the old lines back, and lines that didn't change fold away. Under 720px wide, two sides become one column.
+
+<ComponentPreview name="code-editor-diff" previewClassName="h-auto" />
+
+### Files in tabs
+
+A document from `createCodeDocument` holds a file's text and its undo outside React. Switch between documents and each keeps its own; give one to two editors and they stay in step. Documents live in `@/lib/code-document`, which brings the engine with it, so import it when a file opens.
+
+<ComponentPreview name="code-editor-tabs" previewClassName="h-auto" />
+
+```tsx
+const file = createCodeDocument({ text, filename: "invoice.ts" })
+
+file.isDirty // differs from the last save
+file.markSaved()
+file.replaceText(formatted) // only what differs, so carets and undo survive
+file.subscribe(() => saveDraft(file.text))
+```
+
+To put someone back where they were in a file, keep what `getViewState()` gives as they leave it. It's plain data.
+
+### Merge conflicts
+
+`CodeEditorConflicts` finds git's markers, tints the two sides, and puts buttons over each: Use main, Use longer-windows, Keep both. The dot on a button is the colour of the lines it keeps. The names are the markers' own unless `current` and `incoming` give others.
+
+<ComponentPreview name="code-editor-conflicts" previewClassName="h-auto" />
+
+### Problems
+
+`diagnostics` underlines what a compiler or a linter found, and says it under the pointer. `CodeEditorProblems` lists them, and `"problems"` in the status row's `items` counts them. Places move with the code as people type, until you give new ones.
+
+<ComponentPreview name="code-editor-problems" previewClassName="h-auto" />
+
+### Your own components on a line
+
+`CodeEditorMark` tints lines, and `CodeEditorWidget` puts anything between them: a review comment, a run button, a test's result. Both stay on their code as lines come and go above. A widget goes `above` or `below` its line, or at its `end`.
+
+<ComponentPreview name="code-editor-comment" previewClassName="h-auto" />
 
 ### Read only
 
-`readOnly` keeps the caret, selection and copying, and turns off editing.
+`readOnly` keeps the caret, selection, find and copying, and turns off editing.
 
 <ComponentPreview name="code-editor-read-only" />
 
+## Agents
+
+### Changes to keep or undo
+
+`CodeEditorProposal` draws another version of the file inside the open one. Nothing is in the text until it's kept, and what's kept is one undo step. While the text is still being written, pass what has arrived with `isStreaming`.
+
+<ComponentPreview name="code-editor-proposal" previewClassName="h-auto" />
+
+### Edits as they happen
+
+To let an agent write straight into the file, give its edits an `author`. Its caret and name show where it's working, its edits stay out of the person's undo, and `revert` takes them back whatever was typed around them since.
+
+```tsx
+const claude = { id: "claude", name: "Claude" }
+
+const edit = file.edit([{ from: { line: 12, column: 1 }, insert: patch }], {
+  author: claude,
+})
+
+edit.revert()
+```
+
+### Suggestions and questions
+
+`CodeEditorSuggestions` asks `suggest` for what comes next once typing pauses, and shows it in grey: Tab takes it, ⌘→ (Ctrl+→) takes a word, Escape sends it away. `CodeEditorAsk` puts a button under the selection, also on ⌘L, and hands over the code with its file and lines.
+
+```tsx
+<CodeEditorContent>
+  <CodeEditorSuggestions
+    suggest={({ before, after, language, signal }) =>
+      complete({ before, after, language }, { signal })
+    }
+  />
+  <CodeEditorAsk
+    label="Add to chat"
+    onAsk={({ text, filename, from, to }) =>
+      addReference({ text, filename, from: from.line, to: to.line })
+    }
+  />
+</CodeEditorContent>
+```
+
+## From your code
+
+`actionsRef` opens a file at a place, runs any command, and reads or puts back where someone was.
+
+```tsx
+const editor = React.useRef<CodeEditorActions>(null)
+
+editor.current?.reveal({ line: 42 }, { flash: true, focus: true })
+editor.current?.run("foldAll")
+
+<CodeEditor actionsRef={editor} filename="invoice.ts" />
+```
+
+`CodeEditorCommands` lists the editor's commands, with yours first:
+
+```tsx
+<CodeEditorCommands
+  commands={[{ label: "Format file", keys: ["⌥", "⇧", "F"], run: format }]}
+/>
+```
+
+## Settings
+
+`settings` takes 26 of VS Code's editor settings, each with the meaning and values it has there. Change them at any time; the carets, the scroll and undo stay.
+
+```tsx
+<CodeEditor
+  settings={{ wordWrap: "on", stickyScroll: true, rulers: [80] }}
+  filename="invoice.ts"
+/>
+```
+
+| Setting                | Type                                                         | Default       |
+| ---------------------- | ------------------------------------------------------------ | ------------- |
+| `fontFamily`           | `string`                                                     | the theme's   |
+| `fontSize`             | `number`                                                     | the density's |
+| `fontWeight`           | `number \| string`                                           | the theme's   |
+| `fontLigatures`        | `boolean \| string`                                          | the theme's   |
+| `fontVariations`       | `boolean \| string`                                          | the theme's   |
+| `lineHeight`           | `number`                                                     | the density's |
+| `letterSpacing`        | `number`                                                     | the theme's   |
+| `tabSize`              | `number`                                                     | `2`           |
+| `insertSpaces`         | `boolean`                                                    | `true`        |
+| `detectIndentation`    | `boolean`                                                    | `true`        |
+| `rulers`               | `number[]`                                                   | `[]`          |
+| `lineHighlight`        | `"none" \| "gutter" \| "line" \| "all"`                      | `"line"`      |
+| `lineNumbers`          | `"on" \| "off" \| "relative" \| "interval"`                  | `"on"`        |
+| `wordWrap`             | `"off" \| "on" \| "wordWrapColumn" \| "bounded"`             | `"off"`       |
+| `wordWrapColumn`       | `number`                                                     | `80`          |
+| `whitespace`           | `"none" \| "boundary" \| "selection" \| "trailing" \| "all"` | `"selection"` |
+| `indentGuides`         | `boolean`                                                    | `true`        |
+| `bracketPairColors`    | `boolean`                                                    | `false`       |
+| `stickyScroll`         | `boolean`                                                    | `false`       |
+| `scrollPastEnd`        | `boolean`                                                    | `false`       |
+| `folding`              | `boolean`                                                    | `true`        |
+| `closeBrackets`        | `boolean`                                                    | `true`        |
+| `suggestions`          | `boolean`                                                    | `true`        |
+| `overviewMarks`        | `boolean`                                                    | `true`        |
+| `minimap`              | `boolean`                                                    | `false`       |
+| `accessibilitySupport` | `"auto" \| "on" \| "off"`                                    | `"auto"`      |
+
+Most have VS Code's own name. To read someone's `settings.json`, these are the ones that don't: `lineHighlight` is `renderLineHighlight`, `whitespace` is `renderWhitespace`, `indentGuides` is `guides.indentation`, `bracketPairColors` is `bracketPairColorization.enabled`, `stickyScroll` is `stickyScroll.enabled`, `scrollPastEnd` is `scrollBeyondLastLine`, `closeBrackets` is `autoClosingBrackets`, `suggestions` is `quickSuggestions` and `minimap` is `minimap.enabled`. `overviewMarks` is ours: the marks along the scrollbar.
+
+`detectIndentation` lets a file's own indent win over `tabSize` and `insertSpaces`. `lineHeight` works as in VS Code: `0` works it out from the size, under 8 multiplies it, and anything else is pixels.
+
+## Languages
+
+The language comes from `filename`, or `language` by name or alias. Over a hundred have a grammar, each its own file that loads when it's first needed.
+
+### Letting people pick
+
+`CodeEditorLanguage` is the button in the status row, and goes anywhere inside `CodeEditor`. Its menu finds a language by name, alias or file extension, and changes the colours, folding, comments and indents, never the text. The pick stays with the file until you give another `language` or `filename`. `onLanguageChange` hands you its name, to save.
+
+```tsx
+<CodeEditor
+  filename="untitled"
+  language={language}
+  onLanguageChange={setLanguage}
+>
+  <CodeEditorContent aria-label="Snippet" />
+  <CodeEditorStatus items={["caret"]}>
+    <CodeEditorLanguage languages={["sql", "python", "bash"]} />
+  </CodeEditorStatus>
+</CodeEditor>
+```
+
+`languages` limits the menu to the ones you name. For a control of your own, call `setLanguage` from `useCodeEditor()`.
+
+### More grammars
+
+For Svelte, Astro, Prisma, fish, or any language VS Code has, colour with [Shiki](https://shiki.style)'s grammars:
+
+```bash
+npx fabcli@latest add code-editor-textmate
+```
+
+```tsx
+import { createTextMateHighlighter } from "@/lib/code-editor-textmate"
+
+const highlighter = createTextMateHighlighter(async () => {
+  const { createHighlighter } = await import("shiki")
+  return createHighlighter({ themes: [], langs: [] })
+})
+
+<CodeEditor highlighter={highlighter} filename="Invoice.svelte" />
+```
+
+It reads the four above unless `languages` names others. The colours are still your theme's.
+
+### Language servers
+
+For completions with types, documentation under the pointer, go to definition, references, rename, format and problems, connect a language server:
+
+```bash
+npx fabcli@latest add code-editor-lsp
+```
+
+```tsx
+import {
+  connectLanguageServer,
+  createSocketTransport,
+} from "@/lib/code-editor-lsp"
+
+const server = connectLanguageServer({
+  transport: createSocketTransport(new WebSocket("wss://acme.com/typescript")),
+  rootUri: "file:///work/shop",
+  onOpenFile: openTab,
+  onEditFiles: applyEdits,
+})
+
+<CodeEditor
+  extensions={server.open("file:///work/shop/invoice.ts")}
+  filename="invoice.ts"
+/>
+```
+
+In an app that uses the package, install `@codemirror/lsp-client` and import from `@fab-js/react/lib/code-editor-lsp`.
+
+The server is yours to run. `transport` can be anything that sends and receives its JSON: a socket, a worker, or a desktop app's own process.
+
+### CodeMirror extensions
+
+`extensions` takes any [CodeMirror extension](https://codemirror.net/docs/extensions/), for Vim keys or live collaboration. Create them outside the render: a new one sets the editor up again.
+
 ## Keyboard
 
-| Action                      | Keys                        |
-| --------------------------- | --------------------------- |
-| Indent, outdent             | Tab, Shift+Tab              |
-| Leave the editor            | Escape, then Tab            |
-| New line at the same indent | Enter                       |
-| Comment lines               | Mod+/                       |
-| Find, next, previous        | Mod+F, Enter, Shift+Enter   |
-| Save                        | Mod+S, when `onSave` is set |
-| Undo, redo                  | Mod+Z and Mod+Shift+Z       |
+These are VS Code's. Mod is ⌘ on Apple platforms and Ctrl elsewhere.
 
-Mod is ⌘ on Apple platforms and Ctrl elsewhere. Enter steps in after `{`, `(` or `[`, and spreads a pair onto three lines. One indent is what the file already uses, tabs or spaces, and `tabSize` spaces in a file with none.
+| Action                           | Keys                                             |
+| -------------------------------- | ------------------------------------------------ |
+| Command menu                     | F1, Mod+Shift+P                                  |
+| Undo, redo                       | Mod+Z, ⇧⌘Z or Ctrl+Y                             |
+| Save                             | Mod+S, when `onSave` is set                      |
+| Find, replace                    | Mod+F, ⌥⌘F or Ctrl+H                             |
+| Next match, previous             | ⌘G or F3, with Shift                             |
+| Go to line                       | Ctrl+G                                           |
+| Indent, outdent                  | Tab, Shift+Tab                                   |
+| Leave the editor                 | Escape, then Tab                                 |
+| Let Tab move through the page    | Ctrl+Shift+M or Ctrl+M                           |
+| Comment lines                    | Mod+/                                            |
+| Move lines, copy them            | Alt+↑ ↓, Shift+Alt+↑ ↓                           |
+| Delete a line                    | Mod+Shift+K                                      |
+| Add a line below, above          | Mod+Enter, Mod+Shift+Enter                       |
+| Select the next one, all of them | Mod+D, Mod+Shift+L                               |
+| Caret above, below               | ⌥⌘↑ ↓ or Ctrl+Alt+↑ ↓                            |
+| Add a caret, select a column     | Alt+click, Shift+Alt+drag                        |
+| Take back the last caret         | Mod+U                                            |
+| Go to the matching bracket       | Mod+Shift+\                                      |
+| Fold, unfold                     | ⌥⌘[ ] or Ctrl+Shift+[ ]                          |
+| Fold all, unfold all             | Mod+K Mod+0, Mod+K Mod+J                         |
+| Suggest                          | Ctrl+Space                                       |
+| Wrap lines                       | Alt+Z                                            |
+| Next problem, previous           | F8, Shift+F8                                     |
+| Next change, previous            | Alt+F5, Shift+Alt+F5                             |
+| Keep a proposed change, undo it  | Mod+Enter, ⌘⌫ or Ctrl+Shift+Backspace, inside it |
+| Ask, or select the line          | Mod+L                                            |
+
+## Phones and tablets
+
+Touch gets text at 16px or more in layout, so iOS doesn't zoom in on a tap, and larger targets for the buttons in the code. Settling a review never opens the on-screen keyboard.
+
+The editor is on React Native too, with a bar of code keys over the keyboard. What differs is in [React Native differences](/docs/installation/react-native-differences).
+
+## When it starts
+
+An editor starts when it's within a screen of being seen. Focusing it, or asking it for something through `actionsRef`, starts it too. Until then it's plain text at its final height, so a page with ten editors opens as if it had one or two, and nothing moves when they start.
+
+That text is the start of the file. The browser's own find can't see the rest, in a waiting editor or a running one, so people search with the editor's find.
+
+To start one right away, wherever it is, pass `loading="eager"`. Use it when your app needs `actionsRef.current.document` before anyone scrolls there.
+
+The engine is a download of its own, once for all editors. `preloadCodeEditor()`, from the same file as `CodeEditor`, fetches it before there's an editor to show. Call it when someone is likely to open a file:
+
+```tsx
+<Button onPointerEnter={() => preloadCodeEditor()} onClick={openFile}>
+  Edit
+</Button>
+```
 
 ## Long files
 
-Only the lines on screen are drawn. Past 20,000 characters the edited lines are coloured as you type and the rest once you pause, and past 5,000 lines the code shows without colours.
+Only the lines near the screen are drawn, and a key press costs about the same in a file of 50,000 lines as in one of 5,000. Colours come to the file as you reach it, a stretch at a time, without holding up typing. Find, merge conflicts, diffs and what an agent writes keep the same pace.
+
+`value` is the exception: it's the whole file as one string, made again on every key. Past a few thousand lines, hold the file in a [document](#files-in-tabs) and read `text` when you save.
 
 ## API Reference
 
@@ -134,26 +475,61 @@ Only the lines on screen are drawn. Past 20,000 characters the edited lines are 
 
 All other props go to the root `<div>`.
 
-| Prop            | Type                         | Default                 |
-| --------------- | ---------------------------- | ----------------------- |
-| `value`         | `string`                     | -                       |
-| `defaultValue`  | `string`                     | `""`                    |
-| `onValueChange` | `(value: string) => void`    | -                       |
-| `language`      | `string`                     | read from `filename`    |
-| `filename`      | `string`                     | -                       |
-| `original`      | `string`                     | -                       |
-| `tabSize`       | `number`                     | `2`                     |
-| `readOnly`      | `boolean`                    | `false`                 |
-| `disabled`      | `boolean`                    | `false`                 |
-| `onSave`        | `(value: string) => void`    | -                       |
-| `onCaretChange` | `(caret: CodeCaret) => void` | -                       |
-| `children`      | `ReactNode`                  | `<CodeEditorContent />` |
+| Prop               | Type                                                   | Default                 |
+| ------------------ | ------------------------------------------------------ | ----------------------- |
+| `document`         | [`CodeDocument`](#codedocument)                        | -                       |
+| `value`            | `string`                                               | -                       |
+| `defaultValue`     | `string`                                               | `""`                    |
+| `onValueChange`    | `(value: string) => void`                              | -                       |
+| `language`         | `string`                                               | read from `filename`    |
+| `onLanguageChange` | `(language: string) => void`                           | -                       |
+| `filename`         | `string`                                               | -                       |
+| `original`         | `string`                                               | -                       |
+| `diagnostics`      | `CodeDiagnostic[]`                                     | -                       |
+| `tabSize`          | `number`                                               | `2`                     |
+| `settings`         | [`CodeEditorSettings`](#settings)                      | -                       |
+| `loading`          | [`"lazy" \| "eager"`](#when-it-starts)                 | `"lazy"`                |
+| `highlighter`      | [`CodeHighlighter`](#more-grammars)                    | -                       |
+| `extensions`       | [`Extension`](https://codemirror.net/docs/extensions/) | -                       |
+| `readOnly`         | `boolean`                                              | `false`                 |
+| `disabled`         | `boolean`                                              | `false`                 |
+| `onSave`           | `(value: string) => void`                              | -                       |
+| `onCaretChange`    | `(caret: CodeCaret) => void`                           | -                       |
+| `actionsRef`       | `Ref<CodeEditorActions>`                               | -                       |
+| `children`         | `ReactNode`                                            | `<CodeEditorContent />` |
 
-`CodeCaret` is `{ line, column, selected }`, with lines and columns from 1.
+`CodeCaret` is `{ line, column, selected, count }`, with lines and columns from 1, and `count` the number of carets.
+
+`CodeDiagnostic` is `{ from, to?, severity?, message, source?, code?, actions? }`. `from` and `to` are `{ line, column }`; without `to` it's the word at `from`. `severity` is `"error"`, `"warning"`, `"info"` or `"hint"`. `actions` are buttons for a fix, `{ label, run }`.
+
+### CodeEditorActions
+
+| Member                     | What it does                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `focus()`                  | Puts the keyboard in the code.                                                                  |
+| `reveal(target, options?)` | Goes to `{ line, column?, endLine?, endColumn? }`, with `select`, `align`, `flash` and `focus`. |
+| `run(command)`             | Runs a command by name: `"foldAll"`, `"nextChange"`, `"toggleComment"`.                         |
+| `getViewState()`           | Where someone is: carets, scroll and folds.                                                     |
+| `setViewState(state)`      | Puts them back there.                                                                           |
+| `document`                 | The open file. `null` until the editor has started.                                             |
+
+### CodeDocument
+
+`createCodeDocument({ text, filename, language })`, from `@/lib/code-document`.
+
+| Member                        | What it is                                                               |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `text`                        | The file's text, with its own line endings.                              |
+| `lineEnding`, `setLineEnding` | `"\n"` or `"\r\n"`.                                                      |
+| `isDirty`, `markSaved()`      | Whether it differs from the last save. Undo can clear it.                |
+| `undo()`, `redo()`            | With `canUndo` and `canRedo`.                                            |
+| `edit(edits, options?)`       | Several `{ from, to?, insert? }` as one undo step. Returns `{ revert }`. |
+| `replaceText(text, options?)` | The whole text, replacing only what differs.                             |
+| `subscribe(listener)`         | With `version`, a snapshot for `useSyncExternalStore`.                   |
 
 ### CodeEditorContent
 
-Children go beside or over the code. All other props go to its `<div>`.
+Children go over the code or into it. All other props go to its `<div>`.
 
 | Prop              | Type      | Default  |
 | ----------------- | --------- | -------- |
@@ -161,13 +537,98 @@ Children go beside or over the code. All other props go to its `<div>`.
 | `showLineNumbers` | `boolean` | `true`   |
 | `placeholder`     | `string`  | -        |
 
+### CodeEditorDiff
+
+Takes `CodeEditorContent`'s props and children, and these.
+
+| Prop                | Type                   | Default     |
+| ------------------- | ---------------------- | ----------- |
+| `view`              | `"split" \| "unified"` | `"split"`   |
+| `collapseUnchanged` | `boolean`              | `true`      |
+| `aria-label`        | `string`               | `"Changes"` |
+
+### CodeEditorMark
+
+| Prop           | Type                                                             | Default  |
+| -------------- | ---------------------------------------------------------------- | -------- |
+| `lines`        | `number \| [number, number]`                                     | -        |
+| `from`, `to`   | `{ line, column }`, in place of `lines`                          | -        |
+| `tone`         | `"neutral" \| "info" \| "success" \| "warning" \| "destructive"` | `"info"` |
+| `isInOverview` | `boolean`                                                        | `true`   |
+
+### CodeEditorWidget
+
+| Prop    | Type                          | Default   |
+| ------- | ----------------------------- | --------- |
+| `line`  | `number`                      | -         |
+| `place` | `"above" \| "below" \| "end"` | `"below"` |
+
+### CodeEditorConflicts
+
+| Prop            | Type                      | Default      |
+| --------------- | ------------------------- | ------------ |
+| `current`       | `string`                  | the marker's |
+| `incoming`      | `string`                  | the marker's |
+| `onCountChange` | `(count: number) => void` | -            |
+
+### CodeEditorProposal
+
+| Prop          | Type                                                 | Default |
+| ------------- | ---------------------------------------------------- | ------- |
+| `text`        | `string`                                             | -       |
+| `author`      | `string`                                             | -       |
+| `isStreaming` | `boolean`                                            | `false` |
+| `onSettle`    | `(result: { kept: number; undone: number }) => void` | -       |
+
+### CodeEditorSuggestions
+
+| Prop      | Type                                                                            | Default |
+| --------- | ------------------------------------------------------------------------------- | ------- |
+| `suggest` | `(request: CodeSuggestionRequest) => string \| null \| Promise<string \| null>` | -       |
+| `delay`   | `number`                                                                        | `300`   |
+
+### CodeEditorAsk
+
+| Prop    | Type                               | Default |
+| ------- | ---------------------------------- | ------- |
+| `onAsk` | `(question: CodeQuestion) => void` | -       |
+| `label` | `string`                           | `"Ask"` |
+
+### CodeEditorCommands
+
+| Prop       | Type                      | Default |
+| ---------- | ------------------------- | ------- |
+| `commands` | `{ label, keys?, run }[]` | -       |
+
+### CodeEditorProblems
+
+| Prop    | Type        | Default         |
+| ------- | ----------- | --------------- |
+| `empty` | `ReactNode` | `"No problems"` |
+
 ### CodeEditorStatus
 
-Children go before the caret's position: a save state, a branch, a problem count.
+Children go at the start: a save state or a branch.
+
+| Prop    | Type                                                                  | Default        |
+| ------- | --------------------------------------------------------------------- | -------------- |
+| `items` | `("problems" \| "caret" \| "indent" \| "lineEnding" \| "language")[]` | `["language"]` |
+
+### CodeEditorLanguage
+
+All other props go to its [Button](/docs/components/button).
+
+| Prop        | Type       | Default                                 |
+| ----------- | ---------- | --------------------------------------- |
+| `languages` | `string[]` | every language. With one, it's a label. |
 
 ## Accessibility
 
-- The code is a native `<textarea>`, labelled by `aria-label`, so screen readers, dictation, zoom and spelling tools work as in any text field. The coloured lines, their numbers and the minimap are hidden from them.
-- Tab indents, so the editor says how to leave: Escape, then Tab.
+- The code is one text field, labelled by `aria-label`. Line numbers, tints and the minimap are hidden from screen readers.
+- For a screen reader, set `accessibilitySupport` to `"on"`: it takes away folding, wrapping, suggestions and the sticky lines, as in VS Code.
+- Tab indents, so the editor says how to leave: Escape, then Tab. Ctrl+Shift+M (Ctrl+M on Windows and Linux) makes Tab move through the page until you press it again.
+- The caret and its line show where the keyboard is, also in a read-only file. The frame around the code doesn't change, and `data-focused` is on `CodeEditor` for a look of your own.
 - Find is a `search` region that announces the number of matches; Escape closes it with the match selected in the code.
-- In forced colours the text area's own text shows instead of the coloured lines.
+- Problems are said as they're reached with F8, with their severity in words.
+- Code reads left to right in a right-to-left page. What you put between the lines follows the page.
+- In forced colours the code, the selection and the marks take the system's colours.

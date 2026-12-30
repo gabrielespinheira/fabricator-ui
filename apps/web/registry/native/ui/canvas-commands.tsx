@@ -178,7 +178,10 @@ function CanvasPickerAt({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="cn-canvas-picker-sheet">
         <SheetHeader>
-          <SheetTitle numberOfLines={1} className="cn-canvas-picker-title">
+          <SheetTitle
+            numberOfLines={1}
+            className="cn-canvas-picker-title cn-canvas-sheet-title"
+          >
             {title}
           </SheetTitle>
         </SheetHeader>

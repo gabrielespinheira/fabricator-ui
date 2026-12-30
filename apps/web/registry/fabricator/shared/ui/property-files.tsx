@@ -8,11 +8,10 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import {
-  checkFiles,
-  describeFileRules,
-  formatFileSize,
-} from "@/registry/bases/__base__/lib/file-upload-model"
+import { usePropertyFile } from "@/registry/bases/__base__/hooks/use-property-files"
+import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
+import { checkFiles } from "@/registry/bases/__base__/lib/file-upload-model"
+import { type PropertyLabels } from "@/registry/bases/__base__/lib/property-labels"
 import {
   getFileKind,
   getFileLimits,
@@ -95,28 +94,29 @@ function PropertyFileKindIcon({ kind }: { kind: PropertyFileKind }) {
   }
 }
 
-const fileKindNames: Record<PropertyFileKind, string> = {
-  image: "Image",
-  svg: "SVG",
-  video: "Video",
-  audio: "Audio",
-  file: "File",
-}
+const fileKindNames = {
+  image: "image",
+  svg: "drawing",
+  video: "video",
+  audio: "audio",
+  file: "file",
+} as const satisfies Record<PropertyFileKind, keyof PropertyLabels>
 
 /** A picture that steps aside for an icon when its address doesn't load. */
 function PropertyImage({
-  file,
+  file: saved,
   className,
 }: {
   file: PropertyFile
   className?: string
 }) {
+  const { file, retry } = usePropertyFile(saved)
   const [failedUrl, setFailedUrl] = React.useState<string | null>(null)
   const kind = getFileKind(file)
   const source = file.thumbnail ?? file.url
   const hasPicture =
     kind === "image" || kind === "svg" || (!!file.thumbnail && kind === "video")
-  if (!hasPicture || failedUrl === source)
+  if (!hasPicture || !source || failedUrl === source)
     return (
       <span
         data-slot="properties-file-icon"
@@ -140,28 +140,35 @@ function PropertyImage({
         kind === "svg" ? "object-contain" : "object-cover",
         className
       )}
-      onError={() => setFailedUrl(source)}
+      onError={() => {
+        // A link that ran out is asked for again, once. The icon stands in
+        // until there is another one.
+        setFailedUrl(source)
+        retry()
+      }}
     />
   )
 }
 
 /** A video's first frame, under a play mark, when it has no picture of its own. */
 function PropertyVideoFrame({
-  file,
+  file: saved,
   className,
 }: {
   file: PropertyFile
   className?: string
 }) {
+  const { file, retry } = usePropertyFile(saved)
   return (
     <span
       data-slot="properties-file-video"
       className={cn("cn-properties-file-video relative block", className)}
     >
-      {file.thumbnail ? (
-        <PropertyImage file={file} className="size-full" />
+      {file.thumbnail || !file.url ? (
+        <PropertyImage file={saved} className="size-full" />
       ) : (
         <video
+          key={file.url}
           src={`${file.url}#t=0.5`}
           preload="metadata"
           muted
@@ -169,6 +176,7 @@ function PropertyVideoFrame({
           tabIndex={-1}
           aria-hidden="true"
           className="pointer-events-none size-full object-cover"
+          onError={retry}
         />
       )}
       <span
@@ -193,6 +201,7 @@ function PropertyThumbnails({
   value: unknown
   variant: "row" | "card"
 }) {
+  const { labels } = usePropertyFormat()
   const files = readPropertyFiles(value)
   if (variant === "card")
     return (
@@ -205,7 +214,7 @@ function PropertyThumbnails({
           remixicon="RiAttachment2"
         />
         {files.length}
-        <span className="sr-only"> files</span>
+        <span className="sr-only"> {labels.files}</span>
       </span>
     )
   return (
@@ -249,6 +258,7 @@ function PropertyFileFace({
   property: PropertyDefinition
   file: PropertyFile
 }) {
+  const { labels } = usePropertyFormat()
   const isList = readTextSetting(property, "display") === "list"
   const kind = getFileKind(file)
   if (!isList && (kind === "image" || kind === "svg"))
@@ -294,7 +304,7 @@ function PropertyFileFace({
       <PropertyFileName name={file.name} />
       {file.size !== undefined && (
         <span className="cn-properties-file-size shrink-0 tabular-nums">
-          {formatFileSize(file.size)}
+          {labels.fileSize(file.size)}
         </span>
       )}
     </span>
@@ -309,11 +319,14 @@ type PropertyUpload = {
   error?: string
 }
 
+/** Not a word, so it is the same in every language. */
+const LINK_START = "https://"
+
 const rejectionReasons = {
-  type: "isn’t a type this property accepts",
-  size: "is too large",
-  count: "is one too many",
-}
+  type: "wrongType",
+  size: "tooLarge",
+  count: "tooMany",
+} as const satisfies Record<string, keyof PropertyLabels>
 
 /** The uploads under way. Each saves as it lands, whatever order that is. */
 function usePropertyUploads({
@@ -327,6 +340,7 @@ function usePropertyUploads({
   onValueChange: (value: unknown) => void
   onFilesAdd?: PropertyFilesAdd
 }) {
+  const { labels } = usePropertyFormat()
   const [uploads, setUploads] = React.useState<readonly PropertyUpload[]>([])
   const [rejected, setRejected] = React.useState<string | null>(null)
   // Two uploads can land before a render, so both read the value from here.
@@ -353,7 +367,7 @@ function usePropertyUploads({
       if (upload.preview) URL.revokeObjectURL(upload.preview)
     } catch (failure) {
       const error =
-        failure instanceof Error ? failure.message : "The upload failed."
+        failure instanceof Error ? failure.message : labels.uploadFailed
       setUploads((list) =>
         list.map((entry) =>
           entry.id === upload.id ? { ...entry, error } : entry
@@ -371,7 +385,7 @@ function usePropertyUploads({
     })
     const [first] = refused
     setRejected(
-      first ? `${first.file.name} ${rejectionReasons[first.reason]}.` : null
+      first ? labels[rejectionReasons[first.reason]](first.file.name) : null
     )
     for (const file of accepted)
       void send({
@@ -407,6 +421,7 @@ function PropertyFilesEditor({
   onValueChange: (value: unknown) => void
   onFilesAdd?: PropertyFilesAdd
 }) {
+  const { labels } = usePropertyFormat()
   const [isOver, setIsOver] = React.useState(false)
   const files = readPropertyFiles(value)
   const { uploads, rejected, add, save, retry, dismiss } = usePropertyUploads({
@@ -518,8 +533,8 @@ function PropertyFilesEditor({
               )}
               <span className="sr-only">
                 {upload.error
-                  ? `${upload.file.name} didn’t upload`
-                  : `Uploading ${upload.file.name}`}
+                  ? labels.didNotUpload(upload.file.name)
+                  : labels.uploading(upload.file.name)}
               </span>
             </span>
           </li>
@@ -548,10 +563,10 @@ function PropertyFilesEditor({
               <span className="shrink-0">: {upload.error}</span>
             </span>
             <Button size="xs" variant="ghost" onClick={() => retry(upload)}>
-              Try again
+              {labels.tryAgain}
             </Button>
             <Button size="xs" variant="ghost" onClick={() => dismiss(upload)}>
-              Dismiss
+              {labels.dismiss}
             </Button>
           </p>
         ))}
@@ -567,7 +582,7 @@ function PropertyFilesEditor({
 /** One file: what it is, large enough to see, and what can be done with it. */
 function PropertyFileMenu({
   property,
-  file,
+  file: saved,
   isCover,
   canMoveBack,
   canMoveForward,
@@ -584,6 +599,8 @@ function PropertyFileMenu({
   onMove: (delta: -1 | 1) => void
   onRemove: () => void
 }) {
+  const { labels } = usePropertyFormat()
+  const { file } = usePropertyFile(saved)
   const [open, setOpen] = React.useState(false)
   const link = getFileLink(file)
   const kind = getFileKind(file)
@@ -603,11 +620,11 @@ function PropertyFileMenu({
         readTextSetting(property, "display") === "list" ? undefined : file.name
       }
       className="cn-properties-file-trigger"
-      trigger={<PropertyFileFace property={property} file={file} />}
+      trigger={<PropertyFileFace property={property} file={saved} />}
     >
       {(kind === "image" || kind === "svg") && (
         <PropertyImage
-          file={file}
+          file={saved}
           className={cn(
             "cn-properties-file-preview",
             kind === "svg" && "cn-properties-file-drawing"
@@ -637,8 +654,8 @@ function PropertyFileMenu({
         <PropertyFileName name={file.name} />
         <span className="cn-properties-kind">
           {[
-            isCover ? "Cover" : fileKindNames[kind],
-            file.size === undefined ? null : formatFileSize(file.size),
+            isCover ? labels.cover : labels[fileKindNames[kind]],
+            file.size === undefined ? null : labels.fileSize(file.size),
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -659,7 +676,7 @@ function PropertyFileMenu({
               phosphor="ArrowSquareOutIcon"
               remixicon="RiExternalLinkLine"
             />
-            Open original
+            {labels.openOriginal}
           </a>
         )}
         {onCover && (
@@ -675,7 +692,7 @@ function PropertyFileMenu({
               phosphor="ImageIcon"
               remixicon="RiImageLine"
             />
-            Use as cover
+            {labels.useAsCover}
           </Button>
         )}
         {canMoveBack && (
@@ -691,7 +708,7 @@ function PropertyFileMenu({
               phosphor="ArrowLeftIcon"
               remixicon="RiArrowLeftLine"
             />
-            Move back
+            {labels.moveBack}
           </Button>
         )}
         {canMoveForward && (
@@ -707,7 +724,7 @@ function PropertyFileMenu({
               phosphor="ArrowRightIcon"
               remixicon="RiArrowRightLine"
             />
-            Move forward
+            {labels.moveForward}
           </Button>
         )}
         <Button
@@ -723,7 +740,7 @@ function PropertyFileMenu({
             phosphor="TrashIcon"
             remixicon="RiDeleteBinLine"
           />
-          Remove
+          {labels.remove}
         </Button>
       </div>
     </ControlPopover>
@@ -741,12 +758,15 @@ function PropertyFileAdd({
   onFiles?: (files: File[]) => void
   onLink: (url: string) => void
 }) {
+  const { labels } = usePropertyFormat()
   const [open, setOpen] = React.useState(false)
   const [hasBadLink, setHasBadLink] = React.useState(false)
   const errorId = React.useId()
   const { accept, maxFiles, maxSize } = getFileLimits(property)
   const noun =
-    readTextSetting(property, "accept") === "images" ? "images" : "files"
+    readTextSetting(property, "accept") === "images"
+      ? labels.images
+      : labels.files
   const multiple = maxFiles !== 1
 
   function addLink(input: HTMLInputElement) {
@@ -760,9 +780,9 @@ function PropertyFileAdd({
 
   return (
     <ControlPopover
-      label={`Add ${noun}`}
-      triggerLabel={isEmpty ? null : `Add ${noun} to ${property.name}`}
-      tooltip={isEmpty ? undefined : `Add ${noun}`}
+      label={labels.addFiles(noun)}
+      triggerLabel={isEmpty ? null : labels.addFilesTo(noun, property.name)}
+      tooltip={isEmpty ? undefined : labels.addFiles(noun)}
       open={open}
       onOpenChange={setOpen}
       isRaised
@@ -779,7 +799,7 @@ function PropertyFileAdd({
             data-empty=""
           >
             <span className="sr-only">{property.name}: </span>
-            Add {noun}
+            {labels.addFiles(noun)}
           </span>
         ) : (
           <IconPlaceholder
@@ -814,23 +834,24 @@ function PropertyFileAdd({
             <FileUploadDropzone className="cn-properties-dropzone">
               <FileUploadMedia />
               <FileUploadTitle>
-                Drop {noun} or <span className="underline">browse</span>
+                {labels.dropFiles(noun)}{" "}
+                <span className="underline">{labels.browse}</span>
               </FileUploadTitle>
               <FileUploadDescription>
-                {describeFileRules({ accept, maxSize, maxFiles, multiple })}
+                {labels.fileRules({ accept, maxSize, maxFiles, multiple })}
               </FileUploadDescription>
             </FileUploadDropzone>
           </FileUpload>
         )}
         <div className="cn-properties-form-field flex flex-col">
-          <span className="cn-properties-form-label">Link</span>
+          <span className="cn-properties-form-label">{labels.link}</span>
           <Input
             type="url"
             inputMode="url"
-            aria-label="Link to a file"
+            aria-label={labels.linkToFile}
             aria-invalid={hasBadLink || undefined}
             aria-describedby={hasBadLink ? errorId : undefined}
-            placeholder="https://"
+            placeholder={LINK_START}
             onChange={() => setHasBadLink(false)}
             onKeyDown={(event) => {
               if (event.key !== "Enter") return
@@ -841,7 +862,7 @@ function PropertyFileAdd({
           />
           {hasBadLink && (
             <p id={errorId} role="alert" className="cn-properties-error">
-              Enter a web address.
+              {labels.invalidUrl}
             </p>
           )}
         </div>

@@ -9,7 +9,9 @@ import { cn } from "cn"
 
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import { getPaletteVariables } from "@/registry/bases/__base__/lib/palette-model"
+import { type PropertyLabels } from "@/registry/bases/__base__/lib/property-labels"
 import {
+  getChoiceGroups,
   getPropertyGlyph,
   type PropertyDefinition,
   type PropertyGlyph,
@@ -531,7 +533,35 @@ function PropertyAvatar({
   )
 }
 
+/**
+ * What people pick from in a property: its options with their marks, under
+ * their groups. An archived one is offered only while it is picked.
+ */
+function getPropertyChoices(
+  property: PropertyDefinition,
+  selected: readonly string[],
+  labels?: PropertyLabels
+) {
+  const offered = (property.options ?? []).filter(
+    ({ value, isArchived }) => !isArchived || selected.includes(value)
+  )
+  return getChoiceGroups(offered, labels).flatMap(({ name, options }) =>
+    options.map((option) => ({
+      value: option.value,
+      label: option.label,
+      group: name ?? undefined,
+      icon:
+        property.type === "person" ? (
+          <PropertyAvatar person={option} />
+        ) : (
+          <PropertyMark mark={option} />
+        ),
+    }))
+  )
+}
+
 export {
+  getPropertyChoices,
   PropertyAvatar,
   PropertyIcon,
   PropertyIconProvider,

@@ -163,7 +163,7 @@ function useTimelineDrag<TData, TResource>(
       preview.toggleAttribute("data-blocked", current.conflict !== undefined)
       const title = preview.querySelector("[data-preview=title]")
       const time = preview.querySelector("[data-preview=time]")
-      if (title) title.textContent = next.title || "New event"
+      if (title) title.textContent = next.title || timeline.labels.newEvent
       if (time) {
         time.textContent =
           current.conflict ??
@@ -171,6 +171,7 @@ function useTimelineDrag<TData, TResource>(
             locale: timeline.locale,
             timeZone: timeline.timeZone,
             hourCycle: timeline.settings.hourCycle,
+            allDayText: timeline.labels.allDay,
           })
       }
     }
@@ -346,8 +347,22 @@ function useTimelineDrag<TData, TResource>(
       update(current)
     }
 
-    const drop = (current: ActiveDrag<TData>) => {
+    const getDetails = (next: CalendarEvent<TData>) =>
+      ({
+        next,
+        resourceId: next.resourceIds?.[0] ?? null,
+        source: "pointer",
+        surface: "grid",
+      }) as const
+
+    const createAt = (next: CalendarEvent<TData>) => {
       const { timeline, scrollerRef, onAnchor } = latest.current
+      onAnchor(scrollerRef.current)
+      timeline.runCommand("create", getDetails(next))
+    }
+
+    const drop = (current: ActiveDrag<TData>) => {
+      const { timeline } = latest.current
       const { event, next, conflict, kind } = current
       if (conflict !== undefined) {
         release()
@@ -356,31 +371,20 @@ function useTimelineDrag<TData, TResource>(
       }
       if (kind === "create") {
         release()
-        onAnchor(scrollerRef.current)
-        timeline.startCreate(next)
+        createAt(next)
         return
       }
-      if (current.isCopy) {
-        const copy: CalendarEvent<TData> = {
-          ...next,
-          id: timeline.createId(),
-        }
-        delete copy.recurringEventId
-        delete copy.originalStart
-        delete copy.recurrence
-        isHeld.current = true
-        timeline.createEvent(copy, "duplicate")
-        return
-      }
-      if (next === event) {
+      if (next === event && !current.isCopy) {
         release()
         return
       }
+      // It waits where it was dropped until the change draws it there, or
+      // until the command turns out to have done something else.
       isHeld.current = true
-      timeline.updateEvent(event, next, {
-        reason: kind === "move" ? "move" : "resize",
-        onCancel: release,
-      })
+      timeline.runCommand(
+        current.isCopy ? "duplicate" : kind === "move" ? "move" : "resize",
+        { ...getDetails(next), event, revert: release }
+      )
     }
 
     const handleUp = () => {
@@ -399,7 +403,7 @@ function useTimelineDrag<TData, TResource>(
     }
 
     const createAtClick = (current: ActiveDrag<TData>) => {
-      const { timeline, scrollerRef, onAnchor } = latest.current
+      const { timeline } = latest.current
       const draft = getSlotDraft({
         axis: timeline.axis,
         event: current.event,
@@ -411,8 +415,7 @@ function useTimelineDrag<TData, TResource>(
         timeline.refuse(conflict)
         return
       }
-      onAnchor(scrollerRef.current)
-      timeline.startCreate(draft)
+      createAt(draft)
     }
 
     const handleDown = (pointer: React.PointerEvent<HTMLDivElement>) => {
@@ -432,6 +435,7 @@ function useTimelineDrag<TData, TResource>(
       if (!row) return
       const bar = target.closest<HTMLElement>("[data-event-id]")
       const isTouch = pointer.pointerType === "touch"
+      let isCopy = false
 
       let start: Pick<
         ActiveDrag<TData>,
@@ -444,6 +448,22 @@ function useTimelineDrag<TData, TResource>(
         )
         if (!item || !bar.hasAttribute("data-editable")) return
         const handle = target.closest<HTMLElement>("[data-edge]")?.dataset.edge
+        const details = {
+          event: item.event,
+          source: "pointer",
+          surface: "grid",
+        } as const
+        isCopy =
+          pointer.altKey &&
+          handle === undefined &&
+          timeline.canRunCommand("duplicate", details)
+        if (
+          handle === undefined &&
+          !isCopy &&
+          !timeline.canRunCommand("move", details)
+        ) {
+          return
+        }
         start = {
           kind:
             handle === "start"
@@ -457,7 +477,13 @@ function useTimelineDrag<TData, TResource>(
         }
       } else {
         if (
-          !timeline.isEditable ||
+          !timeline.canRunCommand("create", {
+            resourceId: row.kind === "resource" ? row.key : null,
+            source: "pointer",
+            surface: "grid",
+          }) ||
+          // A press puts what's in the hand there, as a click.
+          timeline.grabbed !== undefined ||
           // The press that closes an open draft doesn't start another.
           timeline.panel !== undefined ||
           row.kind === "group" ||
@@ -500,7 +526,7 @@ function useTimelineDrag<TData, TResource>(
         rowIndex,
         isArmed: !isTouch || isHandle,
         hasMoved: false,
-        isCopy: pointer.altKey && start.kind === "move",
+        isCopy,
         isTimeLocked: pointer.shiftKey && start.kind === "move",
         next: start.event,
         drawn: "",

@@ -208,7 +208,7 @@ export function getVisibleThreads(
         (thread.id === keepId || matchesFilter(thread, filter)) &&
         matchesQuery(thread, query, contacts)
     )
-    .toSorted((a, b) => getLatestAt(b) - getLatestAt(a))
+    .sort((a, b) => getLatestAt(b) - getLatestAt(a))
 }
 
 /** Unread in the inbox and in spam, and every draft. */
@@ -244,7 +244,7 @@ export function canApplyMailAction(thread: MailThread, move: MailThreadMove) {
 export function findNextSnoozed(threads: MailThread[]) {
   return threads
     .filter((thread) => isInFolder(thread, "snoozed"))
-    .toSorted((a, b) => (a.snoozedUntil ?? 0) - (b.snoozedUntil ?? 0))
+    .sort((a, b) => (a.snoozedUntil ?? 0) - (b.snoozedUntil ?? 0))
     .at(0)
 }
 

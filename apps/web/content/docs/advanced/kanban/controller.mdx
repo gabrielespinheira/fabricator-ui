@@ -3,7 +3,7 @@ title: "useKanban"
 description: "Connect records, column grouping, and optimistic edits to one board controller."
 ---
 
-`useKanban` returns the controller shared by the visual parts. `Kanban` can create it for you and pass it to a render function. Keep the record list and property definitions stable between unrelated updates.
+`useKanban` returns the controller shared by the visual parts. `Kanban` and `KanbanRoot` make one from the same options, so call it yourself only when something outside the board needs it. Keep the record list and property definitions stable between unrelated updates.
 
 ```tsx
 const board = useKanban({
@@ -15,10 +15,28 @@ const board = useKanban({
 
 return (
   <>
-    <KanbanToolbar board={board} title="Release work" />
-    <KanbanBoard board={board} />
+    <Badge>{board.selectedIds.size} selected</Badge>
+    <KanbanRoot board={board} label="Release work">
+      <KanbanToolbar />
+      <KanbanBoard />
+    </KanbanRoot>
   </>
 )
 ```
 
-For a server-backed board, return a save promise from `onCardsChange`. A rejected promise rolls back that change and the board offers a retry. Moves use neighboring card IDs, so their destination still makes sense when a column is filtered or partially loaded.
+Inside the root, `useKanbanContext<Card>()` returns the same controller. A part outside it takes `board`.
+
+For a server-backed board, return a save promise from `onCardsChange`. A rejected promise rolls back that change and the board offers a retry. Resolve with `{ ids: { [temporary]: real } }` to give a new card the server's id; `board.resolveId` answers to both. Moves use neighboring card IDs, so their destination still makes sense when a column is filtered or partially loaded.
+
+## What it can do
+
+| Member                                                                      | Description                                                                    |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `groups`, `columns`, `totals`, `byId`                                       | The cards, by column and by id                                                 |
+| `view`, `setView`, `isFiltered`                                             | What is shown, one object to save                                              |
+| `runCommand`, `canRunCommand`, `getCommand`, `getCommands`                  | [Commands](/docs/advanced/kanban/commands), with the app's changes             |
+| `move`, `create`, `duplicate`, `setValue`, `archive`, `remove`              | Save at once, without asking a command. `move` returns whether the cards moved |
+| `getMoveBlock`                                                              | Why cards can't go to a column, or `null`                                      |
+| `selectedIds`, `select`, `setSelected`, `toggleSelection`, `clearSelection` | The cards picked                                                               |
+| `undo`, `failures`, `retryChange`, `dismissFailure`, `notices`              | Changes that landed, that failed, and what is waiting to be shown              |
+| `labels`, `locale`, `formatCount`                                           | The board's words and numbers, for parts of yours                              |

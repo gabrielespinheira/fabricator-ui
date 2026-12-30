@@ -18,7 +18,7 @@ import {
   groupEntries,
   scorePickerRow,
 } from "./canvas-picker-model"
-import { getToolbarItems } from "./canvas-tool-model"
+import { defineCanvasTool, getToolbarItems } from "./canvas-tool-model"
 
 const options = { getIcon: ({ id }: { id: string }) => `icon:${id}` }
 
@@ -199,6 +199,30 @@ describe("a list's rows", () => {
     expect(scorePickerRow("node-7", "nance", words)).toBe(0.5)
     expect(scorePickerRow("node-7", "node-7", words)).toBe(0)
     expect(scorePickerRow("node-7", "", words)).toBe(1)
+  })
+})
+
+describe("a phone's tools", () => {
+  it("have the pens too: one finger draws and two move the canvas", () => {
+    const pens = defineCanvasKit({
+      name: "pens",
+      tools: (["stroke", "rect"] as const).map((gesture) =>
+        defineCanvasTool({
+          id: gesture,
+          label: gesture,
+          icon: null,
+          gesture,
+          commit: () => {},
+        })
+      ),
+    })
+    const { groups } = getCanvasPicker(
+      open({ kits: [pens] }),
+      { kind: "tools" },
+      options
+    )
+    const ids = groups.flatMap(({ items }) => items.map(({ id }) => id))
+    expect(ids).toEqual(expect.arrayContaining(["stroke", "rect"]))
   })
 })
 

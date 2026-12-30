@@ -358,13 +358,15 @@ function CanvasToolbar({
   const runs = getToolbarRuns(places, views)
   const isPhoneBar = isDocked && isNarrow && !items && isEdit
 
+  // In a panel of its own the panel lines it up with the options beside it.
+  const barClassName = cn(isDocked && "self-auto", className)
   const bar = isPhoneBar ? (
-    <CanvasPhoneToolbar canvas={canvas} className={className} />
+    <CanvasPhoneToolbar canvas={canvas} className={barClassName} />
   ) : (
     runs.length > 0 && (
       <Toolbar
         accessibilityLabel={labels.tools}
-        className={className}
+        className={barClassName}
         {...props}
       >
         {runs.map((run, index) => {
@@ -389,7 +391,9 @@ function CanvasToolbar({
               }}
             >
               {run.items.map((item) => (
-                <React.Fragment key={item.tool.group ?? item.tool.id}>
+                <React.Fragment
+                  key={item.group.length > 1 ? item.tool.group : item.tool.id}
+                >
                   <CanvasToolItem canvas={canvas} tool={item.tool} />
                   {item.group.length > 1 && item.tool.group && (
                     <CanvasToolGroup

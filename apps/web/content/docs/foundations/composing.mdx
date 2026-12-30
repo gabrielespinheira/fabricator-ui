@@ -1,0 +1,104 @@
+---
+title: Composing
+description: The large components work from one line and come apart. Change a word, an action, one piece or the whole layout, and keep the rest.
+---
+
+A calendar or a board comes with opinions: what a press opens, what Delete does, which fields a form has. In Fabricator UI those are defaults and never rules. A clinic, a rental company and an issue tracker can build three different products on the same component and write code only for what makes them different.
+
+It works the same way in every component on this page. Learn it once.
+
+| To change            | Use                                             | You keep                                  |
+| -------------------- | ----------------------------------------------- | ----------------------------------------- |
+| Nothing              | The component, with your data                   | Everything                                |
+| A word or a language | `labels`, `locale`                              | Everything                                |
+| What happens         | `commands`                                      | The layout, the look, focus, saving, undo |
+| One piece            | A render function, or your own part             | Every other piece                         |
+| The layout           | The component's `Root`, with the parts you want | The keyboard, and each part you place     |
+| The whole interface  | The hook                                        | The data, rules, saving and undo          |
+
+## Start whole
+
+```tsx
+<EventCalendar
+  events={events}
+  onEventChange={(change) => setEvents(change.apply)}
+/>
+```
+
+Go down the table only as far as you need. Each step keeps the ones above it, so changing the layout later costs you none of your commands.
+
+## Commands
+
+Everything a person can do is a command with an id. Menus, panels, keys, drags and your own buttons run the same one, so a change is a change everywhere:
+
+```tsx
+commands={{
+  // Off, in the menu, on the keyboard and in a drag.
+  duplicate: false,
+  // Yours in place of ours.
+  edit: { run: ({ event }) => openBooking(event.id) },
+  // Only for some.
+  resize: { canRun: ({ event }) => !event.data?.isPaid },
+  // Ask, then do what we would have done.
+  delete: {
+    run: async ({ event, runDefault }) => {
+      if (await askWhy(event)) runDefault()
+    },
+  },
+  // One more.
+  arrive: {
+    label: "Mark as arrived",
+    shortcut: "i",
+    surfaces: ["event-menu"],
+    run: ({ event }) => checkIn(event.id),
+  },
+}}
+```
+
+`isShown` hides a command and `canRun` greys it out. Both see every record it would change. A function in place of the object gets the whole list, to reorder it. Two commands on one key throw while you develop, naming both.
+
+## Pieces
+
+What repeats has a render function: an event, a row's cell. What appears once is a part, and its children take the place of what it draws:
+
+```tsx
+<EventCalendarFormDialog>
+  <EventCalendarEventForm>
+    <EventFormTitle />
+    <EventFormTimes />
+    <ReasonField />
+    <EventFormActions />
+  </EventCalendarEventForm>
+</EventCalendarFormDialog>
+```
+
+Your part reads the piece it's in with a hook, `useEventForm` here, so the values, checks and saving stay ours.
+
+## The layout
+
+A `Root` holds the state, the frame and the keyboard, and draws nothing. The component you started with is a few lines around it, printed on its page, and made only of parts you can import. Copy it, then move, remove or replace a line.
+
+Parts find their root by themselves. For one elsewhere on the page, make the controller with the component's hook and pass it to both.
+
+## The whole interface
+
+The hook alone gives you the state and `runCommand`. Your rules, the saving, the messages and undo work without any of our interface.
+
+## Messages
+
+`onNotice` gets everything the component would tell people, once: saved, failed or refused, with its Undo or Retry. Return `false` and it's yours to show.
+
+## Which components
+
+| Component                                               | Root                   | Hook                  | Commands                                                 |
+| ------------------------------------------------------- | ---------------------- | --------------------- | -------------------------------------------------------- |
+| [Event Calendar](/docs/components/event-calendar)       | `EventCalendarRoot`    | `useEventCalendar`    | [The list](/docs/advanced/event-calendar/commands)       |
+| [Resource Timeline](/docs/components/resource-timeline) | `ResourceTimelineRoot` | `useResourceTimeline` | [The list](/docs/advanced/resource-timeline/commands)    |
+| [Data Table](/docs/components/data-table)               | `DataTable`            | `useDataTable`        | [The list](/docs/advanced/data-table/commands)           |
+| [Kanban](/docs/components/kanban)                       | `KanbanRoot`           | `useKanban`           | [The list](/docs/advanced/kanban/commands)               |
+| [Canvas](/docs/components/canvas)                       | `Canvas`               | `useCanvas`           | [The list](/docs/advanced/canvas/commands)               |
+| [Properties](/docs/components/properties)               | `PropertyListRoot`     | `usePropertyList`     | [The list](/docs/components/properties#what-happens)     |
+| [Filter Builder](/docs/components/filter-builder)       | `FilterBuilderRoot`    | `useFilterBuilder`    | [The list](/docs/components/filter-builder#what-happens) |
+| [Record View](/docs/components/record-view)             | `RecordViewRoot`       | `useRecordView`       | [The list](/docs/components/record-view#make-it-yours)   |
+
+React Native has the same roots, parts, commands and hooks. When a component still isn't what you need, [eject](/docs/installation) copies its source into your project.

@@ -403,6 +403,16 @@
      --background.
      While a panel resizes, nothing animates and text can't be selected.
 
+     The root alone paints the frame, opaque or glass: the sidebar, the
+     titlebar and the status bar are see-through on it. A second layer in the
+     same colour shows its edge at the main card's corners whenever the two
+     change at different times, as they do when a theme's surface changes.
+     Only a peeking sidebar has a surface, because it floats over the page. It
+     keeps that surface until it has left the page, then blends into the
+     frame; fading at once would show the page through it.
+     A sidebar with its own provider inside the page isn't on the base, so it
+     still paints itself: only the shell's own sidebar is cleared.
+
      Desktop apps (the `window` prop): drag regions move the window
      (Electron reads app-region, Tauri its own attribute); buttons, links,
      fields and tabs inside them stay clickable; a collapsed off-canvas
@@ -419,11 +429,10 @@
      have, empty unless the app passes one, so they never sit over a card or a
      top row. Fullscreen sets both insets to zero, and drops that row.
 
-     Translucent windows (a native material behind the page) turn the frame,
-     the sidebar, the status bar and a titlebar transparent, and the root
-     alone paints --app-shell-glass over the material: one layer, so the glass
-     reads the same behind all of them and nothing doubles up where the
-     sidebar slides as it collapses. The glass is the frame's colour at 45%
+     Translucent windows (a native material behind the page): the root paints
+     --app-shell-glass over the material in place of the frame, and the frame's
+     own colour turns transparent for whatever an app paints with it, so
+     nothing doubles the glass. The glass is the frame's colour at 45%
      with its chroma times 2.2, so it keeps the opaque frame's tint while the
      material shows through. In dark mode the material is lighter than the
      cards, so the glass tints from surface 1 instead and sits a step above
@@ -470,7 +479,7 @@
      on an ancestor that ends at `:first-child` or `*` restyles the whole
      page on every insert, in every app, window or not. */
 .cn-app-shell {
-  @apply bg-(--app-shell-frame) text-foreground [--app-shell-card-radius:var(--radius-surface)] [--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.06)] [--app-shell-control-inset:calc(var(--app-shell-row-offset)+(var(--density-48)-2rem)/2)] [--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_4%)] [--app-shell-frame-muted:color-mix(in_oklab,var(--muted-foreground),black_10%)] [--app-shell-frame:var(--app-shell-frame-fill)] [--app-shell-glass:oklch(from_var(--app-shell-frame-fill)_l_calc(c*2.2)_h/0.45)] [--app-shell-main:var(--surface-1)] [--app-shell-panel-fit:1] [--app-shell-panel-trigger-room:0px] [--app-shell-panel:var(--app-shell-main)] [--app-shell-row-offset:0px] [--app-shell-status-bar-height:0px] [--app-shell-window-radius:calc(16px*var(--radius-corner-scale,1))] [--app-shell-window-row-height:var(--app-shell-titlebar-height)] [--app-shell-window-toggle-end:calc(max(var(--density-16),var(--app-shell-window-inset-start))+var(--density-28)+var(--density-8))] data-pinned-toggle:[--app-shell-panel-trigger-room:calc(2rem+var(--density-6))] data-resizing:select-none data-translucent:not-data-[size=phone]:bg-(--app-shell-glass) data-translucent:not-data-[size=phone]:[--app-shell-frame:transparent] data-[window-controls=macos]:not-data-fullscreen:[--app-shell-card-radius:max(var(--radius-mark),calc(var(--app-shell-window-radius)-var(--density-8)))] data-[window-controls=macos]:not-data-titlebar:[--app-shell-control-inset:calc((var(--app-shell-window-row-height)-2rem)/2)] max-md:[--app-shell-window-toggle-end:max(var(--density-12),var(--app-shell-window-inset-start))] md:has-[>[data-slot=sidebar-wrapper]>[data-slot=sidebar][data-variant=inset]]:[--app-shell-window-row-height:max(var(--density-40),calc(var(--app-shell-titlebar-height)-var(--density-16)))] dark:[--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.24)] dark:[--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_22%)] dark:[--app-shell-frame-muted:var(--muted-foreground)] dark:[--app-shell-glass:oklch(from_var(--surface-1)_l_calc(c*2.2)_h/0.45)] data-resizing:[&_*]:transition-none data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[-webkit-app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[-webkit-app-region:no-drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[app-region:no-drag] [&_:is([data-slot=sidebar-inner],[data-slot=app-shell-status-bar],[data-slot=app-shell-titlebar])]:[--muted-foreground:var(--app-shell-frame-muted)] [&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:mt-(--app-shell-row-offset) data-[window-controls=overlay]:not-data-titlebar:[&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:min-h-(--app-shell-titlebar-height) data-[window-controls=macos]:not-data-titlebar:[&_:is([data-slot=sidebar-inset]>:first-child,[data-slot=app-shell-panel-header])]:h-(--app-shell-window-row-height) data-[window-controls=overlay]:not-data-titlebar:[&_[data-slot=app-shell-panel][data-side=right]_[data-slot=app-shell-panel-header]]:pe-[calc(var(--app-shell-window-inset-end)+var(--app-shell-panel-trigger-room))] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[app-region:no-drag] data-titlebar:[&_[data-slot=sidebar-container]]:top-(--app-shell-titlebar-height) data-titlebar:[&_[data-slot=sidebar-container]]:h-[calc(100svh-var(--app-shell-titlebar-height))] data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inner]>[data-slot=sidebar-levels]:first-child>*]:pt-(--app-shell-titlebar-height) max-md:data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inset]>:first-child]:ps-(--app-shell-window-toggle-end) md:data-window-controls:not-data-titlebar:not-data-sidebar-expanded:[&_[data-slot=sidebar-inset]>:first-child]:ps-[max(var(--density-12),calc(var(--app-shell-window-toggle-end)-var(--app-shell-sidebar-gap)))] data-titlebar:[&_[data-slot=sidebar-peek-strip]]:top-(--app-shell-titlebar-height) data-window-controls:not-data-titlebar:[&_[data-slot=sidebar]_[data-slot=sidebar-header]]:pt-(--app-shell-titlebar-height) [&_[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-(--app-shell-frame) [&_[data-slot=sidebar]:not([data-state])]:bg-(--app-shell-frame) data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[app-region:no-drag] data-[window-controls=overlay]:not-data-titlebar:[&:is(:not([data-panel-right-open]),[data-panel-trigger-pinned])_[data-slot=sidebar-inset]>:first-child]:pe-(--app-shell-window-inset-end) [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[-webkit-app-region:no-drag] [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[app-region:no-drag];
+  @apply bg-(--app-shell-frame) text-foreground [--app-shell-card-radius:var(--radius-surface)] [--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.06)] [--app-shell-control-inset:calc(var(--app-shell-row-offset)+(var(--density-48)-2rem)/2)] [--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_4%)] [--app-shell-frame-muted:color-mix(in_oklab,var(--muted-foreground),black_10%)] [--app-shell-frame:var(--app-shell-frame-fill)] [--app-shell-glass:oklch(from_var(--app-shell-frame-fill)_l_calc(c*2.2)_h/0.45)] [--app-shell-main:var(--surface-1)] [--app-shell-panel-fit:1] [--app-shell-panel-trigger-room:0px] [--app-shell-panel:var(--app-shell-main)] [--app-shell-row-offset:0px] [--app-shell-status-bar-height:0px] [--app-shell-window-radius:calc(16px*var(--radius-corner-scale,1))] [--app-shell-window-row-height:var(--app-shell-titlebar-height)] [--app-shell-window-toggle-end:calc(max(var(--density-16),var(--app-shell-window-inset-start))+var(--density-28)+var(--density-8))] data-pinned-toggle:[--app-shell-panel-trigger-room:calc(2rem+var(--density-6))] data-resizing:select-none data-translucent:not-data-[size=phone]:bg-(--app-shell-glass) data-translucent:not-data-[size=phone]:[--app-shell-frame:transparent] data-[window-controls=macos]:not-data-fullscreen:[--app-shell-card-radius:max(var(--radius-mark),calc(var(--app-shell-window-radius)-var(--density-8)))] data-[window-controls=macos]:not-data-titlebar:[--app-shell-control-inset:calc((var(--app-shell-window-row-height)-2rem)/2)] max-md:[--app-shell-window-toggle-end:max(var(--density-12),var(--app-shell-window-inset-start))] md:has-[>[data-slot=sidebar-wrapper]>[data-slot=sidebar][data-variant=inset]]:[--app-shell-window-row-height:max(var(--density-40),calc(var(--app-shell-titlebar-height)-var(--density-16)))] dark:[--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.24)] dark:[--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_22%)] dark:[--app-shell-frame-muted:var(--muted-foreground)] dark:[--app-shell-glass:oklch(from_var(--surface-1)_l_calc(c*2.2)_h/0.45)] data-resizing:[&_*]:transition-none data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[-webkit-app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[-webkit-app-region:no-drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[app-region:no-drag] [&_:is([data-slot=sidebar-inner],[data-slot=app-shell-status-bar],[data-slot=app-shell-titlebar])]:[--muted-foreground:var(--app-shell-frame-muted)] [&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:mt-(--app-shell-row-offset) data-[window-controls=overlay]:not-data-titlebar:[&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:min-h-(--app-shell-titlebar-height) data-[window-controls=macos]:not-data-titlebar:[&_:is([data-slot=sidebar-inset]>:first-child,[data-slot=app-shell-panel-header])]:h-(--app-shell-window-row-height) data-[window-controls=overlay]:not-data-titlebar:[&_[data-slot=app-shell-panel][data-side=right]_[data-slot=app-shell-panel-header]]:pe-[calc(var(--app-shell-window-inset-end)+var(--app-shell-panel-trigger-room))] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[app-region:no-drag] data-titlebar:[&_[data-slot=sidebar-container]]:top-(--app-shell-titlebar-height) data-titlebar:[&_[data-slot=sidebar-container]]:h-[calc(100svh-var(--app-shell-titlebar-height))] data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inner]>[data-slot=sidebar-levels]:first-child>[data-slot]]:pt-(--app-shell-titlebar-height) max-md:data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inset]>:first-child]:ps-(--app-shell-window-toggle-end) md:data-window-controls:not-data-titlebar:not-data-sidebar-expanded:[&_[data-slot=sidebar-inset]>:first-child]:ps-[max(var(--density-12),calc(var(--app-shell-window-toggle-end)-var(--app-shell-sidebar-gap)))] data-titlebar:[&_[data-slot=sidebar-peek-strip]]:top-(--app-shell-titlebar-height) data-window-controls:not-data-titlebar:[&_[data-slot=sidebar]_[data-slot=sidebar-header]]:pt-(--app-shell-titlebar-height) [&_[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-(--app-shell-frame) [&_[data-slot=sidebar]:not([data-state])]:bg-(--app-shell-frame) data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[app-region:no-drag] data-[window-controls=overlay]:not-data-titlebar:[&:is(:not([data-panel-right-open]),[data-panel-trigger-pinned])_[data-slot=sidebar-inset]>:first-child]:pe-(--app-shell-window-inset-end) [&>[data-slot=sidebar-wrapper]>[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-transparent [&>[data-slot=sidebar-wrapper]>[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:[transition-property:border-radius,box-shadow,background-color] [&>[data-slot=sidebar-wrapper]>[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:[transition-delay:calc(var(--motion-move)*0),calc(var(--motion-move)*0),calc(var(--motion-move-exit)*var(--motion-scale,1))] [&>[data-slot=sidebar-wrapper]>[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:[transition-duration:calc(var(--motion-move)*var(--motion-scale,1)),calc(var(--motion-move)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [&>[data-slot=sidebar-wrapper]>[data-slot=sidebar]:not([data-state])]:bg-transparent [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[-webkit-app-region:no-drag] [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[app-region:no-drag];
 }
 
 .cn-app-shell-skip-link {
@@ -497,9 +506,10 @@
 }
 
 /* The full-width row above everything. It clears the native controls at
-     both ends (and the sidebar toggle) and shares the sidebar's surface. */
+     both ends (and the sidebar toggle) and sits on the frame, as the sidebar
+     does. */
 .cn-app-shell-titlebar {
-  @apply h-(--app-shell-titlebar-height) gap-(--density-8) bg-(--app-shell-frame) ps-[max(var(--density-8),var(--app-shell-window-inset-start))] pe-[max(calc((var(--app-shell-titlebar-height)-2rem)/2),var(--app-shell-window-inset-end))] in-[[data-window-controls]:has(>[data-slot=sidebar-wrapper]>[data-slot=sidebar][data-state])]:ps-(--app-shell-window-toggle-end);
+  @apply h-(--app-shell-titlebar-height) gap-(--density-8) ps-[max(var(--density-8),var(--app-shell-window-inset-start))] pe-[max(calc((var(--app-shell-titlebar-height)-2rem)/2),var(--app-shell-window-inset-end))] in-[[data-window-controls]:has(>[data-slot=sidebar-wrapper]>[data-slot=sidebar][data-state])]:ps-(--app-shell-window-toggle-end);
 }
 
 /* The desktop sidebar toggle: in the window's top band, after the
@@ -1554,10 +1564,11 @@
 }
 
 /* Folded into the current tab, the tabs drop their gaps with their
-     neighbours. Unfolding beside an accessory, they wait a beat while it
-     lifts out of their way. */
+     neighbours. On a page outside the tabs it's the first one that stays.
+     Unfolding beside an accessory, they wait a beat while it lifts out of
+     their way. */
 .cn-bottom-nav-tabs {
-  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0;
+  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0 data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:visible! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:max-w-(--bottom-nav-item)! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)]! data-collapsed:not-has-data-active:[&>:nth-child(1_of_:is(a,button))]:opacity-100!;
 }
 
 /* The current tab's highlight: one bg-active shape on the tab's corner
@@ -2120,7 +2131,7 @@
      them: they wrap at a comfortable measure until someone does. The colours are
      made for fills, so in light mode words take a darker one. */
 .cn-canvas-diagram-text {
-  @apply min-w-(--density-24) text-(length:--type-base-size) leading-(--type-base-leading) text-pretty [overflow-wrap:anywhere] whitespace-pre-wrap group-not-data-sized/canvas-node:max-w-[calc(var(--density-36)*10)] in-data-colored:text-[oklch(from_var(--palette-light)_0.48_c_h)] data-[size=lg]:font-heading data-[size=lg]:text-(length:--type-h3-size) data-[size=lg]:leading-(--type-h3-leading) data-[size=lg]:font-semibold data-[size=lg]:tracking-(--type-h3-tracking) data-[size=sm]:text-(length:--type-sm-size) data-[size=sm]:leading-(--type-sm-leading) data-[size=sm]:text-muted-foreground data-[size=xl]:font-heading data-[size=xl]:text-(length:--type-h1-size) data-[size=xl]:leading-(--type-h1-leading) data-[size=xl]:font-semibold data-[size=xl]:tracking-(--type-h1-tracking) dark:in-data-colored:text-(--palette-dark);
+  @apply min-w-(--density-24) text-(length:--type-base-size) leading-(--type-base-leading) text-pretty [overflow-wrap:anywhere] whitespace-pre-wrap group-not-data-sized/canvas-node:max-w-[calc(var(--density-36)*10)] in-data-colored:text-[oklch(from_var(--palette-light)_0.48_c_h)] in-data-[look=sketch]:[font-family:var(--font-hand,'Shantell_Sans_Sketch','Comic_Sans_MS',cursive)]! data-[size=lg]:font-heading data-[size=lg]:text-(length:--type-h3-size) data-[size=lg]:leading-(--type-h3-leading) data-[size=lg]:font-semibold data-[size=lg]:tracking-(--type-h3-tracking) data-[size=sm]:text-(length:--type-sm-size) data-[size=sm]:leading-(--type-sm-leading) data-[size=sm]:text-muted-foreground data-[size=xl]:font-heading data-[size=xl]:text-(length:--type-h1-size) data-[size=xl]:leading-(--type-h1-leading) data-[size=xl]:font-semibold data-[size=xl]:tracking-(--type-h1-tracking) dark:in-data-colored:text-(--palette-dark);
 }
 
 /* A lane's name sits level in a band at its start, so nobody tilts their
@@ -2451,8 +2462,14 @@
   @apply [pointer-events:stroke] fill-none stroke-transparent [stroke-linecap:round] group-data-gesture/canvas-engine:[pointer-events:none];
 }
 
+/* On a phone all ten fit one row, each still a finger tall. */
 .cn-canvas-pen-option {
-  @apply size-(--density-28) min-w-0 p-0 pointer-coarse:size-(--density-36);
+  @apply size-(--density-28) min-w-0 p-0 pointer-coarse:h-(--density-36) pointer-coarse:w-(--density-32);
+}
+
+/* A square filled the way it stands for, with an icon's pen. */
+.cn-canvas-fill-icon {
+  @apply fill-none stroke-current [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round] data-[fill=solid]:fill-current data-[fill=solid]:[fill-opacity:0.25];
 }
 
 /* The dot is as heavy as the line it stands for. */
@@ -3002,6 +3019,38 @@
   @apply fill-foreground/16;
 }
 
+/* MARK: Canvas looks */
+
+/* A kit can draw the whole canvas another way, such as by hand. Its ink is the
+     page's own until a node has a colour, and what fills a shape stands back
+     so the words on it can be read. */
+.cn-canvas-shape-ink {
+  @apply text-foreground group-data-[mark=added]/canvas-node:text-success-mark group-data-[mark=changed]/canvas-node:text-info-mark group-data-[mark=removed]/canvas-node:text-destructive-mark in-data-colored:text-(--palette-light) dark:in-data-colored:text-(--palette-dark);
+}
+
+.cn-canvas-shape-area {
+  @apply pointer-events-auto fill-transparent stroke-none transition-[fill] duration-feedback ease-feedback group-data-gesture/canvas-engine:pointer-events-none data-tinted:fill-surface-3 in-data-colored:data-tinted:fill-[oklch(from_var(--palette-light)_0.94_calc(c*0.42)_h)] dark:in-data-colored:data-tinted:fill-[oklch(from_var(--palette-dark)_0.36_calc(c*0.5)_h)];
+}
+
+.cn-canvas-shape-line {
+  @apply fill-none stroke-current transition-[stroke] duration-feedback ease-feedback [stroke-linecap:round] [stroke-linejoin:round];
+}
+
+.cn-canvas-shape-hatch {
+  @apply fill-none stroke-current opacity-40 [stroke-linecap:round];
+}
+
+/* What people write on a hand-drawn canvas is handwritten. Cards and the
+     canvas's own controls keep the app's type. */
+.cn-canvas-written {
+  @apply data-[look=sketch]:[font-family:var(--font-hand,'Shantell_Sans_Sketch','Comic_Sans_MS',cursive)];
+}
+
+/* A line in ink, until something else colours it. */
+.cn-canvas-edge-ink {
+  @apply data-look:data-[state=idle]:not-data-colored:not-data-mark:text-foreground;
+}
+
 /* MARK: Canvas tools */
 
 /* A tool that stays after a use, when it wouldn't by itself, has a dot under
@@ -3026,7 +3075,7 @@
 
 /* What the tool in use can be set to, on a small bar of its own. */
 .cn-canvas-tool-options {
-  @apply gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply max-w-full flex-wrap justify-center gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
 }
 
 /* The bar over a selection comes in with a fade once the pointer lifts, and
@@ -3054,6 +3103,12 @@
 
 .cn-canvas-picker-sheet {
   @apply gap-0 pb-[env(safe-area-inset-bottom)];
+}
+
+/* A title can be as long as the name someone gave a step, so it ends before
+     the sheet's close button. */
+.cn-canvas-sheet-title {
+  @apply pe-(--density-40);
 }
 
 /* A row says why it can't be picked, so it stays as easy to read as one that
@@ -3527,6 +3582,21 @@
 
 .cn-chain-of-thought-link {
   @apply cursor-pointer rounded-(--radius-mark) font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-feedback ease-feedback outline-none hover:decoration-current focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+/* An agent by name: its face where a word would start, a step over the text
+     so its eyes read. */
+.cn-chain-of-thought-agent {
+  @apply inline-flex items-baseline gap-(--density-6);
+}
+
+.cn-chain-of-thought-agent-mark {
+  @apply size-(--density-20) self-center;
+}
+
+/* Shared by a reply's author: a face fills it, a picture is cut to a round. */
+.cn-agent-mark {
+  @apply [&>img]:size-full [&>img]:rounded-full [&>img]:object-cover;
 }
 
 /* MARK: Chart Kit */
@@ -4339,69 +4409,231 @@
 /* MARK: Code Editor */
 
 /* Syntax Highlight's raised panel (surface 2, the surface corner, a hairline
-     ring), lifting its ring while the code has focus, as the Editor does.
+     ring). The ring stays as it is while the code has focus: the caret and its
+     line say where typing goes, and a lit frame around a whole file is noise.
      Pass a className to drop the frame for a full-height pane; one that
      changes the fill sets --code-editor-surface too, for the gutter and find bar. */
 .cn-code-editor {
-  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 transition-shadow duration-feedback ease-feedback [--code-editor-surface:var(--surface-2)] data-focused:ring-foreground/50 data-disabled:opacity-50;
+  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 [--code-editor-surface:var(--surface-2)] data-disabled:opacity-50;
 }
 
-/* Syntax Highlight's type, for both layers, so the text area and the coloured
-     lines stay on the same pixels in every browser. */
-.cn-code-editor-scroller {
-  @apply scroll-fade-y font-mono type-code;
+/* Colours for what the engine draws itself (code-editor-theme.ts), whose
+     stylesheet can only read variables. */
+.cn-code-editor-content {
+  @apply [--code-editor-active-line:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--code-editor-bracket-ring:color-mix(in_oklab,var(--foreground)_24%,transparent)] [--code-editor-bracket:color-mix(in_oklab,var(--foreground)_8%,transparent)] [--code-editor-guide-active:color-mix(in_oklab,var(--foreground)_26%,transparent)] [--code-editor-guide:color-mix(in_oklab,var(--foreground)_9%,transparent)] [--code-editor-match-active:color-mix(in_oklab,var(--warning)_60%,transparent)] [--code-editor-match:color-mix(in_oklab,var(--warning)_25%,transparent)] [--code-editor-same-word:color-mix(in_oklab,var(--foreground)_9%,transparent)] [--code-editor-selection:color-mix(in_oklab,var(--primary-text)_22%,transparent)] [--code-editor-whitespace:color-mix(in_oklab,var(--foreground)_28%,transparent)] rtl:[--code-editor-direction:rtl];
 }
 
-.cn-code-editor-page {
+/* Syntax Highlight's type, for the first paint and the engine alike, so they
+     stay on the same pixels. No scroll fade: the line you type on often sits
+     at the edge, and would dim. */
+.cn-code-editor-frame {
+  @apply font-mono type-code;
+}
+
+.cn-code-editor-sizer {
   @apply py-(--density-12);
 }
 
+/* An iPhone zooms the page into a field whose text is under 16px, so on touch
+     the engine is laid out at twice the size and drawn at half: the same
+     pixels, with no zoom. */
+.cn-code-editor-host {
+  @apply size-full pointer-coarse:size-[200%] pointer-coarse:origin-top-left pointer-coarse:scale-50 pointer-coarse:text-[length:2em] pointer-coarse:leading-[2lh] pointer-coarse:[--code-editor-zoom:2];
+}
+
+.cn-code-editor-preview {
+  @apply bg-(--code-editor-surface) py-(--density-12) focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
+}
+
+/* Room for what the engine draws after a number: the change bar, and an arrow
+     to fold with. */
 .cn-code-editor-gutter {
-  @apply bg-(--code-editor-surface) ps-(--density-16) pe-(--density-16) text-syntax-comment tabular-nums;
+  @apply bg-(--code-editor-surface) pe-(--density-16) text-syntax-comment tabular-nums data-fold:pe-[calc(var(--density-16)+12px)] data-numbers:ps-(--density-16);
 }
 
-/* The active line's number brightens. A changed line takes a bar at the
-     gutter's end in its status's colour; removed ones leave a short wedge
-     where they were. */
-.cn-code-editor-line-number {
-  @apply after:absolute after:inset-y-0 after:-end-(--density-10) after:w-[3px] data-[change=added]:after:bg-success-mark data-[change=changed]:after:bg-info-mark data-[change=removed]:after:inset-y-auto data-[change=removed]:after:top-0 data-[change=removed]:after:h-1 data-[change=removed]:after:rounded-full data-[change=removed]:after:bg-destructive-mark data-active:text-foreground;
+.cn-code-editor-change {
+  @apply inset-y-0 end-[7px] w-[3px] in-data-fold:end-[19px] data-[change=added]:bg-success-mark data-[change=changed]:bg-info-mark data-[change=removed]:bottom-auto data-[change=removed]:h-1 data-[change=removed]:rounded-full data-[change=removed]:bg-destructive-mark;
 }
 
-.cn-code-editor-lines {
-  @apply font-[inherit] leading-[inherit];
+.cn-code-editor-line {
+  @apply pe-(--density-24) first:ps-(--density-16);
 }
 
-/* The text itself is clear: the coloured lines under it are what you read.
-     The caret and the selection are the browser's. An iPhone zooms the page
-     into a field whose font is under 16px, so on touch the text area is laid
-     out at twice the size and drawn at half: the same pixels, with no zoom. */
-.cn-code-editor-input {
-  @apply bg-transparent p-0 font-[inherit] text-[length:inherit] leading-[inherit] text-transparent caret-foreground selection:bg-primary-text/20 selection:text-transparent placeholder:text-muted-foreground disabled:cursor-not-allowed forced-colors:text-[CanvasText] pointer-coarse:h-[200%] pointer-coarse:w-[200%] pointer-coarse:origin-top-left pointer-coarse:scale-50 pointer-coarse:text-[length:2em] pointer-coarse:leading-[2lh] pointer-coarse:rtl:origin-top-right;
+/* A run a diff leaves out, as File Diff's: one row that opens in place. */
+.cn-code-editor-unchanged {
+  @apply cursor-pointer gap-(--density-8) bg-(--code-editor-active-line) px-(--density-12) font-sans text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-14);
 }
 
-.cn-code-editor-active-line {
-  @apply bg-foreground/4;
+/* A component between two lines keeps to the code in sight, however far a long
+     line has scrolled. */
+.cn-code-editor-widget-block {
+  @apply w-(--code-editor-width) py-(--density-4) pr-(--density-12);
 }
 
-.cn-code-editor-match {
-  @apply rounded-(--radius-mark) bg-warning/25 data-active:bg-warning/60;
+.cn-code-editor-widget-end {
+  @apply pl-(--density-12);
 }
 
-/* Over the code's corner, two surfaces up, as the Editor's bars. */
+/* Buttons with a fill, whose edge starts where the coloured lines do. */
+.cn-code-editor-conflict {
+  @apply gap-(--density-6) py-(--density-4);
+}
+
+/* The colour of the side a button takes. */
+.cn-code-editor-conflict-side {
+  @apply me-0.5 size-2 rounded-full data-[tone=info]:bg-info-mark data-[tone=success]:bg-success-mark;
+}
+
+/* A finger's size, and the gaps around them take a press too. */
+.cn-code-editor-conflict,
+.cn-code-editor-proposal {
+  @apply [&_button]:relative pointer-coarse:[&_button]:min-h-(--density-32) pointer-coarse:[&_button]:min-w-(--density-32) pointer-coarse:[&_button]:text-(length:--type-base-size) pointer-coarse:[&_button]:after:absolute pointer-coarse:[&_button]:after:inset-x-0 pointer-coarse:[&_button]:after:-inset-y-1.5;
+}
+
+/* Over the code's bottom edge, three surfaces up, as the find bar at its top. */
+.cn-code-editor-proposal-place {
+  @apply @container/code-proposal inset-x-(--density-12) bottom-(--density-12);
+}
+
+.cn-code-editor-proposal {
+  @apply max-w-full animate-in gap-(--density-4) rounded-(--radius-control) bg-surface-5 p-(--density-4) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 motion-popup fade-in-0;
+}
+
+.cn-code-editor-proposal-label {
+  @apply gap-(--density-8) px-(--density-8) text-muted-foreground @max-[17rem]/code-proposal:not-data-writing:sr-only [&_svg]:size-(--density-icon-14);
+}
+
+/* A narrow editor has room for how many, and what to do with them. A narrower
+     one leaves the buttons to say it, once there are some. */
+.cn-code-editor-proposal-author {
+  @apply @max-md/code-proposal:hidden;
+}
+
+.cn-code-editor-proposal-steps {
+  @apply flex @max-[21rem]/code-proposal:hidden;
+}
+
+.cn-code-editor-proposal-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-code-editor-ask {
+  @apply bg-surface-5 font-sans shadow-surface-5;
+}
+
+/* Problems, under the code: rows of a list on the editor's own surface. */
+.cn-code-editor-problems {
+  @apply max-h-40 border-t border-border/60 p-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-code-editor-problems-empty {
+  @apply px-(--density-8) py-(--density-4) text-muted-foreground;
+}
+
+.cn-code-editor-problem {
+  @apply gap-(--density-8) rounded-(--radius-nested) px-(--density-8) py-(--density-4) hover:bg-foreground/4 focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-code-editor-problem-detail {
+  @apply text-muted-foreground;
+}
+
+/* An icon as tall as the line it starts. */
+.cn-code-editor-severity {
+  @apply h-lh w-(--density-icon-14);
+}
+
+.cn-code-editor-severity-error {
+  @apply text-destructive-mark;
+}
+
+.cn-code-editor-severity-warning {
+  @apply text-warning-mark;
+}
+
+.cn-code-editor-severity-info,
+.cn-code-editor-severity-hint {
+  @apply text-info-mark;
+}
+
+.cn-code-editor-problem-count {
+  @apply -mx-(--density-4) gap-(--density-8) rounded-(--radius-mark) px-(--density-4) hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-code-editor-problem-number {
+  @apply gap-(--density-4);
+}
+
+/* Along the scrollbar: changes on the first half, the rest on the second. */
+.cn-code-editor-overview {
+  @apply w-1.5 pointer-coarse:w-3 [&_[data-tone=destructive]]:fill-destructive-mark [&_[data-tone=info]]:fill-info-mark [&_[data-tone=match]]:fill-(--code-editor-match-active) [&_[data-tone=neutral]]:fill-foreground/30 [&_[data-tone=success]]:fill-success-mark [&_[data-tone=warning]]:fill-warning-mark;
+}
+
+/* Suggestions as you type: a dropdown's surface and rows. */
+.cn-code-editor-completions {
+  @apply rounded-(--radius-control) border-0 bg-surface-5 p-(--density-4) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 [&>ul]:max-h-60 [&>ul]:min-w-40 [&>ul]:font-mono [&>ul]:type-code;
+}
+
+/* What a pointer resting on the code opens: a problem, a type's documentation. */
+.cn-code-editor-popups {
+  @apply [&_.cm-tooltip-hover]:max-w-96 [&_.cm-tooltip-hover]:p-(--density-4) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:rounded-(--radius-control) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:border-0 [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:bg-surface-5 [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:font-sans [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:text-(length:--type-base-size) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:leading-(--type-base-leading) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:text-foreground [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:shadow-surface-5;
+}
+
+.cn-code-editor-completion {
+  @apply rounded-(--radius-nested) px-(--density-8) py-(--density-4) leading-(--type-base-leading);
+}
+
+/* Over the code's corner, three surfaces up, as the Editor's bars. */
 .cn-code-editor-find {
-  @apply end-(--density-12) top-(--density-8) w-[min(20rem,calc(100%-2*var(--density-12)))] animate-in gap-0.5 rounded-(--radius-control) bg-surface-5 p-(--density-4) text-foreground shadow-surface-5 motion-popup fade-in-0;
+  @apply end-(--density-12) top-(--density-8) w-[min(28rem,calc(100%-2*var(--density-12)))] animate-in gap-(--density-4) rounded-(--radius-control) bg-surface-5 p-(--density-4) text-foreground shadow-surface-5 motion-popup fade-in-0;
+}
+
+.cn-code-editor-find-rows {
+  @apply gap-(--density-4);
+}
+
+.cn-code-editor-find-row {
+  @apply gap-(--density-4);
+}
+
+.cn-code-editor-find-chevron {
+  @apply transition-transform duration-feedback ease-feedback rtl:rotate-180;
+}
+
+/* The words and how to read them, in one well. */
+.cn-code-editor-find-field {
+  @apply h-(--density-36) rounded-(--radius-nested) bg-foreground/6 pe-(--density-4) control-sm focus-within:ring-1 focus-within:ring-ring has-aria-invalid:ring-1 has-aria-invalid:ring-destructive-mark;
 }
 
 .cn-code-editor-find-input {
-  @apply h-(--density-28) bg-transparent px-(--density-8) text-base text-foreground placeholder:text-muted-foreground md:text-(length:--type-base-size) md:leading-(--type-base-leading);
+  @apply h-full bg-transparent px-(--density-8) text-base text-foreground placeholder:text-muted-foreground md:text-(length:--type-base-size) md:leading-(--type-base-leading);
+}
+
+.cn-code-editor-find-option {
+  @apply h-(--density-28) min-w-(--density-28) rounded-(--radius-mark) px-0;
+}
+
+.cn-code-editor-find-toggle {
+  @apply px-0;
 }
 
 .cn-code-editor-find-count {
   @apply px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
+/* A phone has no such keys. */
+.cn-code-editor-ask-keys {
+  @apply pointer-coarse:hidden;
+}
+
+/* Room for what it will say, so the row doesn't move as you type. */
+.cn-code-editor-find-result {
+  @apply min-w-[11ch] text-end;
+}
+
+/* One is enough: a CodeEditorMinimap of the app's own takes the setting's place. */
 .cn-code-editor-minimap {
-  @apply w-20 cursor-pointer;
+  @apply w-20 cursor-pointer [[data-slot=code-editor-minimap]~&]:hidden;
 }
 
 .cn-code-editor-minimap-slider {
@@ -4409,11 +4641,30 @@
 }
 
 .cn-code-editor-status {
-  @apply gap-(--density-16) px-(--density-16) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply @container/code-status gap-(--density-16) px-(--density-16) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-code-editor-status-items {
+  @apply gap-(--density-16);
+}
+
+/* A button in the type of the words beside it and no taller, whose chevron
+     ends where the bar's padding starts. */
+.cn-code-editor-language {
+  @apply -my-(--density-4) -me-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
+}
+
+.cn-code-editor-language-menu {
+  @apply w-56;
 }
 
 .cn-code-editor-status-item {
   @apply whitespace-nowrap;
+}
+
+/* A phone has room for the place and the language. */
+.cn-code-editor-status-detail {
+  @apply @max-sm/code-status:hidden;
 }
 
 /* MARK: Collapsible */
@@ -5608,7 +5859,7 @@
      trackpad; touch keeps them. Scroll padding the size of the sticky head
      and footer keeps a row that takes focus clear of both (WCAG 2.4.11). */
 .cn-data-table-viewport {
-  @apply scroll-pt-(--data-table-head-height) scroll-pb-(--data-table-foot-height) contain-content data-empty:min-h-72 pointer-fine:scrollbar-hide;
+  @apply scroll-pt-(--data-table-head-height) scroll-pb-(--data-table-foot-height) contain-content data-empty:min-h-72 data-grouped:scroll-pt-[calc(var(--data-table-head-height)+var(--data-table-row-height))] pointer-fine:scrollbar-hide;
 }
 
 /* Scrollbars: drawn over the rows. The vertical track runs from under
@@ -5692,7 +5943,56 @@
 /* Rows: the hover, stripe and selection tint is a gradient image, so the
      opaque pinned cells can draw the same tint over the surface. */
 .cn-data-table-row {
-  @apply bg-[image:var(--data-table-row-tint)] outline-none [--data-table-row-tint:linear-gradient(var(--data-table-row-wash),var(--data-table-row-wash))] [--data-table-row-wash:transparent] [--surface-fade-wash:var(--data-table-row-wash)] hover:[--data-table-row-wash:var(--color-hover)] focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring data-clickable:cursor-pointer in-data-striped:data-odd:not-hover:[--data-table-row-wash:color-mix(in_oklab,var(--color-muted)_45%,transparent)] data-[state=selected]:[--data-table-row-wash:var(--color-active)];
+  @apply bg-[image:var(--data-table-row-tint)] outline-none [--data-table-row-tint:linear-gradient(var(--data-table-row-wash),var(--data-table-row-wash))] [--data-table-row-wash:transparent] [--surface-fade-wash:var(--data-table-row-wash)] hover:[--data-table-row-wash:var(--color-hover)] focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring data-clickable:cursor-pointer in-data-striped:data-odd:not-hover:[--data-table-row-wash:color-mix(in_oklab,var(--color-muted)_45%,transparent)] data-[state=selected]:[--data-table-row-wash:var(--color-active)] data-open:[--data-table-row-wash:color-mix(in_oklab,var(--color-primary-mark)_10%,transparent)];
+}
+
+/* One cell across a row, for content of an app's own. The cell scrolls with
+     the table; what's in it stays in view, so it clips and never scrolls. */
+.cn-data-table-row-span {
+  @apply h-(--data-table-row-height) cursor-default overflow-clip border-b border-border/60 p-0 text-start align-middle text-muted-foreground in-data-clickable:cursor-pointer;
+}
+
+.cn-data-table-row-span-content {
+  @apply px-(--density-12);
+}
+
+/* A group's header is as tall as a row and sticks under the table's head
+     while its rows pass, above the pinned cells; the next one slides over it. */
+.cn-data-table-group-row {
+  @apply outline-none;
+}
+
+.cn-data-table-group-cell {
+  @apply sticky top-(--data-table-head-height) z-20 h-(--data-table-row-height) cursor-default border-b border-border/60 bg-(--data-table-surface) p-0 text-start align-middle font-normal;
+}
+
+.cn-data-table-group {
+  @apply gap-(--density-4) px-(--density-8);
+}
+
+.cn-data-table-group-trigger {
+  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-4) font-medium text-foreground transition-colors duration-feedback ease-feedback outline-none focus-visible:ring-1 focus-visible:ring-ring [button&]:cursor-pointer [button&]:hover:bg-hover;
+}
+
+/* The chevron points at the first row while the group is open. */
+.cn-data-table-group-chevron {
+  @apply size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground transition-[rotate] duration-move ease-move in-aria-expanded:rotate-90 rtl:rotate-180 rtl:in-aria-expanded:rotate-90;
+}
+
+.cn-data-table-group-value {
+  @apply flex min-w-0 items-center data-empty:text-muted-foreground;
+}
+
+.cn-data-table-group-count {
+  @apply shrink-0 font-normal text-muted-foreground tabular-nums;
+}
+
+.cn-data-table-group-menu {
+  @apply shrink-0 text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[tr:hover]:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100;
+}
+
+.cn-data-table-row-menu-trigger {
+  @apply mx-auto grid text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[tr:hover]:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100;
 }
 
 /* Pinned edges: a pinned column's cell at the edge (data-pin-edge)
@@ -5854,7 +6154,7 @@
 }
 
 .cn-data-table-status-dot {
-  @apply size-1.5 shrink-0 rounded-full bg-current;
+  @apply size-1.5 shrink-0 rounded-full bg-current data-color:bg-(--palette-light) dark:data-color:bg-(--palette-dark);
 }
 
 .cn-data-table-person {
@@ -5928,7 +6228,7 @@
 }
 
 .cn-data-table-panel-item {
-  @apply justify-start gap-(--density-8) px-(--density-8) font-normal text-muted-foreground hover:text-foreground aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground [&_svg]:text-muted-foreground;
+  @apply justify-start gap-(--density-8) px-(--density-8) font-normal text-muted-foreground hover:text-foreground aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground data-[variant=destructive]:text-destructive [&_svg]:text-muted-foreground data-[variant=destructive]:[&_svg]:text-destructive;
 }
 
 /* Settings: a bare sliders icon centred over the actions, a density
@@ -5945,6 +6245,11 @@
 
 .cn-data-table-setting {
   @apply -mx-(--density-6) min-h-(--density-32) cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-6) transition-colors duration-feedback ease-feedback hover:bg-hover;
+}
+
+/* A setting with a choice of its own beside its name, such as Group by. */
+.cn-data-table-setting-row {
+  @apply min-h-(--density-32) gap-(--density-8);
 }
 
 /* Columns: the one part of the panel that scrolls. It takes the height
@@ -6058,6 +6363,22 @@
 
 .cn-data-table-picker {
   @apply w-auto min-w-56;
+}
+
+/* A property in a cell keeps to one line; chips that don't fit fade out at
+     the end, as tags do. */
+.cn-data-table-property {
+  @apply max-w-full overflow-hidden align-middle [--scroll-fade-size:var(--density-24)] data-[type=files]:scroll-fade-x data-[type=multi-select]:scroll-fade-x data-[type=relation]:scroll-fade-x [&>.flex-wrap]:flex-nowrap [&>.flex-wrap>*]:shrink-0;
+}
+
+.cn-data-table-property-toggle {
+  @apply px-(--density-12) in-data-[align=center]:justify-center in-data-[align=end]:justify-end;
+}
+
+/* A field that takes its cell's place, never narrower than people can type
+     in, with the reason under it when a value can't be kept. */
+.cn-data-table-property-panel {
+  @apply data-[layout=field]:w-72 data-[layout=field]:min-w-(--anchor-width) data-[layout=field]:gap-0 data-[layout=field]:p-(--density-4);
 }
 
 .cn-data-table-picker-options {
@@ -6910,6 +7231,90 @@
   @apply ms-auto;
 }
 
+/* MARK: Emoji Picker */
+
+/* A card nine emoji wide, on surface 2 with its shadow ring. In a popover the
+     popup is the card, so the picker drops its own and fills it. */
+.cn-emoji-picker {
+  @apply w-[calc(var(--density-36)*var(--emoji-columns)+var(--density-8)*2)] max-w-full rounded-(--radius-surface) bg-card pt-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:shadow-none data-[size=lg]:control-lg data-[size=sm]:control-sm;
+}
+
+/* The field and everything under it share one inset, so the first emoji sits
+     under the field's edge. */
+.cn-emoji-picker-search {
+  @apply mx-(--density-8) w-auto;
+}
+
+/* The groups spread over the picker's width: the last one ends where the grid
+     does, whether or not Recent is there. */
+.cn-emoji-picker-groups {
+  @apply justify-between px-(--density-8) pt-(--density-6);
+}
+
+/* Muted until its group is the one at the top. */
+.cn-emoji-picker-group {
+  @apply text-muted-foreground aria-[current=true]:bg-active aria-[current=true]:text-foreground;
+}
+
+/* Eight rows, so the ninth shows half and says there's more. A fling at either
+     end stays in the list. */
+.cn-emoji-picker-content {
+  @apply mt-(--density-4) h-[calc(var(--density-36)*8)] overscroll-contain px-(--density-8);
+}
+
+/* A group's name keeps its place at the top while its emoji pass under it, so
+     it needs the surface it sits on. */
+.cn-emoji-picker-label {
+  @apply h-(--density-32) bg-card text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground in-data-[slot=popover-content]:bg-popover;
+}
+
+.cn-emoji-picker-row {
+  @apply h-(--density-36);
+}
+
+/* The system's emoji, at the size it draws them well. */
+.cn-emoji-picker-emoji {
+  @apply cursor-pointer text-[calc(var(--density-24)-2px)] leading-none transition-transform duration-feedback ease-feedback active:scale-90;
+}
+
+/* One highlight that glides from emoji to emoji. */
+.cn-emoji-picker-highlight {
+  @apply rounded-(--radius-nested) bg-hover transition-transform duration-feedback ease-feedback motion-reduce:transition-none;
+}
+
+.cn-emoji-picker-empty {
+  @apply flex h-full flex-col items-center justify-center gap-(--density-12) text-muted-foreground;
+}
+
+.cn-emoji-picker-loading {
+  @apply pt-(--density-32);
+}
+
+.cn-emoji-picker-loading-emoji {
+  @apply m-(--density-6) h-(--density-24) rounded-full;
+}
+
+/* The highlighted emoji in words, for the ones too alike to tell apart. */
+.cn-emoji-picker-footer {
+  @apply h-(--density-48) gap-(--density-8) border-t border-border/60 px-(--density-12);
+}
+
+.cn-emoji-picker-preview {
+  @apply text-[calc(var(--density-24)-2px)] leading-none;
+}
+
+.cn-emoji-picker-hint {
+  @apply text-muted-foreground;
+}
+
+.cn-emoji-picker-tones {
+  @apply gap-(--density-4);
+}
+
+.cn-emoji-picker-tone {
+  @apply text-(length:--type-lg-size) leading-none aria-pressed:bg-active;
+}
+
 /* MARK: Empty */
 
 .cn-empty {
@@ -7482,7 +7887,7 @@
 }
 
 .cn-event-calendar-agenda-event {
-  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-mark:var(--event-calendar-mark-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-pending:opacity-60 dark:[--event-calendar-mark:var(--event-calendar-mark-dark)];
+  @apply cursor-pointer gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-6) transition-colors duration-feedback ease-feedback outline-none [--event-calendar-mark:var(--event-calendar-mark-light)] hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-grabbed:bg-hover data-grabbed:shadow-surface-3 data-pending:opacity-60 dark:[--event-calendar-mark:var(--event-calendar-mark-dark)] data-selected:bg-selected;
 }
 
 .cn-event-calendar-agenda-event-dot {
@@ -7499,6 +7904,19 @@
 
 .cn-event-calendar-empty {
   @apply flex-1;
+}
+
+/* MARK: From outside */
+
+/* Something an app lists for people to put in the calendar. It has no look of
+     its own but the focus ring and, in the hand, a fainter place. */
+.cn-event-drag-source {
+  @apply rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring aria-disabled:opacity-50 data-dragging:opacity-50;
+}
+
+/* Beside the pointer until it's over a calendar, which draws the event. */
+.cn-event-drag-ghost {
+  @apply h-(--density-28) px-(--density-8) shadow-surface-5;
 }
 
 /* MARK: Beside the grid */
@@ -7712,7 +8130,7 @@
      after the first paint (streamed, or out of an opened fold) rises 4px and
      fades in on the move timing; Reduce Motion keeps the fade. */
 .cn-file-diff-line {
-  @apply pe-(--density-12) whitespace-pre in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[view=split]:wrap-anywhere in-data-[view=split]:whitespace-pre-wrap data-[kind=added]:bg-success/12 data-[kind=empty]:bg-muted/60 data-[kind=removed]:bg-destructive/12;
+  @apply pe-(--density-16) whitespace-pre in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[view=split]:wrap-anywhere in-data-[view=split]:whitespace-pre-wrap data-[kind=added]:bg-success/12 data-[kind=empty]:bg-muted/60 data-[kind=removed]:bg-destructive/12;
 }
 
 .cn-file-diff-number {
@@ -8065,6 +8483,129 @@
 /* A field chip's upload: a ring that fills in place of its icon. */
 .cn-file-upload-chip-progress {
   @apply size-(--density-icon-16) stroke-current text-foreground [&_circle]:transition-[stroke-dasharray] [&_circle]:duration-move [&_circle]:ease-move;
+}
+
+/* MARK: Filter Builder */
+
+/* Conditions as sentences: a property, what is asked of it, a value. The rows
+     share their columns, so a long filter reads down as a table. It answers to
+     its own width: narrow, a condition takes two lines. */
+.cn-filter-builder {
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-filter-builder-match {
+  @apply gap-(--density-6) text-muted-foreground;
+}
+
+.cn-filter-builder-match-picker {
+  @apply w-auto px-(--density-8)! control-sm;
+}
+
+.cn-filter-builder-empty {
+  @apply px-(--density-2) text-muted-foreground;
+}
+
+/* On two lines, a condition stands further from the next than its own lines. */
+.cn-filter-builder-rows {
+  @apply gap-(--density-16) @lg/filter-builder:gap-(--density-8);
+}
+
+/* A picker looks like the fields beside it: Input's ring, its padding, weight
+     and size, with a chevron at the end. */
+.cn-filter-builder-picker {
+  @apply justify-start gap-(--density-8)! border-0 px-(--density-10)! text-base font-normal text-foreground ring-1 ring-input [--motion-press-scale:1] ring-inset hover:bg-muted/50 aria-expanded:bg-muted/50 md:text-(length:--type-base-size) [&>[data-slot=filter-builder-chevron]]:size-(--density-icon-14) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0 [&>svg]:text-muted-foreground;
+}
+
+.cn-filter-builder-condition {
+  @apply grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-(--density-6) *:data-[slot=filter-builder-menu]:col-start-3 *:data-[slot=filter-builder-menu]:row-start-1 @lg/filter-builder:grid-cols-[minmax(7rem,10rem)_minmax(7rem,9.5rem)_minmax(0,1fr)_auto] @lg/filter-builder:*:data-[slot=filter-builder-menu]:col-start-4 data-deleted:[&_[data-slot=popover-trigger]]:text-muted-foreground;
+}
+
+/* In a narrow box the words matter more than the icon, which goes. */
+.cn-filter-builder-property,
+.cn-filter-builder-operator {
+  @apply w-full min-w-0 @max-xs/filter-builder:gap-(--density-4)! @max-xs/filter-builder:px-(--density-8)! @max-xs/filter-builder:[&>svg:not([data-slot=filter-builder-chevron])]:hidden;
+}
+
+/* Two lines when narrow: the value under what is asked, the menu beside it. */
+.cn-filter-builder-value {
+  @apply col-span-2 row-start-2 gap-(--density-6) *:min-w-0 *:flex-1 @lg/filter-builder:col-span-1 @lg/filter-builder:row-start-auto;
+}
+
+.cn-filter-builder-and {
+  @apply flex-none! text-muted-foreground;
+}
+
+.cn-filter-builder-text {
+  @apply data-placeholder:text-muted-foreground;
+}
+
+.cn-filter-builder-choices {
+  @apply gap-(--density-10);
+}
+
+.cn-filter-builder-choice {
+  @apply gap-(--density-6) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0;
+}
+
+/* A group sits in a quiet box of its own, one step in from the rows. */
+.cn-filter-builder-group {
+  @apply gap-(--density-6);
+}
+
+.cn-filter-builder-group-box {
+  @apply gap-(--density-8) rounded-(--radius-card) bg-muted/40 p-(--density-8) ring-1 ring-border/60 ring-inset;
+}
+
+.cn-filter-builder-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-filter-builder-add {
+  @apply px-(--density-8)! font-normal;
+}
+
+/* The one that undoes the rest, apart from the ones that add. */
+.cn-filter-builder-clear {
+  @apply px-(--density-8)! font-normal [[data-slot$=-builder-actions]>&]:ms-auto;
+}
+
+.cn-filter-builder-trigger {
+  @apply px-(--density-10)! font-normal;
+}
+
+.cn-filter-builder-count {
+  @apply h-(--density-16) min-w-(--density-16) rounded-full bg-primary/12 px-(--density-4) text-(length:--type-xs-size) leading-none font-medium text-primary-text;
+}
+
+.cn-filter-builder-popover {
+  @apply max-h-(--available-height) w-[min(42rem,calc(100vw-2rem))] overflow-y-auto p-(--density-12);
+}
+
+.cn-filter-builder-drawer {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-filter-builder-drawer-title {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground;
+}
+
+/* MARK: Sort Builder */
+
+.cn-sort-builder-row {
+  @apply grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] gap-(--density-6) rounded-(--radius-control) data-dragging:bg-surface-6 data-dragging:shadow-surface-6 @md/filter-builder:grid-cols-[auto_3.75rem_minmax(0,1fr)_minmax(0,1fr)_auto];
+}
+
+.cn-sort-builder-direction {
+  @apply w-full min-w-0;
+}
+
+.cn-sort-builder-order {
+  @apply hidden truncate text-muted-foreground @md/filter-builder:block;
+}
+
+.cn-sort-builder-grip {
+  @apply size-(--density-24) cursor-grab rounded-(--radius-inner) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing data-disabled:invisible [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 /* MARK: Fluid Hover */
@@ -9241,8 +9782,11 @@
 
 /* The block padding is room for the tracks' focus rings and the cards'
      shadows, which a scroller would crop. */
+/* `--kanban-surface` is what every wash on the board is mixed into: nothing, so
+     the page shows through, or the page's colour over a picture, deeper in dark
+     so the cards still rise from it. */
 .cn-kanban-board {
-  @apply gap-(--density-gap-20) overscroll-x-contain pb-(--density-8) data-dragging:cursor-grabbing;
+  @apply gap-(--density-gap-20) overscroll-x-contain pb-(--density-8) [--kanban-surface:transparent] data-dragging:cursor-grabbing data-[surface=solid]:[--kanban-surface:var(--background)] dark:data-[surface=solid]:[--kanban-surface:color-mix(in_oklab,var(--background)_65%,black)];
 }
 
 .cn-kanban-lane {
@@ -9265,7 +9809,7 @@
      tinted whole. In dark its colour is darkened first, so the track gains hue
      without rising to the cards' lightness. */
 .cn-kanban-column {
-  @apply w-[min(calc(var(--density-36)*8),84vw)] rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,transparent)] ring-1 ring-transparent transition-[background-color,box-shadow] duration-feedback ease-feedback [--muted-foreground:color-mix(in_oklab,var(--foreground)_64%,var(--background))] ring-inset data-blocked:cursor-not-allowed data-blocked:bg-warning/8! data-blocked:ring-warning/25 data-collapsed:w-(--density-48) data-drop-target:bg-[color-mix(in_oklab,var(--foreground)_4.5%,transparent)] data-drop-target:ring-foreground/12 data-tinted:bg-[color-mix(in_oklab,var(--palette-light)_14%,transparent)] data-tinted:data-drop-target:bg-[color-mix(in_oklab,var(--palette-light)_19%,transparent)] dark:data-tinted:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_45%,black)_42%,transparent)] dark:data-tinted:data-drop-target:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_50%,black)_48%,transparent)];
+  @apply w-[min(calc(var(--density-36)*8),84vw)] rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,var(--kanban-surface,transparent))] ring-1 ring-transparent transition-[background-color,box-shadow] duration-feedback ease-feedback [--muted-foreground:color-mix(in_oklab,var(--foreground)_64%,var(--background))] ring-inset in-data-[surface=solid]:max-h-full in-data-[surface=solid]:self-start data-blocked:cursor-not-allowed data-blocked:bg-warning/8! data-blocked:ring-warning/25 data-collapsed:w-(--density-48) data-drop-target:bg-[color-mix(in_oklab,var(--foreground)_4.5%,var(--kanban-surface,transparent))] data-drop-target:ring-foreground/12 data-tinted:bg-[color-mix(in_oklab,var(--palette-light)_14%,var(--kanban-surface,transparent))] data-tinted:data-drop-target:bg-[color-mix(in_oklab,var(--palette-light)_19%,var(--kanban-surface,transparent))] dark:data-tinted:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_45%,black)_42%,var(--kanban-surface,transparent))] dark:data-tinted:data-drop-target:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--palette-dark)_50%,black)_48%,var(--kanban-surface,transparent))];
 }
 
 /* The header spans the cards: the mark's box starts on their edge and the
@@ -9322,7 +9866,7 @@
 }
 
 .cn-kanban-column-body {
-  @apply max-h-[min(70dvh,46rem)] min-h-24 overscroll-y-contain px-(--density-10) pt-0.5 pb-(--density-8) scroll-fade-5 in-data-[fit=fill]:max-h-none;
+  @apply max-h-[min(70dvh,46rem)] min-h-24 overscroll-y-contain px-(--density-10) pt-0.5 pb-[calc(var(--density-8)+var(--kanban-bottom-inset,0px))] scroll-fade-5 in-data-[fit=fill]:max-h-none;
 }
 
 .cn-kanban-card-list {
@@ -9360,6 +9904,10 @@
 }
 
 /* The title opens the card from anywhere on it: its hit area is the card. */
+.cn-kanban-card-line {
+  @apply gap-(--density-4);
+}
+
 .cn-kanban-card-title {
   @apply line-clamp-3 cursor-pointer text-(length:--type-base-size) leading-(--type-base-leading) font-medium wrap-break-word text-foreground outline-none after:absolute after:inset-0 after:rounded-(--radius-control) focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset in-data-[slot=kanban-drag-overlay]:after:hidden;
 }
@@ -9387,6 +9935,10 @@
 
 /* A card at rest: its rows are the card's own, so the cards take its place
      without moving anything. Its title row is one line of title text. */
+.cn-kanban-card-footer {
+  @apply mt-(--density-8) flex min-w-0 items-center gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
 .cn-kanban-card-skeleton {
   @apply shadow-none;
 }
@@ -9418,7 +9970,7 @@
 /* Waits for the column to be pointed at, keeping its place so nothing jumps.
      In an empty column it stands where the first card would, always shown. */
 .cn-kanban-add-card {
-  @apply opacity-0 transition-[opacity,background-color,color] group-hover/kanban-column:opacity-100 focus-visible:opacity-100 in-data-dragging:invisible data-first:mt-0 data-first:opacity-100 pointer-coarse:opacity-100;
+  @apply opacity-0 transition-[opacity,background-color,color] group-hover/kanban-column:opacity-100 focus-visible:opacity-100 in-data-dragging:invisible in-data-[surface=solid]:opacity-100 data-first:mt-0 data-first:opacity-100 pointer-coarse:opacity-100;
 }
 
 .cn-kanban-composer {
@@ -9461,7 +10013,7 @@
 /* One narrow column after the last: its first line is as tall as a column's
      header, and its icons and text share two edges. */
 .cn-kanban-end {
-  @apply w-48 gap-(--density-8);
+  @apply w-48 gap-(--density-8) in-data-[surface=solid]:h-fit in-data-[surface=solid]:rounded-(--radius-surface) in-data-[surface=solid]:bg-background;
 }
 
 .cn-kanban-hidden {
@@ -9486,7 +10038,7 @@
 
 /* Floats over the foot of the board, so cards never move to make room. */
 .cn-kanban-floats {
-  @apply gap-(--density-8) p-(--density-16);
+  @apply gap-(--density-8) p-(--density-16) pb-[calc(var(--density-16)+var(--kanban-bottom-inset,0px))];
 }
 
 .cn-kanban-float {
@@ -9628,6 +10180,32 @@
   @apply h-auto max-w-full rounded-(--radius-control) data-loading:aspect-[auto_16/9] data-loading:w-full data-loading:bg-muted;
 }
 
+/* Pressing a picture opens it large. The button takes the picture's box and
+     adds only the focus ring. */
+.cn-markdown-image-open {
+  @apply block w-full cursor-pointer rounded-(--radius-control) outline-none focus-visible:ring-2 focus-visible:ring-ring [&>img]:w-full;
+}
+
+/* The large view: as much of the window as the picture or the table needs,
+     clear of the close button. */
+.cn-markdown-viewer {
+  @apply w-fit p-(--density-8) pt-(--density-40) sm:max-w-[calc(100vw-2*var(--density-32))];
+}
+
+.cn-markdown-viewer-image {
+  @apply max-h-[calc(100dvh-4*var(--density-32))] w-auto max-w-full rounded-(--radius-inner) object-contain;
+}
+
+/* Never smaller than the table was in the text. */
+.cn-markdown-viewer-table {
+  @apply max-h-[calc(100dvh-4*var(--density-32))] overflow-auto text-(length:--type-base-size) outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[min(42rem,calc(100vw-6*var(--density-32)))];
+}
+
+/* A language the app draws itself takes the code block's place. */
+.cn-markdown-code-custom {
+  @apply min-w-0;
+}
+
 .cn-markdown-list {
   @apply flex flex-col gap-[0.25em] ps-[1.5em] in-data-[slot=markdown-list-item]:mt-[0.25em] data-[ordered=false]:list-disc data-[ordered=true]:list-decimal;
 }
@@ -9662,6 +10240,21 @@
   @apply overflow-x-auto rounded-(--radius-surface) text-[0.875em] tabular-nums ring-1 ring-border/70 ring-inset [&_table]:w-full [&_table]:border-collapse;
 }
 
+/* Copy and Expand wait in the header row's corner, on its own fill, for a
+     hover or the keyboard. Touch has neither, so there they take a row of
+     their own under the table and cover no words. */
+.cn-markdown-table-frame {
+  @apply min-w-0;
+}
+
+.cn-markdown-table-actions {
+  @apply justify-end gap-(--density-2) pointer-coarse:mt-(--density-4) pointer-fine:absolute pointer-fine:end-(--density-4) pointer-fine:top-(--density-4) pointer-fine:rounded-(--radius-control) pointer-fine:bg-muted pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-feedback pointer-fine:ease-feedback pointer-fine:focus-within:opacity-100 [[data-slot=markdown-table-frame]:hover>&]:pointer-fine:opacity-100;
+}
+
+.cn-markdown-table-action {
+  @apply text-muted-foreground hover:text-foreground;
+}
+
 .cn-markdown-table-head {
   @apply border-b border-border/70 bg-muted/60 px-[0.875em] py-[0.5em] text-start align-bottom font-semibold whitespace-nowrap text-foreground not-last:border-e not-last:border-e-border/50 data-[align=center]:text-center data-[align=right]:text-end;
 }
@@ -9681,7 +10274,7 @@
 }
 
 .cn-markdown-raw-block {
-  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono type-code whitespace-pre-wrap text-muted-foreground;
+  @apply rounded-(--radius-surface) bg-muted px-(--density-16) py-(--density-10) font-mono type-code whitespace-pre-wrap text-muted-foreground;
 }
 
 /* MARK: Streaming */
@@ -9784,6 +10377,55 @@
 /* In an Artifact, the box grows with the page instead of holding a ratio. */
 .cn-mcp-app-content {
   @apply overflow-hidden;
+}
+
+/* MARK: Media Grid */
+
+/* Two to four pictures share one 16:9 frame, so a feed's rows keep one height
+     whatever was taken. A hairline of the page shows between them, and only
+     the block's own corners are round. */
+.cn-media-grid {
+  @apply gap-(--density-2) data-[count=2]:rounded-(--radius-card) data-[count=3]:rounded-(--radius-card) data-[count=4]:rounded-(--radius-card);
+}
+
+/* Each tile is its picture and nothing else. One on its own keeps its shape
+     and takes the block's corners. */
+.cn-media-grid-item {
+  @apply w-full min-w-0 rounded-none border-0 bg-muted p-0 ring-0 group-data-[count=1]/media-grid:rounded-(--radius-card) has-focus-visible:ring-0 data-preview:hover:ring-0;
+}
+
+/* An inset hairline keeps a white picture from melting into the page. */
+.cn-media-grid-media {
+  @apply text-muted-foreground outline-1 -outline-offset-1 outline-black/10 transition-opacity duration-move ease-move group-data-[state=processing]/attachment:opacity-60 group-data-[state=uploading]/attachment:opacity-60 dark:outline-white/10 [&>svg]:size-(--density-24);
+}
+
+/* The focus ring sits inside the tile: the block clips anything outside. */
+.cn-media-grid-trigger {
+  @apply rounded-none transition-colors duration-feedback ease-feedback group-data-[count=1]/media-grid:rounded-(--radius-card) hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+}
+
+/* Attachment's play mark, larger with the picture it's on. */
+.cn-media-grid-play {
+  @apply size-(--density-40) rounded-full bg-background/80 text-foreground shadow-surface-2 backdrop-blur-sm [&_svg]:size-(--density-icon-16) [&_svg]:translate-x-px [&_svg]:fill-current;
+}
+
+/* White on black at any theme: it reads over the picture, not the page. */
+.cn-media-grid-duration {
+  @apply end-(--density-6) bottom-(--density-6) rounded-(--radius-mark) bg-black/75 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white tabular-nums;
+}
+
+/* How many more there are, over the last picture. */
+.cn-media-grid-more {
+  @apply bg-black/60 text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-white tabular-nums;
+}
+
+.cn-media-grid-progress {
+  @apply text-foreground;
+}
+
+/* Inside the corner, since the tile clips. */
+.cn-media-grid-remove {
+  @apply end-(--density-6) top-(--density-6) size-(--density-24);
 }
 
 /* MARK: Menu Translucent */
@@ -11463,7 +12105,7 @@
      QuestionnaireChoiceDescription is. A compact card puts it beside the
      label where there's room, and under every label where there isn't. */
 .cn-questionnaire-choice-content {
-  @apply gap-0.5 in-data-[variant=compact]:@md/questionnaire:flex-row in-data-[variant=compact]:@md/questionnaire:flex-wrap in-data-[variant=compact]:@md/questionnaire:items-baseline in-data-[variant=compact]:@md/questionnaire:gap-x-(--density-10) [&>*+*]:text-(length:--type-sm-size) [&>*+*]:leading-(--type-sm-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
+  @apply gap-0.5 in-data-[variant=compact]:@md/questionnaire:flex-row in-data-[variant=compact]:@md/questionnaire:flex-wrap in-data-[variant=compact]:@md/questionnaire:items-baseline in-data-[variant=compact]:@md/questionnaire:gap-x-(--density-10) [&>:where(:not(:first-child))]:text-(length:--type-sm-size) [&>:where(:not(:first-child))]:leading-(--type-sm-leading) [&>:where(:not(:first-child))]:font-normal [&>:where(:not(:first-child))]:text-muted-foreground;
 }
 
 /* Captions: 12px muted at the normal weight. */
@@ -11695,10 +12337,16 @@
      window, over a board that stays live. Centre and page are the same surface
      grown. On phones every mode is the whole screen. */
 .cn-record-view {
-  @apply inset-0 m-auto bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground motion-dialog data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 data-[mode=page]:rounded-none data-[mode=page]:bg-background data-[mode=page]:shadow-none data-[mode=side]:bg-surface-4 data-[mode=side]:motion-sheet sm:rounded-(--radius-surface) sm:shadow-surface-5 sm:data-[mode=center]:h-[min(46rem,calc(100dvh-4rem))] sm:data-[mode=center]:w-[min(48rem,calc(100vw-4rem))] sm:data-[mode=side]:inset-y-(--density-12) sm:data-[mode=side]:start-auto sm:data-[mode=side]:end-(--density-12) sm:data-[mode=side]:m-0 sm:data-[mode=side]:w-[min(28rem,calc(100vw-1.5rem))] sm:data-[mode=side]:shadow-surface-4 sm:data-[mode=side]:data-entering:slide-in-from-right-8 data-open:animate-in data-open:fade-in-0 sm:data-[mode=side]:data-open:slide-in-from-right-8 data-closed:animate-out data-closed:fade-out-0 sm:data-[mode=side]:data-closed:slide-out-to-right-8;
+  @apply inset-0 m-auto bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground motion-dialog data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 data-[mode=page]:rounded-none data-[mode=page]:bg-background data-[mode=page]:shadow-none data-[mode=side]:bg-surface-4 data-[mode=side]:motion-sheet sm:rounded-(--radius-surface) sm:shadow-surface-5 sm:data-[mode=center]:h-[min(46rem,calc(100dvh-4rem))] sm:data-[mode=center]:w-[min(48rem,calc(100vw-4rem))] sm:data-[mode=side]:inset-y-(--density-12) sm:data-[mode=side]:start-auto sm:data-[mode=side]:end-(--density-12) sm:data-[mode=side]:m-0 sm:data-[mode=side]:w-[min(var(--record-view-drag-width,var(--record-view-width,28rem)),calc(100vw-1.5rem))] sm:data-[mode=side]:shadow-surface-4 sm:data-[mode=side]:data-entering:slide-in-from-right-8 sm:data-[mode=center]:data-[size=wide]:h-[min(54rem,calc(100dvh-4rem))] sm:data-[mode=center]:data-[size=wide]:w-[min(76rem,calc(100vw-4rem))] data-open:animate-in data-open:fade-in-0 sm:data-[mode=side]:data-open:slide-in-from-right-8 data-closed:animate-out data-closed:fade-out-0 sm:data-[mode=side]:data-closed:slide-out-to-right-8;
 }
 
 /* A page covers everything, so it needs no scrim behind it. */
+
+/* The side panel's inner edge: the grab area of a splitter, drawn as a line
+     on hover and focus. */
+.cn-record-view-resize {
+  @apply w-(--density-8) cursor-col-resize after:pointer-events-none after:absolute after:inset-y-(--density-24) after:start-px after:w-0.75 after:rounded-full after:bg-primary-mark after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback hover:after:opacity-40 focus-visible:after:opacity-100 pointer-coarse:w-(--density-16) data-active:after:opacity-100;
+}
 
 .cn-record-view-menu {
   @apply w-auto min-w-44 bg-surface-6 shadow-surface-6;
@@ -11748,6 +12396,16 @@
      same edge as the rows below. */
 .cn-record-view-title {
   @apply -mx-(--density-8) block rounded-(--radius-control) px-(--density-8) py-(--density-4) font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground transition-colors duration-feedback ease-feedback focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-foreground/50 @3xl/record-view:text-(length:--type-h1-size) @3xl/record-view:leading-(--type-h1-leading) @3xl/record-view:tracking-(--type-h1-tracking) hover:[&:is(textarea)]:bg-hover;
+}
+
+/* In the room the title's own padding leaves at its end, and only once a save
+     takes long enough to notice. */
+.cn-record-view-title-saving {
+  @apply end-0 top-(--density-6) animate-in text-muted-foreground delay-tooltip duration-feedback fade-in-0 fill-mode-backwards @3xl/record-view:top-(--density-12);
+}
+
+.cn-record-view-title-error {
+  @apply mt-(--density-4) gap-(--density-8) text-destructive-text;
 }
 
 /* Properties under the title; with room for two columns, beside the work. */
@@ -12329,9 +12987,11 @@
 
 /* The panel is surface 2 (bg-sidebar). Floating: a the surface corner surface
      whose shadow ring is its edge (no ring/border). Peeking: a floating card
-     one surface up (surface 3, the sheet level). */
+     one surface up (surface 3, the sheet level). Its colour never animates:
+     the surfaces around it change at once with the theme, and a panel that
+     fades after them reads as a second layer. */
 .cn-sidebar-inner {
-  @apply bg-sidebar transition-[border-radius,box-shadow,background-color] duration-move ease-move group-data-peeking:rounded-(--radius-surface) group-data-peeking:bg-surface-3 group-data-peeking:shadow-surface-3 group-data-[variant=floating]:rounded-(--radius-surface) group-data-[variant=floating]:shadow-surface-2;
+  @apply bg-sidebar transition-[border-radius,box-shadow] duration-move ease-move group-data-peeking:rounded-(--radius-surface) group-data-peeking:bg-surface-3 group-data-peeking:shadow-surface-3 group-data-[variant=floating]:rounded-(--radius-surface) group-data-[variant=floating]:shadow-surface-2;
 }
 
 /* The edge handle: drag to resize, click to collapse. A hairline on the
@@ -12504,7 +13164,7 @@
      collapsible group's label is its toggle, with the chevron right after
      the text; it pads past the header's action cluster. */
 .cn-sidebar-group-label {
-  @apply mb-(--density-4) h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) weight-medium text-muted-foreground ring-ring transition-[margin,opacity,color] duration-move ease-move group-data-[collapsible=icon]:-mt-[calc(var(--density-24)+var(--density-4))] group-data-[collapsible=icon]:opacity-0 focus-visible:ring-1 has-data-[slot=sidebar-group-label-chevron]:cursor-pointer has-data-[slot=sidebar-group-label-chevron]:gap-0.5 has-data-[slot=sidebar-group-label-chevron]:pe-[var(--sidebar-group-actions-pad,var(--density-8))] has-data-[slot=sidebar-group-label-chevron]:text-start has-data-[slot=sidebar-group-label-chevron]:hover:text-foreground [&>svg]:size-(--density-icon-16);
+  @apply mb-(--density-4) h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) weight-medium text-muted-foreground ring-ring transition-[margin,opacity,color] duration-move ease-move group-data-[collapsible=icon]:-mt-[calc(var(--density-24)+var(--density-4))] group-data-[collapsible=icon]:opacity-0 focus-visible:ring-1 has-data-[slot=sidebar-group-label-chevron]:cursor-pointer has-data-[slot=sidebar-group-label-chevron]:gap-0.5 has-data-[slot=sidebar-group-label-chevron]:pe-[var(--sidebar-group-actions-pad,var(--density-8))] has-data-[slot=sidebar-group-label-chevron]:text-start has-data-[slot=sidebar-group-label-chevron]:hover:text-foreground pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:relative pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:after:absolute pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:after:inset-x-0 pointer-coarse:has-data-[slot=sidebar-group-label-chevron]:after:-inset-y-1 [&>svg]:size-(--density-icon-16);
 }
 
 /* The 14px chevron right after the label. Open, it hides until the
@@ -12542,12 +13202,13 @@
      highlight and the sliding selection do. Pressed is a bg-active step.
      The end padding clears the row's badge and actions exactly
      (--sidebar-menu-gutter, published by the row); a row that publishes
-     nothing (the upstream markup) clears one action. A gutter published as
-     the row mounts lands at once (data-instant). The label is trimmed
+     nothing (the upstream markup) clears one action. A phone has no hover, so
+     its rows always show their actions and always clear them. A gutter
+     published as the row mounts lands at once (data-instant). The label is trimmed
      to its cap height so it centres on the icon (Inter's line box sits it
      1px high); the padding keeps descenders clear of truncate's clip. */
 .cn-sidebar-menu-button {
-  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-foreground/80 ring-ring transition-[width,height,padding,color,background-color,box-shadow] duration-feedback group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] group-data-instant/menu-item:transition-none group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-20))/2)]! hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] active:bg-active active:text-foreground in-data-[fluid-hover]:hover:bg-transparent data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-open:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-colors [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='text-'])]:text-muted-foreground hover:[&_svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground data-active:[&_svg:not([class*='text-'])]:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-20);
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-foreground/80 ring-ring transition-[width,height,padding,color,background-color,box-shadow] duration-feedback group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] group-data-instant/menu-item:transition-none group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-20))/2)]! hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] active:bg-active active:text-foreground in-data-[fluid-hover]:hover:bg-transparent data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] max-md:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] max-md:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-open:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-colors [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='text-'])]:text-muted-foreground hover:[&_svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground data-active:[&_svg:not([class*='text-'])]:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-20);
 }
 
 .cn-sidebar-menu-button-variant-default {
@@ -12621,7 +13282,7 @@
      hovered or lit; the current one sits on a quiet wash (half the hover fill)
      instead of the raised selection, which marks its top-level row. */
 .cn-sidebar-menu-sub-button {
-  @apply h-(--density-30) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-20)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-muted-foreground ring-ring transition-[color,background-color,padding] duration-feedback group-data-instant/menu-sub-item:transition-none hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 active:bg-active active:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent in-data-[slot=sidebar-menu-sub]:translate-x-0 data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-[size=sm]:h-(--density-24) data-[size=sm]:text-[length:calc(var(--type-sm-size)-1px)] data-[size=sm]:leading-(--type-sm-leading) data-active:bg-hover/50 data-active:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-colors [&>svg:first-child]:size-(--density-icon-20) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:not([class*='text-'])]:text-muted-foreground hover:[&>svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground;
+  @apply h-(--density-30) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-20)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-muted-foreground ring-ring transition-[color,background-color,padding] duration-feedback group-data-instant/menu-sub-item:transition-none hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 active:bg-active active:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent in-data-[slot=sidebar-menu-sub]:translate-x-0 data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-[size=sm]:h-(--density-24) data-[size=sm]:text-[length:calc(var(--type-sm-size)-1px)] data-[size=sm]:leading-(--type-sm-leading) max-md:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-active:bg-hover/50 data-active:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-colors [&>svg:first-child]:size-(--density-icon-20) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:not([class*='text-'])]:text-muted-foreground hover:[&>svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground;
 }
 
 /* MARK: Signal Map */
@@ -13120,7 +13781,8 @@
 /* MARK: Syntax Highlight tokens */
 
 /* One colour per kind, from the six syntax colours and two neutrals.
-     Comments recede in italic; markdown keeps its weight and slant. */
+     Comments recede in italic; markdown keeps its weight and slant. Bold is
+     700, since code is 500 and 600 barely differs from it. */
 .cn-syntax-highlight-token-comment {
   @apply text-syntax-comment italic;
 }
@@ -13185,7 +13847,7 @@
 }
 
 .cn-syntax-highlight-token-heading {
-  @apply font-semibold text-syntax-keyword;
+  @apply font-bold text-syntax-keyword;
 }
 
 .cn-syntax-highlight-token-link {
@@ -13193,7 +13855,7 @@
 }
 
 .cn-syntax-highlight-token-strong {
-  @apply font-semibold;
+  @apply font-bold;
 }
 
 .cn-syntax-highlight-token-emphasis {
@@ -13852,7 +14514,7 @@
 /* The transcript takes the room above the dock. With no messages and the
      composer centred, it shrinks to the greeting. */
 .cn-thread-viewport {
-  @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none;
+  @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none [&>[data-slot=message-scroller-viewport][data-days]]:scroll-fade-inset-t-(--density-32);
 }
 
 /* One reading column. The rows hold their own gaps. Its bottom padding is the
@@ -13873,6 +14535,17 @@
      load that fails doesn't move the messages. */
 .cn-thread-history {
   @apply flex min-h-(--density-48) items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* A day over its first message. It sticks while that day's messages pass and
+     the next one covers it, so its strip is the surface, edge to edge. The
+     viewport's fade starts under it. */
+.cn-thread-day {
+  @apply sticky top-0 z-1 -mx-(--density-16) flex h-(--density-32) shrink-0 items-center justify-center bg-(--thread-surface) not-first:mt-(--density-16) in-data-[size=sm]:-mx-(--density-12);
+}
+
+.cn-thread-day-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The jump to the end floats just above the composer. */
@@ -13945,6 +14618,44 @@
 /* Edit in place takes the bubble's width and more. */
 .cn-thread-editor {
   @apply w-full;
+}
+
+/* What rewinding drops, said before it does. */
+.cn-thread-editor-note {
+  @apply ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-warning-text;
+}
+
+/* The app's own line or card between turns. */
+.cn-thread-notice {
+  @apply min-w-0;
+}
+
+/* Which model wrote it, as quiet as the actions beside it. */
+.cn-thread-model {
+  @apply truncate ps-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-thread-author-mark {
+  @apply size-(--density-24);
+}
+
+/* A plan that waits for approval reads in place and scrolls once it's long. */
+.cn-thread-plan {
+  @apply max-h-80 min-w-0 overflow-y-auto rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+/* A word or two over a question, such as "Database". */
+.cn-thread-question-header {
+  @apply block text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+/* What an option looks like, over its words. */
+.cn-thread-question-pictured {
+  @apply flex flex-col gap-(--density-6) py-(--density-2);
+}
+
+.cn-thread-question-preview {
+  @apply aspect-video w-40 rounded-(--radius-control) bg-muted object-cover;
 }
 
 /* A group chat names each agent once per run of their replies. */
@@ -14038,6 +14749,16 @@
 
 .cn-thread-activity-line {
   @apply h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) bg-surface-1 ps-(--density-12) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 transition-colors duration-feedback ease-feedback outline-none [clip-path:inset(-1px_-1px_0)] focus-visible:ring-ring data-popup-open:bg-transparent data-popup-open:ring-transparent [button]:cursor-pointer [button]:hover:bg-surface-2;
+}
+
+/* Between runs, with nothing to say: the room alone. */
+.cn-thread-activity[data-resting] .cn-thread-activity-line {
+  @apply bg-transparent ring-transparent;
+}
+
+/* The app's mark holds a 20px slot, so a live face never moves the words. */
+.cn-thread-activity-mark {
+  @apply size-(--density-20);
 }
 
 /* How far the plan is, as a slice of a 14px ring. */
@@ -14760,6 +15481,24 @@
   @apply text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback hover:text-foreground data-shown:opacity-100;
 }
 
+/* Words with links of their own: the fold's button lies under them, so a
+     press anywhere but on a link opens the line. */
+.cn-tool-call-linked {
+  @apply hover:text-foreground;
+}
+
+.cn-tool-call-linked-trigger {
+  @apply rounded-(--radius-mark);
+}
+
+.cn-tool-call-linked-chevron {
+  @apply data-open:rotate-90;
+}
+
+.cn-tool-call-link {
+  @apply rounded-(--radius-mark) underline decoration-foreground/30 underline-offset-[0.2em] transition-colors duration-feedback ease-feedback outline-none hover:text-foreground hover:decoration-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
 /* The body starts where the words do: at the line's own edge, or past the
      icon in a list. */
 .cn-tool-call-body {
@@ -14887,7 +15626,108 @@
 
 /* The call's particulars, first in its body: caption size, a dot between. */
 .cn-tool-call-details {
-  @apply gap-x-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums [&>*+*]:before:me-(--density-6) [&>*+*]:before:content-['·'];
+  @apply gap-x-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums [&>:where(:not(:first-child))]:before:me-(--density-6) [&>:where(:not(:first-child))]:before:content-['·'];
+}
+
+/* MARK: Results */
+
+/* A result in its parts, on the same well as terminal output. */
+.cn-tool-result {
+  @apply gap-(--density-8);
+}
+
+.cn-tool-result-data {
+  @apply rounded-(--radius-surface) bg-muted;
+}
+
+/* A long or a wide table scrolls inside the well. */
+.cn-tool-result-scroll {
+  @apply max-h-80 overflow-auto rounded-(--radius-surface) outline-none focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-tool-result-table {
+  @apply w-full border-collapse text-(length:--type-sm-size) leading-(--type-sm-leading) tabular-nums;
+}
+
+/* The header stays while the rows scroll. */
+.cn-tool-result-head {
+  @apply sticky top-0 bg-muted px-(--density-12) py-(--density-8) text-start font-medium whitespace-nowrap text-muted-foreground last:pe-(--density-40) data-numeric:text-end;
+}
+
+.cn-tool-result-row {
+  @apply border-t border-border/50;
+}
+
+.cn-tool-result-cell {
+  @apply max-w-80 px-(--density-12) py-(--density-6) align-top wrap-anywhere text-foreground last:pe-(--density-40) data-numeric:text-end;
+}
+
+.cn-tool-result-hidden {
+  @apply border-t border-border/50 px-(--density-12) py-(--density-6) text-(length:--type-sm-size) text-muted-foreground;
+}
+
+.cn-tool-result-rows {
+  @apply pe-(--density-40);
+}
+
+.cn-tool-result-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+/* The tree, for data too deep to lay out: keys in the code face, each branch
+     a step in. */
+.cn-tool-result-tree {
+  @apply max-h-80 overflow-auto px-(--density-16) py-(--density-10) pe-(--density-40) font-mono type-code;
+}
+
+.cn-tool-result-node {
+  @apply min-h-(--density-24) gap-(--density-8);
+}
+
+.cn-tool-result-branch {
+  @apply cursor-pointer rounded-(--radius-mark) transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-tool-result-key {
+  @apply text-syntax-function;
+}
+
+.cn-tool-result-value {
+  @apply text-foreground data-[kind=list]:text-muted-foreground data-[kind=null]:text-muted-foreground data-[kind=object]:text-muted-foreground;
+}
+
+.cn-tool-result-children {
+  @apply ms-(--density-4) border-s border-border ps-(--density-12);
+}
+
+.cn-tool-result-more {
+  @apply -ms-(--density-8) text-muted-foreground;
+}
+
+/* Copy keeps to the well's corner, over room the rows leave for it. */
+.cn-tool-result-copy {
+  @apply absolute end-(--density-4) top-(--density-4) bg-muted;
+}
+
+/* A picture from a tool, at most half a reply wide, like one the agent made. */
+.cn-tool-result-image {
+  @apply max-w-80;
+}
+
+.cn-tool-result-audio {
+  @apply w-full max-w-md;
+}
+
+.cn-tool-result-resource {
+  @apply gap-(--density-4);
+}
+
+.cn-tool-result-name {
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
+}
+
+.cn-tool-result-link {
+  @apply rounded-(--radius-mark) text-primary-text underline decoration-primary-text/35 underline-offset-[0.2em] outline-none hover:decoration-primary-text focus-visible:ring-1 focus-visible:ring-ring;
 }
 
 /* MARK: Toolbar */

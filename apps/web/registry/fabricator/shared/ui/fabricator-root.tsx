@@ -14,6 +14,10 @@ import {
 } from "@fabricator-ui/theme"
 
 import {
+  type LabelSet,
+  LocaleProvider,
+} from "@/registry/bases/__base__/lib/locale"
+import {
   isConnectionLite,
   type NetworkMode,
   subscribeToConnection,
@@ -139,6 +143,8 @@ function FabricatorRoot({
   theme: initialTheme = DEFAULT_THEME,
   colorScheme,
   network = "auto",
+  locale,
+  labels,
   children,
 }: {
   /** From `defineTheme` in fabricator.theme.ts. */
@@ -151,6 +157,10 @@ function FabricatorRoot({
    * and connection speed.
    */
   network?: NetworkMode
+  /** A BCP 47 tag for every date, number and time: "pt-BR". */
+  locale?: string
+  /** Words by component, in another language: `translate(EVENT_CALENDAR_LABELS, {…})`. */
+  labels?: readonly LabelSet[]
   children?: React.ReactNode
 }) {
   const key = themeToString(initialTheme)
@@ -176,7 +186,9 @@ function FabricatorRoot({
   )
   return (
     <ThemeContext value={value}>
-      <TooltipProvider>{children}</TooltipProvider>
+      <LocaleProvider locale={locale} labels={labels}>
+        <TooltipProvider>{children}</TooltipProvider>
+      </LocaleProvider>
     </ThemeContext>
   )
 }

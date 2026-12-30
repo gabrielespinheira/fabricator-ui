@@ -9,8 +9,8 @@ import cliPackage from "../../package.json" with { type: "json" }
 import { writeNativePages } from "../mount/pages"
 import { mountNativeRoot } from "../mount/root"
 import {
+  getNativeFontNote,
   isExpoProject,
-  NATIVE_FONT_NOTE,
   readPackageJson,
   writeNativeEnvironment,
 } from "../utils/native"
@@ -62,14 +62,18 @@ const peersByExport: Record<string, string[]> = manifest.fabricator.peers
 
 /**
  * The tested versions an app pins: every required peer, plus the optional
- * native modules of the exports it starts with. `add` installs the rest.
+ * native modules of the exports it starts with. `add` installs the rest. The
+ * modules from this repo are `workspace:*` here and publish at one version.
  */
 export function nativePackageDependencies(exports: string[]) {
   const wanted = new Set(exports.flatMap((name) => peersByExport[name] ?? []))
   return Object.fromEntries(
-    Object.entries(manifest.devDependencies).filter(
-      ([name]) => !optionalPeers[name]?.optional || wanted.has(name)
-    )
+    Object.entries(manifest.devDependencies)
+      .filter(([name]) => !optionalPeers[name]?.optional || wanted.has(name))
+      .map(([name, version]) => [
+        name,
+        version.startsWith("workspace:") ? cliPackage.version : version,
+      ])
   )
 }
 
@@ -139,9 +143,11 @@ export async function configureNativePackage(
   const { setup } = context
   const names = getAppPackages(directory)
   const rootModule = `${names.reactNative}/fabricator-root`
-  const { cssEntry, hasCustomMetro, needsFontConfig } =
-    writeNativeEnvironment(directory)
-  if (needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
+  const { cssEntry, hasCustomMetro, needsFontConfig } = writeNativeEnvironment(
+    directory,
+    names.theme
+  )
+  if (needsFontConfig) context.notes.push(getNativeFontNote(names.theme))
   const stylesheet = path.join(directory, cssEntry)
   const template = readFileSync(stylesheet, "utf8")
   const css = isNew ? stripTemplateFonts(template) : template

@@ -1,0 +1,100 @@
+---
+title: "Data Table groups"
+description: "Put rows under a header each, by a column or a rule of your own, in memory or from a server."
+---
+
+<ComponentPreview
+  name="data-table-groups"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+`defaultGrouping` or `grouping` turns groups on. Column menus gain Group, the settings Group by, and each header folds, counts its rows and stays in view while they scroll past. Rows without a value go last, under "No value".
+
+```tsx
+<DataTable data={tasks} columns={columns} defaultGrouping={{ by: "status" }} />
+```
+
+Pass `{ by: null }` to offer groups and start without any. A status, a person and a checkbox column can group; `meta.groupable` turns that on for another column, or off for one of these.
+
+## Keeping what people chose
+
+`grouping` with `onGroupingChange` controls it, to save with the rest of a view:
+
+```tsx
+const [grouping, setGrouping] = React.useState<DataTableGroupingState>({
+  by: "status",
+  collapsed: ["done"],
+  hidden: [],
+})
+
+<DataTable
+  data={tasks}
+  columns={columns}
+  grouping={grouping}
+  onGroupingChange={setGrouping}
+/>
+```
+
+`collapsed` and `hidden` hold the ids of groups. A folded group shows its header. A hidden one is left out until someone brings it back from the settings or the empty table.
+
+## Groups of your own
+
+`getGroup` names the group of a record, for a rule no column has. Return an id, or an object with its label and color, and keep the function outside the component or in a `useCallback`:
+
+```tsx
+function getDueGroup(task: Task) {
+  if (task.due < today) return { id: "late", label: "Late", color: "red" }
+  return task.due === today
+    ? { id: "today", label: "Today" }
+    : { id: "later", label: "Later" }
+}
+
+const order = ["late", "today", "later"]
+
+<DataTable
+  data={tasks}
+  columns={columns}
+  defaultGrouping={{ by: "due-group" }}
+  getGroup={getDueGroup}
+  compareGroups={(a, b) => order.indexOf(a.id) - order.indexOf(b.id)}
+/>
+```
+
+Without `compareGroups`, groups follow the order of the column's `options`, then their names.
+
+## From a server
+
+A loader is asked for `groupBy`. Sort by the group first, so rows arrive in the order of their groups, and return the groups beside them:
+
+```tsx
+const loadTasks: DataTableLoader<Task> = async (query, signal) => {
+  const response = await fetch(toUrl("/api/tasks", query), { signal })
+  // { rows, total, groups: [{ id: "todo", label: "To do", count: 412 }, …] }
+  return response.json()
+}
+```
+
+`groups` lists every group that matches the filters, in the order the rows come, with the number of rows in each. The table then knows where every header goes before the rows arrive, so scrolling and folding ask only for what's in view.
+
+`groupRows` does the sorting and counting for a server written in JavaScript, and is what the table uses for `data`.
+
+## What a header shows
+
+`renderGroup` draws one with content of yours. `DataTableGroupRow` keeps the place, the fold and the menu:
+
+```tsx
+<DataTable
+  data={tasks}
+  columns={columns}
+  defaultGrouping={{ by: "owner" }}
+  renderGroup={(group) => (
+    <DataTableGroupRow>
+      <span>{group.label}</span>
+      <Workload owner={group.id} />
+    </DataTableGroupRow>
+  )}
+/>
+```
+
+To change its menu, use the commands of `group-menu` in [Commands](/docs/advanced/data-table/commands).

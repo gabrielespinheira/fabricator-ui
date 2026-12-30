@@ -3,7 +3,7 @@ title: "DataTableColumnHeader and Filter"
 description: "Compose a column header or place the filter for one column in a separate panel."
 ---
 
-`DataTableColumnHeader` receives the TanStack `header` and its `table`. The default content already renders it for every column, including the sort state and the column actions. `DataTableColumnFilter` edits one column and selects its operators from the column's Fabricator `meta.type`.
+`DataTableColumnHeader` receives the TanStack `header`. Outside a `DataTable` it also takes the `table`. The default content already renders it for every column, including the sort state and the column actions. `DataTableColumnFilter` edits one column and selects its operators from the column's Fabricator `meta.type`.
 
 ## Render a header in a custom table
 

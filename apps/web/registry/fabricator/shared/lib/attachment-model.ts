@@ -103,6 +103,17 @@ function isAttachmentThumbnail(file: AttachmentFile) {
   return kind === "image" || kind === "svg"
 }
 
+/** Whether two objects describe one file, such as one written inline again. */
+function isSameAttachmentFile(a: AttachmentFile, b: AttachmentFile) {
+  return (
+    a.name === b.name &&
+    a.src === b.src &&
+    a.type === b.type &&
+    a.size === b.size &&
+    a.thumbnail === b.thumbnail
+  )
+}
+
 /** The file's name, or a stand-in for one pasted without a name. */
 function getAttachmentLabel(file: Pick<AttachmentFile, "name">) {
   return file.name.trim() || "Pasted file"
@@ -390,6 +401,7 @@ export {
   getAttachmentSwipe,
   getAttachmentWheelScale,
   isAttachmentThumbnail,
+  isSameAttachmentFile,
   moveAttachmentIndex,
   stepAttachmentZoom,
   toggleAttachmentZoom,

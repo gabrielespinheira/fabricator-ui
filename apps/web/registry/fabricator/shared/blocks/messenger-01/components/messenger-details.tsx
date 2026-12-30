@@ -4,7 +4,6 @@ import { FileTypeIcon } from "@fabricator-ui/icons/files"
 
 import { MessengerAvatar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-avatar"
 import { MessengerMuteSwitch } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-controls"
-import { type Photo } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message-body"
 import { ME_PERSON } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
   type Conversation,
@@ -21,7 +20,7 @@ import {
   AppShellPanelHeader,
   AppShellPanelTitle,
 } from "@/registry/bases/__base__/ui/app-shell"
-import { AspectRatio } from "@/registry/bases/__base__/ui/aspect-ratio"
+import { AttachmentPreview } from "@/registry/bases/__base__/ui/attachment"
 import { Field, FieldLabel } from "@/registry/bases/__base__/ui/field"
 import {
   Item,
@@ -31,6 +30,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/registry/bases/__base__/ui/item"
+import { MediaGridItem } from "@/registry/bases/__base__/ui/media-grid"
 
 // Two rows of three photos; the rest are in the transcript.
 const PHOTO_COUNT = 6
@@ -119,14 +119,12 @@ export function MessengerDetails({
   now,
   timeFormat,
   onMutedChange,
-  onOpenPhoto,
 }: {
   conversation: Conversation
   members: Person[]
   now: number
   timeFormat: TimeFormat
   onMutedChange: (isMuted: boolean) => void
-  onOpenPhoto: (photo: Photo) => void
 }) {
   const contact = conversation.kind === "direct" ? members[0] : undefined
   const { photos, files } = getSharedMedia(conversation.messages)
@@ -168,23 +166,18 @@ export function MessengerDetails({
         {photos.length > 0 && (
           <Section title={`Photos · ${photos.length}`}>
             <div className="grid grid-cols-3 gap-(--density-4)">
-              {photos.slice(0, PHOTO_COUNT).map(({ id, body }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-label={`Open photo: ${body.alt}`}
-                  onClick={() => onOpenPhoto(body)}
-                  className="cursor-pointer overflow-hidden rounded-(--radius-control) outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <AspectRatio ratio={1}>
-                    <img
-                      src={body.src}
-                      alt=""
-                      className="size-full object-cover"
-                    />
-                  </AspectRatio>
-                </button>
-              ))}
+              <AttachmentPreview>
+                {photos.slice(0, PHOTO_COUNT).map(({ id, body }) => (
+                  <MediaGridItem
+                    key={id}
+                    file={{ name: body.caption ?? body.alt, src: body.src }}
+                    alt={body.alt}
+                    width={1}
+                    height={1}
+                    className="rounded-(--radius-control)"
+                  />
+                ))}
+              </AttachmentPreview>
             </div>
           </Section>
         )}

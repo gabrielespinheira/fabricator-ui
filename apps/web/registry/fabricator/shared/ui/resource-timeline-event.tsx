@@ -6,6 +6,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { EVENT_CALENDAR_LABELS } from "@/registry/bases/__base__/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   type EventCalendarColor,
@@ -14,6 +15,7 @@ import {
   formatEventTimeRange,
   getEventTimes,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 
 /** What a bar shows of an event, and what `renderEvent` receives. */
@@ -31,6 +33,8 @@ type TimelineBarFormat = {
   locale: string
   timeZone?: string
   hourCycle: EventCalendarHourCycle
+  /** What an all-day event says in place of its times. */
+  allDayText?: string
   /** Day slots carry no hours, so a timed event says when it starts. */
   isDaySlots: boolean
 }
@@ -52,7 +56,10 @@ type ResourceTimelineEventProps<TData = unknown> = Omit<
   calendarName?: string
   startsBefore?: boolean
   endsAfter?: boolean
+  /** Whether it can be dragged: moved, copied or resized. */
   isEditable?: boolean
+  /** Whether its edges can; the same as `isEditable` when unset. */
+  isResizable?: boolean
   isPast?: boolean
   isPending?: boolean
   isSelected?: boolean
@@ -88,6 +95,7 @@ function ResourceTimelineEventInner<TData>({
   startsBefore = false,
   endsAfter = false,
   isEditable = false,
+  isResizable = isEditable,
   isPast = false,
   isPending = false,
   isSelected = false,
@@ -101,8 +109,9 @@ function ResourceTimelineEventInner<TData>({
 }: ResourceTimelineEventProps<TData>) {
   const times = getEventTimes(event, format.timeZone)
   const timeText = formatEventTimeRange(times, format)
-  const title = event.title || "(No title)"
-  const canResize = isEditable && !isPending
+  const labels = useLabels(EVENT_CALENDAR_LABELS)
+  const title = event.title || labels.noTitle
+  const canResize = isResizable && !isPending
   return (
     <div
       role="button"
@@ -110,7 +119,7 @@ function ResourceTimelineEventInner<TData>({
       data-slot="resource-timeline-event"
       data-event-id={event.id}
       data-resource-id={resourceId ?? undefined}
-      data-editable={canResize || undefined}
+      data-editable={(isEditable && !isPending) || undefined}
       data-past={isPast || undefined}
       data-pending={isPending || undefined}
       data-selected={isSelected || undefined}
@@ -127,8 +136,8 @@ function ResourceTimelineEventInner<TData>({
         resourceTitle,
         formatEventDay(times.start, format),
         calendarName,
-        event.status === "tentative" ? "tentative" : undefined,
-        isPending ? "saving" : undefined,
+        event.status === "tentative" ? labels.tentative : undefined,
+        isPending ? labels.saving : undefined,
       ]
         .filter(Boolean)
         .join(", ")}

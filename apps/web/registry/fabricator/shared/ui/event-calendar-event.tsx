@@ -7,12 +7,14 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { EVENT_CALENDAR_LABELS } from "@/registry/bases/__base__/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   type EventCalendarColor,
   type EventColorVariables,
   getEventColorVariables,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 
 type EventCalendarEventVariant = "block" | "row" | "dot"
 
@@ -68,7 +70,8 @@ function EventCalendarEventInner<TData>({
   children,
   ...props
 }: EventCalendarEventProps<TData>) {
-  const title = event.title || "(No title)"
+  const labels = useLabels(EVENT_CALENDAR_LABELS)
+  const title = event.title || labels.noTitle
   return (
     <div
       data-slot="event-calendar-event"
@@ -138,7 +141,7 @@ function EventCalendarEventInner<TData>({
           )}
           {calendarName || isPending ? (
             <span className="sr-only">
-              {[calendarName, isPending ? "saving" : undefined]
+              {[calendarName, isPending ? labels.saving : undefined]
                 .filter(Boolean)
                 .map((part) => `, ${part}`)
                 .join("")}

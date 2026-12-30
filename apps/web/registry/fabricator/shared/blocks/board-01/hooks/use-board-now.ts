@@ -5,8 +5,8 @@ import * as React from "react"
 const MINUTE = 60_000
 
 function subscribe(onChange: () => void) {
-  const timer = window.setInterval(onChange, MINUTE / 6)
-  return () => window.clearInterval(timer)
+  const timer = setInterval(onChange, MINUTE / 6)
+  return () => clearInterval(timer)
 }
 
 const getMinute = () => Math.floor(Date.now() / MINUTE) * MINUTE

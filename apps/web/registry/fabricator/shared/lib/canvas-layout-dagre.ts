@@ -140,7 +140,7 @@ function orderByPorts(
   const incoming = groupBy(lines, ({ to }) => to)
   const ranks = groupBy(graph.nodes(), (id) => graph.node(id).rank ?? 0)
   for (const rank of [...ranks.keys()].sort((a, b) => a - b)) {
-    const ids = (ranks.get(rank) ?? []).toSorted(
+    const ids = [...(ranks.get(rank) ?? [])].sort(
       (a, b) => (before.get(a) ?? 0) - (before.get(b) ?? 0)
     )
     const getMiddle = (id: string) => {
@@ -155,7 +155,7 @@ function orderByPorts(
     const led = ids
       .filter((id) => incoming.has(id))
       .map((id) => ({ id, at: getMiddle(id) }))
-      .toSorted((a, b) => a.at - b.at)
+      .sort((a, b) => a.at - b.at)
     let next = 0
     ids.forEach((id, place) => {
       const own = incoming.has(id) ? led[next++]?.id : id

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { DENSITIES, toDensityVars } from "@/registry/fabricator/density"
+import {
+  DENSITIES,
+  getNativeDensity,
+  toDensityVars,
+} from "@/registry/fabricator/density"
 import { getDensityVariables } from "@/registry/fabricator/density-variables"
 import {
   FABRICATOR_FOUNDATIONS,
@@ -113,15 +117,40 @@ describe("text styles", () => {
     )
   })
 
-  it("draws code under the body text at every rung, on whole pixels", () => {
-    CODE_SCALE.forEach(([size, line], rung) => {
-      expect(size).toBeLessThan(TYPE_SCALE.base[rung]![0])
-      expect(size / TYPE_SCALE.base[rung]![0]).toBeGreaterThan(0.85)
-      expect(Number.isInteger(line)).toBe(true)
-    })
-    expect(toDensityVars(DENSITIES.default)).toMatchObject({
-      "type-code-size": "0.8125rem",
-      "type-code-leading": String(20 / 13),
+  // A device resizes everything else, so this is what keeps code the same on
+  // the web, a phone and a tablet.
+  it.each([
+    ["compact", 14, 24],
+    ["default", 15, 26],
+    ["spacious", 16, 28],
+  ] as const)(
+    "draws code by the density's name on every device: %s",
+    (name, size, line) => {
+      expect(CODE_SCALE[name]).toEqual([size, line])
+      expect(toDensityVars(DENSITIES[name])).toMatchObject({
+        "type-code-size": `${size / 16}rem`,
+        "type-code-leading": String(line / size),
+      })
+      const native = {
+        "--type-code-size": size,
+        "--type-code-leading": line,
+      }
+      for (const width of [390, 834, 1032]) {
+        expect(getDeviceVariables(name, "medium", width)).toMatchObject(native)
+      }
+      expect(getDensityVariables(getNativeDensity(name))).toMatchObject(native)
+    }
+  )
+
+  it("sets code in one weight and size, whatever the text around it does", () => {
+    const code = FABRICATOR_FOUNDATIONS.css["@utility type-code"]
+    expect(code).toMatchObject({
+      "font-weight": "500",
+      "letter-spacing": "0em",
+      "tab-size": "2",
+      // React Native can't fit a size, so the web doesn't here.
+      "font-size-adjust": "none",
+      "& :where(code, kbd, samp, pre)": { "font-size-adjust": "none" },
     })
   })
 

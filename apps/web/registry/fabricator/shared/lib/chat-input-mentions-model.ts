@@ -87,6 +87,80 @@ function splitChatInputParts(
   return parts
 }
 
+/** The draft's text: what the field shows for some parts. */
+function getChatInputPartsText(
+  parts: readonly ({ type: "text"; text: string } | { label: string })[]
+) {
+  return parts.map((part) => ("text" in part ? part.text : part.label)).join("")
+}
+
+// A stored draft writes a mention as a link, `[@checkout.ts](mention:file/1)`,
+// so it is still words to read, to search and to send to a model. What the
+// person typed is escaped only where it would read as one.
+const STORED_MENTION =
+  /\[((?:[^[\]\\]|\\.)*)\]\(mention:([^/()\s]+)\/([^()\s]*)\)/g
+
+const escapeLabel = (label: string) => label.replace(/[[\]\\]/g, "\\$&")
+// Parentheses would end the link; `encodeURIComponent` leaves them.
+const encodeId = (id: string) =>
+  encodeURIComponent(id).replace(
+    /[()]/g,
+    (sign) => `%${sign.charCodeAt(0).toString(16)}`
+  )
+
+/** A draft as text that keeps its mentions, to store or to queue. */
+function serializeChatInputParts(
+  parts: readonly (
+    ChatInputTextPart | Omit<ChatInputMentionPart, "start" | "end">
+  )[]
+) {
+  return parts
+    .map((part) =>
+      part.type === "text"
+        ? part.text.replace(/\](\\*)\(mention:/g, "]$1\\(mention:")
+        : `[${escapeLabel(part.label)}](mention:${encodeId(part.kind)}/${encodeId(part.id)})`
+    )
+    .join("")
+}
+
+/** The parts of a stored draft, with each mention's place in its text. */
+function parseChatInputParts(stored: string): ChatInputPart[] {
+  const parts: ChatInputPart[] = []
+  let length = 0
+  let from = 0
+  const addText = (text: string) => {
+    if (!text) return
+    const typed = text.replace(/\](\\*)\\\(mention:/g, "]$1(mention:")
+    parts.push({ type: "text", text: typed })
+    length += typed.length
+  }
+  for (const match of stored.matchAll(STORED_MENTION)) {
+    const [whole, name = "", kind = "", id = ""] = match
+    let mention: ChatInputMention
+    try {
+      mention = {
+        label: name.replace(/\\(.)/g, "$1"),
+        kind: decodeURIComponent(kind),
+        id: decodeURIComponent(id),
+      }
+    } catch {
+      // Not one this wrote: it stays the text it is.
+      continue
+    }
+    addText(stored.slice(from, match.index))
+    parts.push({
+      type: "mention",
+      ...mention,
+      start: length,
+      end: length + mention.label.length,
+    })
+    length += mention.label.length
+    from = match.index + whole.length
+  }
+  addText(stored.slice(from))
+  return parts
+}
+
 /** The mention right before the caret (Backspace) or right after it (Delete). */
 function findChatInputMentionAt(
   text: string,
@@ -178,7 +252,10 @@ export {
   findChatInputMentionAt,
   findChatInputMentions,
   getChatInputFolder,
+  getChatInputPartsText,
+  parseChatInputParts,
   removeChatInputMentionCut,
+  serializeChatInputParts,
   snapChatInputCaret,
   splitChatInputParts,
   type ChatInputFolderItem,

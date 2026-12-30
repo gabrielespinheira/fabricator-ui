@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { BLOCK_SCREENS, PENDING_BLOCKS } from "./block-screens"
+import { BLOCK_SCREENS, getPageBlock, PENDING_BLOCKS } from "./block-screens"
 import { DEMO_BLOCKS } from "./catalog"
 
 const names = DEMO_BLOCKS.map(({ name }) => name)
@@ -22,5 +22,11 @@ describe("block screens", () => {
       (name) => !names.includes(name)
     )
     expect(extra).toEqual([])
+  })
+
+  it("opens the sample app's pages that are blocks, and only screens it has", () => {
+    for (const href of ["/settings", "/settings/members", "/settings/billing"])
+      expect(BLOCK_SCREENS).toHaveProperty(getPageBlock(href) ?? "")
+    expect(getPageBlock("/projects")).toBeUndefined()
   })
 })

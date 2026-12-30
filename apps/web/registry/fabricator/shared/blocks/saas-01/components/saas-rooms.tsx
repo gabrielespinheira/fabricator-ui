@@ -5,16 +5,20 @@ import * as React from "react"
 import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
 import { SaasHeader } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import {
+  nameRooms,
+  ROOM_CALENDARS,
+  ROOM_HOURS,
+  ROOM_RESOURCES,
+  type RoomData,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-calendar-data"
 import { ROOMS } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import { findFreeRoom } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
-import {
-  type CalendarSource,
-  createEventDraft,
-} from "@/registry/bases/__base__/lib/event-calendar-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
+import { createEventDraft } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
   AppShellContent,
   useAppShell,
@@ -30,14 +34,6 @@ import {
   useResourceTimeline,
 } from "@/registry/bases/__base__/ui/resource-timeline"
 
-type RoomData = { seats: number; floor: string }
-
-const RESOURCES = ROOMS.map(({ id, name, seats, floor }) => ({
-  id,
-  title: name,
-  data: { seats, floor },
-}))
-
 const COLUMNS: ResourceTimelineColumn<RoomData>[] = [
   { id: "room", header: "Room", value: ({ title }) => title, width: 112 },
   {
@@ -47,15 +43,6 @@ const COLUMNS: ResourceTimelineColumn<RoomData>[] = [
     width: 64,
   },
 ]
-
-/** Bookings by the people you work with move; everyone else's stay put. */
-const CALENDARS: CalendarSource[] = [
-  { id: "mine", name: "Yours", color: "blue" },
-  { id: "team", name: "Product team", color: "green" },
-  { id: "others", name: "Everyone else", color: "gray", editable: false },
-]
-
-const HOURS = { start: 8, end: 18 }
 
 export default function SaasRooms() {
   const { state, dispatch } = useSaas()
@@ -67,24 +54,19 @@ export default function SaasRooms() {
     [state.events]
   )
   const timeline = useResourceTimeline<unknown, RoomData>({
-    resources: isLoading ? undefined : RESOURCES,
+    resources: isLoading ? undefined : ROOM_RESOURCES,
     // A phone keeps its width for the day.
     columns: isPhone ? COLUMNS.slice(0, 1) : COLUMNS,
     groupBy: ({ data }) => data?.floor ?? "",
     resourceLabel: "Room",
     events: bookings,
-    calendars: CALENDARS,
-    visibleHours: HOURS,
+    calendars: ROOM_CALENDARS,
+    visibleHours: ROOM_HOURS,
     allowOverlap: false,
     onEventChange: ({ apply }) =>
       dispatch({
         type: "events",
-        // Calendar shows the room by name, so the name follows the booking.
-        change: (events) =>
-          apply(events).map((event) => {
-            const room = ROOMS.find(({ id }) => id === event.resourceIds?.[0])
-            return room ? { ...event, location: room.name } : event
-          }),
+        change: (events) => nameRooms(apply(events)),
       }),
   })
 

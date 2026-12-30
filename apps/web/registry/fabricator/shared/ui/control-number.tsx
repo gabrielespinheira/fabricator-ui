@@ -4,7 +4,6 @@
 // same with a slider; a range of two; an angle on a dial. A field is one plain
 // spinbutton, so a panel can hold hundreds of them.
 import * as React from "react"
-import { cn } from "cn"
 
 import {
   type ControlNumberProps as ControlNumberState,

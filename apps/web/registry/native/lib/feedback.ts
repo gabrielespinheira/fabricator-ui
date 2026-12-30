@@ -84,9 +84,13 @@ function isAfterGesture(now: number, gestureAt: number | null) {
   return gestureAt !== null && now - gestureAt < GESTURE_WINDOW_MS
 }
 
+/** Whether a finger came down within the last second. */
+export function isJustTouched() {
+  return isAfterGesture(Date.now(), lastGestureAt)
+}
+
 function playSurfaceFeedback(name: FeedbackName) {
-  if (quietGesture !== gesture && isAfterGesture(Date.now(), lastGestureAt))
-    playFeedback(name)
+  if (quietGesture !== gesture && isJustTouched()) playFeedback(name)
 }
 
 // Only an accepted update to the requested value plays. An unrelated render,

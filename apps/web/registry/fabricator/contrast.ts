@@ -25,7 +25,7 @@ function toRgb(color: string): Rgb {
   const { l, c, h } = parseOklch(color)
   const [r, g, b] = oklchToLinearRgb(l, c, h).map((v) =>
     encode(Math.min(1, Math.max(0, v)))
-  )
+  ) as unknown as Rgb
   return [r, g, b]
 }
 
@@ -47,11 +47,14 @@ export function layer(color: string, below: string | Rgb, opacity = 1): Rgb {
 
 // WCAG relative luminance of an opaque colour.
 export function luminance(color: string | Rgb) {
-  const [r, g, b] = asRgb(color).map(decode)
+  const [r, g, b] = asRgb(color).map(decode) as unknown as Rgb
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
 export function contrast(a: string | Rgb, b: string | Rgb) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [
+    number,
+    number,
+  ]
   return (hi + 0.05) / (lo + 0.05)
 }

@@ -193,6 +193,10 @@ The line over the composer says what the agent is on: the plan's current task wi
 />
 ```
 
+A goal, a usage limit and a wait for a free slot are sections like these. The [activity example](#activity) has all three.
+
+`activityProps` changes the line itself. `mark` takes the place of the plan's dial, such as a live [Bot Face](/docs/components/bot-face), at the size the dial had. `restingLabel` is what the line says when nothing runs; without it the line is silent and keeps its height, so the composer never moves. A reply that failed says "Failed", and one the person stopped "Stopped".
+
 Each section adds its `summary` to the end of the line. `label` is what the line says while there is no plan. `trays` still takes [Chat Input's trays](/docs/components/chat-input#goal-background-tasks-and-queue), which then replace the line.
 
 ## Controllers
@@ -210,6 +214,9 @@ A controller is plain data and functions, so any backend can be one.
 | `selectBranch`                                           | The version pager                                            |
 | `continue`                                               | Continue on a stopped reply                                  |
 | `respond`                                                | Answers an approval or a question                            |
+| `canRetry`, `canEdit`                                    | Which messages may run again or be edited. Default: all      |
+| `editMode`                                               | `branch` keeps versions, `rewind` drops what follows         |
+| `steerQueued`                                            | Steer, beside Send now: the message joins the running reply  |
 | `queue`, `removeQueued`, `sendQueuedNow`, `recallQueued` | The queue over the composer, and ↑ in an empty composer      |
 | `draft`, `takeDraft`                                     | Text handed back to the composer after an edit or retry      |
 | `history`, `loadEarlier`                                 | Load earlier messages, with its loading and error states     |
@@ -218,18 +225,22 @@ A controller is plain data and functions, so any backend can be one.
 
 ### useLocalThread
 
-| Option        | Type                                                    | Default |
-| ------------- | ------------------------------------------------------- | ------- |
-| `run`         | `(context) => Promise<void>`                            |         |
-| `initial`     | `{ tree?: ThreadTree; messages?: ThreadMessageInit[] }` |         |
-| `loadEarlier` | `() => Promise<{ messages; hasEarlier }>`               |         |
-| `hasEarlier`  | `boolean`                                               | `false` |
-| `onChange`    | `(tree: ThreadTree) => void`                            |         |
-| `queue`       | `boolean`                                               | `true`  |
-| `author`      | `ThreadAuthor \| (input) => ThreadAuthor`               |         |
-| `onFeedback`  | `(messageId, value) => void`                            |         |
+| Option        | Type                                                    | Default    |
+| ------------- | ------------------------------------------------------- | ---------- |
+| `run`         | `(context) => Promise<void>`                            |            |
+| `initial`     | `{ tree?: ThreadTree; messages?: ThreadMessageInit[] }` |            |
+| `loadEarlier` | `() => Promise<{ messages; hasEarlier }>`               |            |
+| `hasEarlier`  | `boolean`                                               | `false`    |
+| `onChange`    | `(tree: ThreadTree) => void`                            |            |
+| `queue`       | `boolean`                                               | `true`     |
+| `author`      | `ThreadAuthor \| (input) => ThreadAuthor`               |            |
+| `onFeedback`  | `(messageId, value) => void`                            |            |
+| `canRetry`    | `(message: ThreadMessage) => boolean`                   | all        |
+| `canEdit`     | `(message: ThreadMessage) => boolean`                   | all        |
+| `editMode`    | `"branch" \| "rewind"`                                  | `"branch"` |
+| `onSteer`     | `(message: ThreadQueuedMessage) => void`                |            |
 
-`run` gets `messages` (the branch up to the person's message), `reply`, `signal`, `update`, `waitForResponse(stepId)` (resolves when the person answers an approval or question on that step) and `continuing`. Store the thread by saving `onChange`'s tree and passing it back as `initial.tree`.
+`run` gets `messages` (the branch up to the person's message), `reply`, `signal`, `update`, `waitForResponse(stepId)` (resolves when the person answers an approval or question on that step), `setMeta` (the model that writes the reply, its effort and its cost) and `continuing`. Store the thread by saving `onChange`'s tree and passing it back as `initial.tree`.
 
 ### useAiSdkThread
 
@@ -254,6 +265,36 @@ A controller is plain data and functions, so any backend can be one.
 A coding agent reads, searches and edits, then asks to run the tests. The approval is a small card at the end of the reply; once answered it's one line, and the command runs.
 
 <ComponentPreview name="thread-agent" previewClassName="h-auto" />
+
+### Actions
+
+An agent on the command line keeps one line of history. `editMode="rewind"` makes Edit say how many messages it removes before it does, `canRetry` keeps Retry to replies that failed, and `renderActions` puts your own buttons, such as Fork, after Copy. A reply with `meta.model` names it there.
+
+<ComponentPreview name="thread-actions" previewClassName="h-auto" />
+
+### Activity
+
+A face acts out the step, and the sections hold a goal, a usage limit and a task that waits for a free slot. Send while it works, then open the line: Steer adds the message to the running reply, and Send now stops it.
+
+<ComponentPreview name="thread-activity" previewClassName="h-auto" />
+
+### Requests
+
+Three questions at once, one with several answers and one with pictures, then a plan to approve and a command that leaves its sandbox, with the reason and the risk. ↵ in an empty composer moves to the request, ⌘↵ allows and Esc denies.
+
+<ComponentPreview name="thread-requests" previewClassName="h-auto" />
+
+### Your own results and notices
+
+`tools` draws your tools with your components, and `notices` your system messages by their `kind`. The first line of a tool can hold links, and `isPinned` keeps its view on screen when the work folds. A view that throws shows the plain call.
+
+<ComponentPreview name="thread-tools" previewClassName="h-auto" />
+
+### Days and sessions
+
+`groupBy="day"` labels each day, and the label stays at the top while its messages pass. Give each session a `scrollKey` and going back to it finds the place it was left at.
+
+<ComponentPreview name="thread-days" previewClassName="h-auto" />
 
 ### Versions
 
@@ -310,20 +351,31 @@ Your own UI in the reply through `components`: poster takes that ask their shape
 
 ### Thread
 
-| Prop             | Type                                | Default         |
-| ---------------- | ----------------------------------- | --------------- |
-| `controller`     | `ThreadController`                  |                 |
-| `assistant`      | `ThreadAuthor`                      |                 |
-| `chain`          | `ThreadChainOptions`                |                 |
-| `approvals`      | `"inline" \| "composer"`            | `"inline"`      |
-| `onReview`       | `(message: ThreadMessage) => void`  |                 |
-| `size`           | `"sm" \| "default" \| "lg"`         | `"default"`     |
-| `components`     | `ChatComponentItem[]`               |                 |
-| `scrollPosition` | `"start" \| "end" \| "last-anchor"` | `"last-anchor"` |
+| Prop                 | Type                                                        | Default         |
+| -------------------- | ----------------------------------------------------------- | --------------- |
+| `controller`         | `ThreadController`                                          |                 |
+| `assistant`          | `ThreadAuthor`                                              |                 |
+| `chain`              | `ThreadChainOptions`                                        |                 |
+| `approvals`          | `"inline" \| "composer"`                                    | `"inline"`      |
+| `onReview`           | `(message: ThreadMessage) => void`                          |                 |
+| `size`               | `"sm" \| "default" \| "lg"`                                 | `"default"`     |
+| `components`         | `ChatComponentItem[]`                                       |                 |
+| `renderActions`      | `(message: ThreadMessage) => ReactNode`                     |                 |
+| `tools`              | `Record<string, ChainToolView>`                             |                 |
+| `notices`            | `Record<string, ComponentType<{ message: ThreadMessage }>>` |                 |
+| `markdownComponents` | `MarkdownComponents`                                        |                 |
+| `scrollKey`          | `string`                                                    |                 |
+| `scrollPosition`     | `"start" \| "end" \| "last-anchor"`                         | `"last-anchor"` |
 
 `scrollPosition` is where the transcript opens: at the person's last message, so a long reply reads from its top, or at the end or start.
 
 `chain` passes `narration`, `liveEdge`, `renderStep` and `isPinned` to every reply's [Chain of Thought](/docs/components/chain-of-thought). What the agent says between its steps stays in the reply when the work folds; `narration: "inside"` folds it too. Set `expectWork` when every reply uses tools, as a coding agent's does: its first line and the line over the composer are there from the first moment.
+
+`chain.resolveAgent` names a sub-agent: return its `name` with a `face` or an `avatar`, and its line shows them. Faces in the transcript are still. An author's `face` does the same for whole replies.
+
+`tools` matches a call by its name, then `mcp__server__*`, then its kind. Each entry has the `view` for its body, an optional `phrase` for its first line (words, or parts with an `href`) and `isPinned`. Keep the object stable, as you would `components`.
+
+`markdownComponents` goes to every reply's [Markdown](/docs/components/markdown), such as a Mermaid block. `scrollKey` remembers the last 100 places while the page is open.
 
 `approvals` is where a request waits. `inline` puts it at the end of the reply and keeps the composer, whose words answer it: they deny an approval and say what to do instead. `composer` puts it in the composer's place, with ↵, ⌘↵ and Esc.
 
@@ -364,11 +416,30 @@ Pass `null` to drop either.
 
 ### ThreadMessages
 
+| Prop      | Type    | Default |
+| --------- | ------- | ------- |
+| `groupBy` | `"day"` |         |
+
 Its child, a function of the message, renders each row instead of the defaults. Inside a row, `useThreadMessage()` returns the `message`, the `previous` one, `isLast`, the reply's split `turn` and the controller.
 
 ### ThreadBanner
 
 Children add your own line, such as the context nearly full with Compact.
+
+### Requests
+
+A tool step's `request` says what an approval is about:
+
+| Field       | Type                              | What it does                                                             |
+| ----------- | --------------------------------- | ------------------------------------------------------------------------ |
+| `title`     | `string`                          | The question, in place of "Allow Bash?"                                  |
+| `reason`    | `string`                          | Why the agent asks                                                       |
+| `risk`      | `"low" \| "medium" \| "high"`     | Said beside the question; `high` holds to allow                          |
+| `scopes`    | `{ id: string; label: string }[]` | The choices behind Always allow                                          |
+| `takesNote` | `boolean`                         | `false` when the provider can't pass on a reason: typed words then queue |
+| `plan`      | `string`                          | Markdown to approve, with Go ahead                                       |
+
+`questions` holds one or more questions, each with a `prompt`, a `header`, `options` (with a `description` and a `preview` picture) and `multiple`. `canSkip` adds Skip. `respond` gets `{ type: "approval", approved, scope, reason }` or `{ type: "answers", answers, skipped }`. The older `question` and `{ type: "answer" }` work as before. The Claude Agent adapter fills these from AskUserQuestion and ExitPlanMode.
 
 ### useThread
 
@@ -380,4 +451,4 @@ The controller plus `assistant` and `presence`: per running agent, its author, a
 
 ## Accessibility
 
-The transcript is Message Scroller's polite `log`, busy while a reply streams, so a reply is read once, when it's done. Status is always in words: "Sending", "Not sent", "Stopped", "Reconnecting…", "Rate limited · try again in 40s". Every action is a labelled button, the pager names its position, and Escape cancels an edit. The line over the composer announces what it waits for or the current task, and its list is a popover that Escape closes. An approval or question keeps Tool Approval's and Questionnaire's own keyboard support, and focus moves to the composer once it's answered.
+The transcript is Message Scroller's polite `log`, busy while a reply streams, so a reply is read once, when it's done. Status is always in words: "Sending", "Not sent", "Stopped", "Reconnecting…", "Rate limited · try again in 40s". Every action is a labelled button, the pager names its position, and Escape cancels an edit. The line over the composer announces what it waits for or the current task, and its list is a popover that Escape closes. An approval or question keeps Tool Approval's and Questionnaire's own keyboard support: ↵ in an empty composer moves focus to it, and there ⌘↵ allows and Esc denies. Focus moves to the composer once it's answered.

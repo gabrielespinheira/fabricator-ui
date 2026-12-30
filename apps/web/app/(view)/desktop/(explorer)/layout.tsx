@@ -7,6 +7,7 @@ import { getComponentPages } from "@/lib/component-pages"
 import { getNewIconKeys } from "@/lib/release-badges"
 
 import { ExplorerLoader } from "../_components/explorer-loader"
+import { APP_BLOCKS } from "../_lib/app-blocks"
 
 export const metadata: Metadata = {
   title: "Desktop example",
@@ -32,7 +33,11 @@ export default async function DesktopLayout({
   })
 
   return (
-    <ExplorerLoader components={components} newIcons={newIcons}>
+    <ExplorerLoader
+      components={components}
+      blocks={APP_BLOCKS}
+      newIcons={newIcons}
+    >
       {children}
     </ExplorerLoader>
   )

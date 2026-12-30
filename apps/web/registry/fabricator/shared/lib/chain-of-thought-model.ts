@@ -25,6 +25,7 @@ import {
   type ToolCallApproval,
   type ToolCallKind,
 } from "./tool-call-model"
+import type { ToolContentBlock } from "./tool-content-model"
 
 type ChainStepBase = {
   /** Stable across updates: the provider's block, item or call id. */
@@ -54,7 +55,44 @@ type ChainMessageStep = ChainStepBase & {
 /** A question the agent asks through a tool, answered by the person. */
 type ChainQuestion = {
   prompt: string
-  options?: readonly { id: string; label: string; description?: string }[]
+  /** A word or two that names it, such as "Database". */
+  header?: string
+  options?: readonly {
+    id: string
+    label: string
+    description?: string
+    /** What the option looks like. */
+    preview?: { src: string; alt: string }
+  }[]
+  /** Several options can be picked. */
+  multiple?: boolean
+}
+
+/** One question's answer: the options picked, and what was typed. */
+type ChainAnswer = { optionIds: readonly string[]; text?: string }
+
+/** A question step's output: each question with its answer in words. */
+type ChainAnswerOutput = {
+  answers: readonly { question: string; selected: string[]; text?: string }[]
+  skipped?: boolean
+}
+
+/** What an approval asks for, beyond the call itself. */
+type ChainApprovalRequest = {
+  /** The question over the call: "Run outside the sandbox?" */
+  title?: string
+  /** Why the agent, or its reviewer, asks. */
+  reason?: string
+  risk?: "low" | "medium" | "high"
+  /** Where "always" can apply. "In this chat" by default; empty for none. */
+  scopes?: readonly { id: string; label: string }[]
+  /**
+   * Whether the agent reads why it was denied. With `false`, words typed
+   * while it waits are a message, not a denial.
+   */
+  takesNote?: boolean
+  /** The plan that waits for approval, as Markdown. */
+  plan?: string
 }
 
 type ChainDiff = {
@@ -76,7 +114,13 @@ type ChainToolStep = ChainStepBase & {
   output?: unknown
   error?: string
   approval?: ToolCallApproval
+  /** What its approval asks for. */
+  request?: ChainApprovalRequest
   question?: ChainQuestion
+  /** Several questions asked at once, or one that takes several answers. */
+  questions?: readonly ChainQuestion[]
+  /** The person may skip its questions. */
+  canSkip?: boolean
   /** The MCP server the call went through. */
   server?: string
   /** The provider ran it (a web search on the model's side). */
@@ -95,6 +139,12 @@ type ChainToolStep = ChainStepBase & {
   progress?: unknown
   /** What came of it, in a few words after its line: "6 passed". */
   result?: string
+  /** What a command exited with. */
+  exitCode?: number
+  /** A result in parts, in order: an MCP call's text, pictures and files. */
+  content?: readonly ToolContentBlock[]
+  /** A result as data, such as an MCP call's `structuredContent`. */
+  data?: unknown
   /** The output is a preliminary one; the final one is still to come. */
   preliminary?: boolean
   /**
@@ -236,9 +286,40 @@ function isChainRequest(step: ChainStep): step is ChainToolStep {
   if (step.type !== "tool") return false
   if (step.approval === "requested") return true
   return (
-    (step.question !== undefined || step.awaiting === true) &&
+    (getStepQuestions(step).length > 0 || step.awaiting === true) &&
     !isAgentStatusSettled(step.status)
   )
+}
+
+/** The questions a step asks, one or several; empty for any other step. */
+function getStepQuestions(step: ChainStep): readonly ChainQuestion[] {
+  if (step.type !== "tool") return []
+  if (step.questions?.length) return step.questions
+  return step.question ? [step.question] : []
+}
+
+/** Answers as the agent reads them: labels instead of option ids. */
+function getChainAnswerOutput(
+  step: ChainStep | undefined,
+  answers: readonly ChainAnswer[],
+  skipped = false
+): ChainAnswerOutput {
+  const questions = step ? getStepQuestions(step) : []
+  return {
+    answers: questions.map((question, index) => {
+      const answer = answers[index]
+      const text = answer?.text?.trim()
+      return {
+        question: question.prompt,
+        selected: (answer?.optionIds ?? []).map(
+          (id) =>
+            question.options?.find((option) => option.id === id)?.label ?? id
+        ),
+        ...(text ? { text } : {}),
+      }
+    }),
+    ...(skipped ? { skipped: true } : {}),
+  }
 }
 
 function mapSteps(
@@ -300,6 +381,18 @@ function settle(step: ChainStep, at: number): ChainStep {
     return step
   }
   return { ...step, endedAt: at }
+}
+
+/** An approval still asked when its step ends was never answered. */
+function dropOpenApproval(step: ChainStep): ChainStep {
+  return step.type === "tool" && step.approval === "requested"
+    ? { ...step, approval: undefined }
+    : step
+}
+
+/** A step cut off by a stop or a failure, with what it asked. */
+function cancelStep(step: ChainStep, at: number) {
+  return settle({ ...dropOpenApproval(step), status: "cancelled" }, at)
 }
 
 /** A live run waits on the person while any request is open. */
@@ -393,13 +486,9 @@ function applyChainEvent(
         updateStep(run, event.id, (step) =>
           settle(
             {
-              ...step,
+              ...dropOpenApproval(step),
               status:
                 event.status ?? (step.status === "error" ? "error" : "success"),
-              // An approval still asked when its step ends was never answered.
-              ...(step.type === "tool" && step.approval === "requested"
-                ? { approval: undefined }
-                : {}),
             },
             at
           )
@@ -408,17 +497,12 @@ function applyChainEvent(
     case "run-end": {
       const status = event.status ?? "success"
       // Stopped: what was running is cancelled. Done: it finished.
-      const steps = mapSteps(run.steps, (step) =>
-        isStepLive(step)
-          ? settle(
-              {
-                ...step,
-                status: status === "cancelled" ? "cancelled" : "success",
-              },
-              at
-            )
-          : step
-      )
+      const steps = mapSteps(run.steps, (step) => {
+        if (!isStepLive(step)) return step
+        return status === "cancelled"
+          ? cancelStep(step, at)
+          : settle({ ...step, status: "success" }, at)
+      })
       return {
         ...run,
         steps,
@@ -435,7 +519,7 @@ function applyChainEvent(
     }
     case "run-error": {
       const steps = mapSteps(run.steps, (step) =>
-        isStepLive(step) ? settle({ ...step, status: "cancelled" }, at) : step
+        isStepLive(step) ? cancelStep(step, at) : step
       )
       const notice: ChainNoticeStep = {
         id: `run-error-${steps.length}`,
@@ -702,8 +786,9 @@ function countChainSteps(steps: readonly ChainStep[]): ChainCount[] {
       continue
     }
     // A question put to the person is asking, not a tool at work.
-    if (step.type === "tool" && step.question !== undefined) {
-      questions += 1
+    const asked = getStepQuestions(step).length
+    if (asked > 0) {
+      questions += asked
       continue
     }
     // A data step is the app's own UI (a chart, a sign-in), not the agent's
@@ -918,9 +1003,18 @@ type ChainPhrase = {
 /** What the person answered, from a question's output. */
 function getQuestionAnswer(step: ChainToolStep) {
   if (isStepLive(step)) return undefined
-  return typeof step.output === "string" && step.output.trim()
-    ? step.output.trim()
-    : undefined
+  if (typeof step.output === "string") return step.output.trim() || undefined
+  const output = step.output as Partial<ChainAnswerOutput> | undefined
+  if (!Array.isArray(output?.answers)) return undefined
+  if (output.skipped) return "Skipped"
+  return (
+    (output as ChainAnswerOutput).answers
+      .map(({ selected, text }) =>
+        [...selected, text].filter(Boolean).join(", ")
+      )
+      .filter(Boolean)
+      .join(" · ") || undefined
+  )
 }
 
 /** A command as one line: its first, without the shell's prompt. */
@@ -932,14 +1026,31 @@ const firstLine = (text: string) => text.trim().split("\n")[0]!.trim()
  * `phrase` wins; a question reads as itself and its answer.
  */
 function getToolStepPhrase(step: ChainToolStep): ChainPhrase {
-  if (step.question) {
+  const questions = getStepQuestions(step)
+  if (questions.length > 0) {
+    const answer = getQuestionAnswer(step)
+    const asked = `${isStepLive(step) ? "Asking" : "Asked"} ${questions.length} questions`
     return {
-      verb: step.question.prompt,
-      target: getQuestionAnswer(step),
+      verb:
+        questions.length === 1
+          ? questions[0]!.prompt
+          : `${asked}${answer ? ":" : ""}`,
+      target: answer,
       isCode: false,
     }
   }
   if (step.phrase) return { verb: step.phrase, isCode: false }
+  if (step.request?.plan) {
+    return {
+      verb:
+        step.approval === "requested"
+          ? "Wants to go ahead with a plan"
+          : step.approval === "denied"
+            ? "You turned down the plan"
+            : "Approved the plan",
+      isCode: false,
+    }
+  }
   const isLive = isStepLive(step)
   const found = getToolStepTarget(step)
   const isCode = step.kind === "terminal"
@@ -1029,11 +1140,13 @@ function getToolStepResult(step: ChainToolStep) {
       ? step.progress
       : undefined
   }
-  if (step.status === "error") return step.result ?? "failed"
+  // A command can exit with a code and still count as done.
+  const exit = step.exitCode ? `exit ${step.exitCode}` : undefined
+  if (step.status === "error") return step.result ?? exit ?? "failed"
   if (step.approval === "denied") {
     return step.approvalReason ? `“${step.approvalReason}”` : undefined
   }
-  return step.result
+  return step.result ?? exit
 }
 
 /** A file the turn changed, with every diff it got, oldest first. */
@@ -1130,6 +1243,20 @@ type ChainLine =
       steps: readonly ChainToolStep[]
       isLive: boolean
     }
+  /** Commands, one after another. */
+  | {
+      type: "commands"
+      id: string
+      steps: readonly ChainToolStep[]
+      isLive: boolean
+    }
+  /** Calls to one tool, one after another. */
+  | {
+      type: "calls"
+      id: string
+      steps: readonly ChainToolStep[]
+      isLive: boolean
+    }
   /** Sub-agents working side by side, a row each. */
   | {
       type: "agents"
@@ -1143,7 +1270,8 @@ type ChainLineGroup = Exclude<ChainLine, { type: "step" }>["type"]
 /** Which line a step merges into, or nothing when it keeps its own. */
 function getLineGroup(step: ChainStep): ChainLineGroup | undefined {
   if (step.type === "sources") return "explore"
-  if (step.type !== "tool" || step.question || step.awaiting) return undefined
+  if (step.type !== "tool" || step.awaiting) return undefined
+  if (getStepQuestions(step).length > 0) return undefined
   if (step.kind === "agent") {
     return step.approval === "requested" || step.approval === "denied"
       ? undefined
@@ -1156,6 +1284,13 @@ function getLineGroup(step: ChainStep): ChainLineGroup | undefined {
   }
   if (!isStepLive(step) && step.status !== "success") return undefined
   if (step.kind === "edit") return "edit"
+  // A result in the app's own words ("6 passed") is worth its line too.
+  if (step.kind === "terminal") {
+    return step.result || step.exitCode ? undefined : "commands"
+  }
+  if (step.kind === "mcp" || step.kind === "custom") {
+    return step.result ? undefined : "calls"
+  }
   if (step.kind === "read" || step.kind === "search" || step.kind === "web") {
     return "explore"
   }
@@ -1169,7 +1304,8 @@ function getLineGroup(step: ChainStep): ChainLineGroup | undefined {
 /**
  * The work as lines, in the order it happened. Neighbours of a kind share
  * one: reads and searches ("Explored 2 files, 1 search"), edits ("Edited 3
- * files"), agents ("2 agents working"). What is still running sits on a line
+ * files"), commands ("Ran 6 commands"), calls to one tool ("Called get_issue
+ * ×3"), agents ("2 agents working"). What is still running sits on a line
  * of its own after the ones that are done, so finishing it adds to the line
  * above and the next piece of work takes its place: the list grows at its
  * end and never shifts. A request the person hasn't answered shows where it
@@ -1253,7 +1389,13 @@ function getChainLines(
       lines.push({ type: "step", id: step.id, step, isKept })
       return
     }
-    if (next !== group) flush()
+    const previous = members.at(-1)
+    const isOtherTool =
+      next === "calls" &&
+      previous?.type === "tool" &&
+      step.type === "tool" &&
+      previous.name !== step.name
+    if (next !== group || isOtherTool) flush()
     group = next
     members.push(step)
   })
@@ -1346,7 +1488,16 @@ function getChainLineTitle(line: Exclude<ChainLine, { type: "step" }>) {
     const files = countFiles(steps)
     return `${isLive ? "Editing" : "Edited"} ${plural(files, "file", "files")}`
   }
-  const tools = steps.filter((step) => step.type === "tool")
+  const all: readonly (ChainToolStep | ChainSourcesStep)[] = steps
+  const tools = all.filter((step) => step.type === "tool")
+  if (type === "commands") {
+    return `${isLive ? "Running" : "Ran"} ${plural(steps.length, "command", "commands")}`
+  }
+  if (type === "calls") {
+    const name = getMcpToolName(steps[0]!.name)?.tool ?? steps[0]!.name
+    const kind = tools[0]?.kind ?? "mcp"
+    return `${(isLive ? LIVE_VERBS : DONE_VERBS)[kind]} ${name} ×${steps.length}`
+  }
   const reads = tools.filter((step) => step.kind === "read")
   const searches = tools.filter((step) => step.kind === "search").length
   const requests = tools.filter((step) => step.kind === "request").length
@@ -1757,9 +1908,14 @@ function getChainWindow(options: {
   return getToolCallGroupWindow(options)
 }
 
-/** Whether a run has nothing to show: no steps and not started. */
+/** Whether a run has nothing to show: no steps, not started and not failed. */
 function isChainEmpty(run: ChainRun) {
-  return run.steps.length === 0 && !isChainRunLive(run.status)
+  return (
+    run.steps.length === 0 &&
+    !isChainRunLive(run.status) &&
+    // It failed before its first step: the card says why.
+    run.status !== "error"
+  )
 }
 
 /**
@@ -1796,6 +1952,19 @@ function getChainAgentStatus(run: ChainRun): AgentStatus {
   }
 }
 
+/** An entry for one tool: its `mcp__server__*` or kind can stand for many. */
+function getToolEntry<Entry>(
+  tools: Readonly<Record<string, Entry>> | undefined,
+  { name, kind }: Pick<ChainToolStep, "name" | "kind">
+): Entry | undefined {
+  if (!tools) return undefined
+  const mcp = getMcpToolName(name)
+  for (const key of [name, mcp ? `mcp__${mcp.server}__*` : undefined, kind]) {
+    if (key !== undefined && Object.hasOwn(tools, key)) return tools[key]
+  }
+  return undefined
+}
+
 export {
   applyChainEvent,
   applyChainEvents,
@@ -1806,6 +1975,7 @@ export {
   getAgentName,
   getAgentTask,
   getChainAgentStatus,
+  getChainAnswerOutput,
   getChainChanges,
   getChainDiffLines,
   getChainFailure,
@@ -1821,6 +1991,8 @@ export {
   getChainWork,
   getLatestPlan,
   getOnlyReasoning,
+  getStepQuestions,
+  getToolEntry,
   getToolStepPhrase,
   getToolStepResult,
   getToolStepTarget,
@@ -1833,6 +2005,9 @@ export {
   countChainSteps,
   summarizeChainSteps,
   withChainTiming,
+  type ChainAnswer,
+  type ChainAnswerOutput,
+  type ChainApprovalRequest,
   type ChainChanges,
   type ChainCount,
   type ChainDataStep,

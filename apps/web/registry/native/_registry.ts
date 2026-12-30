@@ -8,6 +8,7 @@ import { formItems } from "./items/forms"
 import { foundationItems } from "./items/foundation"
 import { navigationItems } from "./items/navigation"
 import { overlayItems } from "./items/overlays"
+import { screenBlockItems } from "./items/screen-blocks"
 
 // Item declarations for React Native. Names match the website's items, so
 // `@fabricator/button` installs the right one for the project's registry URL.
@@ -20,4 +21,5 @@ export const nativeItems: Registry["items"] = [
   ...overlayItems,
   ...navigationItems,
   ...blockItems,
+  ...screenBlockItems,
 ]

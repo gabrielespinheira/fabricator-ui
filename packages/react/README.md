@@ -21,7 +21,7 @@ To do it by hand, follow the steps below. You need React 19.
 
 ```sh
 npm install @fabricator-ui/react @fabricator-ui/theme
-npm install @fontsource-variable/inter @fontsource-variable/geist-mono
+npm install @fontsource-variable/inter
 ```
 
 ### 2. Import the styles
@@ -55,7 +55,6 @@ In Next.js:
 ```tsx
 // app/layout.tsx
 import "@fontsource-variable/inter/opsz.css"
-import "@fontsource-variable/geist-mono/index.css"
 import "./globals.css"
 
 import type { ReactNode } from "react"

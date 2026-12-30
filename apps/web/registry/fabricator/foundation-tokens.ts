@@ -89,7 +89,7 @@ const DARK_SHADOW_PARTS: Record<
 }
 
 function darkShadow(level: number) {
-  const [highlight, ring, outer] = DARK_SHADOW_PARTS[level]
+  const [highlight, ring, outer] = DARK_SHADOW_PARTS[level]!
   return [
     highlight && `inset 0 1px 0 0 var(${highlight})`,
     `inset 0 0 0 1px var(${ring})`,
@@ -156,7 +156,7 @@ export const FABRICATOR_TOKENS: CssVars = {
       SURFACE_LEVELS.flatMap((level) => [
         [
           `surface-${level}`,
-          surfaceCss("light", SURFACE_STEPS.light[level - 1]),
+          surfaceCss("light", SURFACE_STEPS.light[level - 1]!),
         ],
         [`shadow-${level}`, lightShadow(level)],
       ])
@@ -180,7 +180,10 @@ export const FABRICATOR_TOKENS: CssVars = {
     "surface-0": surfaceCss("dark", SURFACE_BASE_STEP.dark),
     ...Object.fromEntries(
       SURFACE_LEVELS.flatMap((level) => [
-        [`surface-${level}`, surfaceCss("dark", SURFACE_STEPS.dark[level - 1])],
+        [
+          `surface-${level}`,
+          surfaceCss("dark", SURFACE_STEPS.dark[level - 1]!),
+        ],
         [`shadow-${level}`, darkShadow(level)],
       ])
     ),
@@ -234,11 +237,11 @@ export const FABRICATOR_PALETTE: CssVars = {
   },
   light: {
     radius: ROOT_RADIUS[DEFAULT_RADIUS_SIZE],
-    background: LIGHT_SURFACES[0],
+    background: LIGHT_SURFACES[0]!,
     foreground: "oklch(0.205 0 0)",
-    card: LIGHT_SURFACES[2],
+    card: LIGHT_SURFACES[2]!,
     "card-foreground": "oklch(0.205 0 0)",
-    popover: LIGHT_SURFACES[2],
+    popover: LIGHT_SURFACES[2]!,
     "popover-foreground": "oklch(0.205 0 0)",
     primary: LIGHT_ROLES.primary,
     "primary-foreground": LIGHT_ROLES["primary-foreground"],
@@ -257,7 +260,7 @@ export const FABRICATOR_PALETTE: CssVars = {
     "chart-3": "oklch(0.439 0 0)",
     "chart-4": "oklch(0.371 0 0)",
     "chart-5": "oklch(0.264 0 0)",
-    sidebar: LIGHT_SURFACES[1],
+    sidebar: LIGHT_SURFACES[1]!,
     "sidebar-foreground": "oklch(0.205 0 0)",
     "sidebar-primary": LIGHT_ROLES["sidebar-primary"],
     "sidebar-primary-foreground": LIGHT_ROLES["sidebar-primary-foreground"],
@@ -267,17 +270,17 @@ export const FABRICATOR_PALETTE: CssVars = {
     "sidebar-ring": FOCUS_RING.light,
   },
   dark: {
-    background: DARK_SURFACES[0],
+    background: DARK_SURFACES[0]!,
     foreground: "oklch(0.97 0 0)",
-    card: DARK_SURFACES[2],
+    card: DARK_SURFACES[2]!,
     "card-foreground": "oklch(0.97 0 0)",
-    popover: DARK_SURFACES[2],
+    popover: DARK_SURFACES[2]!,
     "popover-foreground": "oklch(0.97 0 0)",
     primary: DARK_ROLES.primary,
     "primary-foreground": DARK_ROLES["primary-foreground"],
     secondary: DARK_ROLES.secondary,
     "secondary-foreground": DARK_ROLES["secondary-foreground"],
-    muted: DARK_SURFACES[1],
+    muted: DARK_SURFACES[1]!,
     "muted-foreground": mutedForegroundLiteral("dark", NEUTRAL_TINT),
     accent: "oklch(1 0 0 / 0.06)",
     "accent-foreground": "oklch(0.97 0 0)",
@@ -290,7 +293,7 @@ export const FABRICATOR_PALETTE: CssVars = {
     "chart-3": "oklch(0.556 0 0)",
     "chart-4": "oklch(0.439 0 0)",
     "chart-5": "oklch(0.371 0 0)",
-    sidebar: DARK_SURFACES[1],
+    sidebar: DARK_SURFACES[1]!,
     "sidebar-foreground": "oklch(0.97 0 0)",
     "sidebar-primary": DARK_ROLES["sidebar-primary"],
     "sidebar-primary-foreground": DARK_ROLES["sidebar-primary-foreground"],

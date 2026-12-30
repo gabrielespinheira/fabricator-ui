@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Publish the npm packages registry items install, from this machine: each
-# version in packages/icons*/package.json, packages/editor-native/package.json
-# and packages/sweep-native/package.json that isn't on npm yet, then the
-# component packages (the theme before the React and React Native packages that
-# depend on it). `scripts/deploy.sh` runs this before it ships the site, because
-# `/init` installs @fabricator-ui/icons by default and the native `editor` and
-# `sweep` items install @fabricator-ui/editor-native and
+# version in packages/icons*/package.json and packages/{editor,code-editor,sweep}-native/package.json
+# that isn't on npm yet, then the component packages (the theme before the React
+# and React Native packages that depend on it). `scripts/deploy.sh` runs this
+# before it ships the site, because `/init` installs @fabricator-ui/icons by
+# default and the native `editor`, `code-editor` and `sweep` items install
+# @fabricator-ui/editor-native, @fabricator-ui/code-editor-native and
 # @fabricator-ui/sweep-native: the site must never go live ahead of a package it
 # installs.
 #
@@ -15,7 +15,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/sweep-native packages/theme packages/react packages/react-native packages/html; do
+for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/code-editor-native packages/sweep-native packages/theme packages/react packages/react-native packages/html; do
   name=$(node -p "require('./$dir/package.json').name")
   version=$(node -p "require('./$dir/package.json').version")
   # The @fab-js name for the same build, if the package has one (mirror-package.ts).

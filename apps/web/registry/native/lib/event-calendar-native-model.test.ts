@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { type CommandView } from "@/registry/fabricator/shared/lib/command-set"
+import { EVENT_CALENDAR_LABELS } from "@/registry/fabricator/shared/lib/event-calendar-labels"
 import {
   type CalendarEvent,
   EVENT_CHIP_WASH,
@@ -9,6 +11,8 @@ import {
   applyEventAction,
   ENGINE_THEME_VARIABLES,
   type EngineEvent,
+  fromEngineDay,
+  getActionCommand,
   getChangedEvent,
   getChipPalette,
   getChipTimeText,
@@ -20,8 +24,8 @@ import {
   getEngineTheme,
   getEventAccessibilityLabel,
   getEventActions,
+  getEventCommandViews,
   getHiddenDays,
-  getNextSlotRange,
   withAlpha,
 } from "./event-calendar-native-model"
 
@@ -71,7 +75,7 @@ describe("getEngineEvent", () => {
     const cache = new WeakMap<CalendarEvent, EngineEvent>()
     const engine = getEngineEvent(
       standup,
-      { timeZone: ZONE, isDraggable: true },
+      { timeZone: ZONE, canMove: true, canResize: true },
       cache
     )
     expect(engine.id).toBe("standup")
@@ -87,7 +91,7 @@ describe("getEngineEvent", () => {
     const cache = new WeakMap<CalendarEvent, EngineEvent>()
     const engine = getEngineEvent(
       { ...standup, recurrence: "RRULE:FREQ=DAILY" },
-      { timeZone: ZONE, isDraggable: true },
+      { timeZone: ZONE, canMove: true, canResize: true },
       cache
     )
     expect("recurrence" in engine).toBe(false)
@@ -96,19 +100,39 @@ describe("getEngineEvent", () => {
   it("marks all-day events", () => {
     const cache = new WeakMap<CalendarEvent, EngineEvent>()
     expect(
-      getEngineEvent(offsite, { timeZone: ZONE, isDraggable: false }, cache)
-        .allDay
+      getEngineEvent(
+        offsite,
+        { timeZone: ZONE, canMove: false, canResize: false },
+        cache
+      ).allDay
     ).toBe(true)
   })
 
   it("keeps an unchanged event's identity, so the engine skips it", () => {
     const cache = new WeakMap<CalendarEvent, EngineEvent>()
-    const options = { timeZone: ZONE, isDraggable: true }
+    const options = { timeZone: ZONE, canMove: true, canResize: true }
     const first = getEngineEvent(standup, options, cache)
     expect(getEngineEvent(standup, options, cache)).toBe(first)
     expect(
-      getEngineEvent(standup, { ...options, isDraggable: false }, cache)
+      getEngineEvent(standup, { ...options, canResize: false }, cache)
     ).not.toBe(first)
+    expect(
+      getEngineEvent(standup, { ...options, id: "standup/1" }, cache).id
+    ).toBe("standup/1")
+  })
+
+  it("holds an event that only moves or only resizes to that", () => {
+    const cache = new WeakMap<CalendarEvent, EngineEvent>()
+    expect(
+      getEngineEvent(standup, { canMove: true, canResize: false }, cache)
+    ).toMatchObject({
+      draggable: true,
+      startEditable: true,
+      durationEditable: false,
+    })
+    expect(
+      getEngineEvent(standup, { canMove: false, canResize: false }, cache)
+    ).toMatchObject({ draggable: false })
   })
 })
 
@@ -182,74 +206,112 @@ describe("getCreateDraft", () => {
   })
 })
 
-describe("getNextSlotRange", () => {
-  const range = {
-    start: new Date("2026-11-15T00:00:00Z"),
-    end: new Date("2026-11-22T00:00:00Z"),
-  }
-
-  it("starts at the next slot when now is in the range", () => {
-    const { start, end } = getNextSlotRange(
-      new Date("2026-11-18T10:07:00Z"),
-      range,
-      { slotMinutes: 15, eventMinutes: 60 }
-    )
-    expect(start.toISOString()).toBe("2026-11-18T10:15:00.000Z")
-    expect(end.toISOString()).toBe("2026-11-18T11:15:00.000Z")
-  })
-
-  it("starts at nine on the range's first day otherwise", () => {
-    const { start } = getNextSlotRange(
-      new Date("2026-12-01T10:07:00Z"),
-      range,
-      { slotMinutes: 30, eventMinutes: 30 }
-    )
-    expect(start.toISOString()).toBe("2026-11-15T09:00:00.000Z")
+describe("fromEngineDay", () => {
+  it("reads the engine's day in the calendar's time zone", () => {
+    expect(
+      fromEngineDay(new Date(2026, 10, 18), "Asia/Tokyo").toISOString()
+    ).toBe("2026-11-17T15:00:00.000Z")
   })
 })
 
+const view = (id: string, more: Partial<CommandView> = {}): CommandView => ({
+  id,
+  label: id,
+  group: "event",
+  variant: "default",
+  isActive: false,
+  isToggle: false,
+  canRun: true,
+  ...more,
+})
+
 describe("getEventActions", () => {
-  it("offers a timed event every move, the resizes and delete", () => {
-    expect(
-      getEventActions({ isAllDay: false, canEdit: true }).map(
-        (action) => action.name
-      )
-    ).toEqual([
+  const labels = EVENT_CALENDAR_LABELS
+  const names = (options: Partial<Parameters<typeof getEventActions>[0]>) =>
+    getEventActions({
+      isAllDay: false,
+      canMove: true,
+      canResize: true,
+      labels,
+      ...options,
+    }).map((action) => action.name)
+
+  it("offers a timed event every move and resize", () => {
+    expect(names({})).toEqual([
       "move-earlier",
       "move-later",
       "next-day",
       "previous-day",
       "lengthen",
       "shorten",
-      "delete",
     ])
   })
 
   it("moves an all-day event by days only", () => {
-    expect(
-      getEventActions({ isAllDay: true, canEdit: true }).map(
-        (action) => action.name
-      )
-    ).toEqual(["next-day", "previous-day", "lengthen", "shorten", "delete"])
-  })
-
-  it("offers nothing on an event that can't change", () => {
-    expect(getEventActions({ isAllDay: false, canEdit: false })).toEqual([])
-  })
-
-  it("labels every action for VoiceOver", () => {
-    const labels = getEventActions({ isAllDay: false, canEdit: true }).map(
-      (action) => action.label
-    )
-    expect(labels).toEqual([
-      "Move earlier",
-      "Move later",
-      "Next day",
-      "Previous day",
-      "Lengthen",
-      "Shorten",
-      "Delete",
+    expect(names({ isAllDay: true })).toEqual([
+      "next-day",
+      "previous-day",
+      "lengthen",
+      "shorten",
     ])
+  })
+
+  it("leaves out what an event can't do", () => {
+    expect(names({ canMove: false })).toEqual(["lengthen", "shorten"])
+    expect(names({ canResize: false })).not.toContain("lengthen")
+    expect(names({ canMove: false, canResize: false })).toEqual([])
+  })
+
+  it("adds the event's commands, those inside a menu by its name", () => {
+    const actions = getEventActions({
+      isAllDay: true,
+      canMove: false,
+      canResize: false,
+      labels,
+      commands: [
+        view("delete", { label: "Delete event" }),
+        view("status", {
+          label: "Status",
+          items: [
+            view("status-done", { label: "Done" }),
+            view("status-late", { label: "Late", canRun: false }),
+          ],
+        }),
+      ],
+    })
+    expect(actions).toEqual([
+      { name: "command:delete", label: "Delete event" },
+      { name: "command:status-done", label: "Status: Done" },
+    ])
+    expect(actions.map(({ name }) => getActionCommand(name))).toEqual([
+      "delete",
+      "status-done",
+    ])
+    expect(getActionCommand("lengthen")).toBeUndefined()
+  })
+
+  it("speaks the calendar's own words", () => {
+    const [first] = getEventActions({
+      isAllDay: false,
+      canMove: true,
+      canResize: false,
+      labels: { ...labels, moveEarlier: "Mais cedo" },
+    })
+    expect(first?.label).toBe("Mais cedo")
+  })
+})
+
+describe("getEventCommandViews", () => {
+  it("adds the menu's commands to the details' own, without opening them", () => {
+    const surfaces: Record<string, CommandView[]> = {
+      "event-details": [view("edit"), view("delete")],
+      "event-menu": [view("open"), view("edit"), view("invite")],
+    }
+    const views = getEventCommandViews(
+      { getCommands: (surface) => surfaces[surface] ?? [] },
+      standup
+    )
+    expect(views.map(({ id }) => id)).toEqual(["edit", "delete", "invite"])
   })
 })
 
@@ -259,7 +321,6 @@ describe("applyEventAction", () => {
   it("moves by one slot", () => {
     const result = applyEventAction("move-later", standup, options)
     expect(result).toEqual({
-      kind: "update",
       reason: "move",
       event: {
         ...standup,
@@ -271,32 +332,20 @@ describe("applyEventAction", () => {
 
   it("moves by a day, keeping the time", () => {
     const result = applyEventAction("previous-day", standup, options)
-    expect(result.kind === "update" && result.event.start).toBe(
-      "2026-11-17T09:30:00"
-    )
+    expect(result.event.start).toBe("2026-11-17T09:30:00")
   })
 
   it("resizes from the end and never below one slot", () => {
     const longer = applyEventAction("lengthen", standup, options)
-    expect(longer.kind === "update" && longer.event.end).toBe(
-      "2026-11-18T10:00:00"
-    )
-    expect(longer.kind === "update" && longer.reason).toBe("resize")
+    expect(longer.event.end).toBe("2026-11-18T10:00:00")
+    expect(longer.reason).toBe("resize")
     const shorter = applyEventAction("shorten", standup, options)
-    expect(shorter.kind === "update" && shorter.event.end).toBe(
-      "2026-11-18T09:45:00"
-    )
+    expect(shorter.event.end).toBe("2026-11-18T09:45:00")
   })
 
   it("lengthens an all-day event by a day", () => {
     const result = applyEventAction("lengthen", offsite, options)
-    expect(result.kind === "update" && result.event.end).toBe("2026-11-22")
-  })
-
-  it("asks for a delete", () => {
-    expect(applyEventAction("delete", standup, options)).toEqual({
-      kind: "delete",
-    })
+    expect(result.event.end).toBe("2026-11-22")
   })
 })
 
@@ -401,6 +450,7 @@ describe("getEventAccessibilityLabel", () => {
         locale: "en-US",
         timeZone: ZONE,
         hourCycle: "h12",
+        noTitle: "(No title)",
       })
     ).toMatch(/^Standup, Wednesday, November 18, 9:30\s*[–-]\s*9:45\sAM, Team$/)
   })
@@ -409,9 +459,15 @@ describe("getEventAccessibilityLabel", () => {
     expect(
       getEventAccessibilityLabel(
         { ...offsite, title: "" },
-        { locale: "en-US", timeZone: ZONE, hourCycle: "h12" }
+        {
+          locale: "en-US",
+          timeZone: ZONE,
+          hourCycle: "h12",
+          noTitle: "Untitled",
+          allDayText: "The whole day",
+        }
       )
-    ).toBe("(No title), Thursday, November 19, All day")
+    ).toBe("Untitled, Thursday, November 19, The whole day")
   })
 })
 
@@ -434,6 +490,7 @@ describe("getEngineBusinessHours", () => {
 describe("getEngineTheme", () => {
   const tokens: Record<string, string> = {
     "--card": "#ffffff",
+    "--background": "#f3f3f3",
     "--border": "rgba(23, 23, 23, 0.12)",
     "--hover": "rgba(0, 0, 0, 0.04)",
     "--active": "rgba(0, 0, 0, 0.08)",
@@ -464,6 +521,12 @@ describe("getEngineTheme", () => {
     expect(theme.text?.dayNumber?.fontFamily).toBe("Inter")
     expect(theme.text?.dayNumber?.fontSize).toBe(13)
     expect(theme.text?.dayNumber).toEqual(theme.text?.dateCell)
+  })
+
+  it("paints a flat calendar in the page's colour", () => {
+    const values = ENGINE_THEME_VARIABLES.map((name) => tokens[name])
+    const { surface } = getEngineTheme(values, { isFlat: true }).colors ?? {}
+    expect(surface).toBe("#f3f3f3")
   })
 
   it("keeps the engine's defaults for tokens it can't read", () => {

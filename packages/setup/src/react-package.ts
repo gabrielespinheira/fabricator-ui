@@ -125,55 +125,23 @@ export const PACKAGE_FONTS: Record<
 }
 
 /**
- * The Fontsource stylesheet of the code face each typeface is drawn with
- * (package-fonts.ts's CODE_FONTSOURCE, kept in step by the same test). SF Pro
- * takes the system's mono.
+ * The family code draws in on every platform (CODE_FONT_FAMILY in the
+ * website's package-fonts.ts, kept in step by the same test). The React
+ * package loads it; an Expo app embeds the theme package's cuts.
  */
-export const PACKAGE_CODE_FONTS: Record<
-  string,
-  { package: string; version: string; stylesheet: string } | null
-> = {
-  inter: {
-    package: "@fontsource-variable/geist-mono",
-    version: "5.3.1",
-    stylesheet: "index.css",
-  },
-  geist: {
-    package: "@fontsource-variable/geist-mono",
-    version: "5.3.1",
-    stylesheet: "index.css",
-  },
-  "noto-sans": {
-    package: "@fontsource-variable/noto-sans-mono",
-    version: "5.3.1",
-    stylesheet: "index.css",
-  },
-  "sf-pro": null,
-}
+export const CODE_FONT_FAMILY = "Geist Mono Code"
 
-function toPackageFont(entry: {
-  package: string
-  version: string
-  stylesheet: string
-}) {
+/** The theme package's stylesheet that loads it, for a copy-in web app. */
+export const CODE_FONT_STYLES = "@fabricator-ui/theme/code-font.css"
+
+/** The font for a look's `font`, Inter when it's unset or not a typeface. */
+export function getPackageFont(font: string | undefined) {
+  const entry = PACKAGE_FONTS[font ?? "inter"] ?? PACKAGE_FONTS.inter!
   return {
     ...entry,
     spec: `${entry.package}@${entry.version}`,
     import: `${entry.package}/${entry.stylesheet}`,
   }
-}
-
-/** The code font for a look's `font`, or null where the system draws it. */
-export function getPackageCodeFont(font: string | undefined) {
-  const entry =
-    PACKAGE_CODE_FONTS[font && font in PACKAGE_FONTS ? font : "inter"]
-  return entry ? toPackageFont(entry) : null
-}
-
-/** The font for a look's `font`, Inter when it's unset or not a typeface. */
-export function getPackageFont(font: string | undefined) {
-  const entry = PACKAGE_FONTS[font ?? "inter"] ?? PACKAGE_FONTS.inter!
-  return toPackageFont(entry)
 }
 
 export function getPackageSetupError(

@@ -177,25 +177,34 @@ const WEIGHT_SUFFIXES = {
   semibold: "SemiBold",
 } as const
 
+/** The code font has no regular cut: code is medium on every platform. */
+const MONO_CUTS: Record<string, string> = {
+  "Geist Mono Code": "GeistMonoCode-Medium",
+}
+
 /**
  * PostScript names for a family the theme names (`--font-sans: Inter`), the
- * way its static cuts are named. The view falls back to the system font for
- * a name it can't find.
+ * way its static cuts are named, without the family's spaces. The view falls
+ * back to the system font for a name it can't find.
  */
 function getEditorFonts(
   sans: unknown,
   mono: unknown,
   heading?: unknown
 ): EditorThemeFonts {
-  const family = getFirstFontFamily(sans) ?? "Inter"
+  const family = getPostScriptFamily(getFirstFontFamily(sans) ?? "Inter")
   const monoFamily = getFirstFontFamily(mono) ?? "Menlo"
   return {
     regular: `${family}-${WEIGHT_SUFFIXES.regular}`,
     medium: `${family}-${WEIGHT_SUFFIXES.medium}`,
     semibold: `${family}-${WEIGHT_SUFFIXES.semibold}`,
     heading: getFirstFontFamily(heading),
-    mono: `${monoFamily}-Regular`,
+    mono: MONO_CUTS[monoFamily] ?? `${getPostScriptFamily(monoFamily)}-Regular`,
   }
+}
+
+function getPostScriptFamily(family: string) {
+  return family.replace(/\s+/g, "")
 }
 
 function getFirstFontFamily(value: unknown) {

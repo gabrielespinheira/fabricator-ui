@@ -4,7 +4,10 @@ import {
   type ChatInputMention,
   findChatInputMentionAt,
   getChatInputFolder,
+  getChatInputPartsText,
+  parseChatInputParts,
   removeChatInputMentionCut,
+  serializeChatInputParts,
   snapChatInputCaret,
   splitChatInputParts,
 } from "./chat-input-mentions-model"
@@ -155,5 +158,38 @@ describe("getChatInputFolder", () => {
 
   it("stops at the deepest folder the path still names", () => {
     expect(getChatInputFolder(tree, ["src", "gone"]).label).toBe("src/")
+  })
+})
+
+describe("a stored draft", () => {
+  const mentions: ChatInputMention[] = [
+    file,
+    person,
+    { label: "@a[1](x)\\", kind: "doc set", id: "notes/(draft) 1%.md" },
+  ]
+
+  it.each([
+    "",
+    "Fix @checkout.ts for @Maya Okafor, please",
+    "[[@checkout.ts] \\@checkout.ts",
+    "See @a[1](x)\\ and [@checkout.ts](mention:file/1)",
+    "Typed ](mention: and ]\\\\(mention: stay",
+    "Two\nlines and @checkout.ts",
+  ])("comes back as it was: %s", (text) => {
+    const parts = splitChatInputParts(text, mentions)
+    const back = parseChatInputParts(serializeChatInputParts(parts))
+    expect(back).toEqual(parts)
+    expect(getChatInputPartsText(back)).toBe(text)
+  })
+
+  it("reads as a link", () => {
+    expect(
+      serializeChatInputParts(splitChatInputParts("Fix @checkout.ts", mentions))
+    ).toBe("Fix [@checkout.ts](mention:file/src%2Fpayments%2Fcheckout.ts)")
+  })
+
+  it("leaves a link it didn't write alone", () => {
+    const text = "[a](mention:file/%E0%A4%A)"
+    expect(getChatInputPartsText(parseChatInputParts(text))).toBe(text)
   })
 })

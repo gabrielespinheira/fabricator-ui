@@ -1,15 +1,58 @@
 ---
-title: "KanbanSelectionBar and Notices"
+title: "Kanban messages and selection"
 description: "Place bulk actions and board feedback around the card area."
 ---
 
-`KanbanSelectionBar` follows the selected records. `KanbanNotices` renders feedback from the board controller, including notices that support undo or retry. The `Kanban` root mounts both surfaces, including with render-function children. Compose them yourself when using `useKanban` with a standalone `KanbanBoard`.
+`KanbanNotices` shows one line: a failed save with Retry and Dismiss, why a card can't move, or a change that can be undone. `KanbanSelectionBar` shows what can be done to the cards picked. `KanbanFloats` holds both over the foot of the board, and `Kanban` mounts all three.
+
+With `KanbanRoot` they go where you put them, once each:
 
 ```tsx
-<>
-  <KanbanSelectionBar board={board} />
-  <KanbanNotices board={board} />
-</>
+<KanbanRoot {...options}>
+  <KanbanToolbar />
+  <KanbanSelectionBar />
+  <KanbanBoard />
+  <KanbanFloats>
+    <KanbanNotices duration={10_000} />
+  </KanbanFloats>
+</KanbanRoot>
 ```
 
-Keep a single notice surface per controller so a failed move or save is announced once. Use card IDs to address a selection since a card can change columns while an action is pending.
+`duration` is how long a message stays, in milliseconds; `Infinity` keeps it. A failed save always waits for an answer.
+
+## Room at the foot
+
+`bottomInset` keeps the last cards, the messages and the bar clear of something of yours that floats there:
+
+```tsx
+<Kanban {...options} bottomInset={72} />
+```
+
+## Your own messages
+
+`onNotice` receives every message, with its Undo or Retry as `action`. Return `false` to show it yourself, and the board stays silent about it:
+
+```tsx
+<Kanban
+  {...options}
+  onNotice={({ message, status, action, isQuiet }) => {
+    if (isQuiet) return
+    toast.add({
+      title: message,
+      type: status === "failed" ? "error" : undefined,
+      actionProps: action && { children: action.label, onClick: action.run },
+    })
+    return false
+  }}
+/>
+```
+
+- `status` is `done`, `failed` or `blocked`, and `change` is what it's about.
+- `isQuiet` marks a change people already see, as one card they moved or edited. The board shows no message for it, and your app can still log it or offer its Undo.
+- `action.run` acts once, on its own change, however many came after.
+
+Moves and failures are still announced to a screen reader by the board.
+
+## The bar
+
+`KanbanSelectionBar` lists the [commands](/docs/advanced/kanban/commands) on the `selection-bar` surface. Its children sit before the ones that remove cards.

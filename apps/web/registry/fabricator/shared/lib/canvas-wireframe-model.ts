@@ -558,9 +558,7 @@ function getScreenPages(
   const screens = nodes
     .filter(isScreen)
     .filter((node) => !node.hidden)
-    .toSorted(
-      (a, b) => a.position.x - b.position.x || a.position.y - b.position.y
-    )
+    .sort((a, b) => a.position.x - b.position.x || a.position.y - b.position.y)
   const getLinks = getScreenLinks(edges, new Set(screens.map(({ id }) => id)))
   const taken = new Set<string>()
   const pages = screens.map((node) => {

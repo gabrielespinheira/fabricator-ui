@@ -2,18 +2,19 @@
  * Website chrome in the Fabricator style (authored; not part of the registry).
  */
 
+/* Code draws in one font under every typeface (lib/fonts.ts). */
+:root {
+  --font-mono: var(--font-code);
+}
+
 /* The Look's typeface (data-font, lib/site-settings.ts). The next/font
    classes on <html> set --font-sans; these win on specificity. Each face's
-   fit and code face are the registry's (TYPEFACE_FIT); a test in
-   lib/site-typefaces.test.ts keeps them equal. */
-:root {
-  --font-mono: var(--font-geist-mono);
-}
+   fit is the registry's (TYPEFACE_FIT); a test in lib/site-typefaces.test.ts
+   keeps them equal. */
 
 :root[data-font="geist"] {
   --font-sans: var(--font-geist);
   --font-heading: var(--font-geist);
-  --font-mono: var(--font-geist-mono);
   --font-fit: cap-height 0.7275;
   --font-tracking: 2;
 }
@@ -21,7 +22,6 @@
 :root[data-font="noto-sans"] {
   --font-sans: var(--font-noto-sans);
   --font-heading: var(--font-noto-sans);
-  --font-mono: var(--font-noto-sans-mono);
   --font-fit: cap-height 0.7275;
   --font-tracking: 2;
 }
@@ -29,9 +29,6 @@
 :root[data-font="sf-pro"] {
   --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter);
   --font-heading: -apple-system, BlinkMacSystemFont, var(--font-inter);
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace;
   --font-fit: cap-height 0.7275;
   --font-tracking: 1;
 }
@@ -135,26 +132,7 @@
 }
 
 @layer components {
-  /* Mix the page's role colours before scoping them to Shiki, so the live
-     components in previews keep their own syntax palette. */
   [data-slot="docs"] [data-rehype-pretty-code-figure] {
-    --code-symbol: color-mix(
-      in oklab,
-      var(--syntax-function) 65%,
-      var(--syntax-type)
-    );
-    --code-string: color-mix(
-      in oklab,
-      var(--syntax-string) 65%,
-      var(--syntax-type)
-    );
-
-    & pre {
-      --syntax-type: var(--code-symbol);
-      --syntax-string: var(--code-string);
-      --syntax-punctuation: var(--syntax-comment);
-    }
-
     & [data-line-numbers] [data-line]::before {
       color: var(--syntax-comment);
       user-select: none;

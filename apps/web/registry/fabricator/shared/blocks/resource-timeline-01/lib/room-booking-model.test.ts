@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test"
 
 import {
+  describeRoomStatus,
   filterRooms,
   findNextOpening,
+  fitsRoom,
   getOpenStart,
   getRoomSpans,
   getRoomStatus,
@@ -137,4 +139,28 @@ it("starts every sample booking in a room it fits, with no two at once", () => {
       if (next) expect(next.start).toBeGreaterThanOrEqual(span.end)
     })
   }
+})
+
+describe("fitsRoom", () => {
+  const room = ROOMS.find(({ id }) => id === "juniper")!
+  const seats = room.data!.seats
+
+  it("takes as many people as it has seats, and says why it can't", () => {
+    const booking = book("juniper", "09:00", "10:00")
+    const withPeople = (people: number) =>
+      ({ ...booking, data: { people } }) as RoomBooking
+    expect(fitsRoom({ event: withPeople(seats), resource: room })).toBe(true)
+    expect(fitsRoom({ event: withPeople(seats + 1), resource: room })).toBe(
+      `Juniper seats ${seats}`
+    )
+  })
+})
+
+describe("describeRoomStatus", () => {
+  it("says until when, or only that it's free", () => {
+    const spans = [{ start: +at("11:00"), end: +at("12:00") }]
+    expect(describeRoomStatus(spans, at("10:00"))).toStartWith("Free until ")
+    expect(describeRoomStatus(spans, at("11:30"))).toStartWith("Busy until ")
+    expect(describeRoomStatus(undefined, at("10:00"))).toBe("Free")
+  })
 })

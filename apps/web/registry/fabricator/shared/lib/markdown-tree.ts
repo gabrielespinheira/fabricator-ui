@@ -227,8 +227,21 @@ function getTableAlign(block: EditorBlock): MarkdownTableAlign[] {
   )
 }
 
+const LINKED_IMAGE = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/
+
+/** The picture a link wraps, `[![alt](src)](href)`, and that link. */
+function getLinkedImage(run: EditorInline) {
+  if (!run.raw) return undefined
+  const link = run.marks?.find((mark) => mark.type === "link")
+  const match = link && LINKED_IMAGE.exec(run.text)
+  if (!link || !match) return undefined
+  const [, alt = "", src = "", title] = match
+  return { src, alt, title, link }
+}
+
 export {
   getHeadingLevel,
+  getLinkedImage,
   getMarkdownTree,
   getStringAttribute,
   getTableAlign,

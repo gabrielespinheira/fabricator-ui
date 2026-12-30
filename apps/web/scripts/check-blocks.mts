@@ -40,6 +40,7 @@ const VIEWPORTS = [
 ]
 const MAX_TAB_STOPS = 80
 const NAVIGATION_TIMEOUT = 90_000
+const LOADING_TIMEOUT = 10_000
 
 async function readAxeSource() {
   const require = createRequire(import.meta.url)
@@ -63,7 +64,9 @@ function findPageProblems({ isPhone }: { isPhone: boolean }) {
   const headings = [
     ...document.querySelectorAll('h1, [role="heading"][aria-level="1"]'),
   ].filter(
-    (heading) => !heading.closest("[inert], [hidden], [aria-hidden=true]")
+    (heading) =>
+      heading.checkVisibility() &&
+      !heading.closest("[inert], [hidden], [aria-hidden=true]")
   )
   if (headings.length !== 1)
     problems.push(`${headings.length} level-one headings`)
@@ -121,6 +124,8 @@ function readCoveredFocus() {
   if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return null
   const hit = document.elementFromPoint(x, y)
   if (!hit || control.contains(hit) || hit.contains(control)) return null
+  // The last control's tooltip, on its way out.
+  if (hit.closest('[data-slot="tooltip-content"]')) return null
   const label = control.closest("label")
   if (label?.contains(hit)) return null
   return (control.getAttribute("aria-label") ?? control.textContent ?? "")
@@ -176,6 +181,11 @@ async function checkBlock(
       timeout: NAVIGATION_TIMEOUT,
     })
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    // The page itself, not the placeholders of one that loads its data.
+    await page.waitForFunction(
+      () => !document.querySelector('[data-slot="skeleton"]'),
+      { timeout: LOADING_TIMEOUT }
+    )
     problems.push(...(await page.evaluate(findPageProblems, { isPhone })))
     await page.evaluate(axeSource)
     const violations = await page.evaluate(`

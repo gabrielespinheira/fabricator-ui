@@ -4,6 +4,8 @@
 import { twMerge } from "cn"
 import { Node, Project, ScriptKind, type StringLiteral } from "ts-morph"
 
+import { fabricatorBlocks } from "@/registry/fabricator/blocks"
+
 // The token modules, by their name in registry/fabricator. shadcn's CLI rewrites
 // imports by a file's last path segment, so an installed module can't share one
 // with a component or another lib.
@@ -40,6 +42,17 @@ export function getTokenFile(name: string) {
 export const SHARED_TOKEN_FILES = Object.keys(TOKEN_MODULES).map(getTokenFile)
 
 const SHARED_LIB_FILES = [
+  "command-set",
+  "control-labels",
+  "date-locale",
+  "event-calendar-labels",
+  "locale",
+  "notice-model",
+  "saved-ids",
+  "property-labels",
+  "property-list-model",
+  "filter-builder-model",
+  "filter-builder-labels",
   "attachment-model",
   "avatar-model",
   "bottom-nav-model",
@@ -74,6 +87,7 @@ const SHARED_LIB_FILES = [
   "sidebar-model",
   "sound-recipes",
   "syntax-highlight-model",
+  "syntax-language-model",
   "video-player-model",
   "audio-player-model",
   "image-compare-model",
@@ -88,6 +102,8 @@ const SHARED_LIB_FILES = [
   "device-model",
   "agent-status-model",
   "tool-call-model",
+  "ansi-model",
+  "tool-content-model",
   "reasoning-model",
   "chat-component-model",
   "mcp-app-model",
@@ -103,6 +119,7 @@ const SHARED_LIB_FILES = [
   "agent-client",
   "todo-list-model",
   "file-diff-model",
+  "word-diff-model",
   "test-results-model",
   "tool-approval-model",
   "chart-dial-model",
@@ -112,6 +129,11 @@ const SHARED_LIB_FILES = [
   "radio-glide-model",
   "input-type-model",
   "accordion-model",
+  "emoji-data",
+  "emoji-model",
+  "emoji-picker-labels",
+  "media-grid-labels",
+  "media-grid-model",
   "toast-stack-model",
   "editor-model",
   "editor-transaction",
@@ -167,6 +189,7 @@ const SHARED_LIB_FILES = [
   "canvas-live-doc",
   "canvas-live-kit",
   "canvas-live-model",
+  "canvas-look",
   "canvas-markup-model",
   "canvas-marquee",
   "canvas-mermaid",
@@ -179,6 +202,7 @@ const SHARED_LIB_FILES = [
   "canvas-rules",
   "canvas-safety",
   "canvas-shades",
+  "canvas-sketch-look",
   "canvas-space",
   "canvas-stroke",
   "canvas-structure",
@@ -192,11 +216,18 @@ const SHARED_LIB_FILES = [
   "canvas-wireframe-svg",
   "canvas-wireframe-tree",
   "canvas-wireframe-layout",
+  "data-table-features",
+  "data-table-group-model",
+  "data-table-labels",
   "data-table-model",
+  "kanban-labels",
   "kanban-model",
+  "kanban-steps",
+  "property-columns",
   "property-model",
   "property-types",
   "phone-model",
+  "record-view-labels",
   "record-view-model",
   "event-calendar-recurrence",
   "event-calendar-loader",
@@ -227,6 +258,10 @@ const SHARED_LIB_FILES = [
   "blueprint-model",
   "carousel-nav-model",
   "tracked-store",
+  "code-document",
+  "code-editor-model",
+  "code-editor-store",
+  "code-editor-types",
   "controls-model",
   "control-gradient-model",
   "control-motion-model",
@@ -234,7 +269,20 @@ const SHARED_LIB_FILES = [
 
 // React-only hooks the website and native share, from shared/hooks.
 const SHARED_HOOK_FILES = [
+  "use-event-commands",
+  "use-event-form",
+  "use-notices",
+  "use-command-list",
+  "use-property-commands",
+  "use-property-files",
+  "use-property-format",
+  "use-property-list",
+  "use-property-settings",
+  "use-filter-builder",
+  "use-sort-builder",
   "use-data-table",
+  "use-data-table-commands",
+  "use-data-table-loader",
   "use-canvas",
   "use-controls",
   "use-event-calendar",
@@ -242,21 +290,27 @@ const SHARED_HOOK_FILES = [
   "use-resource-timeline",
   "use-bot-face-state",
   "use-kanban",
+  "use-kanban-commands",
   "use-kanban-pages",
   "use-property-types",
+  "use-record-view",
   "use-delayed-save",
   "use-local-thread",
   "use-ai-sdk-thread",
   "use-agent-chat",
+  "use-code-editor-root",
 ] as const
 
-// What a web block and its native version share: the block each file is in.
-const SHARED_BLOCK_FILES: Record<string, string> = {
-  "hooks/use-auth-flow.ts": "auth-01",
-  "hooks/use-auth-resend.ts": "auth-01",
-  "lib/auth-model.ts": "auth-01",
-  "lib/auth-sample.ts": "auth-01",
-}
+// The models and hooks of the web blocks, which their native versions run as
+// they are: "lib/mail-model.ts" to its file under shared/.
+const SHARED_BLOCK_FILES = new Map(
+  fabricatorBlocks.flatMap(({ name, files }) =>
+    files.flatMap(({ path }) => {
+      const file = path.slice(`blocks/${name}/`.length)
+      return /^(?:lib|hooks)\//.test(file) ? [[file, path] as const] : []
+    })
+  )
+)
 
 const SHARED_LIB_NAMES: ReadonlySet<string> = new Set(SHARED_LIB_FILES)
 
@@ -282,8 +336,8 @@ export function getNativeSourcePath(filePath: string) {
     (name) => filePath === `hooks/${name}.ts`
   )
   if (sharedHook) return `registry/fabricator/shared/hooks/${sharedHook}.ts`
-  const block = SHARED_BLOCK_FILES[filePath]
-  if (block) return `registry/fabricator/shared/blocks/${block}/${filePath}`
+  const blockFile = SHARED_BLOCK_FILES.get(filePath)
+  if (blockFile) return `registry/fabricator/shared/${blockFile}`
   return `registry/native/${filePath}`
 }
 
@@ -316,6 +370,11 @@ export function rewriteSharedImports(source: string) {
       // A shared hook imports the libs as each website base installs them.
       /@\/registry\/bases\/__base__\/(lib|hooks|ui)\//g,
       "@/registry/native/$1/"
+    )
+    .replace(
+      // A block's sample data names its brands from the website's icons.
+      /"@fabricator-ui\/icons\/brands"/g,
+      '"@fabricator-ui/icons-react-native/brands"'
     )
     .replace(
       /@\/registry\/fabricator\/([a-z-]+)/g,

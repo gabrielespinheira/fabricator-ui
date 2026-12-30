@@ -34,6 +34,17 @@ const PALETTE_COLORS = {
 } as const satisfies Record<string, PaletteHue>
 
 type PaletteColorName = keyof typeof PALETTE_COLORS
+
+/** The names people pick from, in the order a menu shows them. */
+const PALETTE_NAMES: readonly string[] = Object.keys(PALETTE_COLORS)
+
+/** "Red" of `red`; a CSS color says itself. */
+function getPaletteName(color: string) {
+  return isPaletteColorName(color) || isPaletteRole(color)
+    ? color.charAt(0).toUpperCase() + color.slice(1)
+    : color
+}
+
 type PaletteColor = PaletteColorName | PaletteRole | PaletteHue
 type PaletteScheme = "light" | "dark"
 
@@ -131,10 +142,12 @@ function getPaletteVariables(
 export {
   getPaletteMark,
   getPaletteLiteral,
+  getPaletteName,
   getPaletteVariables,
   isPaletteColorName,
   isPaletteRole,
   PALETTE_COLORS,
+  PALETTE_NAMES,
   PALETTE_ROLES,
   type PaletteColor,
   type PaletteColorName,

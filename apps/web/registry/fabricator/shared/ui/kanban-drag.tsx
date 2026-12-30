@@ -51,13 +51,19 @@ const BODY = "[data-slot=kanban-column-body]"
 function findColumn(root: HTMLElement, { x, y }: BoardPointer) {
   const bounds = root.getBoundingClientRect()
   if (x < bounds.left - 48 || x > bounds.right + 48) return null
-  let nearest: { column: HTMLElement; distance: number } | null = null
+  let nearest: { column: HTMLElement; across: number; down: number } | null =
+    null
   for (const column of root.querySelectorAll<HTMLElement>(COLUMN)) {
     const box = column.getBoundingClientRect()
     const across = Math.max(box.left - x, x - box.right, 0)
     const down = Math.max(box.top - y, y - box.bottom, 0)
-    const distance = across * 4 + down
-    if (!nearest || distance < nearest.distance) nearest = { column, distance }
+    // Under a short column is still over it, however tall its neighbour is.
+    if (
+      !nearest ||
+      across < nearest.across ||
+      (across === nearest.across && down < nearest.down)
+    )
+      nearest = { column, across, down }
   }
   return nearest?.column ?? null
 }

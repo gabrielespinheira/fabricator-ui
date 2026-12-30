@@ -58,6 +58,7 @@ import * as card from "@/styles/base-fabricator/ui/card"
 import * as carousel from "@/styles/base-fabricator/ui/carousel"
 import * as chatInput from "@/styles/base-fabricator/ui/chat-input"
 import * as checkbox from "@/styles/base-fabricator/ui/checkbox"
+import * as codeEditor from "@/styles/base-fabricator/ui/code-editor"
 import * as collapsible from "@/styles/base-fabricator/ui/collapsible"
 import * as colorPicker from "@/styles/base-fabricator/ui/color-picker"
 import * as combobox from "@/styles/base-fabricator/ui/combobox"
@@ -175,6 +176,8 @@ const {
   ChatInputTextarea,
   ChatInputTools,
 } = chatInput
+const { CodeEditor, CodeEditorContent, CodeEditorFind, CodeEditorStatus } =
+  codeEditor
 const { ColorPicker } = colorPicker
 const { ContextWindow } = contextWindow
 const { DatePicker } = datePicker
@@ -452,6 +455,7 @@ export const PLAYGROUND_EXPORTS: ExportNames = indexExports({
   carousel,
   "chat-input": chatInput,
   checkbox,
+  "code-editor": codeEditor,
   collapsible,
   "color-picker": colorPicker,
   combobox,
@@ -542,6 +546,10 @@ export const PLAYGROUND_USES: Record<string, Record<string, string[]>> = {
  */
 const PLAYGROUND_HOOKS: Record<string, { imports: string[]; lines: string[] }> =
   {
+    "code-editor": {
+      imports: ['import * as React from "react"'],
+      lines: ['const [code, setCode] = React.useState("")'],
+    },
     "theme-toggle": {
       imports: ['import { useTheme } from "next-themes"'],
       lines: [
@@ -748,6 +756,44 @@ Ship the **new pricing page** on Monday. The copy is final:
 
 - Update the plan cards
 - Turn on the annual toggle`
+
+const SYNC_CODE = `import { createHash } from "node:crypto"
+import type { Invoice, Ledger } from "./types"
+
+const PAGE_SIZE = 200
+
+/** Copies new and changed invoices to the ledger, a page at a time. */
+export async function syncInvoices(account: string, ledger: Ledger) {
+  let cursor: string | null = null
+  let written = 0
+
+  do {
+    const page = await fetchInvoices(account, { cursor, limit: PAGE_SIZE })
+    for (const invoice of page.items) {
+      const hash = getHash(invoice)
+      if (await ledger.has(invoice.id, hash)) continue
+      await ledger.write({ id: invoice.id, hash, total: invoice.total / 100, currency: invoice.currency ?? "eur" })
+      written += 1
+    }
+    cursor = page.next
+  } while (cursor)
+
+  return written
+}
+
+function getHash({ lines }: Invoice) {
+  const rows = lines.map((line) => [line.sku, line.quantity, line.price])
+  return createHash("sha256").update(JSON.stringify(rows)).digest("hex")
+}
+`
+
+/** The file before its last edits, for the marks beside its lines. */
+const SYNC_CODE_SAVED = SYNC_CODE.replace(
+  "const PAGE_SIZE = 200",
+  "const PAGE_SIZE = 500"
+)
+  .replace("      written += 1\n", "")
+  .replace("  return written\n", "  return ledger.count()\n")
 
 const RUNNER_PATCH = `--- a/src/agents/runner.ts
 +++ b/src/agents/runner.ts
@@ -3836,7 +3882,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         code={SAVE_BUTTON_CODE}
         filename="components/save-button.tsx"
         variant={props.variant}
-        className="w-full max-w-xl"
+        className="w-full max-w-2xl"
       >
         {values.header ? (
           <SyntaxHighlightHeader>
@@ -4024,6 +4070,125 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         </ToolApprovalDetails>
       </ToolApproval>
     ),
+  }),
+
+  "code-editor": definePlayground({
+    controls: [
+      {
+        type: "boolean",
+        name: "minimap",
+        label: "Minimap",
+        defaultValue: false,
+      },
+      {
+        type: "boolean",
+        name: "details",
+        label: "Caret, indent and line endings",
+        defaultValue: false,
+      },
+      {
+        type: "select",
+        name: "lineNumbers",
+        label: "Line numbers",
+        options: ["on", "off", "relative", "interval"],
+        defaultValue: "on",
+      },
+      {
+        type: "select",
+        name: "wordWrap",
+        label: "Word wrap",
+        options: ["off", "on", "wordWrapColumn", "bounded"],
+        defaultValue: "off",
+      },
+      {
+        type: "select",
+        name: "lineHighlight",
+        label: "Current line",
+        options: ["none", "gutter", "line", "all"],
+        defaultValue: "line",
+      },
+      {
+        type: "select",
+        name: "whitespace",
+        label: "Whitespace",
+        options: ["none", "boundary", "selection", "trailing", "all"],
+        defaultValue: "selection",
+      },
+      {
+        type: "boolean",
+        name: "indentGuides",
+        label: "Indent guides",
+        defaultValue: true,
+      },
+      {
+        type: "boolean",
+        name: "bracketPairColors",
+        label: "Bracket colors",
+        defaultValue: false,
+      },
+      {
+        type: "boolean",
+        name: "folding",
+        label: "Folding",
+        defaultValue: true,
+      },
+      {
+        type: "boolean",
+        name: "stickyScroll",
+        label: "Sticky scroll",
+        defaultValue: false,
+      },
+      {
+        type: "boolean",
+        name: "changes",
+        label: "Changed lines",
+        defaultValue: false,
+      },
+      {
+        type: "boolean",
+        name: "readOnly",
+        label: "Read only",
+        defaultValue: false,
+      },
+    ],
+    render: (props, { details, changes }) => {
+      const { readOnly, details: _details, changes: _changes, ...all } = props
+      const settings = Object.fromEntries(
+        Object.entries(all).filter(([, value]) => value !== undefined)
+      )
+      return (
+        <CodeEditor
+          value={variable<string>("code")}
+          onValueChange={variable<(value: string) => void>("setCode")}
+          original={changes ? variable<string>("saved") : undefined}
+          filename="sync-invoices.ts"
+          settings={Object.keys(settings).length > 0 ? settings : undefined}
+          readOnly={readOnly}
+          className="h-96 w-full"
+        >
+          <CodeEditorContent aria-label="sync-invoices.ts">
+            <CodeEditorFind />
+          </CodeEditorContent>
+          <CodeEditorStatus
+            items={
+              details
+                ? ["caret", "indent", "lineEnding", "language"]
+                : undefined
+            }
+          />
+        </CodeEditor>
+      )
+    },
+    stage: (example, { changes }) =>
+      React.cloneElement(
+        example as React.ReactElement<codeEditor.CodeEditorProps>,
+        {
+          value: undefined,
+          onValueChange: undefined,
+          defaultValue: SYNC_CODE,
+          original: changes ? SYNC_CODE_SAVED : undefined,
+        }
+      ),
   }),
 
   "file-diff": definePlayground({

@@ -3,12 +3,32 @@ import { describe, expect, it } from "vitest"
 import { createBlock, type EditorBlock } from "./editor-model"
 import {
   getHeadingLevel,
+  getLinkedImage,
   getMarkdownTree,
   getTableAlign,
   getTableRows,
   isSameMarkdownNode,
   isTaskChecked,
 } from "./markdown-tree"
+
+describe("getLinkedImage", () => {
+  const link = { type: "link", attrs: { href: "https://a.b" } }
+
+  it("reads the picture a link wraps", () => {
+    expect(
+      getLinkedImage({ text: '![Cart](a.png "New")', marks: [link], raw: true })
+    ).toEqual({ src: "a.png", alt: "Cart", title: "New", link })
+  })
+
+  it("leaves other raw text as its source", () => {
+    expect(getLinkedImage({ text: "![Cart](a.png)", raw: true })).toBe(
+      undefined
+    )
+    expect(getLinkedImage({ text: "<b>", marks: [link], raw: true })).toBe(
+      undefined
+    )
+  })
+})
 
 function item(id: string, type: string, indent = 0, attrs = {}) {
   return createBlock({ id, type, indent, attrs }, id)

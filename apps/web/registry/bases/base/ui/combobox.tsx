@@ -11,12 +11,14 @@ import {
   useIsListWindowed,
   useWindowedItemProps,
 } from "@/registry/bases/base/lib/combobox-window"
+import { CONTROL_LABELS } from "@/registry/bases/base/lib/control-labels"
 import {
   FluidHoverHighlight,
   FluidHoverSelection,
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/base/lib/fluid-hover"
+import { useLabels } from "@/registry/bases/base/lib/locale"
 import { Button } from "@/registry/bases/base/ui/button"
 import { useDensity } from "@/registry/bases/base/ui/density"
 import {
@@ -93,9 +95,11 @@ function ComboboxTrigger({
 }
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
+      aria-label={labels.clear}
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cn("cn-combobox-clear", className)}
       {...props}
@@ -123,6 +127,7 @@ function ComboboxInput({
   showTrigger?: boolean
   showClear?: boolean
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <InputGroup className={cn("cn-combobox-input w-auto", className)}>
       <ComboboxPrimitive.Input
@@ -136,6 +141,7 @@ function ComboboxInput({
             variant="ghost"
             render={<ComboboxTrigger />}
             data-slot="input-group-button"
+            aria-label={labels.open}
             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}
           />
@@ -336,6 +342,7 @@ function ComboboxChip({
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean
 }) {
+  const labels = useLabels(CONTROL_LABELS)
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
@@ -351,6 +358,9 @@ function ComboboxChip({
           render={<Button variant="ghost" size="icon-xs" />}
           className="cn-combobox-chip-remove"
           data-slot="combobox-chip-remove"
+          aria-label={labels.remove(
+            typeof children === "string" ? children : ""
+          )}
         >
           <IconPlaceholder
             lucide="XIcon"

@@ -142,7 +142,7 @@ function Formats() {
           />
         ) : (
           <ScrollView nestedScrollEnabled className="p-4">
-            <Text className="font-mono text-(length:--type-code-size) leading-(--type-code-leading)">
+            <Text className="font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium">
               {file?.content}
             </Text>
           </ScrollView>

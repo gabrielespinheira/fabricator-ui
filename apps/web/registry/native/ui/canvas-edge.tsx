@@ -36,12 +36,18 @@ import {
   getEdgeRoute,
 } from "@/registry/fabricator/shared/lib/canvas-kit-model"
 import {
+  type CanvasLook,
+  getLookLine,
+  getLookMarker,
+} from "@/registry/fabricator/shared/lib/canvas-look"
+import {
   type CanvasEdge as CanvasEdgeRecord,
   type CanvasEdgeMarker,
   type CanvasPosition,
   type CanvasRect,
 } from "@/registry/fabricator/shared/lib/canvas-model"
 import { useClassColor } from "@/registry/native/lib/canvas-color"
+import { useLookFont } from "@/registry/native/lib/canvas-look-font"
 import {
   type CanvasPlacedGraph,
   getLinePoints,
@@ -72,6 +78,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 // MARK: Colours, which SVG takes as values
 
 const canvasEdgeVariants = cva("cn-canvas-edge")
+const canvasEdgeInkVariants = cva("cn-canvas-edge-ink")
 const canvasEdgeSelectedVariants = cva("cn-canvas-edge-selected")
 const canvasEdgeAddedVariants = cva("cn-canvas-edge-added")
 const canvasEdgeRemovedVariants = cva("cn-canvas-edge-removed")
@@ -103,7 +110,10 @@ type LineLook = {
 
 /** How each line is drawn, from its own look and what's happening to it. */
 function useLineLook() {
-  const base = useClassColor(canvasEdgeVariants(), "#8a8a8a")
+  const { look } = useCanvasContext("CanvasEdge").kit
+  const plain = useClassColor(canvasEdgeVariants(), "#8a8a8a")
+  const ink = useClassColor(canvasEdgeInkVariants(), "#171717")
+  const base = look ? ink : plain
   const selected = useClassColor(canvasEdgeSelectedVariants(), "#171717")
   const added = useClassColor(canvasEdgeAddedVariants(), "#16a34a")
   const removed = useClassColor(canvasEdgeRemovedVariants(), "#dc2626")
@@ -250,14 +260,22 @@ function joinInks(inks: readonly Ink[]): (Ink & { key: string })[] {
 function getInks(
   { edge, drawing }: DrawnLine,
   look: LineLook,
-  page: string
+  page: string,
+  canvasLook: CanvasLook | undefined
 ): Ink[] {
+  const { id } = edge
   const markers = getEdgeMarkers(edge)
+  const path = getLookLine(
+    canvasLook,
+    drawing.path,
+    id,
+    look.dashes !== undefined
+  )
   return [
-    { ...look, fill: null, path: drawing.path },
+    { ...look, fill: null, path },
     ...[
-      ...getMarkerParts(markers.start, drawing.start),
-      ...getMarkerParts(markers.end, drawing.end),
+      ...getLookMarker(canvasLook, markers.start, drawing.start, `${id}-start`),
+      ...getLookMarker(canvasLook, markers.end, drawing.end, `${id}-end`),
     ].map(({ path, fill }) => ({
       ...look,
       dashes: undefined,
@@ -364,11 +382,12 @@ type CanvasEdgeProps = DrawnLine & { isSelected?: boolean }
  * it draws this with a changed `edge`, and its own marks beside it.
  */
 function CanvasEdge({ edge, drawing, isSelected = false }: CanvasEdgeProps) {
+  const { kit } = useCanvasContext("CanvasEdge")
   const getLook = useLineLook()
   const getState = useLineState()
   const page = useClassColor(canvasEdgeMarkerVariants(), "#ffffff")
   const look = getLook(edge, { ...getState(edge), isSelected })
-  return getInks({ edge, drawing }, look, page).map((ink) => (
+  return getInks({ edge, drawing }, look, page, kit.look).map((ink) => (
     <CanvasInk key={ink.path} {...ink} />
   ))
 }
@@ -406,7 +425,7 @@ const CanvasLines = React.memo(function CanvasLines({
       own.push(line)
       continue
     }
-    inks.push(...getInks(line, getLook(edge, getState(edge)), page))
+    inks.push(...getInks(line, getLook(edge, getState(edge)), page, kit.look))
   }
   const bounds = getPathBounds(lines.map(({ drawing }) => drawing.path))
   const sheet = bounds && getCommonArea(bounds, area)
@@ -664,6 +683,7 @@ function CanvasEndLabel({
   isSelected: boolean
   children: string
 }) {
+  const fontFamily = useLookFont(useCanvasContext("CanvasEdge").kit.look)
   return (
     <View
       data-slot="canvas-edge-end-label"
@@ -673,6 +693,7 @@ function CanvasEndLabel({
         numberOfLines={1}
         data-selected={isSelected}
         className="cn-canvas-edge-end-label-text"
+        style={fontFamily ? { fontFamily } : undefined}
       >
         {children}
       </Text>
@@ -686,6 +707,7 @@ function CanvasEdgeLabel({
   children,
   ...props
 }: React.ComponentProps<typeof View> & { isSelected?: boolean }) {
+  const fontFamily = useLookFont(useCanvasContext("CanvasEdge").kit.look)
   return (
     <View
       data-slot="canvas-edge-label"
@@ -696,6 +718,7 @@ function CanvasEdgeLabel({
         numberOfLines={1}
         data-selected={isSelected}
         className="cn-canvas-edge-label-text"
+        style={fontFamily ? { fontFamily } : undefined}
       >
         {children}
       </Text>
@@ -759,8 +782,15 @@ function useMovingDrawing({
 
 type Drawing = Readonly<SharedValue<CanvasEdgeDrawing>>
 
+/** What a line is drawn with where no look says otherwise. */
+const drawPlain: CanvasLook["drawLine"] = (path) => {
+  "worklet"
+  return path
+}
+
 /** What's at a moving line's end, each fill as a path of its own. */
 function CanvasMovingMark({
+  id,
   drawing,
   end,
   marker,
@@ -768,6 +798,7 @@ function CanvasMovingMark({
   page,
   width,
 }: {
+  id: string
   drawing: Drawing
   end: "start" | "end"
   marker: CanvasEdgeMarker
@@ -779,6 +810,7 @@ function CanvasMovingMark({
   return [...fills].map((fill) => (
     <CanvasMovingPart
       key={fill}
+      id={id}
       drawing={drawing}
       end={end}
       marker={marker}
@@ -793,6 +825,7 @@ function CanvasMovingMark({
 const NO_TIP: CanvasEdgeTip = { x: 0, y: 0, dx: 1, dy: 0 }
 
 function CanvasMovingPart({
+  id,
   drawing,
   end,
   marker,
@@ -801,6 +834,7 @@ function CanvasMovingPart({
   color,
   width,
 }: {
+  id: string
   drawing: Drawing
   end: "start" | "end"
   marker: CanvasEdgeMarker
@@ -809,12 +843,16 @@ function CanvasMovingPart({
   color: string
   width: number
 }) {
-  const animatedProps = useAnimatedProps(() => ({
-    d: getMarkerParts(marker, drawing.get()[end])
+  const drawLook =
+    useCanvasContext("CanvasEdge").kit.look?.drawLine ?? drawPlain
+  const isInked = part === "none"
+  const animatedProps = useAnimatedProps(() => {
+    const path = getMarkerParts(marker, drawing.get()[end])
       .filter((one) => one.fill === part)
-      .map(({ path }) => path)
-      .join(""),
-  }))
+      .map((one) => one.path)
+      .join("")
+    return { d: isInked ? drawLook(path, `${id}-${end}-0`) : path }
+  })
   return (
     <AnimatedPath
       animatedProps={animatedProps}
@@ -831,7 +869,7 @@ const CanvasMovingLine = React.memo(function CanvasMovingLine(
   props: MovingLine
 ) {
   const { edge } = props
-  const { highlights } = useCanvasContext("CanvasEdge")
+  const { highlights, kit } = useCanvasContext("CanvasEdge")
   const getMark = usePaletteMark()
   const drawing = useMovingDrawing(props)
   const getLook = useLineLook()
@@ -842,6 +880,13 @@ const CanvasMovingLine = React.memo(function CanvasMovingLine(
   const animatedProps = useAnimatedProps(() => ({ d: drawing.get().path }))
   const highlight = highlights.get(edge.id)
   const { color, width, dashes, opacity } = look
+  const { id } = edge
+  const drawLook = kit.look?.drawLine ?? drawPlain
+  const isDashed = dashes !== undefined
+  // The same line it was standing still, drawn again between its ends.
+  const lineProps = useAnimatedProps(() => ({
+    d: drawLook(drawing.get().path, id, isDashed),
+  }))
   return (
     <G opacity={opacity}>
       {highlight && (
@@ -856,7 +901,7 @@ const CanvasMovingLine = React.memo(function CanvasMovingLine(
       )}
       <AnimatedPath
         data-slot="canvas-edge"
-        animatedProps={animatedProps}
+        animatedProps={lineProps}
         fill="none"
         stroke={color}
         strokeWidth={width}
@@ -865,6 +910,7 @@ const CanvasMovingLine = React.memo(function CanvasMovingLine(
         strokeLinejoin="round"
       />
       <CanvasMovingMark
+        id={id}
         drawing={drawing}
         end="start"
         marker={markers.start}
@@ -873,6 +919,7 @@ const CanvasMovingLine = React.memo(function CanvasMovingLine(
         width={width}
       />
       <CanvasMovingMark
+        id={id}
         drawing={drawing}
         end="end"
         marker={markers.end}
@@ -1084,7 +1131,12 @@ function CanvasOpenLine({
       }
     )
   })
-  const animatedProps = useAnimatedProps(() => ({ d: drawing.get().path }))
+  const drawLook =
+    useCanvasContext("CanvasConnectionLine").kit.look?.drawLine ?? drawPlain
+  const isDashed = status === "invalid"
+  const animatedProps = useAnimatedProps(() => ({
+    d: drawLook(drawing.get().path, "connection", isDashed),
+  }))
   const isJoined = to !== null
   const endProps = useAnimatedProps(() => {
     const { x: left, y: top } = finger.get()
@@ -1112,6 +1164,7 @@ function CanvasOpenLine({
       {(["start", "end"] as const).map((end) => (
         <CanvasMovingMark
           key={end}
+          id="connection"
           drawing={drawing}
           end={end}
           marker={markers[end]}

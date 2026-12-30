@@ -105,7 +105,8 @@
 /* MARK: Syntax Highlight tokens */
 
 /* One colour per kind, from the six syntax colours and two neutrals.
-     Comments recede in italic; markdown keeps its weight and slant. */
+     Comments recede in italic; markdown keeps its weight and slant. Bold is
+     700, since code is 500 and 600 barely differs from it. */
 .cn-syntax-highlight-token-comment {
   @apply text-syntax-comment italic;
 }
@@ -170,7 +171,7 @@
 }
 
 .cn-syntax-highlight-token-heading {
-  @apply font-semibold text-syntax-keyword;
+  @apply font-bold text-syntax-keyword;
 }
 
 .cn-syntax-highlight-token-link {
@@ -178,7 +179,7 @@
 }
 
 .cn-syntax-highlight-token-strong {
-  @apply font-semibold;
+  @apply font-bold;
 }
 
 .cn-syntax-highlight-token-emphasis {

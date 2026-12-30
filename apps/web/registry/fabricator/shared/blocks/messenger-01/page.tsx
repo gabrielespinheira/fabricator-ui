@@ -7,7 +7,6 @@ import { MessengerComposer } from "@/registry/bases/__base__/blocks/messenger-01
 import {
   MessengerConfirmDialog,
   MessengerIconButton,
-  MessengerPhotoDialog,
   notifyMessenger,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-controls"
 import { MessengerConversationHeader } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-conversation-header"
@@ -15,7 +14,6 @@ import { MessengerConversationList } from "@/registry/bases/__base__/blocks/mess
 import { MessengerDetails } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-details"
 import { CloseIcon } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
 import { type MessengerMessageHandlers } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message"
-import { type Photo } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message-body"
 import { MessengerPeopleList } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-people-list"
 import { MessengerSidebar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-sidebar"
 import {
@@ -102,8 +100,6 @@ function Messenger() {
     "block"
   )
   const [isConfirmOpen, setConfirmOpen] = React.useState(false)
-  const [photo, setPhoto] = React.useState<Photo>()
-  const [isPhotoOpen, setPhotoOpen] = React.useState(false)
   const searchRef = React.useRef<HTMLInputElement>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
   const hasShownPhoneList = React.useRef(false)
@@ -161,11 +157,6 @@ function Messenger() {
     showConversation()
   }
 
-  const openPhoto = (next: Photo) => {
-    setPhoto(next)
-    setPhotoOpen(true)
-  }
-
   const confirm = (next: "block" | "report") => {
     setConfirming(next)
     setConfirmOpen(true)
@@ -205,7 +196,6 @@ function Messenger() {
     },
     onReact: (message, emoji) =>
       dispatch({ type: "react", id, messageId: message.id, emoji }),
-    onOpenPhoto: openPhoto,
     // Download from your file storage.
     onDownload: () => {},
   }
@@ -387,15 +377,9 @@ function Messenger() {
           now={NOW}
           timeFormat={TIME_FORMAT}
           onMutedChange={(isMuted) => dispatch({ type: "mute", id, isMuted })}
-          onOpenPhoto={openPhoto}
         />
       </AppShellPanel>
 
-      <MessengerPhotoDialog
-        photo={photo}
-        open={isPhotoOpen}
-        onOpenChange={setPhotoOpen}
-      />
       <MessengerConfirmDialog
         open={isConfirmOpen}
         onOpenChange={setConfirmOpen}

@@ -88,6 +88,32 @@
   @apply h-auto max-w-full rounded-(--radius-control) data-loading:aspect-[auto_16/9] data-loading:w-full data-loading:bg-muted;
 }
 
+/* Pressing a picture opens it large. The button takes the picture's box and
+     adds only the focus ring. */
+.cn-markdown-image-open {
+  @apply block w-full cursor-pointer rounded-(--radius-control) outline-none focus-visible:ring-2 focus-visible:ring-ring [&>img]:w-full;
+}
+
+/* The large view: as much of the window as the picture or the table needs,
+     clear of the close button. */
+.cn-markdown-viewer {
+  @apply w-fit p-(--density-8) pt-(--density-40) sm:max-w-[calc(100vw-2*var(--density-32))];
+}
+
+.cn-markdown-viewer-image {
+  @apply max-h-[calc(100dvh-4*var(--density-32))] w-auto max-w-full rounded-(--radius-inner) object-contain;
+}
+
+/* Never smaller than the table was in the text. */
+.cn-markdown-viewer-table {
+  @apply max-h-[calc(100dvh-4*var(--density-32))] overflow-auto text-(length:--type-base-size) outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[min(42rem,calc(100vw-6*var(--density-32)))];
+}
+
+/* A language the app draws itself takes the code block's place. */
+.cn-markdown-code-custom {
+  @apply min-w-0;
+}
+
 .cn-markdown-list {
   @apply flex flex-col gap-[0.25em] ps-[1.5em] in-data-[slot=markdown-list-item]:mt-[0.25em] data-[ordered=false]:list-disc data-[ordered=true]:list-decimal;
 }
@@ -122,6 +148,21 @@
   @apply overflow-x-auto rounded-(--radius-surface) text-[0.875em] tabular-nums ring-1 ring-border/70 ring-inset [&_table]:w-full [&_table]:border-collapse;
 }
 
+/* Copy and Expand wait in the header row's corner, on its own fill, for a
+     hover or the keyboard. Touch has neither, so there they take a row of
+     their own under the table and cover no words. */
+.cn-markdown-table-frame {
+  @apply min-w-0;
+}
+
+.cn-markdown-table-actions {
+  @apply justify-end gap-(--density-2) pointer-coarse:mt-(--density-4) pointer-fine:absolute pointer-fine:end-(--density-4) pointer-fine:top-(--density-4) pointer-fine:rounded-(--radius-control) pointer-fine:bg-muted pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-feedback pointer-fine:ease-feedback pointer-fine:focus-within:opacity-100 [[data-slot=markdown-table-frame]:hover>&]:pointer-fine:opacity-100;
+}
+
+.cn-markdown-table-action {
+  @apply text-muted-foreground hover:text-foreground;
+}
+
 .cn-markdown-table-head {
   @apply border-b border-border/70 bg-muted/60 px-[0.875em] py-[0.5em] text-start align-bottom font-semibold whitespace-nowrap text-foreground not-last:border-e not-last:border-e-border/50 data-[align=center]:text-center data-[align=right]:text-end;
 }
@@ -141,7 +182,7 @@
 }
 
 .cn-markdown-raw-block {
-  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono type-code whitespace-pre-wrap text-muted-foreground;
+  @apply rounded-(--radius-surface) bg-muted px-(--density-16) py-(--density-10) font-mono type-code whitespace-pre-wrap text-muted-foreground;
 }
 
 /* MARK: Streaming */

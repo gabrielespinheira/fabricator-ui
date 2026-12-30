@@ -3,7 +3,6 @@
 // fabricator.js from the same modules @fabricator-ui/theme is built from.
 
 import {
-  getCodeFontsourceUrl,
   getFontsourceUrl,
   TYPEFACE_FONTSOURCE,
 } from "@/registry/fabricator/package-fonts"
@@ -17,13 +16,12 @@ import {
   DEFAULT_TYPEFACE,
   isTypeface,
   type Typeface,
-  TYPEFACE_FIT,
 } from "@/registry/fabricator/typeface"
 
 /**
  * Every theme attribute, `null` where the theme keeps the stylesheet's
- * default, and the stylesheets of the typefaces it names, with the text's code
- * face, besides Inter and its own, which the runtime always loads.
+ * default, and the stylesheets of the typefaces it names besides Inter, which
+ * the runtime always loads.
  */
 export function readTheme(text: string) {
   const result = parseTheme(text)
@@ -36,19 +34,11 @@ export function readTheme(text: string) {
     if (isTypeface(font) && TYPEFACE_FONTSOURCE[font].package !== inter)
       fonts.add(font)
   }
-  const { code } = TYPEFACE_FIT[theme.font]
-  const codeHref =
-    code === TYPEFACE_FIT[DEFAULT_TYPEFACE].code
-      ? null
-      : getCodeFontsourceUrl(code)
   return {
     attributes: Object.fromEntries(
       THEME_ATTRIBUTES.map((name) => [name, attributes[name] ?? null])
     ),
     style: getThemeStyle(theme),
-    fontHrefs: [
-      ...[...fonts].map(getFontsourceUrl),
-      ...(codeHref ? [codeHref] : []),
-    ],
+    fontHrefs: [...fonts].map(getFontsourceUrl),
   }
 }

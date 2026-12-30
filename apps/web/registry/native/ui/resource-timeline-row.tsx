@@ -14,11 +14,16 @@ import Animated, {
 
 import { type ResourceTimelineColumn } from "@/registry/fabricator/shared/hooks/use-resource-timeline"
 import {
+  EVENT_CALENDAR_LABELS,
+  RESOURCE_TIMELINE_LABELS,
+} from "@/registry/fabricator/shared/lib/event-calendar-labels"
+import {
   type CalendarEvent,
   type EventCalendarColor,
   formatEventTimeRange,
   getEventTimes,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
+import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import {
   type ResourceTimelineRow,
   type TimelineItem,
@@ -27,10 +32,11 @@ import {
   type TimelineRowLayout,
 } from "@/registry/fabricator/shared/lib/resource-timeline-model"
 import { type AxisStretch } from "@/registry/fabricator/shared/lib/timeline-axis-model"
+import { type EventAction } from "@/registry/native/lib/event-calendar-native-model"
 import { useChevronIcon } from "@/registry/native/lib/icon-stroke"
 import { useMotion } from "@/registry/native/lib/motion"
+import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-context"
 import { ChipPaletteContext } from "@/registry/native/ui/event-calendar-event"
-import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-panels"
 import {
   Popover,
   PopoverContent,
@@ -39,11 +45,21 @@ import {
 import {
   ResourceTimelineEvent,
   type ResourceTimelineRenderEventProps,
-  type TimelineAction,
   type TimelineBarFormat,
 } from "@/registry/native/ui/resource-timeline-event"
 import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
+
+/** What an event on a row can do, and how it shows. */
+type TimelineBarState = {
+  canMove: boolean
+  canResize: boolean
+  isSelected: boolean
+  actions: EventAction[]
+}
+
+/** By event id; the same object while no event on the row changes its own. */
+type TimelineRowState = ReadonlyMap<string, TimelineBarState>
 
 /** What every row draws alike, held still while nothing in it changes. */
 type TimelineRowShared<TData, TResource> = {
@@ -61,9 +77,8 @@ type TimelineRowShared<TData, TResource> = {
     resource?: TimelineResource<TResource>
   ) => EventCalendarColor
   getCalendarName: (event: CalendarEvent<TData>) => string | undefined
-  canEdit: (event: CalendarEvent<TData>) => boolean
-  timedActions: TimelineAction[]
-  allDayActions: TimelineAction[]
+  /** One key per event, the same before and after the server names it. */
+  getEventKey: (event: CalendarEvent<TData>) => string
   onAction: (
     name: string,
     event: CalendarEvent<TData>,
@@ -154,9 +169,10 @@ function TimelineNamesInner<TResource>({
   onToggle,
 }: TimelineNamesProps<TResource>) {
   const resolve = React.use(ChipPaletteContext)
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
   const [first, ...rest] = columns
   const { resource } = row
-  const title = resource && first ? first.value(resource) : row.title
+  const title = String(resource && first ? first.value(resource) : row.title)
   const isGroup = row.kind === "group"
   const values = resource
     ? rest.map((column) => `${column.header} ${column.value(resource)}`)
@@ -169,12 +185,9 @@ function TimelineNamesInner<TResource>({
       accessible
       accessibilityRole={row.hasChildren ? "button" : "header"}
       accessibilityLabel={[
-        title,
+        resource?.editable === false ? labels.readOnly(title) : title,
         ...values,
-        resource?.editable === false ? "read-only" : undefined,
-      ]
-        .filter(Boolean)
-        .join(", ")}
+      ].join(", ")}
       accessibilityState={
         row.hasChildren ? { expanded: row.isExpanded } : undefined
       }
@@ -198,14 +211,18 @@ function TimelineNamesInner<TResource>({
         {isColored && resource?.color ? (
           <ResourceDot fill={resolve?.(resource.color).mark} />
         ) : null}
-        <Text
-          data-kind={row.kind}
-          data-disabled={resource?.editable === false}
-          numberOfLines={1}
-          className="cn-resource-timeline-resource-text min-w-0 shrink"
-        >
-          {title}
-        </Text>
+        {resource && first?.render ? (
+          first.render(resource)
+        ) : (
+          <Text
+            data-kind={row.kind}
+            data-disabled={resource?.editable === false}
+            numberOfLines={1}
+            className="cn-resource-timeline-resource-text min-w-0 shrink"
+          >
+            {title}
+          </Text>
+        )}
       </View>
       {isGroup
         ? null
@@ -216,12 +233,16 @@ function TimelineNamesInner<TResource>({
               className="cn-resource-timeline-cell min-w-0 flex-row items-center"
               style={{ width: widths[index + 1] }}
             >
-              <Text
-                numberOfLines={1}
-                className="cn-resource-timeline-cell-text min-w-0 shrink"
-              >
-                {resource ? column.value(resource) : ""}
-              </Text>
+              {resource && column.render ? (
+                column.render(resource)
+              ) : (
+                <Text
+                  numberOfLines={1}
+                  className="cn-resource-timeline-cell-text min-w-0 shrink"
+                >
+                  {resource ? column.value(resource) : ""}
+                </Text>
+              )}
             </View>
           ))}
     </Pressable>
@@ -246,7 +267,8 @@ type TimelineLaneProps<TData, TResource> = {
   /** Outside its own working hours; the grid draws them when all agree. */
   washes?: AxisStretch[]
   liftedId?: string
-  selectedId?: string
+  /** What each of its events can do. */
+  state: TimelineRowState
 }
 
 function MoreEvents<TData, TResource>({
@@ -261,6 +283,8 @@ function MoreEvents<TData, TResource>({
   const [open, setOpen] = React.useState(false)
   const trigger = React.useRef<React.ComponentRef<typeof View>>(null)
   const { format, getColor, onOpen } = shared
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
+  const { noTitle } = useLabels(EVENT_CALENDAR_LABELS)
   // The list opens in a portal, out of reach of the palette's context.
   const resolve = React.use(ChipPaletteContext)
   return (
@@ -275,14 +299,14 @@ function MoreEvents<TData, TResource>({
           <Pressable
             data-slot="resource-timeline-more"
             accessibilityRole="button"
-            accessibilityLabel={`+${more.items.length} more, ${title}`}
+            accessibilityLabel={labels.moreOnRow(more.items.length, title)}
             className="cn-resource-timeline-more h-full w-full flex-row items-center overflow-hidden"
           >
             <Text
               numberOfLines={1}
               className="cn-resource-timeline-more-text min-w-0 shrink"
             >
-              {`+${more.items.length} more`}
+              {`+${more.items.length} ${labels.more}`}
             </Text>
           </Pressable>
         </PopoverTrigger>
@@ -309,7 +333,7 @@ function MoreEvents<TData, TResource>({
               numberOfLines={1}
               className="cn-resource-timeline-more-title min-w-0 flex-1"
             >
-              {event.title || "(No title)"}
+              {event.title || noTitle}
             </Text>
             <Text className="cn-resource-timeline-more-time shrink-0">
               {formatEventTimeRange(
@@ -334,7 +358,7 @@ function TimelineLaneInner<TData, TResource>({
   to,
   washes,
   liftedId,
-  selectedId,
+  state,
 }: TimelineLaneProps<TData, TResource>) {
   const { format, pendingIds, slot, padding } = shared
   const isShown = (item: AxisStretch) => item.to >= from && item.from <= to
@@ -343,9 +367,10 @@ function TimelineLaneInner<TData, TResource>({
     const { event } = item
     const isPending = pendingIds.has(event.id)
     const times = getEventTimes(event, format.timeZone)
+    const bar = state.get(event.id)
     return (
       <ResourceTimelineEvent
-        key={event.id}
+        key={shared.getEventKey(event)}
         event={event}
         color={shared.getColor(event, row.resource)}
         surface={shared.surface}
@@ -357,16 +382,12 @@ function TimelineLaneInner<TData, TResource>({
         calendarName={shared.getCalendarName(event)}
         startsBefore={item.startsBefore}
         endsAfter={item.endsAfter}
-        isEditable={
-          row.resource?.editable !== false &&
-          !isPending &&
-          shared.canEdit(event)
-        }
+        isEditable={bar?.canMove === true || bar?.canResize === true}
         isPast={+times.end <= shared.now}
         isPending={isPending}
-        isSelected={event.id === selectedId}
+        isSelected={bar?.isSelected}
         isLifted={event.id === liftedId}
-        actions={times.allDay ? shared.allDayActions : shared.timedActions}
+        actions={bar?.actions}
         onAction={shared.onAction}
         onOpen={shared.onOpen}
         renderEvent={shared.renderEvent}
@@ -443,13 +464,14 @@ function ResourceTimelineSkeleton({
   /** The lines of the time header the rows start under. */
   tiers?: 1 | 2
 }) {
+  const labels = useLabels(RESOURCE_TIMELINE_LABELS)
   return (
     <View
       data-slot="resource-timeline-skeleton"
       // As text: the styles compare it with one.
       data-tiers={String(tiers)}
       accessible
-      accessibilityLabel="Loading"
+      accessibilityLabel={labels.loading}
       className={cn(
         "cn-resource-timeline-skeleton min-h-0 flex-1 overflow-hidden",
         className
@@ -476,5 +498,7 @@ export {
   ResourceTimelineSkeleton,
   TimelineLane,
   TimelineNames,
+  type TimelineBarState,
   type TimelineRowShared,
+  type TimelineRowState,
 }

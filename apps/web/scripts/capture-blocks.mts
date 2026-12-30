@@ -31,7 +31,7 @@ const CHROME_PATHS = [
 const THEMES = ["light", "dark"] as const
 const VIEWPORT = { width: 1280, height: 720, deviceScaleFactor: 2 }
 const MAX_BYTES = 90 * 1024
-const QUALITIES = [88, 82, 76, 70, 64, 58, 52, 46, 40, 34, 28]
+const QUALITIES = [88, 82, 76, 70, 64, 58, 52, 46, 40, 34, 28, 22, 16]
 // The dev server may have the block to compile first.
 const NAVIGATION_TIMEOUT_MS = 120_000
 const SETTLE_INTERVAL_MS = 500

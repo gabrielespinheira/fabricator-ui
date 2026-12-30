@@ -25,27 +25,28 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 
 ## Layout
 
-| Path                     | What                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| `apps/web`               | The website and the registry it serves (`registry/`, `examples/`, `content/docs/`)    |
-| `demos/`                 | Runnable demos, one folder per framework; `demos/package.json` holds their commands   |
-| `demos/react`            | Vite explorer of every React web component, example and block                         |
-| `demos/pwa`              | Installable PWA around the React explorer for iOS, Android and desktop testing        |
-| `demos/electron`         | Electron window around the site's `/desktop` route                                    |
-| `demos/tauri`            | Tauri: the React explorer bundled for mobile, and the `/desktop` route in `desktop/`  |
-| `demos/react-native`     | Private Expo app; its own install, outside the bun workspace                          |
-| `packages/cli`           | The `fabricator-ui` CLI                                                               |
-| `packages/html`          | `@fabricator-ui/html`: components as HTML elements, for wireframes                    |
-| `packages/react*`        | `@fabricator-ui/react` and `@fabricator-ui/react-native`, generated from the registry |
-| `packages/theme`         | `@fabricator-ui/theme`, the theme contract, generated from `registry/fabricator`      |
-| `packages/setup`         | Private, pure: one project setup, its command, plan and agent prompt                  |
-| `packages/icons*`        | Fabricator Icons: `icons-core` sources, `icons`, `icons-react-native`, `icons-static` |
-| `packages/editor-native` | The Expo module the native `editor` draws with                                        |
-| `packages/sweep-native`  | The Expo module the native `sweep` plays with                                         |
-| `packages/tests`         | CLI end-to-end tests against real templates                                           |
-| `skills/fabricator`      | Agent skill for projects that use the library                                         |
-| `skills/showcase`        | Internal agent skill: motion films of components, recorded in headless Chrome         |
-| `tmp/`                   | Personal experiments, gitignored, outside the product                                 |
+| Path                          | What                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| `apps/web`                    | The website and the registry it serves (`registry/`, `examples/`, `content/docs/`)    |
+| `demos/`                      | Runnable demos, one folder per framework; `demos/package.json` holds their commands   |
+| `demos/react`                 | Vite explorer of every React web component, example and block                         |
+| `demos/pwa`                   | Installable PWA around the React explorer for iOS, Android and desktop testing        |
+| `demos/electron`              | Electron window around the site's `/desktop` route                                    |
+| `demos/tauri`                 | Tauri: the React explorer bundled for mobile, and the `/desktop` route in `desktop/`  |
+| `demos/react-native`          | Private Expo app; its own install, outside the bun workspace                          |
+| `packages/cli`                | The `fabricator-ui` CLI                                                               |
+| `packages/html`               | `@fabricator-ui/html`: components as HTML elements, for wireframes                    |
+| `packages/react*`             | `@fabricator-ui/react` and `@fabricator-ui/react-native`, generated from the registry |
+| `packages/theme`              | `@fabricator-ui/theme`, the theme contract, generated from `registry/fabricator`      |
+| `packages/setup`              | Private, pure: one project setup, its command, plan and agent prompt                  |
+| `packages/icons*`             | Fabricator Icons: `icons-core` sources, `icons`, `icons-react-native`, `icons-static` |
+| `packages/editor-native`      | The Expo module the native `editor` draws with                                        |
+| `packages/sweep-native`       | The Expo module the native `sweep` plays with                                         |
+| `packages/code-editor-native` | The page the native `code-editor` draws its code in, built from the web one           |
+| `packages/tests`              | CLI end-to-end tests against real templates                                           |
+| `skills/fabricator`           | Agent skill for projects that use the library                                         |
+| `skills/showcase`             | Internal agent skill: motion films of components, recorded in headless Chrome         |
+| `tmp/`                        | Personal experiments, gitignored, outside the product                                 |
 
 ## Vocabulary
 

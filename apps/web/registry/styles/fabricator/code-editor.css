@@ -1,69 +1,231 @@
 /* MARK: Code Editor */
 
 /* Syntax Highlight's raised panel (surface 2, the surface corner, a hairline
-     ring), lifting its ring while the code has focus, as the Editor does.
+     ring). The ring stays as it is while the code has focus: the caret and its
+     line say where typing goes, and a lit frame around a whole file is noise.
      Pass a className to drop the frame for a full-height pane; one that
      changes the fill sets --code-editor-surface too, for the gutter and find bar. */
 .cn-code-editor {
-  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 transition-shadow duration-feedback ease-feedback [--code-editor-surface:var(--surface-2)] data-focused:ring-foreground/50 data-disabled:opacity-50;
+  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 [--code-editor-surface:var(--surface-2)] data-disabled:opacity-50;
 }
 
-/* Syntax Highlight's type, for both layers, so the text area and the coloured
-     lines stay on the same pixels in every browser. */
-.cn-code-editor-scroller {
-  @apply scroll-fade-y font-mono type-code;
+/* Colours for what the engine draws itself (code-editor-theme.ts), whose
+     stylesheet can only read variables. */
+.cn-code-editor-content {
+  @apply [--code-editor-active-line:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--code-editor-bracket-ring:color-mix(in_oklab,var(--foreground)_24%,transparent)] [--code-editor-bracket:color-mix(in_oklab,var(--foreground)_8%,transparent)] [--code-editor-guide-active:color-mix(in_oklab,var(--foreground)_26%,transparent)] [--code-editor-guide:color-mix(in_oklab,var(--foreground)_9%,transparent)] [--code-editor-match-active:color-mix(in_oklab,var(--warning)_60%,transparent)] [--code-editor-match:color-mix(in_oklab,var(--warning)_25%,transparent)] [--code-editor-same-word:color-mix(in_oklab,var(--foreground)_9%,transparent)] [--code-editor-selection:color-mix(in_oklab,var(--primary-text)_22%,transparent)] [--code-editor-whitespace:color-mix(in_oklab,var(--foreground)_28%,transparent)] rtl:[--code-editor-direction:rtl];
 }
 
-.cn-code-editor-page {
+/* Syntax Highlight's type, for the first paint and the engine alike, so they
+     stay on the same pixels. No scroll fade: the line you type on often sits
+     at the edge, and would dim. */
+.cn-code-editor-frame {
+  @apply font-mono type-code;
+}
+
+.cn-code-editor-sizer {
   @apply py-(--density-12);
 }
 
+/* An iPhone zooms the page into a field whose text is under 16px, so on touch
+     the engine is laid out at twice the size and drawn at half: the same
+     pixels, with no zoom. */
+.cn-code-editor-host {
+  @apply size-full pointer-coarse:size-[200%] pointer-coarse:origin-top-left pointer-coarse:scale-50 pointer-coarse:text-[length:2em] pointer-coarse:leading-[2lh] pointer-coarse:[--code-editor-zoom:2];
+}
+
+.cn-code-editor-preview {
+  @apply bg-(--code-editor-surface) py-(--density-12) focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
+}
+
+/* Room for what the engine draws after a number: the change bar, and an arrow
+     to fold with. */
 .cn-code-editor-gutter {
-  @apply bg-(--code-editor-surface) ps-(--density-16) pe-(--density-16) text-syntax-comment tabular-nums;
+  @apply bg-(--code-editor-surface) pe-(--density-16) text-syntax-comment tabular-nums data-fold:pe-[calc(var(--density-16)+12px)] data-numbers:ps-(--density-16);
 }
 
-/* The active line's number brightens. A changed line takes a bar at the
-     gutter's end in its status's colour; removed ones leave a short wedge
-     where they were. */
-.cn-code-editor-line-number {
-  @apply after:absolute after:inset-y-0 after:-end-(--density-10) after:w-[3px] data-[change=added]:after:bg-success-mark data-[change=changed]:after:bg-info-mark data-[change=removed]:after:inset-y-auto data-[change=removed]:after:top-0 data-[change=removed]:after:h-1 data-[change=removed]:after:rounded-full data-[change=removed]:after:bg-destructive-mark data-active:text-foreground;
+.cn-code-editor-change {
+  @apply inset-y-0 end-[7px] w-[3px] in-data-fold:end-[19px] data-[change=added]:bg-success-mark data-[change=changed]:bg-info-mark data-[change=removed]:bottom-auto data-[change=removed]:h-1 data-[change=removed]:rounded-full data-[change=removed]:bg-destructive-mark;
 }
 
-.cn-code-editor-lines {
-  @apply font-[inherit] leading-[inherit];
+.cn-code-editor-line {
+  @apply pe-(--density-24) first:ps-(--density-16);
 }
 
-/* The text itself is clear: the coloured lines under it are what you read.
-     The caret and the selection are the browser's. An iPhone zooms the page
-     into a field whose font is under 16px, so on touch the text area is laid
-     out at twice the size and drawn at half: the same pixels, with no zoom. */
-.cn-code-editor-input {
-  @apply bg-transparent p-0 font-[inherit] text-[length:inherit] leading-[inherit] text-transparent caret-foreground selection:bg-primary-text/20 selection:text-transparent placeholder:text-muted-foreground disabled:cursor-not-allowed forced-colors:text-[CanvasText] pointer-coarse:h-[200%] pointer-coarse:w-[200%] pointer-coarse:origin-top-left pointer-coarse:scale-50 pointer-coarse:text-[length:2em] pointer-coarse:leading-[2lh] pointer-coarse:rtl:origin-top-right;
+/* A run a diff leaves out, as File Diff's: one row that opens in place. */
+.cn-code-editor-unchanged {
+  @apply cursor-pointer gap-(--density-8) bg-(--code-editor-active-line) px-(--density-12) font-sans text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-14);
 }
 
-.cn-code-editor-active-line {
-  @apply bg-foreground/4;
+/* A component between two lines keeps to the code in sight, however far a long
+     line has scrolled. */
+.cn-code-editor-widget-block {
+  @apply w-(--code-editor-width) py-(--density-4) pr-(--density-12);
 }
 
-.cn-code-editor-match {
-  @apply rounded-(--radius-mark) bg-warning/25 data-active:bg-warning/60;
+.cn-code-editor-widget-end {
+  @apply pl-(--density-12);
 }
 
-/* Over the code's corner, two surfaces up, as the Editor's bars. */
+/* Buttons with a fill, whose edge starts where the coloured lines do. */
+.cn-code-editor-conflict {
+  @apply gap-(--density-6) py-(--density-4);
+}
+
+/* The colour of the side a button takes. */
+.cn-code-editor-conflict-side {
+  @apply me-0.5 size-2 rounded-full data-[tone=info]:bg-info-mark data-[tone=success]:bg-success-mark;
+}
+
+/* A finger's size, and the gaps around them take a press too. */
+.cn-code-editor-conflict,
+.cn-code-editor-proposal {
+  @apply [&_button]:relative pointer-coarse:[&_button]:min-h-(--density-32) pointer-coarse:[&_button]:min-w-(--density-32) pointer-coarse:[&_button]:text-(length:--type-base-size) pointer-coarse:[&_button]:after:absolute pointer-coarse:[&_button]:after:inset-x-0 pointer-coarse:[&_button]:after:-inset-y-1.5;
+}
+
+/* Over the code's bottom edge, three surfaces up, as the find bar at its top. */
+.cn-code-editor-proposal-place {
+  @apply @container/code-proposal inset-x-(--density-12) bottom-(--density-12);
+}
+
+.cn-code-editor-proposal {
+  @apply max-w-full animate-in gap-(--density-4) rounded-(--radius-control) bg-surface-5 p-(--density-4) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 motion-popup fade-in-0;
+}
+
+.cn-code-editor-proposal-label {
+  @apply gap-(--density-8) px-(--density-8) text-muted-foreground @max-[17rem]/code-proposal:not-data-writing:sr-only [&_svg]:size-(--density-icon-14);
+}
+
+/* A narrow editor has room for how many, and what to do with them. A narrower
+     one leaves the buttons to say it, once there are some. */
+.cn-code-editor-proposal-author {
+  @apply @max-md/code-proposal:hidden;
+}
+
+.cn-code-editor-proposal-steps {
+  @apply flex @max-[21rem]/code-proposal:hidden;
+}
+
+.cn-code-editor-proposal-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-code-editor-ask {
+  @apply bg-surface-5 font-sans shadow-surface-5;
+}
+
+/* Problems, under the code: rows of a list on the editor's own surface. */
+.cn-code-editor-problems {
+  @apply max-h-40 border-t border-border/60 p-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-code-editor-problems-empty {
+  @apply px-(--density-8) py-(--density-4) text-muted-foreground;
+}
+
+.cn-code-editor-problem {
+  @apply gap-(--density-8) rounded-(--radius-nested) px-(--density-8) py-(--density-4) hover:bg-foreground/4 focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-code-editor-problem-detail {
+  @apply text-muted-foreground;
+}
+
+/* An icon as tall as the line it starts. */
+.cn-code-editor-severity {
+  @apply h-lh w-(--density-icon-14);
+}
+
+.cn-code-editor-severity-error {
+  @apply text-destructive-mark;
+}
+
+.cn-code-editor-severity-warning {
+  @apply text-warning-mark;
+}
+
+.cn-code-editor-severity-info,
+.cn-code-editor-severity-hint {
+  @apply text-info-mark;
+}
+
+.cn-code-editor-problem-count {
+  @apply -mx-(--density-4) gap-(--density-8) rounded-(--radius-mark) px-(--density-4) hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-code-editor-problem-number {
+  @apply gap-(--density-4);
+}
+
+/* Along the scrollbar: changes on the first half, the rest on the second. */
+.cn-code-editor-overview {
+  @apply w-1.5 pointer-coarse:w-3 [&_[data-tone=destructive]]:fill-destructive-mark [&_[data-tone=info]]:fill-info-mark [&_[data-tone=match]]:fill-(--code-editor-match-active) [&_[data-tone=neutral]]:fill-foreground/30 [&_[data-tone=success]]:fill-success-mark [&_[data-tone=warning]]:fill-warning-mark;
+}
+
+/* Suggestions as you type: a dropdown's surface and rows. */
+.cn-code-editor-completions {
+  @apply rounded-(--radius-control) border-0 bg-surface-5 p-(--density-4) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 [&>ul]:max-h-60 [&>ul]:min-w-40 [&>ul]:font-mono [&>ul]:type-code;
+}
+
+/* What a pointer resting on the code opens: a problem, a type's documentation. */
+.cn-code-editor-popups {
+  @apply [&_.cm-tooltip-hover]:max-w-96 [&_.cm-tooltip-hover]:p-(--density-4) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:rounded-(--radius-control) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:border-0 [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:bg-surface-5 [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:font-sans [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:text-(length:--type-base-size) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:leading-(--type-base-leading) [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:text-foreground [&_:is(.cm-tooltip-hover,.cm-lsp-signature-tooltip,.cm-code-rename)]:shadow-surface-5;
+}
+
+.cn-code-editor-completion {
+  @apply rounded-(--radius-nested) px-(--density-8) py-(--density-4) leading-(--type-base-leading);
+}
+
+/* Over the code's corner, three surfaces up, as the Editor's bars. */
 .cn-code-editor-find {
-  @apply end-(--density-12) top-(--density-8) w-[min(20rem,calc(100%-2*var(--density-12)))] animate-in gap-0.5 rounded-(--radius-control) bg-surface-5 p-(--density-4) text-foreground shadow-surface-5 motion-popup fade-in-0;
+  @apply end-(--density-12) top-(--density-8) w-[min(28rem,calc(100%-2*var(--density-12)))] animate-in gap-(--density-4) rounded-(--radius-control) bg-surface-5 p-(--density-4) text-foreground shadow-surface-5 motion-popup fade-in-0;
+}
+
+.cn-code-editor-find-rows {
+  @apply gap-(--density-4);
+}
+
+.cn-code-editor-find-row {
+  @apply gap-(--density-4);
+}
+
+.cn-code-editor-find-chevron {
+  @apply transition-transform duration-feedback ease-feedback rtl:rotate-180;
+}
+
+/* The words and how to read them, in one well. */
+.cn-code-editor-find-field {
+  @apply h-(--density-36) rounded-(--radius-nested) bg-foreground/6 pe-(--density-4) control-sm focus-within:ring-1 focus-within:ring-ring has-aria-invalid:ring-1 has-aria-invalid:ring-destructive-mark;
 }
 
 .cn-code-editor-find-input {
-  @apply h-(--density-28) bg-transparent px-(--density-8) text-base text-foreground placeholder:text-muted-foreground md:text-(length:--type-base-size) md:leading-(--type-base-leading);
+  @apply h-full bg-transparent px-(--density-8) text-base text-foreground placeholder:text-muted-foreground md:text-(length:--type-base-size) md:leading-(--type-base-leading);
+}
+
+.cn-code-editor-find-option {
+  @apply h-(--density-28) min-w-(--density-28) rounded-(--radius-mark) px-0;
+}
+
+.cn-code-editor-find-toggle {
+  @apply px-0;
 }
 
 .cn-code-editor-find-count {
   @apply px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
+/* A phone has no such keys. */
+.cn-code-editor-ask-keys {
+  @apply pointer-coarse:hidden;
+}
+
+/* Room for what it will say, so the row doesn't move as you type. */
+.cn-code-editor-find-result {
+  @apply min-w-[11ch] text-end;
+}
+
+/* One is enough: a CodeEditorMinimap of the app's own takes the setting's place. */
 .cn-code-editor-minimap {
-  @apply w-20 cursor-pointer;
+  @apply w-20 cursor-pointer [[data-slot=code-editor-minimap]~&]:hidden;
 }
 
 .cn-code-editor-minimap-slider {
@@ -71,9 +233,28 @@
 }
 
 .cn-code-editor-status {
-  @apply gap-(--density-16) px-(--density-16) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply @container/code-status gap-(--density-16) px-(--density-16) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-code-editor-status-items {
+  @apply gap-(--density-16);
+}
+
+/* A button in the type of the words beside it and no taller, whose chevron
+     ends where the bar's padding starts. */
+.cn-code-editor-language {
+  @apply -my-(--density-4) -me-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
+}
+
+.cn-code-editor-language-menu {
+  @apply w-56;
 }
 
 .cn-code-editor-status-item {
   @apply whitespace-nowrap;
+}
+
+/* A phone has room for the place and the language. */
+.cn-code-editor-status-detail {
+  @apply @max-sm/code-status:hidden;
 }

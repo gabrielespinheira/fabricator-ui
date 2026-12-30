@@ -1,12 +1,17 @@
-import { PACKAGE_CODE_FONTS, PACKAGE_FONTS } from "@fabricator-ui/setup"
+import {
+  CODE_FONT_FAMILY as SETUP_CODE_FONT_FAMILY,
+  PACKAGE_FONTS,
+} from "@fabricator-ui/setup"
 import { describe, expect, it } from "vitest"
 
 import {
-  CODE_FONTSOURCE,
+  CODE_FONT_FAMILY,
+  getCodeFontFaces,
   getFontsourceUrl,
+  TYPEFACE_CSS,
   TYPEFACE_FONTSOURCE,
 } from "@/registry/fabricator/package-fonts"
-import { TYPEFACE_FIT, TYPEFACES } from "@/registry/fabricator/typeface"
+import { TYPEFACES } from "@/registry/fabricator/typeface"
 
 describe("package fonts", () => {
   it("gives the CLI the same Fontsource package for every typeface", () => {
@@ -14,12 +19,19 @@ describe("package fonts", () => {
     expect(Object.keys(PACKAGE_FONTS).sort()).toEqual([...TYPEFACES].sort())
   })
 
-  it("gives the CLI the code face each typeface is drawn with", () => {
-    for (const typeface of TYPEFACES) {
-      expect(PACKAGE_CODE_FONTS[typeface]).toEqual(
-        CODE_FONTSOURCE[TYPEFACE_FIT[typeface].code]
-      )
-    }
+  it("gives the CLI the code font's family", () => {
+    expect(SETUP_CODE_FONT_FAMILY).toBe(CODE_FONT_FAMILY)
+  })
+
+  // The switch would sit over a project's own `--font-mono`.
+  it("leaves code out of the typeface switch", () => {
+    expect(JSON.stringify(TYPEFACE_CSS)).not.toContain("--font-mono")
+  })
+
+  it("loads both slants of the code font from beside the stylesheet", () => {
+    const css = getCodeFontFaces("./fonts")
+    expect(css.match(/@font-face/g)).toHaveLength(2)
+    expect(css).toContain('url("./fonts/GeistMonoCode-Italic.woff2")')
   })
 
   it("pins the jsDelivr URL to the same version", () => {

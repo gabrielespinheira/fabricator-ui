@@ -27,7 +27,6 @@ import {
   type ReactFlowProps,
   type ReactFlowStoreApi,
   useConnection,
-  useOptionsStore,
   useReactFlow,
   useReactFlowStoreApi,
   useViewportStore,

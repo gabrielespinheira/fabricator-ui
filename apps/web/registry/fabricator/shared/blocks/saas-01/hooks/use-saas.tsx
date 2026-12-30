@@ -14,7 +14,6 @@ import {
   saasReducer,
   type SaasState,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
-import { toast } from "@/registry/bases/__base__/ui/toast"
 
 type Answers = Partial<Record<SaasQuery, "ready" | "failed">>
 
@@ -97,17 +96,4 @@ export function useIsAppLoading() {
   const { state, answers } = useSaas()
   const queries = state.app === "home" ? HOME_QUERIES : [state.app]
   return queries.some((query) => answers[query] === undefined)
-}
-
-/** Reports a change in a toast, with a way back when there is one. */
-export function notifySaas(
-  title: string,
-  action?: { label: string; onClick: () => void }
-) {
-  toast.add({
-    title,
-    actionProps: action
-      ? { children: action.label, onClick: action.onClick }
-      : undefined,
-  })
 }

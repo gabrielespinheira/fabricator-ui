@@ -126,7 +126,7 @@ function mixPartial(
     x1 = input
     y2 = y1
     y1 = output
-    out[start + i] +=
+    out[start + i]! +=
       output * getEnvelope(time, attack, length, partial.gain, decay)
   }
 }
@@ -140,7 +140,7 @@ export function renderSound(partials: SoundPartial[], options: RenderOptions) {
   const samples = new Float32Array(Math.ceil((end / 1000) * options.sampleRate))
   for (const partial of partials) mixPartial(samples, partial, options)
   for (let i = 0; i < samples.length; i++) {
-    samples[i] = Math.max(-1, Math.min(1, samples[i] * SOUND_MASTER_LEVEL))
+    samples[i] = Math.max(-1, Math.min(1, samples[i]! * SOUND_MASTER_LEVEL))
   }
   return samples
 }

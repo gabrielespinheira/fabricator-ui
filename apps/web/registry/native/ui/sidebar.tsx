@@ -161,6 +161,9 @@ type SidebarContextProps = {
   isResizing: boolean
 }
 
+/** The variables an App Shell sets for what sits on its frame. */
+type SidebarFrame = Record<string, string | number>
+
 type SidebarInternalContextProps = {
   registerSide: (side: SidebarSide) => void
   registerCollapsible: (collapsible: SidebarCollapsible) => void
@@ -181,6 +184,10 @@ type SidebarInternalContextProps = {
   isAside: boolean
   setIsAside: React.Dispatch<React.SetStateAction<boolean>>
   settleReveal: (toOpen: boolean) => void
+  /** The App Shell frame around the provider, or null with no shell. */
+  frame: SidebarFrame | null
+  /** The provider is the shell's own, so the frame is right under its sidebar. */
+  isOnFrame: boolean
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -188,13 +195,10 @@ const SidebarInternalContext =
   React.createContext<SidebarInternalContextProps | null>(null)
 
 /**
- * Variables the sidebar's own surface reads instead of the theme's. App Shell puts
- * it on its frame this way. A sheet leaves the React tree, so it carries them over.
+ * An App Shell's frame colours, read in place of the theme's by what sits on it. A
+ * sheet leaves the React tree, so it carries them over and paints the frame itself.
  */
-const SidebarFrameContext = React.createContext<Record<
-  string,
-  string | number
-> | null>(null)
+const SidebarFrameContext = React.createContext<SidebarFrame | null>(null)
 
 /** A mounted sub sidebar and what it holds, for the sidebar to draw. */
 type SubSidebarScene = SubSidebarEntry & { content: React.ReactNode }
@@ -517,6 +521,11 @@ function SidebarProvider({
     parseSidebarWidth(widthMobile, DEFAULT_WIDTH_MOBILE),
     revealWidth
   )
+  // A shell's frame is under its own sidebar only. A provider inside the page
+  // finds the same frame claimed by the one above it: its sidebar is on a card.
+  const frame = React.use(SidebarFrameContext)
+  const outer = React.use(SidebarInternalContext)
+  const isOnFrame = frame !== null && outer?.frame !== frame
   const internalValue = React.useMemo<SidebarInternalContextProps>(
     () => ({
       registerSide: setSide,
@@ -534,12 +543,16 @@ function SidebarProvider({
       isAside: isReveal && (openMobile || isAside),
       setIsAside,
       settleReveal,
+      frame,
+      isOnFrame,
     }),
     [
       collapsible,
       forcedVariant,
+      frame,
       gapWidth,
       isAside,
+      isOnFrame,
       isReveal,
       openMobile,
       progress,
@@ -644,7 +657,10 @@ function SidebarProvider({
   )
 }
 
-/** The surface every form of the sidebar draws its parts on. */
+/**
+ * The surface every form of the sidebar draws its parts on. For an App Shell's own
+ * sidebar that surface is the shell's frame, which this lets through.
+ */
 function SidebarInner({
   className,
   children,
@@ -652,6 +668,7 @@ function SidebarInner({
 }: React.ComponentProps<typeof View>) {
   const frame = React.use(SidebarFrameContext)
   const { isMobile } = useSidebar()
+  const { isOnFrame } = useSidebarInternal()
   const fingerRow = parseNumber(useCSSVariable("--density-32"), 32)
   // The phone sidebar uses the avatar step for rows and their aligned actions.
   const variables = React.useMemo(
@@ -663,6 +680,7 @@ function SidebarInner({
       <View
         data-slot="sidebar-inner"
         data-sidebar="sidebar"
+        data-on-frame={isOnFrame}
         className={cn("cn-sidebar-inner flex-1 flex-col", className)}
         {...props}
       >
@@ -806,7 +824,9 @@ function SidebarReveal({
       revealWidth,
       side
     )
-    return { opacity, transform: [{ translateX }] }
+    // Out of sight behind a closed page, and not `display: none`: that takes it
+    // out of the native tree, and the gestures in it never find their views.
+    return { opacity: isAside ? opacity : 0, transform: [{ translateX }] }
   })
   return (
     <>

@@ -12,6 +12,7 @@ import {
   getAgentActivity,
   getAgentName,
   getAgentTask,
+  getChainAnswerOutput,
   getChainChanges,
   getChainDiffLines,
   getChainFailure,
@@ -25,6 +26,7 @@ import {
   getLineSources,
   getOnlyReasoning,
   getOnlyTool,
+  getToolEntry,
   getToolStepPhrase,
   getToolStepResult,
   getToolStepTitle,
@@ -1007,7 +1009,104 @@ describe("getChainLines", () => {
         tool("run", "terminal", { input: { command: "bun test" } }),
         tool("c", "read", { input: { path: "src/c.ts" } }),
       ])
-    ).toEqual(["Explored 2 files, 1 search", "run", "Read c.ts"])
+    ).toEqual(["Explored 2 files, 1 search", "Ran bun test", "Read c.ts"])
+  })
+
+  it("merges a run of commands, and of calls to one tool", () => {
+    const command = (id: string, patch = {}) =>
+      tool(id, "terminal", { input: { command: `echo ${id}` }, ...patch })
+    const call = (id: string, name: string) => tool(id, "mcp", { name })
+    expect(
+      titles([
+        command("a"),
+        command("b"),
+        command("c"),
+        call("d", "mcp__linear__get_issue"),
+        call("e", "mcp__linear__get_issue"),
+        call("f", "mcp__linear__list_issues"),
+      ])
+    ).toEqual([
+      "Ran 3 commands",
+      "Called get_issue ×2",
+      getToolStepTitle(call("f", "mcp__linear__list_issues") as ChainToolStep),
+    ])
+    // What failed, or says its own words, stays apart.
+    expect(
+      titles([
+        command("a"),
+        command("b", { status: "error", exitCode: 1 }),
+        command("c", { result: "6 passed" }),
+        command("d", { background: true }),
+        command("e", { phrase: "Checked the types" }),
+      ])
+    ).toEqual(["Ran echo a", "b", "c", "d", "e"])
+  })
+
+  it("grows a run of six commands by one line at most", () => {
+    const steps: ChainStep[] = []
+    for (let index = 0; index < 6; index += 1) {
+      const input = { command: `echo ${index}` }
+      const live = tool(`${index}`, "terminal", { input, status: "running" })
+      expect(lines([...steps, live]).length).toBeLessThanOrEqual(2)
+      steps.push(tool(`${index}`, "terminal", { input }))
+      expect(lines(steps).map((line) => line.id)).toEqual(["commands-0"])
+    }
+  })
+
+  it("says what a command exited with", () => {
+    const step = (patch: Partial<ChainToolStep>) =>
+      getToolStepResult(tool("a", "terminal", patch))
+    expect(step({ status: "error", exitCode: 1 })).toBe("exit 1")
+    expect(step({ exitCode: 2 })).toBe("exit 2")
+    expect(step({ exitCode: 0 })).toBeUndefined()
+    expect(step({ status: "error", exitCode: 1, result: "2 failed" })).toBe(
+      "2 failed"
+    )
+  })
+
+  it("draws a run that failed before its first step", () => {
+    expect(isChainEmpty({ ...run([]), status: "error" })).toBe(false)
+    expect(isChainEmpty({ ...run([]), status: "success" })).toBe(true)
+  })
+
+  it("asks several questions and reads their answers", () => {
+    const step = tool("q", "custom", {
+      questions: [
+        {
+          prompt: "Which database?",
+          options: [{ id: "pg", label: "Postgres" }],
+        },
+        { prompt: "Which regions?", multiple: true },
+      ],
+    }) as ChainToolStep
+    const output = getChainAnswerOutput(step, [
+      { optionIds: ["pg"] },
+      { optionIds: ["eu", "us"], text: " and Asia " },
+    ])
+    expect(output.answers).toEqual([
+      { question: "Which database?", selected: ["Postgres"] },
+      { question: "Which regions?", selected: ["eu", "us"], text: "and Asia" },
+    ])
+    expect(getToolStepTitle(step)).toContain("Asked 2 questions")
+    expect(getToolStepTitle({ ...step, output })).toStartWith(
+      "Asked 2 questions: Postgres"
+    )
+  })
+
+  it("names what became of a plan, not the tool that sent it", () => {
+    const plan = (state: Partial<ChainToolStep>) =>
+      getToolStepTitle({
+        ...(tool("p", "custom", {
+          name: "ExitPlanMode",
+          ...state,
+        }) as ChainToolStep),
+        request: { plan: "1. Read" },
+      })
+    expect(plan({ approval: "requested" })).toBe(
+      "Wants to go ahead with a plan"
+    )
+    expect(plan({ approval: "approved" })).toBe("Approved the plan")
+    expect(plan({ approval: "denied" })).toBe("You turned down the plan")
   })
 
   it("counts a web search and its sources once", () => {
@@ -1222,7 +1321,7 @@ describe("a turn as it streams", () => {
       expect(rows, label).toBeGreaterThanOrEqual(before.rows)
       before = { ids: settled, rows }
     }
-    expect(before.ids).toEqual(["explore-a", "n", "edit-e", "t"])
+    expect(before.ids).toEqual(["explore-a", "n", "edit-e", "commands-t"])
   })
 })
 
@@ -1445,5 +1544,18 @@ describe("getChainDiffLines", () => {
       { kind: "added", content: "y" },
     ])
     expect(getChainDiffLines({ path: "a" })).toBeUndefined()
+  })
+})
+
+describe("getToolEntry", () => {
+  it("prefers the name, then the server, then the kind", () => {
+    const tools = { mcp__linear__get: 1, "mcp__linear__*": 2, mcp: 3 }
+    const pick = (name: string) => getToolEntry(tools, { name, kind: "mcp" })
+    expect(pick("mcp__linear__get")).toBe(1)
+    expect(pick("mcp__linear__list")).toBe(2)
+    expect(pick("mcp__sentry__list")).toBe(3)
+    expect(getToolEntry(tools, { name: "toString", kind: "read" })).toBe(
+      undefined
+    )
   })
 })

@@ -33,6 +33,7 @@
       "@/lib/icon-explorer": ["../../apps/web/lib/icon-explorer.ts"],
       "@/lib/release-badges": ["../../apps/web/lib/release-badges.ts"],
       "@/lib/block-gallery": ["../../apps/web/lib/block-gallery.ts"],
+      "@/lib/preview-theme": ["../../apps/web/lib/preview-theme.ts"],
       "@/lib/shuffle-theme": ["../../apps/web/lib/shuffle-theme.ts"],
       "@fabricator-ui/icons/catalog": [
         "../../packages/icons/dist/esm/catalog.d.ts"

@@ -35,6 +35,7 @@ import {
 } from "@/registry/fabricator/shared/lib/spinner-model"
 import { strongInputEdgeCss } from "@/registry/fabricator/surface-tint"
 import {
+  CODE_WEIGHT,
   LEGACY_TYPE_ROLES,
   TYPE_STYLES,
 } from "@/registry/fabricator/type-scale"
@@ -236,14 +237,17 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     // `font-mono`: Syntax Highlight, Code Editor, File Diff and any other
     // block look the same because they share this one rule. It takes nothing
     // from the text around it, and its line is a whole number of pixels, so
-    // Code Editor's two layers stay on each other.
+    // Code Editor's two layers stay on each other. It drops the size fit, on
+    // the code elements inside it too: React Native has none, so 15px here
+    // is 15pt there.
     "@utility type-code": {
       "font-size": "var(--type-code-size)",
-      "font-size-adjust": CAP_HEIGHT_FIT,
-      "font-weight": "400",
+      "font-size-adjust": "none",
+      "font-weight": String(CODE_WEIGHT),
       "letter-spacing": "0em",
       "line-height": "round(calc(var(--type-code-leading) * 1em), 1px)",
       "tab-size": "2",
+      "& :where(code, kbd, samp, pre)": { "font-size-adjust": "none" },
     },
     // The same fit for code outside a code element, beside `font-mono`.
     "@utility code-fit": { "font-size-adjust": CAP_HEIGHT_FIT },

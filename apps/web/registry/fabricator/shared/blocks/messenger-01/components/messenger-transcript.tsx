@@ -17,6 +17,7 @@ import {
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
+import { AttachmentPreview } from "@/registry/bases/__base__/ui/attachment"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   Empty,
@@ -206,7 +207,10 @@ export function MessengerTranscript(props: TranscriptProps) {
         <MessageScrollerViewport
           aria-label={`Messages with ${props.conversation.title}`}
         >
-          <TranscriptRows {...props} />
+          {/* A photo opens full screen, with the conversation's others. */}
+          <AttachmentPreview>
+            <TranscriptRows {...props} />
+          </AttachmentPreview>
         </MessageScrollerViewport>
         <MessageScrollerButton />
       </MessageScroller>

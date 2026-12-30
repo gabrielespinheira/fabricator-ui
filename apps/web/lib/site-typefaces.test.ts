@@ -12,7 +12,7 @@ const css = postcss.parse(
 )
 
 describe("the site's typeface rules", () => {
-  it("give each face the registry's fit and code face", () => {
+  it("give each face the registry's fit, and leave code its own font", () => {
     for (const typeface of TYPEFACES) {
       // Inter is the page's own face, with no rule.
       if (typeface === "inter") continue

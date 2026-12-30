@@ -20,7 +20,6 @@ import {
 } from "@/registry/bases/__base__/lib/canvas-kit-model"
 import {
   type CanvasPosition,
-  type CanvasRect,
   getPortKey,
 } from "@/registry/bases/__base__/lib/canvas-model"
 import {
