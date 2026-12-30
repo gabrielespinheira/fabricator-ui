@@ -61,6 +61,7 @@ const SHARED_LIB = new Set([
   "@/lib/icon-explorer",
   "@/lib/release-badges",
   "@/lib/block-gallery",
+  "@/lib/preview-theme",
   "@/lib/shuffle-theme",
 ])
 
@@ -133,6 +134,20 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     return {
       type: "sourceFile",
       filePath: path.join(repo, iconSources[moduleName]),
+    }
+  }
+  // The handwriting of a hand-drawn Canvas, before the theme package is built.
+  const themeFonts = "@fabricator-ui/theme/fonts/"
+  if (moduleName.startsWith(themeFonts)) {
+    return {
+      type: "assetFiles",
+      filePaths: [
+        path.join(
+          registry,
+          "assets/fonts/hand",
+          moduleName.slice(themeFonts.length)
+        ),
+      ],
     }
   }
   if (SHARED_LIB.has(moduleName)) {

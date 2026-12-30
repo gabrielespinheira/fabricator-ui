@@ -376,7 +376,9 @@ function CanvasToolbar({
             }}
           >
             {run.items.map((item) => (
-              <React.Fragment key={item.tool.group ?? item.tool.id}>
+              <React.Fragment
+                key={item.group.length > 1 ? item.tool.group : item.tool.id}
+              >
                 <CanvasToolItem canvas={canvas} tool={item.tool} />
                 {item.group.length > 1 && item.tool.group && (
                   <CanvasToolGroup

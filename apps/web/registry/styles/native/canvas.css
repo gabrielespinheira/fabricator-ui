@@ -419,6 +419,18 @@
   @apply rounded-(--radius-mark) border border-primary-mark/40;
 }
 
+/* MARK: Canvas looks */
+
+/* A kit can draw the whole canvas another way, such as by hand. Its ink is the
+     page's own until a node or a line has a colour. */
+.cn-canvas-shape-ink {
+  @apply text-foreground;
+}
+
+.cn-canvas-edge-ink {
+  @apply text-foreground;
+}
+
 /* MARK: Canvas tools */
 
 /* A tool that stays after a use, when it wouldn't by itself, has a dot under
@@ -439,7 +451,7 @@
 
 /* What the tool in use can be set to, on a small bar of its own. */
 .cn-canvas-tool-options {
-  @apply corner-curve gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply corner-curve max-w-full flex-wrap justify-center gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
 }
 
 /* A finger's targets, a step larger than a toolbar's. */
@@ -476,6 +488,12 @@
 
 .cn-canvas-picker-title {
   @apply text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium;
+}
+
+/* A title can be as long as the name someone gave a step, so it ends before
+     the sheet's close button. */
+.cn-canvas-sheet-title {
+  @apply pe-(--density-40);
 }
 
 /* A row says why it can't be picked, so it stays as easy to read as one that

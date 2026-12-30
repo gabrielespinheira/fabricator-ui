@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest"
 
 import { createCanvasController } from "./canvas-controller"
+import { drawText } from "./canvas-diagram-svg"
 import {
   type CanvasExportPlatform,
   type CanvasPictureFile,
@@ -16,6 +17,8 @@ import {
 } from "./canvas-export-model"
 import { defineCanvasKit } from "./canvas-kit-model"
 import { type CanvasNode } from "./canvas-model"
+import { sketchLook } from "./canvas-sketch-look"
+import { HAND_FONT } from "./canvas-svg"
 
 const shape = (type: string) => ({
   type,
@@ -363,6 +366,57 @@ describe("SVG", () => {
     expect(part.content).toContain("Card")
     expect(part.content).not.toContain("goes to")
   })
+})
+
+test("a look's lines and handwriting are in the file, as on the canvas", async () => {
+  const node: CanvasNode = {
+    id: "a",
+    type: "rectangle",
+    position: { x: 0, y: 0 },
+    width: 120,
+    height: 60,
+    data: { text: "Phone", fill: "hatch" },
+  }
+  const { line, hatch } = sketchLook.drawShape(
+    shape("rectangle").outline({ width: 120, height: 60 }),
+    node
+  )
+  const plain = await write({ nodes: [node], edges: [] }, "svg")
+  const byHand = await write({ nodes: [node], edges: [] }, "svg", {
+    kits: [...KITS, defineCanvasKit({ name: "look", look: sketchLook })],
+  })
+  expect(hatch).not.toBe("")
+  expect(byHand.content).toContain(line)
+  expect(byHand.content).toContain(hatch)
+  expect(byHand.content).toContain(HAND_FONT)
+  expect(plain.content).not.toContain(HAND_FONT)
+})
+
+test("words on one line on the canvas stay on one, and a box's words break", async () => {
+  const words = "Wonderful Monday mornings"
+  const kits = [
+    defineCanvasKit({
+      name: "words",
+      nodes: [{ ...SHAPES.nodes![2]!, toSvg: drawText }],
+    }),
+  ]
+  const draw = async (height: number) => {
+    const node: CanvasNode = {
+      id: "a",
+      type: "text",
+      position: { x: 0, y: 0 },
+      // Less than the words are guessed to need.
+      width: 150,
+      height,
+      data: { text: words },
+    }
+    const { content } = await write({ nodes: [node], edges: [] }, "svg", {
+      kits,
+    })
+    return content.match(/<tspan/g)?.length
+  }
+  expect(await draw(30)).toBe(1)
+  expect(await draw(52)).toBe(2)
 })
 
 test("our own file comes back the same", async () => {

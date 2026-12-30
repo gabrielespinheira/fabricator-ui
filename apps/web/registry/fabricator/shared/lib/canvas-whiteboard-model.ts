@@ -6,17 +6,22 @@
 import { type ReactNode } from "react"
 
 import { getNodeOutline } from "./canvas-anchors"
+import { type CanvasCommand, defineCanvasCommand } from "./canvas-command-model"
 import { type CanvasApi } from "./canvas-controller"
 import { connectLine, placeNode } from "./canvas-diagram-model"
 import { type CanvasSvgContext } from "./canvas-format"
 import {
+  type CanvasField,
   type CanvasKit,
   type CanvasKitRegistry,
   type CanvasNodeComponent,
+  type CanvasNodeDefinition,
+  createKindNode,
   defineCanvasKit,
   defineCanvasNode,
 } from "./canvas-kit-model"
 import { type CanvasColorName, type CanvasLabels } from "./canvas-labels"
+import { type CanvasLook, getLookLine } from "./canvas-look"
 import {
   type CanvasData,
   type CanvasNode,
@@ -27,6 +32,12 @@ import {
   indexNodes,
 } from "./canvas-model"
 import { getOutlineCrossing } from "./canvas-outline"
+import {
+  readSketchFill,
+  SKETCH_FILLS,
+  type SketchFill,
+  sketchLook,
+} from "./canvas-sketch-look"
 import {
   getStrokeBounds,
   getStrokeDistance,
@@ -53,9 +64,11 @@ type WhiteboardLabels = {
   thickness: string
   thicknesses: Record<PenWidth, string>
   line: string
-  lines: Record<(typeof ARROW_DASHES)[number], string>
+  lines: Record<ArrowDash, string>
   ends: string
   endings: Record<ArrowEnds, string>
+  fill: string
+  fills: Record<SketchFill, string>
   emptyTitle: string
   emptyDescription: string
 }
@@ -65,6 +78,7 @@ const ARROW_DASHES = ["solid", "dashed", "dotted"] as const
 const ARROW_ENDS = ["none", "end", "both"] as const
 
 type PenWidth = (typeof PEN_WIDTHS)[number]
+type ArrowDash = (typeof ARROW_DASHES)[number]
 type ArrowEnds = (typeof ARROW_ENDS)[number]
 
 const WHITEBOARD_LABELS: WhiteboardLabels = {
@@ -82,6 +96,8 @@ const WHITEBOARD_LABELS: WhiteboardLabels = {
   lines: { solid: "Solid", dashed: "Dashed", dotted: "Dotted" },
   ends: "Ends",
   endings: { none: "None", end: "Arrow", both: "Both" },
+  fill: "Fill",
+  fills: { none: "None", hatch: "Hatched", cross: "Crossed", solid: "Solid" },
   emptyTitle: "Start with anything",
   emptyDescription:
     "Take the pen and sketch, drop a note, or paste a picture or a link.",
@@ -186,7 +202,7 @@ type ArrowData = CanvasData & {
   from: [number, number]
   to: [number, number]
   ends?: ArrowEnds
-  line?: { width?: PenWidth; dash?: (typeof ARROW_DASHES)[number] }
+  line?: { width?: PenWidth; dash?: ArrowDash }
 }
 
 /** An arrow is drawn with a pen's weight, not a connector's. */
@@ -202,7 +218,12 @@ const ARROW_ROOM = 16
 function createArrowNode(
   id: string,
   from: CanvasPosition,
-  to: CanvasPosition
+  to: CanvasPosition,
+  {
+    color,
+    width = "medium",
+    dash = "solid",
+  }: { color?: string; width?: PenWidth; dash?: ArrowDash } = {}
 ): CanvasNode<ArrowData> {
   // An axis it hardly moves along still gets a box to hold its head.
   const getSpan = (a: number, b: number) => {
@@ -224,11 +245,12 @@ function createArrowNode(
     position: { x: across.start, y: down.start },
     width: across.size,
     height: down.size,
+    ...(color && color !== "none" ? { color } : {}),
     data: {
       from: [across.getShare(from.x), down.getShare(from.y)],
       to: [across.getShare(to.x), down.getShare(to.y)],
       ends: "end",
-      line: { width: "medium", dash: "solid" },
+      line: { width, dash },
     },
   }
 }
@@ -304,6 +326,20 @@ function getArrowDrawing(data: CanvasData, size: CanvasSize): ArrowDrawing {
         : line.dash === "dotted"
           ? `0.1 ${width * 2.6}`
           : undefined,
+  }
+}
+
+/** The same arrow in the canvas's look; its place and its ends stay. */
+function drawArrowBy(
+  look: CanvasLook | undefined,
+  drawing: ArrowDrawing,
+  id: string
+): ArrowDrawing {
+  const { path, heads, dashes } = drawing
+  return {
+    ...drawing,
+    path: getLookLine(look, path, id, dashes !== undefined),
+    heads: getLookLine(look, heads, `${id}-heads`),
   }
 }
 
@@ -400,10 +436,14 @@ function drawInk(
 
 function drawArrow(
   data: CanvasData,
-  { size, getColor }: CanvasSvgContext,
-  { color }: CanvasNode
+  { size, getColor, look: canvasLook }: CanvasSvgContext,
+  { id, color }: CanvasNode
 ) {
-  const { path, heads, width, dashes } = getArrowDrawing(data, size)
+  const { path, heads, width, dashes } = drawArrowBy(
+    canvasLook,
+    getArrowDrawing(data, size),
+    id
+  )
   const look = `fill="none" stroke="${getColor(color, color ? "line" : "text")}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"`
   return `<path d="${path}" ${look}${dashes ? ` stroke-dasharray="${dashes}"` : ""}/><path d="${heads}" ${look}/>`
 }
@@ -416,9 +456,16 @@ type WhiteboardKitPlatform = {
   /** The export kit: pictures, links, paste and files. */
   media: CanvasKit
   components: { ink: CanvasNodeComponent; arrow: CanvasNodeComponent }
-  icons: Record<"pen" | "marker" | "eraser" | "arrow", ReactNode>
+  icons: Record<"pen" | "marker" | "eraser" | "arrow", ReactNode> & {
+    fill?: ReactNode
+  }
   /** The colours and widths a pen offers while it's in use. */
   getPenOptions: (tool: "pen" | "marker") => ReactNode
+  /** The same for what a sketch draws with: colours, and what's named. */
+  getSketchOptions?: (
+    tool: string,
+    offers: { hasWidths?: boolean; hasFills?: boolean }
+  ) => ReactNode
 }
 
 type WhiteboardKitOptions = {
@@ -426,6 +473,12 @@ type WhiteboardKitOptions = {
   labels?: Partial<WhiteboardLabels>
   /** The kinds and tools to leave out. */
   exclude?: readonly string[]
+  /**
+   * `sketch` draws every shape, line and arrow as if by hand, each the same
+   * way every time, fills shapes with hatching and writes in a handwritten
+   * font. Shapes and arrows then offer their colour while they're drawn.
+   */
+  look?: "sketch"
 }
 
 const CANVAS_WORDS: Partial<CanvasLabels> = {
@@ -454,11 +507,165 @@ function readPenWidth(value: unknown): PenWidth {
   return PEN_WIDTHS.find((width) => width === value) ?? "medium"
 }
 
+function readDash(value: unknown): ArrowDash {
+  return ARROW_DASHES.find((dash) => dash === value) ?? "solid"
+}
+
+/** What a quick bar offers of the fills; the inspector and the menu have all. */
+const QUICK_FILLS = [
+  "none",
+  "hatch",
+  "solid",
+] as const satisfies readonly SketchFill[]
+
+function readColor({ color }: CanvasData) {
+  return typeof color === "string" && color !== "none" ? color : undefined
+}
+
+/** The diagram kit's shapes, with a fill and a pen's line to choose. */
+function createSketchShapes(
+  { nodes }: CanvasKit,
+  labels: WhiteboardLabels,
+  lineFields: readonly CanvasField[]
+): CanvasNodeDefinition[] {
+  return nodes.map((node) =>
+    node.outline && node.fields && typeof node.fields !== "function"
+      ? {
+          ...node,
+          fields: [
+            ...node.fields,
+            {
+              type: "segmented",
+              name: "fill",
+              label: labels.fill,
+              options: SKETCH_FILLS.map((value) => ({
+                value,
+                label: labels.fills[value],
+              })),
+            },
+            ...lineFields,
+          ],
+        }
+      : node
+  )
+}
+
+/**
+ * A shape's tool on a sketch: it draws in the colour, fill and line its
+ * settings say, and doesn't start its text, since the next shape may be right
+ * beside it.
+ */
+function createSketchTool(
+  tool: CanvasTool,
+  definition: CanvasNodeDefinition,
+  options: ReactNode
+): CanvasTool {
+  if (tool.gesture !== "rect") return tool
+  const { preview } = tool
+  return defineCanvasTool({
+    ...tool,
+    gesture: "rect",
+    settings: { color: "none", fill: "none", width: "medium", dash: "solid" },
+    options,
+    preview: (settings) => ({
+      ...(typeof preview === "function" ? preview(settings) : preview),
+      color: readColor(settings),
+    }),
+    commit: ({ rect, isDragged }, { api, settings }) => {
+      const color = readColor(settings)
+      const node = createKindNode(definition, api.createId(), {
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+      })
+      placeNode(
+        api,
+        {
+          ...node,
+          ...(color ? { color } : {}),
+          // One that wasn't dragged is as big as its words need.
+          ...(isDragged
+            ? {
+                width: Math.round(rect.width),
+                height: Math.round(rect.height),
+              }
+            : {}),
+          data: {
+            ...node.data,
+            fill: readSketchFill(settings.fill),
+            line: {
+              width: readPenWidth(settings.width),
+              dash: readDash(settings.dash),
+            },
+          },
+        },
+        false
+      )
+    },
+  })
+}
+
+/** Joins two shapes with a line that looks as the arrow tool is set to. */
+function connectSketch(
+  ends: { from: CanvasLineEnd; to: CanvasLineEnd },
+  { api, settings }: { api: CanvasApi; settings: CanvasData }
+) {
+  api.transact(() => {
+    const known = new Set(api.getEdges().map(({ id }) => id))
+    connectLine(ends, { api })
+    const edge = api.getEdges().find(({ id }) => !known.has(id))
+    if (!edge) return
+    api.updateEdge(edge.id, {
+      line: {
+        color: readColor(settings),
+        width: readPenWidth(settings.width),
+        dash: readDash(settings.dash),
+      },
+    })
+  })
+}
+
+function createFillCommand(
+  labels: WhiteboardLabels,
+  icon: ReactNode,
+  kinds: readonly string[]
+): CanvasCommand {
+  return defineCanvasCommand({
+    id: "sketch-fill",
+    label: labels.fill,
+    icon,
+    group: "arrange",
+    kinds,
+    surfaces: ["node-menu", "selection-bar"],
+    items: SKETCH_FILLS.map((fill) => ({
+      id: `sketch-fill-${fill}`,
+      label: labels.fills[fill],
+      isActive: ({ nodes }) =>
+        nodes.every(({ data }) => readSketchFill(data.fill) === fill),
+      run: ({ api, nodes }) =>
+        api.applyNodeChanges(
+          nodes.map(({ id, data }) => ({
+            id,
+            type: "update",
+            item: { data: { ...data, fill } },
+          }))
+        ),
+    })),
+  })
+}
+
 function createWhiteboardKit(
-  { diagram, media, components, icons, getPenOptions }: WhiteboardKitPlatform,
-  { labels: own, exclude = [] }: WhiteboardKitOptions = {}
+  {
+    diagram,
+    media,
+    components,
+    icons,
+    getPenOptions,
+    getSketchOptions,
+  }: WhiteboardKitPlatform,
+  { labels: own, exclude = [], look }: WhiteboardKitOptions = {}
 ): CanvasKit {
   const labels: WhiteboardLabels = { ...WHITEBOARD_LABELS, ...own }
+  const isSketch = look === "sketch"
   const isKept = (item: { type?: string; id?: string }) =>
     !exclude.includes(item.type ?? "") && !exclude.includes(item.id ?? "")
 
@@ -526,26 +733,76 @@ function createWhiteboardKit(
     shortcut: "l",
     gesture: "line",
     isLoose: true,
-    preview: { width: ARROW_WIDTHS.medium },
+    ...(isSketch
+      ? {
+          settings: { color: "none", width: "medium", dash: "solid" },
+          options: getSketchOptions?.("arrow", { hasWidths: true }),
+        }
+      : {}),
+    preview: (settings) => ({
+      color: readColor(settings),
+      width: ARROW_WIDTHS[readPenWidth(settings.width)],
+    }),
     commit: ({ from, to }, context) => {
-      const { api, state } = context
+      const { api, state, settings } = context
       // From one thing to another it's a line that follows them both.
-      if (from.nodeId && to.nodeId) connectLine({ from, to }, context)
-      else
+      if (from.nodeId && to.nodeId) {
+        if (!isSketch) connectLine({ from, to }, context)
+        else connectSketch({ from, to }, context)
+      } else
         placeNode(
           api,
           createArrowNode(
             api.createId(),
             getArrowStart({ from, to }, api, state.kit),
-            to.point
+            to.point,
+            {
+              color: readColor(settings),
+              width: readPenWidth(settings.width),
+              dash: readDash(settings.dash),
+            }
           ),
           false
         )
     },
   })
 
+  const width = {
+    type: "segmented",
+    name: "line.width",
+    label: labels.thickness,
+    options: PEN_WIDTHS.map((value) => ({
+      value,
+      label: labels.thicknesses[value],
+    })),
+  } as const
+  const dash = {
+    type: "segmented",
+    name: "line.dash",
+    label: labels.line,
+    options: ARROW_DASHES.map((value) => ({
+      value,
+      label: labels.lines[value],
+    })),
+  } as const
+
+  const kinds = isSketch
+    ? createSketchShapes(diagram, labels, [width, dash])
+    : diagram.nodes
+  const shapeKinds = kinds.filter(({ outline }) => outline !== undefined)
   const getTool = (id: string) =>
-    diagram.tools.filter((tool) => tool.id === id || tool.group === id)
+    diagram.tools
+      .filter((tool) => tool.id === id || tool.group === id)
+      .map((tool) => {
+        const shape = shapeKinds.find(({ type }) => type === tool.id)
+        return isSketch && shape
+          ? createSketchTool(
+              tool,
+              shape,
+              getSketchOptions?.(tool.id, { hasFills: true })
+            )
+          : tool
+      })
   const shapeGroup = diagram.tools.find(
     ({ gesture, group }) => Boolean(group) && gesture === "rect"
   )?.group
@@ -560,20 +817,10 @@ function createWhiteboardKit(
     ...getTool("frame"),
   ]
 
-  const width = {
-    type: "segmented",
-    name: "line.width",
-    label: labels.thickness,
-    options: PEN_WIDTHS.map((value) => ({
-      value,
-      label: labels.thicknesses[value],
-    })),
-  } as const
-
   return defineCanvasKit({
     name: "whiteboard",
     nodes: [
-      ...diagram.nodes,
+      ...kinds,
       ...media.nodes,
       defineCanvasNode<CanvasData>({
         type: "ink",
@@ -602,15 +849,7 @@ function createWhiteboardKit(
         toSvg: drawArrow,
         fields: [
           width,
-          {
-            type: "segmented",
-            name: "line.dash",
-            label: labels.line,
-            options: ARROW_DASHES.map((value) => ({
-              value,
-              label: labels.lines[value],
-            })),
-          },
+          dash,
           {
             type: "segmented",
             name: "ends",
@@ -625,7 +864,19 @@ function createWhiteboardKit(
     ].filter(isKept),
     edges: diagram.edges,
     tools: tools.filter(isKept),
-    commands: [...diagram.commands, ...media.commands].filter(isKept),
+    commands: [
+      ...diagram.commands,
+      ...(isSketch
+        ? [
+            createFillCommand(
+              labels,
+              icons.fill,
+              shapeKinds.map(({ type }) => type)
+            ),
+          ]
+        : []),
+      ...media.commands,
+    ].filter(isKept),
     layouts: diagram.layouts,
     formats: media.formats,
     onPaste: media.onPaste,
@@ -638,13 +889,16 @@ function createWhiteboardKit(
     },
     labels: CANVAS_WORDS,
     edgeDefaults: { type: "bezier", markers: { end: "arrow" } },
+    look: isSketch ? sketchLook : undefined,
   })
 }
 
 export {
+  ARROW_DASHES,
   createArrowNode,
   createInkNode,
   createWhiteboardKit,
+  drawArrowBy,
   getArrowDrawing,
   getArrowEnds,
   getErased,
@@ -652,9 +906,12 @@ export {
   MARKER_OPACITY,
   PEN_COLORS,
   PEN_WIDTHS,
+  QUICK_FILLS,
+  readDash,
   readInk,
   readPenWidth,
   WHITEBOARD_LABELS,
+  type ArrowDash,
   type ArrowData,
   type InkData,
   type PenWidth,

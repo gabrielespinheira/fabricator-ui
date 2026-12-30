@@ -10,8 +10,14 @@
   @apply text-foreground;
 }
 
+/* On a phone all ten fit one row, each still a finger tall. */
 .cn-canvas-pen-option {
-  @apply size-(--density-36) min-w-0 p-0;
+  @apply h-(--density-36) w-(--density-32) min-w-0 p-0;
+}
+
+/* A square filled the way it stands for, with an icon's pen. */
+.cn-canvas-fill-icon {
+  @apply text-foreground;
 }
 
 /* The dot is as heavy as the line it stands for. */

@@ -7,12 +7,18 @@
 import * as React from "react"
 
 import { type CanvasKit } from "@/registry/bases/__base__/lib/canvas-kit-model"
+import {
+  readSketchFill,
+  type SketchFill,
+} from "@/registry/bases/__base__/lib/canvas-sketch-look"
 import { getStrokeDrawing } from "@/registry/bases/__base__/lib/canvas-stroke"
 import {
   createWhiteboardKit as createKit,
+  drawArrowBy,
   getArrowDrawing,
   PEN_COLORS,
   PEN_WIDTHS,
+  QUICK_FILLS,
   readInk,
   readPenWidth,
   WHITEBOARD_LABELS,
@@ -74,8 +80,10 @@ function CanvasInkNode({ data }: CanvasNodeProps) {
 }
 
 /** An arrow that points at a place instead of joining two things. */
-function CanvasArrowNode({ data, width = 0, height = 0 }: CanvasNodeProps) {
-  const drawing = getArrowDrawing(data, { width, height })
+function CanvasArrowNode({ id, data, width = 0, height = 0 }: CanvasNodeProps) {
+  const { look } = useCanvas().kit
+  const plain = getArrowDrawing(data, { width, height })
+  const drawing = drawArrowBy(look, plain, id)
   return (
     <CanvasNode variant="shape" className="cn-canvas-ink">
       <svg
@@ -93,7 +101,7 @@ function CanvasArrowNode({ data, width = 0, height = 0 }: CanvasNodeProps) {
           strokeWidth={drawing.width}
           className="cn-canvas-ink-line"
         />
-        <path d={drawing.path} strokeWidth={16} className="cn-canvas-ink-hit" />
+        <path d={plain.path} strokeWidth={16} className="cn-canvas-ink-hit" />
       </svg>
     </CanvasNode>
   )
@@ -101,12 +109,36 @@ function CanvasArrowNode({ data, width = 0, height = 0 }: CanvasNodeProps) {
 
 // MARK: Pen options
 
+/** A square filled that way, drawn at an icon's size with an icon's pen. */
+function CanvasFillIcon({ fill }: { fill: SketchFill }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      data-fill={fill}
+      className="cn-canvas-fill-icon"
+    >
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      {(fill === "hatch" || fill === "cross") && (
+        <path d="M4.5 13 13 4.5M7.5 19.5l12-12M13.5 19.8l6.3-6.3" />
+      )}
+      {fill === "cross" && (
+        <path d="M11 4.5l8.5 8.5M4.5 7.5l12 12M4.2 13.5l6.3 6.3" />
+      )}
+    </svg>
+  )
+}
+
 function CanvasPenOptions({
   tool,
   labels,
+  hasWidths = false,
+  hasFills = false,
 }: {
-  tool: "pen" | "marker"
+  tool: string
   labels: WhiteboardLabels
+  hasWidths?: boolean
+  hasFills?: boolean
 }) {
   const { api, labels: words, toolSettings } = useCanvas()
   const settings = { ...api.getToolSettings(tool), ...toolSettings[tool] }
@@ -131,29 +163,52 @@ function CanvasPenOptions({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <ToggleGroup
-        size="sm"
-        aria-label={labels.thickness}
-        value={[readPenWidth(settings.width)]}
-        onValueChange={([width]: string[]) => {
-          if (width) api.setToolSettings(tool, { width })
-        }}
-      >
-        {PEN_WIDTHS.map((width) => (
-          <ToggleGroupItem
-            key={width}
-            value={width}
-            aria-label={labels.thicknesses[width]}
-            className="cn-canvas-pen-option"
-          >
-            <span
-              aria-hidden
-              data-width={width}
-              className="cn-canvas-pen-width"
-            />
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      {hasWidths && (
+        <ToggleGroup
+          size="sm"
+          aria-label={labels.thickness}
+          value={[readPenWidth(settings.width)]}
+          onValueChange={([width]: string[]) => {
+            if (width) api.setToolSettings(tool, { width })
+          }}
+        >
+          {PEN_WIDTHS.map((width) => (
+            <ToggleGroupItem
+              key={width}
+              value={width}
+              aria-label={labels.thicknesses[width]}
+              className="cn-canvas-pen-option"
+            >
+              <span
+                aria-hidden
+                data-width={width}
+                className="cn-canvas-pen-width"
+              />
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
+      {hasFills && (
+        <ToggleGroup
+          size="sm"
+          aria-label={labels.fill}
+          value={[readSketchFill(settings.fill)]}
+          onValueChange={([fill]: string[]) => {
+            if (fill) api.setToolSettings(tool, { fill })
+          }}
+        >
+          {QUICK_FILLS.map((fill) => (
+            <ToggleGroupItem
+              key={fill}
+              value={fill}
+              aria-label={labels.fills[fill]}
+              className="cn-canvas-pen-option"
+            >
+              <CanvasFillIcon fill={fill} />
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
     </>
   )
 }
@@ -222,12 +277,13 @@ type CanvasWhiteboardKitOptions = WhiteboardKitOptions &
   Omit<CanvasExportKitOptions, "labels">
 
 /**
- * A board of your own: with somewhere to keep pictures, other words, or
- * without the kinds you name. `createWhiteboardKit({ onUpload })`.
+ * A board of your own: with somewhere to keep pictures, other words, without
+ * the kinds you name, or drawn by hand. `createWhiteboardKit({ look: "sketch" })`.
  */
 function createWhiteboardKit({
   labels,
   exclude,
+  look,
   ...media
 }: CanvasWhiteboardKitOptions = {}): CanvasKit {
   const words = { ...WHITEBOARD_LABELS, ...labels }
@@ -236,10 +292,15 @@ function createWhiteboardKit({
       diagram: createDiagramKit({ exclude: NOT_ON_A_BOARD }),
       media: createExportKit(media),
       components: { ink: CanvasInkNode, arrow: CanvasArrowNode },
-      icons: ICONS,
-      getPenOptions: (tool) => <CanvasPenOptions tool={tool} labels={words} />,
+      icons: { ...ICONS, fill: <CanvasFillIcon fill="hatch" /> },
+      getPenOptions: (tool) => (
+        <CanvasPenOptions tool={tool} labels={words} hasWidths />
+      ),
+      getSketchOptions: (tool, offers) => (
+        <CanvasPenOptions tool={tool} labels={words} {...offers} />
+      ),
     },
-    { labels, exclude }
+    { labels, exclude, look }
   )
 }
 

@@ -42,3 +42,26 @@ hashes here: `code-font.test.ts` compares them.
 | GeistMonoCode-Medium.ttf       | 39,168 | 31ab9d428c804619bba8f44f0a22346f676c81d558e40bcfa39024e60794ff17 |
 | GeistMonoCode-MediumItalic.ttf | 40,300 | 0ddfbd1fcd711941dc3ef3ca72f0eb066e6f86424b07d7ba06742ebd3c67b68a |
 | GeistMonoCode.woff2            | 32,600 | 0867caa4cdea635eaca8732294538307251f1f3ad1004791996321d25e59c952 |
+
+## Shantell Sans Sketch
+
+`hand/` holds the handwriting of a hand-drawn Canvas
+(`createWhiteboardKit({ look: "sketch" })`), on the website and in the packages.
+`scripts/build-hand-font.py` builds it from Shantell Sans, by Shantell Martin and
+Arrow Type, at [Google Fonts snapshot
+8b4437f3c0cb803ab2d1a36c7fcebadee3b1a5d4](https://github.com/google/fonts/tree/8b4437f3c0cb803ab2d1a36c7fcebadee3b1a5d4/ofl/shantellsans):
+`ShantellSans[BNCE,INFM,SPAC,wght].ttf`, SHA-256
+`d98a7913853f78d71aa0b86daf66b5eddb5a3266c07bfd51ef70632b88c41084`. It isn't
+copied here, because it's 1.3 MB and only the build reads it. The build fixes the
+informal axis at its most handwritten, keeps Latin, and renames the family.
+Browsers load the variable file; React Native takes the static cuts. Keep
+`ShantellSans-OFL.txt` with every copy: SIL Open Font License 1.1, no reserved
+name.
+
+`hand-font.test.ts` compares these sizes and hashes with the files.
+
+| File                            | Bytes  | SHA-256                                                          |
+| ------------------------------- | ------ | ---------------------------------------------------------------- |
+| ShantellSansSketch-Regular.ttf  | 70,068 | 056c86ff405f04a04f709d14130215b78392751eadde44bc82a3fae3a7dab03d |
+| ShantellSansSketch-SemiBold.ttf | 70,132 | 26a0ae6aaba06cb120d3757a97f3f61aca2d42784c13956c498f5670da262ea6 |
+| ShantellSansSketch.woff2        | 60,060 | 1618866b955429e786a321b85e5da6010f01d331fd4762cd0ab7af3438dd47fc |

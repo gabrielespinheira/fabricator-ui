@@ -36,6 +36,7 @@ import {
   getNamedFields,
   isSizedByData,
 } from "@/registry/fabricator/shared/lib/canvas-kit-model"
+import { type CanvasLook } from "@/registry/fabricator/shared/lib/canvas-look"
 import {
   type CanvasData,
   type CanvasHandleKind,
@@ -43,6 +44,7 @@ import {
   type CanvasSize,
   getPortKey,
 } from "@/registry/fabricator/shared/lib/canvas-model"
+import { type CanvasShapeOutline } from "@/registry/fabricator/shared/lib/canvas-outline"
 import {
   CANVAS_SHADES,
   getShade,
@@ -53,6 +55,7 @@ import {
   useCanvasScheme,
   useClassColor,
 } from "@/registry/native/lib/canvas-color"
+import { useLookFont } from "@/registry/native/lib/canvas-look-font"
 import {
   measureIn,
   useCanvasGesture,
@@ -400,10 +403,12 @@ function CanvasNodeText({
   data,
   children,
   className,
+  style: own,
   ...props
 }: React.ComponentProps<typeof Text> & { data: CanvasData }) {
   const node = useCanvasNode()
   const { kit, getNode } = useCanvasContext("CanvasNodeText")
+  const fontFamily = useLookFont(kit.look)
   const definition = kit.nodes.get(getNode(node.id)?.type ?? "default")
   const editing = useNodeEditing(
     (current) => current.field === definition?.text || isNameEdit(current)
@@ -413,6 +418,8 @@ function CanvasNodeText({
     ({ name }) => name === text
   )
   const value = text === undefined ? undefined : data[text]
+  // Over the class's own family, which a heading's size sets.
+  const style = fontFamily ? [{ fontFamily }, own] : own
   if (editing)
     return (
       <CanvasNodeField
@@ -425,11 +432,16 @@ function CanvasNodeText({
               ? "free"
               : "some"
         }
-        {...getTextLook(props)}
+        {...getTextLook({ ...props, style })}
       />
     )
   return (
-    <Text data-slot="canvas-node-text" className={className} {...props}>
+    <Text
+      data-slot="canvas-node-text"
+      className={className}
+      style={style}
+      {...props}
+    >
       {children ?? (typeof value === "string" ? value : null)}
     </Text>
   )
@@ -977,6 +989,7 @@ function useCanvasPortsMoved(key: string) {
 }
 
 const canvasShapeVariants = cva("cn-canvas-shape")
+const canvasShapeInkVariants = cva("cn-canvas-shape-ink")
 const canvasShapeSelectedVariants = cva("cn-canvas-shape-selected")
 const canvasShapeAddedVariants = cva("cn-canvas-shape-added")
 const canvasShapeChangedVariants = cva("cn-canvas-shape-changed")
@@ -1019,8 +1032,78 @@ function useShapeInk(own: { fill?: string; stroke?: string }) {
 
 /** Room round a drawing for its line, which its bitmap would cut in half. */
 const INK_ROOM = 4
+/** A line drawn by hand strays past its corners, and may be a thick pen's. */
+const LOOK_ROOM = 12
+/** What fills a shape stands back, so words over it can be read. */
+const HATCH_OPACITY = 0.4
 
-/** The shape of a kind with an `outline`, drawn at the node's size. */
+/** A shape in the canvas's own look: its tint, the lines in it and its edge. */
+function CanvasLookedShape({
+  look,
+  outline,
+  data,
+  width,
+  height,
+  ...own
+}: {
+  look: CanvasLook
+  outline: CanvasShapeOutline
+  data: CanvasData
+  width: number
+  height: number
+  fill?: string
+  stroke?: string
+}) {
+  const node = useCanvasNode()
+  const mark = useCanvasNodeColor()
+  const scheme = useCanvasScheme()
+  const page = useClassColor(canvasShapeInkVariants(), "#171717")
+  const ink = useShapeInk(own)
+  const inked = look.drawShape(outline, { id: node.id, data })
+  const stroke = node.mark ? ink.stroke : (own.stroke ?? mark ?? page)
+  const tint =
+    own.fill ?? (mark ? getShade(mark, CANVAS_SHADES.paper[scheme]) : ink.fill)
+  const size = {
+    width: width + LOOK_ROOM * 2,
+    height: height + LOOK_ROOM * 2,
+  }
+  return (
+    <Svg
+      {...size}
+      viewBox={`${-LOOK_ROOM} ${-LOOK_ROOM} ${size.width} ${size.height}`}
+    >
+      {inked.isTinted && (
+        <Path data-slot="canvas-shape-path" d={outline.path} fill={tint} />
+      )}
+      {inked.hatch !== "" && (
+        <Path
+          data-slot="canvas-shape-hatch"
+          d={inked.hatch}
+          fill="none"
+          stroke={stroke}
+          strokeWidth={inked.hatchWidth}
+          strokeLinecap="round"
+          opacity={HATCH_OPACITY}
+        />
+      )}
+      <Path
+        data-slot="canvas-shape-line"
+        d={inked.line}
+        fill="none"
+        stroke={stroke}
+        strokeWidth={inked.lineWidth}
+        strokeDasharray={inked.dashes}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  )
+}
+
+/**
+ * The shape of a kind with an `outline`, drawn at the node's size and in the
+ * canvas's look when a kit brings one.
+ */
 function CanvasShape({
   definition,
   data,
@@ -1037,9 +1120,29 @@ function CanvasShape({
   /** The line while nothing else colours it, such as a selection. */
   stroke?: string
 }) {
+  const { look } = useCanvasContext("CanvasShape").kit
   const { stroke, fill, dashes } = useShapeInk(own)
   const drawn = getNodeOutline(definition, data, { width, height })
   if (!drawn) return null
+  if (look)
+    return (
+      <View
+        pointerEvents="none"
+        data-slot="canvas-shape"
+        data-outline={definition.type}
+        className="absolute"
+        style={{ left: -LOOK_ROOM, top: -LOOK_ROOM }}
+      >
+        <CanvasLookedShape
+          {...own}
+          look={look}
+          outline={drawn.outline}
+          data={data}
+          width={width}
+          height={height}
+        />
+      </View>
+    )
   const size = {
     width: width + INK_ROOM * 2,
     height: height + INK_ROOM * 2,

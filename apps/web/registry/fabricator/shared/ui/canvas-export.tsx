@@ -46,6 +46,7 @@ import {
   type CanvasSvgOptions,
   type CanvasSvgScheme,
   type CanvasSvgTheme,
+  HAND_STACK,
   SVG_THEMES,
   writeCanvasSvg,
 } from "@/registry/bases/__base__/lib/canvas-svg"
@@ -96,6 +97,7 @@ const FONT_TOKENS: Record<CanvasSvgFont, string> = {
   sans: "inherit",
   heading: "var(--font-heading, inherit)",
   mono: "var(--font-mono, ui-monospace, monospace)",
+  hand: `var(--font-hand, ${HAND_STACK})`,
 }
 
 function getContext2d(width = 1, height = 1) {
@@ -287,12 +289,15 @@ type DrawOptions = Pick<
   "scheme" | "isTransparent" | "padding" | "scale"
 >
 
-/** The drawing with its images inside it, and its fonts too for a picture. */
+/**
+ * The drawing with its images inside it. A picture has its fonts too, and any
+ * file has the look's handwriting, which no other computer would have.
+ */
 async function draw(
   source: CanvasFormatSource,
   frame: Element,
   { scheme, isTransparent, padding }: DrawOptions,
-  hasFonts: boolean
+  isPicture: boolean
 ) {
   // Words are measured with the page's fonts, so they have to be there.
   await document.fonts?.ready
@@ -318,12 +323,15 @@ async function draw(
         })
     })
   )
-  const css = hasFonts
-    ? await getFontCss(
-        [theme.fonts.sans, theme.fonts.heading, theme.fonts.mono],
-        first.content.replace(/<[^>]+>/g, "")
-      )
-    : ""
+  const { sans, heading, mono, hand } = theme.fonts
+  const families = [
+    ...(isPicture ? [sans, heading, mono] : []),
+    ...(source.kit.look?.font && hand ? [hand] : []),
+  ]
+  const css =
+    families.length > 0
+      ? await getFontCss(families, first.content.replace(/<[^>]+>/g, ""))
+      : ""
   if (images.size === 0 && !css) return { ...first, notes }
   return { ...writeCanvasSvg(source, { ...options, images, css }), notes }
 }

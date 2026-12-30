@@ -1,8 +1,15 @@
 import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 
-import { Canvas, type CanvasNodeRecord } from "@/registry/native/ui/canvas"
-import { whiteboardKit } from "@/registry/native/ui/canvas-whiteboard"
+import {
+  Canvas,
+  type CanvasEdgeRecord,
+  type CanvasNodeRecord,
+} from "@/registry/native/ui/canvas"
+import {
+  createWhiteboardKit,
+  whiteboardKit,
+} from "@/registry/native/ui/canvas-whiteboard"
 import { Toaster } from "@/registry/native/ui/toast"
 
 const kits = [whiteboardKit]
@@ -99,11 +106,102 @@ function Retro() {
   )
 }
 
+const sketchKits = [createWhiteboardKit({ look: "sketch" })]
+
+const sketchNodes: CanvasNodeRecord[] = [
+  {
+    id: "title",
+    type: "text",
+    position: { x: 0, y: -60 },
+    data: { text: "How a photo gets online", size: "lg" },
+  },
+  {
+    id: "phone",
+    type: "rectangle",
+    position: { x: 0, y: 0 },
+    width: 136,
+    height: 76,
+    color: "blue",
+    data: { text: "Phone", fill: "hatch" },
+  },
+  {
+    id: "queue",
+    type: "ellipse",
+    position: { x: 212, y: 0 },
+    width: 136,
+    height: 76,
+    data: { text: "Queue" },
+  },
+  {
+    id: "resize",
+    type: "diamond",
+    position: { x: 204, y: 140 },
+    width: 152,
+    height: 108,
+    color: "orange",
+    data: { text: "Resize", fill: "solid" },
+  },
+  {
+    id: "store",
+    type: "cylinder",
+    position: { x: 8, y: 148 },
+    width: 120,
+    height: 92,
+    color: "green",
+    data: { text: "Storage", fill: "cross" },
+  },
+  {
+    id: "note",
+    type: "note",
+    position: { x: 0, y: 296 },
+    width: 184,
+    height: 104,
+    color: "yellow",
+    data: { text: "What if the phone goes offline halfway?" },
+  },
+]
+
+const line = { type: "bezier", markers: { end: "arrow" } } as const
+
+const sketchEdges: CanvasEdgeRecord[] = [
+  {
+    ...line,
+    id: "phone-queue",
+    source: "phone",
+    target: "queue",
+    label: "upload",
+  },
+  { ...line, id: "queue-resize", source: "queue", target: "resize" },
+  {
+    ...line,
+    id: "resize-store",
+    source: "resize",
+    target: "store",
+    line: { dash: "dashed" },
+  },
+]
+
+function Sketch() {
+  return (
+    <Example title="Hand-drawn">
+      <Canvas
+        label="How a photo gets online"
+        kits={sketchKits}
+        defaultNodes={sketchNodes}
+        defaultEdges={sketchEdges}
+        selectionBar
+        className="h-[540px] w-full rounded-xl"
+      />
+    </Example>
+  )
+}
+
 export function CanvasWhiteboardExample() {
   return (
     <ExampleWrapper>
       <Toaster />
       <Retro />
+      <Sketch />
     </ExampleWrapper>
   )
 }

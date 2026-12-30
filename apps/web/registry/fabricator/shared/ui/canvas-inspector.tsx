@@ -462,7 +462,7 @@ function CanvasInspectorSheet({
         className="cn-canvas-inspector-sheet"
       >
         <SheetHeader>
-          <SheetTitle>{title}</SheetTitle>
+          <SheetTitle className="cn-canvas-sheet-title">{title}</SheetTitle>
         </SheetHeader>
         <div className="cn-canvas-inspector-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
           {children}

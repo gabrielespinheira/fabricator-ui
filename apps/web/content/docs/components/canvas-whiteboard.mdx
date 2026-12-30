@@ -44,6 +44,11 @@ npx fabcli@latest add canvas-whiteboard
   title="lib/canvas-whiteboard-model.ts"
 />
 
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-sketch-look.ts"
+  title="lib/canvas-sketch-look.ts"
+/>
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -84,7 +89,23 @@ Several people on one board is [Canvas Live](/docs/components/canvas-live), whic
 
 The pens have seven inks and three widths beside the toolbar. The choice is kept while the board is open, and one stroke is one undo step.
 
-A phone has the tools behind one button, without the pens and the eraser: drawing starts at tablet width. Strokes already on the board show at every size, and can be moved, recolored and deleted.
+A phone has the tools behind one button, pens included. While one is in use a finger draws, and two fingers pan and zoom.
+
+## Hand-drawn
+
+`look: "sketch"` draws the whole board as if by hand: rough outlines, hatched fills and handwriting, on the canvas and in every export.
+
+```tsx
+const kits = [createWhiteboardKit({ look: "sketch" })]
+```
+
+<ComponentPreview name="canvas-whiteboard-sketch" type="frame" fit={600} wide />
+
+A line's wobble comes from its id, so a shape looks the same each time it's drawn, on every screen and in the file you export. The data stays an ordinary board: take the option away and the same nodes draw with even lines.
+
+Shapes gain three fields: `fill` (`none`, `hatch`, `cross` or `solid`), `line.width` (`thin`, `medium` or `thick`) and `line.dash`. Their tools offer a color and a fill beside the toolbar, and what's selected has **Fill** in its bar and its menu. Drawing a shape doesn't start its text, so you can draw the next one: double-click it, or press Enter, to write.
+
+The handwriting is [Shantell Sans](https://github.com/arrowtype/shantell-sans), which covers Latin scripts and loads only where a board like this is drawn. An exported SVG has it inside, so the file looks the same on a computer without it. Set `--font-hand` to use another.
 
 ## Pictures
 
@@ -117,6 +138,14 @@ The [`whiteboard-01`](/blocks/whiteboard-01) block is a whole board: a retro wit
 npx fabcli@latest add whiteboard-01
 ```
 
+### Sketch
+
+The [`sketch-01`](/blocks/sketch-01) block is a hand-drawn canvas edge to edge: a panel for the color, fill and line, colleagues on it, and a link to share. It turns off the options beside the toolbar and sets the same style itself, with `api.setToolSettings`.
+
+```bash
+npx fabcli@latest add sketch-01
+```
+
 ## API Reference
 
 ### createWhiteboardKit
@@ -124,6 +153,7 @@ npx fabcli@latest add whiteboard-01
 | Option     | Type                        | Description                                                  |
 | ---------- | --------------------------- | ------------------------------------------------------------ |
 | `exclude`  | `string[]`                  | Kinds, tools and commands to leave out, by id, such as `ink` |
+| `look`     | `"sketch"`                  | Draws the board [as if by hand](#hand-drawn)                 |
 | `labels`   | `Partial<WhiteboardLabels>` | Every word it shows                                          |
 | `onUpload` | `(file, helpers) => …`      | Stores a picture and resolves with its address               |
 | `onExport` | `(file) => void`            | What to do with an exported file, in place of saving it      |
@@ -138,6 +168,8 @@ npx fabcli@latest add whiteboard-01
 | ------- | ----------------------------------- | ---------------------------------------- |
 | `ink`   | `{ points, box, width, isMarker? }` | The pen and the highlighter              |
 | `arrow` | `{ from, to, line?, ends? }`        | The arrow, when an end is on bare canvas |
+
+On a [hand-drawn](#hand-drawn) board a shape's `data` also takes `{ fill?, line?: { width?, dash? } }`.
 
 A stroke is stored as the few points that say the most, in the size it was drawn, so it can be resized and stays small in a saved file.
 

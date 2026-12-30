@@ -39,6 +39,15 @@
     format("woff2");
 }
 
+@font-face {
+  font-family: "Shantell Sans Sketch";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../../../apps/web/registry/fabricator/assets/fonts/hand/ShantellSansSketch.woff2")
+    format("woff2");
+}
+
 :root {
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-heading: var(--font-sans);

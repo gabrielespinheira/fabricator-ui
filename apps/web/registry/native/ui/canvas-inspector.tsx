@@ -416,7 +416,11 @@ function CanvasInspectorSheet({
   const { height: windowHeight } = useWindowDimensions()
   const height = Math.round(windowHeight * SHEET_SHARE)
   const isShown = isOpen && inspection !== null
-  if (isOpen && !inspection) onOpenChange(false)
+  // With nothing left to change it's closed, for the button that opens it too.
+  const isSpent = isOpen && inspection === null
+  React.useEffect(() => {
+    if (isSpent) onOpenChange(false)
+  }, [isSpent, onOpenChange])
 
   // The view treats the sheet as a panel, so what's being changed shows over it.
   const nodeId = inspection?.nodeIds[0]
@@ -449,7 +453,9 @@ function CanvasInspectorSheet({
         style={{ height }}
       >
         <SheetHeader>
-          <SheetTitle numberOfLines={1}>{title}</SheetTitle>
+          <SheetTitle numberOfLines={1} className="cn-canvas-sheet-title">
+            {title}
+          </SheetTitle>
         </SheetHeader>
         <SheetSurfaceScrollView className="min-h-0 flex-1">
           <View className="cn-canvas-inspector-body">{children}</View>

@@ -7,6 +7,7 @@ import { type ReactNode } from "react"
 import { type CanvasPoint, type CanvasSide } from "./canvas-geometry"
 import { type CanvasGraph } from "./canvas-history"
 import { type CanvasKitRegistry } from "./canvas-kit-model"
+import { type CanvasLook } from "./canvas-look"
 import {
   type CanvasHandleKind,
   type CanvasNode,
@@ -94,7 +95,8 @@ type CanvasSvgColor =
   | "warning"
   | "destructive"
 
-type CanvasSvgFont = "sans" | "heading" | "mono"
+/** `hand` is the handwriting of a canvas drawn by hand. */
+type CanvasSvgFont = "sans" | "heading" | "mono" | "hand"
 type CanvasSvgTextSize = "xs" | "sm" | "base" | "h4" | "h3" | "h1"
 
 type CanvasSvgWords = CanvasRect & {
@@ -117,6 +119,8 @@ type CanvasSvgContext = {
   name: string
   /** Whether it's drawn for a light page or a dark one. */
   scheme: "light" | "dark"
+  /** How the canvas draws its shapes and lines, when a kit says otherwise. */
+  look?: CanvasLook
   /** The theme's colours, as this drawing writes them. */
   colors: Record<CanvasSvgColor, string>
   /**

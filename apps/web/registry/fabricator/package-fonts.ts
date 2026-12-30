@@ -54,6 +54,20 @@ export function getCodeFontFaces(directory: string) {
     .join("\n")
 }
 
+/**
+ * The handwriting a hand-drawn Canvas is written in: Shantell Sans, all the way
+ * over on its handwritten axis (scripts/build-hand-font.py).
+ */
+export const HAND_FONT_FAMILY = "Shantell Sans Sketch"
+
+/** The variable file browsers load, in assets/fonts/hand. */
+export const HAND_FONT_WEB_FILE = "ShantellSansSketch.woff2"
+
+/** The `@font-face` rule that loads the handwriting, as `getCodeFontFaces`. */
+export function getHandFontFace(directory: string) {
+  return `@font-face{font-family:"${HAND_FONT_FAMILY}";font-style:normal;font-weight:400 700;font-display:swap;src:url("${directory}/${HAND_FONT_WEB_FILE}") format("woff2")}`
+}
+
 type FontsourceFont = { package: string; version: string; stylesheet: string }
 
 /**

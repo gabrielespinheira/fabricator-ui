@@ -26,14 +26,17 @@ const TEXT_STYLES: Record<
 
 /** Words with nothing round them. */
 const drawText: CanvasSvgDraw = (data, context, { color }) => {
-  const { size, unit, words, colors, getColor } = context
-  const style = TEXT_STYLES[readText(data.size)] ?? { size: "base" }
+  const { size, unit, words, colors, getColor, look, measure } = context
+  const own = TEXT_STYLES[readText(data.size)] ?? { size: "base" }
+  const style = { ...own, font: look?.font ?? own.font }
   const pad = unit(4)
+  // One line on the canvas is one here, however wide it's guessed to be.
+  const isLine = size.height - 2 * pad < 1.5 * measure("x", style).height
   return words(readText(data.text), {
     ...style,
     x: pad,
     y: pad,
-    width: size.width - 2 * pad,
+    width: isLine ? Infinity : size.width - 2 * pad,
     height: size.height - 2 * pad,
     color: color
       ? getColor(color, "text")
