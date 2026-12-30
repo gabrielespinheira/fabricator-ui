@@ -918,11 +918,12 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Video Player",
     description:
-      "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen.",
+      "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen, and a playing video can move to another place in the app.",
     registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
+      { path: "lib/video-playback.ts", type: "registry:lib" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
     ],
     meta: {
@@ -931,6 +932,28 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/video-player",
         examples:
           "https://fabricator.sharphaw.com/docs/components/video-player#examples",
+      },
+    },
+  },
+  {
+    name: "media-grid",
+    type: "registry:ui",
+    title: "Media Grid",
+    description:
+      "Up to four pictures or videos in one block, each opening full screen to swipe through them all. More than four are counted on the last one, and a picture on its own keeps its shape.",
+    registryDependencies: ["attachment", "locale", "spinner"],
+    files: [
+      { path: "ui/media-grid.tsx", type: "registry:ui" },
+      { path: "lib/media-grid-labels.ts", type: "registry:lib" },
+      { path: "lib/media-grid-model.ts", type: "registry:lib" },
+      { path: "lib/video-player-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/media-grid",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/media-grid#examples",
       },
     },
   },
@@ -1945,6 +1968,7 @@ export const fabricatorItems = [
       { path: "lib/canvas-space.ts", type: "registry:lib" },
       { path: "lib/canvas-arrange.ts", type: "registry:lib" },
       { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-look.ts", type: "registry:lib" },
       { path: "lib/canvas-outline.ts", type: "registry:lib" },
       { path: "lib/canvas-anchors.ts", type: "registry:lib" },
       { path: "lib/canvas-edge-model.ts", type: "registry:lib" },
@@ -2094,7 +2118,10 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Canvas Whiteboard",
     description:
-      "The whiteboard kit for the Canvas: a pen that follows pressure, a highlighter, an eraser and loose arrows, with notes, shapes, words, frames, pictures and links.",
+      "The whiteboard kit for the Canvas: a pen that follows pressure, a highlighter, an eraser and loose arrows, with notes, shapes, words, frames, pictures and links, drawn clean or as if by hand.",
+    // The handwriting of a hand-drawn board, which a page loads only for one.
+    dependencies: ["@fabricator-ui/theme"],
+    css: { '@import "@fabricator-ui/theme/hand-font.css"': {} },
     registryDependencies: [
       "canvas",
       "canvas-diagram",
@@ -2103,6 +2130,7 @@ export const fabricatorItems = [
     ],
     files: [
       { path: "ui/canvas-whiteboard.tsx", type: "registry:ui" },
+      { path: "lib/canvas-sketch-look.ts", type: "registry:lib" },
       { path: "lib/canvas-whiteboard-model.ts", type: "registry:lib" },
     ],
     categories: ["diagram"],
@@ -2934,6 +2962,36 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/color-picker",
         examples:
           "https://fabricator.sharphaw.com/docs/components/color-picker#examples",
+      },
+    },
+  },
+  {
+    name: "emoji-picker",
+    type: "registry:ui",
+    title: "Emoji Picker",
+    description:
+      "Every emoji by group, with search by name or meaning, the ones used lately, skin tones and the keyboard.",
+    dependencies: ["@tanstack/react-virtual@^3.15.4"],
+    registryDependencies: [
+      "button",
+      "input-group",
+      "keyboard",
+      "locale",
+      "skeleton",
+    ],
+    files: [
+      { path: "ui/emoji-picker.tsx", type: "registry:ui" },
+      { path: "lib/emoji-picker-labels.ts", type: "registry:lib" },
+      { path: "lib/emoji-model.ts", type: "registry:lib" },
+      { path: "lib/emoji-data.ts", type: "registry:lib" },
+    ],
+    categories: ["forms"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/emoji-picker",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/emoji-picker#examples",
       },
     },
   },

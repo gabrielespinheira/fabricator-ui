@@ -361,11 +361,17 @@ function useOptionalAppShell() {
 type AppShellScrollValue = {
   /** The id the content carries (its own, or the shell's). */
   contentTarget: string | null
-  setContentTarget: (id: string | null) => void
+  /** The main column's id, for a page without an `AppShellContent`. */
+  mainTarget: string | null
+  setMainTarget: (id: string | null) => void
   isScrolled: boolean
   setIsScrolled: (isScrolled: boolean) => void
   scrollRoot: HTMLDivElement | null
-  setScrollRoot: (element: HTMLDivElement | null) => void
+  /**
+   * Gives the shell a page's scroller. One that opens over another, as a
+   * video over the list it came from, has the shell until it leaves.
+   */
+  addScrollRoot: (element: HTMLDivElement) => () => void
   pageTitle: React.ReactNode | null
   setPageTitle: (title: React.ReactNode | null) => void
   /** How far the phone's bottom bar reaches up over the page. */
@@ -1218,13 +1224,30 @@ function AppShell({
 function createScrollStore() {
   const update = (change: Partial<AppShellScrollValue>): void =>
     store.set({ ...store.get(), ...change })
+  const roots = new Set<HTMLDivElement>()
+  const showLastRoot = () => {
+    const scrollRoot = [...roots].at(-1) ?? null
+    update({
+      scrollRoot,
+      contentTarget: scrollRoot?.id ?? null,
+      isScrolled: scrollRoot !== null && scrollRoot.scrollTop > 0,
+    })
+  }
   const store = createTrackedStore<AppShellScrollValue>({
     contentTarget: null,
-    setContentTarget: (contentTarget) => update({ contentTarget }),
+    mainTarget: null,
+    setMainTarget: (mainTarget) => update({ mainTarget }),
     isScrolled: false,
     setIsScrolled: (isScrolled) => update({ isScrolled }),
     scrollRoot: null,
-    setScrollRoot: (scrollRoot) => update({ scrollRoot }),
+    addScrollRoot: (element) => {
+      roots.add(element)
+      showLastRoot()
+      return () => {
+        roots.delete(element)
+        showLastRoot()
+      }
+    },
     pageTitle: null,
     setPageTitle: (pageTitle) => update({ pageTitle }),
     bottomClearance: 0,
@@ -1244,10 +1267,10 @@ function AppShellScrollProvider({ children }: { children: React.ReactNode }) {
 
 /** The first stop in the tab order: it jumps to the content. */
 function AppShellSkipLink({ fallbackId }: { fallbackId: string }) {
-  const { contentTarget } = useAppShellScroll()
+  const { contentTarget, mainTarget } = useAppShellScroll()
   return (
     <a
-      href={`#${contentTarget ?? fallbackId}`}
+      href={`#${contentTarget ?? mainTarget ?? fallbackId}`}
       data-slot="app-shell-skip-link"
       className="cn-app-shell-skip-link sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:z-50"
     >
@@ -1453,17 +1476,31 @@ function AppShellWindowToggle() {
 // MARK: Main column
 
 function AppShellMain({
+  id,
   className,
   style,
   ...props
 }: React.ComponentProps<typeof SidebarInset>) {
-  const { isMainCovered, expandedPanel, floating, hasPinnedTrigger } =
-    useAppShell()
+  const {
+    contentId,
+    isMainCovered,
+    expandedPanel,
+    floating,
+    hasPinnedTrigger,
+  } = useAppShell()
   // One that floats is as large as it gets over the column.
   const isAside = expandedPanel !== null && !floating[expandedPanel]
-  const { bottomClearance } = useAppShellScroll()
+  const { bottomClearance, setMainTarget } = useAppShellScroll()
+  // A canvas or an editor fills the column itself, so "Skip to content" leads
+  // here when no content registered.
+  const mainId = id ?? `${contentId}-main`
+  React.useLayoutEffect(() => {
+    setMainTarget(mainId)
+    return () => setMainTarget(null)
+  }, [mainId, setMainTarget])
   return (
     <SidebarInset
+      id={mainId}
       data-app-shell-main=""
       data-pinned-toggle={hasPinnedTrigger ? "" : undefined}
       // An expanded panel has the column's room. Its page stays mounted, with
@@ -1919,7 +1956,10 @@ function PrimaryActionPublisher({ action }: { action: AppShellAction }) {
   return null
 }
 
-/** The page's scroller: the only one in the main column. */
+/**
+ * The page's scroller: the only one in the main column, unless a page opens
+ * over another that stays mounted. Give the one on top its own `id`.
+ */
 function AppShellContent({
   id,
   size,
@@ -1936,22 +1976,17 @@ function AppShellContent({
   size?: AppShellContentSize
 }) {
   const { contentId } = useAppShell()
-  const {
-    isScrolled,
-    setIsScrolled,
-    setScrollRoot,
-    setContentTarget,
-    bottomClearance,
-  } = useAppShellScroll()
+  const { isScrolled, setIsScrolled, addScrollRoot, bottomClearance } =
+    useAppShellScroll()
   usePointerFocus()
   const targetId = id ?? contentId
+  const ref = React.useRef<HTMLDivElement>(null)
   React.useLayoutEffect(() => {
-    setContentTarget(targetId)
-    return () => setContentTarget(null)
-  }, [setContentTarget, targetId])
+    if (ref.current) return addScrollRoot(ref.current)
+  }, [addScrollRoot, targetId])
   return (
     <div
-      ref={setScrollRoot}
+      ref={ref}
       id={targetId}
       tabIndex={-1}
       data-slot="app-shell-content"

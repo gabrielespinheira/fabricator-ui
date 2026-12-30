@@ -65,6 +65,16 @@ const fontCode = localFont({
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 })
 
+// A hand-drawn Canvas (HAND_FONT_FAMILY). It loads only where one is.
+const fontHand = localFont({
+  src: "../registry/fabricator/assets/fonts/hand/ShantellSansSketch.woff2",
+  weight: "400 700",
+  variable: "--font-hand",
+  adjustFontFallback: false,
+  preload: false,
+  fallback: ["Comic Sans MS", "cursive"],
+})
+
 const fontNotoSansArabic = FontNotoSansArabic({
   subsets: ["latin"],
   variable: "--font-ar",
@@ -82,6 +92,7 @@ export const fontVariables = cn(
   fontGeist.variable,
   fontNotoSans.variable,
   fontCode.variable,
+  fontHand.variable,
   fontNotoSansArabic.variable,
   fontNotoSansHebrew.variable
 )

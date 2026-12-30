@@ -30,6 +30,13 @@ export type AgentSession = {
   opening?: { prompt: string; followUp: string }
 }
 
+/** Where a new session works, until its first message names it. */
+export const NEW_SESSION = {
+  title: "New session",
+  repository: "acme/web",
+  branch: "main",
+}
+
 /** A fixed now, so the sample's times read the same on every visit. */
 const SAMPLE_NOW = Date.UTC(2026, 11, 18, 14, 0, 0)
 const MINUTE = 60 * 1000

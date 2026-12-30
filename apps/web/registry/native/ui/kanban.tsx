@@ -44,6 +44,8 @@ import {
 } from "@/registry/native/lib/kanban-drag"
 import {
   KanbanFrameContext,
+  type KanbanSurface,
+  KanbanSurfaceContext,
   useKanbanFrame,
 } from "@/registry/native/lib/kanban-frame"
 import { Button } from "@/registry/native/ui/button"
@@ -86,6 +88,11 @@ type KanbanBoardProps<Item> = React.ComponentProps<typeof View> &
     board?: KanbanController<Item>
     /** The app's items in a card's menu. */
     getCardActions?: (item: Item) => readonly KanbanMenuItem[]
+    /**
+     * What the columns stand on. `wash` tints the page behind them; `solid`
+     * covers it, no taller than its cards, for a board over a picture.
+     */
+    surface?: KanbanSurface
   }
 
 type KanbanFrameProps = {
@@ -188,6 +195,7 @@ function Kanban<Item>({
   addLabel,
   hasHeaderAdd,
   paging,
+  surface,
   renderColumnHeader,
   renderEmptyColumn,
   onOpenCard,
@@ -218,6 +226,7 @@ function Kanban<Item>({
             addLabel={addLabel}
             hasHeaderAdd={hasHeaderAdd}
             paging={paging}
+            surface={surface}
             renderColumnHeader={renderColumnHeader}
             renderEmptyColumn={renderEmptyColumn}
             onOpenCard={onOpenCard}
@@ -247,6 +256,7 @@ function KanbanBoard<Item>({
   addLabel,
   hasHeaderAdd,
   paging,
+  surface = "wash",
   renderColumnHeader,
   renderEmptyColumn,
   onOpenCard,
@@ -318,142 +328,149 @@ function KanbanBoard<Item>({
   )
   const dragged = drag.activeId ? board.byId.get(drag.activeId) : undefined
   return (
-    <View
-      {...props}
-      onLayout={(event) => {
-        setRoom(event.nativeEvent.layout.width)
-        onLayout?.(event)
-      }}
-      data-slot="kanban-board"
-      data-fit={fit}
-      className={cn("cn-kanban-board relative", className)}
-    >
-      <ScrollView
-        ref={drag.scroller}
-        horizontal
-        scrollEnabled={!drag.activeId}
-        snapToInterval={isPhone ? columnWidth + COLUMN_GAP : undefined}
-        decelerationRate={isPhone ? "fast" : "normal"}
-        showsHorizontalScrollIndicator={false}
-        onScroll={(event) => {
-          drag.scrollOffset.current = event.nativeEvent.contentOffset.x
+    <KanbanSurfaceContext value={surface}>
+      <View
+        {...props}
+        onLayout={(event) => {
+          setRoom(event.nativeEvent.layout.width)
+          onLayout?.(event)
         }}
-        scrollEventThrottle={16}
-        // The board fills its parent only when asked: in a page that scrolls,
-        // growing makes it screens taller than its cards.
-        className={fit === "fill" ? undefined : "grow-0"}
-        contentContainerClassName={fit === "fill" ? "min-h-full" : undefined}
+        data-slot="kanban-board"
+        data-fit={fit}
+        className="cn-kanban-board relative"
       >
-        {children ?? (
-          <View data-fit={fit} className="cn-kanban-lanes flex-col">
-            {!visible.length && !hidden.length && (
-              <Text className="cn-kanban-column-message">
-                {labels.noColumns}
-              </Text>
-            )}
-            {laneGroups.map((lane) => {
-              const { groups, count } = lane
-              if (hasLanes && lane.id === null && count === 0) return null
-              const key = lane.id ?? ""
-              const isCollapsed =
-                hasLanes && !!board.view.collapsedLanes?.includes(key)
-              return (
-                <View
-                  key={key}
-                  data-slot="kanban-lane"
-                  data-fit={fit}
-                  className="cn-kanban-lane flex-col data-[fit=fill]:flex-1"
-                >
-                  {hasLanes && (
-                    <Pressable
-                      accessibilityRole="button"
-                      aria-expanded={!isCollapsed}
-                      className="cn-kanban-lane-title flex-row items-center self-start"
-                      onPress={() => {
-                        const collapsed = board.view.collapsedLanes ?? []
-                        board.setView({
-                          ...board.view,
-                          collapsedLanes: isCollapsed
-                            ? collapsed.filter((id) => id !== key)
-                            : [...collapsed, key],
-                        })
-                      }}
-                    >
-                      <View data-slot="kanban-lane-chevron">
-                        {isCollapsed ? (
-                          <ChevronRightIcon size={16} />
-                        ) : (
-                          <ChevronDownIcon size={16} />
-                        )}
-                      </View>
-                      <Text className="cn-kanban-lane-text">{lane.name}</Text>
-                      <Text className="cn-kanban-column-count">
-                        {board.formatCount(count)}
-                      </Text>
-                    </Pressable>
-                  )}
+        <ScrollView
+          ref={drag.scroller}
+          horizontal
+          scrollEnabled={!drag.activeId}
+          snapToInterval={isPhone ? columnWidth + COLUMN_GAP : undefined}
+          decelerationRate={isPhone ? "fast" : "normal"}
+          showsHorizontalScrollIndicator={false}
+          onScroll={(event) => {
+            drag.scrollOffset.current = event.nativeEvent.contentOffset.x
+          }}
+          scrollEventThrottle={16}
+          // The board fills its parent only when asked: in a page that scrolls,
+          // growing makes it screens taller than its cards.
+          className={fit === "fill" ? undefined : "grow-0"}
+          // Padding scrolls with the columns, as it does on the website, so they
+          // reach the screen's edge.
+          contentContainerClassName={cn(
+            fit === "fill" && "min-h-full",
+            className
+          )}
+        >
+          {children ?? (
+            <View data-fit={fit} className="cn-kanban-lanes flex-col">
+              {!visible.length && !hidden.length && (
+                <Text className="cn-kanban-column-message">
+                  {labels.noColumns}
+                </Text>
+              )}
+              {laneGroups.map((lane) => {
+                const { groups, count } = lane
+                if (hasLanes && lane.id === null && count === 0) return null
+                const key = lane.id ?? ""
+                const isCollapsed =
+                  hasLanes && !!board.view.collapsedLanes?.includes(key)
+                return (
                   <View
+                    key={key}
+                    data-slot="kanban-lane"
                     data-fit={fit}
-                    className="cn-kanban-track flex-row items-stretch data-[fit=fill]:flex-1"
-                    style={[
-                      { gap: COLUMN_GAP },
-                      isCollapsed ? { display: "none" } : undefined,
-                    ]}
+                    className="cn-kanban-lane flex-col data-[fit=fill]:flex-1"
                   >
-                    {groups.map(({ column, items }) => (
-                      <KanbanColumn
-                        key={column.id}
-                        board={board}
-                        column={column}
-                        laneId={lane.id}
-                        items={items}
-                        style={{ width: columnWidth }}
-                        drag={drag}
-                        isComposing={
-                          composing?.columnId === column.id &&
-                          composing.laneId === lane.id
-                        }
-                        onComposingChange={(isComposing) => {
-                          if (isComposing)
-                            board.startAdding(column.id, lane.id, "end")
-                          else board.stopAdding()
+                    {hasLanes && (
+                      <Pressable
+                        accessibilityRole="button"
+                        aria-expanded={!isCollapsed}
+                        className="cn-kanban-lane-title flex-row items-center self-start"
+                        onPress={() => {
+                          const collapsed = board.view.collapsedLanes ?? []
+                          board.setView({
+                            ...board.view,
+                            collapsedLanes: isCollapsed
+                              ? collapsed.filter((id) => id !== key)
+                              : [...collapsed, key],
+                          })
                         }}
-                        onAddCard={onAddCard}
-                        getColumnActions={getColumnActions}
-                        getCardActions={getCardActions}
-                        addLabel={addLabel}
-                        hasHeaderAdd={hasHeaderAdd}
-                        paging={paging}
-                        renderColumnHeader={renderColumnHeader}
-                        renderEmptyColumn={renderEmptyColumn}
-                        onOpenCard={onOpenCard}
-                        getCover={getCover}
-                        renderCard={renderCard}
-                        renderCardParts={renderCardParts}
-                        openId={openId}
-                      />
-                    ))}
-                    {!hasLanes && <KanbanEnd board={board} hidden={hidden} />}
+                      >
+                        <View data-slot="kanban-lane-chevron">
+                          {isCollapsed ? (
+                            <ChevronRightIcon size={16} />
+                          ) : (
+                            <ChevronDownIcon size={16} />
+                          )}
+                        </View>
+                        <Text className="cn-kanban-lane-text">{lane.name}</Text>
+                        <Text className="cn-kanban-column-count">
+                          {board.formatCount(count)}
+                        </Text>
+                      </Pressable>
+                    )}
+                    <View
+                      data-fit={fit}
+                      className="cn-kanban-track flex-row items-stretch data-[fit=fill]:flex-1"
+                      style={[
+                        { gap: COLUMN_GAP },
+                        isCollapsed ? { display: "none" } : undefined,
+                      ]}
+                    >
+                      {groups.map(({ column, items }) => (
+                        <KanbanColumn
+                          key={column.id}
+                          board={board}
+                          column={column}
+                          laneId={lane.id}
+                          items={items}
+                          style={{ width: columnWidth }}
+                          drag={drag}
+                          isComposing={
+                            composing?.columnId === column.id &&
+                            composing.laneId === lane.id
+                          }
+                          onComposingChange={(isComposing) => {
+                            if (isComposing)
+                              board.startAdding(column.id, lane.id, "end")
+                            else board.stopAdding()
+                          }}
+                          onAddCard={onAddCard}
+                          getColumnActions={getColumnActions}
+                          getCardActions={getCardActions}
+                          addLabel={addLabel}
+                          hasHeaderAdd={hasHeaderAdd}
+                          paging={paging}
+                          renderColumnHeader={renderColumnHeader}
+                          renderEmptyColumn={renderEmptyColumn}
+                          onOpenCard={onOpenCard}
+                          getCover={getCover}
+                          renderCard={renderCard}
+                          renderCardParts={renderCardParts}
+                          openId={openId}
+                        />
+                      ))}
+                      {!hasLanes && <KanbanEnd board={board} hidden={hidden} />}
+                    </View>
                   </View>
-                </View>
-              )
-            })}
-          </View>
-        )}
-      </ScrollView>
-      <KanbanNativeDragOverlay drag={drag} width={columnWidth - 16}>
-        {dragged !== undefined && (
-          <KanbanCardOverlay
-            board={board}
-            item={dragged}
-            count={getItems(board.getId(dragged)).length}
-            getCover={getCover}
-            renderCard={renderCard}
-            renderCardParts={renderCardParts}
-          />
-        )}
-      </KanbanNativeDragOverlay>
-    </View>
+                )
+              })}
+            </View>
+          )}
+        </ScrollView>
+        <KanbanNativeDragOverlay drag={drag} width={columnWidth - 16}>
+          {dragged !== undefined && (
+            <KanbanCardOverlay
+              board={board}
+              item={dragged}
+              count={getItems(board.getId(dragged)).length}
+              getCover={getCover}
+              renderCard={renderCard}
+              renderCardParts={renderCardParts}
+            />
+          )}
+        </KanbanNativeDragOverlay>
+      </View>
+    </KanbanSurfaceContext>
   )
 }
 
@@ -465,13 +482,18 @@ function KanbanEnd<Item>({
   board: KanbanController<Item>
   hidden: KanbanController<Item>["groups"]
 }) {
+  const surface = React.use(KanbanSurfaceContext)
   const canAdd = board.getCommand("add-column") !== undefined
   const showable = hidden.filter(({ column }) =>
     board.canRunCommand("hide-column", { column, value: false })
   )
   if (!canAdd && !showable.length) return null
   return (
-    <View data-slot="kanban-end" className="cn-kanban-end flex-col">
+    <View
+      data-slot="kanban-end"
+      data-surface={surface}
+      className="cn-kanban-end flex-col"
+    >
       {canAdd && <KanbanColumnCreate board={board} />}
       {showable.length > 0 && (
         <KanbanHiddenColumns board={board} hidden={showable} />

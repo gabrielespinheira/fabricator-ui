@@ -8,7 +8,8 @@ import {
 import { oklchToHex } from "@/registry/fabricator/surface-tint"
 
 const VARIABLES = [
-  ...PALETTE_ROLES.map((role) => `--${role}`),
+  // The mark step of each role, which is what getPaletteMark names.
+  ...PALETTE_ROLES.map((role) => `--${role}-mark`),
   "--muted-foreground",
 ]
 const OKLCH = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/

@@ -20,6 +20,7 @@ import {
   type CanvasLayoutEngine,
   type CanvasLayoutOptions,
 } from "./canvas-layout"
+import { type CanvasLook } from "./canvas-look"
 import {
   type CanvasData,
   type CanvasEdge,
@@ -392,6 +393,8 @@ type CanvasKit = {
   labels?: Partial<CanvasLabels>
   /** The type a new line starts with. */
   edgeDefaults?: Partial<CanvasEdge>
+  /** Another way to draw the whole canvas's shapes and lines, such as by hand. */
+  look?: CanvasLook
 }
 
 /** A kind of node people can add from the library. */
@@ -430,6 +433,7 @@ type CanvasKitRegistry = {
   empty?: CanvasKitEmpty
   labels: Partial<CanvasLabels>
   edgeDefaults: Partial<CanvasEdge>
+  look?: CanvasLook
 }
 
 /** A kind of node, its fields and component checked against its own data. */
@@ -542,6 +546,7 @@ function resolveCanvasKits(kits: readonly CanvasKit[]): CanvasKitRegistry {
       {},
       ...kits.map((kit) => kit.edgeDefaults ?? {})
     ),
+    look: kits.findLast(({ look }) => look)?.look,
   }
 }
 

@@ -51,6 +51,7 @@ import {
   SidebarInset,
   SidebarMenu,
   SidebarMenuAction,
+  SidebarMenuActions,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -173,41 +174,42 @@ function NavProjects({ navigate }: { navigate: (title: string) => void }) {
             >
               {item.name}
             </SidebarMenuButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <SidebarMenuAction
-                    showOnHover
-                    accessibilityLabel={`${item.name} actions`}
-                  />
-                }
-              >
-                <MoreHorizontalIcon />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side={isMobile ? "bottom" : "right"}
-                align={isMobile ? "end" : "start"}
-                className="w-48"
-              >
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <FolderIcon />
-                    View Project
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <ShareIcon />
-                    Share Project
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <Trash2Icon />
-                    Delete Project
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <SidebarMenuActions showOnHover>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <SidebarMenuAction
+                      accessibilityLabel={`${item.name} actions`}
+                    />
+                  }
+                >
+                  <MoreHorizontalIcon />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  side={isMobile ? "bottom" : "right"}
+                  align={isMobile ? "end" : "start"}
+                  className="w-48"
+                >
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem>
+                      <FolderIcon />
+                      View Project
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <ShareIcon />
+                      Share Project
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem>
+                      <Trash2Icon />
+                      Delete Project
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuActions>
           </SidebarMenuItem>
         ))}
         <SidebarMenuItem>

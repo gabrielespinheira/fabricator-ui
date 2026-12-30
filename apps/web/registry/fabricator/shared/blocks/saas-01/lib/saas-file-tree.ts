@@ -35,5 +35,5 @@ function toNodes(folder: Folder, parent: string): FileTreeNode[] {
   }))
   const byName = (a: FileTreeNode, b: FileTreeNode) =>
     a.name.localeCompare(b.name)
-  return [...folders.toSorted(byName), ...files.toSorted(byName)]
+  return [...folders.sort(byName), ...files.sort(byName)]
 }

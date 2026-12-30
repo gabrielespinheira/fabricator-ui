@@ -76,6 +76,7 @@ function getKanbanRoom(width: number): KanbanRoom {
 function KanbanToolbar<Item>({
   board: ownBoard,
   title,
+  controls,
   className,
   children,
   onLayout,
@@ -84,6 +85,11 @@ function KanbanToolbar<Item>({
   KanbanPartProps<Item> & {
     /** What the board is, at the start. Text is drawn as the title. */
     title?: React.ReactNode
+    /**
+     * How the board is arranged: grouping, sorting and view options. Pass your
+     * own, or null for a board that has one arrangement.
+     */
+    controls?: React.ReactNode
     /** The app's actions, last in the line. */
     children?: React.ReactNode
   }) {
@@ -144,11 +150,17 @@ function KanbanToolbar<Item>({
             />
             {!isLineSearch && (
               <>
-                <View className="cn-kanban-toolbar-controls flex-row items-center">
-                  <KanbanGroup board={board} />
-                  <KanbanSort board={board} />
-                  <KanbanViewOptions board={board} />
-                </View>
+                {controls !== null && (
+                  <View className="cn-kanban-toolbar-controls flex-row items-center">
+                    {controls ?? (
+                      <>
+                        <KanbanGroup board={board} />
+                        <KanbanSort board={board} />
+                        <KanbanViewOptions board={board} />
+                      </>
+                    )}
+                  </View>
+                )}
                 {children && (
                   <View className="cn-kanban-toolbar-actions flex-row items-center">
                     {children}

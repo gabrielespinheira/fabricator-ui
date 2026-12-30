@@ -203,14 +203,14 @@ This workshop's board uses the first four. Its bikes are collected instead of de
   wide
 />
 
-| Part                 | Draws                                                                                                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `KanbanToolbar`      | One line that adapts to its own width: `title` and the filter first, then search, grouping, sorting and view options, and its children last. [Its controls](/docs/advanced/kanban/toolbar) work alone too |
-| `KanbanBoard`        | The columns, their cards and everything a hand or a key does to them                                                                                                                                      |
-| `KanbanColumnHeader` | A column's first line: `KanbanColumnTitle`, `KanbanColumnCount`, `KanbanColumnHint` and `KanbanColumnActions`                                                                                             |
-| `KanbanCardTitle`    | What a card is called, and the button or link that opens it, with `KanbanCardBadges`, `KanbanCardDetails` and `KanbanCardFooter` around it                                                                |
-| `KanbanColumnEmpty`  | What a column without cards says                                                                                                                                                                          |
-| `KanbanFloats`       | Holds `KanbanNotices` and `KanbanSelectionBar` over the foot of the board. [Place them](/docs/advanced/kanban/feedback) anywhere else, or show the messages yourself                                      |
+| Part                 | Draws                                                                                                                                                                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KanbanToolbar`      | One line that adapts to its own width: `title` and the filter first, then search, grouping, sorting and view options, and its children last. `controls` takes your own. [Each one](/docs/advanced/kanban/toolbar) works alone too |
+| `KanbanBoard`        | The columns, their cards and everything a hand or a key does to them                                                                                                                                                              |
+| `KanbanColumnHeader` | A column's first line: `KanbanColumnTitle`, `KanbanColumnCount`, `KanbanColumnHint` and `KanbanColumnActions`                                                                                                                     |
+| `KanbanCardTitle`    | What a card is called, and the button or link that opens it, with `KanbanCardBadges`, `KanbanCardDetails` and `KanbanCardFooter` around it                                                                                        |
+| `KanbanColumnEmpty`  | What a column without cards says                                                                                                                                                                                                  |
+| `KanbanFloats`       | Holds `KanbanNotices` and `KanbanSelectionBar` over the foot of the board. [Place them](/docs/advanced/kanban/feedback) anywhere else, or show the messages yourself                                                              |
 
 A component of yours reads what is around it: `useKanbanContext<Deal>()` the board, `useKanbanColumn<Deal>()` the column and `useKanbanCard<Deal>()` the card. A part outside the root takes `board`.
 
@@ -250,6 +250,8 @@ With children as a function, `Kanban` gives you the controller and keeps its mes
 | A card shows its badges, title and details            | `renderCardParts`, or `renderCard`                                                        |
 | A column's header has its mark, name, count and menu  | `renderColumnHeader`                                                                      |
 | An empty column says so when it has no add button     | `renderEmptyColumn`                                                                       |
+
+Over a picture, set `surface="solid"` on `KanbanBoard` (or `Kanban`). Columns then cover what is behind them instead of tinting it, and end where their cards do, so the cards stay readable and the picture shows.
 
 ## Accessibility
 

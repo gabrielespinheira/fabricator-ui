@@ -20,15 +20,20 @@ import {
   SaasSubSidebar,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
+  getMailBox,
+  type MailBox,
+  searchMails,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-lists"
+import {
   ME,
   type SaasMail,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
   AppShellContent,
   useAppShell,
@@ -52,8 +57,6 @@ import {
   ToggleGroupItem,
 } from "@/registry/bases/__base__/ui/toggle-group"
 
-type Box = "inbox" | "archive"
-
 function MailAvatar({
   mail,
   size,
@@ -72,11 +75,9 @@ export default function SaasMailApp() {
   const { state, dispatch } = useSaas()
   const { isLoading } = useSaasQuery("mail")
   const { size } = useAppShell()
-  const [box, setBox] = React.useState<Box>("inbox")
+  const [box, setBox] = React.useState<MailBox>("inbox")
   const [isComposing, setComposing] = React.useState(false)
-  const mails = state.mails.filter(
-    ({ isArchived }) => isArchived === (box === "archive")
-  )
+  const mails = getMailBox(state.mails, box)
   // The open one can leave the box, by being archived; the next takes over.
   const mail = mails.find(({ id }) => id === state.open.mail) ?? mails[0]
   const isShown = !isLoading && (size !== "phone" || state.isDetail)
@@ -165,19 +166,14 @@ function MailList({
 }: {
   isLoading: boolean
   mails: SaasMail[]
-  box: Box
-  onBoxChange: (box: Box) => void
+  box: MailBox
+  onBoxChange: (box: MailBox) => void
   openId: string | undefined
   onCompose: () => void
 }) {
   const { open } = useSaas()
   const [search, setSearch] = React.useState("")
-  const query = search.trim().toLowerCase()
-  const found = mails.filter(({ from, subject, paragraphs }) =>
-    [from, subject, ...paragraphs].some((text) =>
-      text.toLowerCase().includes(query)
-    )
-  )
+  const found = searchMails(mails, search)
 
   return (
     <SaasSubSidebar
@@ -205,7 +201,7 @@ function MailList({
             size="sm"
             value={[box]}
             onValueChange={([next]) => {
-              if (next) onBoxChange(next as Box)
+              if (next) onBoxChange(next as MailBox)
             }}
           >
             <ToggleGroupItem value="inbox">Inbox</ToggleGroupItem>
@@ -218,7 +214,7 @@ function MailList({
         <SaasWaitingRows />
       ) : found.length === 0 ? (
         <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
-          {query ? `Nothing about “${search.trim()}”` : "Nothing here"}
+          {search.trim() ? `Nothing about “${search.trim()}”` : "Nothing here"}
         </p>
       ) : (
         <SaasList>

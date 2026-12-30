@@ -43,6 +43,7 @@
       "default": "./dist/package-fonts.js"
     },
     "./code-font.css": "./dist/code-font.css",
+    "./hand-font.css": "./dist/hand-font.css",
     "./fonts/*": "./dist/fonts/*"
   }
 }

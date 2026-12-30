@@ -430,6 +430,38 @@
   @apply fill-foreground/16;
 }
 
+/* MARK: Canvas looks */
+
+/* A kit can draw the whole canvas another way, such as by hand. Its ink is the
+     page's own until a node has a colour, and what fills a shape stands back
+     so the words on it can be read. */
+.cn-canvas-shape-ink {
+  @apply text-foreground group-data-[mark=added]/canvas-node:text-success-mark group-data-[mark=changed]/canvas-node:text-info-mark group-data-[mark=removed]/canvas-node:text-destructive-mark in-data-colored:text-(--palette-light) dark:in-data-colored:text-(--palette-dark);
+}
+
+.cn-canvas-shape-area {
+  @apply pointer-events-auto fill-transparent stroke-none transition-[fill] duration-feedback ease-feedback group-data-gesture/canvas-engine:pointer-events-none data-tinted:fill-surface-3 in-data-colored:data-tinted:fill-[oklch(from_var(--palette-light)_0.94_calc(c*0.42)_h)] dark:in-data-colored:data-tinted:fill-[oklch(from_var(--palette-dark)_0.36_calc(c*0.5)_h)];
+}
+
+.cn-canvas-shape-line {
+  @apply fill-none stroke-current transition-[stroke] duration-feedback ease-feedback [stroke-linecap:round] [stroke-linejoin:round];
+}
+
+.cn-canvas-shape-hatch {
+  @apply fill-none stroke-current opacity-40 [stroke-linecap:round];
+}
+
+/* What people write on a hand-drawn canvas is handwritten. Cards and the
+     canvas's own controls keep the app's type. */
+.cn-canvas-written {
+  @apply data-[look=sketch]:[font-family:var(--font-hand,'Shantell_Sans_Sketch','Comic_Sans_MS',cursive)];
+}
+
+/* A line in ink, until something else colours it. */
+.cn-canvas-edge-ink {
+  @apply data-look:data-[state=idle]:not-data-colored:not-data-mark:text-foreground;
+}
+
 /* MARK: Canvas tools */
 
 /* A tool that stays after a use, when it wouldn't by itself, has a dot under
@@ -454,7 +486,7 @@
 
 /* What the tool in use can be set to, on a small bar of its own. */
 .cn-canvas-tool-options {
-  @apply gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply max-w-full flex-wrap justify-center gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
 }
 
 /* The bar over a selection comes in with a fade once the pointer lifts, and
@@ -482,6 +514,12 @@
 
 .cn-canvas-picker-sheet {
   @apply gap-0 pb-[env(safe-area-inset-bottom)];
+}
+
+/* A title can be as long as the name someone gave a step, so it ends before
+     the sheet's close button. */
+.cn-canvas-sheet-title {
+  @apply pe-(--density-40);
 }
 
 /* A row says why it can't be picked, so it stays as easy to read as one that

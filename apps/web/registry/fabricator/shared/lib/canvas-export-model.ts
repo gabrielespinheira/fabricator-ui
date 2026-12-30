@@ -199,7 +199,7 @@ function createFormatSource(
           ? { width: node.width ?? width, height: node.height ?? height }
           : width > 0 && height > 0
             ? { width, height }
-            : getExpectedSize(node, getKind(node))),
+            : getExpectedSize(node, getKind(node), undefined, kit.look?.font)),
       }
     },
     getHandlePoint: (nodeId, kind, handleId) =>

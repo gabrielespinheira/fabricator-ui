@@ -720,6 +720,9 @@ function createGestureActions(
   }
 
   function beginStroke(from: CanvasStrokePoint, isPen: boolean) {
+    // A finger down right after picking another tool still draws with the last
+    // one on the UI thread. The new one can't take a stroke.
+    if (getTool()?.gesture !== "stroke") return
     stroke = { points: [from], isPen }
     setSketch({ kind: "stroke" })
     begin(() => {
@@ -1590,8 +1593,10 @@ function CanvasOpenSketch({
   sketch: Exclude<CanvasSketch, { kind: "part" }>
   size: CanvasSize
 }) {
-  const { api, tool, tools, getToolSettings } =
+  const { api, tool, tools, getToolSettings, kit } =
     useCanvasContext("CanvasGestures")
+  // The path a drag has reached, in the canvas's look.
+  const draw = (path: string) => kit.look?.drawLine(path, "preview") ?? path
   const getMark = usePaletteMark()
   const scheme = useCanvasScheme()
   const ink = useClassColor(canvasSketchVariants(), "#171717")
@@ -1623,7 +1628,9 @@ function CanvasOpenSketch({
           <CanvasSketchStroke color={stroke} width={width} />
         ) : sketch.kind === "line" ? (
           <Path
-            d={`M${sketch.from.x} ${sketch.from.y}L${sketch.to.x} ${sketch.to.y}`}
+            d={draw(
+              `M${sketch.from.x} ${sketch.from.y}L${sketch.to.x} ${sketch.to.y}`
+            )}
             fill="none"
             stroke={stroke}
             strokeWidth={width}
@@ -1632,7 +1639,7 @@ function CanvasOpenSketch({
         ) : outline ? (
           <G x={sketch.rect.x} y={sketch.rect.y}>
             <Path
-              d={outline(sketch.rect).path}
+              d={draw(outline(sketch.rect).path)}
               fill={wash}
               stroke={stroke}
               strokeWidth={hairline}

@@ -166,7 +166,11 @@
      board. Over a column it deepens a step. A coloured
      column is tinted whole. */
 .cn-kanban-column {
-  @apply corner-curve rounded-(--radius-surface) bg-foreground/3 data-[drop-target=true]:bg-foreground/5;
+  @apply corner-curve rounded-(--radius-surface) data-[surface=wash]:bg-foreground/3 data-[surface=wash]:data-[drop-target=true]:bg-foreground/5;
+}
+
+.cn-kanban-column-ground {
+  @apply corner-curve rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,var(--background))] data-[drop-target=true]:bg-[color-mix(in_oklab,var(--foreground)_6%,var(--background))] dark:bg-[color-mix(in_oklab,var(--background)_70%,black)] dark:data-[drop-target=true]:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--background))];
 }
 
 /* The header spans the cards: its glyph starts on their edge and the menu's
@@ -193,7 +197,7 @@
 }
 
 .cn-kanban-column-body {
-  @apply h-[28rem] px-(--density-10) data-[fit=fill]:h-auto data-[fit=fill]:flex-1;
+  @apply max-h-[28rem] min-h-24 px-(--density-10) data-[fit=fill]:max-h-none data-[fit=fill]:min-h-0 data-[fit=fill]:flex-1;
 }
 
 /* MARK: Kanban card */
@@ -227,6 +231,10 @@
 }
 
 .cn-kanban-card-key {
+  @apply gap-(--density-6);
+}
+
+.cn-kanban-card-line {
   @apply gap-(--density-6);
 }
 
@@ -316,7 +324,7 @@
 
 /* One narrow column after the last. */
 .cn-kanban-end {
-  @apply w-52 gap-(--density-8);
+  @apply w-52 gap-(--density-8) data-[surface=solid]:self-start data-[surface=solid]:rounded-(--radius-surface) data-[surface=solid]:bg-background;
 }
 
 .cn-kanban-hidden {

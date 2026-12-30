@@ -27,6 +27,14 @@ import {
 import { useSaasChat } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas-chat"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
+  CHAT_FILTERS,
+  type ChatFilter,
+  describeMembers,
+  filterChats,
+  getChatPreview,
+  getFirstName,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-lists"
+import {
   ME,
   type SaasChat,
   type SaasChatMessage,
@@ -67,24 +75,6 @@ import {
   ToggleGroupItem,
 } from "@/registry/bases/__base__/ui/toggle-group"
 
-const FILTERS = [
-  { value: "all", label: "All" },
-  { value: "unread", label: "Unread" },
-  { value: "groups", label: "Groups" },
-] as const
-
-type Filter = (typeof FILTERS)[number]["value"]
-
-const firstName = (name: string) => name.split(" ")[0] ?? name
-
-function getPreview(chat: SaasChat) {
-  const last = chat.messages.at(-1)
-  if (!last) return "No messages yet"
-  const text = last.text ?? (last.voice ? "Voice message" : last.link?.title)
-  const isNamed = !chat.personId && last.author !== ME
-  return isNamed ? `${firstName(PEOPLE[last.author].name)}: ${text}` : text
-}
-
 function ChatAvatar({ chat }: { chat: SaasChat }) {
   if (chat.personId) return <PersonAvatar id={chat.personId} size="lg" />
   return (
@@ -119,17 +109,9 @@ export default function SaasMessages() {
 function ChatList({ isLoading }: { isLoading: boolean }) {
   const { state, open } = useSaas()
   const { size } = useAppShell()
-  const [filter, setFilter] = React.useState<Filter>("all")
+  const [filter, setFilter] = React.useState<ChatFilter>("all")
   const [search, setSearch] = React.useState("")
-  const query = search.trim().toLowerCase()
-  const chats = state.chats.filter(
-    (chat) =>
-      (filter === "all" ||
-        (filter === "unread" ? chat.unread > 0 : !chat.personId)) &&
-      (!query ||
-        chat.name.toLowerCase().includes(query) ||
-        chat.messages.some(({ text }) => text?.toLowerCase().includes(query)))
-  )
+  const chats = filterChats(state.chats, filter, search)
 
   return (
     <SaasSubSidebar
@@ -151,11 +133,11 @@ function ChatList({ isLoading }: { isLoading: boolean }) {
             size="sm"
             value={[filter]}
             onValueChange={([next]) => {
-              const option = FILTERS.find(({ value }) => value === next)
+              const option = CHAT_FILTERS.find(({ value }) => value === next)
               if (option) setFilter(option.value)
             }}
           >
-            {FILTERS.map(({ value, label }) => (
+            {CHAT_FILTERS.map(({ value, label }) => (
               <ToggleGroupItem key={value} value={value}>
                 {label}
               </ToggleGroupItem>
@@ -168,7 +150,9 @@ function ChatList({ isLoading }: { isLoading: boolean }) {
         <SaasWaitingRows />
       ) : chats.length === 0 ? (
         <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
-          {filter === "unread" && !query ? "You’re all caught up" : "No chats"}
+          {filter === "unread" && !search.trim()
+            ? "You’re all caught up"
+            : "No chats"}
         </p>
       ) : (
         <SaasList>
@@ -186,7 +170,7 @@ function ChatList({ isLoading }: { isLoading: boolean }) {
                       (last.receipt === "read"
                         ? saasIcons.read
                         : saasIcons.check)}
-                    <span className="truncate">{getPreview(chat)}</span>
+                    <span className="truncate">{getChatPreview(chat)}</span>
                   </span>
                 }
                 end={
@@ -255,9 +239,9 @@ function OpenChat({ chat }: { chat: SaasChat }) {
   }, [dispatch, id, unread])
 
   const presence = typingId
-    ? `${firstName(PEOPLE[typingId].name)} is typing…`
+    ? `${getFirstName(PEOPLE[typingId].name)} is typing…`
     : isGroup
-      ? `${chat.memberIds.map((member) => firstName(PEOPLE[member].name)).join(", ")} and you`
+      ? describeMembers(chat)
       : "Online"
 
   return (
@@ -315,10 +299,7 @@ function OpenChat({ chat }: { chat: SaasChat }) {
                           onReply={() => {
                             setReply(message)
                             // The menu gives focus back as it closes.
-                            window.setTimeout(
-                              () => fieldRef.current?.focus(),
-                              200
-                            )
+                            setTimeout(() => fieldRef.current?.focus(), 200)
                           }}
                         />
                       </MessageScrollerItem>
@@ -329,7 +310,7 @@ function OpenChat({ chat }: { chat: SaasChat }) {
                   <MessageScrollerItem>
                     <Marker>
                       <MarkerContent className="motion-shimmer">
-                        {firstName(PEOPLE[typingId].name)} is typing…
+                        {getFirstName(PEOPLE[typingId].name)} is typing…
                       </MarkerContent>
                     </Marker>
                   </MessageScrollerItem>

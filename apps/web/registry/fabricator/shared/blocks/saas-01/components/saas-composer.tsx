@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
+import { QUICK_REACTIONS } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-chat-data"
 import {
   ChatInput,
   ChatInputActions,
@@ -12,14 +13,12 @@ import {
   ChatInputTextarea,
   ChatInputTools,
 } from "@/registry/bases/__base__/ui/chat-input"
+import { EmojiPicker } from "@/registry/bases/__base__/ui/emoji-picker"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/registry/bases/__base__/ui/dropdown-menu"
-
-const EMOJI = ["👍", "❤️", "😂", "🎉", "👏", "🙌", "👀", "🙏", "✅", "🔥"]
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/registry/bases/__base__/ui/popover"
 
 /**
  * The field under a chat, a mail and a case. The draft is the caller's, so it
@@ -44,6 +43,8 @@ export function SaasComposer({
   children?: React.ReactNode
   fieldRef?: React.Ref<HTMLTextAreaElement>
 }) {
+  const [isPicking, setPicking] = React.useState(false)
+
   return (
     <ChatInput
       value={draft}
@@ -58,29 +59,20 @@ export function SaasComposer({
       <ChatInputTextarea ref={fieldRef} placeholder={label} />
       <ChatInputFooter>
         <ChatInputTools>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<ChatInputButton aria-label="Add emoji" />}
-            >
+          <Popover open={isPicking} onOpenChange={setPicking}>
+            <PopoverTrigger render={<ChatInputButton aria-label="Add emoji" />}>
               {saasIcons.react}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              side="top"
-              align="start"
-              className="grid w-fit min-w-0 grid-cols-5"
-            >
-              {EMOJI.map((emoji) => (
-                <DropdownMenuItem
-                  key={emoji}
-                  aria-label={emoji}
-                  className="size-(--density-36) justify-center p-0 text-(length:--type-h3-size)"
-                  onClick={() => onDraftChange(`${draft}${emoji}`)}
-                >
-                  {emoji}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </PopoverTrigger>
+            <PopoverContent side="top" align="start" className="w-auto p-0">
+              <EmojiPicker
+                recent={QUICK_REACTIONS}
+                onEmojiSelect={(emoji) => {
+                  onDraftChange(`${draft}${emoji}`)
+                  setPicking(false)
+                }}
+              />
+            </PopoverContent>
+          </Popover>
           {tools}
         </ChatInputTools>
         <ChatInputActions>

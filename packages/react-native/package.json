@@ -117,6 +117,7 @@
     "./drawer": "./dist/ui/drawer.tsx",
     "./dropdown-menu": "./dist/ui/dropdown-menu.tsx",
     "./editor": "./dist/ui/editor.tsx",
+    "./emoji-picker": "./dist/ui/emoji-picker.tsx",
     "./empty": "./dist/ui/empty.tsx",
     "./event-calendar": "./dist/ui/event-calendar.tsx",
     "./event-calendar-agenda": "./dist/ui/event-calendar-agenda.tsx",
@@ -252,6 +253,8 @@
     "./lib/canvas-live-doc": "./dist/lib/canvas-live-doc.ts",
     "./lib/canvas-live-kit": "./dist/lib/canvas-live-kit.ts",
     "./lib/canvas-live-model": "./dist/lib/canvas-live-model.ts",
+    "./lib/canvas-look": "./dist/lib/canvas-look.ts",
+    "./lib/canvas-look-font": "./dist/lib/canvas-look-font.ts",
     "./lib/canvas-markup-model": "./dist/lib/canvas-markup-model.ts",
     "./lib/canvas-marquee": "./dist/lib/canvas-marquee.ts",
     "./lib/canvas-mermaid": "./dist/lib/canvas-mermaid.ts",
@@ -266,6 +269,7 @@
     "./lib/canvas-rules": "./dist/lib/canvas-rules.ts",
     "./lib/canvas-safety": "./dist/lib/canvas-safety.ts",
     "./lib/canvas-shades": "./dist/lib/canvas-shades.ts",
+    "./lib/canvas-sketch-look": "./dist/lib/canvas-sketch-look.ts",
     "./lib/canvas-space": "./dist/lib/canvas-space.ts",
     "./lib/canvas-stroke": "./dist/lib/canvas-stroke.ts",
     "./lib/canvas-structure": "./dist/lib/canvas-structure.ts",
@@ -350,6 +354,9 @@
     "./lib/editor-store": "./dist/lib/editor-store.ts",
     "./lib/editor-table": "./dist/lib/editor-table.ts",
     "./lib/editor-transaction": "./dist/lib/editor-transaction.ts",
+    "./lib/emoji-data": "./dist/lib/emoji-data.ts",
+    "./lib/emoji-model": "./dist/lib/emoji-model.ts",
+    "./lib/emoji-picker-labels": "./dist/lib/emoji-picker-labels.ts",
     "./lib/event-calendar-labels": "./dist/lib/event-calendar-labels.ts",
     "./lib/event-calendar-loader": "./dist/lib/event-calendar-loader.ts",
     "./lib/event-calendar-model": "./dist/lib/event-calendar-model.ts",
@@ -409,6 +416,8 @@
     "./lib/markdown-stream": "./dist/lib/markdown-stream.ts",
     "./lib/markdown-tree": "./dist/lib/markdown-tree.ts",
     "./lib/mcp-app-model": "./dist/lib/mcp-app-model.ts",
+    "./lib/media-grid-labels": "./dist/lib/media-grid-labels.ts",
+    "./lib/media-grid-model": "./dist/lib/media-grid-model.ts",
     "./lib/mention-model": "./dist/lib/mention-model.ts",
     "./lib/menu-sheet": "./dist/lib/menu-sheet.tsx",
     "./lib/menu-stagger": "./dist/lib/menu-stagger.tsx",
@@ -501,6 +510,7 @@
     "./lib/tracked-store": "./dist/lib/tracked-store.ts",
     "./lib/utils": "./dist/lib/utils.ts",
     "./lib/video-captions-model": "./dist/lib/video-captions-model.ts",
+    "./lib/video-playback": "./dist/lib/video-playback.ts",
     "./lib/video-player-model": "./dist/lib/video-player-model.ts",
     "./lib/word-diff-model": "./dist/lib/word-diff-model.ts",
     "./line-chart": "./dist/ui/line-chart.tsx",
@@ -508,6 +518,7 @@
     "./markdown-viewer": "./dist/ui/markdown-viewer.tsx",
     "./marker": "./dist/ui/marker.tsx",
     "./mcp-app": "./dist/ui/mcp-app.tsx",
+    "./media-grid": "./dist/ui/media-grid.tsx",
     "./message": "./dist/ui/message.tsx",
     "./message-actions": "./dist/ui/message-actions.tsx",
     "./message-response": "./dist/ui/message-response.tsx",
@@ -749,6 +760,9 @@
         "expo-file-system",
         "expo-haptics"
       ],
+      "./lib/video-playback": [
+        "expo-video"
+      ],
       "./agent-chat": [
         "@ai-sdk/react",
         "ai",
@@ -912,6 +926,12 @@
       ],
       "./mcp-app": [
         "react-native-webview"
+      ],
+      "./media-grid": [
+        "expo",
+        "expo-audio",
+        "expo-linear-gradient",
+        "expo-video"
       ],
       "./message-actions": [
         "expo-clipboard"

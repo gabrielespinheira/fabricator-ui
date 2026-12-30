@@ -21,8 +21,14 @@
   @apply [pointer-events:stroke] fill-none stroke-transparent [stroke-linecap:round] group-data-gesture/canvas-engine:[pointer-events:none];
 }
 
+/* On a phone all ten fit one row, each still a finger tall. */
 .cn-canvas-pen-option {
-  @apply size-(--density-28) min-w-0 p-0 pointer-coarse:size-(--density-36);
+  @apply size-(--density-28) min-w-0 p-0 pointer-coarse:h-(--density-36) pointer-coarse:w-(--density-32);
+}
+
+/* A square filled the way it stands for, with an icon's pen. */
+.cn-canvas-fill-icon {
+  @apply fill-none stroke-current [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round] data-[fill=solid]:fill-current data-[fill=solid]:[fill-opacity:0.25];
 }
 
 /* The dot is as heavy as the line it stands for. */

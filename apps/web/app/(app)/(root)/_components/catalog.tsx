@@ -379,6 +379,13 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/editor-comment"),
   },
   {
+    slug: "emoji-picker",
+    title: "Emoji Picker",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/emoji-picker-demo"),
+  },
+  {
     slug: "empty",
     title: "Empty",
     height: "lg",

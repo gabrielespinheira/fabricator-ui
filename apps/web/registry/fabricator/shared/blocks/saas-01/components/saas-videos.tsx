@@ -18,19 +18,21 @@ import {
   SaasHeader,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
+  createId,
   ME,
-  type PersonId,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
+  getOtherVideos,
+  getVideo,
   type SaasVideo,
+  VIDEO_COMMENTS,
   VIDEO_SOURCE,
-  VIDEOS,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-video-data"
 import { AppShellContent } from "@/registry/bases/__base__/ui/app-shell"
 import { Avatar, AvatarFallback } from "@/registry/bases/__base__/ui/avatar"
@@ -47,37 +49,17 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/registry/bases/__base__/ui/input-group"
-import { VideoPlayer } from "@/registry/bases/__base__/ui/video-player"
-
-type VideoComment = { id: string; author: PersonId; text: string }
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
-
-const COMMENTS: Record<string, VideoComment[]> = {
-  exporting: [
-    {
-      id: "schedule",
-      author: "sofia",
-      text: "Our finance team will use the schedule. Thank you.",
-    },
-    {
-      id: "chapter",
-      author: "lucas",
-      text: "The chapter on schedules is at 0:30.",
-    },
-  ],
-}
+import { VideoPlayer } from "@/registry/bases/__base__/ui/video-player"
 
 /** The customers' academy: one video playing, the rest beside it. */
 export default function SaasVideos() {
   const { state } = useSaas()
   const { isLoading } = useSaasQuery("videos")
   const [search, setSearch] = React.useState("")
-  const video = VIDEOS.find(({ id }) => id === state.open.videos) ?? VIDEOS[0]
-  const query = search.trim().toLowerCase()
-  const others = VIDEOS.filter(
-    ({ id, title }) =>
-      (query ? true : id !== video?.id) && title.toLowerCase().includes(query)
-  )
+  const query = search.trim()
+  const video = getVideo(state.open.videos)
+  const others = getOtherVideos(video, search)
 
   return (
     <>
@@ -186,7 +168,7 @@ function NextVideo({
 
 function Watching({ video }: { video: SaasVideo }) {
   const [isLiked, setLiked] = React.useState(false)
-  const [comments, setComments] = React.useState(COMMENTS[video.id] ?? [])
+  const [comments, setComments] = React.useState(VIDEO_COMMENTS[video.id] ?? [])
   const [draft, setDraft] = React.useState("")
 
   return (
@@ -252,7 +234,7 @@ function Watching({ video }: { video: SaasVideo }) {
           onDraftChange={setDraft}
           onSend={(text) =>
             setComments((list) => [
-              { id: crypto.randomUUID(), author: ME, text },
+              { id: createId("comment"), author: ME, text },
               ...list,
             ])
           }

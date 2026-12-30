@@ -8,7 +8,7 @@ import {
   LockIcon,
   PlusIcon,
 } from "@fabricator-ui/icons-react-native"
-import { LegendList } from "@legendapp/list/react-native"
+import { LegendList, type LegendListRef } from "@legendapp/list/react-native"
 import { cn } from "cn"
 import { TextInput, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
@@ -26,7 +26,10 @@ import {
 } from "@/registry/fabricator/shared/lib/kanban-model"
 import type { ControlMenuItem } from "@/registry/native/lib/control-sheet"
 import type { KanbanNativeDrag } from "@/registry/native/lib/kanban-drag"
-import { useKanbanFrame } from "@/registry/native/lib/kanban-frame"
+import {
+  KanbanSurfaceContext,
+  useKanbanFrame,
+} from "@/registry/native/lib/kanban-frame"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
 import { Button } from "@/registry/native/ui/button"
 import {
@@ -149,6 +152,7 @@ function KanbanColumn<Item>({
   const board = useKanbanPart("KanbanColumn", ownBoard)
   const { getId, getCardKey, isFiltered, labels } = board
   const { fit, bottomInset } = useKanbanFrame()
+  const surface = React.use(KanbanSurfaceContext)
   const toMark = usePaletteMark()
   const [editing, setEditing] =
     React.useState<KanbanColumnState<Item>["editing"]>(null)
@@ -244,6 +248,18 @@ function KanbanColumn<Item>({
     actions: getColumnActions?.(column) ?? [],
   }
 
+  // Over a picture a column ends where its cards do. The list keeps the full
+  // height, to scroll and to drop on, and only what's drawn under it is short.
+  const [headerHeight, setHeaderHeight] = React.useState(0)
+  const [contentHeight, setContentHeight] = React.useState(0)
+  const listRef = React.useRef<LegendListRef>(null)
+  const tint = isTinted && column.color && (
+    <View
+      pointerEvents="none"
+      className="absolute inset-0"
+      style={{ backgroundColor: toMark(column.color), opacity: 0.13 }}
+    />
+  )
   return (
     <View
       {...props}
@@ -258,21 +274,33 @@ function KanbanColumn<Item>({
       data-drop-target={!!target && blocked === null}
       data-blocked={blocked !== null}
       data-fit={fit}
+      data-surface={surface}
       className={cn("cn-kanban-column flex-col overflow-hidden", className)}
     >
-      {isTinted && column.color && (
+      {surface === "solid" ? (
         <View
           pointerEvents="none"
-          className="absolute inset-0"
-          style={{ backgroundColor: toMark(column.color), opacity: 0.13 }}
-        />
+          data-drop-target={!!target && blocked === null}
+          className="cn-kanban-column-ground absolute inset-x-0 top-0 max-h-full overflow-hidden"
+          style={{
+            height: isCollapsed ? headerHeight : headerHeight + contentHeight,
+          }}
+        >
+          {tint}
+        </View>
+      ) : (
+        tint
       )}
       <KanbanColumnContext value={state}>
-        {renderColumnHeader ? (
-          renderColumnHeader(state)
-        ) : (
-          <KanbanColumnHeader />
-        )}
+        <View
+          onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
+        >
+          {renderColumnHeader ? (
+            renderColumnHeader(state)
+          ) : (
+            <KanbanColumnHeader />
+          )}
+        </View>
         {!isCollapsed && (
           <View
             data-slot="kanban-column-body"
@@ -288,7 +316,17 @@ function KanbanColumn<Item>({
                 accessibilityLabel={labels.cardsIn(column.name)}
                 keyExtractor={(item) => getCardKey(getId(item))}
                 estimatedItemSize={ESTIMATED_HEIGHT}
+                ref={listRef}
                 scrollEnabled={activeId === null}
+                // iOS makes room for the keyboard and brings the composer over
+                // it; each card written then pushes the composer down again.
+                automaticallyAdjustKeyboardInsets
+                onContentSizeChange={(_width, height) => {
+                  setContentHeight(height)
+                  if (isComposing && height > contentHeight) {
+                    listRef.current?.getNativeScrollRef()?.scrollToEnd()
+                  }
+                }}
                 contentContainerStyle={{ paddingBottom: bottomInset }}
                 onEndReachedThreshold={0.6}
                 onEndReached={
@@ -324,14 +362,18 @@ function KanbanColumn<Item>({
                       <KanbanCardSkeleton isShort />
                       <KanbanCardSkeleton />
                     </View>
-                  ) : page?.error !== undefined || target ? null : (
-                    <>
-                      {renderEmptyColumn ? (
-                        renderEmptyColumn(state)
-                      ) : (
-                        <KanbanColumnEmpty />
-                      )}
-                    </>
+                  ) : (
+                    // Without something here the list keeps its last card's
+                    // height.
+                    <View>
+                      {page?.error === undefined &&
+                        !target &&
+                        (renderEmptyColumn ? (
+                          renderEmptyColumn(state)
+                        ) : (
+                          <KanbanColumnEmpty />
+                        ))}
+                    </View>
                   )
                 }
                 ListFooterComponent={

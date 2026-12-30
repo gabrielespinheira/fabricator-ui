@@ -5,6 +5,8 @@ description: "Compose search, filter, grouping, sorting, and view options."
 
 `KanbanToolbar` adapts its controls to the width it has. Its standalone pieces, `KanbanSearch`, `KanbanFilter`, `KanbanGroup`, `KanbanSort` and `KanbanViewOptions`, work anywhere inside `KanbanRoot`, so you can arrange them around a custom header. Outside it they take `board`.
 
+`controls` replaces grouping, sorting and view options inside `KanbanToolbar` with your own, and `controls={null}` leaves them out. The title, the filter and search stay.
+
 ```tsx
 <header aria-label="Board controls">
   <KanbanSearch />

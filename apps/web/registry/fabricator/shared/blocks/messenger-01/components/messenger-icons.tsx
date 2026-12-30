@@ -50,7 +50,7 @@ export function ReactIcon() {
   )
 }
 
-export function ReplyIcon() {
+export function AnswerIcon() {
   return (
     <IconPlaceholder
       lucide="ReplyIcon"
@@ -74,7 +74,7 @@ export function RetryIcon() {
   )
 }
 
-export function SearchIcon() {
+export function FindIcon() {
   return (
     <IconPlaceholder
       lucide="SearchIcon"

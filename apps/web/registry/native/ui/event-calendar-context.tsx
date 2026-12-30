@@ -26,7 +26,7 @@ type EventPanelResource = { id: string; title: string; editable?: boolean }
 
 type EventPanelsUi<TData> = {
   calendar: EventViewController<TData>
-  /** Where the open panel points; the middle when unset. */
+  /** Where the open panel points; the top middle when unset. */
   anchor: EventPanelAnchor | null
   setAnchor: (anchor: EventPanelAnchor | null) => void
   /** The full form for the open draft or event. */

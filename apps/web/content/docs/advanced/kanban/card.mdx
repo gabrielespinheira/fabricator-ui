@@ -28,8 +28,8 @@ By default a card is `KanbanCardBadges`, `KanbanCardTitle` and `KanbanCardDetail
 />
 ```
 
-- `KanbanCardTitle` opens the card from anywhere on it, as a button or as a link with `getHref`. `children` change the text and keep that. It also holds the menu's button on a card without badges; `hasActions` decides it.
-- `KanbanCardBadges` shows the ID, the menu's button and the people. `KanbanCardDetails` shows the tags, then dates, progress and counts. Both follow the view's visible properties, and draw nothing when a card has none.
+- `KanbanCardTitle` opens the card from anywhere on it, as a button or as a link with `getHref`. `children` change the text and keep that. On a card without badges it also holds the menu's button and the people; `hasActions` and `hasPeople` decide it.
+- `KanbanCardBadges` shows the card's key, the menu's button and the people, once there is a key. `KanbanCardDetails` shows the tags, then dates, progress and counts. Both follow the view's visible properties, and draw nothing when a card has none.
 - `KanbanCardFooter` is a line of yours. A press on it opens the card, and buttons and links in it answer for themselves.
 
 `useKanbanCard<Deal>()` gives a component of yours the card around it: `item`, its `fields` by where they sit, and `isOverlay` for the copy under the pointer.

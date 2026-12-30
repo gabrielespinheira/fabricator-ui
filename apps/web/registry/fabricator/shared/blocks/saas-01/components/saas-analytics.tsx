@@ -9,20 +9,18 @@ import {
   SaasWaitingText,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
 import { SaasHeader } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
-import {
-  notifySaas,
-  useSaas,
-  useSaasQuery,
-} from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import { useSaasAnalytics } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas-analytics"
 import {
   CITIES,
-  createAnalytics,
   FLOW_NODES,
+  getGoals,
+  getTrafficCsv,
   PERIODS,
   ROUTES,
-  type SaasPeriod,
+  TRAFFIC_SOURCES,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-analytics-data"
-import { loadSaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-api"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import { formatChartNumber } from "@/registry/bases/__base__/lib/chart-model"
 import { AppShellContent } from "@/registry/bases/__base__/ui/app-shell"
 import { AreaChart } from "@/registry/bases/__base__/ui/area-chart"
@@ -46,66 +44,23 @@ import {
   ToggleGroupItem,
 } from "@/registry/bases/__base__/ui/toggle-group"
 
-const SOURCES = {
-  search: { label: "Search" },
-  direct: { label: "Direct" },
-  referral: { label: "Referral" },
-  social: { label: "Social" },
-  email: { label: "Email" },
-}
-
 const formatMoney = (value: number) =>
   `$${formatChartNumber(value, { compact: true })}`
 
 export default function SaasAnalytics() {
   const { state } = useSaas()
-  const { isLoading } = useSaasQuery("analytics")
-  const [period, setPeriod] = React.useState<SaasPeriod>(30)
-  // The last period that arrived: its charts stay, dimmed, until the next one.
-  const [shown, setShown] = React.useState(period)
-  const isRefreshing = period !== shown
+  const { data, period, setPeriod, shown, isLoading, isRefreshing } =
+    useSaasAnalytics(notifySaas)
   const isWaiting = isLoading || isRefreshing
-  const data = React.useMemo(
-    () => createAnalytics(state.today, shown),
-    [state.today, shown]
-  )
-
-  React.useEffect(() => {
-    if (!isRefreshing) return
-    let isCurrent = true
-    loadSaas("analytics").then(
-      () => {
-        if (isCurrent) setShown(period)
-      },
-      () => {
-        if (!isCurrent) return
-        setPeriod(shown)
-        notifySaas(`The last ${period} days didn’t load. Try again.`)
-      }
-    )
-    return () => {
-      isCurrent = false
-    }
-  }, [isRefreshing, period, shown])
 
   const exportTraffic = () => {
-    const keys = [
-      "date",
-      ...Object.keys(SOURCES),
-    ] as (keyof (typeof data.traffic)[number])[]
-    const rows = data.traffic.map((row) => keys.map((key) => row[key]))
-    const file = new Blob(
-      [[keys, ...rows].map((row) => row.join(",")).join("\n")],
-      {
-        type: "text/csv",
-      }
-    )
+    const file = new Blob([getTrafficCsv(data.traffic)], { type: "text/csv" })
     const link = document.createElement("a")
     link.href = URL.createObjectURL(file)
     link.download = `traffic-${shown}-days.csv`
     link.click()
     URL.revokeObjectURL(link.href)
-    notifySaas(`${rows.length} days exported`)
+    notifySaas(`${data.traffic.length} days exported`)
   }
 
   const dimmed = cn(
@@ -251,7 +206,7 @@ export default function SaasAnalytics() {
               data={isLoading ? [] : data.traffic}
               loading={isWaiting}
               index="date"
-              config={SOURCES}
+              config={TRAFFIC_SOURCES}
               label="Share of visits by source"
               className="h-72 w-full"
             />
@@ -263,20 +218,7 @@ export default function SaasAnalytics() {
           >
             <RadialChart
               loading={isLoading}
-              data={
-                isLoading
-                  ? []
-                  : [
-                      { goal: "Revenue", value: 92, target: 100 },
-                      { goal: "New customers", value: 78, target: 100 },
-                      // Northwind’s renewal is safe once its fix is live.
-                      {
-                        goal: "Renewals",
-                        value: state.isMerged ? 96 : 88,
-                        target: 100,
-                      },
-                    ]
-              }
+              data={isLoading ? [] : getGoals(state.isMerged)}
               nameKey="goal"
               maxKey="target"
               formatValue={(value) => `${value}%`}

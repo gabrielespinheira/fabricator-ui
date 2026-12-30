@@ -9,7 +9,9 @@ import { BoardProjectMark } from "@/registry/bases/__base__/blocks/board-01/comp
 import {
   BOARD_PEOPLE,
   BOARD_PROPERTIES,
+  BOARD_ROWS,
   type BoardProject,
+  type BoardRows,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
   type BoardTicket,
@@ -23,14 +25,6 @@ import {
   KanbanToolbar,
 } from "@/registry/bases/__base__/ui/kanban"
 import { PropertyAvatar } from "@/registry/bases/__base__/ui/properties"
-
-export type BoardRows = "none" | "assignee" | "priority"
-
-const ROWS: { value: BoardRows; label: string }[] = [
-  { value: "none", label: "No rows" },
-  { value: "assignee", label: "By assignee" },
-  { value: "priority", label: "By priority" },
-]
 
 /** The page's one row: the project, what it is filtered by, and New ticket. */
 export function BoardHeader({
@@ -61,7 +55,7 @@ export function BoardHeader({
         <BoardRowsMenu
           label="Rows"
           icon={boardIcons.rows}
-          options={ROWS}
+          options={BOARD_ROWS}
           value={rows}
           onValueChange={onRowsChange}
           className="@max-2xl/kanban-toolbar:hidden"

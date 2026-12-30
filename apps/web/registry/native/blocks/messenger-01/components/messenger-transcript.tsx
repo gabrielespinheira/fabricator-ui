@@ -17,6 +17,7 @@ import {
 } from "@/registry/native/blocks/messenger-01/components/messenger-message"
 import { getBubbleMaxWidth } from "@/registry/native/blocks/messenger-01/lib/bubble-width"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { AttachmentPreview } from "@/registry/native/ui/attachment"
 import { Button } from "@/registry/native/ui/button"
 import {
   Empty,
@@ -168,22 +169,25 @@ export function MessengerTranscript(props: TranscriptProps) {
   const gutter = parseNumber(useCSSVariable("--density-16"), 16)
   const [width, setWidth] = React.useState(0)
   return (
-    <MessageScrollerProvider autoScroll defaultScrollPosition="end">
-      <MessageScroller
-        className="min-h-0 flex-1"
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      >
-        <MessageScrollerViewport
-          aria-label={`Messages with ${props.conversation.title}`}
+    // A photo opens full screen, with the conversation's others.
+    <AttachmentPreview>
+      <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+        <MessageScroller
+          className="min-h-0 flex-1"
+          onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
         >
-          <TranscriptRows
-            {...props}
-            bubbleMaxWidth={getBubbleMaxWidth(width, gutter)}
-          />
-        </MessageScrollerViewport>
-        <MessageScrollerButton />
-      </MessageScroller>
-    </MessageScrollerProvider>
+          <MessageScrollerViewport
+            aria-label={`Messages with ${props.conversation.title}`}
+          >
+            <TranscriptRows
+              {...props}
+              bubbleMaxWidth={getBubbleMaxWidth(width, gutter)}
+            />
+          </MessageScrollerViewport>
+          <MessageScrollerButton />
+        </MessageScroller>
+      </MessageScrollerProvider>
+    </AttachmentPreview>
   )
 }
 

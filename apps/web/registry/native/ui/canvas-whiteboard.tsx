@@ -10,22 +10,30 @@ import {
   PenIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
+import { isLoaded, loadAsync } from "expo-font"
 import { View } from "react-native"
-import { Path, Svg } from "react-native-svg"
+import { Path, Rect, Svg } from "react-native-svg"
 
 import { type CanvasKit } from "@/registry/fabricator/shared/lib/canvas-kit-model"
 import {
   CANVAS_SHADES,
   getShade,
 } from "@/registry/fabricator/shared/lib/canvas-shades"
+import {
+  readSketchFill,
+  type SketchFill,
+} from "@/registry/fabricator/shared/lib/canvas-sketch-look"
 import { getStrokeDrawing } from "@/registry/fabricator/shared/lib/canvas-stroke"
+import { HAND_FONT } from "@/registry/fabricator/shared/lib/canvas-svg"
 import {
   createWhiteboardKit as createKit,
+  drawArrowBy,
   getArrowDrawing,
   getArrowEnds,
   MARKER_OPACITY,
   PEN_COLORS,
   PEN_WIDTHS,
+  QUICK_FILLS,
   readInk,
   readPenWidth,
   WHITEBOARD_LABELS,
@@ -36,6 +44,7 @@ import {
   useCanvasScheme,
   useClassColor,
 } from "@/registry/native/lib/canvas-color"
+import { setLookFont } from "@/registry/native/lib/canvas-look-font"
 import { useCanvasSurface } from "@/registry/native/lib/canvas-surface"
 import {
   CanvasNode,
@@ -135,7 +144,12 @@ const HEAD_ROOM = 16
 /** An arrow that points at a place instead of joining two things. */
 function CanvasArrowNode({ id, data, width = 0, height = 0 }: CanvasNodeProps) {
   const color = useInk()
-  const drawing = getArrowDrawing(data, { width, height })
+  const { look } = useCanvas().kit
+  const drawing = drawArrowBy(
+    look,
+    getArrowDrawing(data, { width, height }),
+    id
+  )
   const points = React.useMemo(() => {
     const { from, to } = getArrowEnds(data, { width, height })
     return [from, to]
@@ -177,12 +191,55 @@ function CanvasArrowNode({ id, data, width = 0, height = 0 }: CanvasNodeProps) {
 
 // MARK: Pen options
 
+const canvasFillVariants = cva("cn-canvas-fill-icon")
+
+/** A square filled that way, drawn at an icon's size with an icon's pen. */
+function CanvasFillIcon({
+  fill,
+  size = 18,
+}: {
+  fill: SketchFill
+  size?: number
+}) {
+  const color = useClassColor(canvasFillVariants(), "#171717")
+  const line = {
+    stroke: color,
+    strokeWidth: 1.5,
+    strokeLinecap: "round",
+    fill: "none",
+  } as const
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Rect
+        {...line}
+        x={4}
+        y={4}
+        width={16}
+        height={16}
+        rx={3}
+        fill={fill === "solid" ? color : "none"}
+        fillOpacity={0.25}
+      />
+      {(fill === "hatch" || fill === "cross") && (
+        <Path {...line} d="M4.5 13 13 4.5M7.5 19.5l12-12M13.5 19.8l6.3-6.3" />
+      )}
+      {fill === "cross" && (
+        <Path {...line} d="M11 4.5l8.5 8.5M4.5 7.5l12 12M4.2 13.5l6.3 6.3" />
+      )}
+    </Svg>
+  )
+}
+
 function CanvasPenOptions({
   tool,
   labels,
+  hasWidths = false,
+  hasFills = false,
 }: {
-  tool: "pen" | "marker"
+  tool: string
   labels: WhiteboardLabels
+  hasWidths?: boolean
+  hasFills?: boolean
 }) {
   const { api, labels: words, toolSettings } = useCanvas()
   const settings = { ...api.getToolSettings(tool), ...toolSettings[tool] }
@@ -207,25 +264,48 @@ function CanvasPenOptions({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <ToggleGroup
-        size="sm"
-        accessibilityLabel={labels.thickness}
-        value={[readPenWidth(settings.width)]}
-        onValueChange={([width]) => {
-          if (width) api.setToolSettings(tool, { width })
-        }}
-      >
-        {PEN_WIDTHS.map((width) => (
-          <ToggleGroupItem
-            key={width}
-            value={width}
-            accessibilityLabel={labels.thicknesses[width]}
-            className="cn-canvas-pen-option"
-          >
-            <View data-width={width} className="cn-canvas-pen-width" />
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      {hasWidths && (
+        <ToggleGroup
+          size="sm"
+          accessibilityLabel={labels.thickness}
+          value={[readPenWidth(settings.width)]}
+          onValueChange={([width]) => {
+            if (width) api.setToolSettings(tool, { width })
+          }}
+        >
+          {PEN_WIDTHS.map((width) => (
+            <ToggleGroupItem
+              key={width}
+              value={width}
+              accessibilityLabel={labels.thicknesses[width]}
+              className="cn-canvas-pen-option"
+            >
+              <View data-width={width} className="cn-canvas-pen-width" />
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
+      {hasFills && (
+        <ToggleGroup
+          size="sm"
+          accessibilityLabel={labels.fill}
+          value={[readSketchFill(settings.fill)]}
+          onValueChange={([fill]) => {
+            if (fill) api.setToolSettings(tool, { fill })
+          }}
+        >
+          {QUICK_FILLS.map((fill) => (
+            <ToggleGroupItem
+              key={fill}
+              value={fill}
+              accessibilityLabel={labels.fills[fill]}
+              className="cn-canvas-pen-option"
+            >
+              <CanvasFillIcon fill={fill} />
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
     </>
   )
 }
@@ -237,6 +317,45 @@ const ICONS = {
   marker: <HighlighterIcon />,
   eraser: <EraserIcon />,
   arrow: <MoveUpRightIcon />,
+  fill: <CanvasFillIcon fill="hatch" />,
+}
+
+// MARK: The handwriting
+
+let handwriting: Promise<void> | undefined
+
+/** Loads the handwriting once; without it words keep the app's own font. */
+function loadHandwriting() {
+  handwriting ??= (
+    isLoaded(HAND_FONT)
+      ? Promise.resolve()
+      : loadAsync([
+          {
+            fontFamily: HAND_FONT,
+            fontDefinitions: [
+              {
+                path: require("@fabricator-ui/theme/fonts/ShantellSansSketch-Regular.ttf"),
+                weight: 400,
+              },
+              {
+                path: require("@fabricator-ui/theme/fonts/ShantellSansSketch-SemiBold.ttf"),
+                weight: 600,
+              },
+            ],
+          },
+        ])
+  ).then(
+    () => setLookFont("sketch", HAND_FONT),
+    () => {
+      handwriting = undefined
+    }
+  )
+}
+
+/** Goes on a hand-drawn board, out of sight. */
+function CanvasHandwriting() {
+  React.useEffect(loadHandwriting, [])
+  return null
 }
 
 /** What a board has no use for: it's drawn on, not modelled. */
@@ -258,16 +377,24 @@ type CanvasWhiteboardKitOptions = WhiteboardKitOptions &
   Omit<CanvasExportKitOptions, "labels">
 
 /**
- * A board of your own: with somewhere to keep pictures, other words, or
- * without the kinds you name. `createWhiteboardKit({ onUpload })`.
+ * A board of your own: with somewhere to keep pictures, other words, without
+ * the kinds you name, or drawn by hand. `createWhiteboardKit({ look: "sketch" })`.
  */
 function createWhiteboardKit({
   labels,
   exclude,
+  look,
   ...media
 }: CanvasWhiteboardKitOptions = {}): CanvasKit {
   const words = { ...WHITEBOARD_LABELS, ...labels }
   const mediaKit = createExportKit(media)
+  const Media = mediaKit.component
+  const SketchParts = () => (
+    <>
+      <CanvasHandwriting />
+      {Media && <Media />}
+    </>
+  )
   return {
     ...createKit(
       {
@@ -276,13 +403,16 @@ function createWhiteboardKit({
         components: { ink: CanvasInkNode, arrow: CanvasArrowNode },
         icons: ICONS,
         getPenOptions: (tool) => (
-          <CanvasPenOptions tool={tool} labels={words} />
+          <CanvasPenOptions tool={tool} labels={words} hasWidths />
+        ),
+        getSketchOptions: (tool, offers) => (
+          <CanvasPenOptions tool={tool} labels={words} {...offers} />
         ),
       },
-      { labels, exclude }
+      { labels, exclude, look }
     ),
     // What draws a board's pictures, out of sight.
-    component: mediaKit.component,
+    component: look === "sketch" ? SketchParts : mediaKit.component,
   }
 }
 

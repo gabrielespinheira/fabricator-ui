@@ -81,6 +81,7 @@ function useKanbanRoom(element: React.RefObject<HTMLElement | null>) {
 function KanbanToolbar<Item>({
   board: ownBoard,
   title,
+  controls,
   className,
   children,
   ...props
@@ -88,6 +89,11 @@ function KanbanToolbar<Item>({
   KanbanPartProps<Item> & {
     /** What the board is, at the start. */
     title?: React.ReactNode
+    /**
+     * How the board is arranged: grouping, sorting and view options. Pass your
+     * own, or null for a board that has one arrangement.
+     */
+    controls?: React.ReactNode
     /** The app's actions, last in the line. */
     children?: React.ReactNode
   }) {
@@ -136,11 +142,17 @@ function KanbanToolbar<Item>({
               open={isSearchOpen}
               onOpenChange={setIsSearching}
             />
-            <div className="cn-kanban-toolbar-controls flex shrink-0 items-center">
-              <KanbanGroup board={board} />
-              <KanbanSort board={board} />
-              <KanbanViewOptions board={board} />
-            </div>
+            {controls !== null && (
+              <div className="cn-kanban-toolbar-controls flex shrink-0 items-center">
+                {controls ?? (
+                  <>
+                    <KanbanGroup board={board} />
+                    <KanbanSort board={board} />
+                    <KanbanViewOptions board={board} />
+                  </>
+                )}
+              </div>
+            )}
             {children && (
               <div className="cn-kanban-toolbar-actions flex shrink-0 items-center">
                 {children}

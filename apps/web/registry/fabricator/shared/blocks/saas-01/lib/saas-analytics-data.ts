@@ -54,6 +54,42 @@ export const FLOW_NODES = [
   { id: "asia", label: "Asia Pacific", color: "muted-foreground" },
 ]
 
+export const TRAFFIC_SOURCES = {
+  search: { label: "Search" },
+  direct: { label: "Direct" },
+  referral: { label: "Referral" },
+  social: { label: "Social" },
+  email: { label: "Email" },
+}
+
+type TrafficSource = keyof typeof TRAFFIC_SOURCES
+
+type Traffic = { date: string } & Record<TrafficSource, number>
+
+/** A day a row, with a column for each source. */
+export function getTrafficCsv(traffic: readonly Traffic[]) {
+  const sources = Object.keys(TRAFFIC_SOURCES) as TrafficSource[]
+  return [
+    ["date", ...sources],
+    ...traffic.map((day) => [
+      day.date,
+      ...sources.map((source) => day[source]),
+    ]),
+  ]
+    .map((row) => row.join(","))
+    .join("\n")
+}
+
+/** How far the quarter's goals are, in percent. */
+export function getGoals(isMerged: boolean) {
+  return [
+    { goal: "Revenue", value: 92, target: 100 },
+    { goal: "New customers", value: 78, target: 100 },
+    // Northwind’s renewal is safe once its fix is live.
+    { goal: "Renewals", value: isMerged ? 96 : 88, target: 100 },
+  ]
+}
+
 /** Revenue in thousands of dollars over 30 days. */
 const FLOWS: [string, string, number][] = [
   ["direct", "enterprise", 420],

@@ -1471,6 +1471,14 @@ export const Components: Record<string, any> = {
       ) || "canvas-whiteboard-demo"
     return { default: mod.default || mod[exportName] }
   }),
+  "canvas-whiteboard-sketch": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-whiteboard-sketch")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-whiteboard-sketch"
+    return { default: mod.default || mod[exportName] }
+  }),
   "canvas-whiteboard-static": React.lazy(async () => {
     const mod = await import("@/examples/base/canvas-whiteboard-static")
     const exportName =
@@ -3135,6 +3143,38 @@ export const Components: Record<string, any> = {
       ) || "editor-read-only"
     return { default: mod.default || mod[exportName] }
   }),
+  "emoji-picker-compact": React.lazy(async () => {
+    const mod = await import("@/examples/base/emoji-picker-compact")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "emoji-picker-compact"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "emoji-picker-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/emoji-picker-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "emoji-picker-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "emoji-picker-drawn": React.lazy(async () => {
+    const mod = await import("@/examples/base/emoji-picker-drawn")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "emoji-picker-drawn"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "emoji-picker-popover": React.lazy(async () => {
+    const mod = await import("@/examples/base/emoji-picker-popover")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "emoji-picker-popover"
+    return { default: mod.default || mod[exportName] }
+  }),
   "empty-avatar-group": React.lazy(async () => {
     const mod = await import("@/examples/base/empty-avatar-group")
     const exportName =
@@ -4581,6 +4621,38 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "mcp-app-thread"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "media-grid-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/media-grid-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "media-grid-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "media-grid-edit": React.lazy(async () => {
+    const mod = await import("@/examples/base/media-grid-edit")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "media-grid-edit"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "media-grid-shapes": React.lazy(async () => {
+    const mod = await import("@/examples/base/media-grid-shapes")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "media-grid-shapes"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "media-grid-video": React.lazy(async () => {
+    const mod = await import("@/examples/base/media-grid-video")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "media-grid-video"
     return { default: mod.default || mod[exportName] }
   }),
   "message-actions-demo": React.lazy(async () => {
@@ -7567,6 +7639,22 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "video-player-error"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "video-player-move": React.lazy(async () => {
+    const mod = await import("@/examples/base/video-player-move")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "video-player-move"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "video-player-time": React.lazy(async () => {
+    const mod = await import("@/examples/base/video-player-time")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "video-player-time"
     return { default: mod.default || mod[exportName] }
   }),
   "workspace-switcher-demo": React.lazy(async () => {

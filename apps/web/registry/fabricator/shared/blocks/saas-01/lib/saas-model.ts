@@ -47,6 +47,12 @@ export type SaasLink = {
   detail: string
 }
 
+/** Reports a change, with a way back when there is one. */
+export type SaasNotify = (
+  title: string,
+  action?: { label: string; onClick: () => void }
+) => void
+
 export type SaasTicket = {
   id: string
   title: string
@@ -254,6 +260,14 @@ export type SaasAction =
   | { type: "file-add"; path: string }
   | { type: "folder-add"; folder: SaasFolder }
   | { type: "asset"; id: string; patch: Partial<SaasAsset> }
+
+let lastId = 0
+
+/** Names a record made here. Your server's own id takes its place. */
+export function createId(kind: string) {
+  lastId += 1
+  return `${kind}-new-${lastId}`
+}
 
 /** The records of the Northwind story, the same ids in every app. */
 export const NORTHWIND = {
@@ -774,7 +788,7 @@ export function getAgenda(state: SaasState) {
         start.startsWith(state.today) &&
         (calendarId === "mine" || calendarId === "team")
     )
-    .toSorted((a, b) => a.start.localeCompare(b.start))
+    .sort((a, b) => a.start.localeCompare(b.start))
 }
 
 /** Another booking of the same room at the same time. */
@@ -835,6 +849,39 @@ export function getBadges(state: SaasState): Partial<Record<SaasApp, number>> {
   return Object.fromEntries(
     Object.entries(counts).filter(([, count]) => count > 0)
   )
+}
+
+/** A ticket with the next number, yours and due today until someone says so. */
+export function createTicket(
+  { tickets, today }: Pick<SaasState, "tickets" | "today">,
+  title: string,
+  status = "planned"
+): SaasTicket {
+  const last = Math.max(0, ...tickets.map(({ id }) => Number(id.split("-")[1])))
+  return {
+    id: `ACME-${last + 1}`,
+    title,
+    status,
+    priority: "medium",
+    assignee: ME,
+    labels: [],
+    due: today,
+  }
+}
+
+/** A customer who starts today and renews in a year. */
+export function createCustomer(name: string, today: string): SaasCustomer {
+  const year = Number(today.slice(0, 4))
+  return {
+    id: createId("customer"),
+    name,
+    owner: ME,
+    plan: "Starter",
+    value: 0,
+    health: "healthy",
+    renews: `${year + 1}${today.slice(4)}`,
+    since: year,
+  }
 }
 
 export type SaasDocNode = { doc: SaasDoc; children: SaasDocNode[] }

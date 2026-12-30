@@ -8,12 +8,23 @@ type KanbanFrame = {
   bottomInset: number
 }
 
+/** What the columns stand on: a wash over the page, or a ground of their own. */
+type KanbanSurface = "wash" | "solid"
+
 const DEFAULT_FRAME: KanbanFrame = { fit: "content", bottomInset: 0 }
 
 const KanbanFrameContext = React.createContext<KanbanFrame>(DEFAULT_FRAME)
+
+const KanbanSurfaceContext = React.createContext<KanbanSurface>("wash")
 
 function useKanbanFrame() {
   return React.use(KanbanFrameContext)
 }
 
-export { KanbanFrameContext, useKanbanFrame, type KanbanFrame }
+export {
+  KanbanFrameContext,
+  KanbanSurfaceContext,
+  useKanbanFrame,
+  type KanbanFrame,
+  type KanbanSurface,
+}

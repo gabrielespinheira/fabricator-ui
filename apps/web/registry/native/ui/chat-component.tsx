@@ -85,8 +85,11 @@ type ChatComponentProps<
   close?: () => void
   /** Runs the call again with the same input. */
   retry?: () => void
-  /** Media: whether it plays. React Native hosts have no dock to fill. */
-  setPlaying?: (playing: boolean) => void
+  /**
+   * Media: whether it plays, and how to pause it. While it plays, a card
+   * scrolled away docks where the host puts it, and the dock's Close pauses it.
+   */
+  setPlaying?: (playing: boolean, pause?: () => void) => void
 }
 
 /** A definition's props: `ChatComponentPropsOf<typeof poster>`. */
@@ -111,7 +114,9 @@ type ChatComponentItem = ChatComponentEntry<
 
 type ChatComponentHostDisplay = "panel" | "pip"
 
-/** What a host does for its components. Thread fills all of it but the dock. */
+type ChatComponentBox = { y: number; height: number }
+
+/** What a host does for its components. Thread fills all of it. */
 type ChatComponentHost = {
   respond?: (step: ChatCallStep, output: unknown) => void
   send?: (text: string, options?: ChatComponentSendOptions) => void
@@ -123,12 +128,19 @@ type ChatComponentHost = {
   displayOf?: (id: string) => ChatComponentHostDisplay | undefined
   open?: (id: string, display: ChatComponentHostDisplay) => void
   close?: (id: string) => void
+  /** The scroller's box in the window: a playing card that leaves it docks. */
+  measureViewport?: () => ChatComponentBox | undefined
   /** Each artifact key's versions across the branch shown. */
   artifacts?: ChatArtifacts
 }
 
 /** What an outlet draws for a component away from its card, and its title. */
-type ChatComponentNode = { node: React.ReactNode; title: string }
+type ChatComponentNode = {
+  node: React.ReactNode
+  title: string
+  /** Stops what it plays. */
+  pause?: () => void
+}
 
 type OutletStore = {
   get: (id: string) => ChatComponentNode | undefined
@@ -187,6 +199,7 @@ function ChatComponents({
   displayOf,
   open,
   close,
+  measureViewport,
   artifacts,
   children,
 }: ChatComponentsProps) {
@@ -203,6 +216,7 @@ function ChatComponents({
       ...(displayOf ? { displayOf } : {}),
       ...(open ? { open } : {}),
       ...(close ? { close } : {}),
+      ...(measureViewport ? { measureViewport } : {}),
       ...(artifacts ? { artifacts } : {}),
       components: components ?? parent?.components ?? [],
       outlets: parent?.outlets ?? ownOutlets,
@@ -218,6 +232,7 @@ function ChatComponents({
       displayOf,
       open,
       close,
+      measureViewport,
       artifacts,
       ownOutlets,
     ]
@@ -443,6 +458,18 @@ function ChatComponentOutlet({
   )
 }
 
+/** How often a playing card is checked against the scroller. */
+const FOLLOW_MS = 250
+
+/** A view's place in the window. It answers at once in the new architecture. */
+function measureBox(view: React.ComponentRef<typeof View> | null) {
+  let box: ChatComponentBox | undefined
+  view?.measureInWindow((_x, y, _width, height) => {
+    if (height > 0) box = { y, height }
+  })
+  return box
+}
+
 // ── The view ────────────────────────────────────────────────────────────────
 
 type ChatComponentViewProps = {
@@ -469,6 +496,9 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
   const [shown, setShown] = React.useState(false)
   const [fullscreen, setFullscreen] = React.useState(false)
   const [height, setHeight] = React.useState(0)
+  const [playing, setPlayingState] = React.useState(false)
+  const cardRef = React.useRef<React.ComponentRef<typeof View>>(null)
+  const pauseRef = React.useRef<(() => void) | undefined>(undefined)
 
   // The version on screen: the one picked with the pager, else this call's.
   const version =
@@ -483,12 +513,35 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
     [shownStep, definition]
   )
   const hostDisplay = host.displayOf?.(id)
-  // React Native hosts have no dock: a pip request reads as inline.
   const display: ChatComponentDisplay = fullscreen
     ? "fullscreen"
-    : hostDisplay === "panel"
-      ? "panel"
-      : "inline"
+    : (hostDisplay ?? "inline")
+
+  // While it plays, a card scrolled out of view docks, and comes back when
+  // half of it is in view again, so a card at the edge doesn't flicker.
+  const canDock =
+    definition.displays.includes("pip") &&
+    host.displays?.includes("pip") === true &&
+    host.measureViewport !== undefined
+  const followCard = React.useEffectEvent(() => {
+    const card = measureBox(cardRef.current)
+    const viewport = host.measureViewport?.()
+    if (!card || !viewport) return
+    const shown =
+      (Math.min(card.y + card.height, viewport.y + viewport.height) -
+        Math.max(card.y, viewport.y)) /
+      card.height
+    if (shown < 0.25 && playing && host.displayOf?.(id) === undefined)
+      host.open?.(id, "pip")
+    else if (shown >= 0.5 && host.displayOf?.(id) === "pip") host.close?.(id)
+  })
+  const isFollowed =
+    canDock && !fullscreen && (playing || hostDisplay === "pip")
+  React.useEffect(() => {
+    if (!isFollowed) return
+    const timer = setInterval(() => followCard(), FOLLOW_MS)
+    return () => clearInterval(timer)
+  }, [isFollowed])
 
   const fallback = getChatComponentFallback(state, definition)
   const title = definition.title ?? fallback.title
@@ -558,6 +611,14 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
           },
         }
       : {}),
+    ...(canDock
+      ? {
+          setPlaying: (next: boolean, pause?: () => void) => {
+            pauseRef.current = pause
+            setPlayingState(next)
+          },
+        }
+      : {}),
   }
 
   const content = renders ? (
@@ -590,16 +651,21 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
     </ChatComponentContext>
   ) : null
 
-  // The panel draws the component while it's there; the card keeps a line.
-  const inPanel = display === "panel" && renders
+  // The panel or the dock draws the component while it's there; the card
+  // keeps a line. The list drops rows scrolled far away, and what they had out
+  // stays where it is until its own Close.
+  const isAway = (display === "panel" || display === "pip") && renders
   React.useEffect(() => {
-    if (!inPanel) return
-    host.outlets.set(id, { node: content, title })
+    if (!isAway) return
+    host.outlets.set(id, {
+      node: content,
+      title,
+      pause: () => pauseRef.current?.(),
+    })
   })
   React.useEffect(() => {
-    if (!inPanel) return
-    return () => host.outlets.set(id, undefined)
-  }, [host.outlets, id, inPanel])
+    if (!isAway) host.outlets.set(id, undefined)
+  }, [host.outlets, id, isAway])
 
   if (view?.state === "merged") return null
 
@@ -631,6 +697,7 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
 
   return (
     <View
+      ref={cardRef}
       data-slot="chat-component"
       data-display={display}
       className="cn-chat-component min-w-0"
@@ -656,9 +723,20 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
         <View
           data-slot="chat-component-placeholder"
           className="cn-chat-component-placeholder items-center justify-center"
-          style={{ minHeight: height || undefined }}
+          style={
+            height > 0
+              ? { minHeight: height }
+              : { aspectRatio: state.size?.aspectRatio }
+          }
         >
-          <ChatComponentLine title={title} description="Shown full screen" />
+          <ChatComponentLine
+            title={title}
+            description={
+              display === "pip"
+                ? "Playing above the composer"
+                : "Shown full screen"
+            }
+          />
         </View>
       )}
       {fullscreen ? (

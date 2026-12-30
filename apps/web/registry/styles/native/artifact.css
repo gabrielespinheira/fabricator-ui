@@ -5,7 +5,7 @@
      Compact cards tighten for lists; in a sheet the card is only its
      content. */
 .cn-artifact {
-  @apply corner-curve w-full gap-(--density-8) rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-8) data-[display=fullscreen]:flex-1 data-[display=fullscreen]:border-0 data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=panel]:border-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4) data-[status=skipped]:rounded-none data-[status=skipped]:border-0 data-[status=skipped]:bg-transparent data-[status=skipped]:p-0 data-[variant=plain]:gap-(--density-4) data-[variant=plain]:rounded-none data-[variant=plain]:border-0 data-[variant=plain]:bg-transparent data-[variant=plain]:p-0;
+  @apply corner-curve w-full gap-(--density-8) rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-8) data-[display=fullscreen]:flex-1 data-[display=fullscreen]:border-0 data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=panel]:border-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[display=pip]:gap-0 data-[display=pip]:border-0 data-[display=pip]:bg-transparent data-[display=pip]:p-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4) data-[status=skipped]:rounded-none data-[status=skipped]:border-0 data-[status=skipped]:bg-transparent data-[status=skipped]:p-0 data-[variant=plain]:gap-(--density-4) data-[variant=plain]:rounded-none data-[variant=plain]:border-0 data-[variant=plain]:bg-transparent data-[variant=plain]:p-0;
 }
 
 .cn-artifact-text {
@@ -14,7 +14,7 @@
 
 /* Title row: icon, words, then the pager and the moves. */
 .cn-artifact-header {
-  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) data-[flush=true]:px-0;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) data-[display=pip]:hidden data-[flush=true]:px-0;
 }
 
 .cn-artifact-icon {
@@ -79,7 +79,7 @@
 }
 
 .cn-artifact-footer {
-  @apply gap-(--density-8) px-(--density-4) data-[flush=true]:px-0 data-[flush=true]:pt-(--density-8);
+  @apply gap-(--density-8) px-(--density-4) data-[display=pip]:hidden data-[flush=true]:px-0 data-[flush=true]:pt-(--density-8);
 }
 
 /* Failed, stopped or waiting: a line under the body. */

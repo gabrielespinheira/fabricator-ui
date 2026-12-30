@@ -3,9 +3,11 @@
 import * as React from "react"
 import { BackHandler, View } from "react-native"
 
+import { getBlockTheme } from "@/lib/block-gallery"
 import { toast, Toaster } from "@/registry/native/ui/sonner"
 
 import { ScreenBoundary } from "../screen-boundary"
+import { useThemeSettings } from "../theme"
 import { BlockBubble } from "./block-bubble"
 import {
   type BlockScreenProps,
@@ -34,6 +36,10 @@ export function BlockViewer({
 }) {
   const [restartKey, setRestartKey] = React.useState(0)
   const [isListening, setIsListening] = React.useState(false)
+  const { setBlockTheme } = useThemeSettings()
+  const suggestedTheme = getBlockTheme(name)
+  const [isSuggested, setIsSuggested] = React.useState(true)
+  const shownTheme = isSuggested ? suggestedTheme : undefined
   const onBackRef = React.useRef(onBack)
   onBackRef.current = onBack
 
@@ -51,6 +57,11 @@ export function BlockViewer({
     setIsListening(true)
     return () => subscription.remove()
   }, [])
+
+  React.useLayoutEffect(() => {
+    setBlockTheme(shownTheme)
+    return () => setBlockTheme(undefined)
+  }, [setBlockTheme, shownTheme])
 
   const openPage = (href: string) => {
     const block = getPageBlock(href)
@@ -75,6 +86,11 @@ export function BlockViewer({
         title={getBlockTitle(name)}
         onBack={onBack}
         onRestart={() => setRestartKey((key) => key + 1)}
+        suggestedTheme={
+          suggestedTheme
+            ? { isOn: isSuggested, onChange: setIsSuggested }
+            : undefined
+        }
       />
     </View>
   )

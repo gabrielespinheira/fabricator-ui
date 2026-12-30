@@ -458,14 +458,14 @@ function getLibrary(
   }
 }
 
-/** The tools for a phone. Strokes want a pen or a wider screen. */
+/** The tools for a phone, a group of them as the one used last. */
 function getTools(
   canvas: CanvasController,
   { getIcon }: CanvasPickerOptions
 ): CanvasPicker {
   const { api, labels, tool: current } = canvas
   const items = getToolbarItems(canvas).flatMap((item) => {
-    if (item.kind !== "tool" || item.tool.gesture === "stroke") return []
+    if (item.kind !== "tool") return []
     const { tool, group } = item
     return {
       id: tool.id,

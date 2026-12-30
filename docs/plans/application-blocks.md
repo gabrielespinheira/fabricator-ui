@@ -1,6 +1,6 @@
 # Application blocks
 
-Status: proposed on 2026-12-29. Built so far: the old **Application** tab is now **Dashboards**.
+Status: in progress. This file keeps each app's design. [blocks-everywhere.md](blocks-everywhere.md) owns the order, the decisions and what counts as done, and its choices win where the two differ.
 
 ## Goal and scope
 
@@ -232,14 +232,14 @@ Components come before the app that needs them, each with its docs page, native 
 Each step ships on its own.
 
 - [x] Rename the Application tab to Dashboards.
-- [ ] **The tab.** Give topics a category, move the twelve blocks, add "Inspired by" and the suggested theme to a block's declaration, card, page, preview and the native demo. Add the change to the unreleased changelog.
-- [ ] **Team chat.** First, because it needs the least new component work and exercises the most of the App Shell, so it proves the recipe on every platform.
-- [ ] **Video.**
-- [ ] **Social.**
-- [ ] **Boards.**
-- [ ] **Sketch.** Late, because its Canvas work is the largest and it carries the most risk.
-- [ ] **Code workspace.** When Code Editor 2 has its React Native version (phase 4). If that lands early, it moves up.
-- [ ] **Browser.** Last, because its tabs show the others.
+- [x] **The tab.** Give topics a category, move the twelve blocks, add "Inspired by" and the suggested theme to a block's declaration, card, page, preview and the native demo. Add the change to the unreleased changelog.
+- [x] **Team chat.** First, because it needs the least new component work and exercises the most of the App Shell, so it proves the recipe on every platform.
+- [x] **Video.**
+- [x] **Social.**
+- [x] **Boards.**
+- [x] **Sketch.** Late, because its Canvas work is the largest and it carries the most risk.
+- [x] **Code workspace.** When Code Editor 2 has its React Native version (phase 4). If that lands early, it moves up.
+- [x] **Browser.** Last, because its tabs show the others.
 
 **After these:** Spotify's shape next (Audio Player, the Bottom Nav Accessory and Carousel carry it), then Notion's, once the native Editor can move blocks. Airbnb and Uber wait for a map component.
 

@@ -325,7 +325,7 @@ export function setupFromCreateFlags(
   if (issue) throw new Error(issue)
   if (setup.blocks.length > 0 && !canHaveBlocks(resolveApps(setup))) {
     throw new Error(
-      "--blocks are web pages, for Next.js, Vite, TanStack Start, React Router and Astro. Add a web app in one of them, or leave --blocks out."
+      "--blocks are set up in Next.js, Vite, TanStack Start, React Router, Astro and Expo apps. Choose one of them, or leave --blocks out."
     )
   }
   return validatePackageFlags(setup, flags)

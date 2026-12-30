@@ -10,6 +10,7 @@ import * as React from "react"
 import {
   Calendar as Engine,
   type CalendarEvent as EngineCalendarEvent,
+  type CalendarHandle as EngineHandle,
   type CalendarProps as EngineProps,
   type RenderEventArgs,
 } from "@super-calendar/native"
@@ -484,6 +485,20 @@ function EventCalendarEngine<TData>({
     locale,
   } = calendar
   const mode = getEngineMode(view)
+
+  // The engine sets its first hour through `contentOffset`, which iOS drops
+  // when the scroll view is one it is reusing: a calendar that came back opened
+  // at midnight. So the hour is set again once the grid is on screen.
+  const engineRef = React.useRef<EngineHandle>(null)
+  const isTimeGrid = isTimeGridView(view)
+  React.useEffect(() => {
+    if (!isTimeGrid) return
+    const frame = requestAnimationFrame(() =>
+      engineRef.current?.scrollToTime(SCROLL_MINUTES, { animated: false })
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [isTimeGrid])
+
   // Two half-hour slots of the --density-36 step, as on the website.
   const hourHeight = 2 * parseNumber(useCSSVariable("--density-36"), 36)
   const themeValues = useCSSVariable([...ENGINE_THEME_VARIABLES])
@@ -776,6 +791,7 @@ function EventCalendarEngine<TData>({
         <ChipContext value={chip}>
           <View className={cn("min-h-0 flex-1", gridClass)}>
             <Engine<EngineExtra<TData>>
+              ref={engineRef}
               mode={mode}
               date={date}
               events={events}

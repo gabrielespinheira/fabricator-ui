@@ -892,7 +892,11 @@ function TabStripOverflow({
   const [order, setOrder] = React.useState<ReturnType<typeof getTabs>>([])
   if (isCompact) return null
   return (
-    <DropdownMenu onOpenChange={(open) => open && setOrder(getTabs())}>
+    // The menu's root is the row's child here, so it holds the place at the end.
+    <DropdownMenu
+      onOpenChange={(open) => open && setOrder(getTabs())}
+      className="cn-tab-strip-overflow"
+    >
       <DropdownMenuTrigger
         render={
           <Button
@@ -900,7 +904,7 @@ function TabStripOverflow({
             size="icon-sm"
             accessibilityLabel="All tabs"
             data-slot="tab-strip-overflow"
-            className={cn("cn-tab-strip-overflow", className)}
+            className={className}
             {...props}
           />
         }

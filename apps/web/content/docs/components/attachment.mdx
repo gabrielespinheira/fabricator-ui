@@ -220,6 +220,25 @@ Add an `AttachmentTrigger` to make the whole card open a link or dialog of your 
 </Dialog>
 ```
 
+### Your own tile
+
+`useAttachment` gives a tile you draw yourself the same way in: inside an `Attachment` with a `file`, `open` shows that file full screen. It's undefined outside an `AttachmentPreview`, so the tile can leave its button out. [Media Grid](/docs/components/media-grid) is built this way.
+
+```tsx showLineNumbers
+function Photo({ label }: { label: string }) {
+  const { open } = useAttachment()
+  return open && <button onClick={open}>{label}</button>
+}
+```
+
+```tsx
+<AttachmentPreview>
+  <Attachment file={photo}>
+    <Photo label="Open the photo" />
+  </Attachment>
+</AttachmentPreview>
+```
+
 ## Accessibility
 
 `AttachmentAction` renders a `Button`, and `AttachmentTrigger` renders a real `<button>` (or your element via `render`). Follow the guidance below so both are operable and announced.
@@ -379,3 +398,9 @@ Lays out attachments in a horizontally scrollable, snapping row.
 | Prop        | Type     | Default | Description                               |
 | ----------- | -------- | ------- | ----------------------------------------- |
 | `className` | `string` | -       | Additional classes to apply to the group. |
+
+### useAttachment
+
+| Returns | Type                        | Description                                                            |
+| ------- | --------------------------- | ---------------------------------------------------------------------- |
+| `open`  | `(() => void) \| undefined` | Opens the attachment's file. Undefined without an `AttachmentPreview`. |

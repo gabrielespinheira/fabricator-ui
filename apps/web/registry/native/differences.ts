@@ -76,7 +76,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   thread: {
     tier: "engine",
-    note: "The transcript is an inverted list that sticks to the bottom. An edit happens in the composer under an “Editing message” line. A component never docks above the composer, and the side panel always opens as a sheet.",
+    note: "The transcript is an inverted list that sticks to the bottom. An edit happens in the composer under an “Editing message” line. A component moving to the sheet, the dock or full screen mounts again there, so give a Video Player a `playbackId` to keep it playing; its `setPlaying` also takes how to pause it, for the dock's Close. The side panel always opens as a sheet.",
   },
   "agent-chat": {
     tier: "same",
@@ -143,6 +143,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "engine",
     note: "Our own native module (`@fabricator-ui/sweep-native`) photographs the screen and plays the light, so the app needs a development build: in Expo Go the screen changes at once. `from` takes an edge, a ref to a view or a press event's `currentTarget`. When the change is a navigation, set that screen's own animation to `none`, or it slides under the light. On Android the screen changes at once while React Native's own `Modal` is open, because that is a window of its own; Fabricator's dialogs and sheets aren't.",
   },
+  "emoji-picker": {
+    tier: "touch",
+    note: "A row holds as many emoji as fit a finger, unless you set `columns`. A touch picks at once, so there is no highlight, and the footer offers the six skin tones instead of naming one. Inside a Drawer or a Sheet the picker has no card of its own; anywhere, give it a height.",
+  },
   "color-picker": {
     tier: "touch",
     note: "The color area follows touch and the sliders expose hue and opacity. HEX, RGB, HSL, OKLCH, swatches and popover triggers share the web model. There is no screen eyedropper or hover cursor.",
@@ -165,7 +169,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   canvas: {
     tier: "engine",
-    note: "Its own engine, with the website's controller, commands, kits and document. One finger pans and two pinch; a node drags once it's selected or small in the view, with guides, and its lines follow on the UI thread. The app hears about a drag when it starts and when it ends, not on each frame. A long press opens the menu a right click does; menus and pickers are sheets on phones and the command dialog on tablets. A phone's toolbar holds one tool at a time; a tablet has them all, with marquee selection and a pen that draws while fingers pan. Library rows are added with a press or dragged after a short hold. A running line keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. Hardware keys work on Android; React Native doesn't send them on iPad yet. Refusals and undo messages are toasts, so mount Toast's `Toaster` once in the app. `reactFlow` and `edgeTypes` are web only: a kit's own line kinds work on both.",
+    note: "Its own engine, with the website's controller, commands, kits and document. One finger pans and two pinch; a node drags once it's selected or small in the view, with guides, and its lines follow on the UI thread. The app hears about a drag when it starts and when it ends, not on each frame. A long press opens the menu a right click does; menus and pickers are sheets on phones and the command dialog on tablets. A phone has the tools behind one button and a tablet has them all, with marquee selection. While a tool draws, two fingers pan and zoom. Library rows are added with a press or dragged after a short hold. A running line keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. Hardware keys work on Android; React Native doesn't send them on iPad yet. Refusals and undo messages are toasts, so mount Toast's `Toaster` once in the app. `reactFlow` and `edgeTypes` are web only: a kit's own line kinds work on both.",
   },
   "canvas-inspector": {
     tier: "touch",
@@ -181,7 +185,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "canvas-whiteboard": {
     tier: "touch",
-    note: "The pen, highlighter and eraser start at tablet width; on a phone the kit has notes, shapes, arrows, words, frames and pictures. A stylus draws with its pressure while fingers pan. Pasting a picture needs the app to read it from the clipboard and call `api.pasteInput`.",
+    note: 'One finger draws and two pan and zoom; a stylus draws with its pressure while fingers pan. With `look: "sketch"` the handwriting comes from `@fabricator-ui/theme` and loads with `expo-font` when a hand-drawn board first opens, so the app needs no rebuild; until then words draw in the app\'s font. Pasting a picture needs the app to read it from the clipboard and call `api.pasteInput`.',
   },
   "canvas-wireframe": {
     tier: "engine",
@@ -426,7 +430,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   sidebar: {
     tier: "touch",
-    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing. A `SubSidebar` in the sidebar keeps the page's state and props, but not a context the page itself provides: put that provider above the App Shell.",
+    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. An action that opens a menu goes in `SidebarMenuActions`, even alone: a `DropdownMenu` draws a view of its own here, and the action would sit under its row. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing. A `SubSidebar` in the sidebar keeps the page's state and props, but not a context the page itself provides: put that provider above the App Shell.",
   },
   skeleton: {
     tier: "same",

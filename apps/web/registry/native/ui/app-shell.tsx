@@ -109,6 +109,7 @@ import {
   useIsBottomBarClaimed,
 } from "@/registry/native/lib/bottom-bar"
 import { BottomNavFade, HeaderFade } from "@/registry/native/lib/edge-fade"
+import { isJustTouched } from "@/registry/native/lib/feedback"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
@@ -345,7 +346,8 @@ type AppShellScrollValue = {
   setHasPageTitle: (hasPageTitle: boolean) => void
   /** How far a phone's header reaches down: the page scrolls under it. */
   phoneHeaderHeight: number
-  setPhoneHeaderHeight: (height: number) => void
+  /** A header reports its height, and gets back how to leave. */
+  addPhoneHeader: (height: number) => () => void
   /** How far the shell's bottom bar reaches up over the page. */
   bottomBarClearance: number
   setBottomBarClearance: (clearance: number) => void
@@ -780,6 +782,7 @@ function AppShell({
               {...props}
             >
               <AppShellSkipLink />
+              {Platform.OS === "ios" && Platform.isPad && <StatusBarTap />}
               {titlebar}
               <SafeAreaInsetsContext value={belowTitlebar}>
                 <SidebarProvider
@@ -832,9 +835,21 @@ function AppShellScrollProvider({ children }: { children: React.ReactNode }) {
   )
   const scrollY = React.useRef(0)
   const headerReach = React.useRef(0)
-  const setPhoneHeaderHeight = React.useCallback((height: number) => {
-    headerReach.current = height
-    setHeaderHeight(height)
+  // A screen that slides over another has a header too. The newest counts, and
+  // once it leaves, the one it covered does again.
+  const headers = React.useRef<{ height: number }[]>([])
+  const addPhoneHeader = React.useCallback((height: number) => {
+    const header = { height }
+    const sync = () => {
+      headerReach.current = headers.current.at(-1)?.height ?? 0
+      setHeaderHeight(headerReach.current)
+    }
+    headers.current.push(header)
+    sync()
+    return () => {
+      headers.current = headers.current.filter((entry) => entry !== header)
+      sync()
+    }
   }, [])
 
   const syncTitle = React.useCallback(() => {
@@ -874,12 +889,13 @@ function AppShellScrollProvider({ children }: { children: React.ReactNode }) {
       hasPageTitle,
       setHasPageTitle,
       phoneHeaderHeight,
-      setPhoneHeaderHeight,
+      addPhoneHeader,
       bottomBarClearance,
       setBottomBarClearance,
       barScroll,
     }),
     [
+      addPhoneHeader,
       bottomBarClearance,
       hasBottomNav,
       hasPageTitle,
@@ -887,7 +903,6 @@ function AppShellScrollProvider({ children }: { children: React.ReactNode }) {
       onContentScroll,
       pageTitle,
       phoneHeaderHeight,
-      setPhoneHeaderHeight,
       setTitle,
     ]
   )
@@ -913,6 +928,37 @@ function AppShellSkipLink() {
       onPress={() => {
         const node = findNodeHandle(scrollRoot.current)
         if (node) AccessibilityInfo.setAccessibilityFocus(node)
+      }}
+    />
+  )
+}
+
+/**
+ * An iPad reads a tap anywhere in its window's top 64 points, header buttons
+ * included, as one on the status bar, and sends the nearest scroller to its top.
+ * Out of sight, this one is always the nearest, so a press up there never loses
+ * someone's place. A tap on the status bar itself still goes to the page's top:
+ * it reaches no view, so no touch comes just before it.
+ */
+function StatusBarTap() {
+  const { scrollRoot } = useAppShellScroll()
+  const decoy = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
+  return (
+    <ScrollView
+      ref={decoy}
+      scrollsToTop
+      pointerEvents="none"
+      accessibilityElementsHidden
+      className="absolute inset-x-0 top-0 h-px"
+      contentContainerStyle={{ height: 2 }}
+      contentOffset={{ x: 0, y: 1 }}
+      scrollEventThrottle={1}
+      // `onScrollToTop` comes two seconds late, too late to know the touch by.
+      onScroll={(event) => {
+        if (event.nativeEvent.contentOffset.y > 0) return
+        // It has to be scrolled to be asked again.
+        decoy.current?.scrollTo({ y: 1, animated: false })
+        if (!isJustTouched()) scrollRoot.current?.scrollTo({ y: 0 })
       }}
     />
   )
@@ -1094,7 +1140,7 @@ function AppShellHeader({
   const { isMobile } = useSidebar()
   const { collapsible } = useSidebarLayout()
   const { size } = useAppShell()
-  const { isScrolled, setPhoneHeaderHeight } = useAppShellScroll()
+  const { isScrolled, addPhoneHeader } = useAppShellScroll()
   const insets = useShellInsets()
   const isPhone = size === "phone"
   // A sub sidebar that is the page brings its own header.
@@ -1102,10 +1148,7 @@ function AppShellHeader({
   const row = parseNumber(useCSSVariable("--density-48"), 48)
   const { color } = useResolveClassNames(headerFadeVariants())
   const reach = isPhone && !isAway ? insets.top + row : 0
-  React.useLayoutEffect(() => {
-    setPhoneHeaderHeight(reach)
-    return () => setPhoneHeaderHeight(0)
-  }, [reach, setPhoneHeaderHeight])
+  React.useLayoutEffect(() => addPhoneHeader(reach), [addPhoneHeader, reach])
   if (isAway) return null
   return (
     <View
@@ -2189,20 +2232,9 @@ function usePanelControl(id: string, defaults: PanelState) {
   const isExpanded = open && shell.expandedPanel === id
   const rootView = getRootPanelView(config?.parents ?? NO_PARENTS, saved.view)
   const { updatePanel, setPanelExpanded } = shell
-  return React.useMemo(
+  // Stable while the panel changes, so an effect can list what it calls.
+  const actions = React.useMemo(
     () => ({
-      open,
-      view: saved.view,
-      /** The view whose tab is lit: `view`, or the one it was opened from. */
-      rootView,
-      /** The panel has the main column's room as well as its own. */
-      isExpanded,
-      width,
-      label: config?.label ?? id,
-      shortcut: config?.shortcut ?? null,
-      side: config?.side ?? null,
-      isFloating,
-      domId: getPanelDomId(id),
       setOpen: (next: boolean) =>
         updatePanel(id, (panel) => ({ ...panel, open: next })),
       toggle: () =>
@@ -2216,19 +2248,36 @@ function usePanelControl(id: string, defaults: PanelState) {
       /** Gives the panel the main column's room, opening it, or gives it back. */
       setExpanded: (next: boolean) => setPanelExpanded(id, next),
     }),
+    [id, updatePanel, setPanelExpanded]
+  )
+  return React.useMemo(
+    () => ({
+      ...actions,
+      open,
+      view: saved.view,
+      /** The view whose tab is lit: `view`, or the one it was opened from. */
+      rootView,
+      /** The panel has the main column's room as well as its own. */
+      isExpanded,
+      width,
+      label: config?.label ?? id,
+      shortcut: config?.shortcut ?? null,
+      side: config?.side ?? null,
+      isFloating,
+      domId: getPanelDomId(id),
+    }),
     [
+      actions,
       id,
       open,
       saved.view,
       rootView,
       isExpanded,
-      setPanelExpanded,
       width,
       config?.label,
       config?.shortcut,
       config?.side,
       isFloating,
-      updatePanel,
     ]
   )
 }

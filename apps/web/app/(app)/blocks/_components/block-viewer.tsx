@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { getBlockLayout } from "@/lib/block-page"
+import { SITE_LOOK_PARAM } from "@/lib/preview-theme"
 import { MonitorIcon, SmartphoneIcon, TabletIcon } from "@/lib/site-icons"
 import { CopyButton } from "@/components/copy-button"
 import { BlockSkeleton } from "@/components/fabricator/block-skeleton"
@@ -15,6 +16,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/styles/base-fabricator/ui/tabs"
+import { Toggle } from "@/styles/base-fabricator/ui/toggle"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -76,6 +78,7 @@ export function BlockViewer({
   categories,
   files,
   previewSrc,
+  hasTheme = false,
 }: {
   title: string
   /** The URL path its page installs to, shown in the window's address bar. */
@@ -83,11 +86,16 @@ export function BlockViewer({
   categories: readonly string[]
   files: BlockFile[]
   previewSrc: string
+  /** It's drawn in a theme of its own, which the reader can turn off. */
+  hasTheme?: boolean
 }) {
   const [view, setView] = React.useState<View>("preview")
   const [viewport, setViewport] = React.useState<Viewport>("desktop")
   // Reloading remounts the frame, so the block starts over.
   const [frameKey, setFrameKey] = React.useState(0)
+  const [isThemed, setIsThemed] = React.useState(true)
+  const src =
+    hasTheme && !isThemed ? `${previewSrc}?${SITE_LOOK_PARAM}` : previewSrc
   const [activeFile, setActiveFile] = React.useState(files[0]?.target)
   const file = files.find(({ target }) => target === activeFile) ?? files[0]
   const { width, minWidth } =
@@ -107,7 +115,18 @@ export function BlockViewer({
           <TabsTrigger value="code">Code</TabsTrigger>
         </TabsList>
         {view === "preview" && (
-          <ViewportPicker value={viewport} onValueChange={setViewport} />
+          <div className="flex items-center gap-2">
+            {hasTheme && (
+              <Toggle
+                size="sm"
+                pressed={isThemed}
+                onPressedChange={setIsThemed}
+              >
+                Suggested theme
+              </Toggle>
+            )}
+            <ViewportPicker value={viewport} onValueChange={setViewport} />
+          </div>
         )}
       </div>
       {/* On a phone the frame fits the screen, so a block's bottom bar and
@@ -119,7 +138,7 @@ export function BlockViewer({
       >
         <BrowserWindow
           path={route}
-          href={previewSrc}
+          href={src}
           onReload={() => setFrameKey((key) => key + 1)}
           className="h-full w-full transition-[max-width] duration-move ease-move"
           style={{ maxWidth: width }}
@@ -128,8 +147,8 @@ export function BlockViewer({
                 drawn at 1280px and scaled down. Tablet and phone are the
                 page's real width. */}
           <FramePreview
-            key={frameKey}
-            src={previewSrc}
+            key={`${frameKey}:${src}`}
+            src={src}
             title={`${title} preview`}
             minWidth={minWidth}
             scaleFrom={640}

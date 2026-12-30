@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.14.0: 1029 elements from 139 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.14.0: 1036 elements from 141 components, and 52 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -1637,6 +1637,21 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 <fab-date-picker aria-label="Due date" editable placeholder="Type or pick a date" class="max-w-56"></fab-date-picker>
 ```
 
+### emoji-picker
+
+- `<fab-emoji-picker>` `recent` json, `skin-tone` "dark" | "default" | "light" | "medium" | "medium-dark" | "medium-light", `default-skin-tone` "dark" | "default" | "light" | "medium" | "medium-dark" | "medium-light", `columns` number, `size` "default" | "lg" | "sm", `labels` json.
+- `<fab-emoji-picker-content>` `empty` slot. No children.
+- `<fab-emoji-picker-footer>`
+- `<fab-emoji-picker-groups>`
+- `<fab-emoji-picker-search>` `data-native-number` boolean. No children.
+
+```html
+<fab-emoji-picker size="sm" columns="8" default-skin-tone="medium">
+  <fab-emoji-picker-search></fab-emoji-picker-search>
+  <fab-emoji-picker-content class="h-56"></fab-emoji-picker-content>
+</fab-emoji-picker>
+```
+
 ### field
 
 - `<fab-field>` `orientation` "horizontal" | "responsive" | "vertical", `data-invalid` "false" | "true".
@@ -3269,14 +3284,14 @@ export function Notes() {
 
 ### kanban
 
-- `<fab-kanban>` `items` json, `columns` json, `properties` json, `group-by` string, `lanes` json, `query-key` string, `page-size` number, `manual` boolean, `empty-values` "first" | "last", `pages` json, `view` json, `default-view` json, `colors` json, `commands` json, `labels` json, `locale` string, `label` string, `fit` "content" | "fill", `bottom-inset` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `open-id` string.
-- `<fab-kanban-board>` `open-id` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `board` json.
+- `<fab-kanban>` `items` json, `columns` json, `properties` json, `group-by` string, `lanes` json, `query-key` string, `page-size` number, `manual` boolean, `empty-values` "first" | "last", `pages` json, `view` json, `default-view` json, `colors` json, `commands` json, `labels` json, `locale` string, `label` string, `fit` "content" | "fill", `bottom-inset` string, `surface` "solid" | "wash", `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `open-id` string.
+- `<fab-kanban-board>` `open-id` string, `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll", `board` json, `surface` "solid" | "wash".
 - `<fab-kanban-card>` `open-id` string, `board` json, `item` string (required), `index` number (required), `siblings` number (required), `is-tab-stop` boolean, `shift` number, `is-dragging` boolean.
 - `<fab-kanban-card-badges>`
 - `<fab-kanban-card-details>`
 - `<fab-kanban-card-footer>`
 - `<fab-kanban-card-overlay>` `item` string (required), `board` json (required), `count` number (required).
-- `<fab-kanban-card-title>` `has-actions` boolean.
+- `<fab-kanban-card-title>` `has-actions` boolean, `has-people` boolean.
 - `<fab-kanban-column>` `open-id` string, `board` json, `column` json (required), `items` json (required), `lane-id` string, `drag` json, `tab-stop-id` string, `composing` "end" | "start", `add-label` string, `has-header-add` boolean, `paging` "button" | "scroll".
 - `<fab-kanban-column-actions>`
 - `<fab-kanban-column-count>`
@@ -3294,7 +3309,7 @@ export function Notes() {
 - `<fab-kanban-search>` `board` json, `placeholder` string, `collapsible` boolean, `open` boolean.
 - `<fab-kanban-selection-bar>` `board` json.
 - `<fab-kanban-sort>` `board` json.
-- `<fab-kanban-toolbar>` `board` json, `title` slot.
+- `<fab-kanban-toolbar>` `board` json, `title` slot, `controls` slot.
 - `<fab-kanban-view-options>` `board` json.
 
 ### markdown
@@ -3327,6 +3342,11 @@ import { Markdown } from "@/components/ui/markdown"
 - [ ] Native editor
 </fab-markdown>
 ```
+
+### media-grid
+
+- `<fab-media-grid>` `max` number, `max-height` number, `preview` boolean, `labels` json.
+- `<fab-media-grid-item>` `state` "done" | "error" | "idle" | "processing" | "uploading", `file` json (required), `alt` string, `width` number, `height` number, `duration` number.
 
 ### morph-island
 
@@ -3512,7 +3532,7 @@ export function Badge({
 
 ### video-player
 
-- `<fab-video-player>` `src` string (required), `poster` string, `title` string, `variant` "compact" | "default", `tracks` json, `chapters` json, `playback-rates` json, `preload` "metadata" | "none", `auto-play` boolean, `muted` boolean, `loop` boolean. No children.
+- `<fab-video-player>` `src` string (required), `poster` string, `title` string, `variant` "compact" | "default", `tracks` json, `chapters` json, `playback-rates` json, `preload` "metadata" | "none", `auto-play` boolean, `muted` boolean, `loop` boolean, `default-time` number, `controls` boolean, `playback-id` string, `actions-ref` json. No children.
 
 ```html
 <fab-video-player src="https://fabricator.sharphaw.com/media/sintel-trailer.mp4" poster="https://fabricator.sharphaw.com/media/sintel-trailer.jpg" title="Sintel, trailer" chapters='[{"start":0,"title":"The mountains"},{"start":10,"title":"The gatekeeper"},{"start":24,"title":"The dragon"},{"start":35,"title":"The quest"},{"start":46,"title":"Credits"}]' tracks='[{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.en.vtt","srcLang":"en","label":"English"},{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.pt.vtt","srcLang":"pt-BR","label":"Português"}]' class="w-full max-w-2xl"></fab-video-player>
@@ -3539,10 +3559,13 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `automation-01`: Automation builder
 - `billing-01`: Billing
 - `board-01`: Project board
+- `boards-01`: Boards
+- `browser-01`: Browser
 - `calendar-app-01`: Calendar
 - `copilot-01`: Copilot
 - `diagram-01`: Diagram editor
 - `finance-01`: Finance dashboard
+- `ide-01`: Code workspace
 - `landing-01`: CRM landing page
 - `landing-02`: Bank landing page
 - `landing-03`: Trip planner landing page
@@ -3570,6 +3593,10 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `sidebar-14`: Sidebar 14
 - `sidebar-15`: Sidebar 15
 - `sidebar-16`: Sidebar 16
+- `sketch-01`: Sketch
+- `social-01`: Social
 - `studio-01`: Creative studio
+- `team-chat-01`: Team chat
+- `video-01`: Video
 - `whiteboard-01`: Whiteboard
 - `wireframe-01`: Wireframe editor

@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  addEmails,
   canOpenStep,
   getAddress,
   getAddressState,
+  getConnectedRecords,
   getDefaultAnswers,
   getInviteProblem,
+  getInviteProblems,
+  getMove,
   getNextStep,
   getOpenStep,
   getPreview,
@@ -20,8 +24,10 @@ import {
   type OnboardingAnswers,
   parseAnswers,
   resolveStep,
+  settleInvite,
   splitEmails,
   toAddress,
+  toAddressDraft,
   toggleValue,
   withUse,
 } from "@/registry/fabricator/shared/blocks/onboarding-01/lib/onboarding-model"
@@ -157,7 +163,42 @@ describe("getStepIssue", () => {
   })
 })
 
+describe("getMove", () => {
+  const review = { step: "review", answers: answered } as const
+
+  it("goes on, or stops at an answer that is missing", () => {
+    expect(getMove({ step: "use", answers: defaults, editing: null })).toEqual({
+      kind: "blocked",
+    })
+    expect(getMove({ step: "use", answers: answered, editing: null })).toEqual({
+      kind: "next",
+    })
+  })
+
+  it("closes the answer the review has open, then creates", () => {
+    expect(getMove({ ...review, editing: "team" })).toEqual({ kind: "close" })
+    expect(getMove({ ...review, editing: null })).toEqual({ kind: "create" })
+  })
+
+  it("opens the answer the review still needs", () => {
+    expect(
+      getMove({
+        step: "review",
+        answers: { ...answered, name: "" },
+        editing: "team",
+      })
+    ).toEqual({ kind: "open", question: "workspace" })
+  })
+})
+
 describe("addresses", () => {
+  it("lets a hyphen be typed, and asks for what follows it", () => {
+    expect(toAddressDraft("Acme-")).toBe("acme-")
+    expect(toAddressDraft("Acme café")).toBe("acme-cafe")
+    expect(toAddress("Acme-")).toBe("acme")
+    expect(getAddressState("acme-").status).toBe("invalid")
+  })
+
   it("makes one from a name", () => {
     expect(toAddress("Acme Inc.")).toBe("acme-inc")
     expect(toAddress("  Café Müller ")).toBe("cafe-muller")
@@ -211,6 +252,46 @@ describe("invites", () => {
       message: "That isn't a full address.",
       suggestion: "maya@acme.com",
     })
+  })
+})
+
+describe("settling invites", () => {
+  const invites = addEmails(
+    ["maya@acme.com"],
+    "lucas@acme.con, @, maya@acme.com"
+  )
+
+  it("adds a paste once", () => {
+    expect(invites).toEqual(["maya@acme.com", "lucas@acme.con", "@"])
+  })
+
+  it("takes the suggestion, or the address out", () => {
+    const [nearMiss, broken] = getInviteProblems(invites, "ada@acme.com")
+    if (!nearMiss || !broken) throw new Error("Both should be problems.")
+    expect(settleInvite(invites, nearMiss)).toEqual([
+      "maya@acme.com",
+      "lucas@acme.com",
+      "@",
+    ])
+    expect(settleInvite(invites, broken)).not.toContain("@")
+  })
+
+  it("doesn't leave the same address twice", () => {
+    expect(
+      settleInvite(["maya@acme.com", "maya@acme.con"], {
+        email: "maya@acme.con",
+        message: "",
+        suggestion: "maya@acme.com",
+      })
+    ).toEqual(["maya@acme.com"])
+  })
+})
+
+describe("getConnectedRecords", () => {
+  it("hides a source's work until it is connected", () => {
+    const records = [{ id: "own" }, { id: "issue", source: "github" }]
+    expect(getConnectedRecords(records, [])).toHaveLength(1)
+    expect(getConnectedRecords(records, ["github"])).toHaveLength(2)
   })
 })
 

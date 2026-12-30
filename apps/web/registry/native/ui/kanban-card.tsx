@@ -130,8 +130,9 @@ function useKanbanCard<Item = unknown>(): KanbanCardState<Item> {
   return card as KanbanCardState<Item>
 }
 
-function hasBadges({ keys, people }: KanbanCardState<unknown>["fields"]) {
-  return keys.length > 0 || people.length > 0
+/** Faces alone don't earn a line of their own: they end the title's. */
+function hasBadges({ keys }: KanbanCardState<unknown>["fields"]) {
+  return keys.length > 0
 }
 
 function KanbanCardField({ field }: { field: PropertyDefinition }) {
@@ -145,14 +146,18 @@ function KanbanCardField({ field }: { field: PropertyDefinition }) {
   )
 }
 
-/** The card's first line: its key, its menu, and whose it is. */
+/**
+ * The card's first line: its key, its menu, and whose it is. A card without a
+ * key has no such line, and its title ends with the menu and the faces.
+ */
 function KanbanCardBadges({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof View>) {
   const { fields, actions } = useKanbanCard()
-  if (!hasBadges(fields) && !children) return null
+  const isFirstLine = hasBadges(fields)
+  if (!isFirstLine && !children) return null
   return (
     <View
       data-slot="kanban-card-head"
@@ -164,11 +169,12 @@ function KanbanCardBadges({
           <KanbanCardField key={field.id} field={field} />
         ))}
       </View>
-      {actions}
+      {isFirstLine && actions}
       {children}
-      {fields.people.map((field) => (
-        <KanbanCardField key={field.id} field={field} />
-      ))}
+      {isFirstLine &&
+        fields.people.map((field) => (
+          <KanbanCardField key={field.id} field={field} />
+        ))}
     </View>
   )
 }
@@ -176,16 +182,20 @@ function KanbanCardBadges({
 /** What the card is called. A tap anywhere on the card opens it. */
 function KanbanCardTitle({
   hasActions,
+  hasPeople,
   className,
   children,
 }: {
-  /** The menu's button beside it: by default when the card has no badges. */
+  /** The menu's button beside it: by default when the card has no key. */
   hasActions?: boolean
+  /** Whose it is, beside it: by default when the card has no key. */
+  hasPeople?: boolean
   className?: string
   children?: React.ReactNode
 }) {
   const { board, item, fields, actions } = useKanbanCard()
   const hasButton = hasActions ?? !hasBadges(fields)
+  const people = (hasPeople ?? !hasBadges(fields)) ? fields.people : []
   const title = (
     <Text
       data-slot="kanban-card-title"
@@ -195,11 +205,18 @@ function KanbanCardTitle({
       {children ?? board.getTitle(item)}
     </Text>
   )
-  if (!hasButton) return title
+  if (!hasButton && !people.length) return title
   return (
-    <View className="flex-row items-start">
+    <View className="cn-kanban-card-line flex-row items-start">
       {title}
-      {actions}
+      {hasButton && actions}
+      {people.length > 0 && (
+        <View className="shrink-0 flex-row items-center">
+          {people.map((field) => (
+            <KanbanCardField key={field.id} field={field} />
+          ))}
+        </View>
+      )}
     </View>
   )
 }

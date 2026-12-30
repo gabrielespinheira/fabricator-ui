@@ -18,16 +18,29 @@ import {
   SaasRow,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
-import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
+  describeChange,
+  describeFolder,
+  DRIVE_KINDS,
+  DRIVE_PLACES,
+  DRIVE_STORAGE,
+  type DriveKind,
+  type DrivePlace,
+  getAssetFacts,
+  getDriveEmpty,
+  getDriveView,
+  getFolderFiles,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-drive"
+import {
+  createId,
   type SaasAsset,
   type SaasAssetKind,
   type SaasFolder,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import { AppShellContent } from "@/registry/bases/__base__/ui/app-shell"
 import { AvatarGroup } from "@/registry/bases/__base__/ui/avatar"
 import { Button } from "@/registry/bases/__base__/ui/button"
@@ -74,23 +87,12 @@ import {
   ToggleGroupItem,
 } from "@/registry/bases/__base__/ui/toggle-group"
 
-type Place = "drive" | "recent" | "starred" | "trash"
-
-const PLACES: { id: Place; label: string; icon: React.ReactNode }[] = [
-  { id: "drive", label: "My drive", icon: saasIcons.drive },
-  { id: "recent", label: "Recent", icon: saasIcons.idle },
-  { id: "starred", label: "Starred", icon: saasIcons.star },
-  { id: "trash", label: "Trash", icon: saasIcons.trash },
-]
-
-const KINDS: { id: SaasAssetKind | "all"; label: string; name: string }[] = [
-  { id: "all", label: "All files", name: "File" },
-  { id: "doc", label: "Documents", name: "Document" },
-  { id: "sheet", label: "Sheets", name: "Spreadsheet" },
-  { id: "image", label: "Images", name: "Image" },
-  { id: "video", label: "Videos", name: "Video" },
-  { id: "pdf", label: "PDFs", name: "PDF" },
-]
+const PLACE_ICONS: Record<DrivePlace, React.ReactNode> = {
+  drive: saasIcons.drive,
+  recent: saasIcons.idle,
+  starred: saasIcons.star,
+  trash: saasIcons.trash,
+}
 
 const KIND_COLORS: Record<SaasAssetKind, string> = {
   doc: "text-info-text",
@@ -101,50 +103,33 @@ const KIND_COLORS: Record<SaasAssetKind, string> = {
   zip: "text-muted-foreground",
 }
 
-const STORAGE = [
-  { label: "Video", value: 38 },
-  { label: "Images", value: 17 },
-  { label: "Documents", value: 7 },
-]
-
 /** The team's drive: folders, files, and what is in the trash. */
 export default function SaasAssets() {
   const { state, dispatch } = useSaas()
   const { isLoading } = useSaasQuery("assets")
   const picked = state.assets.find(({ id }) => id === state.open.assets)
-  const [place, setPlace] = React.useState<Place>("drive")
+  const [place, setPlace] = React.useState<DrivePlace>("drive")
   const [folderId, setFolderId] = React.useState<string | null>(
     picked?.folderId ?? null
   )
   const [query, setQuery] = React.useState("")
-  const [kind, setKind] = React.useState<SaasAssetKind | "all">("all")
+  const [kind, setKind] = React.useState<DriveKind>("all")
   const [layout, setLayout] = React.useState<"grid" | "list">("grid")
   const [selectedId, setSelectedId] = React.useState(picked?.id)
   const [isNaming, setNaming] = React.useState(false)
 
   const folder = state.folders.find(({ id }) => id === folderId)
-  const needle = query.trim().toLowerCase()
-  const matches = (name: string) => name.toLowerCase().includes(needle)
   const isBrowsing = place === "drive"
-  const assets = state.assets.filter(
-    (asset) =>
-      Boolean(asset.isTrashed) === (place === "trash") &&
-      (place !== "starred" || asset.isStarred) &&
-      // A search looks in every folder, as people expect of a drive.
-      (!isBrowsing || needle !== "" || asset.folderId === folderId) &&
-      (kind === "all" || asset.kind === kind) &&
-      matches(asset.name)
-  )
-  const folders =
-    isBrowsing && kind === "all"
-      ? state.folders.filter(
-          ({ name, parentId }) =>
-            matches(name) && (needle !== "" || parentId === folderId)
-        )
-      : []
+  const { assets, folders, isFiltered } = getDriveView(state, {
+    place,
+    folderId,
+    query,
+    kind,
+  })
+  const empty = getDriveEmpty(place, isFiltered)
   const selected = state.assets.find(({ id }) => id === selectedId)
 
-  const show = (next: Place, nextFolder: string | null = null) => {
+  const show = (next: DrivePlace, nextFolder: string | null = null) => {
     setPlace(next)
     setFolderId(nextFolder)
     setQuery("")
@@ -184,7 +169,7 @@ export default function SaasAssets() {
       <AppShellContent className="flex flex-col overflow-hidden">
         <Tabs
           value={place}
-          onValueChange={(next: Place) => show(next)}
+          onValueChange={(next: DrivePlace) => show(next)}
           className="@container flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto px-(--density-16) pb-(--density-gap-32)"
         >
           <div className="flex shrink-0 flex-wrap items-center gap-(--density-gap-8)">
@@ -192,21 +177,24 @@ export default function SaasAssets() {
               aria-label="Drive"
               className="max-w-full scrollbar-none overflow-x-auto"
             >
-              {PLACES.map(({ id, label, icon }) => (
+              {DRIVE_PLACES.map(({ id, label }) => (
                 <TabsTrigger
                   key={id}
                   value={id}
                   // The tab of the open place leads back out of its folders.
                   onClick={() => id === place && folderId && show(id)}
                 >
-                  {icon}
+                  {PLACE_ICONS[id]}
                   {label}
                 </TabsTrigger>
               ))}
             </TabsList>
             <div className="flex w-full items-center justify-between gap-(--density-gap-8) @2xl:ms-auto @2xl:w-auto">
               <Select
-                items={KINDS.map(({ id, label }) => ({ value: id, label }))}
+                items={DRIVE_KINDS.map(({ id, label }) => ({
+                  value: id,
+                  label,
+                }))}
                 value={kind}
                 onValueChange={(next) => setKind(next ?? "all")}
               >
@@ -214,7 +202,7 @@ export default function SaasAssets() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {KINDS.map(({ id, label }) => (
+                  {DRIVE_KINDS.map(({ id, label }) => (
                     <SelectItem key={id} value={id}>
                       {label}
                     </SelectItem>
@@ -313,22 +301,10 @@ export default function SaasAssets() {
               folders.length === 0 && (
                 <Empty className="py-(--density-gap-48)">
                   <EmptyHeader>
-                    <EmptyTitle>
-                      {needle || kind !== "all"
-                        ? "Nothing matches"
-                        : place === "trash"
-                          ? "The trash is empty"
-                          : "Nothing here yet"}
-                    </EmptyTitle>
-                    <EmptyDescription>
-                      {needle || kind !== "all"
-                        ? "Try another name or kind."
-                        : place === "trash"
-                          ? "Files you delete wait here, so you can restore them."
-                          : "Files you add show up here."}
-                    </EmptyDescription>
+                    <EmptyTitle>{empty.title}</EmptyTitle>
+                    <EmptyDescription>{empty.detail}</EmptyDescription>
                   </EmptyHeader>
-                  {(needle || kind !== "all") && (
+                  {isFiltered && (
                     <EmptyContent>
                       <Button
                         variant="outline"
@@ -345,12 +321,12 @@ export default function SaasAssets() {
                 </Empty>
               )
             )}
-            {!isLoading && isBrowsing && !folder && needle === "" && (
+            {!isLoading && isBrowsing && !folder && !query.trim() && (
               <div className="mt-auto pt-(--density-gap-48)">
                 <SegmentedMeter
                   label="Storage"
                   max={100}
-                  segments={STORAGE}
+                  segments={DRIVE_STORAGE}
                   formatValue={(value) => `${value}\u00a0GB`}
                   className="max-w-md"
                 />
@@ -382,7 +358,7 @@ export default function SaasAssets() {
           dispatch({
             type: "folder-add",
             folder: {
-              id: crypto.randomUUID(),
+              id: createId("folder"),
               name,
               color: "yellow",
               parentId,
@@ -396,9 +372,6 @@ export default function SaasAssets() {
     </>
   )
 }
-
-const describeChange = ({ owner, changed }: SaasAsset) =>
-  `${PEOPLE[owner].name.split(" ")[0]}, ${changed}`
 
 function KindIcon({ kind }: { kind: SaasAssetKind }) {
   return (
@@ -421,9 +394,7 @@ function DriveFolder({
   onOpen: () => void
 }) {
   const { state } = useSaas()
-  const files = state.assets.filter(
-    ({ folderId, isTrashed }) => folderId === folder.id && !isTrashed
-  )
+  const files = getFolderFiles(state, folder.id)
 
   return (
     <Folder color={folder.color} className="w-full">
@@ -450,11 +421,7 @@ function DriveFolder({
           {folder.name}
         </button>
       </FolderTitle>
-      <FolderDescription>
-        {files.length === 0
-          ? "Empty"
-          : `${files.length} ${files.length === 1 ? "file" : "files"}`}
-      </FolderDescription>
+      <FolderDescription>{describeFolder(files.length)}</FolderDescription>
     </Folder>
   )
 }
@@ -540,17 +507,6 @@ function AssetSheet({
 
   const update = (patch: Partial<SaasAsset>) =>
     dispatch({ type: "asset", id: shown.id, patch })
-  const facts = [
-    ["Kind", KINDS.find(({ id }) => id === shown.kind)?.name ?? "Archive"],
-    ["Owner", PEOPLE[shown.owner].name],
-    ["Changed", shown.changed],
-    ["Size", shown.size ?? "Page"],
-    [
-      "Folder",
-      state.folders.find(({ id }) => id === shown.folderId)?.name ?? "My drive",
-    ],
-  ]
-
   return (
     <Sheet
       open={asset !== undefined}
@@ -565,7 +521,7 @@ function AssetSheet({
             <AssetPaper asset={shown} />
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-(--density-gap-24) gap-y-(--density-gap-8)">
-            {facts.map(([label, value]) => (
+            {getAssetFacts(shown, state.folders).map(([label, value]) => (
               <React.Fragment key={label}>
                 <dt className="text-muted-foreground">{label}</dt>
                 <dd>{value}</dd>

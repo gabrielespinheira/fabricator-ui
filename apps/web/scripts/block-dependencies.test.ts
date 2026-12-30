@@ -29,7 +29,10 @@ describe("Base UI standalone blocks", () => {
         "index",
       ])
       for (const [file, code] of files) {
-        for (const [, source] of code.matchAll(
+        // A code editor's sample files are text in a template, with imports of
+        // their own.
+        const imports = code.replace(/`(?:\\.|[^`\\])*`/g, "``")
+        for (const [, source] of imports.matchAll(
           /(?:from\s+|import\s*\(?\s*)["']([^"']+)["']/g
         )) {
           if (!source.startsWith("@/" + prefix) && !source.startsWith("."))

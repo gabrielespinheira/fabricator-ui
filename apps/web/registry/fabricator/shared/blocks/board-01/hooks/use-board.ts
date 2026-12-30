@@ -12,9 +12,11 @@ import {
   createBoardProperties,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
+  type BoardActivity,
   type BoardTicket,
   type BoardTicketDraft,
   countOpenTickets,
+  createBoardId,
   getActiveViewId,
   getFilterDefaults,
   getNextTicketNumber,
@@ -74,7 +76,7 @@ export function useBoard() {
       tickets: recordChanges(entry.tickets, change(entry.tickets), {
         personId: BOARD_ME,
         at,
-        createId: () => crypto.randomUUID(),
+        createId: createBoardId,
       }),
     }))
   }
@@ -106,6 +108,17 @@ export function useBoard() {
     }
   }
 
+  function updateTicket(
+    ticketId: string,
+    change: (ticket: BoardTicket) => BoardTicket
+  ) {
+    updateTickets((tickets) =>
+      tickets.map((ticket) =>
+        ticket.id === ticketId ? change(ticket) : ticket
+      )
+    )
+  }
+
   function setView(next: KanbanView) {
     setViews((current) => ({ ...current, [project.id]: next }))
   }
@@ -125,15 +138,20 @@ export function useBoard() {
     setOpenId,
     createTicket,
     updateTickets,
-    updateTicket: (
-      ticketId: string,
-      change: (ticket: BoardTicket) => BoardTicket
-    ) =>
-      updateTickets((tickets) =>
-        tickets.map((ticket) =>
-          ticket.id === ticketId ? change(ticket) : ticket
-        )
-      ),
+    updateTicket,
+    addComment: (ticketId: string, text: string) => {
+      const comment: BoardActivity = {
+        id: createBoardId(),
+        kind: "comment",
+        personId: BOARD_ME,
+        at: Date.now(),
+        text,
+      }
+      updateTicket(ticketId, (ticket) => ({
+        ...ticket,
+        activity: [...ticket.activity, comment],
+      }))
+    },
     setColumns: (columns: KanbanColumn[]) =>
       updateProject((entry) => ({ ...entry, columns })),
     getCount: (entry: BoardProject, viewId: string) =>

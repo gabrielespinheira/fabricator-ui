@@ -2,8 +2,11 @@
 
 import * as React from "react"
 
+import {
+  type AgentSessionEntry,
+  SESSION_STATUS_LABELS,
+} from "@/registry/bases/__base__/blocks/agent-01/lib/agent-session-model"
 import { AGENT_USER } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-sessions"
-import { type AgentStatus } from "@/registry/bases/__base__/lib/agent-status-model"
 import { AgentStatusIcon } from "@/registry/bases/__base__/ui/agent-status"
 import { AppNav, type AppNavGroup } from "@/registry/bases/__base__/ui/app-nav"
 import { useAppShell } from "@/registry/bases/__base__/ui/app-shell"
@@ -27,20 +30,6 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // place here; give each one an `href` (/agent/[id]) to route instead.
 
 const NEW_SESSION_ID = "new-session"
-
-export type AgentSessionEntry = {
-  id: string
-  title: string
-  status: AgentStatus
-}
-
-const STATUS_LABELS: Partial<Record<AgentStatus, string>> = {
-  running: "Working",
-  pending: "Waiting for you",
-  success: "Done",
-  error: "Failed",
-  cancelled: "Stopped",
-}
 
 export function AgentSidebar({
   sessions,
@@ -88,7 +77,7 @@ export function AgentSidebar({
         icon: (
           <AgentStatusIcon
             status={session.status}
-            label={STATUS_LABELS[session.status]}
+            label={SESSION_STATUS_LABELS[session.status]}
           />
         ),
       })),

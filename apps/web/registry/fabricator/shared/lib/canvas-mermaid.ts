@@ -537,7 +537,12 @@ function arrange(
       node.id,
       {
         ...node,
-        measured: getExpectedSize(node, kit.nodes.get(node.type ?? "default")),
+        measured: getExpectedSize(
+          node,
+          kit.nodes.get(node.type ?? "default"),
+          undefined,
+          kit.look?.font
+        ),
       },
     ])
   )

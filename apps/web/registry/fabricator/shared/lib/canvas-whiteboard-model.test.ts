@@ -276,3 +276,90 @@ describe("the whiteboard kit", () => {
     expect(less.tools[0]?.label).toBe("Ink")
   })
 })
+
+describe("a sketch", () => {
+  const box = defineCanvasNode({
+    type: "rectangle",
+    label: "Rectangle",
+    anchors: "outline",
+    size: { width: 100, height: 60 },
+    outline: ({ width, height }) => ({
+      path: `M0 0L${width} 0L${width} ${height}L0 ${height}Z`,
+    }),
+    fields: [{ type: "text", name: "text", label: "Text" }],
+    data: { text: "" },
+  })
+  const sketch = createWhiteboardKit(
+    {
+      diagram: defineCanvasKit({
+        name: "diagram",
+        nodes: [box],
+        tools: [tool("rectangle", "shape")],
+      }),
+      media: defineCanvasKit({ name: "export", nodes: [] }),
+      components: { ink: Nothing, arrow: Nothing },
+      icons: { pen: null, marker: null, eraser: null, arrow: null },
+      getPenOptions: () => null,
+    },
+    { look: "sketch" }
+  )
+  const rect = { x: 10.4, y: 20, width: 80, height: 40 }
+
+  it("brings its look, and nothing of it without being asked", () => {
+    expect(sketch.look?.name).toBe("sketch")
+    expect(kit().look).toBeUndefined()
+    const names = (from: typeof sketch) =>
+      from.commands.map(({ id }) => id).filter((id) => id === "sketch-fill")
+    expect(names(sketch)).toEqual(["sketch-fill"])
+    expect(names(kit())).toEqual([])
+  })
+
+  it("draws a shape in the style its tool is set to, in one undo step", () => {
+    const { api, state } = canvas({ kits: [sketch] })
+    api.setTool("rectangle")
+    api.setToolSettings("rectangle", {
+      color: "green",
+      fill: "hatch",
+      dash: "dashed",
+    })
+    api.commitTool({ gesture: "rect", rect, isDragged: true })
+    expect(state().nodes).toMatchObject([
+      {
+        type: "rectangle",
+        color: "green",
+        position: { x: 10, y: 20 },
+        width: 80,
+        data: { fill: "hatch", line: { width: "medium", dash: "dashed" } },
+      },
+    ])
+    expect(state().editing).toBeFalsy()
+    api.undo()
+    expect(state().nodes).toEqual([])
+  })
+
+  it("joins two shapes with a line in the arrow's style, in one undo step", () => {
+    const { api, state } = canvas({
+      kits: [sketch],
+      defaultNodes: ["a", "b"].map((id, index) => ({
+        id,
+        type: "rectangle",
+        position: { x: index * 300, y: 0 },
+        width: 100,
+        height: 60,
+        data: {},
+      })),
+    })
+    api.setTool("arrow")
+    api.setToolSettings("arrow", { color: "red", width: "thick" })
+    api.commitTool({
+      gesture: "line",
+      from: end(100, 30, { nodeId: "a" }),
+      to: end(300, 30, { nodeId: "b" }),
+    })
+    expect(state().edges).toMatchObject([
+      { source: "a", target: "b", line: { color: "red", width: "thick" } },
+    ])
+    api.undo()
+    expect(state().edges).toEqual([])
+  })
+})

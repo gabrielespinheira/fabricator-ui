@@ -277,46 +277,47 @@ function NavFavorites({ navigate }: { navigate: (title: string) => void }) {
             >
               {item.name}
             </SidebarMenuButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <SidebarMenuAction
-                    showOnHover
-                    accessibilityLabel={`${item.name} actions`}
-                  />
-                }
-              >
-                <MoreHorizontalIcon />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side={isMobile ? "bottom" : "right"}
-                align={isMobile ? "end" : "start"}
-                className="w-56 rounded-lg"
-              >
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <StarOffIcon />
-                    Remove from Favorites
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <LinkIcon />
-                    Copy Link
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <ArrowUpRightIcon />
-                    Open in New Tab
-                  </DropdownMenuItem>
+            <SidebarMenuActions showOnHover>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <SidebarMenuAction
+                      accessibilityLabel={`${item.name} actions`}
+                    />
+                  }
+                >
+                  <MoreHorizontalIcon />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  side={isMobile ? "bottom" : "right"}
+                  align={isMobile ? "end" : "start"}
+                  className="w-56 rounded-lg"
+                >
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem>
+                      <StarOffIcon />
+                      Remove from Favorites
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <Trash2Icon />
-                    Delete
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem>
+                      <LinkIcon />
+                      Copy Link
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <ArrowUpRightIcon />
+                      Open in New Tab
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>
+                      <Trash2Icon />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuActions>
           </SidebarMenuItem>
         ))}
         <SidebarMenuItem>

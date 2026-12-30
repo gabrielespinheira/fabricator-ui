@@ -11,19 +11,18 @@ import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas
 import {
   createDay,
   DAY_END,
+  DAY_HOURS,
   DAY_START,
   type DayPoint,
-  EARLIER,
+  formatHour,
+  formatMoney,
+  formatNow,
   formatUntil,
   getDayPosition,
+  getMoments,
   NOW,
+  type SaasMoment,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-home-data"
-import {
-  formatClock,
-  getAgenda,
-  NORTHWIND,
-  type SaasApp,
-} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
 import { AreaChart } from "@/registry/bases/__base__/ui/area-chart"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
@@ -42,66 +41,7 @@ const SERIES = {
   usual: { label: "A usual day", color: "muted-foreground", dashed: true },
 } as const
 
-const HOURS = [6, 9, 12, 15, 18]
-
-const MONEY = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-})
-const formatMoney = (value: number) => MONEY.format(value)
-
 const toPercent = (position: number) => `${position * 100}%`
-
-type Moment = {
-  id: string
-  from: string
-  to?: string
-  title: string
-  detail: string
-  app: SaasApp
-  recordId?: string
-  state: "past" | "now" | "next" | "later"
-}
-
-function useMoments(): Moment[] {
-  const { state } = useSaas()
-  const agenda = getAgenda(state)
-  const clock = (value: string) => value.slice(11, 16)
-  const next = agenda.find(({ start }) => clock(start) > NOW)
-  return [
-    ...EARLIER.map(({ at, ...entry }): Moment => ({
-      ...entry,
-      id: entry.title,
-      from: at,
-      state: "past",
-    })),
-    ...agenda.map((event): Moment => {
-      const from = clock(event.start)
-      const to = clock(event.end ?? event.start)
-      return {
-        id: event.id,
-        from,
-        to,
-        // Short enough for the hour and a half it has.
-        title: event.id === NORTHWIND.event ? "Renewal call" : event.title,
-        detail: [formatClock(event.start).replace(/ [AP]M/, ""), event.location]
-          .filter(Boolean)
-          .join(", "),
-        app: "calendar",
-        recordId: event.id,
-        state:
-          to <= NOW
-            ? "past"
-            : from <= NOW
-              ? "now"
-              : event === next
-                ? "next"
-                : "later",
-      }
-    }),
-  ]
-}
 
 /**
  * The signature: the day on one line. Revenue runs up to now against a usual
@@ -109,8 +49,8 @@ function useMoments(): Moment[] {
  * from what has happened.
  */
 export function SaasHomeDay({ isLoading }: { isLoading: boolean }) {
-  const { open } = useSaas()
-  const moments = useMoments()
+  const { state, open } = useSaas()
+  const moments = getMoments(state)
   const day = React.useMemo(() => createDay(), [])
   const [active, setActive] = React.useState<DayPoint>()
   const next = moments.find(({ state }) => state === "next")
@@ -212,10 +152,7 @@ export function SaasHomeDay({ isLoading }: { isLoading: boolean }) {
                 className="pointer-events-none absolute inset-y-0 w-px bg-foreground/60"
               >
                 <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded-full bg-foreground px-(--density-6) text-(length:--type-xs-size) leading-(--type-sm-leading) font-medium text-background tabular-nums">
-                  {formatClock(`T${NOW}`.padStart(16, "0")).replace(
-                    / [AP]M/,
-                    ""
-                  )}
+                  {formatNow()}
                 </span>
               </span>
             )}
@@ -224,7 +161,7 @@ export function SaasHomeDay({ isLoading }: { isLoading: boolean }) {
             aria-hidden
             className="relative mt-(--density-6) h-(--density-20) text-(length:--type-xs-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums"
           >
-            {HOURS.map((hour) => (
+            {DAY_HOURS.map((hour) => (
               <span
                 key={hour}
                 style={{
@@ -234,7 +171,7 @@ export function SaasHomeDay({ isLoading }: { isLoading: boolean }) {
                 }}
                 className="absolute -translate-x-1/2 whitespace-nowrap first:translate-x-0 last:-translate-x-full"
               >
-                {((hour + 11) % 12) + 1} {hour < 12 ? "AM" : "PM"}
+                {formatHour(hour)}
               </span>
             ))}
           </div>
@@ -250,7 +187,7 @@ function Moments({
   moments,
   isLoading,
 }: {
-  moments: Moment[]
+  moments: SaasMoment[]
   isLoading: boolean
 }) {
   const { open } = useSaas()
@@ -294,9 +231,7 @@ function Moments({
                     {moment.title}
                   </span>
                   <span className="block truncate text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
-                    {moment.state === "now"
-                      ? `Now, ${moment.detail.split(", ").at(-1)}`
-                      : moment.detail}
+                    {moment.detail}
                   </span>
                 </span>
               </button>

@@ -53,6 +53,10 @@ const JOIN_WITHIN = 2 * MINUTE
 const LOGGED = ["status", "priority", "assignee", "labels", "due", "estimate"]
 const CLOSED = new Set<unknown>(["done", "canceled"])
 
+let lastId = 0
+/** Unlike any other in this session. Your server gives the real ones. */
+export const createBoardId = () => `${Date.now()}-${++lastId}`
+
 export function getTicketTitle(ticket: BoardTicket) {
   return ticket.title
 }
@@ -177,6 +181,17 @@ export function describeChange(
     return `moved this from ${write(from)} to ${value}`
   if (propertyId === "assignee") return `assigned this to ${value}`
   return `set the ${name} to ${value}`
+}
+
+/** What someone did, to follow their name. A comment speaks for itself. */
+export function describeActivity(
+  entry: Exclude<BoardActivity, { kind: "comment" }>,
+  properties: readonly PropertyDefinition[],
+  format?: PropertyFormat
+) {
+  return entry.kind === "created"
+    ? "created this ticket"
+    : describeChange(entry, properties, format)
 }
 
 /** How long ago something happened, or the day once a week has passed. */

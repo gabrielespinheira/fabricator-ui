@@ -383,6 +383,18 @@ function settle(step: ChainStep, at: number): ChainStep {
   return { ...step, endedAt: at }
 }
 
+/** An approval still asked when its step ends was never answered. */
+function dropOpenApproval(step: ChainStep): ChainStep {
+  return step.type === "tool" && step.approval === "requested"
+    ? { ...step, approval: undefined }
+    : step
+}
+
+/** A step cut off by a stop or a failure, with what it asked. */
+function cancelStep(step: ChainStep, at: number) {
+  return settle({ ...dropOpenApproval(step), status: "cancelled" }, at)
+}
+
 /** A live run waits on the person while any request is open. */
 function withRunStatus(run: ChainRun): ChainRun {
   if (!isChainRunLive(run.status)) return run
@@ -474,13 +486,9 @@ function applyChainEvent(
         updateStep(run, event.id, (step) =>
           settle(
             {
-              ...step,
+              ...dropOpenApproval(step),
               status:
                 event.status ?? (step.status === "error" ? "error" : "success"),
-              // An approval still asked when its step ends was never answered.
-              ...(step.type === "tool" && step.approval === "requested"
-                ? { approval: undefined }
-                : {}),
             },
             at
           )
@@ -489,17 +497,12 @@ function applyChainEvent(
     case "run-end": {
       const status = event.status ?? "success"
       // Stopped: what was running is cancelled. Done: it finished.
-      const steps = mapSteps(run.steps, (step) =>
-        isStepLive(step)
-          ? settle(
-              {
-                ...step,
-                status: status === "cancelled" ? "cancelled" : "success",
-              },
-              at
-            )
-          : step
-      )
+      const steps = mapSteps(run.steps, (step) => {
+        if (!isStepLive(step)) return step
+        return status === "cancelled"
+          ? cancelStep(step, at)
+          : settle({ ...step, status: "success" }, at)
+      })
       return {
         ...run,
         steps,
@@ -516,7 +519,7 @@ function applyChainEvent(
     }
     case "run-error": {
       const steps = mapSteps(run.steps, (step) =>
-        isStepLive(step) ? settle({ ...step, status: "cancelled" }, at) : step
+        isStepLive(step) ? cancelStep(step, at) : step
       )
       const notice: ChainNoticeStep = {
         id: `run-error-${steps.length}`,

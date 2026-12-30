@@ -242,13 +242,18 @@ export function getReadableColor(color: string) {
   return onWhite >= onBlack ? "#ffffff" : "#000000"
 }
 
-export function toAddress(text: string) {
+/** As it is typed: a hyphen at the end waits for what comes after it. */
+export function toAddressDraft(text: string) {
   return text
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-+/, "")
+}
+
+export function toAddress(text: string) {
+  return toAddressDraft(text).replace(/-+$/, "")
 }
 
 export function getAddress(address: string) {
@@ -265,6 +270,9 @@ export function getAddressState(address: string): OnboardingAddressState {
   if (address.length < 3) {
     return { status: "invalid", message: "Use at least 3 characters." }
   }
+  if (address.endsWith("-")) {
+    return { status: "invalid", message: "End with a letter or a number." }
+  }
   if (!TAKEN_ADDRESSES.includes(address)) return { status: "free" }
   const suggestion = `${address}-hq`
   return {
@@ -280,6 +288,11 @@ export function splitEmails(text: string) {
     .map((part) => part.replace(/^<|>$/g, "").toLowerCase())
     .filter(Boolean)
   return [...new Set(parts)]
+}
+
+/** What was there and what a paste adds, each address once. */
+export function addEmails(emails: string[], text: string) {
+  return [...new Set([...emails, ...splitEmails(text)])]
 }
 
 export type OnboardingInviteProblem = { message: string; suggestion?: string }
@@ -302,6 +315,25 @@ export function getInviteProblem(
   if (!isNearMiss) return undefined
   const suggestion = `${local}@${ownDomain}`
   return { message: `Did you mean ${suggestion}?`, suggestion }
+}
+
+/** The addresses that can't be sent to, each with what is wrong. */
+export function getInviteProblems(invites: string[], ownerEmail: string) {
+  return invites.flatMap((email) => {
+    const problem = getInviteProblem(email, ownerEmail)
+    return problem ? [{ email, ...problem }] : []
+  })
+}
+
+/** Takes the suggestion, or the address out when there is none. */
+export function settleInvite(
+  invites: string[],
+  { email, suggestion }: { email: string } & OnboardingInviteProblem
+) {
+  if (!suggestion) return invites.filter((other) => other !== email)
+  return [
+    ...new Set(invites.map((other) => (other === email ? suggestion : other))),
+  ]
 }
 
 /** What keeps a step from being finished. Undefined when nothing does. */
@@ -344,6 +376,38 @@ export function getOpenStep(answers: OnboardingAnswers) {
       (step) => getStepIssue(step, answers) !== undefined
     ) ?? null
   )
+}
+
+export type OnboardingMove =
+  /** The review still needs this answer: open it there. */
+  | { kind: "open"; question: OnboardingQuestion }
+  /** The answer open in the review is done. */
+  | { kind: "close" }
+  | { kind: "blocked" }
+  | { kind: "next" }
+  | { kind: "create" }
+
+/** What Continue does here. */
+export function getMove({
+  step,
+  answers,
+  editing,
+  ownerEmail,
+}: {
+  step: OnboardingStep
+  answers: OnboardingAnswers
+  /** The question the review has open. */
+  editing: OnboardingQuestion | null
+  ownerEmail?: string
+}): OnboardingMove {
+  if (step === "review") {
+    const open = getOpenStep(answers)
+    if (open && open !== "review") return { kind: "open", question: open }
+    return editing ? { kind: "close" } : { kind: "create" }
+  }
+  return getStepIssue(step, answers, ownerEmail)
+    ? { kind: "blocked" }
+    : { kind: "next" }
 }
 
 /** The step a link opens: itself, or the first one that needs an answer. */
@@ -420,6 +484,14 @@ export function getPreview(answers: OnboardingAnswers): OnboardingPreview {
     sources: answers.sources,
     invited: answers.size > 0 ? answers.invites : [],
   }
+}
+
+/** A source's work is only there once it is connected. */
+export function getConnectedRecords<TRecord extends { source?: string }>(
+  records: TRecord[],
+  sources: string[]
+) {
+  return records.filter(({ source }) => !source || sources.includes(source))
 }
 
 export function getSourceName(id: string) {

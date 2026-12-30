@@ -254,7 +254,7 @@ export const dataItems: Registry["items"] = [
     type: "registry:ui",
     title: "Video Player",
     description:
-      "A video with its own controls over the picture: a seek bar with chapters, skip, mute, captions from WebVTT files, speed, picture in picture and full screen. A compact variant keeps play, the seek bar, the time, mute and full screen.",
+      "A video with its own controls over the picture: a seek bar with chapters, skip, mute, captions from WebVTT files, speed, picture in picture and full screen. A compact variant keeps play, the seek bar, the time, mute and full screen, and a playing video can move to another place in the app.",
     // expo-video is Expo's maintained player (MIT); expo provides useEvent.
     dependencies: [
       "@fabricator-ui/icons-react-native",
@@ -277,10 +277,34 @@ export const dataItems: Registry["items"] = [
     ],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
+      { path: "lib/video-playback.ts", type: "registry:lib" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
       { path: "lib/video-captions-model.ts", type: "registry:lib" },
     ],
     meta: docs("video-player"),
+  },
+  {
+    name: "media-grid",
+    type: "registry:ui",
+    title: "Media Grid",
+    description:
+      "Up to four pictures or videos in one block, each opening full screen to swipe through them all. More than four are counted on the last one, and a picture on its own keeps its shape.",
+    dependencies: ["@fabricator-ui/icons-react-native", "cn", UNIWIND],
+    registryDependencies: [
+      "@fabricator/attachment",
+      "@fabricator/attachment-model",
+      "@fabricator/locale",
+      "@fabricator/motion",
+      "@fabricator/spinner",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/media-grid.tsx", type: "registry:ui" },
+      { path: "lib/media-grid-labels.ts", type: "registry:lib" },
+      { path: "lib/media-grid-model.ts", type: "registry:lib" },
+      { path: "lib/video-player-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("media-grid"),
   },
   {
     name: "audio-player",
@@ -900,6 +924,8 @@ export const dataItems: Registry["items"] = [
       { path: "lib/canvas-space.ts", type: "registry:lib" },
       { path: "lib/canvas-arrange.ts", type: "registry:lib" },
       { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-look.ts", type: "registry:lib" },
+      { path: "lib/canvas-look-font.ts", type: "registry:lib" },
       { path: "lib/canvas-outline.ts", type: "registry:lib" },
       { path: "lib/canvas-anchors.ts", type: "registry:lib" },
       { path: "lib/canvas-edge-model.ts", type: "registry:lib" },
@@ -1015,8 +1041,13 @@ export const dataItems: Registry["items"] = [
     type: "registry:ui",
     title: "Canvas Whiteboard",
     description:
-      "The whiteboard kit for the Canvas: a pen that follows a stylus's pressure, a highlighter and an eraser on tablets, and loose arrows, notes, shapes, words, frames, pictures and links everywhere.",
-    dependencies: ["@fabricator-ui/icons-react-native", "react-native-svg"],
+      "The whiteboard kit for the Canvas: a pen that follows a stylus's pressure, a highlighter, an eraser and loose arrows, with notes, shapes, words, frames, pictures and links, drawn clean or as if by hand.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@fabricator-ui/theme",
+      "expo-font",
+      "react-native-svg",
+    ],
     registryDependencies: [
       "@fabricator/canvas",
       "@fabricator/canvas-diagram",
@@ -1025,6 +1056,7 @@ export const dataItems: Registry["items"] = [
     ],
     files: [
       { path: "ui/canvas-whiteboard.tsx", type: "registry:ui" },
+      { path: "lib/canvas-sketch-look.ts", type: "registry:lib" },
       { path: "lib/canvas-whiteboard-model.ts", type: "registry:lib" },
     ],
     meta: docs("canvas-whiteboard"),

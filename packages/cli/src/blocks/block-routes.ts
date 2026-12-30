@@ -16,7 +16,10 @@ import { addRoutesToConfig, PLACEHOLDER_PAGE_NOTE } from "../mount/pages"
 import { insertAfterImports } from "../mount/root"
 import { relativeImport } from "./block-files"
 
-/** A page: where it opens, and the file whose default export draws it. */
+/**
+ * A page: where it opens, and the file that draws it, with its default export
+ * or, in Expo, with the component named after the file.
+ */
 export type BlockPage = { route: string; file: string }
 
 const toPosix = (file: string) => file.split(path.sep).join("/")
@@ -42,6 +45,63 @@ function canWrite(file: string, content: string) {
 
 function renderPage(from: string, page: BlockPage) {
   return `import Page from "${relativeImport(from, page.file)}"\n`
+}
+
+/** `blocks/calendar-app-01/calendar-app-01.tsx` → `CalendarApp01`. */
+function getScreenName(file: string) {
+  return path.posix
+    .basename(file, ".tsx")
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join("")
+}
+
+/** The props a block's screen takes, as its source declares them. */
+function getScreenProps(source: string, name: string) {
+  const [signature = ""] =
+    new RegExp(`^export function ${name}\\([\\s\\S]*?\\) \\{$`, "m").exec(
+      source
+    ) ?? []
+  const type = /\(props: (\w+)\)/.exec(signature)?.[1]
+  const [declaration = signature] = type
+    ? (new RegExp(`type ${type} = \\{[\\s\\S]*?^\\}`, "m").exec(source) ?? [])
+    : []
+  return [...declaration.matchAll(/^\s+(\w+)\?: /gm)].map(([, prop]) => prop)
+}
+
+/** A native block is one screen, which says where it leads. The route does it. */
+function renderScreen(from: string, page: BlockPage, source: string) {
+  const name = getScreenName(page.file)
+  const props = getScreenProps(source, name)
+  const hasBack = props.includes("onBack")
+  const hasLinks = props.includes("onNavigate")
+  const imports = `import { ${name} } from "${relativeImport(from, page.file)}"\n`
+  if (!hasBack && !hasLinks) {
+    return `${imports}\nexport default function Page() {\n  return <${name} />\n}\n`
+  }
+  return `import { router } from "expo-router"
+
+${imports}${
+    hasLinks
+      ? `
+// Expo Router types its routes; the block's links are plain paths.
+const push = router.push as (href: string) => void
+`
+      : ""
+  }${
+    hasBack
+      ? `
+function goBack() {
+  if (router.canGoBack()) router.back()
+  else router.replace("/")
+}
+`
+      : ""
+  }
+export default function Page() {
+  return <${name}${hasBack ? " onBack={goBack}" : ""}${hasLinks ? " onNavigate={push}" : ""} />
+}
+`
 }
 
 type RouteFile = { file: string; content: string; replaces?: string }
@@ -75,6 +135,12 @@ function getRouteFile(
       file,
       content: `${renderPage(file, page)}\nexport default Page\n`,
     }
+  }
+  if (framework === "expo") {
+    const root = existsSync(path.join(appDir, "src/app")) ? "src/app" : "app"
+    const file = `${root}/${name}.tsx`
+    const source = read(path.join(appDir, page.file)) ?? ""
+    return { file, content: renderScreen(file, page, source) }
   }
   if (framework === "astro") {
     const file = `src/pages/${name}.astro`
@@ -276,13 +342,31 @@ function buildFrameless(routes: string[]) {
   return `const OWN_FRAME = [\n${routes.map((route) => `  "${route}",`).join("\n")}\n]`
 }
 
-export function stepAside(appDir: string, routes: string[]) {
-  if (routes.length === 0) return []
-  const relative = [
+/** The generated App Shell every page is in, when the app has one. */
+export function findShellRoot(appDir: string) {
+  return [
     "components/app-shell-root.tsx",
     "src/components/app-shell-root.tsx",
     "app/components/app-shell-root.tsx",
   ].find((candidate) => existsSync(path.join(appDir, candidate)))
+}
+
+/** The routes of a block's own pages in a Next.js app, which `add` wrote. */
+export function getWrittenRoutes(appDir: string, targets: string[]) {
+  return targets.flatMap((target) => {
+    const route = /^app\/(.+)\/page\.tsx$/.exec(target)?.[1]
+    // One the person kept is still the sample page, which wants its shell.
+    const page =
+      read(path.join(appDir, target)) ?? read(path.join(appDir, "src", target))
+    return route && page && !page.includes(PLACEHOLDER_PAGE_NOTE)
+      ? [`/${route}`]
+      : []
+  })
+}
+
+export function stepAside(appDir: string, routes: string[]) {
+  if (routes.length === 0) return []
+  const relative = findShellRoot(appDir)
   if (!relative) return []
   const file = path.join(appDir, relative)
   const next = withFramelessRoutes(readFileSync(file, "utf8"), routes)

@@ -824,7 +824,9 @@ function SidebarReveal({
       revealWidth,
       side
     )
-    return { opacity, transform: [{ translateX }] }
+    // Out of sight behind a closed page, and not `display: none`: that takes it
+    // out of the native tree, and the gestures in it never find their views.
+    return { opacity: isAside ? opacity : 0, transform: [{ translateX }] }
   })
   return (
     <>

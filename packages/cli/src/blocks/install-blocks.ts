@@ -75,6 +75,7 @@ export async function getBlockItems(
 
 const TESTED_VERSIONS: Record<string, string> = {
   ...nativePackage.devDependencies,
+  ...nativePackage.dependencies,
   ...reactPackage.dependencies,
 }
 
@@ -146,7 +147,7 @@ export function addDependencies(
 
 export type WrittenBlock = {
   name: string
-  /** Undefined for a native block: Expo Router's files are the app's. */
+  /** Undefined for a native block, whose item names no address. */
   page: BlockPage | undefined
   /** Where it is, relative to the app. */
   folder: string

@@ -129,7 +129,7 @@
 }
 
 .cn-properties-date-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground data-[variant=card]:data-[overdue=true]:text-warning-text;
 }
 
 .cn-properties-bar {

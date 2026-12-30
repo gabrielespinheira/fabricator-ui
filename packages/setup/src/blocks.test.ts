@@ -66,13 +66,20 @@ describe("blocks", () => {
     expect(blocks).toEqual(["finance-01", "mail-01"])
   })
 
-  it("need a web app the CLI writes routes for", () => {
+  it("need an app the CLI writes routes for", () => {
     const blocks: ProjectSetup["blocks"] = ["mail-01"]
     const kept = (changes: Partial<ProjectSetup>) =>
       normalizeProjectSetup(setup({ blocks, ...changes })).blocks
     expect(kept({ framework: "astro" })).toEqual(blocks)
     expect(kept({ project: "existing" })).toEqual(blocks)
-    expect(kept({ web: false, mobile: true })).toEqual([])
+    expect(kept({ web: false, mobile: true })).toEqual(blocks)
+    expect(kept({ framework: "expo" })).toEqual(blocks)
     expect(kept({ project: "new", framework: "laravel" })).toEqual([])
+  })
+
+  it("open once the Expo app has its layout", () => {
+    const ids = steps({ framework: "expo", blocks: ["mail-01"] })
+    expect(ids).toContain("add-blocks")
+    expect(ids.indexOf("connect-blocks")).toBeGreaterThan(ids.indexOf("mount"))
   })
 })

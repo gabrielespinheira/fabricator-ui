@@ -12,13 +12,13 @@ import {
   SaasStatusLabel,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { getChangedFiles } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-commands"
 import { getFileTree } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-file-tree"
 import { NORTHWIND } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
   AppShellPanel,
   AppShellPanelClose,

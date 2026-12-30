@@ -1,6 +1,6 @@
 # React Native demo: Blocks
 
-Status: in progress. Since 2026-12-29 the ported blocks are registry items: they moved from `demos/react-native/src/blocks/` to `apps/web/registry/native/blocks/`, `fabcli add <block>` installs them in an Expo app, and the demo runs those files. What follows describes the first version, where they were demo code; [the native registry's README](../../apps/web/registry/native/README.md#blocks) has the current rules. Left to port: `onboarding-01`, `board-01`, `agent-01`, `copilot-01`, `studio-01`, `resource-timeline-01` and `saas-01`.
+Status: done; [blocks-everywhere.md](blocks-everywhere.md) finished the ports. Since 2026-12-29 the ported blocks are registry items: they moved from `demos/react-native/src/blocks/` to `apps/web/registry/native/blocks/`, `fabcli add <block>` installs them in an Expo app, and the demo runs those files. What follows describes the first version, where they were demo code; [the native registry's README](../../apps/web/registry/native/README.md#blocks) has the current rules.
 
 ## Goal and scope
 

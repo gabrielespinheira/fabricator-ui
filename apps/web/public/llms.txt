@@ -140,6 +140,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Color Picker](https://fabricator.sharphaw.com/docs/components/color-picker.md): A color picker with a saturation area, hue and alpha sliders, HEX, RGB, HSL and OKLCH fields, swatches and the eyedropper.
 - [Combobox](https://fabricator.sharphaw.com/docs/components/combobox.md): Autocomplete input with a list of suggestions.
 - [Date Picker](https://fabricator.sharphaw.com/docs/components/date-picker.md): A date field that opens a calendar, with an optional time wheel, a month or year granularity, and Calendar compositions for ranges and presets.
+- [Emoji Picker](https://fabricator.sharphaw.com/docs/components/emoji-picker.md): Every emoji by group or by search, with skin tones and what was used lately, for reactions, statuses and icons.
 - [Field](https://fabricator.sharphaw.com/docs/components/field.md): Combine labels, controls, and help text to compose accessible form fields and grouped inputs.
 - [File Upload](https://fabricator.sharphaw.com/docs/components/file-upload.md): A file picker with a drop zone, checks on type, size and count, and the picked files as Attachment rows.
 - [Hold Button](https://fabricator.sharphaw.com/docs/components/hold-button.md): A button that confirms only when held for its whole duration, for actions worth a second thought.
@@ -236,6 +237,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Kanban](https://fabricator.sharphaw.com/docs/components/kanban.md): A board of columns and cards with drag and drop, keyboard moves, typed properties, filters, grouping, selection and pagination.
   - [Record View](https://fabricator.sharphaw.com/docs/components/record-view.md): One record beside, over or instead of the screen it was opened from.
 - [Markdown](https://fabricator.sharphaw.com/docs/components/markdown.md): Markdown drawn with the document typography the Editor uses.
+- [Media Grid](https://fabricator.sharphaw.com/docs/components/media-grid.md): Up to four pictures or videos in one block, each opening full screen to swipe through them all.
 - [Morph Island](https://fabricator.sharphaw.com/docs/components/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
 - [Properties](https://fabricator.sharphaw.com/docs/components/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
 - [Resource Timeline](https://fabricator.sharphaw.com/docs/components/resource-timeline.md): A scheduler with rooms, people or machines down the side and time across, with drag between rows, overlap rules, nested rows and events shared with the Event Calendar.
@@ -263,9 +265,16 @@ Whole screens built from the components, installed as a page with its parts: `np
 - `copilot-01`: a copilot in a side panel beside a project's tasks, with suggestions from the page and a proposed change to apply or discard.
 - `studio-01`: a creative assistant built on chat components: poster takes to choose from, and a launch film with versions, notes, a side panel and a docked player.
 - `messenger-01`: a messaging app with conversations, a transcript with reactions and attachments, and a contact panel.
+- `team-chat-01`: a team chat like Slack, with channels and direct messages, threads beside the channel, reactions, search and drafts kept per channel.
 - `mail-01`: an email app with folders, labels, a searchable inbox with bulk actions, a thread view with replies and a compose form.
 - `calendar-app-01`: a calendar app on Event Calendar with calendars to show or hide and event details.
 - `resource-timeline-01`: a room booking app on Resource Timeline with seat and equipment filters, who is free now, bookings that can't overlap and your week in a calendar.
+- `boards-01`: boards like Trello, with a home of what's due, lists over a photo, filters, and cards with labels, checklists, people, dates and comments.
+- `social-01`: a social feed like X, with posts, replies, profiles, search, bookmarks, notifications and a composer with pictures and polls.
+- `video-01`: a video site like YouTube, with a home of videos, a watch page with chapters, captions and comments, subscriptions, Watch later, and a player that stays while you look for the next one.
+- `ide-01`: a code editor like VS Code, with files, tabs side by side, search, problems, tests and a commit panel.
+- `sketch-01`: a hand-drawn whiteboard like Excalidraw, with pens, shapes, colleagues' cursors, export and a link to share.
+- `browser-01`: a browser like Arc, with tabs in coloured spaces, folders, two pages side by side, an address field that finds open tabs, and downloads.
 - `settings-01`, `members-01`, `billing-01`: workspace settings that save as they change, a team page with roles, invitations and seats, and a plan and billing page with usage and invoices.
 - `onboarding-01`: a first run of one decision per step, with a preview that changes with each answer.
 - `app-shell-01` to `app-shell-05`: App Shell starters, shown on the [App Shell](https://fabricator.sharphaw.com/docs/components/app-shell.md) page: a workspace app, a workbench, a classic SaaS layout, a desktop window and a mobile-first app.

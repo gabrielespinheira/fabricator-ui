@@ -23,6 +23,7 @@ import { BLOCKS, getBlockDeclaration } from "../_lib/block-list"
 import {
   getBlockCategory,
   getBlockNeighbours,
+  getBlockTheme,
   getComponentLinks,
   getFilterHref,
 } from "../_lib/blocks"
@@ -79,10 +80,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+/** What it was modelled on, and the theme it's drawn in here. */
+function BlockOrigin({
+  inspiredBy,
+  theme,
+}: {
+  inspiredBy?: string
+  theme?: string
+}) {
+  return (
+    <p className="text-[13px] text-pretty text-muted-foreground">
+      {inspiredBy && `Inspired by ${inspiredBy}. `}
+      {theme && (
+        <>
+          Shown in{" "}
+          <Link
+            href={`/create?${theme.replaceAll(",", "&")}`}
+            className="font-mono text-foreground underline-offset-4 hover:underline"
+          >
+            {theme}
+          </Link>
+          . Installed, it takes your project&apos;s theme.
+        </>
+      )}
+    </p>
+  )
+}
+
 export default async function BlockPage({ params }: Props) {
   const { name } = await params
   const block = getBlock(name)
   const category = getBlockCategory(block)
+  const theme = getBlockTheme(name)
   const { previous, next } = getBlockNeighbours(BLOCKS, name)
   const components = getComponentLinks(
     block.registryDependencies,
@@ -121,6 +150,9 @@ export default async function BlockPage({ params }: Props) {
             <p className="text-[15px] text-pretty text-muted-foreground">
               {block.description}
             </p>
+            {(block.inspiredBy || theme) && (
+              <BlockOrigin inspiredBy={block.inspiredBy} theme={theme} />
+            )}
           </div>
           <CopyCommand args={`add ${name}`} />
         </div>
@@ -131,6 +163,7 @@ export default async function BlockPage({ params }: Props) {
         categories={block.categories}
         files={await getBlockFiles(name)}
         previewSrc={`/view/${SITE_STYLE_NAME}/${name}`}
+        hasTheme={theme !== undefined}
       />
       {components.length > 0 && (
         <section

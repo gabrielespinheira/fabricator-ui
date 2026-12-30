@@ -77,15 +77,16 @@ describe("published registry component files", () => {
   })
 })
 
-describe("published block pictures", () => {
-  it("points the website's media at the website, and nothing else", () => {
+describe("published block pictures and pages", () => {
+  it("points the website's own at the website, and nothing else", () => {
     const file = {
       path: "blocks/landing-03/lib/detour-data.ts",
       type: "registry:lib" as const,
-      content: 'const a = "/media/landing/cafe.webp"\nconst b = "/r/media/x"',
+      content:
+        'const a = "/media/landing/cafe.webp"\nconst b = "/r/media/x"\nconst c = "/view/base-fabricator/mail-01"',
     }
     expect(resolveMediaUrls(file, "https://example.com").content).toBe(
-      'const a = "https://example.com/media/landing/cafe.webp"\nconst b = "/r/media/x"'
+      'const a = "https://example.com/media/landing/cafe.webp"\nconst b = "/r/media/x"\nconst c = "https://example.com/view/base-fabricator/mail-01"'
     )
   })
 })

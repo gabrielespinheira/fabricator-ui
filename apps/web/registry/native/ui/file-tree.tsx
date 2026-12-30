@@ -130,6 +130,8 @@ function FileTree({
     const isFolder = isFileTreeFolder(node)
     const isExpandable = isFileTreeExpandable(node)
     const status = statuses.get(node.id)
+    // The first level is at the edge, with no guide.
+    const depth = level - 1
     return (
       <FileTreeEntry
         itemKey={node.id}
@@ -149,7 +151,7 @@ function FileTree({
           "cn-file-tree-item min-h-11 flex-row items-center rounded-md px-2 active:bg-hover",
           isSelected && selectionMode === "multiple" && "bg-active"
         )}
-        style={{ paddingLeft: level * 20 + 4 }}
+        style={{ paddingLeft: depth * 20 + 4 }}
         onPress={() => {
           const next = getFileTreeSelection(rows, selected, node.id, {
             mode: selectionMode,
@@ -157,13 +159,17 @@ function FileTree({
           })
           if (selectedIds === undefined) setLocalSelection(next)
           onSelectionChange?.(next)
+          // As on the website, a press opens and closes a folder. In a tree
+          // that picks several it only picks, and a second press opens.
+          const isSingle = selectionMode === "single"
+          if (isFolder && isSingle) toggle(node.id)
           const now = Date.now()
           if (
             lastPress.current.id === node.id &&
             now - lastPress.current.at < 350
           ) {
-            if (isFolder) toggle(node.id)
-            else onOpen?.(node)
+            if (!isFolder) onOpen?.(node)
+            else if (!isSingle) toggle(node.id)
           }
           lastPress.current = { id: node.id, at: now }
         }}
@@ -181,7 +187,7 @@ function FileTree({
           else onOpen?.(node)
         }}
       >
-        {Array.from({ length: level }, (_, index) => (
+        {Array.from({ length: depth }, (_, index) => (
           <View
             key={index}
             pointerEvents="none"

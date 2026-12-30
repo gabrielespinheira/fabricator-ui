@@ -139,8 +139,9 @@ function useKanbanCard<Item = unknown>(): KanbanCardState<Item> {
   return card as KanbanCardState<Item>
 }
 
-function hasBadges({ keys, people }: KanbanCardState<unknown>["fields"]) {
-  return keys.length > 0 || people.length > 0
+/** Faces alone don't earn a line of their own: they end the title's. */
+function hasBadges({ keys }: KanbanCardState<unknown>["fields"]) {
+  return keys.length > 0
 }
 
 function KanbanCardField({ field }: { field: PropertyDefinition }) {
@@ -154,14 +155,18 @@ function KanbanCardField({ field }: { field: PropertyDefinition }) {
   )
 }
 
-/** The card's first line: its key, its menu, and whose it is. */
+/**
+ * The card's first line: its key, its menu, and whose it is. A card without a
+ * key has no such line, and its title ends with the menu and the faces.
+ */
 function KanbanCardBadges({
   className,
   children,
   ...props
 }: React.ComponentProps<"div">) {
   const { fields, actions } = useKanbanCard()
-  if (!hasBadges(fields) && !children) return null
+  const isFirstLine = hasBadges(fields)
+  if (!isFirstLine && !children) return null
   return (
     <div
       data-slot="kanban-card-head"
@@ -173,11 +178,12 @@ function KanbanCardBadges({
           <KanbanCardField key={field.id} field={field} />
         ))}
       </span>
-      {actions}
+      {isFirstLine && actions}
       {children}
-      {fields.people.map((field) => (
-        <KanbanCardField key={field.id} field={field} />
-      ))}
+      {isFirstLine &&
+        fields.people.map((field) => (
+          <KanbanCardField key={field.id} field={field} />
+        ))}
     </div>
   )
 }
@@ -188,11 +194,14 @@ function KanbanCardBadges({
  */
 function KanbanCardTitle({
   hasActions,
+  hasPeople,
   className,
   children,
 }: {
-  /** The menu's button beside it: by default when the card has no badges. */
+  /** The menu's button beside it: by default when the card has no key. */
   hasActions?: boolean
+  /** Whose it is, beside it: by default when the card has no key. */
+  hasPeople?: boolean
   className?: string
   children?: React.ReactNode
 }) {
@@ -204,7 +213,7 @@ function KanbanCardTitle({
     className: cn("cn-kanban-card-title min-w-0 flex-1 text-start", className),
   }
   return (
-    <div className="flex min-w-0 items-start">
+    <div className="cn-kanban-card-line flex min-w-0 items-start">
       {isOverlay ? (
         <span {...shared}>{text}</span>
       ) : href ? (
@@ -217,6 +226,10 @@ function KanbanCardTitle({
         </button>
       )}
       {(hasActions ?? !hasBadges(fields)) && actions}
+      {(hasPeople ?? !hasBadges(fields)) &&
+        fields.people.map((field) => (
+          <KanbanCardField key={field.id} field={field} />
+        ))}
     </div>
   )
 }

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { applyChainEvent, type ChainRun } from "./chain-of-thought-model"
+import {
+  applyChainEvent,
+  type ChainRun,
+  isChainRequest,
+} from "./chain-of-thought-model"
 import {
   defineChatComponent,
   getArtifactView,
@@ -159,6 +163,41 @@ describe("runs", () => {
     )
     expect(getThreadMessageText(reply!)).toBe("Hel")
     expect(getThreadStatus(state)).toBe("ready")
+  })
+
+  it.each<[string, ThreadAction]>([
+    ["stopped", { type: "stop" }],
+    [
+      "that fails",
+      { type: "run-error", replyId: "a1", error: { message: "Lost" } },
+    ],
+  ])("asks nothing more in a reply %s during an approval", (_name, end) => {
+    const asked = run(
+      createThreadState(),
+      send("Hi", 1),
+      update("a1", (current, now) =>
+        applyChainEvent(
+          current,
+          {
+            type: "step-start",
+            step: {
+              id: "push",
+              type: "tool",
+              name: "push",
+              kind: "terminal",
+              status: "pending",
+              approval: "requested",
+            },
+          },
+          now
+        )
+      )
+    )
+    expect(getThreadStatus(asked)).toBe("awaiting")
+    const reply = getThreadPath(run(asked, end).tree)[1]
+    const steps = reply?.role === "assistant" ? reply.run.steps : []
+    expect(steps[0]).toMatchObject({ id: "push", status: "cancelled" })
+    expect(steps.filter(isChainRequest)).toEqual([])
   })
 
   it("fails a reply with its reason and keeps what it wrote", () => {

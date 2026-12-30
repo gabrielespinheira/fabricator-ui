@@ -17,15 +17,16 @@
   @apply px-(--density-16);
 }
 
-/* One reading column with the website's gutters. The rows hold their own
-     gaps. The list is inverted, so the padding is even at both ends. */
+/* One reading column with the website's width and gutters, centred on a tablet.
+     The rows hold their own gaps. The list is inverted, so the padding is even
+     at both ends. */
 .cn-thread-content {
-  @apply gap-0 px-(--density-16) py-(--density-16);
+  @apply w-full max-w-3xl gap-0 self-center px-(--density-16) py-(--density-16);
 }
 
 /* History sits above the first message. */
 .cn-thread-history {
-  @apply px-(--density-16);
+  @apply w-full max-w-3xl self-center px-(--density-16);
 }
 
 .cn-thread-history-text {
@@ -59,7 +60,11 @@
 }
 
 .cn-thread-suggestion {
-  @apply max-w-full;
+  @apply max-w-full py-(--density-6);
+}
+
+.cn-thread-suggestion-text {
+  @apply text-center text-muted-foreground;
 }
 
 /* MARK: Messages */
@@ -197,7 +202,7 @@
 /* The composer sits under the list, so the list's end is always above it.
      The app keeps it above the keyboard. */
 .cn-thread-composer {
-  @apply px-(--density-16) pt-(--density-8) pb-(--density-16);
+  @apply w-full max-w-3xl self-center px-(--density-16) pt-(--density-8) pb-(--density-16);
 }
 
 .cn-thread-chat-input {
@@ -322,4 +327,17 @@
 
 .cn-thread-panel-body {
   @apply px-(--density-16) pb-(--density-16);
+}
+
+/* What plays while its card is scrolled away, over the composer. */
+.cn-thread-pip {
+  @apply corner-curve mb-(--density-8) gap-(--density-8) rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-8);
+}
+
+.cn-thread-pip-body {
+  @apply w-32 shrink-0 overflow-hidden rounded-(--radius-card);
+}
+
+.cn-thread-pip-title {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }

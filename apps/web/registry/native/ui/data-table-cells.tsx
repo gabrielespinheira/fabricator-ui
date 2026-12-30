@@ -158,18 +158,22 @@ function DataTableStatus({
   option: OptionLook & Pick<DataTableOption, "label">
 }) {
   return (
-    <Badge
-      data-slot="data-table-status"
-      variant={getOptionVariant(option)}
-      className="cn-data-table-status"
-    >
-      {option.color ? (
-        <DataTableColorDot color={option.color} />
-      ) : (
-        <DataTableDot tone={option.tone} />
-      )}
-      <Text numberOfLines={1}>{option.label}</Text>
-    </Badge>
+    // A row of its own, so the badge starts its cell whether the cell is a
+    // button to edit from, which lays out a row, or plain, which stacks.
+    <View className="max-w-full shrink flex-row items-center">
+      <Badge
+        data-slot="data-table-status"
+        variant={getOptionVariant(option)}
+        className="cn-data-table-status"
+      >
+        {option.color ? (
+          <DataTableColorDot color={option.color} />
+        ) : (
+          <DataTableDot tone={option.tone} />
+        )}
+        <Text numberOfLines={1}>{option.label}</Text>
+      </Badge>
+    </View>
   )
 }
 

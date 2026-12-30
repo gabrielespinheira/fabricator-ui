@@ -176,18 +176,14 @@ function webAppComponents(setup: ProjectSetup): Draft[] {
 }
 
 /** Each block's folder, and what connects sign-in to the backend. */
-function blockFiles(
-  setup: ProjectSetup,
-  sourceRoot: string,
-  blocks: readonly string[]
-): Draft[] {
+function blockFiles(setup: ProjectSetup, sourceRoot: string): Draft[] {
   const at = (folder: string) =>
     sourceRoot ? `${sourceRoot}/${folder}` : folder
   const hasAuth = setup.auth !== "none"
   return [
     ...folderPath(
       at("blocks"),
-      [...(hasAuth ? [AUTH_BLOCK] : []), ...blocks].map((name) => ({
+      [...(hasAuth ? [AUTH_BLOCK] : []), ...setup.blocks].map((name) => ({
         name,
         children: [],
       }))
@@ -262,7 +258,7 @@ function webApp(setup: ProjectSetup, note: string): Draft {
       ...eslintFiles(setup),
       { name: "package.json", ...(isPackage && { note: REACT_PACKAGE }) },
       ...webAppComponents(setup),
-      ...blockFiles(setup, WEB_SOURCE_ROOTS[setup.framework], setup.blocks),
+      ...blockFiles(setup, WEB_SOURCE_ROOTS[setup.framework]),
       ...backendAppFiles(setup, WEB_SOURCE_ROOTS[setup.framework]),
     ],
   }
@@ -317,7 +313,7 @@ function mobileApp(setup: ProjectSetup): Draft {
             file("package.json"),
             ...nativeFiles(setup),
           ]),
-      ...blockFiles(setup, "src", []),
+      ...blockFiles(setup, "src"),
       ...backendAppFiles(setup, "src"),
     ],
   }

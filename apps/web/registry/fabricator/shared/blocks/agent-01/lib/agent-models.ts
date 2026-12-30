@@ -83,6 +83,12 @@ export const AGENT_EFFORTS = [
 export const DEFAULT_AGENT_MODEL = "claude-opus-5-5"
 export const DEFAULT_AGENT_EFFORT = "high"
 
+/** What the person picked beside send. */
+export type AgentModelSettings = {
+  modelId: string
+  effort: string | null
+}
+
 export function findAgentModel(id: string) {
   for (const provider of AGENT_PROVIDERS) {
     const model = provider.models.find((entry) => entry.id === id)

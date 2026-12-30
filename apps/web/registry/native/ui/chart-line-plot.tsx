@@ -2,16 +2,8 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { View, type ViewProps } from "react-native"
-import Animated, { useAnimatedProps } from "react-native-reanimated"
-import Svg, {
-  ClipPath,
-  Defs,
-  G,
-  LinearGradient,
-  Path,
-  Rect,
-  Stop,
-} from "react-native-svg"
+import Animated, { useAnimatedStyle } from "react-native-reanimated"
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import { CHART_LABEL_GAP } from "@/registry/fabricator/shared/lib/chart-cartesian-model"
@@ -95,8 +87,6 @@ const NO_SERIES: LineSeriesGeometry[] = []
 function toSvgId(id: string) {
   return id.replace(/[^a-zA-Z0-9_-]/g, "")
 }
-
-const AnimatedRect = Animated.createAnimatedComponent(Rect)
 
 /**
  * The lines and their washes, memoized: a scrub only moves the overlays, so
@@ -246,9 +236,10 @@ function ChartLinePlot<TDatum extends ChartDatum>({
   const plotStart = plot.x
   const plotWidth = plot.width
   const fullWidth = size?.width ?? 0
-  // The draw-in only widens the clip, so it runs on the UI thread and the
-  // plot doesn't re-render per frame.
-  const revealProps = useAnimatedProps(() => ({
+  // The draw-in only widens a window on the marks, so it runs on the UI thread
+  // and the plot doesn't re-render per frame. The window is a view: Android
+  // never redraws what an animated ClipPath uncovers.
+  const revealStyle = useAnimatedStyle(() => ({
     width: reveal.get() >= 1 ? fullWidth : plotStart + plotWidth * reveal.get(),
   }))
   const activeTops =
@@ -293,38 +284,6 @@ function ChartLinePlot<TDatum extends ChartDatum>({
               style={{ position: "absolute" }}
               importantForAccessibility="no-hide-descendants"
             >
-              <Defs>
-                {variant === "area" &&
-                  series.map((item) => (
-                    <LinearGradient
-                      key={item.key}
-                      id={`${id}-fill-${toSvgId(item.key)}`}
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <Stop
-                        offset="0"
-                        stopColor={getChartColor(item.paint, colors)}
-                        stopOpacity={stack === "none" ? 0.24 : 0.34}
-                      />
-                      <Stop
-                        offset="1"
-                        stopColor={getChartColor(item.paint, colors)}
-                        stopOpacity={stack === "none" ? 0 : 0.14}
-                      />
-                    </LinearGradient>
-                  ))}
-                <ClipPath id={`${id}-reveal`}>
-                  <AnimatedRect
-                    x={0}
-                    y={-8}
-                    height={size.height + 16}
-                    animatedProps={revealProps}
-                  />
-                </ClipPath>
-              </Defs>
               <ChartGrid
                 ticks={valueTicks}
                 start={plot.x}
@@ -343,7 +302,48 @@ function ChartLinePlot<TDatum extends ChartDatum>({
                   label: model.labels[position],
                 }))}
               />
-              <G clipPath={`url(#${id}-reveal)`}>
+            </Svg>
+            <Animated.View
+              style={[
+                {
+                  position: "absolute",
+                  left: 0,
+                  height: size.height,
+                  overflow: "hidden",
+                },
+                revealStyle,
+              ]}
+            >
+              <Svg
+                width={size.width}
+                height={size.height}
+                importantForAccessibility="no-hide-descendants"
+              >
+                {variant === "area" && (
+                  <Defs>
+                    {series.map((item) => (
+                      <LinearGradient
+                        key={item.key}
+                        id={`${id}-fill-${toSvgId(item.key)}`}
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <Stop
+                          offset="0"
+                          stopColor={getChartColor(item.paint, colors)}
+                          stopOpacity={stack === "none" ? 0.24 : 0.34}
+                        />
+                        <Stop
+                          offset="1"
+                          stopColor={getChartColor(item.paint, colors)}
+                          stopOpacity={stack === "none" ? 0 : 0.14}
+                        />
+                      </LinearGradient>
+                    ))}
+                  </Defs>
+                )}
                 <ChartLineMarks
                   variant={variant}
                   series={drawnSeries}
@@ -354,8 +354,8 @@ function ChartLinePlot<TDatum extends ChartDatum>({
                   spotlight={spotlight}
                   dimmedOpacity={dimmedOpacity}
                 />
-              </G>
-            </Svg>
+              </Svg>
+            </Animated.View>
           </ChartRevealFade>
         )}
         {activeIndex !== null && (

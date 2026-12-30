@@ -42,6 +42,7 @@ function getArcPoints(
   from: CanvasPoint,
   [rx, ry, rotation, large, sweep, x, y]: readonly number[]
 ): CanvasPoint[] {
+  "worklet"
   const to = { x: x ?? from.x, y: y ?? from.y }
   let radiusX = Math.abs(rx ?? 0)
   let radiusY = Math.abs(ry ?? 0)
@@ -89,6 +90,7 @@ function getArcPoints(
 }
 
 function getCurvePoints(points: readonly CanvasPoint[]): CanvasPoint[] {
+  "worklet"
   const result: CanvasPoint[] = []
   for (let step = 1; step <= CURVE_STEPS; step += 1) {
     const t = step / CURVE_STEPS
@@ -112,26 +114,33 @@ function getCurvePoints(points: readonly CanvasPoint[]): CanvasPoint[] {
   return result
 }
 
-/** The path's parts as polygons; curves become short straight runs. */
-function getOutlinePolygon(path: string): CanvasPolygon {
-  const parts: CanvasPolygon = []
+/** A part of a path: its points in order, and whether it comes back round. */
+type CanvasPathPart = { points: CanvasPoint[]; isClosed: boolean }
+
+/** A path's parts; curves become short straight runs. */
+function getPathParts(
+  path: string,
+  onUnknown?: (command: string) => void
+): CanvasPathPart[] {
+  "worklet"
+  const parts: CanvasPathPart[] = []
   let part: CanvasPoint[] = []
   let at: CanvasPoint = { x: 0, y: 0 }
   const go = (points: readonly CanvasPoint[]) => {
     part.push(...points)
     at = points[points.length - 1] ?? at
   }
-  const close = () => {
-    if (part.length > 1) parts.push(part)
+  const close = (isClosed: boolean) => {
+    if (part.length > 1) parts.push({ points: part, isClosed })
     part = []
   }
   for (const [, command = "", rest = ""] of path.matchAll(COMMANDS)) {
-    const values = (rest.match(NUMBERS) ?? []).map(Number)
+    const values = (rest.match(NUMBERS) ?? []).map((value) => Number(value))
     const pairs: CanvasPoint[] = []
     for (let index = 0; index + 1 < values.length; index += 2)
       pairs.push({ x: values[index] ?? 0, y: values[index + 1] ?? 0 })
     if (command === "M") {
-      close()
+      close(false)
       go(pairs)
     } else if (command === "L") {
       go(pairs)
@@ -148,14 +157,21 @@ function getOutlinePolygon(path: string): CanvasPolygon {
         go(getArcPoints(at, values.slice(index, index + 7)))
     } else if (command === "Z" || command === "z") {
       const first = part[0]
-      close()
+      close(true)
       if (first) at = first
     } else {
-      throw new CanvasOutlineError(command)
+      onUnknown?.(command)
     }
   }
-  close()
+  close(false)
   return parts
+}
+
+/** The path's parts as polygons; curves become short straight runs. */
+function getOutlinePolygon(path: string): CanvasPolygon {
+  return getPathParts(path, (command) => {
+    throw new CanvasOutlineError(command)
+  }).map(({ points }) => points)
 }
 
 /** A plain box's outline, for a node that gives none. */
@@ -300,8 +316,10 @@ export {
   getOutlineAnchor,
   getOutlineCrossing,
   getOutlinePolygon,
+  getPathParts,
   getPolygonPath,
   isInsideOutline,
+  type CanvasPathPart,
   type CanvasShapeOutline,
   type CanvasPolygon,
 }

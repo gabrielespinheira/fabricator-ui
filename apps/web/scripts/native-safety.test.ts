@@ -56,6 +56,15 @@ const HERMES_LACKS: Rule[] = [
 const ALLOWED: Record<string, string[]> = {
   // The browser's clipboard port; the native canvas passes the device's.
   "registry/fabricator/shared/hooks/use-canvas.ts": ["navigator"],
+  // The sample project it opens is a web app, held as text.
+  "registry/fabricator/shared/blocks/ide-01/lib/ide-data.ts": [
+    "document",
+    "react-dom",
+  ],
+  // Scripts it runs inside the web pages it shows.
+  "registry/native/blocks/browser-01/components/browser-pages.tsx": [
+    "document",
+  ],
   // Scripts it runs inside the app's own web page.
   "registry/native/ui/mcp-app.tsx": ["window's browser APIs"],
 }

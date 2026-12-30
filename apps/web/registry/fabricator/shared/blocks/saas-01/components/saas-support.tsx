@@ -22,7 +22,6 @@ import {
   SaasSubSidebar,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
-  notifySaas,
   useSaas,
   useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
@@ -31,6 +30,12 @@ import {
   TEAM,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
+  CASE_TABS,
+  type CaseTab,
+  getCaseTab,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-lists"
+import {
+  createId,
   getCaseStatus,
   getHealthStatus,
   ME,
@@ -38,6 +43,7 @@ import {
   type SaasCase,
   type SaasCaseMessage,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import { notifySaas } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-notify"
 import {
   AppShellContent,
   useAppShell,
@@ -74,27 +80,15 @@ import {
 } from "@/registry/bases/__base__/ui/toggle-group"
 import { ToolCall } from "@/registry/bases/__base__/ui/tool-call"
 
-/** Cases people answer, the ones Assist has, and the ones that are done. */
-const TABS = [
-  { value: "team", label: "Needs you" },
-  { value: "assist", label: "Assist" },
-  { value: "solved", label: "Solved" },
-] as const
-
-type Tab = (typeof TABS)[number]["value"]
-
-const getTab = (entry: SaasCase): Tab =>
-  entry.isSolved ? "solved" : entry.owner === "assist" ? "assist" : "team"
-
 export default function SaasSupport() {
   const { state, open } = useSaas()
   const { isLoading } = useSaasQuery("support")
   const { size } = useAppShell()
   const entry = state.cases.find(({ id }) => id === state.open.support)
-  const [chosenTab, setTab] = React.useState<Tab>()
+  const [chosenTab, setTab] = React.useState<CaseTab>()
   // The list follows the open case, until someone picks another tab.
-  const tab = chosenTab ?? (entry ? getTab(entry) : "team")
-  const cases = state.cases.filter((other) => getTab(other) === tab)
+  const tab = chosenTab ?? (entry ? getCaseTab(entry) : "team")
+  const cases = state.cases.filter((other) => getCaseTab(other) === tab)
 
   return (
     <>
@@ -106,11 +100,11 @@ export default function SaasSupport() {
             size="sm"
             value={[tab]}
             onValueChange={([next]) => {
-              const option = TABS.find(({ value }) => value === next)
+              const option = CASE_TABS.find(({ value }) => value === next)
               if (option) setTab(option.value)
             }}
           >
-            {TABS.map(({ value, label }) => (
+            {CASE_TABS.map(({ value, label }) => (
               <ToggleGroupItem key={value} value={value}>
                 {label}
               </ToggleGroupItem>
@@ -201,7 +195,7 @@ function OpenCase({
     dispatch({
       type: "case-message",
       id,
-      message: { id: crypto.randomUUID(), author: ME, time: "Now", text },
+      message: { id: createId("reply"), author: ME, time: "Now", text },
     })
   const assign = (owner: PersonId) => {
     const { owner: previous } = entry

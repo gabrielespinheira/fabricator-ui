@@ -56,6 +56,9 @@ type SheetSurfaceContextValue = {
 const SheetSurfaceContext =
   React.createContext<SheetSurfaceContextValue | null>(null)
 
+/** Whether a sheet or a drawer is what's behind, so a card can drop its own. */
+const useIsInSheet = () => React.use(SheetSurfaceContext) !== null
+
 /**
  * The scrim. Its opacity follows the panel, so it fades as the sheet is swiped
  * away. SheetSurface renders one when it isn't given its own `overlay`.
@@ -521,4 +524,9 @@ function SheetSurface({
   )
 }
 
-export { SheetSurface, SheetSurfaceOverlay, SheetSurfaceScrollView }
+export {
+  SheetSurface,
+  SheetSurfaceOverlay,
+  SheetSurfaceScrollView,
+  useIsInSheet,
+}

@@ -23,9 +23,9 @@ In edit mode, dragging across empty space selects; a group is picked when it's w
 
 One finger pans, two pinch to zoom, handles grow to 44 points and stay visible, and a long press opens the menu a right click does. A finger on a node drags it, except on one that fills much of the view and isn't selected, which pans.
 
-At phone width a canvas opens at a size people can read, from where the graph starts, instead of fitting all of it in; pass `fitView={{ minZoom: 0.1 }}` to fit it anyway. The library folds to a button, the inspector becomes a sheet, and the toolbar's Select button makes each tap add to the selection. The toolbar has Fit; without one, the − and + buttons go, as two fingers zoom, and the percentage has both in its menu. Tools that draw strokes and dragging a box round nodes start at tablet width.
+At phone width a canvas opens at a size people can read, from where the graph starts, instead of fitting all of it in; pass `fitView={{ minZoom: 0.1 }}` to fit it anyway. The library folds to a button, the inspector becomes a sheet, and the toolbar's Select button makes each tap add to the selection. The toolbar has Fit; without one, the − and + buttons go, as two fingers zoom, and the percentage has both in its menu. Dragging a box round nodes starts at tablet width.
 
-A pen, a highlighter and an eraser come with [Canvas Whiteboard](/docs/components/canvas-whiteboard). Once a stylus has drawn, fingers pan.
+A pen, a highlighter and an eraser come with [Canvas Whiteboard](/docs/components/canvas-whiteboard), at every width. While a tool draws, one finger is for the tool and two pan and zoom: a stroke the second finger interrupts leaves nothing behind. Once a stylus has drawn, fingers pan.
 
 ## The keyboard
 

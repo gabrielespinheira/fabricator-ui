@@ -737,6 +737,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "canvas-whiteboard-demo",
       filePath: "examples/base/canvas-whiteboard-demo.tsx",
     },
+    "canvas-whiteboard-sketch": {
+      name: "canvas-whiteboard-sketch",
+      filePath: "examples/base/canvas-whiteboard-sketch.tsx",
+    },
     "canvas-whiteboard-static": {
       name: "canvas-whiteboard-static",
       filePath: "examples/base/canvas-whiteboard-static.tsx",
@@ -1569,6 +1573,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "editor-read-only",
       filePath: "examples/base/editor-read-only.tsx",
     },
+    "emoji-picker-compact": {
+      name: "emoji-picker-compact",
+      filePath: "examples/base/emoji-picker-compact.tsx",
+    },
+    "emoji-picker-demo": {
+      name: "emoji-picker-demo",
+      filePath: "examples/base/emoji-picker-demo.tsx",
+    },
+    "emoji-picker-drawn": {
+      name: "emoji-picker-drawn",
+      filePath: "examples/base/emoji-picker-drawn.tsx",
+    },
+    "emoji-picker-popover": {
+      name: "emoji-picker-popover",
+      filePath: "examples/base/emoji-picker-popover.tsx",
+    },
     "empty-avatar-group": {
       name: "empty-avatar-group",
       filePath: "examples/base/empty-avatar-group.tsx",
@@ -2292,6 +2312,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "mcp-app-thread": {
       name: "mcp-app-thread",
       filePath: "examples/base/mcp-app-thread.tsx",
+    },
+    "media-grid-demo": {
+      name: "media-grid-demo",
+      filePath: "examples/base/media-grid-demo.tsx",
+    },
+    "media-grid-edit": {
+      name: "media-grid-edit",
+      filePath: "examples/base/media-grid-edit.tsx",
+    },
+    "media-grid-shapes": {
+      name: "media-grid-shapes",
+      filePath: "examples/base/media-grid-shapes.tsx",
+    },
+    "media-grid-video": {
+      name: "media-grid-video",
+      filePath: "examples/base/media-grid-video.tsx",
     },
     "message-actions-demo": {
       name: "message-actions-demo",
@@ -3785,6 +3821,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "video-player-error",
       filePath: "examples/base/video-player-error.tsx",
     },
+    "video-player-move": {
+      name: "video-player-move",
+      filePath: "examples/base/video-player-move.tsx",
+    },
+    "video-player-time": {
+      name: "video-player-time",
+      filePath: "examples/base/video-player-time.tsx",
+    },
     "workspace-switcher-demo": {
       name: "workspace-switcher-demo",
       filePath: "examples/base/workspace-switcher-demo.tsx",
@@ -4553,6 +4597,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "canvas-whiteboard-demo",
       filePath:
         "examples/__styles__/base-fabricator/canvas-whiteboard-demo.tsx",
+    },
+    "canvas-whiteboard-sketch": {
+      name: "canvas-whiteboard-sketch",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-whiteboard-sketch.tsx",
     },
     "canvas-whiteboard-static": {
       name: "canvas-whiteboard-static",
@@ -5426,6 +5475,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "editor-read-only",
       filePath: "examples/__styles__/base-fabricator/editor-read-only.tsx",
     },
+    "emoji-picker-compact": {
+      name: "emoji-picker-compact",
+      filePath: "examples/__styles__/base-fabricator/emoji-picker-compact.tsx",
+    },
+    "emoji-picker-demo": {
+      name: "emoji-picker-demo",
+      filePath: "examples/__styles__/base-fabricator/emoji-picker-demo.tsx",
+    },
+    "emoji-picker-drawn": {
+      name: "emoji-picker-drawn",
+      filePath: "examples/__styles__/base-fabricator/emoji-picker-drawn.tsx",
+    },
+    "emoji-picker-popover": {
+      name: "emoji-picker-popover",
+      filePath: "examples/__styles__/base-fabricator/emoji-picker-popover.tsx",
+    },
     "empty-avatar-group": {
       name: "empty-avatar-group",
       filePath: "examples/__styles__/base-fabricator/empty-avatar-group.tsx",
@@ -6171,6 +6236,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "mcp-app-thread": {
       name: "mcp-app-thread",
       filePath: "examples/__styles__/base-fabricator/mcp-app-thread.tsx",
+    },
+    "media-grid-demo": {
+      name: "media-grid-demo",
+      filePath: "examples/__styles__/base-fabricator/media-grid-demo.tsx",
+    },
+    "media-grid-edit": {
+      name: "media-grid-edit",
+      filePath: "examples/__styles__/base-fabricator/media-grid-edit.tsx",
+    },
+    "media-grid-shapes": {
+      name: "media-grid-shapes",
+      filePath: "examples/__styles__/base-fabricator/media-grid-shapes.tsx",
+    },
+    "media-grid-video": {
+      name: "media-grid-video",
+      filePath: "examples/__styles__/base-fabricator/media-grid-video.tsx",
     },
     "message-actions-demo": {
       name: "message-actions-demo",
@@ -7726,6 +7807,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "video-player-error": {
       name: "video-player-error",
       filePath: "examples/__styles__/base-fabricator/video-player-error.tsx",
+    },
+    "video-player-move": {
+      name: "video-player-move",
+      filePath: "examples/__styles__/base-fabricator/video-player-move.tsx",
+    },
+    "video-player-time": {
+      name: "video-player-time",
+      filePath: "examples/__styles__/base-fabricator/video-player-time.tsx",
     },
     "workspace-switcher-demo": {
       name: "workspace-switcher-demo",

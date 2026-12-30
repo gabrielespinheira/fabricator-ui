@@ -744,7 +744,7 @@
      Compact cards tighten for lists; in a sheet the card is only its
      content. */
 .cn-artifact {
-  @apply corner-curve w-full gap-(--density-8) rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-8) data-[display=fullscreen]:flex-1 data-[display=fullscreen]:border-0 data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=panel]:border-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4) data-[status=skipped]:rounded-none data-[status=skipped]:border-0 data-[status=skipped]:bg-transparent data-[status=skipped]:p-0 data-[variant=plain]:gap-(--density-4) data-[variant=plain]:rounded-none data-[variant=plain]:border-0 data-[variant=plain]:bg-transparent data-[variant=plain]:p-0;
+  @apply corner-curve w-full gap-(--density-8) rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-8) data-[display=fullscreen]:flex-1 data-[display=fullscreen]:border-0 data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=panel]:border-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[display=pip]:gap-0 data-[display=pip]:border-0 data-[display=pip]:bg-transparent data-[display=pip]:p-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4) data-[status=skipped]:rounded-none data-[status=skipped]:border-0 data-[status=skipped]:bg-transparent data-[status=skipped]:p-0 data-[variant=plain]:gap-(--density-4) data-[variant=plain]:rounded-none data-[variant=plain]:border-0 data-[variant=plain]:bg-transparent data-[variant=plain]:p-0;
 }
 
 .cn-artifact-text {
@@ -753,7 +753,7 @@
 
 /* Title row: icon, words, then the pager and the moves. */
 .cn-artifact-header {
-  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) data-[flush=true]:px-0;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) data-[display=pip]:hidden data-[flush=true]:px-0;
 }
 
 .cn-artifact-icon {
@@ -818,7 +818,7 @@
 }
 
 .cn-artifact-footer {
-  @apply gap-(--density-8) px-(--density-4) data-[flush=true]:px-0 data-[flush=true]:pt-(--density-8);
+  @apply gap-(--density-8) px-(--density-4) data-[display=pip]:hidden data-[flush=true]:px-0 data-[flush=true]:pt-(--density-8);
 }
 
 /* Failed, stopped or waiting: a line under the body. */
@@ -2756,8 +2756,14 @@
   @apply text-foreground;
 }
 
+/* On a phone all ten fit one row, each still a finger tall. */
 .cn-canvas-pen-option {
-  @apply size-(--density-36) min-w-0 p-0;
+  @apply h-(--density-36) w-(--density-32) min-w-0 p-0;
+}
+
+/* A square filled the way it stands for, with an icon's pen. */
+.cn-canvas-fill-icon {
+  @apply text-foreground;
 }
 
 /* The dot is as heavy as the line it stands for. */
@@ -3285,6 +3291,18 @@
   @apply rounded-(--radius-mark) border border-primary-mark/40;
 }
 
+/* MARK: Canvas looks */
+
+/* A kit can draw the whole canvas another way, such as by hand. Its ink is the
+     page's own until a node or a line has a colour. */
+.cn-canvas-shape-ink {
+  @apply text-foreground;
+}
+
+.cn-canvas-edge-ink {
+  @apply text-foreground;
+}
+
 /* MARK: Canvas tools */
 
 /* A tool that stays after a use, when it wouldn't by itself, has a dot under
@@ -3305,7 +3323,7 @@
 
 /* What the tool in use can be set to, on a small bar of its own. */
 .cn-canvas-tool-options {
-  @apply corner-curve gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
+  @apply corner-curve max-w-full flex-wrap justify-center gap-(--density-4) rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
 }
 
 /* A finger's targets, a step larger than a toolbar's. */
@@ -3342,6 +3360,12 @@
 
 .cn-canvas-picker-title {
   @apply text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium;
+}
+
+/* A title can be as long as the name someone gave a step, so it ends before
+     the sheet's close button. */
+.cn-canvas-sheet-title {
+  @apply pe-(--density-40);
 }
 
 /* A row says why it can't be picked, so it stays as easy to read as one that
@@ -7478,6 +7502,45 @@
   @apply ms-auto;
 }
 
+/* MARK: emoji-picker */
+/* It fills the sheet it opens in. On a page it's a card, and needs a height. */
+.cn-emoji-picker {
+  @apply data-[card=true]:corner-curve gap-(--density-8) data-[card=true]:overflow-hidden data-[card=true]:rounded-(--radius-surface) data-[card=true]:bg-surface-3 data-[card=true]:pt-(--density-12);
+}
+.cn-emoji-picker-search {
+  @apply px-(--density-16);
+}
+/* Ten groups in one row: each takes its share of the width. */
+.cn-emoji-picker-groups {
+  @apply px-(--density-12);
+}
+.cn-emoji-picker-group {
+  @apply rounded-(--radius-control);
+}
+.cn-emoji-picker-content {
+  @apply mx-(--density-12) flex-1;
+}
+/* A group's name stays at the top while its emoji pass under it. */
+.cn-emoji-picker-label {
+  @apply bg-surface-3 px-(--density-4);
+}
+.cn-emoji-picker-emoji {
+  @apply corner-curve rounded-(--radius-nested) active:bg-hover;
+}
+/* The system's emoji sit low in their line: the line is as tall as they are. */
+.cn-emoji-picker-glyph {
+  @apply text-[28px] leading-[34px];
+}
+.cn-emoji-picker-empty {
+  @apply p-(--density-24);
+}
+.cn-emoji-picker-footer {
+  @apply border-t border-border/60 px-(--density-16) py-(--density-8);
+}
+.cn-emoji-picker-tone {
+  @apply rounded-(--radius-control);
+}
+
 /* MARK: Empty */
 
 .cn-empty {
@@ -9328,9 +9391,11 @@
 /* A hairline frame, transparent at rest, lifted to the card surface on
      focus. Invalid turns the frame red. It gives way in a row, as on the website,
      and never below its height. No line height: iOS draws a single-line field's
-     text at the bottom of one, below centre. Without it the field centres. */
+     text at the bottom of one, below centre. Without it the field centres. The
+     alignment and tracking are named because iOS reuses a closed field for the
+     next one, whose placeholder would keep the first one's line. */
 .cn-input {
-  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-base-size) text-foreground data-[invalid=true]:border-destructive-mark;
+  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-0 text-start font-sans text-(length:--type-base-size) tracking-normal text-foreground data-[invalid=true]:border-destructive-mark;
 }
 
 /* The frame's colours at rest and in focus: it eases between them on the feedback
@@ -9723,7 +9788,11 @@
      board. Over a column it deepens a step. A coloured
      column is tinted whole. */
 .cn-kanban-column {
-  @apply corner-curve rounded-(--radius-surface) bg-foreground/3 data-[drop-target=true]:bg-foreground/5;
+  @apply corner-curve rounded-(--radius-surface) data-[surface=wash]:bg-foreground/3 data-[surface=wash]:data-[drop-target=true]:bg-foreground/5;
+}
+
+.cn-kanban-column-ground {
+  @apply corner-curve rounded-(--radius-surface) bg-[color-mix(in_oklab,var(--foreground)_3%,var(--background))] data-[drop-target=true]:bg-[color-mix(in_oklab,var(--foreground)_6%,var(--background))] dark:bg-[color-mix(in_oklab,var(--background)_70%,black)] dark:data-[drop-target=true]:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--background))];
 }
 
 /* The header spans the cards: its glyph starts on their edge and the menu's
@@ -9750,7 +9819,7 @@
 }
 
 .cn-kanban-column-body {
-  @apply h-[28rem] px-(--density-10) data-[fit=fill]:h-auto data-[fit=fill]:flex-1;
+  @apply max-h-[28rem] min-h-24 px-(--density-10) data-[fit=fill]:max-h-none data-[fit=fill]:min-h-0 data-[fit=fill]:flex-1;
 }
 
 /* MARK: Kanban card */
@@ -9784,6 +9853,10 @@
 }
 
 .cn-kanban-card-key {
+  @apply gap-(--density-6);
+}
+
+.cn-kanban-card-line {
   @apply gap-(--density-6);
 }
 
@@ -9873,7 +9946,7 @@
 
 /* One narrow column after the last. */
 .cn-kanban-end {
-  @apply w-52 gap-(--density-8);
+  @apply w-52 gap-(--density-8) data-[surface=solid]:self-start data-[surface=solid]:rounded-(--radius-surface) data-[surface=solid]:bg-background;
 }
 
 .cn-kanban-hidden {
@@ -10320,6 +10393,71 @@
 /* In an Artifact, the box grows with the page instead of holding a ratio. */
 .cn-mcp-app-content {
   @apply overflow-hidden;
+}
+
+/* MARK: Media Grid */
+
+/* Two to four pictures share one 16:9 frame, so a feed's rows keep one height
+     whatever was taken. A hairline of the page shows between them, and only
+     the block's own corners are round. */
+.cn-media-grid {
+  @apply data-[single=false]:corner-curve gap-(--density-2) data-[single=false]:rounded-(--radius-card);
+}
+
+.cn-media-grid-row {
+  @apply gap-(--density-2);
+}
+
+.cn-media-grid-column {
+  @apply gap-(--density-2);
+}
+
+/* Each tile is its picture and nothing else. One on its own keeps its shape
+     and takes the block's corners. */
+.cn-media-grid-item {
+  @apply data-[single=true]:corner-curve w-full rounded-none border-0 bg-muted p-0 shadow-none data-[single=true]:rounded-(--radius-card) dark:shadow-none;
+}
+
+/* The website's inset hairline is left out: a view's border would push the
+     picture in. */
+.cn-media-grid-media {
+  @apply data-[dimmed=true]:opacity-60;
+}
+
+.cn-media-grid-trigger {
+  @apply rounded-none;
+}
+
+/* Attachment's play mark, larger with the picture it's on. */
+.cn-media-grid-play {
+  @apply size-(--density-40) rounded-full bg-background/80 ps-0.5;
+}
+
+/* White on black at any theme: it reads over the picture, not the page. */
+.cn-media-grid-duration {
+  @apply end-(--density-6) bottom-(--density-6) rounded-(--radius-mark) bg-black/75 px-(--density-6);
+}
+
+.cn-media-grid-duration-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white tabular-nums;
+}
+
+/* How many more there are, over the last picture. */
+.cn-media-grid-more {
+  @apply bg-black/60;
+}
+
+.cn-media-grid-more-text {
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-white tabular-nums;
+}
+
+.cn-media-grid-progress {
+  @apply bg-transparent;
+}
+
+/* Inside the corner, since the tile clips. */
+.cn-media-grid-remove {
+  @apply end-(--density-6) top-(--density-6) size-(--density-24);
 }
 
 /* MARK: Menu Sheet */
@@ -11694,7 +11832,7 @@
 }
 
 .cn-properties-date-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground data-[variant=card]:data-[overdue=true]:text-warning-text;
 }
 
 .cn-properties-bar {
@@ -13097,7 +13235,7 @@
 
 /* The revealed sidebar: behind the page, drifting a little as it uncovers. */
 .cn-sidebar-reveal {
-  @apply z-0 data-[aside=false]:hidden data-[side=left]:left-0 data-[side=right]:right-0;
+  @apply z-0 data-[side=left]:left-0 data-[side=right]:right-0;
 }
 
 /* The page in view beside the revealed sidebar: a tap closes, a drag follows. */
@@ -14726,15 +14864,16 @@
   @apply px-(--density-16);
 }
 
-/* One reading column with the website's gutters. The rows hold their own
-     gaps. The list is inverted, so the padding is even at both ends. */
+/* One reading column with the website's width and gutters, centred on a tablet.
+     The rows hold their own gaps. The list is inverted, so the padding is even
+     at both ends. */
 .cn-thread-content {
-  @apply gap-0 px-(--density-16) py-(--density-16);
+  @apply w-full max-w-3xl gap-0 self-center px-(--density-16) py-(--density-16);
 }
 
 /* History sits above the first message. */
 .cn-thread-history {
-  @apply px-(--density-16);
+  @apply w-full max-w-3xl self-center px-(--density-16);
 }
 
 .cn-thread-history-text {
@@ -14768,7 +14907,11 @@
 }
 
 .cn-thread-suggestion {
-  @apply max-w-full;
+  @apply max-w-full py-(--density-6);
+}
+
+.cn-thread-suggestion-text {
+  @apply text-center text-muted-foreground;
 }
 
 /* MARK: Messages */
@@ -14906,7 +15049,7 @@
 /* The composer sits under the list, so the list's end is always above it.
      The app keeps it above the keyboard. */
 .cn-thread-composer {
-  @apply px-(--density-16) pt-(--density-8) pb-(--density-16);
+  @apply w-full max-w-3xl self-center px-(--density-16) pt-(--density-8) pb-(--density-16);
 }
 
 .cn-thread-chat-input {
@@ -15031,6 +15174,19 @@
 
 .cn-thread-panel-body {
   @apply px-(--density-16) pb-(--density-16);
+}
+
+/* What plays while its card is scrolled away, over the composer. */
+.cn-thread-pip {
+  @apply corner-curve mb-(--density-8) gap-(--density-8) rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-8);
+}
+
+.cn-thread-pip-body {
+  @apply w-32 shrink-0 overflow-hidden rounded-(--radius-card);
+}
+
+.cn-thread-pip-title {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 /* MARK: Time Input */

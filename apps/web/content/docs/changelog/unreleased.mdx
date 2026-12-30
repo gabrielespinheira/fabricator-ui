@@ -1,12 +1,16 @@
 ---
 title: Unreleased
-description: Calendars, tables, boards and property lists come apart, so you change a word, a rule, a piece or the whole layout and keep the rest. A new Filter Builder, a Code Editor with a new engine, one language for the app, more blocks on React Native, and a Thread for whole agent sessions.
+description: Whole apps to start from, on the web and React Native. Calendars, tables, boards and property lists come apart, so you change a word, a rule, a piece or the whole layout and keep the rest. A new Filter Builder, a Code Editor with a new engine, one language for the app, and a Thread for whole agent sessions.
 new:
+  - emoji-picker
   - filter-builder
+  - media-grid
 updated:
   - app-shell
+  - attachment
   - bot-face
   - canvas
+  - canvas-whiteboard
   - chain-of-thought
   - chat-input
   - code-editor
@@ -25,6 +29,7 @@ updated:
   - thread
   - tool-approval
   - tool-call
+  - video-player
 ---
 
 Event Calendar, Resource Timeline, Data Table, Properties, Kanban and Record View work from one line, as before, and now also come apart. Everything they do by themselves is a default: `labels` changes a word, `commands` what people can do, a render function one piece, a root with parts the layout, and the hook alone leaves the whole interface to you. See [Composing](/docs/foundations/composing).
@@ -33,11 +38,51 @@ Thread, Chat Input and the parts they stand on now cover an agent that works for
 
 Code Editor has a new engine, with most of what people use in VS Code, and it's on React Native. Its [breaking changes](#breaking-changes) are few.
 
+[Whole apps](#whole-apps) join the blocks: a team's chat, boards, a feed, videos, a code workspace, a sketchpad and a browser. Every app block now [runs on React Native](#blocks-on-react-native) too.
+
+## Whole apps
+
+The [Blocks](/blocks?category=applications) page has a new tab, Applications: apps that work from the first install, with sample data to replace. Each one names the product that inspired it, and its preview wears a theme that suits it until you switch to yours.
+
+```bash
+npx fabcli@latest add team-chat-01
+```
+
+- **[`team-chat-01`](/blocks/team-chat-01), a team's chat.** A channel opens at the first message you haven't read. Threads stay beside the room, with mentions, every emoji, saved messages and a jump dialog.
+- **[`boards-01`](/blocks/boards-01), boards for a move, a trip or a launch.** Home says what's due and finishes it in place. Lists sit over a photo, and a card opens over them with its checklist, people, dates and comments.
+- **[`social-01`](/blocks/social-01), a feed.** New posts wait behind a button and never move what you're reading, and going back from a post returns to the same line. Posts carry pictures, video, polls and quotes.
+- **[`video-01`](/blocks/video-01), a place to watch.** A video keeps playing in the corner while you look for the next one, and a time in a comment jumps to that moment.
+- **[`ide-01`](/blocks/ide-01), a code workspace.** Each file is one document, so an edit shows at once in the other half of the split, its diff, its problems and the next commit. On a phone it's for reading a change and committing it.
+- **[`sketch-01`](/blocks/sketch-01), a sketchpad.** Shapes, arrows and words look drawn by hand, and a link, a picture or a file shares them.
+- **[`browser-01`](/blocks/browser-01), a browser.** Tabs live in spaces, each with its own colour, and a swipe takes the whole window to the next one. They go in folders, open two at a time and come back after you close them. On the web it shows sites that allow it in a frame; on React Native, any site.
+
+They run on the web, phones, tablets and React Native. Each one keeps its requests in one file, `lib/<name>-api.ts`: point it at your server, and the loading and failed states follow.
+
 ## New components
+
+### Emoji Picker
+
+Every emoji of Unicode 17, by group or by search, with skin tones and what was used lately. It works from the keyboard without leaving the search field, `renderEmoji` draws your own pictures, and on React Native it fits a finger. The names load when a picker first opens.
+
+```bash
+npx fabcli@latest add emoji-picker
+```
+
+See [Emoji Picker](/docs/components/emoji-picker).
 
 ### Filter Builder
 
 Filters people build from their own properties: conditions that match all or any, groups inside them, and a sort by several properties. In the page, or behind a button in a toolbar. The conditions, their words, the value fields and the layout are all yours to change, and the filter is plain data to save or send. See [Filter Builder](/docs/components/filter-builder).
+
+### Media Grid
+
+The photos of a post or a message: up to four in one block, with the rest counted on the last one. Pressing one opens it full screen, to swipe through them all, zoom and play videos. It's made of Attachments, so uploading and removing work as they do there.
+
+```bash
+npx fabcli@latest add media-grid
+```
+
+See [Media Grid](/docs/components/media-grid).
 
 ## Updated components
 
@@ -49,6 +94,7 @@ Filters people build from their own properties: conditions that match all or any
 - **Your own results and notices.** `tools` and `notices` draw them with your components. A view that throws shows the plain call.
 - **Bots as authors.** An author can have a `face`, and `chain.resolveAgent` gives sub-agents theirs.
 - **Days and sessions.** `groupBy="day"` labels each day, and `scrollKey` brings a session back where it was left. On React Native the labels scroll with the messages.
+- **A dock on React Native.** What plays in a message docks above the composer once it scrolls away, as on the web. On a tablet the messages and the composer keep to one readable column.
 
 See [Thread](/docs/components/thread).
 
@@ -115,9 +161,13 @@ See [Make it yours](/docs/components/properties#make-it-yours).
 
 `FabricatorRoot` takes a `locale` and `labels`. Dates, weekdays, numbers and the first day of the week follow the locale, and `translate` sets the words of each component once for the app. Both calendars, Canvas, Date Picker, Time Input, Calendar, Combobox, dialogs, sheets and toasts read them, on the web and React Native. See [Language](/docs/foundations/language).
 
-### Canvas
+### Canvas and Canvas Whiteboard
 
-`commands` also takes an object by id, as the calendars do: `{ color: false }`. A replaced command can call `runDefault`. See [Canvas commands](/docs/advanced/canvas/commands).
+- **Drawn by hand.** `createWhiteboardKit({ look: "sketch" })` gives a board rough outlines, hatched fills and handwriting, on the canvas and in what you export. A shape looks the same each time it's drawn, and the data stays an ordinary board.
+- **Pens on phones.** The pen, the highlighter and the eraser work at every width. While one is in use, one finger draws and two move the canvas.
+- **Commands by name.** `commands` also takes an object by id, as the calendars do: `{ color: false }`. A replaced command can call `runDefault`.
+
+See [Hand-drawn](/docs/components/canvas-whiteboard#hand-drawn) and [Canvas commands](/docs/advanced/canvas/commands).
 
 ### Data Table
 
@@ -132,6 +182,7 @@ See [Make it yours](/docs/components/properties#make-it-yours).
 - **Columns from properties.** `createPropertyColumns` makes them from the definitions your cards and records use, so a value edits the same way in all of them.
 - **Any color, any language.** An option's `color` takes a palette name or a CSS color, and `labels` replaces any word.
 - **The same on React Native.** Groups, commands, a menu on each row, the open row, your own rows, menus and editors, columns from properties and `<DataTable data columns />` all work there. Menus and editors open in sheets.
+- **Statuses line up on React Native.** A status in a column people can't edit starts at the column's edge, under its name. It was centred.
 
 See [Data Table](/docs/components/data-table#make-it-yours).
 
@@ -142,6 +193,9 @@ See [Data Table](/docs/components/data-table#make-it-yours).
 - **You decide about a full column.** Deleting a column that still has cards comes to your app, so you say where they go.
 - **Undo, step by step.** ⌘Z goes back through the last 50 changes, and a message's Undo takes back only its own.
 - **Your own cards, headers and messages.** `KanbanRoot` holds the board, and every part of a card, a column and a message is exported to rearrange.
+- **Over a picture.** `surface="solid"` covers what's behind each column, and a column ends where its cards do.
+- **Your own toolbar.** `controls` on `KanbanToolbar` replaces grouping, sorting and view options, and `controls={null}` leaves them out.
+- **A shorter card.** People with no key beside them sit at the end of the title, not on a line of their own.
 - **Your data, your order.** `manual` leaves the filter, sort and groups to your server, "Then by" sorts by several properties, and a new card takes your server's id.
 - **Room for your interface.** `bottomInset` keeps the end of a column clear of a bar over the board, `colors` limits what columns offer, and `labels` changes any word.
 
@@ -182,13 +236,25 @@ See [Code Editor](/docs/components/code-editor).
 
 See [Surfaces](/docs/components/app-shell#surfaces).
 
+### Video Player
+
+- **Read and set the time.** `onTimeChange` reports it as the video plays, `actionsRef` has `seek`, `play`, `pause` and `getTime`, and `defaultTime` starts a video where someone left it.
+- **Keep playing in another place.** Give two players the same `playbackId` and the video moves from one to the other without stopping, such as from a page to a corner of the next.
+- **Your own controls.** `controls={false}` leaves the picture, its captions and its errors.
+
+On the web and React Native. See [Video Player](/docs/components/video-player#keep-playing-in-another-place).
+
+### Attachment
+
+`useAttachment` opens a file full screen from a tile you draw yourself, inside an `AttachmentPreview`. See [Attachment](/docs/components/attachment#your-own-tile).
+
 ## Blocks on React Native
 
-Twelve more blocks install in an Expo app, beside `auth-01`:
+Every block but the landing pages now installs in an Expo app, the new ones among them:
 
-- **Work:** [`finance-01`](/blocks/finance-01), [`mail-01`](/blocks/mail-01), [`calendar-app-01`](/blocks/calendar-app-01) and [`automation-01`](/blocks/automation-01).
-- **Chat:** [`assistant-01`](/blocks/assistant-01) and [`messenger-01`](/blocks/messenger-01).
-- **Settings:** [`settings-01`](/blocks/settings-01), [`members-01`](/blocks/members-01) and [`billing-01`](/blocks/billing-01).
+- **Work:** [`saas-01`](/blocks/saas-01), [`finance-01`](/blocks/finance-01), [`mail-01`](/blocks/mail-01), [`calendar-app-01`](/blocks/calendar-app-01), [`resource-timeline-01`](/blocks/resource-timeline-01), [`board-01`](/blocks/board-01) and [`automation-01`](/blocks/automation-01).
+- **AI and chat:** [`assistant-01`](/blocks/assistant-01), [`agent-01`](/blocks/agent-01), [`copilot-01`](/blocks/copilot-01), [`studio-01`](/blocks/studio-01) and [`messenger-01`](/blocks/messenger-01).
+- **Settings and first run:** [`settings-01`](/blocks/settings-01), [`members-01`](/blocks/members-01), [`billing-01`](/blocks/billing-01) and [`onboarding-01`](/blocks/onboarding-01).
 - **Editors:** [`diagram-01`](/blocks/diagram-01), [`whiteboard-01`](/blocks/whiteboard-01) and [`wireframe-01`](/blocks/wireframe-01).
 
 ```bash
@@ -196,6 +262,8 @@ npx fabcli@latest add finance-01
 ```
 
 Each is one screen, laid out for phones and for tablets both ways, with the web block's sample data and rules. It has no router: pass `onNavigate`, `onSignOut` or `onBack` to lead somewhere.
+
+[`/create`](/create) and `create --blocks` offer them for a React Native project too. Each becomes an Expo Router screen with its `onBack` and `onNavigate` connected. With a website and a mobile app, both get the pages you pick.
 
 ## Changed
 
@@ -257,6 +325,7 @@ In Event Calendar:
 - Your own choice types are in Kanban's card menu and under Group by, and filter by their options.
 - Kanban deletes an empty column on a board that loads in pages.
 - On React Native, a board inside a page that scrolls ends where its cards do. Its columns ran on for screens.
+- A new card's title stays over the keyboard in Kanban on an iPhone or an iPad. The keyboard covered it at the end of a long column.
 - Names in Kanban's filter and its list of hidden columns start beside their icon on React Native. They were centered.
 - Both ends of a date range have a time, or neither does. It could be saved with one.
 - The settings of an app's own property (`isSystem`) no longer offer Duplicate.
@@ -279,10 +348,38 @@ In Event Calendar:
 - Scroll fades show in `@fab-js/react` without Tailwind, and in HTML pages.
 - Code Editor keeps a file's Windows line endings. One key used to turn the whole file to LF and mark most of its lines as changed.
 - The line you type on in Code Editor no longer fades at the bottom edge.
+- Stopping a run in Thread takes down the approval it was waiting for, and so does a run that fails. The card stayed, asking about something that would never happen.
+- `create --blocks` with `members-01` finishes. It wrote a dependency that doesn't exist.
+- `messenger-01` compiles in an app with copied components. Two of its functions had the names of the icons they draw.
+- `whiteboard-01` and `board-01` install in the same app. They had files with the same names, so the second broke the first. The whiteboard's are now `whiteboard-header`, `whiteboard-details` and `whiteboard-icons`.
+- `add` takes a block's page out of the starter's App Shell in a Next.js app with copied components, as `create --blocks` does. The page showed one shell inside another.
+- A long title in the sheets Canvas opens on a phone ends before the close button.
 - Undo in Code Editor survives a change from outside, such as formatting the file as it's saved.
 - Syntax Highlight draws a Markdown table's words as text. They took the colour of a type.
 - The theme files and the web components you copy type-check under `noUncheckedIndexedAccess`.
 - Bot Face, Canvas, Controls, Kanban, Thread, Agent Status, Signal Map, six other charts and twelve blocks build in a new Vite app. Its type rules refused their unused imports, or a line of syntax.
+- Two pages in one App Shell no longer lose its scroll. After a page that opened over another closes, the header, the bottom bar and "skip to content" follow the first one again. On React Native its header does.
+- "Skip to content" works on a page that fills App Shell's main column itself, such as a canvas or an editor. It led nowhere.
+- A folded Bottom Nav on a page outside its tabs keeps its first tab. It showed an empty capsule.
+- In Kanban on the web, dropping a card below a short column puts it in that column, not in the taller one beside it.
+- On React Native:
+  - A message you send comes into view, and the last one stays above the keyboard as it opens. `MessageScrollerContent` takes your own gap and padding.
+  - A press on a folder in File Tree opens and closes it, and its first level starts at the edge, as on the web.
+  - In a sidebar revealed on a phone, rows reorder and a drag closes it. Its gestures never reached the rows.
+  - The row menus in `sidebar-07`, `sidebar-08`, `sidebar-10`, `sidebar-15` and `sidebar-16` sit on their rows. They were one row too low.
+  - The All tabs button of a Tab Strip stays at its end.
+  - A Dialog is never taller than the room above the keyboard, so its title and buttons stay in view.
+  - Record View saves a title you type and close at once, and keeps the field you type in above the keyboard.
+  - Event Calendar's new event form fits above the keyboard of a tablet on its side.
+  - Line Chart and Area Chart draw their lines on Android. Only the axes showed.
+  - Event Calendar opens at 8 AM every time. A screen you came back to showed midnight.
+  - On an iPad, pressing a button in App Shell's header no longer scrolls the page to its top. A tap on the status bar still does.
+  - Code Editor no longer goes blank while you type in another field.
+  - A long suggestion in Thread wraps inside its button.
+  - The coloured marks of Kanban, Properties and Folder show. They were drawn with no colour.
+  - An overdue date on a Kanban card is in the warning colour.
+  - A placeholder in an Input keeps its line after another field closes.
+  - Drawing right after picking another Canvas tool no longer closes the app, and the inspector's sheet closes without an error in the console.
 
 ## Upgrading code type
 
