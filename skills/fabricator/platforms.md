@@ -70,11 +70,11 @@ Same components, one layout for browser and window: `const { shellWindow } = use
 
 Components keep their names, parts and variants, so the screen's component map carries over; the markup does not. Read [rules/react-native.md](rules/react-native.md) before writing.
 
-- **Missing:** `data-table` and its cells (use `Table` or a virtualized list of `Item`s), `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`.
-- **Blocks:** `auth-01`, `finance-01`, `assistant-01`, `messenger-01`, `mail-01`, `calendar-app-01`, `settings-01`, `members-01`, `billing-01`, `automation-01`, `diagram-01`, `whiteboard-01`, `wireframe-01`, and the App Shell and sidebar starters. Start from the closest one: `npx fabcli@latest add <block>`. `board-01`, `onboarding-01`, `agent-01`, `copilot-01`, `studio-01`, `resource-timeline-01`, `saas-01` and the landing pages are web only, so compose those screens.
+- **Missing:** the landing pages, and what a Code Editor takes from the page: `CodeEditorWidget`, `extensions`, `highlighter` and a language server. Every component has a native version under the same name.
+- **Blocks:** every app block, the App Shell starters and the sidebar starters, laid out for phones and for tablets both ways. Start from the closest one: `npx fabcli@latest add <block>`. Each is one screen with no router, so pass `onNavigate`, `onSignOut` or `onBack` to lead somewhere. The landing pages are web only.
 - **Adapts itself:** `Select`, `UserMenu` and `WorkspaceSwitcher` open as sheets on phones; the App Shell slides its sidebar in from the left from the header's toggle and opens panels as sheets; default density is 44pt on phones and 40pt on tablets.
 - **Touch stands in for pointers:** a long press opens `ContextMenu`, `Tooltip` and `HoverCard`; toasts sit at the top; `Sheet` and `Drawer` follow the finger and avoid the keyboard.
-- **Differs:** `DatePicker` has no time yet, so pair it with `TimeInput`; `ChatInput` has no drag and drop; `Combobox` and `MultiSelect` type inside a dialog; `Canvas` keeps its library, tools and inspector in sheets on a phone, and holding a node starts selecting several.
+- **Differs:** `DatePicker` with `hasTime` turns a wheel; `ChatInput` has no drag and drop; `Combobox` and `MultiSelect` type inside a dialog; `Canvas` keeps its library, tools and inspector in sheets on a phone, and holding a node starts selecting several.
 - **Lists are virtualized** with a fixed row height, pull to refresh, and a sticky toolbar. Frequent row actions stay visible; the rest sit in the row's menu.
 - **One primary at thumb reach:** the header's primary joins the bottom bar as a tinted button; a flow's primary sits above the keyboard.
 - **Feedback you feel:** `SoundEffects` gives the same sounds with a haptic for each.
