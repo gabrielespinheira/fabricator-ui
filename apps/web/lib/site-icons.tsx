@@ -137,7 +137,6 @@ import {
   GaugeIcon as FabricatorGaugeIcon,
   GiftIcon as FabricatorGiftIcon,
   GitBranchIcon as FabricatorGitBranchIcon,
-  GitForkIcon as FabricatorGitForkIcon,
   GlobeIcon as FabricatorGlobeIcon,
   GripVerticalIcon as FabricatorGripVerticalIcon,
   GroupIcon as FabricatorGroupIcon,
@@ -256,6 +255,7 @@ import {
   Redo2Icon as FabricatorRedo2Icon,
   RefreshCcwIcon as FabricatorRefreshCcwIcon,
   RefreshCwIcon as FabricatorRefreshCwIcon,
+  RegexIcon as FabricatorRegexIcon,
   ReplyAllIcon as FabricatorReplyAllIcon,
   ReplyIcon as FabricatorReplyIcon,
   RocketIcon as FabricatorRocketIcon,
@@ -264,6 +264,7 @@ import {
   Rows3Icon as FabricatorRows3Icon,
   SaveIcon as FabricatorSaveIcon,
   ScanIcon as FabricatorScanIcon,
+  ScanTextIcon as FabricatorScanTextIcon,
   ScissorsIcon as FabricatorScissorsIcon,
   Search as FabricatorSearch,
   SearchIcon as FabricatorSearchIcon,
@@ -342,6 +343,7 @@ import {
   WalletIcon as FabricatorWalletIcon,
   WandSparklesIcon as FabricatorWandSparklesIcon,
   WebhookIcon as FabricatorWebhookIcon,
+  WholeWordIcon as FabricatorWholeWordIcon,
   WifiOffIcon as FabricatorWifiOffIcon,
   WorkflowIcon as FabricatorWorkflowIcon,
   WrenchIcon as FabricatorWrenchIcon,
@@ -1308,9 +1310,6 @@ export const GitBranchIcon = createSiteIcon(FabricatorGitBranchIcon, {
   phosphor: "GitBranchIcon",
   remixicon: "RiGitBranchLine",
 })
-export const GitForkIcon = createSiteIcon(FabricatorGitForkIcon, {
-  lucide: "GitForkIcon",
-})
 export const GlobeIcon = createSiteIcon(FabricatorGlobeIcon, {
   lucide: "GlobeIcon",
   tabler: "IconWorld",
@@ -2133,6 +2132,13 @@ export const RefreshCwIcon = createSiteIcon(FabricatorRefreshCwIcon, {
   phosphor: "ArrowsClockwiseIcon",
   remixicon: "RiRefreshLine",
 })
+export const RegexIcon = createSiteIcon(FabricatorRegexIcon, {
+  lucide: "RegexIcon",
+  tabler: "IconRegex",
+  hugeicons: "RegexIcon",
+  phosphor: "AsteriskIcon",
+  remixicon: "RiAsterisk",
+})
 export const ReplyAllIcon = createSiteIcon(FabricatorReplyAllIcon, {
   lucide: "ReplyAllIcon",
   tabler: "IconArrowBackUpDouble",
@@ -2184,6 +2190,13 @@ export const ScanIcon = createSiteIcon(FabricatorScanIcon, {
   hugeicons: "CenterFocusIcon",
   phosphor: "FrameCornersIcon",
   remixicon: "RiFullscreenLine",
+})
+export const ScanTextIcon = createSiteIcon(FabricatorScanTextIcon, {
+  lucide: "ScanTextIcon",
+  tabler: "IconListSearch",
+  hugeicons: "TextSelectionIcon",
+  phosphor: "SelectionIcon",
+  remixicon: "RiMenuSearchLine",
 })
 export const ScissorsIcon = createSiteIcon(FabricatorScissorsIcon, {
   lucide: "ScissorsIcon",
@@ -2731,6 +2744,13 @@ export const WebhookIcon = createSiteIcon(FabricatorWebhookIcon, {
   hugeicons: "WebhookIcon",
   phosphor: "WebhooksLogoIcon",
   remixicon: "RiWebhookLine",
+})
+export const WholeWordIcon = createSiteIcon(FabricatorWholeWordIcon, {
+  lucide: "WholeWordIcon",
+  tabler: "IconSquareLetterW",
+  hugeicons: "TextUnderlineIcon",
+  phosphor: "TextUnderlineIcon",
+  remixicon: "RiCharacterRecognitionLine",
 })
 export const WifiOffIcon = createSiteIcon(FabricatorWifiOffIcon, {
   lucide: "WifiOffIcon",

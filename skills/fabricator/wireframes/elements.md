@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.14.0: 1015 elements from 139 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.14.0: 1029 elements from 139 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -2864,11 +2864,25 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### code-editor
 
-- `<fab-code-editor>` `value` string, `default-value` string, `language` string, `filename` string, `original` string, `tab-size` number, `read-only` boolean, `disabled` boolean. No children.
+- `<fab-code-editor>` `document` json, `value` string, `default-value` string, `language` string, `filename` string, `original` string, `diagnostics` json, `tab-size` number, `settings` json, `highlighter` json, `extensions` json, `loading` "eager" | "lazy", `read-only` boolean, `disabled` boolean, `actions-ref` json. No children.
+- `<fab-code-editor-ask>` `label` string.
+- `<fab-code-editor-commands>` `commands` json.
+- `<fab-code-editor-conflicts>` `current` string, `incoming` string.
 - `<fab-code-editor-content>` `show-line-numbers` boolean, `placeholder` string.
+- `<fab-code-editor-context>`
+- `<fab-code-editor-diff>` `show-line-numbers` boolean, `view` "split" | "unified", `collapse-unchanged` boolean.
 - `<fab-code-editor-find>`
+- `<fab-code-editor-language>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean, `languages` json.
+- `<fab-code-editor-language-menu>` `languages` json (required), `current` string (required), `anchor` json (required), `open` boolean (required).
 - `<fab-code-editor-minimap>`
-- `<fab-code-editor-status>`
+- `<fab-code-editor-options-context>`
+- `<fab-code-editor-problem-count>`
+- `<fab-code-editor-problems>` `empty` slot.
+- `<fab-code-editor-proposal>` `text` string (required), `author` string, `is-streaming` boolean.
+- `<fab-code-editor-status>` `items` json.
+- `<fab-code-editor-status-item>` `item` "caret" | "indent" | "language" | "lineEnding" | "problems" (required).
+- `<fab-code-editor-surface>` `show-line-numbers` boolean, `placeholder` string, `has-preview` boolean.
+- `<fab-code-editor-widget>` `line` number (required), `place` "above" | "below" | "end".
 
 ```html
 <fab-code-editor read-only language="sql" default-value="select account, sum(total) as billed
@@ -3401,7 +3415,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-record-view-cover-area>`
 - `<fab-record-view-error>`
 - `<fab-record-view-footer>`
-- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `error` slot, `context` slot, `state` "error" | "loading" | "missing" | "ready", `labels` json, `loading` slot, `cover` slot, `width` number, `commands` json, `mode` "center" | "page" | "side", `actions` slot, `description` string, `locale` string, `record-id` string, `title-placeholder` string, `title-max-length` number, `is-read-only` boolean, `center-size` "default" | "wide", `missing` slot, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `mode-menu` slot.
+- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `error` slot, `context` slot, `state` "error" | "loading" | "missing" | "ready", `labels` json, `loading` slot, `cover` slot, `width` number, `commands` json, `mode` "center" | "page" | "side", `actions` slot, `description` string, `is-read-only` boolean, `locale` string, `record-id` string, `title-placeholder` string, `title-max-length` number, `center-size` "default" | "wide", `missing` slot, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `mode-menu` slot.
 - `<fab-record-view-header>` `context` slot, `actions` slot, `description` string, `is-read-only` boolean, `mode-menu` slot.
 - `<fab-record-view-header-context>`
 - `<fab-record-view-layout>`
@@ -3413,7 +3427,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-record-view-mode-menu>`
 - `<fab-record-view-pieces>` `aside` slot, `footer` slot, `error` slot, `context` slot, `loading` slot, `cover` slot, `actions` slot, `description` string, `missing` slot, `mode-menu` slot.
 - `<fab-record-view-resize-handle>`
-- `<fab-record-view-root>` `view` json, `title` string, `open` boolean, `state` "error" | "loading" | "missing" | "ready", `mode` "center" | "page" | "side", `record-id` string, `title-placeholder` string, `title-max-length` number, `is-read-only` boolean, `center-size` "default" | "wide", `width` number, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `commands` json, `labels` json, `locale` string.
+- `<fab-record-view-root>` `view` json, `title` string, `open` boolean, `state` "error" | "loading" | "missing" | "ready", `mode` "center" | "page" | "side", `is-read-only` boolean, `record-id` string, `title-placeholder` string, `title-max-length` number, `center-size` "default" | "wide", `width` number, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `commands` json, `labels` json, `locale` string.
 - `<fab-record-view-section>`
 - `<fab-record-view-state>` `error` slot, `state` "error" | "loading" | "missing" | "ready", `loading` slot, `missing` slot.
 - `<fab-record-view-surface>`

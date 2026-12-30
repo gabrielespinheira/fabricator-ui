@@ -3,6 +3,7 @@
 // demos from apps/web/examples/native, and the App Shell model and theme from
 // the registry's source. Everything else resolves from this app's own
 // node_modules: React Native pins its own React.
+const fs = require("node:fs")
 const path = require("node:path")
 const { getDefaultConfig } = require("expo/metro-config")
 const { withUniwindConfig } = require("uniwind/metro")
@@ -28,6 +29,24 @@ require("../scripts/registry-watch-client.cjs").startRegistryWatch(
   ["--native"],
   { watch: true }
 )
+
+// The Code Editor's page loads on its own, and Metro serves such a file only
+// from inside the app: the installed files are the built ones, linked, so a
+// build after the install reaches them.
+const pagePackage = "code-editor-native/dist"
+const installedPage = path.join(
+  __dirname,
+  "node_modules/@fabricator-ui",
+  pagePackage
+)
+fs.rmSync(installedPage, { recursive: true, force: true })
+fs.mkdirSync(installedPage)
+for (const file of ["index.js", "index.d.ts"]) {
+  fs.linkSync(
+    path.join(repo, "packages", pagePackage, file),
+    path.join(installedPage, file)
+  )
+}
 
 const registryAlias = "@/registry/fabricator/"
 const nativeAlias = "@/registry/native/"
@@ -57,7 +76,6 @@ const config = getDefaultConfig(__dirname)
 function resolveSource(base, moduleName, alias) {
   const relative = moduleName.slice(alias.length)
   const stem = path.join(base, relative)
-  const fs = require("node:fs")
   const match = [".tsx", ".ts"].find((extension) =>
     fs.existsSync(`${stem}${extension}`)
   )

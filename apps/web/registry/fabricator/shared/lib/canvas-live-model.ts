@@ -16,7 +16,6 @@ import { isSameCanvasValue } from "./canvas-history"
 import { CANVAS_COLORS } from "./canvas-labels"
 import {
   ALIVE,
-  type CanvasLiveKind,
   type CanvasLivePatch,
   type CanvasLiveStamp,
   createLiveDocument,
@@ -27,7 +26,6 @@ import {
   isPoint,
   isRecord,
   LOADED,
-  ORDER,
   readPatches,
   readStamp,
 } from "./canvas-live-doc"

@@ -14,6 +14,7 @@ import { toNativeStylesheet } from "@/registry/fabricator/native-theme"
 
 import manifest from "../../../packages/react-native/package.json" with { type: "json" }
 import {
+  isSharedEngine,
   OPTIONAL_PEERS,
   readPackageCatalog,
   toPackageName,
@@ -34,6 +35,7 @@ const NATIVE_WORKSPACE = new Set([
   "@fabricator-ui/sweep-native",
 ])
 const WORKSPACE = new Set([
+  "@fabricator-ui/code-editor-native",
   "@fabricator-ui/icons-react-native",
   ...NATIVE_WORKSPACE,
 ])
@@ -78,6 +80,19 @@ function hasNativeCode(name: string) {
   )
 }
 
+/**
+ * The type packages an item installs with its source (`@types/d3-shape`). The
+ * package ships TypeScript, which an app's own type check reads.
+ */
+function getTypePackages(name: string) {
+  const item: { dependencies?: string[] } = JSON.parse(
+    readFileSync(path.join(registry, `${name}.json`), "utf8")
+  )
+  return (item.dependencies ?? [])
+    .filter((dependency) => dependency.startsWith("@types/"))
+    .map((dependency) => dependency.replace(/@[^@/]+$/, ""))
+}
+
 const catalog = await readPackageCatalog(registry)
 const files = await readPackageRegistryFiles(
   registry,
@@ -89,7 +104,7 @@ const paths = new Set(files.keys())
 const staging = await mkdtemp(path.join(packageRoot, ".dist-native-"))
 try {
   const imports = new Map<string, { files: string[]; packages: string[] }>()
-  const used = new Set<string>()
+  const used = new Set(catalog.flatMap(getTypePackages))
   for (const [filename, source] of files) {
     const { content, dependencies } = transformPackageSource(
       filename,
@@ -119,7 +134,8 @@ try {
     if (REQUIRED_PEERS.has(name)) continue
     if (OPTIONAL_PEERS.has(name) || hasNativeCode(name))
       optionalPeers[name] = version(name)
-    else dependencies[name] = version(name)
+    else
+      dependencies[name] = `${isSharedEngine(name) ? "^" : ""}${version(name)}`
   }
 
   // Each export's optional peers, through every file it imports.

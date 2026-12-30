@@ -13,7 +13,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
   SidebarSeparator,
 } from "@/registry/bases/base/ui/sidebar"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"

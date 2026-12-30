@@ -66,7 +66,7 @@ const FRAMES = new Set([
   "fabricator/shared/ui/carousel.tsx",
   "fabricator/shared/ui/chart-kit.tsx",
   "fabricator/shared/ui/chat-input.tsx",
-  "fabricator/shared/ui/code-editor.tsx",
+  "fabricator/shared/ui/code-editor-minimap.tsx",
   "fabricator/shared/ui/command.tsx",
   "fabricator/shared/ui/control-list.tsx",
   "fabricator/shared/ui/data-table-commands.tsx",
@@ -164,5 +164,16 @@ describe("performance rules", () => {
     expect(files.filter(findLayoutMotion).sort()).toEqual(
       [...LAYOUT_MOTION].sort()
     )
+  })
+
+  // Every insert on the page checks its neighbours against such a rule, and
+  // restyles all that is inside them. One row in a list of a thousand is enough.
+  it("ends no rule at any child of a place in a list", () => {
+    const files = [
+      ...listFiles(STYLES, [".css"]),
+      ...listFiles("bases/base/ui", [".tsx"]),
+      ...listFiles("fabricator/shared", [".tsx"]),
+    ]
+    expect(findFiles(files, /\*\+\*|-child(?:\([^)\s]*\))?>\*\]/)).toEqual([])
   })
 })

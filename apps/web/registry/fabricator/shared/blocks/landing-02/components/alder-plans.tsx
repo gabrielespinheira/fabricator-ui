@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { alderIcons } from "@/registry/bases/__base__/blocks/landing-02/components/alder-icons"
 import {
   AlderHeading,

@@ -60,8 +60,8 @@ function getRelativeOffset(
   const word = text.toLowerCase()
   const offset = RELATIVE_WORDS[granularity][word]
   // Hermes may have no RelativeTimeFormat.
-  if (offset !== undefined || !locale || !("RelativeTimeFormat" in Intl))
-    return offset
+  const hasRelativeWords = typeof Intl.RelativeTimeFormat === "function"
+  if (offset !== undefined || !locale || !hasRelativeWords) return offset
   const format = new Intl.RelativeTimeFormat(locale.code, { numeric: "auto" })
   return [-1, 0, 1].find(
     (amount) =>

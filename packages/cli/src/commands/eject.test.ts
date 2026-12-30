@@ -179,6 +179,12 @@ describe("eject", () => {
     ])
   })
 
+  it("takes a value called from for a value, not an import", () => {
+    const source = 'choice("from", "From", ["Billing", "Support"])'
+    expect([...importedPackages(source)]).toEqual([])
+    expect([...importedPackages('export*from"cn"')]).toEqual(["cn"])
+  })
+
   it("writes nothing on a dry run", async () => {
     app()
     await eject(["button"], { cwd: root, dryRun: true })

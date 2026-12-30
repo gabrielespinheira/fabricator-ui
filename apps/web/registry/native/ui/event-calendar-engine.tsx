@@ -125,6 +125,8 @@ type EventCalendarEngineProps<TData = unknown> = {
   onAnchor?: (anchor: EventCalendarAnchor | null) => void
   /** A long press on an event that can't be picked up. */
   onEventMenu?: (event: CalendarEvent<TData>) => void
+  /** Sits on the page instead of a card. */
+  isFlat?: boolean
   className?: string
 }
 
@@ -166,6 +168,8 @@ const allDayHeaderInnerClass = {
 }.className
 const rowEventClass = { className: cn("cn-event-calendar-fc-row-event") }
   .className
+const allDayRowClass = { className: cn("cn-event-calendar-all-day-row") }
+  .className
 const columnEventClass = { className: cn("cn-event-calendar-fc-column-event") }
   .className
 const slotHeaderDividerClass = {
@@ -199,6 +203,7 @@ const SLOT_CLASSES: EngineProps<unknown>["classNames"] = {
   weekNumber: weekNumberHeaderClass,
   allDayLane: allDayDividerClass,
   allDayLabel: allDayHeaderInnerClass,
+  allDayColumn: allDayRowClass,
   allDayEvent: rowEventClass,
   hourGutter: slotHeaderDividerClass,
   hourLabel: slotHeaderInnerClass,
@@ -452,6 +457,7 @@ function EventCalendarEngine<TData>({
   preview,
   onAnchor,
   onEventMenu,
+  isFlat = false,
   className,
 }: EventCalendarEngineProps<TData>) {
   const [{ ChipContext, EngineChip }] = React.useState(() =>
@@ -484,8 +490,8 @@ function EventCalendarEngine<TData>({
     .map((value) => (typeof value === "string" ? value : ""))
     .join("|")
   const theme = React.useMemo(
-    () => getEngineTheme(themeValues.split("|")),
-    [themeValues]
+    () => getEngineTheme(themeValues.split("|"), { isFlat }),
+    [isFlat, themeValues]
   )
   // A week on a phone has no room for the weekday beside the date, so the
   // headers stack, as the website's narrow columns do.

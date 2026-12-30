@@ -119,7 +119,11 @@ type CanvasCodeOptions = {
 
 /** A prop written as the code it is, not as a value. */
 class JsxCode {
-  constructor(readonly code: string) {}
+  readonly code: string
+
+  constructor(code: string) {
+    this.code = code
+  }
 }
 
 type JsxPrinter = {

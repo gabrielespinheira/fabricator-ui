@@ -70,6 +70,11 @@
     "./chat-input": "./dist/ui/chat-input.tsx",
     "./checkbox": "./dist/ui/checkbox.tsx",
     "./citation": "./dist/ui/citation.tsx",
+    "./code-editor": "./dist/ui/code-editor.tsx",
+    "./code-editor-content": "./dist/ui/code-editor-content.tsx",
+    "./code-editor-context": "./dist/ui/code-editor-context.tsx",
+    "./code-editor-keyboard": "./dist/ui/code-editor-keyboard.tsx",
+    "./code-editor-language": "./dist/ui/code-editor-language.tsx",
     "./collapsible": "./dist/ui/collapsible.tsx",
     "./color-picker": "./dist/ui/color-picker.tsx",
     "./combobox": "./dist/ui/combobox.tsx",
@@ -139,7 +144,9 @@
     "./hooks/use-ai-sdk-thread": "./dist/hooks/use-ai-sdk-thread.ts",
     "./hooks/use-bot-face-state": "./dist/hooks/use-bot-face-state.ts",
     "./hooks/use-canvas": "./dist/hooks/use-canvas.ts",
+    "./hooks/use-code-editor-root": "./dist/hooks/use-code-editor-root.ts",
     "./hooks/use-command-list": "./dist/hooks/use-command-list.ts",
+    "./hooks/use-content-width": "./dist/hooks/use-content-width.ts",
     "./hooks/use-controls": "./dist/hooks/use-controls.ts",
     "./hooks/use-data-table": "./dist/hooks/use-data-table.ts",
     "./hooks/use-data-table-commands": "./dist/hooks/use-data-table-commands.ts",
@@ -305,6 +312,13 @@
     "./lib/chat-input-model": "./dist/lib/chat-input-model.ts",
     "./lib/chat-input-native-model": "./dist/lib/chat-input-native-model.ts",
     "./lib/citation-model": "./dist/lib/citation-model.ts",
+    "./lib/code-document": "./dist/lib/code-document.ts",
+    "./lib/code-editor-link": "./dist/lib/code-editor-link.ts",
+    "./lib/code-editor-messages": "./dist/lib/code-editor-messages.ts",
+    "./lib/code-editor-model": "./dist/lib/code-editor-model.ts",
+    "./lib/code-editor-page": "./dist/lib/code-editor-page.ts",
+    "./lib/code-editor-store": "./dist/lib/code-editor-store.ts",
+    "./lib/code-editor-types": "./dist/lib/code-editor-types.ts",
     "./lib/color-model": "./dist/lib/color-model.ts",
     "./lib/command-model": "./dist/lib/command-model.ts",
     "./lib/command-set": "./dist/lib/command-set.ts",
@@ -462,6 +476,7 @@
     "./lib/sweep-light": "./dist/lib/sweep-light.ts",
     "./lib/sweep-model": "./dist/lib/sweep-model.ts",
     "./lib/syntax-highlight-model": "./dist/lib/syntax-highlight-model.ts",
+    "./lib/syntax-language-model": "./dist/lib/syntax-language-model.ts",
     "./lib/tab-strip-model": "./dist/lib/tab-strip-model.ts",
     "./lib/table-model": "./dist/lib/table-model.ts",
     "./lib/test-results-model": "./dist/lib/test-results-model.ts",
@@ -487,6 +502,7 @@
     "./lib/utils": "./dist/lib/utils.ts",
     "./lib/video-captions-model": "./dist/lib/video-captions-model.ts",
     "./lib/video-player-model": "./dist/lib/video-player-model.ts",
+    "./lib/word-diff-model": "./dist/lib/word-diff-model.ts",
     "./line-chart": "./dist/ui/line-chart.tsx",
     "./markdown": "./dist/ui/markdown.tsx",
     "./markdown-viewer": "./dist/ui/markdown-viewer.tsx",
@@ -576,8 +592,11 @@
     "access": "public"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
     "@dagrejs/dagre": "3.1.5",
     "@date-fns/tz": "1.5.0",
+    "@fabricator-ui/code-editor-native": "workspace:*",
     "@fabricator-ui/icons-react-native": "workspace:*",
     "@legendapp/list": "3.10.0",
     "@rn-primitives/accordion": "1.5.2",
@@ -596,6 +615,9 @@
     "@rn-primitives/tooltip": "1.5.2",
     "@super-calendar/native": "2.23.1",
     "@tanstack/react-table": "9.3.8",
+    "@types/d3-hierarchy": "3.1.7",
+    "@types/d3-scale": "4.0.9",
+    "@types/d3-shape": "3.2.0",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "d3-hierarchy": "3.1.3",
@@ -801,6 +823,14 @@
         "expo-audio",
         "expo-linear-gradient",
         "expo-video"
+      ],
+      "./code-editor-content": [
+        "expo-clipboard",
+        "react-native-webview"
+      ],
+      "./code-editor": [
+        "expo-clipboard",
+        "react-native-webview"
       ],
       "./color-picker": [
         "expo-linear-gradient"

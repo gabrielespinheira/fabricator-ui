@@ -42,11 +42,7 @@ import {
   AppShellPanelHeader,
   AppShellPanelTitle,
 } from "@/registry/bases/__base__/ui/app-shell"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/registry/bases/__base__/ui/avatar"
+import { Avatar } from "@/registry/bases/__base__/ui/avatar"
 import { Button, buttonVariants } from "@/registry/bases/__base__/ui/button"
 import {
   Empty,

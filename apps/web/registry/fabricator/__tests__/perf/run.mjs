@@ -89,6 +89,27 @@ function countRestyles(session) {
   }
 }
 
+/**
+ * `measure`, also adding up what each scenario allocates, kept or not. It
+ * grows with the work done, and a busy machine doesn't change it. For the
+ * fixtures that ask for it with `countsAllocations`.
+ */
+function countAllocations({ client, results }, measure) {
+  return async (name, action) => {
+    await client.send("HeapProfiler.enable")
+    await client.send("HeapProfiler.startSampling", {
+      samplingInterval: 4096,
+      includeObjectsCollectedByMajorGC: true,
+      includeObjectsCollectedByMinorGC: true,
+    })
+    await measure(name, action)
+    const { profile } = await client.send("HeapProfiler.stopSampling")
+    const add = ({ selfSize, children }) =>
+      children.reduce((sum, child) => sum + add(child), selfSize)
+    results[name].allocatedKB = Math.round(add(profile.head) / 1024)
+  }
+}
+
 const available = readdirSync(here)
   .filter((file) => file.endsWith(".perf.mjs"))
   .map((file) => file.replace(/\.perf\.mjs$/, ""))
@@ -106,6 +127,7 @@ const COLUMNS = [
   "renderMs",
   "nodes",
   "nodesAdded",
+  "allocatedKB",
   "styleRecalcs",
   "restyled",
   "layouts",
@@ -172,11 +194,10 @@ try {
           await session.client.send("Profiler.enable")
           await session.client.send("Profiler.start")
         }
-        await perf.run(
-          perf.countsRestyles
-            ? { ...session, measure: countRestyles(session) }
-            : session
-        )
+        let { measure } = session
+        if (perf.countsRestyles) measure = countRestyles(session)
+        if (perf.countsAllocations) measure = countAllocations(session, measure)
+        await perf.run({ ...session, measure })
         if (isProfiled) {
           const { profile } = await session.client.send("Profiler.stop")
           printProfile(profile)

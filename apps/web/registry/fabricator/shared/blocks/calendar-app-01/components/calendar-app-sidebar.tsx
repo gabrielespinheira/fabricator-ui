@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { CalendarAppAddCalendar } from "@/registry/bases/__base__/blocks/calendar-app-01/components/calendar-app-controls"
 import {
   CALENDAR_APP_ACCOUNT,

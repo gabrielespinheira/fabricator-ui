@@ -580,10 +580,15 @@ function isPromise(value: unknown): value is Promise<unknown> {
   return value instanceof Promise
 }
 
-/** Whether `mod` is ⌘ here. A server guesses it is, as the markup it sends does. */
+/**
+ * Whether `mod` is ⌘ here. With no browser to ask it guesses it is: a server,
+ * as the markup it sends does, and React Native, whose `navigator` names
+ * neither.
+ */
 function isApplePlatform() {
-  if (typeof navigator === "undefined") return true
-  return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)
+  const { platform, userAgent }: Partial<Navigator> = globalThis.navigator ?? {}
+  const name = platform || userAgent
+  return !name || /Mac|iPhone|iPad|iPod/.test(name)
 }
 
 /** Runs a command as it is, with `runDefault` in its context. */

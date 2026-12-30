@@ -264,7 +264,7 @@
 
 /* The call's particulars, first in its body: caption size, a dot between. */
 .cn-tool-call-details {
-  @apply gap-x-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums [&>*+*]:before:me-(--density-6) [&>*+*]:before:content-['·'];
+  @apply gap-x-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums [&>:where(:not(:first-child))]:before:me-(--density-6) [&>:where(:not(:first-child))]:before:content-['·'];
 }
 
 /* MARK: Results */

@@ -417,6 +417,7 @@ function getEventAccessibilityLabel(
 /** The tokens the engine's own drawing reads, in order. */
 const ENGINE_THEME_VARIABLES = [
   "--card",
+  "--background",
   "--border",
   "--hover",
   "--active",
@@ -484,9 +485,13 @@ const ENGINE_COLORS: Record<
  * from the theme's tokens: `values` is `ENGINE_THEME_VARIABLES` read in order.
  * A day header's date matches a month cell's, 13px in a 24 disc, as on the
  * web. The engine replaces a text style whole, so each names its size. The
- * parts with a slot take classes.
+ * parts with a slot take classes. A flat calendar sits on the page, so what it
+ * paints over the grid is the page's colour, not a card's.
  */
-function getEngineTheme(values: readonly (string | undefined)[]): EngineTheme {
+function getEngineTheme(
+  values: readonly (string | undefined)[],
+  { isFlat = false } = {}
+): EngineTheme {
   const read = (name: (typeof ENGINE_THEME_VARIABLES)[number]) => {
     const value = values[ENGINE_THEME_VARIABLES.indexOf(name)]
     return value ? value : undefined
@@ -496,6 +501,8 @@ function getEngineTheme(values: readonly (string | undefined)[]): EngineTheme {
     const value = read(name)
     if (value) Object.assign(colors, { [key]: value })
   }
+  const page = isFlat ? read("--background") : undefined
+  if (page) colors.surface = page
   const fontFamily = read("--font-sans")
   return {
     colors,

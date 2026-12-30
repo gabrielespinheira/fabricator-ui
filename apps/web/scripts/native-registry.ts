@@ -4,6 +4,8 @@
 import { twMerge } from "cn"
 import { Node, Project, ScriptKind, type StringLiteral } from "ts-morph"
 
+import { fabricatorBlocks } from "@/registry/fabricator/blocks"
+
 // The token modules, by their name in registry/fabricator. shadcn's CLI rewrites
 // imports by a file's last path segment, so an installed module can't share one
 // with a component or another lib.
@@ -85,6 +87,7 @@ const SHARED_LIB_FILES = [
   "sidebar-model",
   "sound-recipes",
   "syntax-highlight-model",
+  "syntax-language-model",
   "video-player-model",
   "audio-player-model",
   "image-compare-model",
@@ -116,6 +119,7 @@ const SHARED_LIB_FILES = [
   "agent-client",
   "todo-list-model",
   "file-diff-model",
+  "word-diff-model",
   "test-results-model",
   "tool-approval-model",
   "chart-dial-model",
@@ -247,6 +251,10 @@ const SHARED_LIB_FILES = [
   "blueprint-model",
   "carousel-nav-model",
   "tracked-store",
+  "code-document",
+  "code-editor-model",
+  "code-editor-store",
+  "code-editor-types",
   "controls-model",
   "control-gradient-model",
   "control-motion-model",
@@ -283,15 +291,19 @@ const SHARED_HOOK_FILES = [
   "use-local-thread",
   "use-ai-sdk-thread",
   "use-agent-chat",
+  "use-code-editor-root",
 ] as const
 
-// What a web block and its native version share: the block each file is in.
-const SHARED_BLOCK_FILES: Record<string, string> = {
-  "hooks/use-auth-flow.ts": "auth-01",
-  "hooks/use-auth-resend.ts": "auth-01",
-  "lib/auth-model.ts": "auth-01",
-  "lib/auth-sample.ts": "auth-01",
-}
+// The models and hooks of the web blocks, which their native versions run as
+// they are: "lib/mail-model.ts" to its file under shared/.
+const SHARED_BLOCK_FILES = new Map(
+  fabricatorBlocks.flatMap(({ name, files }) =>
+    files.flatMap(({ path }) => {
+      const file = path.slice(`blocks/${name}/`.length)
+      return /^(?:lib|hooks)\//.test(file) ? [[file, path] as const] : []
+    })
+  )
+)
 
 const SHARED_LIB_NAMES: ReadonlySet<string> = new Set(SHARED_LIB_FILES)
 
@@ -317,8 +329,8 @@ export function getNativeSourcePath(filePath: string) {
     (name) => filePath === `hooks/${name}.ts`
   )
   if (sharedHook) return `registry/fabricator/shared/hooks/${sharedHook}.ts`
-  const block = SHARED_BLOCK_FILES[filePath]
-  if (block) return `registry/fabricator/shared/blocks/${block}/${filePath}`
+  const blockFile = SHARED_BLOCK_FILES.get(filePath)
+  if (blockFile) return `registry/fabricator/shared/${blockFile}`
   return `registry/native/${filePath}`
 }
 
@@ -351,6 +363,11 @@ export function rewriteSharedImports(source: string) {
       // A shared hook imports the libs as each website base installs them.
       /@\/registry\/bases\/__base__\/(lib|hooks|ui)\//g,
       "@/registry/native/$1/"
+    )
+    .replace(
+      // A block's sample data names its brands from the website's icons.
+      /"@fabricator-ui\/icons\/brands"/g,
+      '"@fabricator-ui/icons-react-native/brands"'
     )
     .replace(
       /@\/registry\/fabricator\/([a-z-]+)/g,

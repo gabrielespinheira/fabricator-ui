@@ -14,11 +14,13 @@ import {
   resolveLanguage,
   type SyntaxLine,
   type SyntaxLineRange,
-  type SyntaxToken,
-  type SyntaxTokenKind,
   type SyntaxViewport,
 } from "@/registry/bases/__base__/lib/syntax-highlight-model"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
+import {
+  getSyntaxTokenClassName,
+  SyntaxHighlightTokens,
+} from "@/registry/bases/__base__/ui/syntax-highlight-tokens"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // Code with its syntax coloured by the foundations' --syntax-* tokens. The
@@ -321,57 +323,6 @@ function SyntaxHighlightCopy({
   )
 }
 
-// One class per kind. Each is a cva() of its own, where the build reaches
-// the placeholder; a token is not a variant anyone picks.
-const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, string> = {
-  plain: "",
-  comment: cva("cn-syntax-highlight-token-comment")(),
-  keyword: cva("cn-syntax-highlight-token-keyword")(),
-  string: cva("cn-syntax-highlight-token-string")(),
-  constant: cva("cn-syntax-highlight-token-constant")(),
-  function: cva("cn-syntax-highlight-token-function")(),
-  type: cva("cn-syntax-highlight-token-type")(),
-  tag: cva("cn-syntax-highlight-token-tag")(),
-  attribute: cva("cn-syntax-highlight-token-attribute")(),
-  property: cva("cn-syntax-highlight-token-property")(),
-  variable: cva("cn-syntax-highlight-token-variable")(),
-  regex: cva("cn-syntax-highlight-token-regex")(),
-  operator: cva("cn-syntax-highlight-token-operator")(),
-  punctuation: cva("cn-syntax-highlight-token-punctuation")(),
-  inserted: cva("cn-syntax-highlight-token-inserted")(),
-  deleted: cva("cn-syntax-highlight-token-deleted")(),
-  heading: cva("cn-syntax-highlight-token-heading")(),
-  link: cva("cn-syntax-highlight-token-link")(),
-}
-const strongClassName = cva("cn-syntax-highlight-token-strong")()
-const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")()
-
-function renderToken(token: SyntaxToken, index: number) {
-  if (token.kind === "plain" && !token.isStrong && !token.isEmphasis) {
-    return token.content
-  }
-  return (
-    <span
-      key={index}
-      data-token={token.kind}
-      // A plain join: token classes never clash, and a long file has
-      // thousands of tokens to skip class merging for.
-      className={[
-        TOKEN_CLASS_NAMES[token.kind],
-        token.isStrong ? strongClassName : "",
-        token.isEmphasis ? emphasisClassName : "",
-      ].join(" ")}
-    >
-      {token.content}
-    </span>
-  )
-}
-
-/** A line's tokens in their colours, for parts that lay out their own rows. */
-function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
-  return <>{tokens.map(renderToken)}</>
-}
-
 /** Compact's line, the shortest: the first page never comes up short. */
 const UNMEASURED_LINE_HEIGHT = 24
 
@@ -510,11 +461,11 @@ function SyntaxHighlightContent({
             data-slot="syntax-highlight-line-content"
             className="cn-syntax-highlight-line-content min-w-0 flex-1"
           >
-            {line.tokens.length > 0
-              ? line.tokens.map(renderToken)
-              : hasCaret
-                ? null
-                : "\n"}
+            {line.tokens.length > 0 ? (
+              <SyntaxHighlightTokens tokens={line.tokens} />
+            ) : hasCaret ? null : (
+              "\n"
+            )}
             {hasCaret ? (
               <span
                 // Keyed by the line's length: each character restarts the
@@ -593,6 +544,7 @@ function SyntaxHighlightContent({
 }
 
 export {
+  getSyntaxTokenClassName,
   SyntaxHighlight,
   SyntaxHighlightContent,
   SyntaxHighlightCopy,

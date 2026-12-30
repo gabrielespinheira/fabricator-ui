@@ -16,6 +16,7 @@ import { getCodeFontFaces } from "../registry/fabricator/package-fonts"
 import { copyCodeFonts } from "./code-font-files"
 import { getPageBase } from "./html-package/page-css"
 import {
+  isSharedEngine,
   OPTIONAL_PEERS,
   readPackageCatalog,
   toPackageName,
@@ -207,7 +208,12 @@ try {
     ...manifest,
     exports,
     dependencies: Object.fromEntries(
-      [...dependencies].sort().map((name) => [name, dependencyVersion(name)])
+      [...dependencies]
+        .sort()
+        .map((name) => [
+          name,
+          `${isSharedEngine(name) ? "^" : ""}${dependencyVersion(name)}`,
+        ])
     ),
     peerDependencies: {
       ...REQUIRED_PEERS,

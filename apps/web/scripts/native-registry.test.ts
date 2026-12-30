@@ -94,6 +94,16 @@ describe("a block's shared files", () => {
       )
     ).toBe('import { a } from "@/registry/native/hooks/use-auth-flow"')
   })
+
+  it("draw the brands their sample data names with the native icons", () => {
+    expect(
+      rewriteSharedImports(
+        'import { VisaIcon } from "@fabricator-ui/icons/brands"'
+      )
+    ).toBe(
+      'import { VisaIcon } from "@fabricator-ui/icons-react-native/brands"'
+    )
+  })
 })
 
 describe("findPlaceholders", () => {

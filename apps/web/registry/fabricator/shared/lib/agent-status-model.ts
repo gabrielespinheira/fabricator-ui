@@ -32,8 +32,11 @@ const AGENT_STATUS_ALIASES: Readonly<Record<string, AgentStatus>> = {
 }
 
 class UnknownAgentStatusError extends Error {
-  constructor(readonly value: string) {
+  readonly value: string
+
+  constructor(value: string) {
     super(`Unknown agent status "${value}"`)
+    this.value = value
     this.name = "UnknownAgentStatusError"
   }
 }

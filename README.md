@@ -146,6 +146,7 @@ Projects on Radix UI or React Aria need to [migrate to Base UI](https://fabricat
 | [`@fabricator-ui/icons-static`](packages/icons-static)                                                           | The same artwork as SVG files, sprites and PNGs          |
 | [`@fabricator-ui/html`](packages/html)                                                                           | Components as HTML elements, for wireframes              |
 | [`@fabricator-ui/editor-native`](packages/editor-native), [`@fabricator-ui/sweep-native`](packages/sweep-native) | Native modules the React Native Editor and Sweep install |
+| [`@fabricator-ui/code-editor-native`](packages/code-editor-native)                                               | The page the React Native Code Editor draws its code in  |
 
 `fabcli` and `@fab-js/*` are short names for `fabricator-ui` and `@fabricator-ui/*`: the same releases, published under both. Use one scope per app.
 

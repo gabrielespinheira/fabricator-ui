@@ -5,7 +5,6 @@
 // kit's icons. The kinds, tools, lines and commands themselves are in
 // lib/canvas-diagram-model.ts, shared with React Native.
 import * as React from "react"
-import { cn } from "cn"
 
 import {
   createDiagramKit as createKit,

@@ -36,7 +36,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "event-calendar": {
     tier: "engine",
-    note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. An event's commands are in its details and in VoiceOver's actions, since a hold picks it up: there is no menu, `renderEventMenu` or list of shortcuts. Create opens the short form. Press an `EventDragSource`, then the time it goes to. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.",
+    note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. An event's commands are in its details and in VoiceOver's actions, since a hold picks it up: there is no menu, `renderEventMenu` or list of shortcuts. Create opens the short form. Press an `EventDragSource`, then the time it goes to. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only; `dayHeaders={false}` hides the day headers, as FullCalendar's option of that name does.",
   },
   "resource-timeline": {
     tier: "touch",
@@ -299,6 +299,10 @@ export const NATIVE_DIFFERENCES: Record<
   "dropdown-menu": {
     tier: "same",
     note: "`side` takes `top` and `bottom`; `left` and `right` fall back to `bottom`. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard. Rows appear together; on the website they fall in one after another. A tap opens a submenu, so there is no pointer to aim at it; on the website the submenu stays open while the pointer crosses other rows on its way there.",
+  },
+  "code-editor": {
+    tier: "engine",
+    note: "The website's editor runs in a web view inside your app, from a file that ships with `@fabricator-ui/code-editor-native`, so it needs no network. The document, its undo and everything around the code stay in the app. Add `CodeEditorKeyboardBar` for the keys a phone's keyboard doesn't have; `CodeEditorKey` makes your own. `CodeEditorCommands` opens from `run(\"commands\")`, a key or a hardware keyboard. `extensions`, `highlighter`, `CodeEditorWidget` and the language server are web-only: they take code or elements that can't cross into the page. A mark's `className`, a custom code font and dragging a column selection are web-only too. The languages of `CodeEditorLanguage` open in a dialog, and `CodeEditorStatus` shows the indent and the line endings, when you ask for them, from 384pt of width. Without a height, the editor is as tall as its code, up to the window's height. It needs `KeyboardProvider` from `react-native-keyboard-controller` and a `PortalHost` at the app's root.",
   },
   editor: {
     tier: "engine",

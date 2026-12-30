@@ -1,9 +1,10 @@
 ---
 title: Unreleased
-description: Calendars, tables, boards and property lists come apart, so you change a word, a rule, a piece or the whole layout and keep the rest. A new Filter Builder, one language for the app, and a Thread for whole agent sessions.
+description: Calendars, tables, boards and property lists come apart, so you change a word, a rule, a piece or the whole layout and keep the rest. A new Filter Builder, a Code Editor with a new engine, one language for the app, more blocks on React Native, and a Thread for whole agent sessions.
 new:
   - filter-builder
 updated:
+  - app-shell
   - bot-face
   - canvas
   - chain-of-thought
@@ -19,6 +20,7 @@ updated:
   - properties
   - record-view
   - resource-timeline
+  - sidebar
   - syntax-highlight
   - thread
   - tool-approval
@@ -28,6 +30,8 @@ updated:
 Event Calendar, Resource Timeline, Data Table, Properties, Kanban and Record View work from one line, as before, and now also come apart. Everything they do by themselves is a default: `labels` changes a word, `commands` what people can do, a render function one piece, a root with parts the layout, and the hook alone leaves the whole interface to you. See [Composing](/docs/foundations/composing).
 
 Thread, Chat Input and the parts they stand on now cover an agent that works for hours: what it asks, what its tools return, and what happens when something fails. Everything is on the web and React Native, and nothing you have changes unless you ask for it.
+
+Code Editor has a new engine, with most of what people use in VS Code, and it's on React Native. Its [breaking changes](#breaking-changes) are few.
 
 ## New components
 
@@ -87,6 +91,7 @@ Everything they do by themselves is now a default you can change, one step at a 
 - **Your own form.** Replace `create` and `edit` to open yours from a click, a drag, a key or the button. Or keep ours and add a field: `EventCalendarEventForm` takes children, and `useEventForm` has the values, the checks and saving.
 - **Your own pieces.** `renderDayHeader`, `renderTimeLabel` and `renderEventMenu` join `renderEvent`. A timeline's column takes `render`, and loading, empty and error states take yours.
 - **Your own layout.** `EventCalendarRoot` and `ResourceTimelineRoot` hold the calendar and draw nothing. Each page prints the default, made of parts you can import.
+- **Your screen's own week strip.** On React Native, `dayHeaders={false}` hides the row of days above a day or a week. The website has it as FullCalendar's `dayHeaders` option.
 - **Drop things in.** `EventDragSource` makes an item in your list draggable into a time, a day or a row, by pointer or by keyboard. `selectedIds` marks the event you have open elsewhere.
 - **Every message.** `onNotice` gets each one with its Undo or Retry. Return `false` and it's yours to show.
 - **Your server's ids.** Resolve a save with `{ ids }`: the event, its undo and an edit made meanwhile take the new id.
@@ -152,6 +157,46 @@ See [Kanban](/docs/components/kanban#make-it-yours).
 
 See [Record View](/docs/components/record-view#make-it-yours).
 
+### Code Editor
+
+The editor now runs on [CodeMirror 6](https://codemirror.net), in the same frame, type and colours. Typing, find and diffs stay quick at 50,000 lines.
+
+- **VS Code's keys.** Folding, several carets, moving and copying lines, matching brackets, go to line, find and replace with patterns, and every command by name on F1.
+- **Over a hundred languages,** each loaded when it's first needed. The row under the code opens a menu to change it, and `CodeEditorLanguage` puts that menu anywhere. `add code-editor-textmate` colours Svelte, Astro, Prisma, fish and anything else VS Code has a grammar for.
+- **Reviewing.** `CodeEditorDiff` shows the file against `original`, side by side or in one column, and you can edit it there. `CodeEditorConflicts` settles merge conflicts.
+- **Working with agents.** `CodeEditorProposal` puts a change inside the file, with Keep and Undo on each part. An agent that writes into the file has its own caret and name, and stays out of your undo. `CodeEditorSuggestions` offers what comes next, and `CodeEditorAsk` sends the selection to your chat.
+- **Problems.** Pass `diagnostics` for underlines and messages, list them with `CodeEditorProblems`, or connect a language server with `add code-editor-lsp`.
+- **Your own parts.** `CodeEditorMark` tints lines and `CodeEditorWidget` puts a component between them.
+- **Free until it's seen.** An editor starts as it comes near the screen, and shows its first lines as plain text until then. Pass `loading="eager"` to start it at once, or call `preloadCodeEditor()` before someone opens a file.
+- **Files that outlive the editor.** `createCodeDocument` keeps a file's text and undo while its tab is closed, and two editors can show one file.
+- **Settings and control.** `settings` takes 26 of VS Code's editor settings, with a minimap among them, and `actionsRef` reveals a line, runs a command, or puts someone back where they were.
+- **React Native.** The same editor, with a bar of code keys over the keyboard. It needs `react-native-webview`; see [what differs](/docs/installation/react-native-differences).
+
+See [Code Editor](/docs/components/code-editor).
+
+### App Shell and Sidebar
+
+- **One frame.** The shell paints its frame once, and the sidebar, the titlebar and the status bar are see-through on it. Changing a theme's surface left the sidebar in the old colour for a quarter of a second, with a line at the page's corners.
+- **A solid peek.** In a translucent window, a peeking sidebar let the page show through while it slid in and out.
+- **If you coloured the sidebar on its own.** Set `--app-shell-frame` on `AppShell`: on `Sidebar` it no longer does anything. A background class on a `Sidebar` inside a shell used to be covered, and now shows.
+
+See [Surfaces](/docs/components/app-shell#surfaces).
+
+## Blocks on React Native
+
+Twelve more blocks install in an Expo app, beside `auth-01`:
+
+- **Work:** [`finance-01`](/blocks/finance-01), [`mail-01`](/blocks/mail-01), [`calendar-app-01`](/blocks/calendar-app-01) and [`automation-01`](/blocks/automation-01).
+- **Chat:** [`assistant-01`](/blocks/assistant-01) and [`messenger-01`](/blocks/messenger-01).
+- **Settings:** [`settings-01`](/blocks/settings-01), [`members-01`](/blocks/members-01) and [`billing-01`](/blocks/billing-01).
+- **Editors:** [`diagram-01`](/blocks/diagram-01), [`whiteboard-01`](/blocks/whiteboard-01) and [`wireframe-01`](/blocks/wireframe-01).
+
+```bash
+npx fabcli@latest add finance-01
+```
+
+Each is one screen, laid out for phones and for tablets both ways, with the web block's sample data and rules. It has no router: pass `onNavigate`, `onSignOut` or `onBack` to lead somewhere.
+
 ## Changed
 
 Four defaults changed in Data Table and Kanban. Check them if you use either.
@@ -187,6 +232,19 @@ In Event Calendar:
 - **A calendar starts in a view it has.** With `views={["day", "month"]}` it used to open in the week.
 - **Keys need an event.** Delete, Enter and the arrows on the calendar itself no longer act on its first event.
 
+## Breaking changes
+
+**Code Editor.** Its props and parts are the ones you have. What's under them changed:
+
+- **`CodeEditorStatus` shows the language alone.** For what it had, pass `items={["caret", "indent", "language"]}`; `"lineEnding"` and `"problems"` are new.
+- **The frame stays as it is while you type.** It used to light up. `CodeEditor` has `data-focused` to style it with.
+- **It has dependencies.** `add` brings CodeMirror's packages with the new files. Update the whole component, not `code-editor.tsx` alone.
+- **`[data-slot=code-editor-input]` is an editable element, not a `<textarea>`.** In your tests, read its text instead of `.value`, and type into it instead of filling it.
+- **These `data-slot` values are gone:** `code-editor-active-line`, `code-editor-code`, `code-editor-gutter`, `code-editor-line`, `code-editor-lines` and `code-editor-match`. Tint lines with `CodeEditorMark`, and turn line numbers, wrapping and the caret's line on and off with `settings`.
+- **Its coloured words are `<code-token>` elements,** not `<span>`. They keep `data-token`: select `[data-token]`.
+- **`actionsRef.current.document` is `null` until the editor starts,** which waits for it to come near the screen.
+- **`lib/code-editor-model.ts` has other exports.** Gone are `applyCodeEdit`, `CODE_HIGHLIGHT_LIMIT`, `findCodeMatches`, `getCodeCaret`, `getIndentEdit`, `getIndentUnit`, `getNewlineEdit`, `getNextMatch`, `getToggleCommentEdit`, `highlightCodeLines` and `reuseCodeTokens`. Edit through a `CodeDocument`, or run a command through `actionsRef`.
+
 ## Fixes
 
 - A failed save in Event Calendar stays on screen with its Retry. Another message used to replace it.
@@ -202,10 +260,15 @@ In Event Calendar:
 - Names in Kanban's filter and its list of hidden columns start beside their icon on React Native. They were centered.
 - Both ends of a date range have a time, or neither does. It could be saved with one.
 - The settings of an app's own property (`isSystem`) no longer offer Duplicate.
+- All-day events show in Event Calendar's day and week on React Native. Their lane stayed closed, or cut their text.
+- Short events in Event Calendar on React Native start their text at the edge, as longer ones do.
+- `add automation-01` finishes in an app that uses the package. It stopped on a package that doesn't exist.
+- An Expo app with charts from `@fab-js/react-native` type-checks: the package now brings the chart library's types.
 - The activity line says "Failed" or "Stopped" instead of "Done", and is silent over a reply with nothing to open.
 - A reply that fails before its first step shows the failure and Try again.
 - Thread's composer sends attachments and mentions, and keeps them through the queue, recall and an edit.
 - Typing in Chat Input no longer makes the browser recheck the styles of the whole page.
+- App Shell, Questionnaire and Tool Call no longer have the browser check the styles of every neighbour when something is added beside them, so everything on the page scrolls and updates with less work.
 - A long thread opens faster and scrolls with less work: it measures the messages in view, not every one.
 - Skip sits beside Next in a React Native Questionnaire, not in the middle of the row.
 - Escape on a command's menu leaves its name as text, so ↵ sends it instead of running it.
@@ -216,7 +279,10 @@ In Event Calendar:
 - Scroll fades show in `@fab-js/react` without Tailwind, and in HTML pages.
 - Code Editor keeps a file's Windows line endings. One key used to turn the whole file to LF and mark most of its lines as changed.
 - The line you type on in Code Editor no longer fades at the bottom edge.
+- Undo in Code Editor survives a change from outside, such as formatting the file as it's saved.
+- Syntax Highlight draws a Markdown table's words as text. They took the colour of a type.
 - The theme files and the web components you copy type-check under `noUncheckedIndexedAccess`.
+- Bot Face, Canvas, Controls, Kanban, Thread, Agent Status, Signal Map, six other charts and twelve blocks build in a new Vite app. Its type rules refused their unused imports, or a line of syntax.
 
 ## Upgrading code type
 

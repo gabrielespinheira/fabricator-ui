@@ -25,13 +25,24 @@ export const SITE_ONLY_ITEMS = new Set([
 
 /**
  * Packages a few exports import that an app using them has already installed:
- * the AI SDK, for `agent-client`. Both packages list them as optional peers at
- * the tested major, so an app without AI installs nothing new.
+ * the AI SDK, for `agent-client`, and the language server client, for
+ * `lib/code-editor-lsp`. Both packages list them as optional peers at the
+ * tested major, so an app without them installs nothing new.
  */
 export const OPTIONAL_PEERS: ReadonlySet<string> = new Set([
   "ai",
   "@ai-sdk/react",
+  "@codemirror/lsp-client",
 ])
+
+/**
+ * Packages an app may use beside ours: CodeMirror, for the Code Editor's
+ * `extensions`. It works from one copy only, and a pinned version would install
+ * a second one next to the app's, so the packages take a range of it.
+ */
+export function isSharedEngine(name: string) {
+  return /^@(?:codemirror|lezer)\//.test(name)
+}
 
 export async function readPackageCatalog(registry: string) {
   const names: string[] = []

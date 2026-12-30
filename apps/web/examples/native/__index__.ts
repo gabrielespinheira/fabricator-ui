@@ -41,6 +41,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "chat-input": () => require("@/examples/native/chat-input-example").ChatInputExample,
   "checkbox": () => require("@/examples/native/checkbox-example").CheckboxExample,
   "citation": () => require("@/examples/native/citation-example").CitationExample,
+  "code-editor": () => require("@/examples/native/code-editor-example").CodeEditorExample,
   "collapsible": () => require("@/examples/native/collapsible-example").CollapsibleExample,
   "color-picker": () => require("@/examples/native/color-picker-example").ColorPickerExample,
   "combobox": () => require("@/examples/native/combobox-example").ComboboxExample,
@@ -153,7 +154,6 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
 
 /** Web components not on React Native yet, from parity-exceptions.json. */
 export const NATIVE_DEFERRED: Record<string, { date: string; reason: string }> = {
-  "code-editor": { date: "2026-12-26", reason: "New web component on the browser's text area: colours are drawn under it at the same metrics, which React Native's TextInput can't promise. The rules are shared code (lib/code-editor-model.ts); a native version needs its own text view, like the Editor's." },
 }
 
 /** Every demo's title, as its docs page writes it. */
@@ -311,6 +311,7 @@ export const NATIVE_TITLES: Record<string, string> = {
 /** Demos new or updated in a recent release: the docs sidebar's badges. */
 export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "agent-chat": "new",
+  "app-shell": "updated",
   "artifact": "updated",
   "bot-face": "updated",
   "button": "updated",
@@ -345,6 +346,7 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "reasoning": "updated",
   "record-view": "updated",
   "resource-timeline": "new",
+  "sidebar": "updated",
   "spinner": "updated",
   "sweep": "new",
   "syntax-highlight": "updated",

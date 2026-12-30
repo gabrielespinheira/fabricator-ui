@@ -449,6 +449,9 @@
      surface 1 darkened, so the cards read apart from it. React Native has no
      color-mix(), so registry/fabricator/native-theme.ts resolves these tokens.
 
+     The root alone paints the frame. The sidebar, the titlebar and the status bar
+     are see-through on it, so a surface change reaches them as one.
+
      The sidebar, the status bar and the titlebar read the frame's muted text,
      which darkens a step in light mode to keep 4.5:1 on it: the shell sets it for
      them through scoped variables. */
@@ -468,9 +471,9 @@
   @apply data-[reveal=closed]:bg-transparent data-[reveal=open]:bg-transparent;
 }
 
-/* The full-width row above everything, under the status bar. */
+/* The full-width row above everything, under the status bar, on the frame. */
 .cn-app-shell-titlebar {
-  @apply bg-app-shell-frame;
+  @apply bg-transparent;
 }
 
 .cn-app-shell-titlebar-row {
@@ -4795,6 +4798,149 @@
   @apply text-muted-foreground;
 }
 
+/* MARK: Code Editor */
+
+/* Syntax Highlight's raised panel, whose edge stays as it is while the code
+     has focus, as the website's. The code itself is styled by the website's rules, in
+     its page; these are for what the app draws around it. */
+.cn-code-editor {
+  @apply corner-curve rounded-(--radius-surface) border border-border/60 bg-surface-2 data-[disabled=true]:opacity-50;
+}
+
+/* The fill alone, for the page to draw its gutter with. */
+.cn-code-editor-fill {
+  @apply bg-surface-2;
+}
+
+/* The code's type, for the first paint: the page then draws on the same
+     points. */
+.cn-code-editor-type {
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) font-medium text-foreground;
+}
+
+.cn-code-editor-content {
+  @apply self-stretch;
+}
+
+.cn-code-editor-preview {
+  @apply py-(--density-12);
+}
+
+/* Room for the change bar and the arrow to fold with, as on the page. */
+.cn-code-editor-gutter {
+  @apply pe-(--density-16) text-syntax-comment data-[fold=true]:pe-[28px] data-[numbers=true]:ps-(--density-16);
+}
+
+.cn-code-editor-line {
+  @apply ps-(--density-16) pe-(--density-24) data-[numbered=true]:ps-0;
+}
+
+.cn-code-editor-problems {
+  @apply max-h-40 border-t border-border/60 p-(--density-8);
+}
+
+.cn-code-editor-problems-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+.cn-code-editor-problems-empty {
+  @apply px-(--density-8) py-(--density-4);
+}
+
+.cn-code-editor-problem {
+  @apply gap-(--density-8) rounded-(--radius-nested) px-(--density-8) py-(--density-6);
+}
+
+/* As tall as the message's first line. */
+.cn-code-editor-problem-icon {
+  @apply h-(--type-base-leading);
+}
+
+.cn-code-editor-problem-wash {
+  @apply rounded-(--radius-nested) bg-active;
+}
+
+.cn-code-editor-problem-detail {
+  @apply text-muted-foreground;
+}
+
+/* An icon as tall as the line it starts. */
+.cn-code-editor-severity {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+.cn-code-editor-severity-error {
+  @apply text-destructive-mark;
+}
+
+.cn-code-editor-severity-warning {
+  @apply text-warning-mark;
+}
+
+.cn-code-editor-severity-info {
+  @apply text-info-mark;
+}
+
+.cn-code-editor-problem-count {
+  @apply gap-(--density-8);
+}
+
+.cn-code-editor-problem-number {
+  @apply gap-(--density-4);
+}
+
+.cn-code-editor-status {
+  @apply gap-(--density-16) px-(--density-16) py-(--density-6);
+}
+
+.cn-code-editor-status-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-code-editor-status-items {
+  @apply gap-(--density-16);
+}
+
+/* No taller than the words beside it, its chevron ending where the bar's
+     padding starts. Moved, not given a negative margin: that takes its width
+     from the label, which then wraps. */
+.cn-code-editor-language {
+  @apply relative start-(--density-6) -my-(--density-4);
+}
+
+/* In the type of the words beside it. */
+.cn-code-editor-language-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
+}
+
+/* The Editor's keyboard bar: a capsule over iOS's rounded keyboard, a docked
+     bar on Android's. */
+.cn-code-editor-keyboard-bar {
+  @apply gap-0.5 bg-surface-3 px-(--density-4) py-(--density-4) data-[floating=false]:border-t data-[floating=false]:border-border/60 data-[floating=true]:mx-(--density-12) data-[floating=true]:rounded-full data-[floating=true]:border data-[floating=true]:border-border data-[floating=true]:px-(--density-6) data-[floating=true]:shadow-surface-4;
+}
+
+.cn-code-editor-keys {
+  @apply gap-0.5;
+}
+
+/* 40pt square, like the Editor's keys. */
+.cn-code-editor-key {
+  @apply h-(--density-40) min-w-(--density-40) rounded-full px-(--density-8);
+}
+
+.cn-code-editor-key-fill {
+  @apply rounded-full bg-active;
+}
+
+/* The foreground at 80%, so the keys read over the page; full while pressed. */
+.cn-code-editor-key-text {
+  @apply font-mono text-(length:--type-lg-size) leading-(--type-lg-leading) font-medium text-foreground/80;
+}
+
+.cn-code-editor-key-text-held {
+  @apply text-foreground;
+}
+
 /* MARK: Collapsible */
 
 /* Pressed dims the bare trigger: there is no hover to answer with. */
@@ -7565,7 +7711,14 @@
 }
 
 .cn-event-calendar-fc-row-event {
-  @apply px-px pb-px;
+  @apply flex-1 px-px pb-px;
+}
+
+/* An all-day bar's row, as tall as a line of small text. The height has to
+     be set: the lane sits in a band that starts at 1pt and grows to what the
+     lane measures, and with no room Yoga measures a row without one as 0. */
+.cn-event-calendar-all-day-row {
+  @apply h-(--density-24);
 }
 
 /* The chip: the colour's soft step with its text colour and a 3pt bar in
@@ -7573,7 +7726,7 @@
      line of text (timed events in month). The colours are inline, from the
      shared model's recipe for the scheme; this sets the shape. */
 .cn-event-calendar-event {
-  @apply corner-curve gap-x-(--density-4) rounded-(--radius-inner) border-transparent data-[draft=true]:shadow-surface-3 data-[dragging=true]:shadow-surface-4 data-[pending=true]:opacity-60 data-[selected=true]:shadow-surface-3 data-[short=true]:flex-row data-[short=true]:items-center data-[short=true]:py-0 data-[status=tentative]:border data-[variant=block]:flex-col data-[variant=block]:border-s-[3px] data-[variant=block]:px-(--density-6) data-[variant=block]:pt-(--density-6) data-[variant=block]:pb-(--density-4) data-[variant=dot]:flex-row data-[variant=dot]:items-center data-[variant=dot]:px-(--density-4) data-[variant=dot]:py-px data-[variant=row]:flex-row data-[variant=row]:items-center data-[variant=row]:px-(--density-6) data-[variant=row]:py-px;
+  @apply corner-curve gap-x-(--density-4) rounded-(--radius-inner) border-transparent data-[draft=true]:shadow-surface-3 data-[dragging=true]:shadow-surface-4 data-[pending=true]:opacity-60 data-[selected=true]:shadow-surface-3 data-[status=tentative]:border data-[variant=block]:flex-col data-[variant=block]:border-s-[3px] data-[variant=block]:px-(--density-6) data-[variant=block]:pt-(--density-6) data-[variant=block]:pb-(--density-4) data-[variant=dot]:flex-row data-[variant=dot]:items-center data-[variant=dot]:px-(--density-4) data-[variant=dot]:py-px data-[variant=row]:flex-row data-[variant=row]:items-center data-[variant=row]:px-(--density-6) data-[variant=row]:py-px;
 }
 
 /* Text a dot row leaves uncoloured is foreground, grey once past. */
@@ -12883,9 +13036,10 @@
 }
 
 /* The panel is surface 2 (bg-sidebar). Floating: a the surface corner surface whose
-     shadow ring is its edge. */
+     shadow ring is its edge. An App Shell's own sidebar is see-through: the shell's
+     frame is the one layer under it, and a phone's sheet paints its own. */
 .cn-sidebar-inner {
-  @apply corner-curve bg-sidebar data-[variant=floating]:overflow-hidden data-[variant=floating]:rounded-(--radius-surface) data-[variant=floating]:shadow-surface-2;
+  @apply corner-curve bg-sidebar data-[on-frame=true]:bg-transparent data-[variant=floating]:overflow-hidden data-[variant=floating]:rounded-(--radius-surface) data-[variant=floating]:shadow-surface-2;
 }
 
 .cn-sidebar-text {

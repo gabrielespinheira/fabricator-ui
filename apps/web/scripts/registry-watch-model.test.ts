@@ -93,6 +93,8 @@ describe("what a change rebuilds", () => {
     "registry/styles/native/button.css",
     "examples/native/button-example.tsx",
     "registry/fabricator/native-theme.ts",
+    "registry/fabricator/shared/ui/code-editor-find.tsx",
+    "registry/styles/fabricator/code-editor.css",
     "registry/fabricator/shared/lib/slide-to-confirm-model.ts",
     "content/docs/components/stepper.mdx",
   ])("rebuilds the native registry for %s", (file) => {

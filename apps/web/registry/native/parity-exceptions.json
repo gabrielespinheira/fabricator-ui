@@ -773,7 +773,7 @@
     "item": "event-calendar-root",
     "kind": "prop",
     "name": "fullCalendar",
-    "reason": "FullCalendar's options are the website's engine, not the component: React Native draws with @super-calendar/native, whose props the native adapter sets.",
+    "reason": "FullCalendar's options are the website's engine, not the component: React Native draws with @super-calendar/native, whose props the native adapter sets. Its option to hide the day headers is `dayHeaders={false}` on native.",
     "date": "2026-11-14"
   },
   {
@@ -1176,46 +1176,25 @@
     "date": "2026-12-26"
   },
   {
-    "item": "finance-01",
-    "kind": "component",
-    "name": "finance-01",
-    "reason": "New web dashboard block built on App Shell and the charts. Its React Native port waits for a phone layout of the KPI row, charts and tables designed for touch.",
-    "date": "2026-11-17"
-  },
-  {
-    "item": "assistant-01",
-    "kind": "component",
-    "name": "assistant-01",
-    "reason": "New web chat block. Chat Input and Model Picker have no native versions yet (see PLATFORMS.md), so the native port waits for them.",
-    "date": "2026-11-17"
-  },
-  {
     "item": "agent-01",
     "kind": "component",
     "name": "agent-01",
-    "reason": "New web coding agent block. Its parts all exist natively (Thread with trays, Chain of Thought, Chat Input, Test Results), but the native port follows assistant-01's, which hasn't landed in the registry yet.",
-    "date": "2026-12-19"
+    "reason": "New web coding agent block. Its parts all exist natively (Thread with trays, Chain of Thought, Chat Input, Test Results) and assistant-01 is the native block to start from; its React Native screen is still to be built.",
+    "date": "2026-12-29"
   },
   {
     "item": "copilot-01",
     "kind": "component",
     "name": "copilot-01",
-    "reason": "New web copilot block. Its parts all exist natively (App Shell panel as a drawer, Data Table, Thread, Artifact), but the native port follows assistant-01's, which hasn't landed in the registry yet.",
-    "date": "2026-12-19"
+    "reason": "New web copilot block. Its parts all exist natively (App Shell panel as a drawer, Data Table, Thread, Artifact) and assistant-01 is the native block to start from; its React Native screen is still to be built.",
+    "date": "2026-12-29"
   },
   {
     "item": "studio-01",
     "kind": "component",
     "name": "studio-01",
-    "reason": "New web creative studio block. Its chat components need native renderers (Image Generation and Video Player exist natively), and the native port follows assistant-01's, which hasn't landed in the registry yet.",
-    "date": "2026-12-19"
-  },
-  {
-    "item": "messenger-01",
-    "kind": "component",
-    "name": "messenger-01",
-    "reason": "New web chat block. Chat Input has no native version yet (see PLATFORMS.md), so the native port waits for it.",
-    "date": "2026-11-17"
+    "reason": "New web creative studio block. Its parts exist natively (Thread, Image Generation, Video Player) and assistant-01 is the native block to start from; its React Native screen is still to be built.",
+    "date": "2026-12-29"
   },
   {
     "item": "resource-timeline-01",
@@ -1225,52 +1204,10 @@
     "date": "2026-12-24"
   },
   {
-    "item": "calendar-app-01",
-    "kind": "component",
-    "name": "calendar-app-01",
-    "reason": "New web calendar block. Its React Native port composes the native Event Calendar and Date Picker, with Time Input still web-only (see PLATFORMS.md).",
-    "date": "2026-11-17"
-  },
-  {
-    "item": "mail-01",
-    "kind": "component",
-    "name": "mail-01",
-    "reason": "New web email block on App Shell. Its React Native port waits for a phone composition of the thread list, the thread sheet and the compose form; the folder, filter and selection rules are pure modules it can reuse.",
-    "date": "2026-11-17"
-  },
-  {
     "item": "board-01",
     "kind": "component",
     "name": "board-01",
     "reason": "New web project block on App Shell. Kanban, Properties and Record View have native versions it can compose; its React Native port waits for a phone composition of the project list, the saved views and the ticket form. Its rules are pure modules it can reuse.",
-    "date": "2026-11-25"
-  },
-  {
-    "item": "automation-01",
-    "kind": "component",
-    "name": "automation-01",
-    "reason": "New web automation block on App Shell and Canvas. The demo app has the phone composition, with the step panel and the step library as sheets; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
-    "date": "2026-11-27"
-  },
-  {
-    "item": "settings-01",
-    "kind": "component",
-    "name": "settings-01",
-    "reason": "Web settings block. A React Native port needs phone navigation for sections and a native image picker for the workspace mark.",
-    "date": "2026-11-25"
-  },
-  {
-    "item": "members-01",
-    "kind": "component",
-    "name": "members-01",
-    "reason": "Web members block. A React Native port needs the team list, role controls and invitation flow composed for touch.",
-    "date": "2026-11-25"
-  },
-  {
-    "item": "billing-01",
-    "kind": "component",
-    "name": "billing-01",
-    "reason": "Web billing block. A React Native port needs a phone layout for plan comparisons and native invoice downloads.",
     "date": "2026-11-25"
   },
   {
@@ -4053,27 +3990,6 @@
     "date": "2026-12-26"
   },
   {
-    "item": "diagram-01",
-    "kind": "component",
-    "name": "diagram-01",
-    "reason": "New web diagram block on App Shell and Canvas. The demo app has the phone composition, with the inspector, the library and the file menu as sheets; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
-    "date": "2026-12-26"
-  },
-  {
-    "item": "whiteboard-01",
-    "kind": "component",
-    "name": "whiteboard-01",
-    "reason": "New web whiteboard block on App Shell and Canvas. The demo app has the phone composition; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
-    "date": "2026-12-26"
-  },
-  {
-    "item": "wireframe-01",
-    "kind": "component",
-    "name": "wireframe-01",
-    "reason": "New web wireframe block on App Shell and Canvas. The demo app has the phone composition; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.",
-    "date": "2026-12-26"
-  },
-  {
     "item": "canvas-edge",
     "kind": "placeholder",
     "name": "cn-canvas-connection",
@@ -4116,11 +4032,144 @@
     "date": "2026-12-26"
   },
   {
-    "item": "code-editor",
+    "item": "code-editor-agent",
     "kind": "component",
-    "name": "code-editor",
-    "reason": "New web component on the browser's text area: colours are drawn under it at the same metrics, which React Native's TextInput can't promise. The rules are shared code (lib/code-editor-model.ts); a native version needs its own text view, like the Editor's.",
-    "date": "2026-12-26"
+    "name": "code-editor-agent",
+    "reason": "A part of the web Code Editor, installed with it. React Native runs it inside the editor's page (packages/code-editor-native) and ships its own `CodeEditorProposal, CodeEditorSuggestions and CodeEditorAsk` in code-editor.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-commands",
+    "kind": "component",
+    "name": "code-editor-commands",
+    "reason": "The website loads its command menu after the code. React Native's code-editor ships CodeEditorCommands on the native Command.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-context",
+    "kind": "export",
+    "name": "takeTurn",
+    "reason": "The website starts the editors on a page one after another, so ten of them don't hold it up together. React Native starts each in a page of its own, which has one.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-diff",
+    "kind": "component",
+    "name": "code-editor-diff",
+    "reason": "A part of the web Code Editor, installed with it. React Native runs it inside the editor's page (packages/code-editor-native) and ships its own `CodeEditorDiff` in code-editor.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-find",
+    "kind": "component",
+    "name": "code-editor-find",
+    "reason": "A part of the web Code Editor, installed with it. React Native runs it inside the editor's page (packages/code-editor-native) and ships its own `CodeEditorFind` in code-editor.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-language",
+    "kind": "placeholder",
+    "name": "cn-code-editor-status-item",
+    "reason": "The website's items are inline elements that need their own box. React Native's are Text in the bar's row.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-language-menu",
+    "kind": "component",
+    "name": "code-editor-language-menu",
+    "reason": "The website loads its list of languages with the first press. React Native's code-editor-language draws it on the native Combobox, which the app already has.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-marks",
+    "kind": "component",
+    "name": "code-editor-marks",
+    "reason": "A part of the web Code Editor, installed with it. React Native runs it inside the editor's page (packages/code-editor-native) and ships its own `CodeEditorMark and CodeEditorConflicts` in code-editor.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-minimap",
+    "kind": "component",
+    "name": "code-editor-minimap",
+    "reason": "A part of the web Code Editor, installed with it. React Native runs it inside the editor's page (packages/code-editor-native) and ships its own `CodeEditorMinimap` in code-editor.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-problems",
+    "kind": "component",
+    "name": "code-editor-problems",
+    "reason": "A part of the web Code Editor, installed with it. React Native's code-editor ships CodeEditorProblems and CodeEditorProblemCount drawn by the app.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor-surface",
+    "kind": "component",
+    "name": "code-editor-surface",
+    "reason": "A part of the web Code Editor, installed with it. React Native runs it inside the editor's page (packages/code-editor-native) and ships its own `code-editor-content` in code-editor.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
+    "kind": "export",
+    "name": "CodeEditorWidget",
+    "reason": "The code is drawn in a page (packages/code-editor-native), and an app's native views can't be put between its lines. Marks, conflicts, proposals and problems are drawn by the page itself.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
+    "kind": "prop",
+    "name": "extensions",
+    "reason": "CodeMirror extensions are functions of the web page. React Native draws the code in a page of its own (packages/code-editor-native), and functions can't cross into it.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
+    "kind": "prop",
+    "name": "highlighter",
+    "reason": "A highlighter is code that runs beside the text. React Native draws the code in a page of its own (packages/code-editor-native), which ships every language already.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
+    "kind": "prop",
+    "name": "loading",
+    "reason": "The website starts an editor as it comes near the screen, which the browser reports. React Native has no such signal: an app's list decides what is mounted, and the editor starts when it is.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
+    "kind": "variant",
+    "name": "isDetail.true",
+    "reason": "The website hides the indent and the line endings in a narrow bar with a container query. React Native measures the bar and leaves them out.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
+    "kind": "placeholder",
+    "name": "cn-code-editor-status-detail",
+    "reason": "The website hides the indent and the line endings in a narrow bar with a container query. React Native measures the bar and leaves them out.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "code-editor",
+    "kind": "placeholder",
+    "name": "cn-code-editor-status-item",
+    "reason": "The website's items are inline elements that need their own box. React Native's are Text in the bar's row.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "syntax-highlight-tokens",
+    "kind": "component",
+    "name": "syntax-highlight-tokens",
+    "reason": "A file of the web Syntax Highlight, so the Code Editor can draw tokens without its highlighter. React Native's syntax-highlight exports the same SyntaxHighlightTokens.",
+    "date": "2026-12-29"
+  },
+  {
+    "item": "syntax-highlight",
+    "kind": "export",
+    "name": "getSyntaxTokenClassName",
+    "reason": "The class a token is drawn with, for the web Code Editor's own spans. React Native colours tokens with text styles, and its Code Editor's page runs the website's.",
+    "date": "2026-12-29"
   },
   {
     "item": "editor",

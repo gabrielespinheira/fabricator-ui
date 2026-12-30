@@ -1005,9 +1005,29 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "citation-states",
       filePath: "examples/base/citation-states.tsx",
     },
+    "code-editor-comment": {
+      name: "code-editor-comment",
+      filePath: "examples/base/code-editor-comment.tsx",
+    },
+    "code-editor-conflicts": {
+      name: "code-editor-conflicts",
+      filePath: "examples/base/code-editor-conflicts.tsx",
+    },
     "code-editor-demo": {
       name: "code-editor-demo",
       filePath: "examples/base/code-editor-demo.tsx",
+    },
+    "code-editor-diff": {
+      name: "code-editor-diff",
+      filePath: "examples/base/code-editor-diff.tsx",
+    },
+    "code-editor-problems": {
+      name: "code-editor-problems",
+      filePath: "examples/base/code-editor-problems.tsx",
+    },
+    "code-editor-proposal": {
+      name: "code-editor-proposal",
+      filePath: "examples/base/code-editor-proposal.tsx",
     },
     "code-editor-read-only": {
       name: "code-editor-read-only",
@@ -1016,6 +1036,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "code-editor-save": {
       name: "code-editor-save",
       filePath: "examples/base/code-editor-save.tsx",
+    },
+    "code-editor-tabs": {
+      name: "code-editor-tabs",
+      filePath: "examples/base/code-editor-tabs.tsx",
     },
     "collapsible-basic": {
       name: "collapsible-basic",
@@ -4817,9 +4841,29 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "citation-states",
       filePath: "examples/__styles__/base-fabricator/citation-states.tsx",
     },
+    "code-editor-comment": {
+      name: "code-editor-comment",
+      filePath: "examples/__styles__/base-fabricator/code-editor-comment.tsx",
+    },
+    "code-editor-conflicts": {
+      name: "code-editor-conflicts",
+      filePath: "examples/__styles__/base-fabricator/code-editor-conflicts.tsx",
+    },
     "code-editor-demo": {
       name: "code-editor-demo",
       filePath: "examples/__styles__/base-fabricator/code-editor-demo.tsx",
+    },
+    "code-editor-diff": {
+      name: "code-editor-diff",
+      filePath: "examples/__styles__/base-fabricator/code-editor-diff.tsx",
+    },
+    "code-editor-problems": {
+      name: "code-editor-problems",
+      filePath: "examples/__styles__/base-fabricator/code-editor-problems.tsx",
+    },
+    "code-editor-proposal": {
+      name: "code-editor-proposal",
+      filePath: "examples/__styles__/base-fabricator/code-editor-proposal.tsx",
     },
     "code-editor-read-only": {
       name: "code-editor-read-only",
@@ -4828,6 +4872,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "code-editor-save": {
       name: "code-editor-save",
       filePath: "examples/__styles__/base-fabricator/code-editor-save.tsx",
+    },
+    "code-editor-tabs": {
+      name: "code-editor-tabs",
+      filePath: "examples/__styles__/base-fabricator/code-editor-tabs.tsx",
     },
     "collapsible-basic": {
       name: "collapsible-basic",

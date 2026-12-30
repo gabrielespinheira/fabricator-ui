@@ -1,197 +1,38 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  applyCodeEdit,
-  type CodeEdit,
-  type CodeSelection,
-  findCodeMatches,
-  getCodeCaret,
+  type CodeTextEdit,
+  findCodeConflicts,
+  findIndentUnit,
+  findLanguages,
   getCodeColumns,
+  getCodeEditorFont,
   getCodeLineChanges,
-  getIndentEdit,
-  getIndentUnit,
   getLineEnding,
-  getNewlineEdit,
-  getNextMatch,
-  getToggleCommentEdit,
-  reuseCodeTokens,
+  getMarkedLines,
+  getMinimapLayout,
+  getPreviewLines,
+  getTextEdits,
+  parseLineQuery,
+  pickLanguages,
+  PREVIEW_LINES,
+  resolveCodeConflict,
+  resolveCodeEditorSettings,
+  resolveIndent,
   toEditedText,
   toFileText,
 } from "./code-editor-model"
-import { highlightCode } from "./syntax-highlight-model"
 
-// "|" marks the selection: one is a caret, two are its ends.
-function read(marked: string) {
-  const start = marked.indexOf("|")
-  const end = marked.lastIndexOf("|")
-  const text = marked.replaceAll("|", "")
-  const selection = { start, end: end === start ? start : end - 1 }
-  return { text, selection }
+function applyEdits(text: string, edits: readonly CodeTextEdit[]) {
+  let result = ""
+  let at = 0
+  for (const { from, to = from, insert = "" } of edits) {
+    expect(from).toBeGreaterThanOrEqual(at)
+    result += text.slice(at, from) + insert
+    at = to
+  }
+  return result + text.slice(at)
 }
-
-function write(text: string, { start, end }: CodeSelection) {
-  if (start === end) return `${text.slice(0, start)}|${text.slice(start)}`
-  return `${text.slice(0, start)}|${text.slice(start, end)}|${text.slice(end)}`
-}
-
-function run(
-  marked: string,
-  edit: (text: string, selection: CodeSelection) => CodeEdit | null
-) {
-  const { text, selection } = read(marked)
-  const result = edit(text, selection)
-  return result && write(applyCodeEdit(text, result), result.selection)
-}
-
-describe("getIndentUnit", () => {
-  it("follows the file, then the setting", () => {
-    expect(getIndentUnit("a\n\tb", 2)).toBe("\t")
-    expect(getIndentUnit("a\n    b\n        c", 2)).toBe("    ")
-    expect(getIndentUnit("a\n  b\n    c", 4)).toBe("  ")
-    expect(getIndentUnit("a", 4)).toBe("    ")
-  })
-
-  it("isn't misled by a comment block's single space", () => {
-    expect(getIndentUnit("/**\n * a\n */\n  b", 4)).toBe("  ")
-  })
-})
-
-describe("getIndentEdit", () => {
-  const indent = (marked: string) =>
-    run(marked, (text, at) => getIndentEdit(text, at, "  "))
-  const outdent = (marked: string) =>
-    run(marked, (text, at) => getIndentEdit(text, at, "  ", true))
-
-  it("fills to the next stop at a caret", () => {
-    expect(indent("|a")).toBe("  |a")
-    expect(indent("abc|")).toBe("abc |")
-  })
-
-  it("replaces a selection within one line", () => {
-    expect(indent("a|bc|d")).toBe("a |d")
-  })
-
-  it("indents every selected line, leaving blank ones", () => {
-    expect(indent("a|a\n\nb|b")).toBe("  a|a\n\n  b|b")
-  })
-
-  it("leaves out a last line the selection only touches", () => {
-    expect(indent("|a\n|b")).toBe("|  a\n|b")
-  })
-
-  it("takes one step off, or what there is", () => {
-    expect(outdent("    a|a")).toBe("  a|a")
-    expect(outdent("|  a\n b|")).toBe("|a\nb|")
-    expect(outdent("\ta|")).toBe("a|")
-    expect(outdent("a|")).toBeNull()
-  })
-})
-
-describe("getNewlineEdit", () => {
-  const enter = (marked: string) =>
-    run(marked, (text, at) => getNewlineEdit(text, at, "  "))
-
-  it("keeps the line's indent", () => {
-    expect(enter("  a|")).toBe("  a\n  |")
-    expect(enter("a|")).toBe("a\n|")
-  })
-
-  it("keeps only the indent before the caret", () => {
-    expect(enter(" |  a")).toBe(" \n |  a")
-  })
-
-  it("steps in after an opening bracket and spreads a pair", () => {
-    expect(enter("f(() => {|")).toBe("f(() => {\n  |")
-    expect(enter("  {|}")).toBe("  {\n    |\n  }")
-    expect(enter("[|)")).toBe("[\n  |)")
-  })
-
-  it("replaces a selection", () => {
-    expect(enter("  a|bc|d")).toBe("  a\n  |d")
-  })
-})
-
-describe("getToggleCommentEdit", () => {
-  const toggle = (marked: string, language: string | null) =>
-    run(marked, (text, at) => getToggleCommentEdit(text, at, language))
-
-  it("comments at the shallowest indent and takes it off again", () => {
-    const on = toggle("  |a\n    b|\n", "ts")
-    expect(on).toBe("  |// a\n  //   b|\n")
-    expect(toggle(on ?? "", "ts")).toBe("  |a\n    b|\n")
-  })
-
-  it("comments the rest of a partly commented block", () => {
-    expect(toggle("|// a\nb|", "tsx")).toBe("|// // a\n// b|")
-  })
-
-  it("skips blank lines", () => {
-    expect(toggle("|a\n\nb|", "python")).toBe("|# a\n\n# b|")
-  })
-
-  it("wraps where a language has only block comments", () => {
-    expect(toggle("|<p>|", "html")).toBe("|<!-- <p> -->|")
-    expect(toggle("|<!-- <p> -->|", "html")).toBe("|<p>|")
-  })
-
-  it("does nothing without a comment syntax", () => {
-    expect(toggle("|a", "json")).toBeNull()
-    expect(toggle("|a", null)).toBeNull()
-  })
-})
-
-describe("getCodeCaret", () => {
-  it("counts from one, as editors do", () => {
-    expect(getCodeCaret("ab\ncd", { start: 0, end: 0 })).toEqual({
-      line: 1,
-      column: 1,
-      selected: 0,
-    })
-    expect(getCodeCaret("ab\ncd", { start: 1, end: 4 })).toEqual({
-      line: 2,
-      column: 2,
-      selected: 3,
-    })
-  })
-})
-
-describe("getCodeColumns", () => {
-  it("measures tabs and wide characters", () => {
-    expect(getCodeColumns("\ta", 4)).toBe(5)
-    expect(getCodeColumns("a\tb", 4)).toBe(5)
-    expect(getCodeColumns("漢字", 4)).toBe(4)
-  })
-})
-
-describe("findCodeMatches", () => {
-  it("ignores case until asked", () => {
-    expect(findCodeMatches("Foo foo", "foo")).toEqual([
-      { start: 0, end: 3 },
-      { start: 4, end: 7 },
-    ])
-    expect(findCodeMatches("Foo foo", "foo", { matchCase: true })).toEqual([
-      { start: 4, end: 7 },
-    ])
-  })
-
-  it("finds nothing for nothing, and text rather than a pattern", () => {
-    expect(findCodeMatches("a.b", "")).toEqual([])
-    expect(findCodeMatches("a.b axb", "a.b")).toHaveLength(1)
-  })
-
-  it("keeps offsets right after letters that change length in lowercase", () => {
-    expect(findCodeMatches("İ foo", "foo")).toEqual([{ start: 2, end: 5 }])
-  })
-
-  it("steps from the caret and wraps", () => {
-    const matches = findCodeMatches("a a a", "a")
-    expect(getNextMatch(matches, 1, 1)).toBe(1)
-    expect(getNextMatch(matches, 5, 1)).toBe(0)
-    expect(getNextMatch(matches, 2, -1)).toBe(0)
-    expect(getNextMatch(matches, 0, -1)).toBe(2)
-    expect(getNextMatch([], 0, 1)).toBeNull()
-  })
-})
 
 describe("line endings", () => {
   it("reads the ending most of the file has", () => {
@@ -208,6 +49,54 @@ describe("line endings", () => {
     expect(edited).toBe("a\nb\n")
     expect(toFileText(`x${edited}`, "\r\n")).toBe("xa\r\nb\r\n")
     expect(toFileText(edited, "\n")).toBe("a\nb\n")
+  })
+})
+
+describe("indent", () => {
+  it("is what the file does already", () => {
+    expect(findIndentUnit("a\n    b\n        c")).toBe("    ")
+    expect(findIndentUnit("a\n\tb")).toBe("\t")
+    // One space is a comment's star, not an indent.
+    expect(findIndentUnit("/**\n * a\n */\nif (b) {\n  c\n}")).toBe("  ")
+    expect(findIndentUnit("a\nb")).toBeNull()
+  })
+
+  it("follows the settings when the file has none, or isn't asked", () => {
+    const indent = (text: string, settings: object) =>
+      resolveIndent(text, resolveCodeEditorSettings(settings))
+    expect(indent("a", {})).toBe("  ")
+    expect(indent("a", { tabSize: 4 })).toBe("    ")
+    expect(indent("a", { insertSpaces: false })).toBe("\t")
+    expect(indent("a\n\tb", { tabSize: 4 })).toBe("\t")
+    expect(indent("a\n\tb", { tabSize: 4, detectIndentation: false })).toBe(
+      "    "
+    )
+  })
+})
+
+describe("getCodeColumns", () => {
+  it("counts tabs to their stop and wide characters twice", () => {
+    expect(getCodeColumns("a\tb", 4)).toBe(5)
+    expect(getCodeColumns("\t", 2)).toBe(2)
+    expect(getCodeColumns("日本", 2)).toBe(4)
+    expect(getCodeColumns("👍a", 2)).toBe(3)
+  })
+})
+
+describe("positions", () => {
+  it("reads what Go to line is given", () => {
+    expect(parseLineQuery("12", 40)).toEqual({ line: 12, column: undefined })
+    expect(parseLineQuery(" :12:4 ", 40)).toEqual({ line: 12, column: 4 })
+    expect(parseLineQuery("90", 40)?.line).toBe(40)
+    expect(parseLineQuery("-1", 40)?.line).toBe(40)
+    expect(parseLineQuery("0", 40)?.line).toBe(1)
+    expect(parseLineQuery("a", 40)).toBeNull()
+    expect(parseLineQuery("", 40)).toBeNull()
+  })
+
+  it("takes one line or two ends in any order", () => {
+    expect(getMarkedLines(4)).toEqual({ first: 4, last: 4 })
+    expect(getMarkedLines([9, 4])).toEqual({ first: 4, last: 9 })
   })
 })
 
@@ -230,33 +119,200 @@ describe("getCodeLineChanges", () => {
     })
   })
 
-  it("stays quick on a rewritten file", () => {
-    const before = Array.from({ length: 4000 }, (_, i) => `a${i}`).join("\n")
-    const after = Array.from({ length: 4000 }, (_, i) => `b${i}`).join("\n")
+  it("finds two edits at the ends of a long file, quickly", () => {
+    const lines = Array.from({ length: 20_000 }, (_, index) => `line ${index}`)
+    const after = [...lines]
+    after[10] = "changed"
+    after.splice(19_000, 0, "added")
     const started = performance.now()
-    expect(getCodeLineChanges(before, after).size).toBe(4000)
+    expect(changes(lines.join("\n"), after.join("\n"))).toEqual({
+      10: "changed",
+      19_000: "added",
+    })
     expect(performance.now() - started).toBeLessThan(500)
   })
 })
 
-describe("reuseCodeTokens", () => {
-  const text = (lines: Readonly<ReturnType<typeof highlightCode>>) =>
-    lines.map((line) => line.tokens.map((token) => token.content).join(""))
-
-  it("shows the new text at once, keeping untouched lines' tokens", () => {
-    const before = "const a = 1\nconst b = 2\nconst c = 3"
-    const after = "const a = 1\nconst bb = 2\nlet d\nconst c = 3"
-    const tokens = highlightCode(before, "ts")
-    const lines = reuseCodeTokens(before, tokens, after, "ts")
-    expect(text(lines)).toEqual(after.split("\n"))
-    expect(lines[0]).toBe(tokens[0])
-    expect(lines[3]).toBe(tokens[2])
-    expect(lines[1]?.tokens[0]?.kind).toBe("keyword")
+describe("getTextEdits", () => {
+  it("touches only what a formatter changed", () => {
+    const before = "if (a) {\n    b()\n    c()\n}\n"
+    const after = "if (a) {\n  b()\n  c()\n}\n"
+    expect(getTextEdits(before, after)).toEqual([
+      { from: 11, to: 13, insert: "" },
+      { from: 19, to: 21, insert: "" },
+    ])
   })
 
-  it("keeps a trailing blank line", () => {
-    expect(text(reuseCodeTokens("a", highlightCode("a"), "a\n", null))).toEqual(
-      ["a", ""]
+  it("adds and takes whole lines, also the last one", () => {
+    expect(getTextEdits("a\nc", "a\nb\nc")).toEqual([
+      { from: 2, to: 2, insert: "b\n" },
+    ])
+    expect(getTextEdits("a", "a\nb")).toEqual([
+      { from: 1, to: 1, insert: "\nb" },
+    ])
+    expect(getTextEdits("a\nb", "a")).toEqual([{ from: 1, to: 3, insert: "" }])
+  })
+
+  it("never cuts an emoji in half", () => {
+    for (const { from, to = from, insert = "" } of getTextEdits("👍", "👎")) {
+      expect([from, to, insert]).toEqual([0, 2, "👎"])
+    }
+  })
+
+  it("always arrives at the new text", () => {
+    let seed = 7
+    const random = (limit: number) => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648
+      return seed % limit
+    }
+    const line = () => "ab{}".repeat(3).slice(random(6), 6 + random(6))
+    for (let round = 0; round < 400; round += 1) {
+      const before = Array.from({ length: random(12) }, line)
+      const after = [...before]
+      for (let edit = 0; edit <= random(4); edit += 1) {
+        after.splice(
+          random(after.length + 1),
+          random(3),
+          ...[line(), line()].slice(random(3))
+        )
+      }
+      const [left, right] = [before.join("\n"), after.join("\n")]
+      expect(applyEdits(left, getTextEdits(left, right))).toBe(right)
+    }
+  })
+
+  it("finds its way through a rewrite too long to compare line by line", () => {
+    const lines = Array.from({ length: 3000 }, (_, index) => `line ${index}`)
+    const after = lines.flatMap((line, index) =>
+      index % 7 === 0 ? [`${line}!`, "new"] : index % 11 === 0 ? [] : [line]
+    )
+    const [left, right] = [lines.join("\n"), after.join("\n")]
+    const edits = getTextEdits(left, right)
+    expect(applyEdits(left, edits)).toBe(right)
+    expect(edits.length).toBeGreaterThan(300)
+  })
+})
+
+describe("conflicts", () => {
+  const file = [
+    "let a",
+    "<<<<<<< main",
+    "let b = 1",
+    "||||||| base",
+    "let b",
+    "=======",
+    "let b = 2",
+    "let c",
+    ">>>>>>> feature/two",
+    "let d",
+  ]
+
+  it("reads both sides, their names and what they came from", () => {
+    const [conflict, ...rest] = findCodeConflicts(file)
+    expect(rest).toEqual([])
+    expect(conflict).toMatchObject({
+      from: 2,
+      to: 9,
+      current: { label: "main", from: 3, to: 3, text: "let b = 1\n" },
+      base: { label: "base", from: 5, to: 5, text: "let b\n" },
+      incoming: { label: "feature/two", from: 7, to: 8 },
+    })
+    if (!conflict) return
+    expect(resolveCodeConflict(conflict, "incoming")).toBe("let b = 2\nlet c\n")
+    expect(resolveCodeConflict(conflict, "both")).toBe(
+      "let b = 1\nlet b = 2\nlet c\n"
+    )
+  })
+
+  it("takes an empty side, and skips one that never closes", () => {
+    const [conflict] = findCodeConflicts([
+      "<<<<<<< HEAD",
+      "=======",
+      "a",
+      ">>>>>>> x",
+    ])
+    expect(conflict?.current).toMatchObject({ from: 2, to: 1, text: "" })
+    expect(findCodeConflicts(["<<<<<<< HEAD", "a", "======="])).toEqual([])
+    // Underlines in prose are not markers.
+    expect(findCodeConflicts(["Title", "======="])).toEqual([])
+  })
+})
+
+describe("settings", () => {
+  it("means what VS Code means by each font key", () => {
+    expect(getCodeEditorFont({})).toEqual({})
+    expect(getCodeEditorFont({ fontFamily: "Fira Code" }).fontFamily).toBe(
+      '"Fira Code", ui-monospace, monospace'
+    )
+    expect(
+      getCodeEditorFont({ fontFamily: "Menlo, monospace" }).fontFamily
+    ).toBe("Menlo, monospace, ui-monospace, monospace")
+    expect(getCodeEditorFont({ lineHeight: 0 }).lineHeight).toContain("1.5em")
+    expect(getCodeEditorFont({ lineHeight: 1.8 }).lineHeight).toContain("1.8em")
+    expect(getCodeEditorFont({ lineHeight: 24 }).lineHeight).toBe("24px")
+    expect(getCodeEditorFont({ fontLigatures: "'ss01'" })).toEqual({
+      fontFeatureSettings: "'ss01'",
+    })
+    expect(getCodeEditorFont({ fontLigatures: true })).toEqual({})
+  })
+
+  it("clears the way for a screen reader", () => {
+    expect(
+      resolveCodeEditorSettings({
+        accessibilitySupport: "on",
+        wordWrap: "on",
+        stickyScroll: true,
+      })
+    ).toMatchObject({ wordWrap: "off", stickyScroll: false, folding: false })
+    expect(resolveCodeEditorSettings({ tabSize: undefined }).tabSize).toBe(2)
+  })
+})
+
+describe("languages", () => {
+  const languages = [
+    { name: "jsx", label: "JSX", keywords: ["jsx"] },
+    { name: "typescript", label: "TypeScript", keywords: ["ts", "mts"] },
+    { name: "tsx", label: "TSX", keywords: ["tsx"] },
+    { name: "bash", label: "Bash", keywords: ["sh", "zsh"] },
+    { name: "postscript", label: "PostScript", keywords: ["ps"] },
+  ]
+  const find = (search: string) =>
+    findLanguages(languages, search).map(({ name }) => name)
+
+  it("puts what was meant first", () => {
+    expect(find("ts")).toEqual(["typescript", "tsx", "postscript"])
+    expect(find(" .TS ")).toEqual(find("ts"))
+    expect(find("sh")).toEqual(["bash"])
+    expect(find("script")).toEqual(["typescript", "postscript"])
+    expect(find("cobol")).toEqual([])
+    expect(find("")).toEqual(languages.map(({ name }) => name))
+  })
+
+  it("offers the ones an app names, in its list's order", () => {
+    const pick = (names?: string[]) =>
+      pickLanguages(languages, names).map(({ name }) => name)
+    expect(pick(["sh", "typescript"])).toEqual(["typescript", "bash"])
+    expect(pick()).toHaveLength(5)
+  })
+})
+
+describe("minimap", () => {
+  it("follows the scroll from the first line to the last", () => {
+    const scroll = { top: 0, height: 26_000, visible: 520 }
+    const start = getMinimapLayout(scroll, 300, 1000)
+    expect(start).toMatchObject({ offset: 0, top: 6 })
+    const end = getMinimapLayout({ ...scroll, top: 25_480 }, 300, 1000)
+    expect(end.offset).toBe(1000 * 3 + 12 - 300)
+    expect(end.top + end.size).toBeLessThanOrEqual(300)
+  })
+})
+
+describe("first paint", () => {
+  it("draws one line per line, and stops at a tall screen's worth", () => {
+    expect(getPreviewLines("")).toEqual([""])
+    expect(getPreviewLines("a\n")).toEqual(["a", ""])
+    expect(getPreviewLines("let a\n".repeat(400))).toEqual(
+      Array.from({ length: PREVIEW_LINES }, () => "let a")
     )
   })
 })

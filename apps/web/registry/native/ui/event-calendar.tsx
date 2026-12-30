@@ -216,6 +216,7 @@ function EventCalendarContent({
           preview={grabbed?.kind === "move" ? grabbed.preview : undefined}
           onAnchor={setAnchor}
           onEventMenu={open}
+          isFlat={variant === "flat"}
         />
       )}
       {children}
