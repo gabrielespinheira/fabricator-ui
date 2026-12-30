@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import type { DataTableColumnType } from "./data-table-model"
 import { PHONE_COUNTRIES } from "./phone-model"
+import { PROPERTY_LABELS } from "./property-labels"
 
 // What a property can be. A type is data: its name, how it sorts and filters,
 // the settings people can change, and how its value is read and checked. The
@@ -112,6 +113,15 @@ type PropertyTypeDefinition = {
   format?: (value: unknown, property: PropertyDefinition) => string
   /** A value from typed text: null is empty, undefined isn't valid. */
   parse?: (text: string, property: PropertyDefinition) => unknown
+  /**
+   * A value put right as it's saved, before `validate`: a date range gives both
+   * ends a time, or neither. `previous` is what the record held.
+   */
+  normalize?: (
+    value: unknown,
+    property: PropertyDefinition,
+    previous: unknown
+  ) => unknown
   /** Why a value can't be kept. */
   validate?: (value: unknown, property: PropertyDefinition) => string | null
   isEmpty?: (value: unknown, property: PropertyDefinition) => boolean
@@ -203,6 +213,62 @@ function getPropertySwatches({ options }: PropertyDefinition) {
         .filter(({ isArchived }) => !isArchived)
         .map(({ value, label }) => ({ color: value, label }))
     : propertySwatches.map(({ name, hex }) => ({ color: hex, label: name }))
+}
+
+const DAY_LENGTH = "2026-12-29".length
+
+function splitMoment(value: string) {
+  return {
+    day: value.slice(0, DAY_LENGTH),
+    time: /T(\d{2}:\d{2})/.exec(value)?.[1],
+  }
+}
+
+/** An hour from a time, kept inside its day. */
+function shiftHour(time: string, hours: 1 | -1) {
+  const [hour = 0, minute = 0] = time.split(":").map(Number)
+  if (hours === 1 && hour === 23) return "23:59"
+  if (hours === -1 && hour === 0) return "00:00"
+  const pad = (part: number) => String(part).padStart(2, "0")
+  return `${pad(hour + hours)}:${pad(minute)}`
+}
+
+function readRange(value: unknown) {
+  if (typeof value !== "object" || value === null) return null
+  if (!("start" in value) || typeof value.start !== "string") return null
+  if (!("end" in value) || typeof value.end !== "string") return null
+  return { start: value.start, end: value.end }
+}
+
+/**
+ * The date type's `normalize`: both ends of a range have a time, or neither. A
+ * time added to one end goes to the other, an hour apart on the same day; one
+ * taken away takes the other with it.
+ */
+function matchRangeTimes(
+  value: unknown,
+  _property: PropertyDefinition,
+  previous: unknown
+): unknown {
+  const range = readRange(value)
+  if (!range) return value
+  const start = splitMoment(range.start)
+  const end = splitMoment(range.end)
+  if (Boolean(start.time) === Boolean(end.time)) return value
+  const before = readRange(previous)
+  const wasRemoved =
+    before !== null &&
+    (start.time
+      ? splitMoment(before.end).time !== undefined
+      : splitMoment(before.start).time !== undefined)
+  if (wasRemoved) return { ...range, start: start.day, end: end.day }
+  const isSameDay = start.day === end.day
+  if (start.time) {
+    const time = isSameDay ? shiftHour(start.time, 1) : start.time
+    return { ...range, end: `${end.day}T${time}` }
+  }
+  const time = isSameDay ? shiftHour(end.time ?? "", -1) : end.time
+  return { ...range, start: `${start.day}T${time}` }
 }
 
 const hourCycleField: PropertySettingField = {
@@ -423,6 +489,7 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
     group: "time",
     filterAs: "date",
     placement: "meta",
+    normalize: matchRangeTimes,
     settings: [
       {
         id: "hasRange",
@@ -734,12 +801,55 @@ function getPropertyType(
   return types.get(type) ?? { type, name: type }
 }
 
-function getPropertyTypeName(type: string, types?: PropertyTypeMap) {
-  return getPropertyType(type, types).name
+function getPropertyTypeName(
+  type: string,
+  types?: PropertyTypeMap,
+  labels = PROPERTY_LABELS
+) {
+  return labels.typeName(type, getPropertyType(type, types).name)
 }
 
-/** The types people can create, the built-in ones first. */
-function getCreatableTypes(types: PropertyTypeMap = builtinPropertyTypes) {
+const statusLabels = {
+  todo: "todo",
+  "in-progress": "inProgress",
+  done: "done",
+} as const
+
+function isStatusStep(value: string): value is keyof typeof statusLabels {
+  return Object.hasOwn(statusLabels, value)
+}
+
+/** A new property of a type, with the type's own start. */
+function createProperty(
+  { type, create }: PropertyTypeDefinition,
+  { id, name }: { id: string; name: string },
+  labels = PROPERTY_LABELS
+): PropertyDefinition {
+  // The steps a status starts with are ours, so they speak the app's language.
+  const options =
+    create === builtins.status.create
+      ? create?.options?.map((option) =>
+          isStatusStep(option.value)
+            ? { ...option, label: labels[statusLabels[option.value]] }
+            : option
+        )
+      : create?.options
+  return { ...create, ...(options ? { options } : undefined), id, name, type }
+}
+
+/**
+ * The types people can create, the built-in ones first. An app's own list
+ * chooses which, in its order.
+ */
+function getCreatableTypes(
+  types: PropertyTypeMap = builtinPropertyTypes,
+  chosen?: readonly string[]
+) {
+  if (chosen)
+    return chosen.flatMap((type) => {
+      const definition = types.get(type)
+      return definition ? [definition] : []
+    })
   return [...types.values()].filter(({ isInternal }) => !isInternal)
 }
 
@@ -814,16 +924,20 @@ function getPropertySettings(
 /** What a setting reads as in its row. */
 function formatSetting(
   field: PropertySettingField,
-  value: PropertySettingValue | undefined
+  value: PropertySettingValue | undefined,
+  labels = PROPERTY_LABELS
 ) {
-  if (field.kind === "choice")
-    return (
-      field.choices.find((choice) => choice.value === value)?.label ??
-      String(value ?? "")
-    )
+  if (field.kind === "choice") {
+    const choice = field.choices.find((entry) => entry.value === value)
+    return choice
+      ? labels.settingChoice(field.id, choice.value, choice.label)
+      : String(value ?? "")
+  }
   if (value === undefined || value === "")
-    return field.kind === "switch" ? "Off" : (field.placeholder ?? "")
-  if (typeof value === "boolean") return value ? "On" : "Off"
+    return field.kind === "switch"
+      ? labels.off
+      : labels.settingHint(field.id, field.placeholder ?? "")
+  if (typeof value === "boolean") return value ? labels.on : labels.off
   return String(value)
 }
 
@@ -837,7 +951,10 @@ const groupNames: Record<PropertyTypeGroup, string> = {
 }
 
 /** Types by group, in order, with an app's own last. */
-function groupPropertyTypes(definitions: readonly PropertyTypeDefinition[]) {
+function groupPropertyTypes(
+  definitions: readonly PropertyTypeDefinition[],
+  labels = PROPERTY_LABELS
+) {
   const order: readonly (PropertyTypeGroup | undefined)[] = [
     "basic",
     "time",
@@ -853,7 +970,9 @@ function groupPropertyTypes(definitions: readonly PropertyTypeDefinition[]) {
       ? [
           {
             id: group ?? "custom",
-            name: group ? groupNames[group] : "Custom",
+            name: group
+              ? labels.typeGroup(group, groupNames[group])
+              : labels.customTypes,
             items,
           },
         ]
@@ -863,6 +982,7 @@ function groupPropertyTypes(definitions: readonly PropertyTypeDefinition[]) {
 
 export {
   builtinPropertyTypes,
+  createProperty,
   createPropertyTypes,
   definePropertyType,
   formatSetting,
@@ -872,6 +992,7 @@ export {
   getPropertyType,
   getPropertyTypeName,
   groupPropertyTypes,
+  matchRangeTimes,
   propertyTypes,
   readNumberSetting,
   readSetting,

@@ -10,6 +10,7 @@ import {
   getPropertyType,
   getPropertyTypeName,
   groupPropertyTypes,
+  matchRangeTimes,
   type PropertyDefinition,
   readNumberSetting,
   readSetting,
@@ -192,5 +193,64 @@ describe("new built-in types", () => {
     const phone: PropertyDefinition = { id: "p", name: "Phone", type: "phone" }
     expect(readSetting(phone, "defaultCountry")).toBe("US")
     expect(readSetting(phone, "display")).toBe("international")
+  })
+})
+
+describe("range times", () => {
+  const due: PropertyDefinition = { id: "due", name: "Due", type: "date" }
+  const match = (value: unknown, previous: unknown = null) =>
+    matchRangeTimes(value, due, previous)
+  const range = (start: string, end: string) => ({ start, end })
+  const days = range("2026-12-29", "2026-12-31")
+
+  it("gives the other end the time one end got", () => {
+    expect(match(range("2026-12-29T09:30", "2026-12-31"), days)).toEqual(
+      range("2026-12-29T09:30", "2026-12-31T09:30")
+    )
+    expect(match(range("2026-12-29", "2026-12-31T18:00"), days)).toEqual(
+      range("2026-12-29T18:00", "2026-12-31T18:00")
+    )
+  })
+
+  it("keeps an hour between them on one day, inside the day", () => {
+    const day = range("2026-12-29", "2026-12-29")
+    expect(match(range("2026-12-29T09:30", "2026-12-29"), day)).toEqual(
+      range("2026-12-29T09:30", "2026-12-29T10:30")
+    )
+    expect(match(range("2026-12-29T23:15", "2026-12-29"), day)).toEqual(
+      range("2026-12-29T23:15", "2026-12-29T23:59")
+    )
+    expect(match(range("2026-12-29", "2026-12-29T00:20"), day)).toEqual(
+      range("2026-12-29T00:00", "2026-12-29T00:20")
+    )
+  })
+
+  it("takes both times away with one", () => {
+    const timed = range("2026-12-29T09:00", "2026-12-31T18:00")
+    expect(match(range("2026-12-29", "2026-12-31T18:00"), timed)).toEqual(days)
+    expect(match(range("2026-12-29T09:00", "2026-12-31"), timed)).toEqual(days)
+  })
+
+  it("mends a range saved with one time, and leaves the rest alone", () => {
+    const mixed = range("2026-12-29T09:00", "2026-12-31")
+    expect(match(mixed, mixed)).toEqual(
+      range("2026-12-29T09:00", "2026-12-31T09:00")
+    )
+    expect(match(days)).toBe(days)
+    expect(match("2026-12-29T09:00")).toBe("2026-12-29T09:00")
+    expect(match(null)).toBeNull()
+  })
+
+  it("is the date type's own, for an app to replace", () => {
+    expect(getPropertyType("date").normalize).toBe(matchRangeTimes)
+    const types = createPropertyTypes([
+      definePropertyType({
+        type: "date",
+        name: "Date",
+        normalize: (value) => value,
+      }),
+    ])
+    expect(getPropertyType("date", types).normalize).not.toBe(matchRangeTimes)
+    expect(getPropertyType("date", types).settings?.length).toBeGreaterThan(0)
   })
 })
