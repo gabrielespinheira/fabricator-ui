@@ -1,6 +1,6 @@
 [package]
 name = "fabricator-ui-mobile"
-version = "0.15.1"
+version = "0.15.2"
 description = "The offline Tauri mobile host for the Fabricator UI component explorer"
 edition = "2021"
 publish = false

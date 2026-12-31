@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/react-native",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "description": "Fabricator UI components for Expo and React Native.",
   "license": "MIT",
   "files": [
