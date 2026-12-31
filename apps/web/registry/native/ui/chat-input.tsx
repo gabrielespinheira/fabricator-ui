@@ -2207,7 +2207,12 @@ function ChatInputSubmit({
                 isShown={sendAction === "busy"}
                 className="cn-chat-input-submit-spinner"
               >
-                <Spinner aria-hidden size={icon} />
+                <Spinner
+                  aria-hidden
+                  size={icon}
+                  // Every glyph stays mounted; the hidden one needn't turn.
+                  animated={sendAction === "busy"}
+                />
               </SubmitGlyph>
               <SubmitGlyph
                 data-slot="chat-input-submit-stop"

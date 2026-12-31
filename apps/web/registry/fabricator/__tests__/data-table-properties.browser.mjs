@@ -165,6 +165,8 @@ await scene("edit", "a value that can't be kept says why", async (page) => {
   await page.keyboard.type("Taken")
   await page.mouse.click(20, 800)
   await page.waitForSelector(`${PANEL} [role="alert"]`)
+  await expectFocus(page, `${PANEL} input`)
+  await page.settle()
   await page.mouse.click(20, 800)
   await closed(page)
   await expectSaved(page)

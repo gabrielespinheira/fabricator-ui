@@ -22,6 +22,13 @@ export const REVEAL_OPEN_EDGE = 24
 /** A horizontal move this long, and mostly sideways, claims the touch. */
 export const REVEAL_DRAG_SLOP = 8
 
+/**
+ * The same for a swipe that may start anywhere on the page. It waits past the
+ * 10 points a scroller or a control needs, so what already moves sideways
+ * under the finger keeps the touch.
+ */
+export const REVEAL_PAGE_SLOP = 20
+
 // How far the sidebar drifts as the page uncovers it, as a share of its width.
 const REVEAL_SIDEBAR_DRIFT = 0.12
 const REVEAL_CLOSED_OPACITY = 0.5

@@ -24,14 +24,14 @@ function usePaletteMark() {
     .join("|")
   return React.useMemo(() => {
     const values = tokens.split("|")
-    const read = (name: string) => values[VARIABLES.indexOf(name)]
+    const read = (name: string) => values[VARIABLES.indexOf(name)] ?? ""
     return (color: string) => {
       const literal = getPaletteMark(color)[theme === "dark" ? "dark" : "light"]
       const oklch = OKLCH.exec(literal)
       if (oklch)
         return oklchToHex(Number(oklch[1]), Number(oklch[2]), Number(oklch[3]))
       const variable = VARIABLE.exec(literal)
-      return variable ? read(variable[1]) : literal
+      return variable ? read(variable[1]!) : literal
     }
   }, [tokens, theme])
 }

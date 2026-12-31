@@ -3,6 +3,9 @@
 
 import { getShellSize } from "@/registry/fabricator/shared/lib/app-shell-model"
 
+/** How much of its neighbour shows beside a tab scrolled into view. */
+const TAB_PEEK = 24
+
 /** Where to scroll so a tab is in view, or null when it already is. */
 export function getTabScrollOffset({
   start,
@@ -16,8 +19,10 @@ export function getTabScrollOffset({
   viewportWidth: number
 }) {
   if (viewportWidth <= 0) return null
-  if (start < scrollOffset) return start
-  if (end > scrollOffset + viewportWidth) return end - viewportWidth
+  if (start < scrollOffset) return Math.max(0, start - TAB_PEEK)
+  if (end > scrollOffset + viewportWidth) {
+    return end - viewportWidth + TAB_PEEK
+  }
   return null
 }
 

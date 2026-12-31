@@ -108,6 +108,22 @@ function TabStripExample() {
           </Text>
         </View>
       </Example>
+      <Example title="Only the count, on a phone" className="p-0">
+        <View className="w-full flex-row items-center gap-2 px-4 py-2">
+          <Text numberOfLines={1} className="min-w-0 flex-1 font-medium">
+            {tabs.activeId ? docs[tabs.activeId]?.title : "No open tabs"}
+          </Text>
+          <TabStrip {...tabs.stripProps} onNew={openNew} compactAs="count">
+            <TabStripList aria-label="Open files">
+              {tabs.state.tabs.map((id) => (
+                <TabStripTab key={id} value={id} icon={docs[id]?.icon}>
+                  {docs[id]?.title}
+                </TabStripTab>
+              ))}
+            </TabStripList>
+          </TabStrip>
+        </View>
+      </Example>
       <Example title="Size sm" className="p-0">
         <TabStrip
           value={smallValue}

@@ -4,7 +4,6 @@
 // the sections in the sidebar and show the open one beside it, under the
 // page's title. The screen owns the settings and every draft, so moving
 // between sections, the layouts and the theme keeps them.
-import * as React from "react"
 import {
   BellIcon,
   Building2Icon,

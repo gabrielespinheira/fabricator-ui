@@ -70,6 +70,9 @@ type ThreadReplyMeta = {
   costUsd?: number
 }
 
+/** What a reply changed, counted by the app. */
+type ThreadReplyChanges = { files: number; added: number; removed: number }
+
 type ThreadError = { message: string; code?: string }
 
 type ThreadNodeBase = {
@@ -95,6 +98,11 @@ type ThreadAssistantNode = ThreadNodeBase & {
   author?: ThreadAuthor
   feedback?: MessageFeedback
   meta?: ThreadReplyMeta
+  /**
+   * What it changed, when the steps here aren't all of them: a long turn
+   * loaded a page at a time. Counted from the steps' diffs without it.
+   */
+  changes?: ThreadReplyChanges
 }
 
 /** A line between turns: "Scout joined", "Compacted the conversation". */
@@ -1298,6 +1306,7 @@ export {
   type ThreadNode,
   type ThreadPresenceState,
   type ThreadQueuedMessage,
+  type ThreadReplyChanges,
   type ThreadReplyMeta,
   type ThreadResponse,
   type ThreadState,

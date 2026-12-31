@@ -537,7 +537,7 @@ function BlueprintOverlay({
             key={id}
             scene={scene}
             id={id}
-            stroke={drawing.strokes[id]}
+            stroke={drawing.strokes[id]!}
             ink={ink}
             pen={pen}
           />
@@ -561,7 +561,7 @@ function BlueprintOverlay({
             key={id}
             scene={scene}
             id={id}
-            stroke={drawing.strokes[id]}
+            stroke={drawing.strokes[id]!}
             ink={ink}
             pen={pen}
           />

@@ -2,7 +2,6 @@
 // website tints each person's initials with an OKLCH colour from their id;
 // React Native draws sRGB, so the same colour goes through the theme's
 // converter.
-import * as React from "react"
 import {
   BookingComIcon,
   type BrandIconComponent,

@@ -10,6 +10,7 @@ import {
   getSpinnerFrame,
   getSpinnerMotion,
   getSpinnerPatterns,
+  getSpinnerTimeline,
   getSpinnerVariables,
   resolveSpinnerVariant,
   SPINNER_VALUES,
@@ -56,6 +57,32 @@ describe("matrix spinners", () => {
         expect(dot.y).toBeLessThan(23)
         expect(dot.phase).toBeGreaterThanOrEqual(0)
         expect(dot.phase).toBeLessThan(1)
+      }
+    }
+  )
+
+  it.each(SPINNER_VALUES.filter((variant) => variant !== "ring"))(
+    "%s plays the same keyframes from any dot's phase on one clock",
+    (variant) => {
+      const motion = getSpinnerMotion(variant)
+      for (const { phase } of getSpinnerDots(variant)) {
+        const timeline = getSpinnerTimeline(motion, phase)
+        const times = timeline.map(({ at }) => at)
+        expect(times[0]).toBe(0)
+        expect(times.at(-1)).toBeCloseTo(1)
+        expect(times).toEqual([...times].sort((a, b) => a - b))
+        // Halfway into each span, clear of the jumps some keyframes make.
+        for (const [index, from] of timeline.slice(0, -1).entries()) {
+          const to = timeline[index + 1]
+          if (!to || to.at - from.at < 1e-6) continue
+          const at = (from.at + to.at) / 2
+          const sampled = getSpinnerFrame(motion, (at + phase) % 1)
+          expect((from.opacity + to.opacity) / 2).toBeCloseTo(sampled.opacity)
+          expect((from.scaleX + to.scaleX) / 2).toBeCloseTo(sampled.scaleX)
+          expect((from.rotation + to.rotation) / 2).toBeCloseTo(
+            sampled.rotation
+          )
+        }
       }
     }
   )

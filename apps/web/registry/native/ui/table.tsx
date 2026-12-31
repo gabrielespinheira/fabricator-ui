@@ -194,7 +194,7 @@ function TableBody({
           <TableRowPosition
             key={React.isValidElement(row) ? row.key : index}
             isLast={index === rows.length - 1}
-            {...shapes[index]}
+            {...shapes[index]!}
             itemKey={`${id}-${index}`}
             nextKey={`${id}-${index + 1}`}
           >

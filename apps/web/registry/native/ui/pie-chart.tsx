@@ -1,4 +1,3 @@
-import * as React from "react"
 import { cn } from "cn"
 
 import { type ChartDatum } from "@/registry/fabricator/shared/lib/chart-model"

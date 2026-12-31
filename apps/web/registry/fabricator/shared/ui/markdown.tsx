@@ -845,6 +845,12 @@ function MarkdownNodes({
   ))
 }
 
+/** Whether a mention names something real; `code` for inline code. */
+type MarkdownMentionCheck = (
+  mention: string,
+  token: { code: boolean }
+) => boolean
+
 function Markdown({
   children,
   size = "default",
@@ -868,11 +874,14 @@ function Markdown({
    * code is offered too (`code: true`), only when this is set. Keep it
    * stable (`useCallback`): a new one redraws the whole reply.
    */
-  isKnownMention?: (mention: string, token: { code: boolean }) => boolean
+  isKnownMention?: MarkdownMentionCheck
   /** Extra block syntax, the same kits the Editor takes. */
   syntax?: readonly MarkdownSyntax[]
-  /** The text is still arriving: new words fade in behind a caret. */
-  streaming?: boolean
+  /**
+   * The text is still arriving: new words fade in behind a caret. `whole`
+   * shows them as they come, with neither.
+   */
+  streaming?: boolean | "whole"
 }) {
   // `useMemo`, not state: Markdown also renders in Server Components, where
   // it parses once and neither memo holds anything.
@@ -902,15 +911,15 @@ function Markdown({
     <div
       data-slot="markdown"
       data-size={size}
-      data-streaming={streaming || undefined}
-      aria-busy={streaming || undefined}
+      data-streaming={streaming ? true : undefined}
+      aria-busy={streaming ? true : undefined}
       className={cn(markdownVariants({ size }), className)}
       {...props}
     >
       <MarkdownNodes
         nodes={nodes}
         components={resolved}
-        isStreaming={streaming}
+        isStreaming={streaming === true}
       />
     </div>
   )
@@ -927,6 +936,7 @@ export {
 export type {
   MarkdownCodeProps,
   MarkdownComponents,
+  MarkdownMentionCheck,
   MarkdownMentionProps,
   MarkdownSize,
 }

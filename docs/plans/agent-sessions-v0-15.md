@@ -399,7 +399,6 @@ v0.14 also ships `agent-chat`, `use-agent-chat` and `agent-runtime`, which the o
 ## What is left
 
 - **Relay on the kit.** Its prototype still has to move to these props, in Relay's repository.
-- **D5 in native components.** `check` type-checks the shared files with `noUncheckedIndexedAccess` (`apps/web/tsconfig.copied.json`). About 230 errors remain in about 48 native component files, which matter to an app that sets the flag and copies native source or installs the native package, since that ships TSX.
 - **Native exceptions.** Day labels scroll with the messages instead of sticking, and a rewind asks on the composer's "Editing message" line. Each has a dated entry in `apps/web/registry/native/parity-exceptions.json`.
 
 ## Decisions

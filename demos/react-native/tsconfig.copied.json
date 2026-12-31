@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  // The source people copy or install (the npm package ships this TypeScript),
+  // under the strictest rules an app may set.
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    // A dependency that ships its own source is read as its built types.
+    "customConditions": []
+  },
+  "include": [
+    "src/**/*.d.ts",
+    "../../apps/web/registry/native/**/*.ts",
+    "../../apps/web/registry/native/**/*.tsx",
+    "../../apps/web/registry/fabricator/native-theme.ts"
+  ]
+}

@@ -1,4 +1,3 @@
-import * as React from "react"
 import { DownloadIcon } from "@fabricator-ui/icons-react-native"
 import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"

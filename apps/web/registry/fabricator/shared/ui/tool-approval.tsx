@@ -98,6 +98,8 @@ type ToolApprovalProps = Omit<React.ComponentProps<"div">, "title"> & {
   onDeny?: (reason?: string) => void
   /** Shows "Allow all" on a queue. */
   onApproveAll?: () => void
+  /** That button's words, when it covers only some: "Allow 2 safe". */
+  approveAllLabel?: React.ReactNode
   /** Shows "Ask again" once expired or failed. */
   onRetry?: () => void
   /** Shows Undo on an always-allowed line. */
@@ -124,6 +126,7 @@ function ToolApproval({
   onAlwaysAllow,
   onDeny,
   onApproveAll,
+  approveAllLabel,
   onRetry,
   onUndo,
   className,
@@ -397,7 +400,7 @@ function ToolApproval({
                 )}
                 onClick={onApproveAll}
               >
-                Allow all {total}
+                {approveAllLabel ?? `Allow all ${total}`}
               </button>
             ) : null}
             {onDeny ? (

@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { Button } from "@/registry/native/ui/button"
 
 export const FINANCE_CARD_LINK_ACTION = "-me-(--density-16)"

@@ -90,9 +90,9 @@ function readHue(role: PaletteRole): PaletteHue {
 function premultiply(pixels: ArrayLike<number>) {
   const result = new Uint8Array(pixels.length)
   for (let index = 0; index < pixels.length; index += 4) {
-    const alpha = pixels[index + 3]
+    const alpha = pixels[index + 3]!
     for (let channel = 0; channel < 3; channel++)
-      result[index + channel] = (pixels[index + channel] * alpha) / 255
+      result[index + channel] = (pixels[index + channel]! * alpha) / 255
     result[index + 3] = alpha
   }
   return result

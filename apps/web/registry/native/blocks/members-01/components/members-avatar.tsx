@@ -2,7 +2,6 @@
 // join. The website tints the initials with an OKLCH colour from the
 // person's id; React Native draws sRGB, so the same colour goes through the
 // theme's converter.
-import * as React from "react"
 import { MailIcon } from "@fabricator-ui/icons-react-native"
 import { useCSSVariable } from "uniwind"
 

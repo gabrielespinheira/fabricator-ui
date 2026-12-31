@@ -1125,12 +1125,16 @@ function ParticleChart<TDatum extends ChartDatum>({
     }
     if (!onActiveChange) return
     const part = next === null ? null : parts[next]
+    const datum = part ? data[part.row] : undefined
     onActiveChange(
-      part ? { index: part.row, datum: data[part.row], key: part.id } : null
+      part && datum !== undefined
+        ? { index: part.row, datum, key: part.id }
+        : null
     )
   }
 
   const isEmpty = parts.length === 0
+  const activePart = activeIndex === null ? undefined : parts[activeIndex]
   const band =
     layout && layout.bars.length > 0
       ? layout.size.width / layout.bars.length
@@ -1202,8 +1206,8 @@ function ParticleChart<TDatum extends ChartDatum>({
                     activeIndex !== null && activeIndex !== index ? DIMMED : 1,
                 }}
               >
-                <MemoMovingPath path={paths[base]} fill={fill} />
-                <MemoMovingPath path={paths[base + 1]} fill={fill} />
+                <MemoMovingPath path={paths[base]!} fill={fill} />
+                <MemoMovingPath path={paths[base + 1]!} fill={fill} />
               </Svg>
             )
           })}
@@ -1222,7 +1226,7 @@ function ParticleChart<TDatum extends ChartDatum>({
                   <MemoMovingPath
                     key={`${group}-${step}`}
                     path={
-                      paths[barCount * BAR_PATHS + group * FADE_STEPS + step]
+                      paths[barCount * BAR_PATHS + group * FADE_STEPS + step]!
                     }
                     fill={getChartColor(paint, colors)}
                     opacity={(step + 1) / FADE_STEPS}
@@ -1286,13 +1290,13 @@ function ParticleChart<TDatum extends ChartDatum>({
             onActiveChange={inspect}
             getIndexAt={(point) => getParticleBarAt(layout, point)}
             valueText={
-              activeIndex === null
-                ? undefined
-                : `${parts[activeIndex].label}: ${getParticleReadout(
-                    parts[activeIndex],
-                    parts[activeIndex].value,
+              activePart
+                ? `${activePart.label}: ${getParticleReadout(
+                    activePart,
+                    activePart.value,
                     formatValue
                   )}`
+                : undefined
             }
           />
         )}

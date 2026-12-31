@@ -129,6 +129,15 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-muted-foreground tabular-nums;
 }
 
+/* The count alone, drawn as the page it stands for. */
+.cn-tab-strip-count-outline {
+  @apply corner-curve min-h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) border-[1.5px] border-foreground px-(--density-2);
+}
+
+.cn-tab-strip-count-outline-text {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold text-foreground tabular-nums;
+}
+
 /* The switcher: two columns of cards in a sheet, the sheet's inset around them.
      The cards' width comes from these tokens (TabSwitcher). */
 .cn-tab-strip-switcher-scroll {

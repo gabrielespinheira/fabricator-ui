@@ -414,6 +414,7 @@ function Drawn() {
       onValueChange={(id, value) =>
         setValues((current) => ({ ...current, [id]: value }))
       }
+      onOptionCreate={(_, label) => label}
       renderValue={(property, value) =>
         property.id === "project" ? <b>⚓ {String(value)}</b> : undefined
       }

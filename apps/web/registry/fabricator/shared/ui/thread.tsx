@@ -29,6 +29,10 @@ import {
 } from "@/registry/bases/__base__/lib/chat-component-model"
 import { splitChatInputParts } from "@/registry/bases/__base__/lib/chat-input-mentions-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import {
+  type LiveText,
+  LiveTextContext,
+} from "@/registry/bases/__base__/lib/live-text"
 import { getScrollBehavior } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   canEditMessage,
@@ -45,6 +49,7 @@ import {
   type ThreadController,
   type ThreadInput,
   type ThreadMessage,
+  type ThreadReplyChanges,
   type ThreadStatus,
 } from "@/registry/bases/__base__/lib/thread-model"
 import { AgentMark } from "@/registry/bases/__base__/ui/agent-mark"
@@ -92,6 +97,7 @@ import { FileDiffStats } from "@/registry/bases/__base__/ui/file-diff"
 import {
   Markdown,
   type MarkdownComponents,
+  type MarkdownMentionCheck,
 } from "@/registry/bases/__base__/ui/markdown"
 import {
   Message,
@@ -111,7 +117,10 @@ import {
   MessageBranch,
   MessageStopped,
 } from "@/registry/bases/__base__/ui/message-actions"
-import { MessageResponse } from "@/registry/bases/__base__/ui/message-response"
+import {
+  MessageResponse,
+  MessageResponseMentionChip,
+} from "@/registry/bases/__base__/ui/message-response"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -252,7 +261,13 @@ type ThreadRowContextValue = Pick<
 > &
   Pick<
     ThreadProps,
-    "onReview" | "renderActions" | "tools" | "notices" | "markdownComponents"
+    | "onReview"
+    | "renderActions"
+    | "tools"
+    | "notices"
+    | "markdownComponents"
+    | "mentions"
+    | "isKnownMention"
   > & {
     actions: Pick<
       ThreadController,
@@ -369,6 +384,23 @@ type ThreadProps = React.ComponentProps<"div"> & {
    */
   markdownComponents?: MarkdownComponents
   /**
+   * Sigils that name something in a reply, such as `@` and `/`. Each becomes
+   * Message's chip, or `markdownComponents.mention`.
+   */
+  mentions?: readonly string[]
+  /**
+   * Whether a mention names something real; unknown ones stay text. Inline
+   * code is offered too. Keep it stable (`useCallback`), or every reply draws
+   * again.
+   */
+  isKnownMention?: MarkdownMentionCheck
+  /**
+   * How a reply shows while it's written: `words` (default) reveals it at a
+   * steady pace, `whole` shows each piece as it arrives, and nothing shimmers
+   * while work runs.
+   */
+  liveText?: LiveText
+  /**
    * The conversation's id, when one Thread shows several: each one opens
    * again where it was left.
    */
@@ -442,7 +474,10 @@ function Thread({
   renderActions,
   tools,
   notices,
-  markdownComponents,
+  markdownComponents: givenComponents,
+  mentions,
+  isKnownMention,
+  liveText = "words",
   scrollKey,
   scrollPosition = "last-anchor",
   className,
@@ -451,6 +486,18 @@ function Thread({
   ref,
   ...props
 }: ThreadProps) {
+  // A mention draws as Message's chip unless the app has its own.
+  const hasMentions = mentions !== undefined || isKnownMention !== undefined
+  const markdownComponents = React.useMemo(
+    () =>
+      hasMentions
+        ? { mention: MessageResponseMentionChip, ...givenComponents }
+        : givenComponents,
+    [hasMentions, givenComponents]
+  )
+  // By value, so a literal array doesn't draw every reply again.
+  const sigilKey = mentions?.join(" ")
+  const mentionSigils = React.useMemo(() => sigilKey?.split(" "), [sigilKey])
   const composerRef = React.useRef<ChatInputApi | null>(null)
   const references = React.useRef(
     new Map<string, Omit<ChatReference, "kind" | "id">>()
@@ -652,6 +699,8 @@ function Thread({
       tools,
       notices,
       markdownComponents,
+      mentions: mentionSigils,
+      isKnownMention,
       actions: {
         edit,
         retry,
@@ -676,6 +725,8 @@ function Thread({
       tools,
       notices,
       markdownComponents,
+      mentionSigils,
+      isKnownMention,
       edit,
       retry,
       canEdit,
@@ -727,17 +778,19 @@ function Thread({
   return (
     <ThreadContext value={value}>
       <ThreadRowContext value={rowValue}>
-        {components ? (
-          <ChatComponents
-            components={components}
-            artifacts={artifacts}
-            {...host}
-          >
-            {thread}
-          </ChatComponents>
-        ) : (
-          thread
-        )}
+        <LiveTextContext value={liveText}>
+          {components ? (
+            <ChatComponents
+              components={components}
+              artifacts={artifacts}
+              {...host}
+            >
+              {thread}
+            </ChatComponents>
+          ) : (
+            thread
+          )}
+        </LiveTextContext>
       </ThreadRowContext>
     </ThreadContext>
   )
@@ -1603,14 +1656,21 @@ function getRequests(
   })
 }
 
-/** Counts the lines a settled reply changed; nothing while it writes them. */
+/**
+ * What a settled reply changed: the app's own count when it gives one, or the
+ * diffs of the steps here. Nothing while it writes them.
+ */
 function useReplyChanges(message: ThreadMessage) {
   const run = message.role === "assistant" ? message.run : undefined
-  return React.useMemo(() => {
+  const given = message.role === "assistant" ? message.changes : undefined
+  return React.useMemo((): ThreadReplyChanges | undefined => {
     if (!run || isChainRunLive(run.status)) return undefined
-    const changes = getChainChanges(run.steps)
-    return changes.files.length > 0 ? changes : undefined
-  }, [run])
+    if (given) return given.files > 0 ? given : undefined
+    const { files, added, removed } = getChainChanges(run.steps)
+    return files.length > 0
+      ? { files: files.length, added, removed }
+      : undefined
+  }, [run, given])
 }
 
 function ThreadAssistantMessage({
@@ -1635,6 +1695,8 @@ function ThreadAssistantMessage({
     renderActions,
     tools,
     markdownComponents,
+    mentions,
+    isKnownMention,
   } = useThreadRow()
   const run = message.role === "assistant" ? message.run : undefined
   const sources = React.useMemo(() => (run ? getReplySources(run) : []), [run])
@@ -1689,6 +1751,8 @@ function ThreadAssistantMessage({
         resolveAgent={chain?.resolveAgent}
         tools={tools}
         markdownComponents={markdownComponents}
+        mentions={mentions}
+        isKnownMention={isKnownMention}
         expectWork={chain?.expectWork}
         showPinned
         hidePlan={hidePlan && (isLast || wasLast)}
@@ -1712,6 +1776,8 @@ function ThreadAssistantMessage({
         <MessageResponse
           streaming={live && turn.answering}
           components={responseComponents}
+          mentions={mentions}
+          isKnownMention={isKnownMention}
           className="cn-thread-answer"
         >
           {turn.answer}
@@ -1789,7 +1855,7 @@ function ThreadAssistantMessage({
                 ) : null}
                 {changes ? (
                   <ThreadChanges
-                    count={changes.files.length}
+                    count={changes.files}
                     added={changes.added}
                     removed={changes.removed}
                     onReview={onReview ? () => onReview(message) : undefined}
@@ -2365,6 +2431,7 @@ function ThreadRequest({
     if (placement === "inline") focusComposer(composerRef.current)
   }
   const approvals = requests.filter((step) => step.approval === "requested")
+  const together = approvals.filter(canAllowTogether)
   const { plan, risk } = request.request ?? {}
   const hasDetails =
     Boolean(getStepCommand(request)) ||
@@ -2401,16 +2468,24 @@ function ThreadRequest({
           onAlwaysAllow={(scope) =>
             answer({ type: "approval", approved: true, always: true, scope })
           }
+          approveAllLabel={
+            together.length < approvals.length
+              ? `Allow ${together.length} safe`
+              : undefined
+          }
           onApproveAll={
-            approvals.length > 1
+            together.length > 1
               ? () => {
-                  for (const step of approvals.slice(1)) {
+                  for (const step of together) {
                     respond(reply.id, step.id, {
                       type: "approval",
                       approved: true,
                     })
                   }
-                  answer({ type: "approval", approved: true })
+                  onAnswer?.()
+                  if (placement === "inline") {
+                    focusComposer(composerRef.current)
+                  }
                 }
               : undefined
           }
@@ -2469,6 +2544,11 @@ function ThreadRequest({
 }
 
 /** Where "always" applies when the agent doesn't say. */
+/** A call that may be allowed with others: any but a risky one, or as the app says. */
+function canAllowTogether(step: ChainToolStep) {
+  return step.request?.allowsTogether ?? step.request?.risk !== "high"
+}
+
 const DEFAULT_SCOPES = [{ id: "thread", label: "In this chat" }]
 
 /**

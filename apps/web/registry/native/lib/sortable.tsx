@@ -185,9 +185,11 @@ function useSortableItem({
             )
           )
         })
-        .onFinalize(() => {
+        .onFinalize((_event, isDropped) => {
           const from = sourceIndex.get()
-          const to = targetIndex.get()
+          // Taken away mid-drag, by a call or the system's own gesture, the
+          // row goes back to where it was.
+          const to = isDropped ? targetIndex.get() : from
           if (activeId.get() === id) {
             translation.set(withTiming(0, { duration, easing }))
             sourceIndex.set(-1)

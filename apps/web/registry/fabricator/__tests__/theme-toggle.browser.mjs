@@ -44,10 +44,51 @@ try {
       }
     })
 
-    const reveal = async (label, expectedDuration, screenshot) => {
+    // The example with every shape: its toggle, and what picks the reveal.
+    await page.evaluate(() => {
+      const shapes = document.querySelector(
+        '[role="group"][aria-label="Transition"]'
+      )
+      let demo = shapes
+      while (!demo.querySelector('[data-slot="theme-toggle"]'))
+        demo = demo.parentElement
+      demo.id = "theme-demo"
+      demo.querySelector('[data-slot="theme-toggle"]').id = "theme-demo-toggle"
+    })
+    const DEMO = "#theme-demo-toggle"
+    const labelled = (label) => `button[aria-label="${label}"]`
+    const pick = async (shape, blur = false) => {
+      await page.evaluate(
+        ({ shape, blur }) => {
+          const demo = document.querySelector("#theme-demo")
+          const item = [...demo.querySelectorAll("[aria-pressed]")].find(
+            ({ textContent }) => textContent.toLowerCase() === shape
+          )
+          if (item.ariaPressed !== "true") item.click()
+          const soft = demo.querySelector('[role="switch"]')
+          if ((soft.ariaChecked === "true") !== blur) soft.click()
+        },
+        { shape, blur }
+      )
+      await page.waitForFunction(
+        ({ shape, blur }) => {
+          const demo = document.querySelector("#theme-demo")
+          return (
+            demo
+              .querySelector('[aria-pressed="true"]')
+              ?.textContent.toLowerCase() === shape &&
+            demo.querySelector('[role="switch"]').ariaChecked === String(blur)
+          )
+        },
+        {},
+        { shape, blur }
+      )
+    }
+
+    const reveal = async (selector, expectedDuration, screenshot) => {
       const data = await page.evaluate(
-        async ({ label }) => {
-          const button = document.querySelector(`button[aria-label="${label}"]`)
+        async ({ selector }) => {
+          const button = document.querySelector(selector)
           button.scrollIntoView({ block: "center" })
           const rectangle = button.getBoundingClientRect()
           const before = button.dataset.theme
@@ -105,30 +146,13 @@ try {
             ).length,
           }
         },
-        { label }
+        { selector }
       )
       assert.notEqual(data.before, data.after)
       assert.equal(data.duration, expectedDuration)
       assert.equal(data.iconLayers, 2)
       assert.equal(data.easing, "cubic-bezier(0.4, 0, 0.2, 1)")
-      if (data.frames[0].filter === "blur(8px)") {
-        assert.equal(
-          data.mask,
-          "none",
-          "circle-blur uses a clipped page snapshot"
-        )
-        assert.equal(
-          data.opacity,
-          "1",
-          "circle-blur does not crossfade the snapshot"
-        )
-        assert.equal(
-          data.filter,
-          "blur(4px)",
-          "beUI has 4px blur at 35% elapsed time"
-        )
-        assert.equal(data.frames.at(-1).filter, "blur(0px)")
-      } else assert.equal(data.filter, "none", "Other reveals keep text sharp")
+      assert.equal(data.filter, "none", "the new theme's text stays sharp")
       if (data.mask !== "none") {
         assert.ok(Number(data.progress) > 0 && Number(data.progress) < 1)
         assert.ok(!data.mask.includes("NaN"))
@@ -182,37 +206,46 @@ try {
       )
       assert.equal(
         await page.$eval(
-          `button[aria-label="${label}"] [data-slot="theme-toggle-icon"]`,
+          `${selector} [data-slot="theme-toggle-icon"]`,
           (icon) => icon.style.viewTransitionName
         ),
         ""
       )
+      return data
     }
 
-    for (const variant of [
-      "rectangle",
-      "circle",
-      "circle blur",
-      "blinds",
-      "square",
-      "diamond",
-      "hexagon",
-      "triangle",
+    for (const [shape, blur] of [
+      ["rectangle", false],
+      ["circle", false],
+      ["circle", true],
+      ["wipe", false],
+      ["blinds", false],
+      ["square", false],
+      ["square", true],
+      ["diamond", false],
+      ["hexagon", false],
+      ["triangle", false],
+      ["triangle", true],
     ]) {
-      await reveal(
-        `Try ${variant} reveal`,
+      await pick(shape, blur)
+      const data = await reveal(
+        DEMO,
         700,
-        `${variant.replaceAll(" ", "-")}-during`
+        `${shape}${blur ? "-blur" : ""}-during`
       )
-      await reveal(`Try ${variant} reveal`, 700)
+      assert.equal(
+        data.mask !== "none",
+        blur,
+        `${shape}: a soft edge is a mask`
+      )
+      await reveal(DEMO, 700)
     }
     // Sample the actual composited pixels through a flat theme surface.
     // A moving boundary must contain several intermediate alpha levels.
-    for (const variant of ["square"]) {
-      const fade = await page.evaluate(async (variant) => {
-        const button = document.querySelector(
-          `button[aria-label="Try ${variant} reveal"]`
-        )
+    for (const shape of ["square"]) {
+      await pick(shape, true)
+      const fade = await page.evaluate(async (selector) => {
+        const button = document.querySelector(selector)
         button.scrollIntoView({ block: "center" })
         const rectangle = button.getBoundingClientRect()
         const x = rectangle.x + rectangle.width / 2
@@ -234,9 +267,8 @@ try {
             animation.effect.getTiming().duration
           )
         }
-        const feather = Math.max(
-          16,
-          Math.min(32, Math.min(innerWidth, innerHeight) * 0.035)
+        const feather = Math.round(
+          Math.max(24, Math.min(64, Math.min(innerWidth, innerHeight) * 0.06))
         )
         const extent =
           Math.max(x, innerWidth - x, y, innerHeight - y) + feather + 1
@@ -249,7 +281,7 @@ try {
           edge: x - extent * 0.5,
           scale: devicePixelRatio,
         }
-      }, variant)
+      }, DEMO)
       const png = await page.screenshot()
       const alphas = await page.evaluate(
         async ({ fade, png }) => {
@@ -285,11 +317,11 @@ try {
       )
       assert.ok(
         alphas.filter((alpha) => alpha > 0.05 && alpha < 0.95).length >= 3,
-        `${variant}: feather pixels ${alphas}`
+        `${shape}: feather pixels ${alphas}`
       )
       assert.ok(
         alphas[0] < 0.05 && alphas.at(-1) > 0.95,
-        `${variant}: edge spans both themes ${alphas}`
+        `${shape}: edge spans both themes ${alphas}`
       )
       await page.evaluate(async () => {
         document
@@ -307,8 +339,9 @@ try {
       "bottom right",
       "center",
     ]) {
-      await reveal(`Reveal from the ${position} button`, 700)
+      await reveal(labelled(`Reveal from the ${position} button`), 700)
     }
+    await pick("circle", true)
     for (const [speed, duration] of [
       ["smooth", 900],
       ["snappy", 500],
@@ -317,51 +350,46 @@ try {
       await page.evaluate((speed) => {
         document.documentElement.dataset.motion = speed
       }, speed)
-      await reveal("Try circle blur reveal", duration)
+      await reveal(DEMO, duration)
     }
     await page.evaluate(() => {
       document.documentElement.dataset.motion = "default"
     })
     await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1.5 })
-    await reveal("Try diamond reveal", 700, "fractional-scale-during")
+    await pick("diamond")
+    await reveal(DEMO, 700, "fractional-scale-during")
     await page.setViewport({ width: 390, height: 844 })
-    await reveal("Reveal from the bottom right button", 700, "phone-during")
+    await reveal(
+      labelled("Reveal from the bottom right button"),
+      700,
+      "phone-during"
+    )
 
     // Repeated presses may skip snapshots, but the final theme must win and
     // every owned animation/name must be released before the next press.
-    const rapid = await page.evaluate(async () => {
-      const button = document.querySelector(
-        'button[aria-label="Try circle blur reveal"]'
-      )
+    await pick("circle", true)
+    const rapid = await page.evaluate(async (selector) => {
+      const button = document.querySelector(selector)
       const before = button.dataset.theme
       for (let index = 0; index < 5; index++) button.click()
       await window.latestThemeTransition.finished
       return { before, after: button.dataset.theme }
-    })
+    }, DEMO)
     assert.notEqual(rapid.before, rapid.after)
-    const keyboardTheme = await page.$eval(
-      'button[aria-label="Try circle blur reveal"]',
-      (button) => {
-        button.focus()
-        return button.dataset.theme
-      }
-    )
+    const keyboardTheme = await page.$eval(DEMO, (button) => {
+      button.focus()
+      return button.dataset.theme
+    })
     await page.keyboard.press("Space")
     await page.evaluate(async () => {
       await window.latestThemeTransition.finished
     })
     assert.notEqual(
-      await page.$eval(
-        'button[aria-label="Try circle blur reveal"]',
-        (button) => button.dataset.theme
-      ),
+      await page.$eval(DEMO, (button) => button.dataset.theme),
       keyboardTheme
     )
     assert.equal(
-      await page.$eval(
-        'button[aria-label="Try circle blur reveal"]',
-        (button) => button === document.activeElement
-      ),
+      await page.$eval(DEMO, (button) => button === document.activeElement),
       true
     )
 
@@ -372,7 +400,10 @@ try {
           ? false
           : window.originalCSSSupports(...arguments_)
     })
-    await reveal("Try triangle reveal", 700)
+    await pick("triangle", true)
+    const crisp = await reveal(DEMO, 700)
+    assert.equal(crisp.mask, "none", "without masks the edge stays crisp")
+    await pick("circle", true)
     await page.evaluate(() => {
       CSS.supports = window.originalCSSSupports
     })
@@ -384,23 +415,24 @@ try {
           value: mode === "reduced" ? "reduce" : "no-preference",
         },
       ])
-      const fallback = await page.evaluate((mode) => {
-        document.documentElement.dataset.motion =
-          mode === "off" ? "off" : "default"
-        if (mode === "unsupported") document.startViewTransition = undefined
-        const button = document.querySelector(
-          'button[aria-label="Try circle blur reveal"]'
-        )
-        const before = button.dataset.theme
-        const count = window.themeTransitionCount
-        button.click()
-        return {
-          before,
-          after: button.dataset.theme,
-          count,
-          nextCount: window.themeTransitionCount,
-        }
-      }, mode)
+      const fallback = await page.evaluate(
+        ({ mode, selector }) => {
+          document.documentElement.dataset.motion =
+            mode === "off" ? "off" : "default"
+          if (mode === "unsupported") document.startViewTransition = undefined
+          const button = document.querySelector(selector)
+          const before = button.dataset.theme
+          const count = window.themeTransitionCount
+          button.click()
+          return {
+            before,
+            after: button.dataset.theme,
+            count,
+            nextCount: window.themeTransitionCount,
+          }
+        },
+        { mode, selector: DEMO }
+      )
       assert.notEqual(fallback.before, fallback.after)
       assert.equal(fallback.count, fallback.nextCount)
     }

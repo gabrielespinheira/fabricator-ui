@@ -25,7 +25,11 @@ import {
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 
-type EventDragSourceProps<TData = unknown> = useRender.ComponentProps<"div"> & {
+/** A div's props, whose handlers can also stop ours: `event.preventBaseUIHandler()`. */
+type SourceElementProps = ReturnType<typeof mergeProps<"div">> &
+  Pick<useRender.ComponentProps<"div">, "render">
+
+type EventDragSourceProps<TData = unknown> = SourceElementProps & {
   /** What it becomes: its title, how long it takes, and more of the event. */
   item: EventDragItem<TData>
   /** Where a press or Enter puts it; the first calendar on the page when unset. */

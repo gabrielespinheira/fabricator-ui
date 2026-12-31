@@ -55,8 +55,8 @@ Give each bump its own change.
 
 ## Toolchain traps
 
-- `bun run check` skips React Native UI. `bun run demo check` covers it.
-- Source that people copy must compile in stricter apps: no enums, parameter properties, unused imports or unchecked index access. `apps/web/tsconfig.copied.json` and `strict-consumer.test.ts` check it.
+- `bun run check` skips React Native UI. `bun run demo check` covers it, and CI runs its type check.
+- Source that people copy must compile in stricter apps: no enums, parameter properties, unused imports or unchecked index access. `apps/web/tsconfig.copied.json` and `strict-consumer.test.ts` check it on the web, `demos/react-native/tsconfig.copied.json` in React Native. The native npm package ships TypeScript, so an error there fails the type check of every app that installs it.
 - In a `package.json` script, `bun lint`, `fmt`, `check` and `compile` run the script of that name if there is one, which can loop until the machine runs out of processes. Pass `--no-script`.
 - The pre-commit hook stages the whole of a partly staged file. `git config --unset core.hooksPath` turns hooks off until the next `bun install`.
 - Keep the web tests at four workers. With more, they time out during builds.

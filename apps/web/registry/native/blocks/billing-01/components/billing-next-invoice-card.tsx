@@ -1,4 +1,3 @@
-import * as React from "react"
 import { ReceiptTextIcon } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { View } from "react-native"

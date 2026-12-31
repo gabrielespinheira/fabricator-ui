@@ -218,10 +218,10 @@ try {
           '[data-slot="audio-player-equalizer-bar"]',
         ].map(
           (selector) =>
-            getComputedStyle(document.querySelector(selector)).animationName
+            getComputedStyle(document.querySelector(selector)).animationDuration
         )
       ),
-      ["none", "none"],
+      ["0s", "0s"],
       `${base}: reduced motion`
     )
   }

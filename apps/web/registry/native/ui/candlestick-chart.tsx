@@ -178,7 +178,10 @@ function CandlestickChart<TDatum extends ChartDatum>({
 
   const inspect = (next: number | null) => {
     setActive(next)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
 
   const { plot, valueTicks } = model.layout
@@ -204,7 +207,7 @@ function CandlestickChart<TDatum extends ChartDatum>({
     activeIndex === null
       ? null
       : {
-          x: drawnCandle?.x ?? model.centers[activeIndex],
+          x: drawnCandle?.x ?? model.centers[activeIndex] ?? 0,
           y: drawnCandle ? drawnCandle.high : price.y + price.height / 2,
         }
 
@@ -254,10 +257,13 @@ function CandlestickChart<TDatum extends ChartDatum>({
               <ChartAxis
                 side="bottom"
                 offset={plot.y + plot.height + CHART_LABEL_GAP}
-                ticks={model.labelIndices.map((position) => ({
-                  position: model.centers[position],
-                  label: model.labels[position],
-                }))}
+                ticks={model.labelIndices.flatMap((index) => {
+                  const position = model.centers[index]
+                  const label = model.labels[index]
+                  return position === undefined || label === undefined
+                    ? []
+                    : [{ position, label }]
+                })}
               />
               <G clipPath={`url(#${id}-plot)`}>
                 {drawnCandles.map((candle) => {
@@ -346,7 +352,7 @@ function CandlestickChart<TDatum extends ChartDatum>({
         )}
         {activeIndex !== null && (
           <ChartCrosshair
-            x={drawnCandle?.x ?? model.centers[activeIndex]}
+            x={drawnCandle?.x ?? model.centers[activeIndex] ?? 0}
             top={plot.y}
             bottom={plot.y + plot.height}
           />

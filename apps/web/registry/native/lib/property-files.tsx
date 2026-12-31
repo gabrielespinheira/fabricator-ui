@@ -24,6 +24,7 @@ import {
   getFileKind,
   getFileLimits,
   getFileLink,
+  getFileSources,
   isImageFile,
   type PropertyFile,
   type PropertyFileKind,
@@ -250,14 +251,17 @@ function PropertyFilesEditor({
   }, [value])
   const files = readPropertyFiles(value)
   const index = files.findIndex(({ id }) => id === openId)
-  const opened = index < 0 ? null : files[index]
+  const opened = files[index] ?? null
   const { maxFiles } = getFileLimits(property)
   const isFull = maxFiles !== undefined && files.length >= maxFiles
   const cover = files.find(isImageFile)
+  const { canLink, canAdd } = getFileSources(property, !!onFilesAdd)
   const noun =
     readTextSetting(property, "accept") === "images"
       ? labels.images
       : labels.files
+  // With nothing to choose between, the button goes straight to the picker.
+  const startAdding = () => (canLink ? setIsAdding(true) : void upload())
 
   function save(next: readonly PropertyFile[]) {
     latest.current = next
@@ -307,27 +311,27 @@ function PropertyFilesEditor({
               <Spinner />
             </View>
           )}
-          {!isFull && !isUploading && (
+          {canAdd && !isFull && !isUploading && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={labels.addFilesTo(noun, property.name)}
               className="cn-properties-file cn-properties-file-add items-center justify-center"
-              onPress={() => setIsAdding(true)}
+              onPress={startAdding}
             >
               <PlusIcon size={16} color={muted} />
             </Pressable>
           )}
         </View>
-      ) : (
+      ) : canAdd ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${property.name}: ${labels.addFiles(noun)}`}
           className="cn-properties-trigger justify-center"
-          onPress={() => setIsAdding(true)}
+          onPress={startAdding}
         >
           <Text className="cn-properties-empty">{labels.addFiles(noun)}</Text>
         </Pressable>
-      )}
+      ) : null}
       {error && (
         <View className="cn-properties-upload-error flex-row items-center">
           <CircleAlertIcon size={14} />

@@ -109,7 +109,7 @@ function SegmentedMeter({
         {segments.map((segment, index) => (
           <SegmentedMeterSegmentView
             key={segment.label}
-            share={shares[index]}
+            share={shares[index] ?? 0}
             color={getSeriesColor(colors, index)}
           />
         ))}

@@ -101,6 +101,8 @@ function getTextLeft({ contentDOM }: EditorView) {
 }
 
 const density = (step: number) => zoomed(`var(--density-${step})`)
+/** The feedback role's time, none under Reduce Motion. */
+const FEEDBACK = "calc(var(--motion-feedback, 150ms) * var(--motion-scale, 1))"
 
 /** Gives properties back to the classes on an element. */
 const fromClasses = (...properties: string[]) =>
@@ -253,12 +255,12 @@ const codeEditorTheme: Extension = EditorView.theme({
     height: "1lh",
     cursor: "pointer",
     opacity: "0",
-    transition: "opacity var(--motion-feedback, 150ms)",
+    transition: `opacity ${FEEDBACK}`,
   },
   ".cm-code-fold svg": {
     width: zoomed("12px"),
     height: zoomed("12px"),
-    transition: "rotate var(--motion-feedback, 150ms)",
+    transition: `rotate ${FEEDBACK}`,
   },
   ".cm-code-fold[data-folded] svg": { rotate: "-90deg" },
   ".cm-gutters:hover .cm-code-fold, .cm-code-fold[data-folded]": {
@@ -381,7 +383,7 @@ const codeEditorTheme: Extension = EditorView.theme({
     color: "var(--syntax-comment)",
     cursor: "pointer",
     opacity: "0",
-    transition: "opacity var(--motion-feedback, 150ms)",
+    transition: `opacity ${FEEDBACK}`,
   },
   ".cm-code-revert svg": { width: zoomed("12px"), height: zoomed("12px") },
   ".cm-gutters:hover .cm-code-revert": { opacity: "1" },

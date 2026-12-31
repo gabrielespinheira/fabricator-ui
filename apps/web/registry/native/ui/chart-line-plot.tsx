@@ -227,7 +227,10 @@ function ChartLinePlot<TDatum extends ChartDatum>({
 
   const inspect = (next: number | null) => {
     setActive(next)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
 
   const { plot, valueTicks } = model.layout
@@ -256,7 +259,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
     activeIndex === null
       ? null
       : {
-          x: model.positions[activeIndex],
+          x: model.positions[activeIndex] ?? 0,
           y: activeTops.length
             ? Math.min(...activeTops.map((entry) => entry.top))
             : plot.y + plot.height / 2,
@@ -297,10 +300,13 @@ function ChartLinePlot<TDatum extends ChartDatum>({
               <ChartAxis
                 side="bottom"
                 offset={plot.y + plot.height + CHART_LABEL_GAP}
-                ticks={model.labelIndices.map((position) => ({
-                  position: model.positions[position],
-                  label: model.labels[position],
-                }))}
+                ticks={model.labelIndices.flatMap((index) => {
+                  const position = model.positions[index]
+                  const label = model.labels[index]
+                  return position === undefined || label === undefined
+                    ? []
+                    : [{ position, label }]
+                })}
               />
             </Svg>
             <Animated.View
@@ -360,7 +366,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
         )}
         {activeIndex !== null && (
           <ChartCrosshair
-            x={model.positions[activeIndex]}
+            x={model.positions[activeIndex] ?? 0}
             top={plot.y}
             bottom={plot.y + plot.height}
           />
@@ -368,7 +374,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
         {activeTops.map(({ item, top }) => (
           <ChartDot
             key={item.key}
-            point={{ x: model.positions[activeIndex ?? 0], y: top }}
+            point={{ x: model.positions[activeIndex ?? 0] ?? 0, y: top }}
             color={getChartColor(item.paint, colors)}
           />
         ))}

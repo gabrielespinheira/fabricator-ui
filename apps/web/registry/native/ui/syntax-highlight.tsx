@@ -129,7 +129,7 @@ function SyntaxHighlight({
   const value = React.useMemo(
     () => ({
       code,
-      language: requested,
+      language: requested ?? null,
       filename,
       lines,
       variant: resolvedVariant,

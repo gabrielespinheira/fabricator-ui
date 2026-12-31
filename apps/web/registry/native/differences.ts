@@ -241,7 +241,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "app-shell": {
     tier: "touch",
-    note: "On tablets the sidebar's toggle stays in the header while the sidebar can collapse, the toggles have no tooltip, and the status bar is its row plus half the home indicator's space, with its ends the same distance inside the cards' edges. On phones panels open as sheets with centred tabs and a grab handle in place of a close button, and a panel's toggle draws a bottom panel. The bottom bar floats above the home indicator. The page scrolls under the header, which sits on a fade behind the status bar, instead of showing a hairline. The breadcrumb shows the way up, and the page's name only once its heading has scrolled away. `window`, `shortcut` and `shortcutScope` are accepted and do nothing, since React Native has no window controls or global key events. Panels don't drag to resize, and the layout is only saved if you pass `storage`.",
+    note: "On tablets the sidebar's toggle stays in the header while the sidebar can collapse, the toggles have no tooltip, and the status bar is its row plus half the home indicator's space, with its ends the same distance inside the cards' edges. On phones panels open as sheets with centred tabs and a grab handle in place of a close button, and a panel's toggle draws a bottom panel. The bottom bar floats above the home indicator. The page scrolls under the header, which sits on a fade behind the status bar, instead of showing a hairline. The breadcrumb shows the way up, and the page's name only once its heading has scrolled away. `window`, `shortcut` and `shortcutScope` are accepted and do nothing, since React Native has no window controls or global key events. Panels don't drag to resize, and the layout is only saved if you pass `storage`. A swipe by the screen's edge opens a phone's sidebar; with `swipeOpen=\"page\"`, a swipe from anywhere on the page does. A bar of your own that floats over the page keeps clear of the bottom bar with `useAppShellBottomClearance()`.",
   },
   "aspect-ratio": SAME,
   attachment: SAME,
@@ -430,7 +430,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   sidebar: {
     tier: "touch",
-    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. An action that opens a menu goes in `SidebarMenuActions`, even alone: a `DropdownMenu` draws a view of its own here, and the action would sit under its row. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing. A `SubSidebar` in the sidebar keeps the page's state and props, but not a context the page itself provides: put that provider above the App Shell.",
+    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. With `swipeOpen=\"page\"`, that swipe may start anywhere on the page: what scrolls sideways under the finger keeps it. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. An action that opens a menu goes in `SidebarMenuActions`, even alone: a `DropdownMenu` draws a view of its own here, and the action would sit under its row. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing. A `SubSidebar` in the sidebar keeps the page's state and props, but not a context the page itself provides: put that provider above the App Shell.",
   },
   skeleton: {
     tier: "same",
@@ -455,7 +455,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "tab-strip": {
     tier: "touch",
-    note: "On a phone the strip shows the active tab on a pill with a count of the tabs; a press opens a sheet of every tab as a card, with the new tab button, so `TabStripNew` and `TabStripOverflow` draw nothing there. From a tablet up the strip scrolls sideways. Tabs reorder from their menu instead of by dragging.",
+    note: 'On a phone the strip shows the active tab on a pill with a count of the tabs; a press opens a sheet of every tab as a card, with the new tab button, so `TabStripNew` and `TabStripOverflow` draw nothing there. With `compactAs="count"` the strip is only a button with the count, for a header that names the tab already. From a tablet up the strip scrolls sideways. Tabs reorder from their menu instead of by dragging.',
   },
   table: {
     tier: "same",
@@ -463,7 +463,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   tabs: {
     tier: "same",
-    note: "Native lists do not automatically scroll the selected tab into view. Keep the labels short enough to fit.",
+    note: "Native lists do not automatically scroll the selected tab into view. Keep the labels short enough to fit, or put the list in a sideways scroller with `scrolls`: a swipe then scrolls it, and sliding across the tabs starts with a hold.",
   },
   textarea: SAME,
   toast: {
@@ -474,7 +474,7 @@ export const NATIVE_DIFFERENCES: Record<
   "toggle-group": SAME,
   toolbar: {
     tier: "touch",
-    note: "Items are pressed rather than reached with the arrow keys: the website's one Tab stop with arrow keys between items has no touch equivalent, so VoiceOver and TalkBack move through each item in turn and read the toolbar's name. A toggle group lights its highlight under the finger and follows a drag along it. `ToolbarLink` opens its `href` with the system's handler. `ToolbarInput` takes `onChangeText`, as `TextInput` does. A row wider than the screen scrolls sideways with its edges faded, as on the website; a vertical toolbar doesn't scroll.",
+    note: "Items are pressed rather than reached with the arrow keys: the website's one Tab stop with arrow keys between items has no touch equivalent, so VoiceOver and TalkBack move through each item in turn and read the toolbar's name. A toggle group lights its highlight under the finger and follows a drag along it; in a row that scrolls, that drag starts with a hold. `ToolbarLink` opens its `href` with the system's handler. `ToolbarInput` takes `onChangeText`, as `TextInput` does. A row wider than the screen scrolls sideways with its edges faded, as on the website; a vertical toolbar doesn't scroll.",
   },
   tooltip: {
     tier: "touch",

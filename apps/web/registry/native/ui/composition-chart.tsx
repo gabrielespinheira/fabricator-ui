@@ -1,4 +1,3 @@
-import * as React from "react"
 import { cn } from "cn"
 import { Pressable, View } from "react-native"
 

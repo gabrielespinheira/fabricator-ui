@@ -428,7 +428,7 @@ type GlyphProps = {
 
 // An SVG as tall as `height`, as wide as its view box allows.
 function getGlyphSize(viewBox: string, height: number) {
-  const [, , boxWidth, boxHeight] = viewBox.split(" ").map(Number)
+  const [, , boxWidth = 1, boxHeight = 1] = viewBox.split(" ").map(Number)
   return { width: (height * boxWidth) / boxHeight, height }
 }
 

@@ -14,6 +14,8 @@ type Notice<Change = unknown> = {
   change?: Change
   /** Undo a change that landed, or try a failed one again. */
   action?: NoticeAction
+  /** What a failed save threw. */
+  error?: unknown
 }
 
 /** Sees every notice once. Return `false` to show it yourself. */

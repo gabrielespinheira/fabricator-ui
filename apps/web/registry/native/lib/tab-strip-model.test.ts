@@ -17,12 +17,17 @@ describe("getTabScrollOffset", () => {
     expect(getTabScrollOffset({ start: 100, end: 400, ...view })).toBeNull()
   })
 
-  it("scrolls back to a tab before the view", () => {
-    expect(getTabScrollOffset({ start: 40, end: 180, ...view })).toBe(40)
+  it("scrolls back to a tab before the view, and shows the one before it", () => {
+    expect(getTabScrollOffset({ start: 40, end: 180, ...view })).toBe(16)
   })
 
-  it("scrolls on to a tab past the view", () => {
-    expect(getTabScrollOffset({ start: 350, end: 490, ...view })).toBe(190)
+  it("scrolls on to a tab past the view, and shows the one after it", () => {
+    expect(getTabScrollOffset({ start: 350, end: 490, ...view })).toBe(214)
+  })
+
+  it("stops at the strip's start", () => {
+    expect(getTabScrollOffset({ start: 0, end: 90, ...view })).toBe(0)
+    expect(getTabScrollOffset({ start: 10, end: 90, ...view })).toBe(0)
   })
 
   it("waits until the strip is measured", () => {

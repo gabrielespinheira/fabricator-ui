@@ -2,7 +2,6 @@
 // of a few sample marks, each drawn as an icon on the brand color, so the block
 // needs no file picker. The setting holds the mark's id where the website
 // holds the picture's address.
-import * as React from "react"
 import {
   FeatherIcon,
   HexagonIcon,

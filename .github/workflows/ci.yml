@@ -76,3 +76,8 @@ jobs:
       - name: React Native parity with the web components
         working-directory: apps/web
         run: bun run native:parity --strict
+      # The npm package ships this TypeScript, so an app's own type check reads it.
+      - name: React Native source type-checks in a strict app
+        run: |
+          bun install --cwd demos/react-native --frozen-lockfile
+          bun run --cwd demos/react-native typecheck

@@ -80,6 +80,7 @@ function AgendaEvent<TData>({
   const isPending = calendar.pendingIds.has(event.id)
   const isSelected = calendar.isEventSelected(event)
   const isGrabbed = event.id === grabbed?.event.id
+  const time = formatEventTimeRange(getEventTimes(event, timeZone), format)
   return (
     <Pressable
       ref={ref}
@@ -137,18 +138,38 @@ function AgendaEvent<TData>({
         className="cn-event-calendar-agenda-event-dot shrink-0"
         style={fill ? { backgroundColor: fill } : undefined}
       />
-      <Text
-        numberOfLines={1}
-        className="cn-event-calendar-agenda-event-time shrink-0"
-      >
-        {formatEventTimeRange(getEventTimes(event, timeZone), format)}
-      </Text>
-      <Text
-        numberOfLines={1}
-        className="cn-event-calendar-agenda-event-title min-w-0 flex-1"
-      >
-        {event.title || labels.noTitle}
-      </Text>
+      {calendar.isCompact ? (
+        // Beside its time, a phone's title would have a few words' room.
+        <View className="cn-event-calendar-agenda-event-stack min-w-0 flex-1 flex-col">
+          <Text
+            numberOfLines={2}
+            className="cn-event-calendar-agenda-event-title"
+          >
+            {event.title || labels.noTitle}
+          </Text>
+          <Text
+            numberOfLines={1}
+            className="cn-event-calendar-agenda-event-time-compact"
+          >
+            {time}
+          </Text>
+        </View>
+      ) : (
+        <>
+          <Text
+            numberOfLines={1}
+            className="cn-event-calendar-agenda-event-time shrink-0"
+          >
+            {time}
+          </Text>
+          <Text
+            numberOfLines={1}
+            className="cn-event-calendar-agenda-event-title min-w-0 flex-1"
+          >
+            {event.title || labels.noTitle}
+          </Text>
+        </>
+      )}
     </Pressable>
   )
 }
@@ -230,10 +251,7 @@ function EventCalendarAgenda<TData = unknown>({
           >
             {String(toZoned(day.date, timeZone).getDate())}
           </Text>
-          <Text
-            numberOfLines={1}
-            className="cn-event-calendar-agenda-date-label"
-          >
+          <Text className="cn-event-calendar-agenda-date-label">
             {`${formats.weekday.format(day.date)}, ${formats.monthDay.format(day.date)}`}
           </Text>
         </View>
@@ -264,6 +282,8 @@ function EventCalendarAgenda<TData = unknown>({
           <View className="min-h-0 flex-1">
             <LegendList
               data={days}
+              // A row also shows what's selected, held or saving.
+              extraData={calendar}
               renderItem={({ item }) => renderDay(item)}
               keyExtractor={(day) => day.key}
               estimatedItemSize={DAY_ESTIMATE}

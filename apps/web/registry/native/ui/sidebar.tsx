@@ -105,6 +105,7 @@ import {
   parseSidebarWidth,
   REVEAL_DRAG_SLOP,
   REVEAL_OPEN_EDGE,
+  REVEAL_PAGE_SLOP,
   SIDEBAR_WIDTH,
   SIDEBAR_WIDTH_MOBILE,
   toRevealDelta,
@@ -132,6 +133,7 @@ const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 }
 
 type SidebarSide = "left" | "right"
 type SidebarMobile = "sheet" | "reveal"
+type SidebarSwipeOpen = "edge" | "page"
 type SidebarPeek = "none" | "hover" | "click"
 type SidebarVariant = "sidebar" | "floating" | "inset"
 type SidebarCollapsible = "offcanvas" | "icon" | "none"
@@ -184,6 +186,7 @@ type SidebarInternalContextProps = {
   isAside: boolean
   setIsAside: React.Dispatch<React.SetStateAction<boolean>>
   settleReveal: (toOpen: boolean) => void
+  swipeOpen: SidebarSwipeOpen
   /** The App Shell frame around the provider, or null with no shell. */
   frame: SidebarFrame | null
   /** The provider is the shell's own, so the frame is right under its sidebar. */
@@ -314,6 +317,7 @@ function SidebarProvider({
   width: widthProp,
   widthMobile = SIDEBAR_WIDTH_MOBILE,
   mobileSidebar: mobileSidebarProp = "sheet",
+  swipeOpen = "edge",
   variant: forcedVariant,
   hasSubSidebar = false,
   onWidthChange: _onWidthChange,
@@ -343,6 +347,8 @@ function SidebarProvider({
    * behind it (App Shell's default). Default "sheet".
    */
   mobileSidebar?: SidebarMobile
+  /** Where a swipe that reveals a phone's sidebar may start: by the screen's edge, or anywhere on the page. */
+  swipeOpen?: SidebarSwipeOpen
   /**
    * The look of every Sidebar inside, over the Sidebar's own `variant`. The
    * App Shell sets `inset`, the only look it lays out around.
@@ -543,6 +549,7 @@ function SidebarProvider({
       isAside: isReveal && (openMobile || isAside),
       setIsAside,
       settleReveal,
+      swipeOpen,
       frame,
       isOnFrame,
     }),
@@ -560,6 +567,7 @@ function SidebarProvider({
       registerGapWidth,
       revealWidth,
       settleReveal,
+      swipeOpen,
       sheetWidth,
       unregisterCollapsible,
       variant,
@@ -710,7 +718,13 @@ function useRevealCloseGesture(side: SidebarSide) {
   return React.useMemo(
     () =>
       Gesture.Pan()
-        .activeOffsetX(side === "left" ? -REVEAL_DRAG_SLOP : REVEAL_DRAG_SLOP)
+        // A slide the other way moves nothing, but it's claimed too: left to
+        // the row under it, it would open that row on release.
+        .activeOffsetX(
+          side === "left"
+            ? [-REVEAL_DRAG_SLOP, REVEAL_PAGE_SLOP]
+            : [-REVEAL_PAGE_SLOP, REVEAL_DRAG_SLOP]
+        )
         .failOffsetY([-REVEAL_DRAG_SLOP, REVEAL_DRAG_SLOP])
         .onUpdate((event) => {
           "worklet"
@@ -736,8 +750,10 @@ function useRevealCloseGesture(side: SidebarSide) {
 
 function useRevealOpenGesture(isEnabled: boolean, followsFinger: boolean) {
   const { setOpenMobile, side } = useSidebar()
-  const { progress, revealWidth, setIsAside, settleReveal } =
+  const { progress, revealWidth, setIsAside, settleReveal, swipeOpen } =
     useSidebarInternal()
+  const isFromEdge = swipeOpen === "edge"
+  const slop = isFromEdge ? REVEAL_DRAG_SLOP : REVEAL_PAGE_SLOP
   const release = useLatestCallback(
     (deltaX: number, velocity: number, success: boolean) => {
       const shouldOpen =
@@ -759,12 +775,14 @@ function useRevealOpenGesture(isEnabled: boolean, followsFinger: boolean) {
       Gesture.Pan()
         .enabled(isEnabled)
         .hitSlop(
-          side === "left"
-            ? { left: 0, width: REVEAL_OPEN_EDGE }
-            : { right: 0, width: REVEAL_OPEN_EDGE }
+          !isFromEdge
+            ? undefined
+            : side === "left"
+              ? { left: 0, width: REVEAL_OPEN_EDGE }
+              : { right: 0, width: REVEAL_OPEN_EDGE }
         )
-        .activeOffsetX(side === "left" ? REVEAL_DRAG_SLOP : -REVEAL_DRAG_SLOP)
-        .failOffsetY([-REVEAL_DRAG_SLOP, REVEAL_DRAG_SLOP])
+        .activeOffsetX(side === "left" ? slop : -slop)
+        .failOffsetY([-slop, slop])
         .onStart(() => {
           "worklet"
           if (followsFinger) scheduleOnRN(handleStart)
@@ -792,10 +810,12 @@ function useRevealOpenGesture(isEnabled: boolean, followsFinger: boolean) {
       followsFinger,
       handleStart,
       isEnabled,
+      isFromEdge,
       progress,
       release,
       revealWidth,
       side,
+      slop,
     ]
   )
 }

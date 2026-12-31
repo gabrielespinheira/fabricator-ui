@@ -290,9 +290,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
   )
 
   const activeCell =
-    active !== null && active.index < model.cells.length
-      ? model.cells[active.index]
-      : null
+    active === null ? null : (model.cells[active.index] ?? null)
   const content =
     activeCell === null
       ? null

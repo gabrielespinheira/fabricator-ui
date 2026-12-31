@@ -221,6 +221,15 @@ await scene("commands", "a table follows an app's commands", async (page) => {
   await page.waitForSelector(menuItem("Open"))
   await page.keyboard.press("Escape")
   await waitForClosed(page)
+  // An icon in the row is the row too.
+  await page.$eval(`${ROW}:nth-of-type(2) svg`, (icon) =>
+    icon.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
+    )
+  )
+  await page.waitForSelector(menuItem("Open"))
+  await page.keyboard.press("Escape")
+  await waitForClosed(page)
 
   // Rules per row: every fourth is locked.
   await clear(page)

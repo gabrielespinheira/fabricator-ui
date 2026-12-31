@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { type BillingInvoiceStatus } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import { Badge } from "@/registry/native/ui/badge"
 

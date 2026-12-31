@@ -30,7 +30,7 @@ function isFileFolder(folder: string): folder is keyof typeof FILE_TYPES {
 
 function toFile(name: string, filePath: string) {
   const [folder] = filePath.split("/")
-  if (!isFileFolder(folder)) {
+  if (!folder || !isFileFolder(folder)) {
     throw new Error(
       `${name}: ${filePath} is not in components/, lib/ or hooks/`
     )

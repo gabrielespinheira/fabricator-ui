@@ -377,10 +377,12 @@ type PartsRegistry = ReturnType<typeof createPartsRegistry>
 
 /** The type the code is in: the settings' own, else the theme's. */
 function useCodeType(settings: ResolvedCodeEditorSettings) {
-  const [themeSize, themeLeading] = useCSSVariable([
+  const [size, leadingValue] = useCSSVariable([
     "--type-code-size",
     "--type-code-leading",
-  ]).map((value, index) => parseNumber(value, [15, 26][index]))
+  ])
+  const themeSize = parseNumber(size, 15)
+  const themeLeading = parseNumber(leadingValue, 26)
   const { fontSize = themeSize, lineHeight, letterSpacing } = settings
   // As getCodeEditorFont works it out for the page.
   const leading =

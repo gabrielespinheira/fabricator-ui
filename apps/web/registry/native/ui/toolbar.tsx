@@ -150,6 +150,9 @@ type ToolbarItemSize = NonNullable<
   VariantProps<typeof toolbarButtonVariants>["size"]
 >
 
+/** The row runs past its bar, so a swipe across it scrolls. */
+const ToolbarScrollContext = React.createContext(false)
+
 const ToolbarContext = React.createContext<{
   orientation: ToolbarOrientation
   variant: ToolbarVariant
@@ -219,7 +222,8 @@ function Toolbar({
 
 /**
  * A row's items, scrolling sideways once they run past the bar. While they
- * fit it stays still, so a drag across a toggle group lights its items.
+ * fit it stays still, so a drag across a toggle group lights its items. Once
+ * they scroll, that takes a hold.
  */
 function ToolbarScroller({
   variant,
@@ -247,6 +251,9 @@ function ToolbarScroller({
   const content = useSharedValue(0)
   const fromStart = useSharedValue(0)
   const toEnd = useSharedValue(0)
+  // What's measured, for this thread: a shared value just set still reads as
+  // its old one here.
+  const measured = React.useRef({ viewport: 0, content: 0 })
 
   const update = () => {
     "worklet"
@@ -258,11 +265,17 @@ function ToolbarScroller({
     fromStart.set(edges.fromStart)
     toEnd.set(edges.toEnd)
   }
-  const measure = () => {
-    update()
-    setIsScrollable(
-      isToolbarScrollable({ content: content.get(), viewport: viewport.get() })
-    )
+  const measure = (next: Partial<typeof measured.current>) => {
+    measured.current = { ...measured.current, ...next }
+    viewport.set(measured.current.viewport)
+    content.set(measured.current.content)
+    const edges = getToolbarEdgeDistances({
+      offset: offset.get(),
+      ...measured.current,
+    })
+    fromStart.set(edges.fromStart)
+    toEnd.set(edges.toEnd)
+    setIsScrollable(isToolbarScrollable(measured.current))
   }
   const onScroll = useAnimatedScrollHandler((event) => {
     offset.set(event.contentOffset.x)
@@ -281,17 +294,15 @@ function ToolbarScroller({
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={onScroll}
-        onLayout={(event) => {
-          viewport.set(event.nativeEvent.layout.width)
-          measure()
-        }}
-        onContentSizeChange={(width) => {
-          content.set(width)
-          measure()
-        }}
+        onLayout={(event) =>
+          measure({ viewport: event.nativeEvent.layout.width })
+        }
+        onContentSizeChange={(width) => measure({ content: width })}
         contentContainerClassName={toolbarContentVariants()}
       >
-        {children}
+        <ToolbarScrollContext value={isScrollable}>
+          {children}
+        </ToolbarScrollContext>
       </Animated.ScrollView>
       <ToolbarEdgeFade
         edge="start"
@@ -607,10 +618,11 @@ function ToolbarToggleGroup({
     onChange: onValueChange,
   })
   const isSingle = !multiple
+  const isScrollable = React.use(ToolbarScrollContext)
   const fluid = useFluidHover({
     selected: isSingle ? current[0] : undefined,
     axis: getToolbarAxis(orientation),
-    track: "drag",
+    track: isScrollable ? "hold" : "drag",
   })
 
   const toggleContext = React.useMemo<ToolbarToggleGroupState>(

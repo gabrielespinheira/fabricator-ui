@@ -279,6 +279,7 @@ function usePropertyList(
             failure instanceof Error && failure.message
               ? failure.message
               : labels.changeFailed,
+          error: failure,
           action: { label: labels.retry, run: () => change(source) },
         })
       } finally {

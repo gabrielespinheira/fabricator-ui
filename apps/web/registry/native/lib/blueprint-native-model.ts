@@ -292,12 +292,12 @@ export function getTextLines(
 
 function multiply(a: Matrix, b: readonly number[]): Matrix {
   return [
-    a[0] * b[0] + a[2] * b[1],
-    a[1] * b[0] + a[3] * b[1],
-    a[0] * b[2] + a[2] * b[3],
-    a[1] * b[2] + a[3] * b[3],
-    a[0] * b[4] + a[2] * b[5] + a[4],
-    a[1] * b[4] + a[3] * b[5] + a[5],
+    a[0] * b[0]! + a[2] * b[1]!,
+    a[1] * b[0]! + a[3] * b[1]!,
+    a[0] * b[2]! + a[2] * b[3]!,
+    a[1] * b[2]! + a[3] * b[3]!,
+    a[0] * b[4]! + a[2] * b[5]! + a[4],
+    a[1] * b[4]! + a[3] * b[5]! + a[5],
   ]
 }
 
@@ -382,7 +382,7 @@ function flattenPath(d: string) {
   let current: number[] | null = null
 
   const skip = () => {
-    while (index < d.length && SEPARATOR.test(d[index])) index++
+    while (index < d.length && SEPARATOR.test(d[index]!)) index++
   }
   const readNumber = () => {
     skip()
@@ -426,18 +426,18 @@ function flattenPath(d: string) {
       if (points.length === 6) {
         lineTo(
           u * u * u * x0 +
-            3 * u * u * t * points[0] +
-            3 * u * t * t * points[2] +
-            t * t * t * points[4],
+            3 * u * u * t * points[0]! +
+            3 * u * t * t * points[2]! +
+            t * t * t * points[4]!,
           u * u * u * y0 +
-            3 * u * u * t * points[1] +
-            3 * u * t * t * points[3] +
-            t * t * t * points[5]
+            3 * u * u * t * points[1]! +
+            3 * u * t * t * points[3]! +
+            t * t * t * points[5]!
         )
       } else {
         lineTo(
-          u * u * x0 + 2 * u * t * points[0] + t * t * points[2],
-          u * u * y0 + 2 * u * t * points[1] + t * t * points[3]
+          u * u * x0 + 2 * u * t * points[0]! + t * t * points[2]!,
+          u * u * y0 + 2 * u * t * points[1]! + t * t * points[3]!
         )
       }
     }
@@ -505,7 +505,7 @@ function flattenPath(d: string) {
   while (true) {
     skip()
     if (index >= d.length) break
-    let command = d[index]
+    let command = d[index]!
     if (/[a-zA-Z]/.test(command)) {
       index++
     } else if (previous && previous.toUpperCase() !== "Z") {
@@ -523,8 +523,8 @@ function flattenPath(d: string) {
     if (type === "M") {
       const values = readNumbers(2)
       if (!values) break
-      x = baseX + values[0]
-      y = baseY + values[1]
+      x = baseX + values[0]!
+      y = baseY + values[1]!
       startX = x
       startY = y
       current = [x, y]
@@ -532,7 +532,7 @@ function flattenPath(d: string) {
     } else if (type === "L") {
       const values = readNumbers(2)
       if (!values) break
-      lineTo(baseX + values[0], baseY + values[1])
+      lineTo(baseX + values[0]!, baseY + values[1]!)
     } else if (type === "H") {
       const value = readNumber()
       if (value === null) break
@@ -552,8 +552,8 @@ function flattenPath(d: string) {
               wasCubic ? 2 * y - controlY : y,
               ...values.map((value, at) => value + (at % 2 ? baseY : baseX)),
             ]
-      controlX = points[2]
-      controlY = points[3]
+      controlX = points[2]!
+      controlY = points[3]!
       curveTo(points)
     } else if (type === "Q" || type === "T") {
       const values = readNumbers(type === "Q" ? 4 : 2)
@@ -564,11 +564,11 @@ function flattenPath(d: string) {
           : [
               wasQuadratic ? 2 * x - controlX : x,
               wasQuadratic ? 2 * y - controlY : y,
-              values[0] + baseX,
-              values[1] + baseY,
+              values[0]! + baseX,
+              values[1]! + baseY,
             ]
-      controlX = points[0]
-      controlY = points[1]
+      controlX = points[0]!
+      controlY = points[1]!
       curveTo(points)
     } else if (type === "A") {
       const radii = readNumbers(3)
@@ -577,13 +577,13 @@ function flattenPath(d: string) {
       const end = isSweep === null ? null : readNumbers(2)
       if (!radii || isLarge === null || isSweep === null || !end) break
       arcTo(
-        radii[0],
-        radii[1],
-        radii[2],
+        radii[0]!,
+        radii[1]!,
+        radii[2]!,
         isLarge,
         isSweep,
-        baseX + end[0],
-        baseY + end[1]
+        baseX + end[0]!,
+        baseY + end[1]!
       )
     } else if (type === "Z") {
       lineTo(startX, startY)
@@ -608,18 +608,17 @@ export function createPathSampler(d: string) {
   for (const line of polylines) {
     for (let at = 2; at < line.length; at += 2) {
       const span = Math.hypot(
-        line[at] - line[at - 2],
-        line[at + 1] - line[at - 1]
+        line[at]! - line[at - 2]!,
+        line[at + 1]! - line[at - 1]!
       )
       if (span === 0) continue
-      segments.push(line[at - 2], line[at - 1], line[at], line[at + 1])
+      segments.push(line[at - 2]!, line[at - 1]!, line[at]!, line[at + 1]!)
       length += span
       ends.push(length)
     }
   }
-  const first: [number, number] = polylines.length
-    ? [polylines[0][0], polylines[0][1]]
-    : [0, 0]
+  const [firstX = 0, firstY = 0] = polylines[0] ?? []
+  const first: [number, number] = [firstX, firstY]
   const pointAt = (distance: number): [number, number] => {
     if (!ends.length) return first
     const target = Math.max(0, Math.min(length, distance))
@@ -627,15 +626,15 @@ export function createPathSampler(d: string) {
     let high = ends.length - 1
     while (low < high) {
       const middle = (low + high) >> 1
-      if (ends[middle] < target) low = middle + 1
+      if (ends[middle]! < target) low = middle + 1
       else high = middle
     }
-    const start = low ? ends[low - 1] : 0
-    const t = (target - start) / (ends[low] - start)
+    const start = low ? ends[low - 1]! : 0
+    const t = (target - start) / (ends[low]! - start)
     const at = low * 4
     return [
-      segments[at] + (segments[at + 2] - segments[at]) * t,
-      segments[at + 1] + (segments[at + 3] - segments[at + 1]) * t,
+      segments[at]! + (segments[at + 2]! - segments[at]!) * t,
+      segments[at + 1]! + (segments[at + 3]! - segments[at + 1]!) * t,
     ]
   }
   return { length, pointAt }
@@ -786,7 +785,7 @@ export function measureBlueprintContent(
             name: "TEXT",
             rect: {
               x: left,
-              y: lines[0].y,
+              y: lines[0]!.y,
               width:
                 Math.max(...lines.map((line) => line.x + line.width)) - left,
               height: lines.reduce((total, line) => total + line.height, 0),
@@ -1020,7 +1019,7 @@ export function buildBlueprintDrawing(
     return [
       {
         part: index,
-        window: windows[index],
+        window: windows[index]!,
         guides: getFrameGuides(part.rect, keyOvershoot).map((path) =>
           addStroke(path, "guide", guideGap)
         ),
@@ -1036,7 +1035,7 @@ export function buildBlueprintDrawing(
   })
 
   const flyers = getFlyers(seed).map((flyer) => {
-    const half = samplers[outline[flyer.half]]
+    const half = samplers[outline[flyer.half]!]!
     const [toX, toY] = half.pointAt(half.length * flyer.along)
     return {
       ...flyer,
@@ -1061,7 +1060,7 @@ export function buildBlueprintDrawing(
     outline,
     partStrokes,
     partCounts: partStrokes.map((ids) =>
-      ids.length ? Math.max(...ids.map((id) => strokes[id].order)) + 1 : 1
+      ids.length ? Math.max(...ids.map((id) => strokes[id]!.order)) + 1 : 1
     ),
     keys,
     handles,
@@ -1155,34 +1154,34 @@ export function getBlueprintScene(
   }
   if (isComponent) {
     for (let index = 0; index < drawing.guides.length; index++) {
-      const id = drawing.guides[index]
-      progress[id] = frame.guides[index]
-      visibility[id] = frame.guides[index] > 0 ? frame.guideOpacity : 0
+      const id = drawing.guides[index]!
+      progress[id] = frame.guides[index]!
+      visibility[id] = frame.guides[index]! > 0 ? frame.guideOpacity : 0
     }
     for (const id of drawing.outline) progress[id] = frame.outline
   }
   for (let index = 0; index < drawing.partStrokes.length; index++) {
-    for (const id of drawing.partStrokes[index]) {
+    for (const id of drawing.partStrokes[index]!) {
       progress[id] = getStrokeProgress(
-        drawing.windows[index],
+        drawing.windows[index]!,
         e,
-        strokes[id].order,
-        drawing.partCounts[index]
+        strokes[id]!.order,
+        drawing.partCounts[index]!
       )
     }
   }
 
   const handles: number[] = []
   for (let index = 0; index < drawing.handles.length; index++) {
-    handles.push(isComponent && index < 4 ? frame.handleScales[index] : 0)
+    handles.push(isComponent && index < 4 ? frame.handleScales[index]! : 0)
   }
   const keyLabels: BlueprintLabel[] = []
   for (const key of drawing.keys) {
     const state = getKeyState(key.window, e)
     for (let index = 0; index < key.guides.length; index++) {
-      const id = key.guides[index]
-      progress[id] = state.guides[index]
-      visibility[id] = state.guides[index] > 0 ? 0.5 * frame.keyFade : 0
+      const id = key.guides[index]!
+      progress[id] = state.guides[index]!
+      visibility[id] = state.guides[index]! > 0 ? 0.5 * frame.keyFade : 0
     }
     for (const handle of key.handles) {
       handles[handle] = state.handleScale * frame.keyFade
@@ -1200,11 +1199,11 @@ export function getBlueprintScene(
   const heads: number[] = []
   const caps: number[] = []
   for (let id = 0; id < strokes.length; id++) {
-    const stroke = strokes[id]
-    const value = progress[id]
+    const stroke = strokes[id]!
+    const value = progress[id]!
     const isDrawn = value > 0
     const isLive = value > 0 && value < 1
-    opacity.push(isDrawn ? visibility[id] : 0)
+    opacity.push(isDrawn ? visibility[id]! : 0)
     offset.push(getDotOffset(stroke.length, stroke.gap, value))
     const count = stroke.points.length / 2
     const dot = Math.min(

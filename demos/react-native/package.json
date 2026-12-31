@@ -10,7 +10,7 @@
     "ios": "expo run:ios",
     "ipad": "node scripts/run-ipad.mjs",
     "android": "node scripts/run-android.mjs",
-    "typecheck": "node scripts/link-native-types.mjs && tsc --noEmit",
+    "typecheck": "node scripts/link-native-types.mjs && tsc --noEmit && tsc --noEmit -p tsconfig.copied.json",
     "check:screens": "node scripts/check-screens.mjs"
   },
   "dependencies": {

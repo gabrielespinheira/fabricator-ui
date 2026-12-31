@@ -483,7 +483,7 @@ function SignalMap({
           >
             {placed.map((point, index) => (
               <Circle
-                key={points[index].id}
+                key={points[index]!.id}
                 data-slot="signal-map-marker"
                 cx={point.x}
                 cy={point.y}
@@ -502,7 +502,7 @@ function SignalMap({
           labels === "always" &&
           placed.map((point, index) => (
             <Text
-              key={points[index].id}
+              key={points[index]!.id}
               data-slot="signal-map-label"
               numberOfLines={1}
               importantForAccessibility="no"
@@ -513,13 +513,13 @@ function SignalMap({
                 top: point.y - 8,
               }}
             >
-              {points[index].label}
+              {points[index]!.label}
             </Text>
           ))}
         {labels !== "none" && size && content && activeIndex !== null && (
           <ChartTooltip
             content={content}
-            anchor={placed[activeIndex]}
+            anchor={placed[activeIndex]!}
             frame={size}
             colors={colors}
           />

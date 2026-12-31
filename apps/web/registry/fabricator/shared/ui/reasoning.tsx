@@ -10,7 +10,9 @@ import * as React from "react"
 import { cn } from "cn"
 
 import type { AgentStatus } from "@/registry/bases/__base__/lib/agent-status-model"
+import { useLiveText } from "@/registry/bases/__base__/lib/live-text"
 import { useStreamingText } from "@/registry/bases/__base__/lib/markdown-stream"
+import { useMotionPolicy } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getReasoningLabel,
   getReasoningSummaryTitle,
@@ -182,6 +184,7 @@ function Reasoning({
 /** The line's words: the label, and that the thinking is hidden when it is. */
 function ReasoningLineParts({ children }: { children?: React.ReactNode }) {
   const { label, visibility, text, streaming } = useReasoning()
+  const { isWhole } = useLiveText(false)
   if (children) return <>{children}</>
   const hasNote =
     visibility === "hidden" &&
@@ -197,7 +200,7 @@ function ReasoningLineParts({ children }: { children?: React.ReactNode }) {
           "cn-agent-line-text min-w-0 truncate",
           // The note gives way first, so the time stays whole.
           hasNote && "shrink-0",
-          streaming && "motion-shimmer"
+          streaming && !isWhole && "motion-shimmer"
         )}
       >
         {label}
@@ -253,7 +256,9 @@ function ReasoningContent({
   }, [setText, text])
   React.useLayoutEffect(() => () => setText?.(undefined), [setText])
   // Words flow out at a steady pace rather than in the bursts they arrive in.
-  const revealed = useStreamingText(text, streaming)
+  const { isStill, isWhole } = useLiveText(useMotionPolicy().still)
+  const revealed = useStreamingText(text, streaming, isStill)
+  const isStreaming = streaming || revealed.isRevealing
   if (!isCollapsible) return null
   return (
     <AgentDisclosurePanel className="cn-agent-line-panel">
@@ -263,7 +268,10 @@ function ReasoningContent({
         {...props}
       >
         {isOpen ? (
-          <Markdown size="sm" streaming={streaming || revealed.isRevealing}>
+          <Markdown
+            size="sm"
+            streaming={isStreaming && isWhole ? "whole" : isStreaming}
+          >
             {revealed.text}
           </Markdown>
         ) : null}

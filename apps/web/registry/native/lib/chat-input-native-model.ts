@@ -60,7 +60,7 @@ const GLOW_ROLES: Record<
 
 /** The glow's three lobes, the centre first, as colour roles. */
 function getChatInputGlowRoles(variant: ChatInputVoiceColor) {
-  return [...GLOW_ROLES[variant]]
+  return GLOW_ROLES[variant]
 }
 
 /**

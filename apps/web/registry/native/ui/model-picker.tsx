@@ -728,15 +728,15 @@ function ModelPickerEffort({
   const isAlive = !reveal.isReduced && !reveal.isOff
   const sweep = useLoop(
     isAlive && energy > 0,
-    reveal.enterMs * EFFORT_PACE[energy]
+    reveal.enterMs * EFFORT_PACE[energy]!
   )
   const breath = useLoop(
     isAlive && energy >= 2,
-    reveal.enterMs * EFFORT_PACE[energy] * 1.5
+    reveal.enterMs * EFFORT_PACE[energy]! * 1.5
   )
   const halo = useLoop(isAlive && energy === 3, reveal.enterMs * HALO_PACE)
   const ember = useLoop(isAlive && energy === 3, reveal.enterMs * SPARK_PACE)
-  const [glowFrom, glowTo] = GLOW_OPACITY[energy]
+  const [glowFrom, glowTo] = GLOW_OPACITY[energy]!
 
   // The thumb steps between levels on the feedback timing; with Reduce Motion
   // it moves at once, as on the website. The colours still fade.
@@ -927,7 +927,7 @@ function ModelPickerEffort({
                     ? null
                     : {
                         backgroundColor: fillColor,
-                        boxShadow: `0 0 ${GLOW_RADIUS[energy]}px ${GLOW_RADIUS[energy] / 4}px ${fillColor}`,
+                        boxShadow: `0 0 ${GLOW_RADIUS[energy]}px ${GLOW_RADIUS[energy]! / 4}px ${fillColor}`,
                       },
                   glowStyle,
                 ]}
@@ -1084,7 +1084,7 @@ const ModelPickerEffortMeter = React.memo(function ModelPickerEffortMeter({
   const energy = isChosen ? getEffortEnergy(index, count) : 0
   const { fill } = useEffortTint(getEffortHueShift(index, count), isChosen)
   const reveal = useMotion("reveal")
-  const pace = METER_PACE[energy]
+  const pace = METER_PACE[energy]!
   const loop = useLoop(
     pace > 0 && !reveal.isReduced && !reveal.isOff,
     reveal.enterMs * pace

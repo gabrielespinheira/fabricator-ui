@@ -318,7 +318,7 @@ function resolveColorLiteral(
     return oklchToHex(Number(oklch[1]), Number(oklch[2]), Number(oklch[3]))
   }
   const variable = VARIABLE.exec(value)
-  if (variable) return readVariable(variable[1]) ?? FALLBACK_COLOR
+  if (variable) return readVariable(variable[1]!) ?? FALLBACK_COLOR
   return value
 }
 

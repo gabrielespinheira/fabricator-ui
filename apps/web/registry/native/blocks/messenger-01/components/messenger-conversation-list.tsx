@@ -1,4 +1,3 @@
-import * as React from "react"
 import { BellOffIcon, SearchIcon } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { Pressable, View } from "react-native"

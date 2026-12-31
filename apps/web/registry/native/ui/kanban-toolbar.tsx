@@ -384,7 +384,7 @@ function KanbanFilterValue<Item>({
       </View>
       <Text numberOfLines={1} className="cn-kanban-view-text shrink">
         {options.length === 1
-          ? options[0].label
+          ? options[0]!.label
           : board.labels.picked(board.formatCount(options.length))}
       </Text>
     </View>

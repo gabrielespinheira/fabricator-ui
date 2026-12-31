@@ -34,7 +34,6 @@ import {
   ZapIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
-import { cn } from "cn"
 import { View } from "react-native"
 
 import {

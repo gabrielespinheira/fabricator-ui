@@ -2,34 +2,26 @@ import * as React from "react"
 import { createIcon, type IconProps } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import Animated, {
-  cancelAnimation,
-  Easing,
-  ReduceMotion,
-  type SharedValue,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated"
+import { Animated, View } from "react-native"
 import Svg, { Polygon } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   getSpinnerDots,
   getSpinnerDuration,
-  getSpinnerFrame,
   getSpinnerMotion,
   getSpinnerOpacity,
   getSpinnerPolygonPoints,
   getSpinnerStroke,
+  getSpinnerTimeline,
   SPINNER_ARC,
   SPINNER_DETAIL_SIZE,
   SPINNER_VALUES,
+  type SpinnerFrame,
   type SpinnerMotion,
   type SpinnerVariant,
 } from "@/registry/fabricator/shared/lib/spinner-model"
-import { useMotion } from "@/registry/native/lib/motion"
+import { useMotion, useNativeLoop } from "@/registry/native/lib/motion"
 import { TextClassContext } from "@/registry/native/ui/text"
 
 const spinnerVariants = cva("cn-spinner")
@@ -53,10 +45,47 @@ type DotProps = {
   dot: ReturnType<typeof getSpinnerDots>[number]
   variant: SpinnerVariant
   motion: SpinnerMotion
-  clock: SharedValue<number>
+  clock: Animated.Value
   dimension: number
   color: string | undefined
   isAnimated: boolean
+}
+
+function getDotStyle({
+  dot,
+  motion,
+  clock,
+  dimension,
+}: Pick<DotProps, "dot" | "motion" | "clock" | "dimension">) {
+  const frames = getSpinnerTimeline(motion, dot.phase)
+  const inputRange = frames.map((state) => state.at)
+  // What a pattern holds still stays a plain number, off the driver.
+  const isMoving = (key: Exclude<keyof SpinnerFrame, "at">) =>
+    motion.some((state) => state[key] !== motion[0][key])
+  const track = (key: Exclude<keyof SpinnerFrame, "at">, factor = 1) =>
+    isMoving(key)
+      ? clock.interpolate({
+          inputRange,
+          outputRange: frames.map((state) => state[key] * factor),
+        })
+      : motion[0][key] * factor
+  return {
+    opacity: track("opacity", dot.opacity),
+    transform: [
+      { translateX: track("translateX", (dot.travelX * dimension) / 24) },
+      { translateY: track("translateY", (dot.travelY * dimension) / 24) },
+      {
+        rotate: isMoving("rotation")
+          ? clock.interpolate({
+              inputRange,
+              outputRange: frames.map((state) => `${state.rotation}deg`),
+            })
+          : `${motion[0].rotation}deg`,
+      },
+      { scaleX: track("scaleX") },
+      { scaleY: track("scaleY") },
+    ],
+  }
 }
 
 function SpinnerDot({
@@ -68,29 +97,13 @@ function SpinnerDot({
   color,
   isAnimated,
 }: DotProps) {
-  const style = useAnimatedStyle(() => {
-    const phase = (clock.value + dot.phase) % 1
-    const state = getSpinnerFrame(motion, phase)
-    return {
-      opacity:
-        dot.opacity * (isAnimated ? state.opacity : getSpinnerOpacity(dot)),
-      transform: [
-        {
-          translateX: isAnimated
-            ? (state.translateX * dot.travelX * dimension) / 24
-            : 0,
-        },
-        {
-          translateY: isAnimated
-            ? (state.translateY * dot.travelY * dimension) / 24
-            : 0,
-        },
-        { rotate: `${isAnimated ? state.rotation : 0}deg` },
-        { scaleX: isAnimated ? state.scaleX : 1 },
-        { scaleY: isAnimated ? state.scaleY : 1 },
-      ],
-    }
-  })
+  const style = React.useMemo(
+    () =>
+      isAnimated
+        ? getDotStyle({ dot, motion, clock, dimension })
+        : { opacity: dot.opacity * getSpinnerOpacity(dot) },
+    [clock, dimension, dot, isAnimated, motion]
+  )
   const width = (dimension * dot.width) / 24
   const height = (dimension * dot.height) / 24
   return (
@@ -163,32 +176,23 @@ function Spinner({
     variant ?? SPINNER_VALUES[Number(storedVariant ?? 0)] ?? "orbit"
   const { isLoaderOff } = useMotion("move")
   const isAnimated = animated && !isLoaderOff
-  const duration = getSpinnerDuration(speed)
-  const clock = useSharedValue(0)
-
-  React.useEffect(() => {
-    clock.value = 0
-    if (isAnimated) {
-      clock.value = withRepeat(
-        withTiming(1, {
-          duration,
-          easing: Easing.linear,
-          reduceMotion: ReduceMotion.Never,
-        }),
-        -1,
-        false,
-        undefined,
-        ReduceMotion.Never
-      )
-    }
-    return () => {
-      cancelAnimation(clock)
-    }
-  }, [clock, duration, isAnimated])
-
-  const ringStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${clock.value * 360}deg` }],
-  }))
+  const clock = useNativeLoop({
+    duration: getSpinnerDuration(speed),
+    isRunning: isAnimated,
+  })
+  const ringStyle = React.useMemo(
+    () => ({
+      transform: [
+        {
+          rotate: clock.interpolate({
+            inputRange: [0, 1],
+            outputRange: ["0deg", "360deg"],
+          }),
+        },
+      ],
+    }),
+    [clock]
+  )
   const motion = selected === "ring" ? null : getSpinnerMotion(selected)
   const compact = dimension < SPINNER_DETAIL_SIZE
   const dots = React.useMemo(
@@ -196,7 +200,7 @@ function Spinner({
     [selected, compact]
   )
   return (
-    <Animated.View
+    <View
       data-slot="spinner"
       data-animated={isAnimated}
       role="status"
@@ -240,7 +244,7 @@ function Spinner({
           ))
         )}
       </Animated.View>
-    </Animated.View>
+    </View>
   )
 }
 

@@ -2773,6 +2773,7 @@ export const fabricatorItems = [
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
       { path: "lib/markdown-stream.ts", type: "registry:lib" },
+      { path: "lib/live-text.ts", type: "registry:lib" },
       { path: "lib/citation-model.ts", type: "registry:lib" },
       { path: "lib/mention-model.ts", type: "registry:lib" },
     ],

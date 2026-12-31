@@ -227,8 +227,8 @@ function DotField({
     if (!isStill) {
       const quarter = (phase.value % 1) * 4
       const index = Math.min(3, Math.floor(quarter))
-      const from = LIGHT_DRIFT[index]
-      const to = LIGHT_DRIFT[index + 1]
+      const from = LIGHT_DRIFT[index]!
+      const to = LIGHT_DRIFT[index + 1]!
       const eased = easeInOut(quarter - index)
       x = from.x + (to.x - from.x) * eased
       y = from.y + (to.y - from.y) * eased

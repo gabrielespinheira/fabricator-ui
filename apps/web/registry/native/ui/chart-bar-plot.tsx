@@ -256,7 +256,10 @@ function ChartBarPlot<TDatum extends ChartDatum>({
 
   const inspect = (next: number | null) => {
     setActive(next)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
 
   const isVertical = layout === "vertical"
@@ -272,7 +275,7 @@ function ChartBarPlot<TDatum extends ChartDatum>({
       ? null
       : isVertical
         ? {
-            x: model.centers[activeIndex],
+            x: model.centers[activeIndex] ?? 0,
             y: activeBars.length
               ? Math.min(...activeBars.map((bar) => bar.y))
               : plot.y + plot.height / 2,
@@ -281,13 +284,16 @@ function ChartBarPlot<TDatum extends ChartDatum>({
             x: activeBars.length
               ? Math.max(...activeBars.map((bar) => bar.x + bar.width))
               : plot.x + plot.width / 2,
-            y: model.centers[activeIndex],
+            y: model.centers[activeIndex] ?? 0,
           }
   const band = activeIndex === null ? null : model.bands[activeIndex]
-  const indexTicks = model.labelIndices.map((position) => ({
-    position: model.centers[position],
-    label: model.labels[position],
-  }))
+  const indexTicks = model.labelIndices.flatMap((index) => {
+    const position = model.centers[index]
+    const label = model.labels[index]
+    return position === undefined || label === undefined
+      ? []
+      : [{ position, label }]
+  })
 
   return (
     <View

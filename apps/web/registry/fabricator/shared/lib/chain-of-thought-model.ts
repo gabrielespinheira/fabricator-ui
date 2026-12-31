@@ -84,6 +84,11 @@ type ChainApprovalRequest = {
   /** Why the agent, or its reviewer, asks. */
   reason?: string
   risk?: "low" | "medium" | "high"
+  /**
+   * Whether "Allow all" may answer it with the others that wait. By default
+   * everything but a high risk may; say `false` for a command.
+   */
+  allowsTogether?: boolean
   /** Where "always" can apply. "In this chat" by default; empty for none. */
   scopes?: readonly { id: string; label: string }[]
   /**
