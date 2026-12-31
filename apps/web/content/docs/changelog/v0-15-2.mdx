@@ -1,6 +1,6 @@
 ---
 title: Version 0.15.2
-description: On a phone, a swipe from anywhere opens the sidebar, a Tab Strip can shrink to its count, and spinners stop using the processor. In a chat, Allow all leaves out the risky calls. The React Native source type-checks in a strict app.
+description: On a phone, a swipe from anywhere opens the sidebar, a Tab Strip can shrink to its count, and spinners use less of the processor. In a chat, Allow all leaves out the risky calls. The React Native source type-checks in a strict app.
 date: 2026-12-31T19:05:00Z
 updated:
   - app-shell
@@ -68,7 +68,7 @@ With Reduce Motion on, a reply no longer reveals word by word.
 
 Every component type-checks with `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters` on. The source is part of your app, so an app with those flags saw 287 errors that weren't its own.
 
-Spinner, Loading and Skeleton run on the system's animation driver. Their loops laid out the whole screen on every frame, which kept a processor core near 90% on an otherwise idle page. Loops of your own can use the same clock, `useNativeLoop`.
+Spinner, Loading and Skeleton run on the system's animation driver. Their loops laid out the whole screen on every frame. In a development build of the demo app on a simulator, a page with one spinner went from 22% of a processor core to 7%. A page with about 30 of them still uses most of one. Loops of your own can use the same clock, `useNativeLoop`.
 
 `Skeleton` now draws React Native's own `Animated.View`. If you gave one a Reanimated style or `entering`, put it in a Reanimated view of your own.
 
