@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.15.1](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.15.0...fabricator-ui@0.15.1) (2026-12-31)
+
+### Highlights
+
+Choosing a value in a Data Table cell no longer opens the row as well. If your table has `onRowClick` and editable cells, update `data-table`.
+
+### Bug Fixes
+
+- **Data Table.** In a table whose rows open, a press in the panel a cell edits in stays in that panel. It used to reach the row and open it too. ([f57772f](https://github.com/gabrielespinheira/fabricator-ui/commit/f57772fea2e801e04283303fad6519210aaadbd2))
+
 ## [0.15.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.14.0...fabricator-ui@0.15.0) (2026-12-30)
 
 ### Highlights

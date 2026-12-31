@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/code-editor-native",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "The page behind Fabricator UI's Code Editor on React Native: the web editor with every language, in one offline file.",
   "keywords": [
     "code-editor",
