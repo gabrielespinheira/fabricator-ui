@@ -321,6 +321,8 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "sidebar": "updated",
   "tab-strip": "updated",
   "tabs": "updated",
+  "thread": "updated",
+  "tool-approval": "updated",
 }
 
 /** Icons new in a recent release, as `ui:`, `brands:` or `files:` keys. */

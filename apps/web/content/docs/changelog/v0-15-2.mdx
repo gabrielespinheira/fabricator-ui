@@ -1,6 +1,7 @@
 ---
-title: Unreleased
-description: On a phone, a swipe from anywhere opens the sidebar, a Tab Strip can shrink to its count, and spinners stop using the processor. The React Native source type-checks in a strict app.
+title: Version 0.15.2
+description: On a phone, a swipe from anywhere opens the sidebar, a Tab Strip can shrink to its count, and spinners stop using the processor. In a chat, Allow all leaves out the risky calls. The React Native source type-checks in a strict app.
+date: 2026-12-31T19:05:00Z
 updated:
   - app-shell
   - data-table
@@ -9,6 +10,8 @@ updated:
   - sidebar
   - tab-strip
   - tabs
+  - thread
+  - tool-approval
 ---
 
 ## Updated components
@@ -39,13 +42,35 @@ On a phone, the agenda puts an event's title on one line and its time on the nex
 
 A notice about a change that failed now has the `error` your app threw, so `onNotice` can tell a refusal from a lost connection. Kanban and Properties pass it too. The calendar also reports the error to the page, unless `onNotice` returns `false` to show the message itself.
 
+### Thread
+
+`liveText="whole"` shows a reply in the pieces it arrives in, and nothing shimmers while work runs. A chat that stays open for hours then draws only when something changes. The default, `"words"`, still reveals it at a steady pace.
+
+`mentions` and `isKnownMention` turn the files and skills a reply names into Message's chips, as Message Response does.
+
+A reply takes its own `changes`, for "12 files changed" on a long turn whose steps are loaded a page at a time.
+
+### Tool Approval
+
+`approveAllLabel` names the button that answers several calls, for when it covers only some of them.
+
 ## Fixes
+
+### Thread
+
+Allow all no longer answers a high-risk call along with the others. It says "Allow 2 safe" when some of the calls that wait are left out, and `request.allowsTogether` lets you hold back any call, such as a command.
+
+In the npm package, the line over the composer no longer leaves an empty box between runs.
+
+With Reduce Motion on, a reply no longer reveals word by word.
 
 ### React Native
 
 Every component type-checks with `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters` on. The source is part of your app, so an app with those flags saw 287 errors that weren't its own.
 
 Spinner, Loading and Skeleton run on the system's animation driver. Their loops laid out the whole screen on every frame, which kept a processor core near 90% on an otherwise idle page. Loops of your own can use the same clock, `useNativeLoop`.
+
+`Skeleton` now draws React Native's own `Animated.View`. If you gave one a Reanimated style or `entering`, put it in a Reanimated view of your own.
 
 An app with `FabricatorRoot` opens sooner. The keyboard loads when the first field takes the focus, where it held up the launch before.
 
@@ -90,3 +115,5 @@ The name of a folded column no longer moves down when its count arrives.
 Typing a name no option has shows "Create" for it, and keeps "Edit options" under the list. Both were hidden as soon as nothing matched.
 
 `renderValue` now also draws the values people press to edit: a choice, a date or a color. It was asked only for the ones they couldn't. `PropertyEditor` takes it too, on the web and in React Native.
+
+[Release on GitHub](https://github.com/gabrielespinheira/fabricator-ui/releases/tag/fabricator-ui%400.15.2)

@@ -1,6 +1,6 @@
 ---
 version: alpha # the DESIGN.md format's version
-fabricatorVersion: 0.15.1 # the Fabricator UI release
+fabricatorVersion: 0.15.2 # the Fabricator UI release
 name: Fabricator UI
 description: >-
   Calm, precise interfaces for SaaS apps, dashboards and websites: neutral
