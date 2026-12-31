@@ -102,7 +102,12 @@ function DataTableRow({
           ? (event) => {
               onClick?.(event)
               if (!isClickable || event.defaultPrevented) return
-              if (!isInteractiveTarget(event.target)) onOpen(row, "pointer")
+              const { target, currentTarget } = event
+              // A press inside a cell's own panel reaches the row through React,
+              // but the panel isn't in it.
+              if (!(target instanceof Node) || !currentTarget.contains(target))
+                return
+              if (!isInteractiveTarget(target)) onOpen(row, "pointer")
             }
           : undefined
       }

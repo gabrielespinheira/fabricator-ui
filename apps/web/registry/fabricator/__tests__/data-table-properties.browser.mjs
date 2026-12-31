@@ -270,5 +270,28 @@ await scene("edit", "every other type edits too", async (page) => {
   assert.deepEqual(await runAxe(page), [])
 })
 
+await scene("open", "editing a cell never opens its row", async (page) => {
+  const opened = () => page.evaluate(() => window.__opened)
+  // By pointer: the option sits in a panel of its own, outside the row.
+  await (await page.waitForSelector(trigger(2, "stage"))).click()
+  await page.waitForSelector(PANEL)
+  await page.settle()
+  await (await page.waitForSelector(named("option", "Done"))).click()
+  await expectSaved(page, ["b", "stage", "done"])
+  await closed(page)
+  assert.deepEqual(await opened(), [])
+
+  // The panel around a field is no part of the row either.
+  await open(page, 2, "effort")
+  await (await page.waitForSelector(PANEL)).evaluate((panel) => panel.click())
+  assert.deepEqual(await opened(), [])
+  await page.keyboard.press("Escape")
+  await closed(page)
+
+  // The row still opens from a cell that has nothing of its own to press.
+  await page.$eval(cell(3, "created"), (node) => node.click())
+  assert.deepEqual(await opened(), ["c"])
+})
+
 await fixtures.close()
 console.log("A Data Table reads and edits properties.")
