@@ -90,9 +90,14 @@ function MessageResponse({
   syntax,
   className,
   ...props
-}: Omit<React.ComponentProps<typeof Markdown>, "size" | "children"> & {
+}: Omit<
+  React.ComponentProps<typeof Markdown>,
+  "size" | "children" | "streaming"
+> & {
   /** The reply's Markdown; none yet while it streams in. */
   children?: string
+  /** The reply is still arriving. */
+  streaming?: boolean
   /** The reading size; the message's when it sits in one. */
   size?: MarkdownSize
   /** Shown with a pulse while `streaming` and nothing has arrived yet. */

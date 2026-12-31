@@ -4187,6 +4187,13 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/live-text": {
+      "minifiedBytes": 192,
+      "gzipBytes": 168,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/syntax-language-model": {
       "minifiedBytes": 3888,
       "gzipBytes": 1692,

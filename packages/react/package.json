@@ -1647,6 +1647,10 @@
       "types": "./dist/lib/keyboard-model.d.ts",
       "default": "./dist/lib/keyboard-model.js"
     },
+    "./lib/live-text": {
+      "types": "./dist/lib/live-text.d.ts",
+      "default": "./dist/lib/live-text.js"
+    },
     "./lib/local-thread": {
       "types": "./dist/lib/local-thread.d.ts",
       "default": "./dist/lib/local-thread.js"

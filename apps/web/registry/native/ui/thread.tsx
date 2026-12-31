@@ -2096,12 +2096,12 @@ function ThreadRequest({
   )
 }
 
-/** Where "always" applies when the agent doesn't say. */
 /** A call that may be allowed with others: any but a risky one, or as the app says. */
 function canAllowTogether(step: ChainToolStep) {
   return step.request?.allowsTogether ?? step.request?.risk !== "high"
 }
 
+/** Where "always" applies when the agent doesn't say. */
 const DEFAULT_SCOPES = [{ id: "thread", label: "In this chat" }]
 
 /**

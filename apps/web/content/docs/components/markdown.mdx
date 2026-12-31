@@ -99,7 +99,7 @@ GitHub tables, with their column alignment. Wide tables scroll sideways in their
 
 ### Streaming
 
-Pass `streaming` while a model's reply is still arriving. Half-written syntax stays out of view until it closes: an open code fence closes itself, a table waits for its divider row, and an unfinished link shows as its text. Positional keys keep every finished block mounted and the newest words fade in. Nothing marks the end while words keep coming; if the reply stalls, a small dot fades in after the last word. For a reply that should flow at a steady pace whatever bursts the model sends, use [Message Response](/docs/components/message-response#streaming), which paces the words before they reach Markdown.
+Pass `streaming` while a model's reply is still arriving. Half-written syntax stays out of view until it closes: an open code fence closes itself, a table waits for its divider row, and an unfinished link shows as its text. Positional keys keep every finished block mounted and the newest words fade in. Nothing marks the end while words keep coming; if the reply stalls, a small dot fades in after the last word. `streaming="whole"` draws neither the fade nor the dot. For a reply that should flow at a steady pace whatever bursts the model sends, use [Message Response](/docs/components/message-response#streaming), which paces the words before they reach Markdown.
 
 <ComponentPreview name="markdown-streaming" previewClassName="h-auto" />
 
@@ -228,7 +228,7 @@ All other props go to the root `<div>`.
 | `mentions`       | `string[]`                                      | -           |
 | `isKnownMention` | `(label: string, { code: boolean }) => boolean` | -           |
 | `syntax`         | `MarkdownSyntax[]`                              | -           |
-| `streaming`      | `boolean`                                       | `false`     |
+| `streaming`      | `boolean \| "whole"`                            | `false`     |
 
 `components` takes `a`, `img`, `cite`, `mention` and `code`, a map from a language to its component.
 
