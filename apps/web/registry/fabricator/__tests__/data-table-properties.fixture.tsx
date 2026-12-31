@@ -21,9 +21,12 @@ declare global {
   interface Window {
     /** Every save the table asked its app for. */
     __saved: unknown[]
+    /** Every row that opened. */
+    __opened: string[]
   }
 }
 window.__saved = []
+window.__opened = []
 
 const effort = definePropertyType({
   type: "effort",
@@ -99,7 +102,9 @@ const validate = (property: PropertyDefinition, value: unknown) =>
   property.id === "name" && value === "Taken" ? "That name is taken." : null
 let created = 0
 
-function Table({ isEditable = true }: { isEditable?: boolean }) {
+type TableProps = { isEditable?: boolean; opens?: boolean }
+
+function Table({ isEditable = true, opens = false }: TableProps) {
   const [items, setItems] = React.useState(first)
   const known = usePropertyTypes()
   const columns = React.useMemo(
@@ -135,15 +140,21 @@ function Table({ isEditable = true }: { isEditable?: boolean }) {
   })
   return (
     <DataTable table={table} style={{ height: 420, width: 1200, margin: 24 }}>
-      <DataTableContent />
+      <DataTableContent
+        onRowClick={opens ? (row) => window.__opened.push(row.id) : undefined}
+      />
     </DataTable>
   )
 }
 
-const App = (props: { isEditable?: boolean }) => (
+const App = (props: TableProps) => (
   <PropertyTypesProvider types={ownTypes}>
     <Table {...props} />
   </PropertyTypesProvider>
 )
 
-mountFixture({ edit: () => <App />, read: () => <App isEditable={false} /> })
+mountFixture({
+  edit: () => <App />,
+  read: () => <App isEditable={false} />,
+  open: () => <App opens />,
+})

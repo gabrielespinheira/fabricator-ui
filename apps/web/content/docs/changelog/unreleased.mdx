@@ -1,0 +1,10 @@
+---
+title: Unreleased
+description: Choosing a value in a Data Table cell no longer opens the row as well.
+---
+
+## Fixes
+
+### Data Table
+
+In a table whose rows open (`onRowClick`), choosing an option in a cell's list, or pressing anywhere else in the panel a cell edits in, also opened the row. React passes a press inside the panel on to the row that rendered it. A row now opens only from a press inside the row itself, which is how its right-click menu already worked.
