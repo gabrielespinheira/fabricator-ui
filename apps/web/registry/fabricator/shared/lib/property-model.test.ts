@@ -12,6 +12,7 @@ import {
   getCoverProperty,
   getFileKind,
   getFileLink,
+  getFileSources,
   getNumberControl,
   getPropertyCover,
   getPropertyDefaults,
@@ -404,6 +405,21 @@ describe("files", () => {
     expect(
       formatPropertyValue(files, [{ id: "1", name: "Notes.pdf", url: "/a" }])
     ).toBe("Notes.pdf")
+  })
+
+  it("takes links until its setting turns them off", () => {
+    const uploadsOnly = { ...files, settings: { allowsLinks: false } }
+    expect(getFileSources(files, false)).toEqual({
+      canUpload: false,
+      canLink: true,
+      canAdd: true,
+    })
+    expect(getFileSources(uploadsOnly, true)).toEqual({
+      canUpload: true,
+      canLink: false,
+      canAdd: true,
+    })
+    expect(getFileSources(uploadsOnly, false).canAdd).toBe(false)
   })
 
   it("keeps to the limits of its settings", () => {

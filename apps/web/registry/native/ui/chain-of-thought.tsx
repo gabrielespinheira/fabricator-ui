@@ -56,6 +56,7 @@ import {
 } from "@/registry/fabricator/shared/lib/chat-component-model"
 import type { CitationSource } from "@/registry/fabricator/shared/lib/citation-model"
 import { splitFilePath } from "@/registry/fabricator/shared/lib/file-diff-model"
+import { useLiveText } from "@/registry/fabricator/shared/lib/live-text"
 import { useStreamingText } from "@/registry/fabricator/shared/lib/markdown-stream"
 import { getLanguageFromFilename } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
 import {
@@ -63,6 +64,7 @@ import {
   getToolResult,
 } from "@/registry/fabricator/shared/lib/tool-content-model"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
+import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import { type Agent, AgentMark } from "@/registry/native/ui/agent-mark"
 import {
   AgentDisclosure,
@@ -89,6 +91,7 @@ import { FileDiffContent, FileDiffStats } from "@/registry/native/ui/file-diff"
 import {
   Markdown,
   type MarkdownComponents,
+  type MarkdownMentionCheck,
 } from "@/registry/native/ui/markdown"
 import { useMessageSize } from "@/registry/native/ui/message"
 import {
@@ -214,6 +217,8 @@ type ChainViewContextValue = {
   /** Who a sub-agent call is, for its mark and name. */
   resolveAgent?: (step: ChainToolStep) => Agent | undefined
   markdownComponents?: MarkdownComponents
+  mentions?: readonly string[]
+  isKnownMention?: MarkdownMentionCheck
 }
 
 const ChainViewContext = React.createContext<ChainViewContextValue>({})
@@ -379,6 +384,10 @@ type ChainOfThoughtProps = React.ComponentProps<typeof View> &
     resolveAgent?: (step: ChainToolStep) => Agent | undefined
     /** How what the agent says between its steps draws links and code. */
     markdownComponents?: MarkdownComponents
+    /** Sigils whose mentions `markdownComponents.mention` draws there. */
+    mentions?: readonly string[]
+    /** Whether a mention names something real. Keep it stable. */
+    isKnownMention?: MarkdownMentionCheck
   }
 
 function ChainOfThought({
@@ -387,6 +396,8 @@ function ChainOfThought({
   tools,
   resolveAgent,
   markdownComponents,
+  mentions,
+  isKnownMention,
   ...props
 }: ChainOfThoughtProps) {
   const isToolPinned = React.useMemo(
@@ -399,12 +410,18 @@ function ChainOfThought({
   )
   const isPinned = useChatComponentPinning(isToolPinned, components)
   const views = React.useMemo(
-    () => ({ tools, resolveAgent, markdownComponents }),
-    [tools, resolveAgent, markdownComponents]
+    () => ({
+      tools,
+      resolveAgent,
+      markdownComponents,
+      mentions,
+      isKnownMention,
+    }),
+    [tools, resolveAgent, markdownComponents, mentions, isKnownMention]
   )
   const root = <ChainOfThoughtRoot {...props} isPinned={isPinned} />
   const chain =
-    tools || resolveAgent || markdownComponents ? (
+    tools || resolveAgent || markdownComponents || mentions ? (
       <ChainViewContext value={views}>{root}</ChainViewContext>
     ) : (
       root
@@ -959,7 +976,8 @@ function ChainEarlierButton({
 
 /** "Thinking", pulsing, while nothing else runs. */
 function ChainThinking() {
-  const pulseStyle = usePulse()
+  const { isWhole } = useLiveText(false)
+  const pulseStyle = usePulse(!isWhole)
   return (
     <View
       data-slot="chain-of-thought-now"
@@ -1655,12 +1673,16 @@ function ChainOfThoughtMessage({
   ...props
 }: ChainOfThoughtMessageProps) {
   const place = React.use(ChainStepPlaceContext)
-  const { markdownComponents } = React.use(ChainViewContext)
+  const { markdownComponents, mentions, isKnownMention } =
+    React.use(ChainViewContext)
+  const { isStill, isWhole } = useLiveText(useReducedMotion())
   const isLead = React.use(ChainLeadContext)
   const size = useMessageSize()
   const text = step?.text ?? children ?? ""
   // Words flow out at a steady pace rather than in the bursts they arrive in.
-  const revealed = useStreamingText(text, step?.status === "running")
+  const isRunning = step?.status === "running"
+  const revealed = useStreamingText(text, isRunning, isStill)
+  const isStreaming = isRunning || revealed.isRevealing
   if (!text) return null
   const isNote = place === "list"
   return (
@@ -1674,8 +1696,10 @@ function ChainOfThoughtMessage({
       <Markdown
         size={isNote ? "sm" : size}
         components={markdownComponents}
+        mentions={mentions}
+        isKnownMention={isKnownMention}
         className={isNote ? noteVariants() : undefined}
-        streaming={step?.status === "running" || revealed.isRevealing}
+        streaming={isStreaming && isWhole ? "whole" : isStreaming}
       >
         {revealed.text}
       </Markdown>
@@ -2155,7 +2179,8 @@ function ChainOfThoughtNotice({
       ? Math.max(0, Math.ceil((retryAt - now) / 1000))
       : undefined
   const isCounting = seconds !== undefined && seconds > 0
-  const pulseStyle = usePulse(live || isCounting)
+  const { isWhole } = useLiveText(false)
+  const pulseStyle = usePulse((live || isCounting) && !isWhole)
   return (
     <View
       data-slot="chain-of-thought-notice"

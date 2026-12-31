@@ -245,12 +245,7 @@
 }
 
 .cn-thread-activity-line {
-  @apply h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) bg-surface-1 ps-(--density-12) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 transition-colors duration-feedback ease-feedback outline-none [clip-path:inset(-1px_-1px_0)] focus-visible:ring-ring data-popup-open:bg-transparent data-popup-open:ring-transparent [button]:cursor-pointer [button]:hover:bg-surface-2;
-}
-
-/* Between runs, with nothing to say: the room alone. */
-.cn-thread-activity[data-resting] .cn-thread-activity-line {
-  @apply bg-transparent ring-transparent;
+  @apply h-(--density-36) gap-(--density-8) rounded-t-(--radius-card) bg-surface-1 ps-(--density-12) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 transition-colors duration-feedback ease-feedback outline-none [clip-path:inset(-1px_-1px_0)] focus-visible:ring-ring in-data-resting:bg-transparent in-data-resting:ring-transparent data-popup-open:bg-transparent data-popup-open:ring-transparent [button]:cursor-pointer [button]:hover:bg-surface-2;
 }
 
 /* The app's mark holds a 20px slot, so a live face never moves the words. */

@@ -612,6 +612,12 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
         min: 1,
         placeholder: "Any",
       },
+      {
+        id: "allowsLinks",
+        label: "Links",
+        kind: "switch",
+        defaultValue: true,
+      },
     ],
   },
   url: {

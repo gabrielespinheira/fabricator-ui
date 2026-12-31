@@ -1,6 +1,7 @@
 // What `commands` accepts, checked by the type-check: known ids know what
 // their `run` gets, an app's own data included, and a mistake is an error.
 import { type EventCommands } from "@/registry/bases/base/hooks/use-event-commands"
+import { type EventDragSourceProps } from "@/registry/bases/base/ui/event-drag-source"
 
 type Booking = { guests: number }
 
@@ -51,3 +52,9 @@ export const refused: EventCommands<Booking>[] = [
   // @ts-expect-error A command about the view may have no event.
   { print: { label: "Print", target: "view", run: ({ event }) => event.id } },
 ]
+
+// A chip inside with a press of its own keeps the source from picking it up.
+export const source: EventDragSourceProps<Booking> = {
+  item: { id: "job", title: "Job" },
+  onClick: (event) => event.preventBaseUIHandler(),
+}

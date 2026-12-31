@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { TableHead, TableHeader, TableRow } from "@/registry/native/ui/table"
 
 /** Which of the website's columns the card is wide enough for. */

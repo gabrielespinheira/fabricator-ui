@@ -115,19 +115,17 @@ const AUDIO_PLAYER_STYLES = `
   from { transform: scaleY(0); }
 }
 [data-slot="audio-player-equalizer-bar"] {
-  animation: fabricator-audio-player-equalizer calc(var(--motion-sheet, 400ms) * 2) var(--motion-ease-move, ease-in-out) infinite;
-  animation-delay: calc(var(--audio-player-bar-index) * var(--motion-sheet, 400ms) * -0.6);
+  animation: fabricator-audio-player-equalizer calc(var(--motion-sheet, 400ms) * 2 * var(--motion-scale, 1)) var(--motion-ease-move, ease-in-out) infinite;
+  animation-delay: calc(var(--audio-player-bar-index) * var(--motion-sheet, 400ms) * -0.6 * var(--motion-scale, 1));
   animation-play-state: paused;
 }
 [data-slot="audio-player"][data-status="playing"] [data-slot="audio-player-equalizer-bar"] {
   animation-play-state: running;
 }
 [data-slot="audio-player-waveform-bar"] {
-  animation: fabricator-audio-player-rise var(--motion-sheet, 400ms) var(--motion-ease-drawer, ease-out) both;
-  animation-delay: calc(var(--audio-player-bar-index) * var(--motion-feedback, 150ms) / 12);
+  animation: fabricator-audio-player-rise calc(var(--motion-sheet, 400ms) * var(--motion-scale, 1)) var(--motion-ease-drawer, ease-out) both;
+  animation-delay: calc(var(--audio-player-bar-index) * var(--motion-feedback, 150ms) / 12 * var(--motion-scale, 1));
 }
-[data-motion="off"] [data-slot="audio-player-equalizer-bar"],
-[data-motion="off"] [data-slot="audio-player-waveform-bar"] { animation: none; }
 `
 
 function readAudioState(audio: HTMLAudioElement) {

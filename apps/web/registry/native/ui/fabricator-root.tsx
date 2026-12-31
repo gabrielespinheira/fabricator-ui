@@ -128,7 +128,9 @@ function FabricatorRoot({
         return false
       }}
     >
-      <KeyboardProvider>
+      {/* Preloading the keyboard holds the main thread for most of a launch.
+          The first field to take focus loads it. */}
+      <KeyboardProvider preload={false}>
         <SafeAreaListener
           onChange={({ insets }) => {
             Uniwind.updateInsets(insets)

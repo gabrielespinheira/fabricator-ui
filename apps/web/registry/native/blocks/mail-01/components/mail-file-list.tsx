@@ -1,4 +1,3 @@
-import * as React from "react"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { useResolveClassNames } from "uniwind"
 

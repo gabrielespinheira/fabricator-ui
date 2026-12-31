@@ -145,6 +145,7 @@ const SHARED_LIB_FILES = [
   "editor-table",
   "markdown-parse",
   "markdown-serialize",
+  "live-text",
   "markdown-stream",
   "message-actions-model",
   "citation-model",

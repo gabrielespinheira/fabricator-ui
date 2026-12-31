@@ -57,8 +57,13 @@ try {
     )
     assert.deepEqual(await labels(page), ["Design", "Engineering"], base)
 
-    // A press on the field opens the list and focuses the search.
-    await page.click('[data-slot="multi-select-icon"]')
+    // A press on the field opens the list and focuses the search. The icon
+    // lets it through to the field, so it's made by place.
+    const icon = await page.$eval('[data-slot="multi-select-icon"]', (node) => {
+      const { x, y, width, height } = node.getBoundingClientRect()
+      return { x: x + width / 2, y: y + height / 2 }
+    })
+    await page.mouse.click(icon.x, icon.y)
     await page.waitForSelector(OPTION, { visible: true })
     assert.equal(
       await page.evaluate(
@@ -86,7 +91,8 @@ try {
           }
         }
       )
-    await pause(400)
+    // Long enough for the highlight's springs to come to rest.
+    await pause(800)
     const hovered = await highlight()
     assert.equal(hovered.opacity, "1", `${base}: the highlight shows on hover`)
     const row = await product.boundingBox()

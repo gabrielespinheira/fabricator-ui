@@ -344,6 +344,8 @@ function KanbanBoard<Item>({
           horizontal
           scrollEnabled={!drag.activeId}
           snapToInterval={isPhone ? columnWidth + COLUMN_GAP : undefined}
+          // One column a swipe, however fast.
+          disableIntervalMomentum={isPhone}
           decelerationRate={isPhone ? "fast" : "normal"}
           showsHorizontalScrollIndicator={false}
           onScroll={(event) => {

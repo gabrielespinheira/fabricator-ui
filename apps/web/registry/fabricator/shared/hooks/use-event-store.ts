@@ -508,12 +508,14 @@ function useEventStore<TData = unknown>(
     (
       status: "done" | "failed",
       change: EventCalendarChange<TData>,
-      action?: () => void
+      action?: () => void,
+      error?: unknown
     ) => {
       const words = labelsRef.current
       const item = notify({
         status,
         change,
+        ...(status === "failed" ? { error } : {}),
         message: getChangeMessages(words, change.reason)[status],
         ...(action
           ? {
@@ -525,6 +527,9 @@ function useEventStore<TData = unknown>(
           : {}),
       })
       if (item) setNotice({ ...item, status, change })
+      // The person sees that it failed; why is for the developer, unless the
+      // app took the message and its error with it.
+      if (item && status === "failed") reportError(error)
     },
     [labelsRef, notify]
   )
@@ -591,8 +596,12 @@ function useEventStore<TData = unknown>(
           )
         } catch (error) {
           land(false)
-          announce("failed", change, () => commitRef.current?.(change, origin))
-          reportError(error)
+          announce(
+            "failed",
+            change,
+            () => commitRef.current?.(change, origin),
+            error
+          )
         } finally {
           for (const id of created) {
             if (creating.current.get(id) === landing)
@@ -1164,7 +1173,6 @@ function getLocaleSettings(locale: string): Partial<EventCalendarSettings> {
 }
 
 function reportError(error: unknown) {
-  // A failed change is shown to the person; the error is for the developer.
   globalThis.reportError?.(error)
 }
 

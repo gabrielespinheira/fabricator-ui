@@ -165,6 +165,8 @@ await scene("edit", "a value that can't be kept says why", async (page) => {
   await page.keyboard.type("Taken")
   await page.mouse.click(20, 800)
   await page.waitForSelector(`${PANEL} [role="alert"]`)
+  await expectFocus(page, `${PANEL} input`)
+  await page.settle()
   await page.mouse.click(20, 800)
   await closed(page)
   await expectSaved(page)
@@ -291,6 +293,25 @@ await scene("open", "editing a cell never opens its row", async (page) => {
   // The row still opens from a cell that has nothing of its own to press.
   await page.$eval(cell(3, "created"), (node) => node.click())
   assert.deepEqual(await opened(), ["c"])
+})
+
+// A cell people edit is a button, one they can't is text in the cell, and a
+// phone number is the table's own text: a row reads as one line all the same.
+await scene("edit", "a row's words share one line", async (page) => {
+  const columns = "name stage budget due run phone effort color start created"
+  const middles = await Promise.all(
+    columns.split(" ").map((column) =>
+      page.$eval(cell(1, column), (node) => {
+        const words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+        const range = document.createRange()
+        range.selectNodeContents(words.nextNode())
+        const { top, bottom } = range.getBoundingClientRect()
+        return (top + bottom) / 2
+      })
+    )
+  )
+  const spread = Math.max(...middles) - Math.min(...middles)
+  assert.ok(spread < 0.3, `${columns} sit at ${middles.join(" ")}`)
 })
 
 await fixtures.close()

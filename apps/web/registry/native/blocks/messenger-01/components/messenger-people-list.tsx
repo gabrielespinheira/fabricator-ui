@@ -1,4 +1,3 @@
-import * as React from "react"
 import { Pressable } from "react-native"
 
 import { type Person } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

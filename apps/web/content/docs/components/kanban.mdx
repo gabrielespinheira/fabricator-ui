@@ -106,7 +106,7 @@ A card places each property by its type: the ID and people on top, then the titl
 />
 ```
 
-`renderCard` replaces everything inside, and `KanbanBoard` still opens, drags and selects it.
+`renderCard` replaces everything inside, and `KanbanBoard` still opens, drags and selects it. The card's menu button lies over the top corner while the pointer or the focus is on the card.
 
 A card is covered by the first picture of a `files` property. `view.cover` names the property, or is `null` for none, and `view.coverFit` is `fill` or `fit`; people change both under View. A property that is off the cards doesn't cover them. `getCover` overrides it per card.
 

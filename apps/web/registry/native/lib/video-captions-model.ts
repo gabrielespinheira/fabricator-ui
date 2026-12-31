@@ -30,8 +30,9 @@ function parseVideoCaptions(source: string): VideoCaptionCue[] {
   return text.split(/\n{2,}/).flatMap((block) => {
     const lines = block.split("\n")
     const timingIndex = lines.findIndex((line) => line.includes("-->"))
-    if (timingIndex === -1) return []
-    const [from = "", rest = ""] = lines[timingIndex].split("-->")
+    const timing = lines[timingIndex]
+    if (timing === undefined) return []
+    const [from = "", rest = ""] = timing.split("-->")
     const start = parseVideoCaptionTime(from)
     const end = parseVideoCaptionTime(rest.trim().split(/\s+/)[0] ?? "")
     if (start === null || end === null) return []

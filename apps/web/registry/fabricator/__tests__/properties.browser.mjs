@@ -37,7 +37,7 @@ const has = async (page, selector) => (await page.$(selector)) !== null
 /** The last popup leaves before the next one is read. */
 const waitForClosed = (page) =>
   page.waitForFunction(
-    () => !document.querySelector("[data-slot=properties-settings]")
+    () => !document.querySelector("[data-slot=popover-content]")
   )
 const openSettings = async (page, name) => {
   await waitForClosed(page)
@@ -261,7 +261,7 @@ await scene(
     await page.click('[data-property="temporary"] input')
     await page.keyboard.type("12")
     await page.keyboard.press("Enter")
-    await page.click('button[aria-label="Budget settings"]')
+    await openSettings(page, "Budget")
     const field = await page.waitForSelector(
       'input[aria-label="Property name"]'
     )
@@ -279,6 +279,7 @@ await scene(
     await page.waitForFunction(() =>
       window.__told.some(({ what, id }) => what === "value" && id === "budget")
     )
+    await page.waitForSelector('[data-property="budget"]')
     assert.equal(
       await page.evaluate(
         () =>
@@ -487,6 +488,45 @@ await scene(
     assert.deepEqual(asked, ["store:1", "store:1", "store:2", "store:2"])
   }
 )
+
+await scene("drawn", "a value drawn by the app still edits", async (page) => {
+  const row = (id) => `[data-property="${id}"]`
+  const drawn = `${row("project")} button b`
+  assert.equal(await page.$eval(drawn, (b) => b.textContent), "⚓ harbor")
+  // `undefined` keeps ours.
+  assert.ok(await has(page, `${row("stage")} [data-slot="properties-chip"]`))
+  await page.click(drawn)
+  const option = await page.waitForSelector(
+    'xpath/.//*[@role="option"][contains(., "Lantern")]',
+    {
+      visible: true,
+    }
+  )
+  await option.click()
+  await page.waitForFunction(
+    (selector) =>
+      document.querySelector(selector)?.textContent === "⚓ lantern",
+    {},
+    drawn
+  )
+
+  // A name no option has offers to become one.
+  await waitForClosed(page)
+  await page.click(drawn)
+  await page.waitForSelector('[role="option"]', { visible: true })
+  await page.keyboard.type("Beacon")
+  const create = await page.waitForSelector(
+    'xpath/.//*[@role="option"][contains(., "Beacon")]',
+    { visible: true }
+  )
+  await create.click()
+  await page.waitForFunction(
+    (selector) => document.querySelector(selector)?.textContent === "⚓ Beacon",
+    {},
+    drawn
+  )
+  assert.deepEqual(await runAxe(page), [])
+})
 
 await fixtures.close()
 console.log("properties: ok")

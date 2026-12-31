@@ -429,6 +429,18 @@ Without `onEventChange`, a controlled `events` list is read-only. Pass `editable
 />
 ```
 
+A failed change's notice has what your `onEventChange` threw as `error`, so your own message can say why:
+
+```tsx
+onNotice={({ status, message, error, action }) => {
+  if (status !== "failed") return
+  statusBar.show(error instanceof Error ? error.message : message, action?.run)
+  return false
+}}
+```
+
+The error goes to `window.reportError` too, unless your handler takes the notice.
+
 A saved change's message leaves after a few seconds, or after the `duration` you give `EventCalendarMessages`. A failed one stays until someone answers it.
 
 ## Loading events

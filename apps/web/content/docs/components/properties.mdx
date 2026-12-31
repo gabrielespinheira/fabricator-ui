@@ -59,7 +59,7 @@ Labels take about a third of the list until a width is set. Drag the divider bet
 | `checkbox`                                                               | A boolean                                                         | `display`                                                                               |
 | `switch`                                                                 | A boolean, drawn On or Off                                        |                                                                                         |
 | `person`, `relation`                                                     | An option's value, or a list of them                              | `isMultiple`                                                                            |
-| `files`                                                                  | A list of addresses or `{ id, name, url, type, size, thumbnail }` | `accept`, `display`, `maxFiles`, `maxSize`                                              |
+| `files`                                                                  | A list of addresses or `{ id, name, url, type, size, thumbnail }` | `accept`, `allowsLinks`, `display`, `maxFiles`, `maxSize`                               |
 | `phone`                                                                  | E.164, such as `"+351912345678"`                                  | `defaultCountry`, `display`                                                             |
 | `url`, `email`, `location`                                               | A string, drawn as a link                                         | `display` (`url`)                                                                       |
 | `rating`                                                                 | A number                                                          | `steps`                                                                                 |
@@ -123,7 +123,7 @@ definePropertyType({ type: "date", name: "Date", normalize: (value) => value })
 />
 ```
 
-People pick, drop or paste files on the row, or drop them on the [File Upload](./file-upload) area its add button opens, which states the `accept` and `maxSize` rules and turns away what breaks them. Return what you stored, or throw to show the reason with a Try again. Without `onFilesAdd`, files are added by link. Pressing a file shows it larger and lets people open, reorder or remove it, or use it as the cover. Pictures and SVG drawings preview as they are, a video plays in the [Video Player](./video-player) and audio in the [Audio Player](./audio-player). A video's `thumbnail` is its poster. On the row every file is a tile of one size: pictures and videos show themselves, a sound shows a waveform and any other file a page, each over its extension. A tile's name is in its tooltip and its preview, and `display: "list"` shows names and sizes instead. A long name is trimmed before its extension, so it still says what kind of file it is.
+People pick, drop or paste files on the row, or drop them on the [File Upload](./file-upload) area its add button opens, which states the `accept` and `maxSize` rules and turns away what breaks them. Return what you stored, or throw to show the reason with a Try again. Without `onFilesAdd`, files are added by link. `allowsLinks: false` leaves the link field out, for an app that keeps only what it stores. Pressing a file shows it larger and lets people open, reorder or remove it, or use it as the cover. Pictures and SVG drawings preview as they are, a video plays in the [Video Player](./video-player) and audio in the [Audio Player](./audio-player). A video's `thumbnail` is its poster. On the row every file is a tile of one size: pictures and videos show themselves, a sound shows a waveform and any other file a page, each over its extension. A tile's name is in its tooltip and its preview, and `display: "list"` shows names and sizes instead. A long name is trimmed before its extension, so it still says what kind of file it is.
 
 On React Native, `onFilesAdd(property)` opens the app's own picker and returns what it stored, as File Upload's `onPick` does there, so there is no drop area. `getPropertyCover(property, value)` returns the first picture, which [Kanban](./kanban) draws on its cards.
 
@@ -272,7 +272,7 @@ function MappingRow() {
 
 ### An editor of your own
 
-`renderEditor` and `renderValue` take a property and return yours, or `undefined` to keep ours. Each of our editors is a part, so yours can be ours with more around it. `usePropertyEditor` has the value, the `save` that checks it first, and the reason it wasn't kept:
+`renderEditor` and `renderValue` take a property and return yours, or `undefined` to keep ours. `renderValue` also draws the values people press to edit: a choice, a date or a color. Each of our editors is a part, so yours can be ours with more around it. `usePropertyEditor` has the value, the `save` that checks it first, and the reason it wasn't kept:
 
 ```tsx
 function RentEditor() {

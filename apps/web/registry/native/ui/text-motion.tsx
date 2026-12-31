@@ -129,7 +129,11 @@ function useScramble(
       const step = Math.floor(elapsed / frameLength)
       let isSettled = true
       const next = texts.map((text, index) => {
-        const progress = getTextMotionProgress(elapsed, starts[index], duration)
+        const progress = getTextMotionProgress(
+          elapsed,
+          starts[index]!,
+          duration
+        )
         if (progress < 1) isSettled = false
         return getTextMotionScramble(text, progress, step)
       })
@@ -569,8 +573,8 @@ function TextMotionPieces({
   const renderPiece = (index: number) => (
     <MemoPiece
       key={index}
-      text={scrambled?.[index] ?? texts[index]}
-      step={order[index]}
+      text={scrambled?.[index] ?? texts[index]!}
+      step={order[index]!}
       isLast={index === plan.lastIndex}
       motion={pieceMotion}
     />
@@ -778,7 +782,7 @@ function TextMotionGroup({
     const starts = getTextMotionStarts([...spans.current.values()])
     return {
       isPlaying,
-      starts: new Map(ids.map((id, index) => [id, starts[index]])),
+      starts: new Map(ids.map((id, index) => [id, starts[index]!])),
       register,
       unregister,
     }

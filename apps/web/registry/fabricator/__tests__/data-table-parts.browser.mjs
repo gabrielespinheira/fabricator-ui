@@ -221,6 +221,15 @@ await scene("commands", "a table follows an app's commands", async (page) => {
   await page.waitForSelector(menuItem("Open"))
   await page.keyboard.press("Escape")
   await waitForClosed(page)
+  // An icon in the row is the row too.
+  await page.$eval(`${ROW}:nth-of-type(2) svg`, (icon) =>
+    icon.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
+    )
+  )
+  await page.waitForSelector(menuItem("Open"))
+  await page.keyboard.press("Escape")
+  await waitForClosed(page)
 
   // Rules per row: every fourth is locked.
   await clear(page)
@@ -330,6 +339,68 @@ await scene("parts", "a table is taken apart", async (page) => {
   await press(page, labelled("Table settings"))
   assert.equal(await page.$('[role="switch"]'), null)
   assert.deepEqual(await runAxe(page), [])
+})
+
+await scene("heads", "a head gives its width to its name", async (page) => {
+  /** Where a head's parts are, and whether its name is cut. */
+  const measure = (id) =>
+    page.$eval(`th[data-column-id="${id}"]`, (head) => {
+      const box = (part) => {
+        const { left, right, width } = part?.getBoundingClientRect() ?? {}
+        return { left, right, width }
+      }
+      const name = head.querySelector('[data-slot="data-table-sort"] .truncate')
+      const menu = head.querySelector('[data-slot="data-table-column-trigger"]')
+      const icon = head.querySelector('[data-slot="data-table-sort-icon"]')
+      return {
+        head: box(head),
+        name: box(name),
+        menu: box(menu),
+        icon: box(icon),
+        isCut: name.scrollWidth > name.clientWidth,
+        isMenuShown: getComputedStyle(menu).opacity === "1",
+      }
+    })
+  const rest = await measure("owner")
+  assert.equal(rest.isCut, false, "the hidden menu leaves the name whole")
+  assert.equal(rest.isMenuShown, false)
+  await page.hover('th[data-column-id="owner"]')
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(
+        document.querySelector('[aria-label="Reviewer options"]')
+      ).opacity === "1"
+  )
+  const lit = await measure("owner")
+  assert.deepEqual(lit.name, rest.name, "showing the menu moves nothing")
+  assert.ok(lit.menu.right <= lit.head.right, "the menu stays in its head")
+  await press(page, labelled("Reviewer options"))
+  await page.waitForSelector('[data-slot="popover-content"]')
+  await page.keyboard.press("Escape")
+  await waitForClosed(page)
+
+  // A head that filters keeps its menu in view, so it keeps room for it.
+  const filtered = await measure("points")
+  assert.equal(filtered.isMenuShown, true)
+  assert.ok(
+    filtered.name.right <= filtered.menu.left,
+    "the menu that stays doesn't cover the name"
+  )
+
+  // Without a type icon the name starts the head; the arrow comes after it.
+  const bare = await measure("stage")
+  assert.equal(bare.icon.width, undefined)
+  await press(page, 'th[data-column-id="stage"] [data-slot="data-table-sort"]')
+  const sorted = await measure("stage")
+  assert.equal(sorted.name.left, bare.name.left, "sorting keeps the name put")
+  assert.ok(sorted.icon.width > 0 && sorted.icon.left >= sorted.name.right)
+  assert.equal(sorted.isCut, false)
+  assert.deepEqual(await runAxe(page), [])
+})
+
+await scene("gone", "rows outlive the column they grouped by", async (page) => {
+  assert.equal(await page.$(GROUP), null)
+  assert.ok((await texts(page, ROW))[0].includes("Task 1"))
 })
 
 await fixtures.close()

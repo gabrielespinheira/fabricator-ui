@@ -1,8 +1,6 @@
 import * as React from "react"
-import { cn } from "cn"
 import { View } from "react-native"
 import Animated, { useAnimatedStyle } from "react-native-reanimated"
-import Svg, { Path } from "react-native-svg"
 import { useUniwind } from "uniwind"
 
 import { useCanvasValue } from "@/registry/fabricator/shared/hooks/use-canvas"

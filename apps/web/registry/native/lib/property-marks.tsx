@@ -142,7 +142,8 @@ function PropertyIcon({
   const style = size === undefined ? undefined : { size, color }
   if (own) return <IconProvider {...style}>{own}</IconProvider>
   const name = isNamed && property.icon ? property.icon : property.type
-  const Icon = Object.hasOwn(typeIcons, name) ? typeIcons[name] : FileTextIcon
+  const typeIcon = Object.hasOwn(typeIcons, name) ? typeIcons[name] : undefined
+  const Icon = typeIcon ?? FileTextIcon
   return <Icon {...style} />
 }
 
@@ -313,13 +314,13 @@ function getAvatarColor(name: string) {
   let hash = 0
   for (const letter of name)
     hash = (hash * 31 + (letter.codePointAt(0) ?? 0)) | 0
-  return avatarColors[Math.abs(hash) % avatarColors.length]
+  return avatarColors[Math.abs(hash) % avatarColors.length]!
 }
 
 function getInitials(name: string) {
   const words = name.trim().split(/\s+/)
-  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words
-  return letters.map((word) => word.charAt(0).toUpperCase()).join("")
+  const ends = words.length > 1 ? [words[0], words.at(-1)] : words
+  return ends.map((word) => word?.charAt(0).toUpperCase() ?? "").join("")
 }
 
 function PropertyAvatar({ person }: { person: PropertyOption }) {

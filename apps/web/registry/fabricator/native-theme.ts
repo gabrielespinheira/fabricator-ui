@@ -69,22 +69,19 @@ class NativeThemeError extends Error {
 
 type Oklch = { l: number; c: number; h: number; alpha?: number }
 
+function parseShare(value: string) {
+  return value.endsWith("%") ? Number.parseFloat(value) / 100 : Number(value)
+}
+
 function parseOklch(css: string): Oklch {
   const [match] = css.matchAll(OKLCH_PATTERN)
   if (!match) throw new NativeThemeError(`Not an oklch() colour: ${css}`)
+  const [, lightness, chroma, hue, alpha] = match
   return {
-    l: match[1].endsWith("%")
-      ? Number.parseFloat(match[1]) / 100
-      : Number(match[1]),
-    c: Number(match[2]),
-    h: Number(match[3]),
-    ...(match[4] === undefined
-      ? {}
-      : {
-          alpha: match[4].endsWith("%")
-            ? Number.parseFloat(match[4]) / 100
-            : Number(match[4]),
-        }),
+    l: parseShare(lightness!),
+    c: Number(chroma),
+    h: Number(hue),
+    ...(alpha === undefined ? {} : { alpha: parseShare(alpha) }),
   }
 }
 
@@ -112,16 +109,21 @@ function mixWithBlack(css: string, share: number) {
   return oklchToHex(l * (1 - share), c * (1 - share), h)
 }
 
+/** A token by name. A missing one is an error here, not a blank style later. */
+function getToken(tokens: Record<string, string | undefined>, name: string) {
+  const value = tokens[name]
+  if (value === undefined) {
+    throw new NativeThemeError(`Unknown token: --${name}`)
+  }
+  return value
+}
+
 /** A CSS shadow with its variables and colours resolved, as boxShadow takes it. */
 function resolveShadow(shadow: string, vars: Record<string, string>) {
   return shadow
-    .replace(/var\(--([\w-]+)\)/g, (_match, name: string) => {
-      const value = vars[name]
-      if (value === undefined) {
-        throw new NativeThemeError(`Unknown variable in a shadow: --${name}`)
-      }
-      return value
-    })
+    .replace(/var\(--([\w-]+)\)/g, (_match, name: string) =>
+      getToken(vars, name)
+    )
     .replace(OKLCH_PATTERN, (color) => toNativeColor(color))
     .replace(/,(?=\S)/g, ", ")
 }
@@ -142,7 +144,7 @@ function toHexAlphaColors(shadow: string) {
 function getBezier(easing: string) {
   const match = BEZIER_PATTERN.exec(easing)
   if (!match) throw new NativeThemeError(`Not a cubic-bezier(): ${easing}`)
-  return match[1].split(",").map(Number)
+  return match[1]!.split(",").map(Number)
 }
 
 function getRadiusScale(look: FabricatorLook) {
@@ -160,11 +162,11 @@ function getColors(mode: NativeMode, look: FabricatorLook) {
   const palette = FABRICATOR_PALETTE[mode]
   const foundations = FABRICATOR_TOKENS[mode]
   const surface = (level: 1 | 3 | 4) =>
-    surfaceLiteral(mode, SURFACE_STEPS[mode][level - 1], look.surface)
+    surfaceLiteral(mode, SURFACE_STEPS[mode][level - 1]!, look.surface)
   const muted = mutedForegroundLiteral(mode, look.surface)
   const main = toNativeColor(surface(1))
-  const foreground = toNativeColor(palette.foreground)
-  const hover = parseOklch(foundations.hover)
+  const foreground = toNativeColor(getToken(palette, "foreground"))
+  const hover = parseOklch(getToken(foundations, "hover"))
   const role = roleLiterals("primary", mode, look.colors.primary, look.surface)
 
   return {
@@ -177,9 +179,9 @@ function getColors(mode: NativeMode, look: FabricatorLook) {
     foregroundSoft: withAlpha(foreground, 0.8),
     muted: toNativeColor(muted),
     mutedOnFrame: mixWithBlack(muted, APP_SHELL_FRAME_MUTED_BLACK[mode]),
-    border: toNativeColor(palette.border),
-    hover: toNativeColor(foundations.hover),
-    active: toNativeColor(foundations.active),
+    border: toNativeColor(getToken(palette, "border")),
+    hover: toNativeColor(getToken(foundations, "hover")),
+    active: toNativeColor(getToken(foundations, "active")),
     wash: withAlpha(
       oklchToHex(hover.l, hover.c, hover.h),
       (hover.alpha ?? 1) / 2
@@ -194,8 +196,8 @@ function getColors(mode: NativeMode, look: FabricatorLook) {
       toNativeColor(surfaceLiteral(mode, MUTED_STEPS[mode], look.surface)),
       0.5
     ),
-    primary: toNativeColor(role.primary),
-    primaryForeground: toNativeColor(role["primary-foreground"]),
+    primary: toNativeColor(getToken(role, "primary")),
+    primaryForeground: toNativeColor(getToken(role, "primary-foreground")),
   }
 }
 
@@ -204,7 +206,7 @@ function getShadows(mode: NativeMode) {
     ...FABRICATOR_TOKENS.light,
     ...FABRICATOR_TOKENS[mode],
   }
-  const selection = resolveShadow(vars["shadow-2"], vars)
+  const selection = resolveShadow(getToken(vars, "shadow-2"), vars)
   return {
     /** The raised row and any selected fill (shadow-surface-2). */
     selection,
@@ -214,9 +216,9 @@ function getShadows(mode: NativeMode) {
         ? selection
         : resolveShadow(APP_SHELL_CARD_SHADOW_DARK, vars),
     /** The active tab and the floating button (shadow-surface-4). */
-    raised: resolveShadow(vars["shadow-4"], vars),
+    raised: resolveShadow(getToken(vars, "shadow-4"), vars),
     /** The page beside a revealed sidebar (shadow-surface-6). */
-    page: resolveShadow(vars["shadow-6"], vars),
+    page: resolveShadow(getToken(vars, "shadow-6"), vars),
   }
 }
 
@@ -312,9 +314,9 @@ function getSyntaxVariables(mode: NativeMode, look: FabricatorLook) {
 /** The charts' series palette: literals, the same whatever the look. */
 function getChartVariables(mode: NativeMode) {
   return Object.fromEntries(
-    Object.entries(CHART_CSS_VARS[mode]).map(([name, value]) => [
+    Object.keys(CHART_CSS_VARS[mode]).map((name) => [
       `--${name}`,
-      toNativeColor(value),
+      toNativeColor(getToken(CHART_CSS_VARS[mode], name)),
     ])
   )
 }
@@ -363,28 +365,30 @@ export function getNativeCssVariables(
     ...Object.fromEntries(
       LITERAL_COLOR_TOKENS.map((name) => [
         `--${name}`,
-        toNativeColor(palette[name]),
+        toNativeColor(getToken(palette, name)),
       ])
     ),
     ...roles,
-    "--sidebar-primary": roles["--primary"],
-    "--sidebar-primary-foreground": roles["--primary-foreground"],
+    "--sidebar-primary": roles["--primary"]!,
+    "--sidebar-primary-foreground": roles["--primary-foreground"]!,
     "--surface-0": toNativeColor(
       surfaceLiteral(mode, SURFACE_BASE_STEP[mode], look.surface)
     ),
     ...Object.fromEntries(
       SURFACE_LEVELS.flatMap((level) => [
-        [`--surface-${level}`, surfaces[level - 1]],
+        [`--surface-${level}`, surfaces[level - 1]!],
         [
           `--shadow-${level}`,
-          toHexAlphaColors(resolveShadow(tokens[`shadow-${level}`], tokens)),
+          toHexAlphaColors(
+            resolveShadow(getToken(tokens, `shadow-${level}`), tokens)
+          ),
         ],
       ])
     ),
-    "--background": surfaces[0],
-    "--card": surfaces[2],
-    "--popover": surfaces[2],
-    "--sidebar": surfaces[1],
+    "--background": surfaces[0]!,
+    "--card": surfaces[2]!,
+    "--popover": surfaces[2]!,
+    "--sidebar": surfaces[1]!,
     "--muted": toNativeColor(
       surfaceLiteral(mode, MUTED_STEPS[mode], look.surface)
     ),
@@ -395,12 +399,12 @@ export function getNativeCssVariables(
     "--selected": toNativeColor(
       tintedLiteral(SELECTED_STEPS[mode], look.surface)
     ),
-    "--hover": toNativeColor(tokens.hover),
-    "--active": toNativeColor(tokens.active),
-    "--tint": toNativeColor(tokens.tint),
-    "--tint-hover": toNativeColor(tokens["tint-hover"]),
-    "--skeleton-edge": toNativeColor(tokens["skeleton-edge"]),
-    "--focus-ring": toNativeColor(tokens["focus-ring"]),
+    "--hover": toNativeColor(getToken(tokens, "hover")),
+    "--active": toNativeColor(getToken(tokens, "active")),
+    "--tint": toNativeColor(getToken(tokens, "tint")),
+    "--tint-hover": toNativeColor(getToken(tokens, "tint-hover")),
+    "--skeleton-edge": toNativeColor(getToken(tokens, "skeleton-edge")),
+    "--focus-ring": toNativeColor(getToken(tokens, "focus-ring")),
     ...getSyntaxVariables(mode, look),
     ...getChartVariables(mode),
     "--app-shell-frame": appShell.frame,

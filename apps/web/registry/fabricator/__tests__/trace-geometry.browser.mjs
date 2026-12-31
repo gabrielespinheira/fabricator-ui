@@ -1,7 +1,7 @@
-// Trace's row against the agent rows it sits beside: Tool Call, File Diff and
-// Test Results. At every density the rows share their height, their icon's
-// centre and where the title starts, so a chain mixing them reads as one
-// list. If Tool Call's row changes, change Trace's with it.
+// Trace's row against the agent rows it sits beside: File Diff and Test
+// Results. At every density the rows share their height, their icon's centre
+// and where the title starts, so a chain mixing them reads as one list. Tool
+// Call is a line of words with no icon, so it has nothing to line up.
 //
 // Run with the dev server up: node registry/fabricator/__tests__/trace-geometry.browser.mjs
 import assert from "node:assert/strict"
@@ -26,12 +26,6 @@ const ROWS = {
     row: '[data-slot="trace"] > [data-slot="trace-line"]',
     icon: '[data-slot="trace-icon"]',
     title: '[data-slot="trace-title"]',
-  },
-  "tool-call": {
-    page: "/docs/components/tool-call",
-    row: '[data-slot="tool-call-header"] > :first-child',
-    icon: '[data-slot="tool-call-icon"], [data-slot="agent-status-icon"]',
-    title: '[data-slot="tool-call-title"], [data-slot="tool-call-phrase"]',
   },
   "file-diff": {
     page: "/docs/components/file-diff",

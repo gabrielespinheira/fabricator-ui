@@ -1864,6 +1864,8 @@ function ChatInputSubmit({
           <Spinner
             aria-hidden
             role="presentation"
+            // Every glyph stays mounted, and a loop nobody sees still repaints.
+            animated={sendAction === "busy"}
             data-slot="chat-input-submit-spinner"
             className="cn-chat-input-submit-spinner"
           />

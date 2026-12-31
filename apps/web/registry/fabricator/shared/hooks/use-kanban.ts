@@ -770,6 +770,7 @@ function useKanban<Item>(options: KanbanOptions<Item>): KanbanController<Item> {
         error instanceof Error && error.message
           ? error.message
           : labels.saveFailed,
+      error,
       action: { label: labels.retry, run: () => void retry() },
       retry,
     })

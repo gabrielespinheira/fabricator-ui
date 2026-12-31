@@ -286,8 +286,9 @@ function ControlOptions({
             ))}
           </CommandGroup>
         ))}
+        {/* The search hides a group whose only item is kept whatever you type. */}
         {isNew && (
-          <CommandGroup>
+          <CommandGroup forceMount>
             <CommandItem
               forceMount
               value={`create ${name}`}
@@ -309,6 +310,7 @@ function ControlOptions({
         )}
         {action && (
           <CommandGroup
+            forceMount
             data-slot="properties-options-action"
             className="cn-properties-options-action"
           >

@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.15.2](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.15.1...fabricator-ui@0.15.2) (2026-12-31)
+
+### Highlights
+
+React Native apps do less work: spinners and skeletons use less of the processor, and an app opens sooner. The source also type-checks under the strictest TypeScript options, so its errors stop showing up in yours.
+
+On a phone, a swipe from anywhere can open the sidebar. In a chat, Allow all no longer answers a risky call along with the safe ones.
+
+### Upgrade notes
+
+- **Thread.** Allow all leaves out calls marked `risk: "high"`, and is hidden when fewer than two calls may go together. Set `request.allowsTogether` on a call to decide for yourself.
+- **Skeleton on React Native** draws React Native's own `Animated.View`. If you gave one a Reanimated style or `entering`, put it in a Reanimated view of your own.
+- **Event Calendar.** `onNotice` gets the error of a change that failed. Return `false` from it and the calendar no longer reports that error to the page.
+
+### Features
+
+- **App Shell and Sidebar.** On React Native, `swipeOpen="page"` opens a phone's sidebar with a swipe from anywhere, and `useAppShellBottomClearance()` tells a floating bar how much room the bottom bar takes. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Thread.** `liveText="whole"` shows a reply in the pieces it arrives in, with nothing shimmering while work runs. `mentions` and `isKnownMention` draw the files and skills a reply names as chips, and a reply can carry its own `changes` count. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Tool Approval.** `approveAllLabel` names the button that answers several calls. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Tab Strip and Tabs.** On React Native, `compactAs="count"` shrinks a phone's strip to its number of tabs, and `<TabsList scrolls>` is for a list wider than the screen. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Properties.** `allowsLinks: false` keeps a files property to uploads. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6)) `renderValue` also draws the values people press to edit. ([89372e4](https://github.com/gabrielespinheira/fabricator-ui/commit/89372e45c93112641aea560d9c675531a09fbf27))
+- **Event Calendar, Kanban and Properties** pass the `error` your app threw to `onNotice`. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Data Table.** A column's `icon` can be `null`, which leaves the name on its own. ([89372e4](https://github.com/gabrielespinheira/fabricator-ui/commit/89372e45c93112641aea560d9c675531a09fbf27))
+
+### Bug Fixes
+
+- **React Native.** Spinner, Loading and Skeleton run on the system's animation driver, and `FabricatorRoot` no longer loads the keyboard at launch. Every component type-checks with `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **React Native gestures.** A cancelled drag puts the item back, one swipe moves a Kanban board by one column, and a swipe that starts on a toggle group scrolls its Toolbar. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Thread.** The line over the composer leaves no empty box between runs, and Reduce Motion skips the word-by-word reveal. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Audio Player and Code Editor** follow the system's Reduce Motion setting. ([70aa968](https://github.com/gabrielespinheira/fabricator-ui/commit/70aa9687abd4670cd9c74709dc7579fc8a7c5eb6))
+- **Data Table.** A hidden options button no longer cuts a column's name short, rows grouped by a missing column show without groups, editable values line up with their row, and a right-click on an icon opens the row's menu. ([89372e4](https://github.com/gabrielespinheira/fabricator-ui/commit/89372e45c93112641aea560d9c675531a09fbf27))
+- **Kanban.** An open card drawn with `renderCard` keeps its top corner clear, and a folded column's name stays put when its count arrives. ([89372e4](https://github.com/gabrielespinheira/fabricator-ui/commit/89372e45c93112641aea560d9c675531a09fbf27))
+- **Properties.** Typing a name no option has offers to create it. ([89372e4](https://github.com/gabrielespinheira/fabricator-ui/commit/89372e45c93112641aea560d9c675531a09fbf27))
+
 ## [0.15.1](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.15.0...fabricator-ui@0.15.1) (2026-12-31)
 
 ### Highlights

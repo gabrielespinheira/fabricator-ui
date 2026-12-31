@@ -39,7 +39,7 @@ import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 // it, on iPad) lifts the files out and tips the front forward; `open` holds
 // it there.
 
-const [, , FRONT_WIDTH, FRONT_HEIGHT] =
+const [, , FRONT_WIDTH = 0, FRONT_HEIGHT = 0] =
   FOLDER_FRONT_VIEW_BOX.split(" ").map(Number)
 // iOS doesn't antialias the bounds of a view tilted in 3D, so the front is
 // drawn inside a margin of clear pixels, in view box units; it still pivots

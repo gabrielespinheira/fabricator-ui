@@ -1,4 +1,3 @@
-import * as React from "react"
 import { DownloadIcon } from "@fabricator-ui/icons-react-native"
 
 import {

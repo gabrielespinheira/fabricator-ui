@@ -15,6 +15,8 @@ description: "Put rows under a header each, by a column or a rule of your own, i
 <DataTable data={tasks} columns={columns} defaultGrouping={{ by: "status" }} />
 ```
 
+To group by a column people shouldn't see, keep it in `columns` and hide it with `columnVisibility`. Rows grouped by a column that `columns` doesn't have, such as one an app has since removed, show without groups.
+
 Pass `{ by: null }` to offer groups and start without any. A status, a person and a checkbox column can group; `meta.groupable` turns that on for another column, or off for one of these.
 
 ## Keeping what people chose

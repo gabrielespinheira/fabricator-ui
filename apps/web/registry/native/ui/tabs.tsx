@@ -110,18 +110,23 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  scrolls = false,
   children,
   ...props
-}: TabsPrimitive.ListProps & VariantProps<typeof tabsListVariants>) {
+}: TabsPrimitive.ListProps &
+  VariantProps<typeof tabsListVariants> & {
+    /** The list is in a sideways scroller: a swipe scrolls it, and sliding across the tabs starts with a hold. */
+    scrolls?: boolean
+  }) {
   const { value } = TabsPrimitive.useRootContext()
   const orientation = React.use(TabsContext)
   const resolvedVariant = variant === "subtle" ? "subtle" : "default"
   // Dragging across the tabs moves the highlight; letting go selects, as a
-  // segmented control does.
+  // segmented control does. A list that scrolls keeps the swipe for that.
   const fluid = useFluidHover({
     selected: value,
     axis: orientation === "vertical" ? "y" : "x",
-    track: orientation === "vertical" ? "hold" : "drag",
+    track: orientation === "vertical" || scrolls ? "hold" : "drag",
     previewsSelection: true,
     trackFeedback: false,
   })

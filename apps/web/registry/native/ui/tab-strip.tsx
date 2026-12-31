@@ -146,6 +146,7 @@ type TabStripContextValue = {
   moveBy: (value: string, offset: number) => void
   /** On a phone: the strip is its active tab, and the rest are in a switcher. */
   isCompact: boolean
+  compactAs: "tab" | "count"
   openSwitcher: () => void
 }
 
@@ -191,6 +192,7 @@ function TabStrip({
   panelId: _panelId,
   size = "default",
   shortcuts: _shortcuts = true,
+  compactAs = "tab",
   className,
   children,
   ...props
@@ -212,6 +214,8 @@ function TabStrip({
   size?: "default" | "sm"
   /** Kept so code moves across: the App Shell's shortcuts aren't native yet. */
   shortcuts?: boolean
+  /** What a phone's strip shows: the open tab, or only a button with the count, for a header that names the tab already. */
+  compactAs?: "tab" | "count"
   children?: React.ReactNode
 }) {
   const [renaming, setRenaming] = React.useState<string | null>(null)
@@ -271,6 +275,7 @@ function TabStrip({
     getTabs,
     moveBy,
     isCompact,
+    compactAs,
     openSwitcher: () => setIsSwitcherOpen(true),
   }
 
@@ -367,7 +372,11 @@ function TabStripList({
   if (strip.isCompact) {
     return (
       <>
-        <CompactTab strip={strip} label={ariaLabel} />
+        {strip.compactAs === "count" ? (
+          <CompactCount strip={strip} label={ariaLabel} />
+        ) : (
+          <CompactTab strip={strip} label={ariaLabel} />
+        )}
         <FluidHoverProvider fluid={fluid}>
           <TabStripListContext value={context}>{items}</TabStripListContext>
         </FluidHoverProvider>
@@ -946,6 +955,40 @@ function TabIcon({ info, size }: { info: TabInfo; size: number }) {
     return <TabStatusIcon status={info.status} icon={info.icon} size={size} />
   }
   return <FileIcon />
+}
+
+/** Every tab behind one button, on a phone: how many are open. */
+function CompactCount({
+  strip,
+  label,
+}: {
+  strip: TabStripContextValue
+  label: string
+}) {
+  const feedback = useFeedback()
+  const count = strip.getTabs().length
+  return (
+    <Button
+      data-slot="tab-strip-count-trigger"
+      variant="ghost"
+      size="icon"
+      accessibilityLabel={`${describeTabCount(count)} in ${label}`}
+      accessibilityHint="Shows every tab"
+      onPress={() => {
+        feedback("tap")
+        strip.openSwitcher()
+      }}
+    >
+      <View
+        data-slot="tab-strip-count"
+        className="cn-tab-strip-count-outline items-center justify-center"
+      >
+        <Text className="cn-tab-strip-count-outline-text">
+          {getTabCountLabel(count)}
+        </Text>
+      </View>
+    </Button>
+  )
 }
 
 /**

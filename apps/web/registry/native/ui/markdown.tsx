@@ -1102,6 +1102,12 @@ function MarkdownNodes({
   ))
 }
 
+/** Whether a mention names something real; `code` for inline code. */
+type MarkdownMentionCheck = (
+  mention: string,
+  token: { code: boolean }
+) => boolean
+
 function Markdown({
   children,
   size = "default",
@@ -1125,11 +1131,14 @@ function Markdown({
    * code is offered too (`code: true`), only when this is set. Keep it
    * stable (`useCallback`): a new one redraws the whole reply.
    */
-  isKnownMention?: (mention: string, token: { code: boolean }) => boolean
+  isKnownMention?: MarkdownMentionCheck
   /** Extra block syntax, the same kits the Editor takes. */
   syntax?: readonly MarkdownSyntax[]
-  /** The text is still arriving: a caret follows the last word. */
-  streaming?: boolean
+  /**
+   * The text is still arriving: a caret follows the last word. `whole` draws
+   * none.
+   */
+  streaming?: boolean | "whole"
 }) {
   const [cache] = React.useState(createMarkdownBlockCache)
   // Sigils by value, so a literal array doesn't redraw every block per token.
@@ -1160,14 +1169,14 @@ function Markdown({
         <View
           data-slot="markdown"
           data-size={size}
-          aria-busy={streaming || undefined}
+          aria-busy={streaming ? true : undefined}
           className={cn(markdownVariants({ size }), className)}
           {...props}
         >
           <MarkdownNodes
             nodes={nodes}
             components={resolved}
-            isStreaming={streaming}
+            isStreaming={streaming === true}
           />
         </View>
       </TextStyle>
@@ -1186,6 +1195,7 @@ export {
 export type {
   MarkdownCodeProps,
   MarkdownComponents,
+  MarkdownMentionCheck,
   MarkdownMentionProps,
   MarkdownSize,
 }

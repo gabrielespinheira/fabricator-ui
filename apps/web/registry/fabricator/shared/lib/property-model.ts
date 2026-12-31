@@ -611,6 +611,12 @@ function getFileLimits(property: PropertyDefinition) {
   }
 }
 
+/** How files get into a property: from the device, by address, or neither. */
+function getFileSources(property: PropertyDefinition, canUpload: boolean) {
+  const canLink = readSwitchSetting(property, "allowsLinks")
+  return { canUpload, canLink, canAdd: canUpload || canLink }
+}
+
 /** Done of total, for sub-tasks and checklists. */
 function getPropertyProgress(value: unknown) {
   if (!value || typeof value !== "object") return null
@@ -1336,6 +1342,7 @@ export {
   getFileKind,
   getFileLimits,
   getFileLink,
+  getFileSources,
   getNumberControl,
   getNumberRatio,
   getOptionFilter,

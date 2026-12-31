@@ -1,6 +1,6 @@
 // Switch has three sizes of one shape that follow the density: sm (18 tall at
-// the default density, a Checkbox's height), default (22) and lg (36, as tall
-// as an Input). Each is 1.6 to 1.7 times as wide as tall, and Input
+// the default density, a Checkbox's height), default (24) and lg (36, as tall
+// as an Input). Each is 1.75 to 1.85 times as wide as tall, and Input
 // type="switch" draws the default track and knob.
 // Run against the dev server: node registry/fabricator/__tests__/switch-size.browser.mjs
 import assert from "node:assert/strict"
@@ -33,8 +33,8 @@ const setDensity = async (page, density) => {
 
 // Heights per density: compact, default, spacious.
 const heights = {
-  sm: [14, 18, 22],
-  default: [18, 22, 26],
+  sm: [16, 18, 20],
+  default: [22, 24, 26],
   lg: [34, 36, 38],
 }
 const densities = ["compact", "default", "spacious"]
@@ -52,7 +52,7 @@ try {
       const thumb = await box(page, `${root} [data-slot=switch-thumb]`)
       assert.equal(track.height, expected[index], `${density} ${size}: height`)
       const ratio = track.width / track.height
-      assert.ok(ratio >= 1.6 && ratio <= 1.72, `${density} ${size}: ${ratio}`)
+      assert.ok(ratio >= 1.75 && ratio <= 1.85, `${density} ${size}: ${ratio}`)
       const inset = (track.height - thumb.height) / 2
       assert.equal(inset, size === "lg" ? 3 : 2, `${density} ${size}: inset`)
     }

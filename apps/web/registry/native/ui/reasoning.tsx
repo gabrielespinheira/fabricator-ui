@@ -5,6 +5,7 @@ import { ScrollView, View } from "react-native"
 import Animated from "react-native-reanimated"
 
 import type { AgentStatus } from "@/registry/fabricator/shared/lib/agent-status-model"
+import { useLiveText } from "@/registry/fabricator/shared/lib/live-text"
 import { useStreamingText } from "@/registry/fabricator/shared/lib/markdown-stream"
 import {
   getReasoningLabel,
@@ -14,6 +15,7 @@ import {
   REASONING_HIDDEN_TEXT,
   type ReasoningVisibility,
 } from "@/registry/fabricator/shared/lib/reasoning-model"
+import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import {
   AgentDisclosure,
   AgentDisclosureChevron,
@@ -190,7 +192,8 @@ function Reasoning({
 /** The line's words: the label, and that the thinking is hidden when it is. */
 function ReasoningLineParts({ children }: { children?: React.ReactNode }) {
   const { label, visibility, text, streaming } = useReasoning()
-  const pulseStyle = usePulse(streaming)
+  const { isWhole } = useLiveText(false)
+  const pulseStyle = usePulse(streaming && !isWhole)
   if (children) {
     return typeof children === "string" ? (
       <Text numberOfLines={1} className={cn(lineTextVariants(), "shrink")}>
@@ -279,7 +282,9 @@ function ReasoningContent({
   }, [setText, text])
   React.useLayoutEffect(() => () => setText?.(undefined), [setText])
   // Words flow out at a steady pace rather than in the bursts they arrive in.
-  const revealed = useStreamingText(text, streaming)
+  const { isStill, isWhole } = useLiveText(useReducedMotion())
+  const revealed = useStreamingText(text, streaming, isStill)
+  const isStreaming = streaming || revealed.isRevealing
   if (!isCollapsible) return null
   return (
     <AgentDisclosurePanel className="cn-agent-line-panel">
@@ -291,7 +296,7 @@ function ReasoningContent({
         <ScrollView nestedScrollEnabled className="cn-reasoning-scroll">
           <Markdown
             size="sm"
-            streaming={streaming || revealed.isRevealing}
+            streaming={isStreaming && isWhole ? "whole" : isStreaming}
             className="cn-reasoning-markdown"
           >
             {revealed.text}

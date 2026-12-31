@@ -38,7 +38,8 @@ try {
 
   assert.deepEqual(await runAxe(page), [])
 
-  // The table edits our own type, and the board says it the same way.
+  // The table edits our own type, and the board says it the same way: a card
+  // has its name, its owner, then the rest.
   await press(page, "Table")
   await (await page.waitForSelector(cell(2, 6))).click()
   await (
@@ -49,7 +50,7 @@ try {
   await page.keyboard.press("Escape")
   await closed()
   await press(page, "Board")
-  assert.match(await board(), /Size guidePrint5 days/)
+  assert.match(await board(), /Size guideNANora AhmedPrint5 days/)
 
   // The record has it too; what's made there is in all four.
   await (await page.waitForSelector("xpath/.//*[text()='Size guide']")).click()
@@ -70,7 +71,7 @@ try {
   await page.keyboard.type("Size guides")
   await page.keyboard.press("Enter")
   await page.settle()
-  assert.match(await board(), /Size guidesPrint/)
+  assert.match(await board(), /Size guidesNANora AhmedPrint/)
   await press(page, "Add a property")
   const type = await page.waitForSelector(
     `xpath/.//*[contains(@class, "cn-properties-types")]//button[starts-with(normalize-space(), "Number")]`,

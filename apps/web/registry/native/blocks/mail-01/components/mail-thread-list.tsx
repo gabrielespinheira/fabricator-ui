@@ -4,7 +4,6 @@
 // pressing an avatar picks its row at any time. There is no pointer to hover,
 // so the website's row shortcuts (star, archive, delete, read) are the open
 // thread's header here, as they are by touch on the website.
-import * as React from "react"
 import { cn } from "cn"
 import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"

@@ -270,7 +270,10 @@ function BumpChart<TDatum extends ChartDatum>({
   const inspect = (next: number | null) => {
     setActive(next)
     if (next === null) setPointed(null)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
   // The finger picks the index and, on a line, the series it touches.
   const locate = (point: ChartPoint) => {
@@ -311,7 +314,7 @@ function BumpChart<TDatum extends ChartDatum>({
       >
         {activeIndex !== null && (
           <ChartCrosshair
-            x={model.positions[activeIndex]}
+            x={model.positions[activeIndex] ?? 0}
             top={plot.y - radius}
             bottom={plot.y + plot.height + radius}
           />
@@ -342,10 +345,13 @@ function BumpChart<TDatum extends ChartDatum>({
               <ChartAxis
                 side="bottom"
                 offset={model.axisOffset}
-                ticks={model.labelIndices.map((position) => ({
-                  position: model.positions[position],
-                  label: model.labels[position],
-                }))}
+                ticks={model.labelIndices.flatMap((index) => {
+                  const position = model.positions[index]
+                  const label = model.labels[index]
+                  return position === undefined || label === undefined
+                    ? []
+                    : [{ position, label }]
+                })}
               />
               <G clipPath={`url(#${id}-reveal)`}>
                 {drawnSeries.map((item) => (

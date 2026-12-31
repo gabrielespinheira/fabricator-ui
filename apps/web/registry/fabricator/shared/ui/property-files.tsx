@@ -16,6 +16,7 @@ import {
   getFileKind,
   getFileLimits,
   getFileLink,
+  getFileSources,
   isImageFile,
   type PropertyFile,
   type PropertyFileKind,
@@ -433,6 +434,7 @@ function PropertyFilesEditor({
   const { maxFiles } = getFileLimits(property)
   const isFull = maxFiles !== undefined && files.length >= maxFiles
   const cover = files.find(isImageFile)
+  const { canLink, canAdd } = getFileSources(property, !!onFilesAdd)
   const canDrop = !!onFilesAdd && !isFull
   const isDroppable = (event: React.DragEvent) =>
     canDrop && event.dataTransfer.types.includes("Files")
@@ -539,13 +541,17 @@ function PropertyFilesEditor({
             </span>
           </li>
         ))}
-        {!isFull && (
+        {canAdd && !isFull && (
           <li className="cn-properties-file-add-item flex min-w-0">
             <PropertyFileAdd
               property={property}
               isEmpty={!files.length && !uploads.length}
               onFiles={onFilesAdd ? add : undefined}
-              onLink={(url) => save([...files, ...readPropertyFiles(url)])}
+              onLink={
+                canLink
+                  ? (url) => save([...files, ...readPropertyFiles(url)])
+                  : undefined
+              }
             />
           </li>
         )}
@@ -756,7 +762,7 @@ function PropertyFileAdd({
   property: PropertyDefinition
   isEmpty: boolean
   onFiles?: (files: File[]) => void
-  onLink: (url: string) => void
+  onLink?: (url: string) => void
 }) {
   const { labels } = usePropertyFormat()
   const [open, setOpen] = React.useState(false)
@@ -775,7 +781,7 @@ function PropertyFileAdd({
     if (!/^https?:\/\/\S+$/i.test(url)) return setHasBadLink(true)
     setHasBadLink(false)
     setOpen(false)
-    onLink(url)
+    onLink?.(url)
   }
 
   return (
@@ -843,29 +849,31 @@ function PropertyFileAdd({
             </FileUploadDropzone>
           </FileUpload>
         )}
-        <div className="cn-properties-form-field flex flex-col">
-          <span className="cn-properties-form-label">{labels.link}</span>
-          <Input
-            type="url"
-            inputMode="url"
-            aria-label={labels.linkToFile}
-            aria-invalid={hasBadLink || undefined}
-            aria-describedby={hasBadLink ? errorId : undefined}
-            placeholder={LINK_START}
-            onChange={() => setHasBadLink(false)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter") return
-              event.preventDefault()
-              addLink(event.currentTarget)
-            }}
-            onBlur={(event) => addLink(event.currentTarget)}
-          />
-          {hasBadLink && (
-            <p id={errorId} role="alert" className="cn-properties-error">
-              {labels.invalidUrl}
-            </p>
-          )}
-        </div>
+        {onLink && (
+          <div className="cn-properties-form-field flex flex-col">
+            <span className="cn-properties-form-label">{labels.link}</span>
+            <Input
+              type="url"
+              inputMode="url"
+              aria-label={labels.linkToFile}
+              aria-invalid={hasBadLink || undefined}
+              aria-describedby={hasBadLink ? errorId : undefined}
+              placeholder={LINK_START}
+              onChange={() => setHasBadLink(false)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return
+                event.preventDefault()
+                addLink(event.currentTarget)
+              }}
+              onBlur={(event) => addLink(event.currentTarget)}
+            />
+            {hasBadLink && (
+              <p id={errorId} role="alert" className="cn-properties-error">
+                {labels.invalidUrl}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </ControlPopover>
   )

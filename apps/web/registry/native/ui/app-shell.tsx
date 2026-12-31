@@ -377,6 +377,15 @@ function useAppShellScroll() {
   return context
 }
 
+/**
+ * How far a phone's bottom bar reaches up over the page, in points, or 0
+ * without one: what your own bar floating over the page keeps clear of. The
+ * website has it as `--app-shell-bottom-clearance`.
+ */
+function useAppShellBottomClearance() {
+  return useAppShellScroll().bottomBarClearance
+}
+
 /** Attributes that make an element a window drag region. Windows don't drag here. */
 function useDragRegionProps() {
   return {}
@@ -518,6 +527,8 @@ type AppShellProps = React.ComponentProps<typeof View> &
     mobileSidebar?: React.ComponentProps<
       typeof SidebarProvider
     >["mobileSidebar"]
+    /** Where a swipe that reveals a phone's sidebar may start: by the screen's edge, or anywhere on the page. */
+    swipeOpen?: React.ComponentProps<typeof SidebarProvider>["swipeOpen"]
     /** Names this shell's saved layout: `app-shell.<storageKey>.layout`. */
     storageKey?: string
     /** Where the layout is saved. Default: nowhere. Pass your own adapter. */
@@ -557,6 +568,7 @@ function AppShell({
   hasSubSidebar,
   mobileNav = "bottom",
   mobileSidebar = "reveal",
+  swipeOpen,
   className,
   children,
   onLayout,
@@ -796,6 +808,7 @@ function AppShell({
                   widthMobile={widthMobile}
                   hasSubSidebar={hasSubSidebar}
                   mobileSidebar={mobileSidebar}
+                  swipeOpen={swipeOpen}
                   // The shell lays out around an inset sidebar, whatever its variant.
                   variant="inset"
                   isMobile={size === "phone"}
@@ -3196,6 +3209,7 @@ export {
   createCookieStorage,
   createLocalStorage,
   useAppShell,
+  useAppShellBottomClearance,
   useDragRegionProps,
   useShellPanel,
   useShellShortcut,

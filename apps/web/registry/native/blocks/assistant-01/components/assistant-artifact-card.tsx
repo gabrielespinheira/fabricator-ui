@@ -1,6 +1,5 @@
 // An artifact in the transcript: its name, what is in it, and its chart small
 // enough to recognise. Pressing it opens the panel.
-import * as React from "react"
 import { View } from "react-native"
 
 import {

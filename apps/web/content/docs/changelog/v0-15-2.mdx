@@ -1,0 +1,119 @@
+---
+title: Version 0.15.2
+description: On a phone, a swipe from anywhere opens the sidebar, a Tab Strip can shrink to its count, and spinners use less of the processor. In a chat, Allow all leaves out the risky calls. The React Native source type-checks in a strict app.
+date: 2026-12-31T19:05:00Z
+updated:
+  - app-shell
+  - data-table
+  - event-calendar
+  - properties
+  - sidebar
+  - tab-strip
+  - tabs
+  - thread
+  - tool-approval
+---
+
+## Updated components
+
+### App Shell and Sidebar
+
+In React Native, `swipeOpen="page"` on `AppShell` lets a swipe that starts anywhere on the page open the sidebar on a phone. What scrolls sideways under the finger keeps the swipe. The default, `"edge"`, still asks for one by the screen's edge.
+
+`useAppShellBottomClearance()` gives the room the bottom bar takes, for a bar of your own that floats over the page, such as a composer.
+
+### Tab Strip
+
+In React Native, `compactAs="count"` draws the strip on a phone as a button with the number of open tabs, for a header that already names the tab. Pressing it opens the same sheet.
+
+When the strip scrolls to the active tab, part of the next one stays in view, so it's clear there are more.
+
+### Tabs
+
+In React Native, `<TabsList scrolls>` is for a list wider than the screen. Inside a sideways `ScrollView`, a swipe scrolls it, and sliding across the tabs starts with a hold.
+
+### Properties
+
+A `files` property takes `allowsLinks: false`, which leaves out the Link field for an app that keeps only uploaded files. It's also a switch in the property's settings. In React Native, its add button then opens your picker at once.
+
+### Event Calendar
+
+On a phone, the agenda puts an event's title on one line and its time on the next. Side by side, the time left the title too little room. A day's date is no longer cut short.
+
+A notice about a change that failed now has the `error` your app threw, so `onNotice` can tell a refusal from a lost connection. Kanban and Properties pass it too. The calendar also reports the error to the page, unless `onNotice` returns `false` to show the message itself.
+
+### Thread
+
+`liveText="whole"` shows a reply in the pieces it arrives in, and nothing shimmers while work runs. A chat that stays open for hours then draws only when something changes. The default, `"words"`, still reveals it at a steady pace.
+
+`mentions` and `isKnownMention` turn the files and skills a reply names into Message's chips, as Message Response does.
+
+A reply takes its own `changes`, for "12 files changed" on a long turn whose steps are loaded a page at a time.
+
+### Tool Approval
+
+`approveAllLabel` names the button that answers several calls, for when it covers only some of them.
+
+## Fixes
+
+### Thread
+
+Allow all no longer answers a high-risk call along with the others. It says "Allow 2 safe" when some of the calls that wait are left out, and `request.allowsTogether` lets you hold back any call, such as a command.
+
+In the npm package, the line over the composer no longer leaves an empty box between runs.
+
+With Reduce Motion on, a reply no longer reveals word by word.
+
+### React Native
+
+Every component type-checks with `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters` on. The source is part of your app, so an app with those flags saw 287 errors that weren't its own.
+
+Spinner, Loading and Skeleton run on the system's animation driver. Their loops laid out the whole screen on every frame. In a development build of the demo app on a simulator, a page with one spinner went from 22% of a processor core to 7%. A page with about 30 of them still uses most of one. Loops of your own can use the same clock, `useNativeLoop`.
+
+`Skeleton` now draws React Native's own `Animated.View`. If you gave one a Reanimated style or `entering`, put it in a Reanimated view of your own.
+
+An app with `FabricatorRoot` opens sooner. The keyboard loads when the first field takes the focus, where it held up the launch before.
+
+A dragged item goes back to its place when the drag is cancelled, by a phone call or a system gesture.
+
+On a phone, one swipe moves a Kanban board by one column, however fast it is.
+
+In a Toolbar that scrolls sideways, a swipe that starts on a toggle group scrolls the row.
+
+### Audio Player and Code Editor
+
+With Reduce Motion on, the Audio Player's waveform no longer rises and its equalizer no longer bounces, and the Code Editor's fold and revert buttons appear at once. They followed `data-motion="off"` but not the system setting.
+
+### Chat Input
+
+The Send button's hidden spinner stands still until there is something to wait for.
+
+### Event Calendar
+
+A row that is also something to drag onto the calendar, with `EventDragSource`, takes handlers that call `preventBaseUIHandler()` without a cast.
+
+### Data Table
+
+A column's name is no longer cut short to keep room for its hidden options button. The button now lies over the end of the header while the pointer or the focus is on it, and takes room only while it stays in view: when the column filters, and on touch.
+
+Rows grouped by a column that `columns` doesn't have show without groups. They were all put under "No value".
+
+A column's `icon` can be `null`, which leaves the name on its own. The arrow of a sorted column then follows the name.
+
+Property values you can edit sit on the same line as the rest of their row. They were a pixel higher.
+
+A right-click on an icon in a row opens the row's menu. It opened the browser's.
+
+### Kanban
+
+A card drawn with `renderCard` keeps its top corner clear while it's open. Its menu button covered it until the card closed, and now waits for the pointer or the focus.
+
+The name of a folded column no longer moves down when its count arrives.
+
+### Properties
+
+Typing a name no option has shows "Create" for it, and keeps "Edit options" under the list. Both were hidden as soon as nothing matched.
+
+`renderValue` now also draws the values people press to edit: a choice, a date or a color. It was asked only for the ones they couldn't. `PropertyEditor` takes it too, on the web and in React Native.
+
+[Release on GitHub](https://github.com/gabrielespinheira/fabricator-ui/releases/tag/fabricator-ui%400.15.2)

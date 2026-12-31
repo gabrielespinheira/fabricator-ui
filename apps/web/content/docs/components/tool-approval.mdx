@@ -109,7 +109,7 @@ ToolApproval             data-slot="tool-approval"  role="group"
 
 ### States
 
-A risky tool (`risk="high"`) holds to allow, with `holdLabel` naming the act ("Hold to delete"), and has no Always allow. A queue shows its place and Allow all. While the agent confirms, the actions stay where they are and Allow once shows a spinner over its label. Once answered it's one line: you allowed it, always allowed with Undo, allowed automatically by the agent's mode, or denied with the reason you gave. A request nobody answered says so and offers Ask again.
+A risky tool (`risk="high"`) holds to allow, with `holdLabel` naming the act ("Hold to delete"), and has no Always allow. A queue shows its place and Allow all. When only some of it may go together, name those with `approveAllLabel` ("Allow 2 safe"). While the agent confirms, the actions stay where they are and Allow once shows a spinner over its label. Once answered it's one line: you allowed it, always allowed with Undo, allowed automatically by the agent's mode, or denied with the reason you gave. A request nobody answered says so and offers Ask again.
 
 <ComponentPreview name="tool-approval-states" previewClassName="h-auto" />
 
@@ -129,29 +129,30 @@ With `askReason`, Deny opens a field before it denies, so the person can tell th
 
 ### ToolApproval
 
-| Prop            | Type                                                                             | Default                     |
-| --------------- | -------------------------------------------------------------------------------- | --------------------------- |
-| `status`        | `"pending" \| "approving" \| "approved" \| "denied" \| "expired" \| "error"`     |                             |
-| `tool`          | `string`                                                                         |                             |
-| `title`         | `ReactNode`                                                                      | "Allow `<tool>`?"           |
-| `risk`          | `"default" \| "high"`                                                            | `"default"`                 |
-| `riskLabel`     | `string`                                                                         | "Can't be undone" when high |
-| `approveLabel`  | `string`                                                                         | "Allow once"                |
-| `shortcuts`     | `boolean`                                                                        | In the composer's place     |
-| `holdLabel`     | `string`                                                                         | "Hold to allow"             |
-| `placement`     | `"inline" \| "composer"`                                                         | `"inline"`                  |
-| `scopes`        | `{ id: string; label: string }[]`                                                | This chat, this project     |
-| `decision`      | `{ kind: "once" } \| { kind: "always"; scope: string } \| { kind: "automatic" }` |                             |
-| `reason`        | `string`                                                                         |                             |
-| `askReason`     | `boolean`                                                                        | `false`                     |
-| `index`         | `number`                                                                         |                             |
-| `total`         | `number`                                                                         |                             |
-| `onApprove`     | `() => void`                                                                     |                             |
-| `onAlwaysAllow` | `(scope: string) => void`                                                        |                             |
-| `onDeny`        | `(reason?: string) => void`                                                      |                             |
-| `onApproveAll`  | `() => void`                                                                     |                             |
-| `onRetry`       | `() => void`                                                                     |                             |
-| `onUndo`        | `() => void`                                                                     |                             |
+| Prop              | Type                                                                             | Default                     |
+| ----------------- | -------------------------------------------------------------------------------- | --------------------------- |
+| `status`          | `"pending" \| "approving" \| "approved" \| "denied" \| "expired" \| "error"`     |                             |
+| `tool`            | `string`                                                                         |                             |
+| `title`           | `ReactNode`                                                                      | "Allow `<tool>`?"           |
+| `risk`            | `"default" \| "high"`                                                            | `"default"`                 |
+| `riskLabel`       | `string`                                                                         | "Can't be undone" when high |
+| `approveLabel`    | `string`                                                                         | "Allow once"                |
+| `shortcuts`       | `boolean`                                                                        | In the composer's place     |
+| `holdLabel`       | `string`                                                                         | "Hold to allow"             |
+| `placement`       | `"inline" \| "composer"`                                                         | `"inline"`                  |
+| `scopes`          | `{ id: string; label: string }[]`                                                | This chat, this project     |
+| `decision`        | `{ kind: "once" } \| { kind: "always"; scope: string } \| { kind: "automatic" }` |                             |
+| `reason`          | `string`                                                                         |                             |
+| `askReason`       | `boolean`                                                                        | `false`                     |
+| `index`           | `number`                                                                         |                             |
+| `total`           | `number`                                                                         |                             |
+| `onApprove`       | `() => void`                                                                     |                             |
+| `onAlwaysAllow`   | `(scope: string) => void`                                                        |                             |
+| `onDeny`          | `(reason?: string) => void`                                                      |                             |
+| `onApproveAll`    | `() => void`                                                                     |                             |
+| `approveAllLabel` | `ReactNode`                                                                      | `Allow all {total}`         |
+| `onRetry`         | `() => void`                                                                     |                             |
+| `onUndo`          | `() => void`                                                                     |                             |
 
 ### ToolApprovalDetails
 

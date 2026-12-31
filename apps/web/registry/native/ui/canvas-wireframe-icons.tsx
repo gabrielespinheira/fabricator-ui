@@ -1,6 +1,5 @@
 // The wireframe kit's own icons: its elements in the library, the devices a
 // screen can be and the buttons round a prototype.
-import * as React from "react"
 import {
   AppWindowIcon,
   ArrowLeftIcon,

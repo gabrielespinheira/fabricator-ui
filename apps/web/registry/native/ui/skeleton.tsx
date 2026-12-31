@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
-import Animated, {
+import { Animated, Easing as NativeEasing } from "react-native"
+import {
   cancelAnimation,
   Easing,
   ReduceMotion,
@@ -10,11 +11,14 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 
-import { useMotion } from "@/registry/native/lib/motion"
+import { useMotion, useNativeLoop } from "@/registry/native/lib/motion"
 
 // The website's animate-pulse: 2s there and back at every speed, on its own curve.
 const PULSE_MS = 1000
-const PULSE_EASING = Easing.bezier(0.4, 0, 0.6, 1)
+const PULSE_CURVE = [0.4, 0, 0.6, 1] as const
+const PULSE_EASING = Easing.bezier(...PULSE_CURVE)
+const NATIVE_PULSE_EASING = NativeEasing.bezier(...PULSE_CURVE)
+const PULSE_LOW = 0.5
 
 /**
  * The website's `animate-pulse` and `shimmer` as an animated opacity. React
@@ -28,7 +32,7 @@ function usePulse(isActive = true) {
   React.useEffect(() => {
     if (!isPulsing) return
     opacity.value = withRepeat(
-      withTiming(0.5, {
+      withTiming(PULSE_LOW, {
         duration: PULSE_MS,
         easing: PULSE_EASING,
         reduceMotion: ReduceMotion.Never,
@@ -51,7 +55,20 @@ function Skeleton({
   style,
   ...props
 }: React.ComponentProps<typeof Animated.View>) {
-  const pulseStyle = usePulse()
+  const { isOff } = useMotion("reveal")
+  // A page of placeholders waits as long as the network does, so the pulse
+  // stays off the layout tree.
+  const pulse = useNativeLoop({
+    duration: PULSE_MS,
+    easing: NATIVE_PULSE_EASING,
+    alternates: true,
+    isRunning: !isOff,
+  })
+  const opacity = React.useMemo(
+    () =>
+      pulse.interpolate({ inputRange: [0, 1], outputRange: [1, PULSE_LOW] }),
+    [pulse]
+  )
   return (
     <Animated.View
       // Hidden from assistive tech, as on the web: the loading region names
@@ -60,7 +77,7 @@ function Skeleton({
       importantForAccessibility="no-hide-descendants"
       data-slot="skeleton"
       className={cn("cn-skeleton", className)}
-      style={[pulseStyle, style]}
+      style={[{ opacity }, style]}
       {...props}
     />
   )

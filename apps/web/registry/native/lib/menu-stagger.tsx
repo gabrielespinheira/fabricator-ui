@@ -69,7 +69,7 @@ function MenuStaggerScope({
     const list = entries.current
     const { indices, count } = getStaggerOrder(list.map((entry) => entry.kind))
     list.forEach((entry, index) =>
-      entry.play(getStaggerDelay(indices[index], count, step))
+      entry.play(getStaggerDelay(indices[index]!, count, step))
     )
     return () => {
       isPlaying.current = false

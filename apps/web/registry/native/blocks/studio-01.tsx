@@ -7,7 +7,6 @@
 //
 // The conversation lives above the layout, so turning the device keeps it.
 
-import * as React from "react"
 import {
   KeyboardAvoidingView,
   useKeyboardState,

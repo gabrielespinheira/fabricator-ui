@@ -166,7 +166,8 @@ function StatusBar<TDatum extends ChartDatum>({
 
   const activeIndex =
     active !== null && active < model.pills.length ? active : null
-  const activePill = activeIndex === null ? null : model.pills[activeIndex]
+  const activePill =
+    activeIndex === null ? null : (model.pills[activeIndex] ?? null)
   const content =
     activeIndex === null ? null : getStatusBarTooltip(model, activeIndex)
   const table = React.useMemo(() => getStatusBarTable(model), [model])
@@ -174,8 +175,9 @@ function StatusBar<TDatum extends ChartDatum>({
   const inspect = (next: number | null) => {
     setActive(next)
     const pill = next === null ? undefined : model.pills[next]
+    const datum = pill ? data[pill.index] : undefined
     onActiveChange?.(
-      pill ? { index: pill.index, datum: data[pill.index] } : null
+      pill && datum !== undefined ? { index: pill.index, datum } : null
     )
   }
 

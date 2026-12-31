@@ -3,11 +3,13 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { useLiveText } from "@/registry/bases/__base__/lib/live-text"
 import { useStreamingText } from "@/registry/bases/__base__/lib/markdown-stream"
 import {
   getMentionName,
   getMentionTone,
 } from "@/registry/bases/__base__/lib/mention-model"
+import { useMotionPolicy } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   Markdown,
   type MarkdownComponents,
@@ -73,9 +75,14 @@ function MessageResponse({
   syntax,
   className,
   ...props
-}: Omit<React.ComponentProps<typeof Markdown>, "size" | "children"> & {
+}: Omit<
+  React.ComponentProps<typeof Markdown>,
+  "size" | "children" | "streaming"
+> & {
   /** The reply's Markdown; none yet while it streams in. */
   children?: string
+  /** The reply is still arriving. */
+  streaming?: boolean
   /** The reading size; the message's when it sits in one. */
   size?: MarkdownSize
   /** Shown with a shimmer while `streaming` and nothing has arrived yet. */
@@ -92,7 +99,8 @@ function MessageResponse({
     [components]
   )
   // Words flow out at a steady pace rather than in the bursts they arrive in.
-  const revealed = useStreamingText(children, streaming)
+  const { isStill, isWhole } = useLiveText(useMotionPolicy().still)
+  const revealed = useStreamingText(children, streaming, isStill)
   const isStreaming = streaming || revealed.isRevealing
   const state =
     revealed.text.trim() !== "" ? "text" : isStreaming ? "thinking" : "empty"
@@ -112,6 +120,7 @@ function MessageResponse({
         <span
           role="status"
           data-slot="message-response-placeholder"
+          data-motion={isWhole ? "off" : undefined}
           className="cn-message-response-placeholder"
         >
           {placeholder}
@@ -129,7 +138,7 @@ function MessageResponse({
         <RenderMentionContext value={renderMention}>
           <Markdown
             size={size}
-            streaming={isStreaming}
+            streaming={isStreaming && isWhole ? "whole" : isStreaming}
             components={resolved}
             mentions={mentions}
             isKnownMention={isKnownMention}
@@ -144,5 +153,5 @@ function MessageResponse({
   )
 }
 
-export { MessageResponse }
+export { MessageResponse, ResponseMention as MessageResponseMentionChip }
 export type { MessageResponseMention }

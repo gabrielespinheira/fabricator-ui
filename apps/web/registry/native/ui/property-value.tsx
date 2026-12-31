@@ -146,7 +146,7 @@ function PropertyContent({
             <PropertyAvatar key={person.value} person={person} />
           ))}
           {variant === "row" && people.length === 1 && (
-            <PropertyLine variant={variant}>{people[0].label}</PropertyLine>
+            <PropertyLine variant={variant}>{people[0]!.label}</PropertyLine>
           )}
         </>
       )

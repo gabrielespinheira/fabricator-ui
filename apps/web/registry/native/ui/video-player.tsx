@@ -546,7 +546,7 @@ function VideoPlayerSurface({
     [chapters, duration, isCompact]
   )
   const chapterIndex = getVideoChapterIndex(chapters, shownTime)
-  const chapterTitle = chapterIndex >= 0 ? chapters[chapterIndex].title : ""
+  const chapterTitle = chapters[chapterIndex]?.title ?? ""
   const volumeLevel = getVideoVolumeLevel(player.volume, isMuted)
   const iconSize = parseNumber(
     useCSSVariable(isCompact ? "--density-icon-16" : "--density-20"),
@@ -1259,7 +1259,7 @@ function VideoPlayerSeek({
                 numberOfLines={1}
                 className="cn-video-player-seek-preview-chapter"
               >
-                {chapters[previewChapter].title}
+                {chapters[previewChapter]?.title}
               </Text>
             )}
             <Text className="cn-video-player-seek-preview-text tabular-nums">

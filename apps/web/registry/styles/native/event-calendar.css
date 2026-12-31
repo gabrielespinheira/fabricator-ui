@@ -318,7 +318,7 @@
 }
 
 .cn-event-calendar-agenda-date {
-  @apply w-16 pt-(--density-4);
+  @apply w-20 pt-(--density-4);
 }
 
 .cn-event-calendar-agenda-date-number {
@@ -347,6 +347,15 @@
 
 .cn-event-calendar-agenda-event-time {
   @apply w-36 text-muted-foreground;
+}
+
+/* On a phone the time goes under the title. */
+.cn-event-calendar-agenda-event-stack {
+  @apply gap-(--density-2);
+}
+
+.cn-event-calendar-agenda-event-time-compact {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-agenda-event-title {

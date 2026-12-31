@@ -268,9 +268,10 @@ function advanceReveal(
  * A streaming reply's text, revealed at a steady pace (see above). Text that
  * was there before the first render shows at once, so a reply that mounts
  * mid-stream or from history doesn't play again. Once the stream ends the
- * rest catches up; `isRevealing` is true until it has.
+ * rest catches up; `isRevealing` is true until it has. With `isStill` the text
+ * shows as it is, and no frame is spent on it.
  */
-function useStreamingText(text: string, streaming: boolean) {
+function useStreamingText(text: string, streaming: boolean, isStill = false) {
   const [shown, setShown] = React.useState(text.length)
   const latest = React.useRef({ text, streaming })
   const reveal = React.useRef<RevealState>({
@@ -292,6 +293,13 @@ function useStreamingText(text: string, streaming: boolean) {
 
   React.useEffect(() => {
     latest.current = { text, streaming }
+    if (isStill) {
+      cancelAnimationFrame(frame.current)
+      frame.current = 0
+      lastTime.current = 0
+      reveal.current = { position: text.length, shown: text.length }
+      return
+    }
     if (frame.current !== 0) return
     if (reveal.current.shown >= getRevealLimit(text, streaming)) return
     const tick = (time: number) => {
@@ -317,7 +325,7 @@ function useStreamingText(text: string, streaming: boolean) {
       frame.current = requestAnimationFrame(tick)
     }
     frame.current = requestAnimationFrame(tick)
-  }, [text, streaming])
+  }, [text, streaming, isStill])
 
   React.useEffect(
     () => () => {
@@ -327,7 +335,9 @@ function useStreamingText(text: string, streaming: boolean) {
     []
   )
 
-  const end = Math.min(shown, text.length)
+  if (isStill) return { text, isRevealing: false }
+  // The reference leads once the text has held still for a while.
+  const end = Math.min(Math.max(shown, reveal.current.shown), text.length)
   return {
     text: end === text.length ? text : text.slice(0, end),
     isRevealing: end < text.length,

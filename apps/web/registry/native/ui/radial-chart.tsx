@@ -159,7 +159,7 @@ function RadialChart<TDatum extends ChartDatum>({
   const activeIndex =
     active !== null && active < model.rings.length ? active : null
   const highlighted =
-    activeIndex === null ? spotlight : model.rings[activeIndex].id
+    activeIndex === null ? spotlight : model.rings[activeIndex]!.id
   const content =
     activeIndex === null
       ? null
@@ -174,10 +174,11 @@ function RadialChart<TDatum extends ChartDatum>({
     if (!onActiveChange) return
     const current = next === null ? null : model.rings[next]
     const row = parts.find((part) => part.id === current?.id)?.row
+    const datum = row === undefined ? undefined : data[row]
     onActiveChange(
-      row === undefined
+      row === undefined || datum === undefined
         ? null
-        : { index: row, datum: data[row], key: current?.id }
+        : { index: row, datum, key: current?.id }
     )
   }
 

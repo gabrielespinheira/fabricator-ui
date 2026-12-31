@@ -1,4 +1,4 @@
-// Original Fabricator geometry and motion, shared by CSS and Reanimated.
+// Original Fabricator geometry and motion, shared by CSS and React Native.
 // Append variants: native themes persist their index, so existing indices stay put.
 export const SPINNER_VALUES = [
   "orbit",
@@ -757,12 +757,11 @@ export function getSpinnerMotion(variant: ParticleVariant): SpinnerMotion {
   return MOTIONS[variant]
 }
 
-/** Linear sampling of the exact CSS keyframes; runs on native's UI thread. */
+/** Linear sampling of the exact CSS keyframes. */
 export function getSpinnerFrame(
   motion: SpinnerMotion,
   phase: number
 ): SpinnerFrame {
-  "worklet"
   let previous = motion[0]
   for (const next of motion.slice(1)) {
     if (phase > next.at) {
@@ -786,6 +785,27 @@ export function getSpinnerFrame(
     }
   }
   return previous
+}
+
+/**
+ * A dot's keyframes in the order one shared clock reaches them. The dot starts
+ * `phase` into the cycle, so its frames wrap round the end of the clock.
+ */
+export function getSpinnerTimeline(
+  motion: SpinnerMotion,
+  phase: number
+): readonly SpinnerFrame[] {
+  const start = getSpinnerFrame(motion, phase)
+  return [
+    { ...start, at: 0 },
+    ...motion
+      .filter((state) => state.at > phase)
+      .map((state) => ({ ...state, at: state.at - phase })),
+    ...motion
+      .filter((state) => state.at < phase)
+      .map((state) => ({ ...state, at: state.at + 1 - phase })),
+    ...(phase > 0 ? [{ ...start, at: 1 }] : []),
+  ]
 }
 
 // Loading cycles stay independent of UI transition speeds, and keep turning

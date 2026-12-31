@@ -127,7 +127,8 @@ function DataTableRow({
               onContextMenu?.(event)
               const { target, currentTarget, clientX: x, clientY: y } = event
               if (!hasMenu || event.defaultPrevented) return
-              if (!(target instanceof HTMLElement) || target.closest(OWN_MENU))
+              // An icon is an SVG element, so not every target is an HTMLElement.
+              if (!(target instanceof Element) || target.closest(OWN_MENU))
                 return
               // A menu or a dialog opened from the row isn't in it.
               if (!currentTarget.contains(target)) return

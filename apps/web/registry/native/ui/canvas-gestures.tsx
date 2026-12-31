@@ -63,7 +63,6 @@ import {
   getAutoPanVelocity,
   getVisibleRect,
   isOverlapping,
-  NARROW_WIDTH,
   pinchViewport,
   screenToCanvas,
 } from "@/registry/fabricator/shared/lib/canvas-viewport"

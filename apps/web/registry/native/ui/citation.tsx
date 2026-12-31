@@ -142,7 +142,7 @@ function CitationPreview({
   isLoading: boolean
 }) {
   const [page, setPage] = React.useState(0)
-  const source = sources[indexes[page] - 1]
+  const source = sources[(indexes[page] ?? 0) - 1]
   const site = source ? getSourceSite(source) : undefined
   const url = source?.url
 
@@ -300,7 +300,7 @@ function CitationGroup({ indexes }: { indexes: number[] }) {
       </Text>
     )
   }
-  const first = indexes[0]
+  const first = indexes[0]!
   return (
     <Text data-slot="citation-group" className="cn-citation-group">
       <CitationMark

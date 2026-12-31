@@ -218,16 +218,21 @@ function DataTableSortIcon({
   meta?: DataTableColumnMeta
   direction: false | "asc" | "desc"
 }) {
+  const isBare = meta?.icon === null
+  if (isBare && !direction) return null
   return (
     <span
       aria-hidden
       data-slot="data-table-sort-icon"
       data-direction={direction || undefined}
+      data-bare={isBare ? "" : undefined}
       className="cn-data-table-sort-icon grid shrink-0 place-items-center"
     >
-      <span className="cn-data-table-sort-type col-start-1 row-start-1 grid place-items-center">
-        <DataTableColumnIcon meta={meta} />
-      </span>
+      {!isBare && (
+        <span className="cn-data-table-sort-type col-start-1 row-start-1 grid place-items-center">
+          <DataTableColumnIcon meta={meta} />
+        </span>
+      )}
       <span className="cn-data-table-sort-arrow col-start-1 row-start-1 grid place-items-center">
         <IconPlaceholder
           lucide="ArrowUpIcon"

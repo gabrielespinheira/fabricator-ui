@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
+import { MOTION_ROLES } from "../motion"
 import { FABRICATOR_EXCLUDED_ITEMS } from "../registry"
 
 // The web app's folder, so the test runs from any working directory.
@@ -102,6 +103,27 @@ describe("motion usage", () => {
   it("sources time motion with roles", () => {
     const files = sources.filter((file) => !isUpstreamWithoutRoles(file))
     expect(findViolations(files, stringLiterals)).toEqual([])
+  })
+
+  // The tokens keep their length under Reduce Motion: --motion-scale is what
+  // goes to 0, so a time read without it goes on moving.
+  it("sources scale every time they read from a role", () => {
+    const time = new RegExp(
+      `var\\(--motion-(?:${MOTION_ROLES.join("|")})(?:-exit)?[,)]`
+    )
+    const files = listFiles(path.join(ROOT, "fabricator/shared"), "").filter(
+      (file) => /(?<!\.test)\.tsx?$/.test(file)
+    )
+    const unscaled = files.flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split("\n")
+        .filter(
+          (line) =>
+            time.test(line) && !/--motion-(?:essential-)?scale\b/.test(line)
+        )
+        .map((line) => `${path.relative(ROOT, file)}: ${line.trim()}`)
+    )
+    expect(unscaled).toEqual([])
   })
 
   it("lists only upstream sources that still lack roles", () => {

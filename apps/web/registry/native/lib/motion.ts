@@ -2,6 +2,7 @@
 // from the theme, so `applyLook` and a scoped speed reach every surface.
 
 import * as React from "react"
+import { Animated, Easing as NativeEasing } from "react-native"
 import {
   Easing,
   ReduceMotion,
@@ -313,9 +314,57 @@ function usePressScale({
   return { scale, progress, onPressIn, onPressOut }
 }
 
+const linear = NativeEasing.linear
+
+/**
+ * A clock for what moves for as long as it's on screen, a spinner or a
+ * placeholder's pulse: 0 to 1, over and over, to `interpolate` on React
+ * Native's own `Animated.View`. It runs on the native driver, which leaves the
+ * layout tree alone. A Reanimated loop commits that tree on every frame, and
+ * every list on the screen is measured again with it.
+ */
+function useNativeLoop({
+  duration,
+  isRunning,
+  easing = linear,
+  alternates = false,
+}: {
+  /** One run, or one way when it alternates. */
+  duration: number
+  isRunning: boolean
+  /** From a constant: a new function each render starts the loop again. */
+  easing?: (value: number) => number
+  /** Runs back to 0 instead of starting over. */
+  alternates?: boolean
+}) {
+  const [clock] = React.useState(() => new Animated.Value(0))
+  React.useEffect(() => {
+    if (!isRunning || duration <= 0) return
+    const run = (toValue: number) =>
+      Animated.timing(clock, {
+        toValue,
+        duration,
+        easing,
+        // Anything waiting for interactions to end would wait forever.
+        isInteraction: false,
+        useNativeDriver: true,
+      })
+    const loop = Animated.loop(
+      alternates ? Animated.sequence([run(1), run(0)]) : run(1)
+    )
+    loop.start()
+    return () => {
+      loop.stop()
+      clock.setValue(0)
+    }
+  }, [alternates, clock, duration, easing, isRunning])
+  return clock
+}
+
 export {
   useMotion,
   useMotionSprings,
+  useNativeLoop,
   usePressScale,
   useSurfaceAnimation,
   type MotionRole,
