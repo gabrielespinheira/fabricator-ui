@@ -75,8 +75,11 @@ export type DataTableColumnMeta = {
   kind?: "select" | "actions"
   /** The header text, the column's name in menus. */
   label?: string
-  /** Replaces the type's icon in the header. */
-  icon?: ComponentType<{ className?: string }>
+  /**
+   * Replaces the type's icon in the header. `null` leaves the name on its own,
+   * with the arrow after it while it sorts; lists of columns keep the type's.
+   */
+  icon?: ComponentType<{ className?: string }> | null
   /** The values of a status, person or tags column, in sort order. */
   options?: DataTableOption[]
   format?: DataTableFormatOptions
@@ -544,6 +547,23 @@ function keep<Result>(
 }
 
 /**
+ * Whether anything says which group a row is in: the server, a rule of the
+ * app's, or the column. A saved view can outlive its column, and its rows
+ * then stand on their own, not all under "No value".
+ */
+function canGroupRows<TData extends RowData>(
+  table: Table<DataTableFeatures, TData>,
+  by: string
+) {
+  const { loader, grouping } = table.options.meta ?? {}
+  if (loader) return loader.groups !== undefined
+  return (
+    grouping?.getGroup !== undefined ||
+    table.getAllLeafColumns().some(({ id }) => id === by)
+  )
+}
+
+/**
  * The rows a table draws, in order: the page, everything in one scroll, or
  * groups with their headers. It takes the table a cell or a header gets too.
  */
@@ -554,7 +574,7 @@ export function getDataTableRows<TData extends RowData>(
   const { loader, grouping, paginate = false } = meta ?? {}
   const by = grouping?.state.by
   const page = paginate ? table.atoms.pagination.get() : undefined
-  if (by && (!loader || loader.groups)) {
+  if (by && canGroupRows(table, by)) {
     const rows = table.getPrePaginatedRowModel().rows
     return keep(
       rowViews,

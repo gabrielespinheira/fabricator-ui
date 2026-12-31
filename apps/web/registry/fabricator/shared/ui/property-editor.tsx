@@ -96,13 +96,21 @@ type PropertyEditorProps = {
   validate?: (property: PropertyDefinition, value: unknown) => string | null
   /** Opens the property's options for editing, from the end of its picker. */
   onOptionsEdit?: (property: PropertyDefinition) => void
+  /**
+   * Draws the value where it's a button that opens an editor: a choice, a date
+   * or a color. `undefined` keeps ours. Typed values are fields of their own.
+   */
+  renderValue?: (
+    property: PropertyDefinition,
+    value: unknown
+  ) => React.ReactNode
   /** An editor of your own, or ours with more around it. */
   children?: React.ReactNode
 }
 
 type PropertyEditorController = Pick<
   PropertyEditorProps,
-  "onOptionCreate" | "onFilesAdd" | "onOptionsEdit"
+  "onOptionCreate" | "onFilesAdd" | "onOptionsEdit" | "renderValue"
 > & {
   /** With its type's settings in place. */
   property: PropertyDefinition
@@ -146,7 +154,9 @@ function PropertyEditor({
   if (property.isReadOnly || definition?.isReadOnly)
     return (
       <span className="cn-properties-inset flex">
-        <PropertyValue property={property} value={value} />
+        {options.renderValue?.(property, value) ?? (
+          <PropertyValue property={property} value={value} />
+        )}
       </span>
     )
 
@@ -311,10 +321,13 @@ function PropertyTriggerText({
   property: PropertyDefinition
   value: unknown
 }) {
+  const { renderValue } = usePropertyEditor()
   return (
     <>
       <span className="sr-only">{property.name}: </span>
-      <PropertyValue property={property} value={value} />
+      {renderValue?.(property, value) ?? (
+        <PropertyValue property={property} value={value} />
+      )}
     </>
   )
 }

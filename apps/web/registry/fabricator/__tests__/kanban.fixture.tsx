@@ -293,8 +293,48 @@ function Parts() {
   )
 }
 
+/** Cards the app draws itself, one of them open, beside a column folded up. */
+function OwnFace() {
+  const [isLoading, setIsLoading] = React.useState(true)
+  return (
+    <>
+      <button onClick={() => setIsLoading(false)}>Load</button>
+      <Kanban
+        items={cards}
+        properties={properties}
+        groupBy="status"
+        view={{ groupBy: "status", collapsedColumns: ["done"] }}
+        pages={
+          new Map([
+            ["todo", { items: cards, nextCursor: null, total: cards.length }],
+            [
+              "done",
+              {
+                items: [],
+                nextCursor: null,
+                isLoading,
+                total: isLoading ? undefined : 0,
+              },
+            ],
+          ])
+        }
+        openId="a"
+        onOpenCard={() => {}}
+        onCardsChange={() => {}}
+        renderCard={(card) => (
+          <p className="flex justify-between">
+            {card.title}
+            <span>#{card.id}</span>
+          </p>
+        )}
+      />
+    </>
+  )
+}
+
 mountFixture({
   board: Board,
+  face: OwnFace,
   server: Server,
   commands: OwnCommands,
   messages: OwnMessages,

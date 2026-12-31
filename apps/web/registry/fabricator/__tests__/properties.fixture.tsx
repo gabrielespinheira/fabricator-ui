@@ -383,8 +383,47 @@ function Files() {
   )
 }
 
+/** An app that draws one choice its own way and leaves the rest to us. */
+function Drawn() {
+  const [values, setValues] = React.useState<Record<string, unknown>>({
+    project: "harbor",
+    stage: "todo",
+    title: "Passkeys",
+  })
+  return (
+    <PropertyList
+      properties={[
+        {
+          id: "project",
+          name: "Project",
+          type: "select",
+          options: [
+            { value: "harbor", label: "Harbor" },
+            { value: "lantern", label: "Lantern" },
+          ],
+        },
+        {
+          id: "stage",
+          name: "Stage",
+          type: "select",
+          options: [{ value: "todo", label: "To do" }],
+        },
+        { id: "title", name: "Title", type: "text" },
+      ]}
+      getValue={(id) => values[id]}
+      onValueChange={(id, value) =>
+        setValues((current) => ({ ...current, [id]: value }))
+      }
+      renderValue={(property, value) =>
+        property.id === "project" ? <b>⚓ {String(value)}</b> : undefined
+      }
+    />
+  )
+}
+
 mountFixture({
   range: Range,
+  drawn: Drawn,
   rules: Rules,
   still: Still,
   server: Server,

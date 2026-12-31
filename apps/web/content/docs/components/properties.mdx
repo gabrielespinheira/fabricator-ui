@@ -272,7 +272,7 @@ function MappingRow() {
 
 ### An editor of your own
 
-`renderEditor` and `renderValue` take a property and return yours, or `undefined` to keep ours. Each of our editors is a part, so yours can be ours with more around it. `usePropertyEditor` has the value, the `save` that checks it first, and the reason it wasn't kept:
+`renderEditor` and `renderValue` take a property and return yours, or `undefined` to keep ours. `renderValue` also draws the values people press to edit: a choice, a date or a color. Each of our editors is a part, so yours can be ours with more around it. `usePropertyEditor` has the value, the `save` that checks it first, and the reason it wasn't kept:
 
 ```tsx
 function RentEditor() {

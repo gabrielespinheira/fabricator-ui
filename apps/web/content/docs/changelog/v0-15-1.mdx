@@ -1,6 +1,6 @@
 ---
 title: Version 0.15.1
-description: Choosing a value in a Data Table cell no longer opens the row as well.
+description: Data Table names use the whole header, choosing a value in a cell no longer opens the row, and Kanban and Properties hold their place.
 date: 2026-12-31
 ---
 
@@ -9,5 +9,23 @@ date: 2026-12-31
 ### Data Table
 
 In a table whose rows open (`onRowClick`), choosing an option in a cell's list, or pressing anywhere else in the panel a cell edits in, also opened the row. React passes a press inside the panel on to the row that rendered it. A row now opens only from a press inside the row itself, which is how its right-click menu already worked.
+
+A column's name is no longer cut short to keep room for its hidden options button. The button now lies over the end of the header while the pointer or the focus is on it, and takes room only while it stays in view: when the column filters, and on touch.
+
+Rows grouped by a column that `columns` doesn't have show without groups. They were all put under "No value".
+
+A column's `icon` can be `null`, which leaves the name on its own. The arrow of a sorted column then follows the name.
+
+Property values you can edit sit on the same line as the rest of their row. They were a pixel higher.
+
+### Kanban
+
+A card drawn with `renderCard` keeps its top corner clear while it's open. Its menu button covered it until the card closed, and now waits for the pointer or the focus.
+
+The name of a folded column no longer moves down when its count arrives.
+
+### Properties
+
+`renderValue` now also draws the values people press to edit: a choice, a date or a color. It was asked only for the ones they couldn't. `PropertyEditor` takes it too, on the web and in React Native.
 
 [Release on GitHub](https://github.com/gabrielespinheira/fabricator-ui/releases/tag/fabricator-ui%400.15.1)

@@ -65,7 +65,7 @@
      its column's cells align to; the checkbox and settings columns center
      their one control. */
 .cn-data-table-head-content {
-  @apply gap-(--density-4) in-data-kind:justify-center;
+  @apply relative gap-(--density-4) in-data-kind:justify-center;
 }
 
 /* Sort: the label and the type icon, which turns into the direction arrow
@@ -77,7 +77,7 @@
 /* 16px, the label's cap height plus its overshoot. Centred in the head it
      sits on the line box's middle, a pixel under the caps', so it lifts. */
 .cn-data-table-sort-icon {
-  @apply size-(--density-icon-16) -translate-y-px text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--density-icon-16) -translate-y-px text-muted-foreground data-bare:order-1 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-data-table-sort-type {
@@ -93,9 +93,11 @@
 }
 
 /* The column's options: shown while the head is lit or focused, and
-     always while it filters (with a dot) or is open. */
+     always while it filters (with a dot) or is open. Until it stays, it takes
+     no room from the name: it lies over the end of it, on the head's own
+     surface, and the name dissolves into it. */
 .cn-data-table-column-trigger {
-  @apply relative shrink-0 text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[th:hover]:opacity-100 aria-expanded:opacity-100 data-filtered:text-foreground data-filtered:opacity-100 data-filtered:after:absolute data-filtered:after:end-0.5 data-filtered:after:top-0.5 data-filtered:after:size-1.5 data-filtered:after:rounded-full data-filtered:after:bg-primary-mark data-popup-open:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100;
+  @apply absolute end-0 shrink-0 bg-(--data-table-surface)! text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-(--density-12) before:surface-fade-e before:content-[''] hover:bg-[image:linear-gradient(var(--hover),var(--hover))] focus-visible:opacity-100 in-[th:hover]:opacity-100 aria-expanded:bg-[image:linear-gradient(var(--hover),var(--hover))] aria-expanded:opacity-100 data-filtered:relative data-filtered:text-foreground data-filtered:opacity-100 data-filtered:before:hidden data-filtered:after:absolute data-filtered:after:end-0.5 data-filtered:after:top-0.5 data-filtered:after:size-1.5 data-filtered:after:rounded-full data-filtered:after:bg-primary-mark data-popup-open:opacity-100 data-[state=open]:opacity-100 rtl:before:surface-fade-s pointer-coarse:relative pointer-coarse:opacity-100 pointer-coarse:before:hidden;
 }
 
 /* Resize: an 8px strip on the head's end edge. Its 2px bar shows while
@@ -535,9 +537,10 @@
 }
 
 /* A property in a cell keeps to one line; chips that don't fit fade out at
-     the end, as tags do. */
+     the end, as tags do. Its words sit on the line the other cells' words do,
+     so they aren't trimmed to their capitals as in a list. */
 .cn-data-table-property {
-  @apply max-w-full overflow-hidden align-middle [--scroll-fade-size:var(--density-24)] data-[type=files]:scroll-fade-x data-[type=multi-select]:scroll-fade-x data-[type=relation]:scroll-fade-x [&>.flex-wrap]:flex-nowrap [&>.flex-wrap>*]:shrink-0;
+  @apply min-h-[1lh] max-w-full overflow-hidden align-top leading-(--type-base-leading)! [--scroll-fade-size:var(--density-24)] data-[type=files]:scroll-fade-x data-[type=multi-select]:scroll-fade-x data-[type=relation]:scroll-fade-x [&_.truncate:not([data-slot=properties-chip]_.truncate)]:py-0! [&_.truncate:not([data-slot=properties-chip]_.truncate)]:[text-box:normal]! [&>.flex-wrap]:flex-nowrap [&>.flex-wrap>*]:shrink-0;
 }
 
 .cn-data-table-property-toggle {

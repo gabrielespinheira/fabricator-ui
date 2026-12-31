@@ -473,6 +473,7 @@ function PropertyListValue({ property }: { property: PropertyDefinition }) {
         onOptionCreate={onOptionCreate}
         onFilesAdd={onFilesAdd}
         validate={validate}
+        renderValue={renderValue}
         onOptionsEdit={
           canEditOptions
             ? () => {

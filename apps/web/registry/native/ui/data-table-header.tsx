@@ -240,6 +240,21 @@ function DataTableColumnHeader<TData extends RowData>({
   const isFiltered = column.getIsFiltered()
   const sortIndex = table.state.sorting.length > 1 ? column.getSortIndex() : -1
   const hasMenu = renderMenu !== undefined || hasColumnMenu(table, column)
+  // Without a type icon the name starts the head, and the arrow follows it.
+  const isBare = meta?.icon === null
+  const sortIcon = (
+    <TextStyle className="cn-data-table-sort-icon">
+      <IconProvider size={sizes.small}>
+        {sorted ? (
+          <View className="cn-data-table-sort-arrow">
+            {sorted === "asc" ? <ArrowUpIcon /> : <ArrowDownIcon />}
+          </View>
+        ) : (
+          <DataTableColumnIcon meta={meta} size={sizes.small} />
+        )}
+      </IconProvider>
+    </TextStyle>
+  )
   return (
     <View
       data-slot="data-table-head-content"
@@ -264,17 +279,7 @@ function DataTableColumnHeader<TData extends RowData>({
           align === "center" && "justify-center"
         )}
       >
-        <TextStyle className="cn-data-table-sort-icon">
-          <IconProvider size={sizes.small}>
-            {sorted ? (
-              <View className="cn-data-table-sort-arrow">
-                {sorted === "asc" ? <ArrowUpIcon /> : <ArrowDownIcon />}
-              </View>
-            ) : (
-              <DataTableColumnIcon meta={meta} size={sizes.small} />
-            )}
-          </IconProvider>
-        </TextStyle>
+        {isBare ? null : sortIcon}
         {hasOwnHeader(column) ? (
           <FlexRender header={header} />
         ) : (
@@ -286,6 +291,7 @@ function DataTableColumnHeader<TData extends RowData>({
             {label}
           </Text>
         )}
+        {isBare && sorted ? sortIcon : null}
         {sortIndex >= 0 ? (
           <Text className="cn-data-table-sort-index">{sortIndex + 1}</Text>
         ) : null}

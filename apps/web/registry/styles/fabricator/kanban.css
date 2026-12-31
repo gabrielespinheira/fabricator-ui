@@ -200,9 +200,10 @@
   @apply gap-(--density-4) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text [&_svg]:size-(--density-icon-14);
 }
 
-/* Holds the count's place, a line of its text tall, until the total is known. */
+/* Holds the count's place, a line of its text tall, until the total is known.
+     In a rail the name stands under it, so the line's height is held too. */
 .cn-kanban-count-skeleton {
-  @apply h-(--density-12) w-(--density-24) rounded-(--radius-inner);
+  @apply h-(--density-12) w-(--density-24) rounded-(--radius-inner) in-data-collapsed:my-[calc((1lh-var(--density-12))/2)];
 }
 
 .cn-kanban-column-lock {
@@ -294,9 +295,11 @@
   @apply end-(--density-8) top-(--density-8);
 }
 
-/* Comes forward with the card, and stays on touch, where nothing hovers. */
+/* Comes forward with the card, and stays on touch, where nothing hovers. Over
+     a card an app draws itself (data-over) it waits for the pointer or focus:
+     the open card's own corner stays readable. */
 .cn-kanban-card-more {
-  @apply z-10 -my-0.5 size-(--density-24) cursor-pointer rounded-(--radius-inner) text-muted-foreground opacity-0 transition-[opacity,background-color,color] duration-feedback ease-feedback outline-none group-hover/kanban-card:opacity-100 hover:bg-active hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-open:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply z-10 -my-0.5 size-(--density-24) cursor-pointer rounded-(--radius-inner) text-muted-foreground opacity-0 transition-[opacity,background-color,color] duration-feedback ease-feedback outline-none group-hover/kanban-card:opacity-100 hover:bg-active hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-open:not-in-data-over:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-kanban-card-properties {

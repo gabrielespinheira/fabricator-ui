@@ -488,5 +488,28 @@ await scene(
   }
 )
 
+await scene("drawn", "a value drawn by the app still edits", async (page) => {
+  const row = (id) => `[data-property="${id}"]`
+  const drawn = `${row("project")} button b`
+  assert.equal(await page.$eval(drawn, (b) => b.textContent), "⚓ harbor")
+  // `undefined` keeps ours.
+  assert.ok(await has(page, `${row("stage")} [data-slot="properties-chip"]`))
+  await page.click(drawn)
+  const option = await page.waitForSelector(
+    'xpath/.//*[@role="option"][contains(., "Lantern")]',
+    {
+      visible: true,
+    }
+  )
+  await option.click()
+  await page.waitForFunction(
+    (selector) =>
+      document.querySelector(selector)?.textContent === "⚓ lantern",
+    {},
+    drawn
+  )
+  assert.deepEqual(await runAxe(page), [])
+})
+
 await fixtures.close()
 console.log("properties: ok")

@@ -97,6 +97,14 @@ type PropertyEditorProps = {
   /** Opens the property's options for editing, from the end of its picker. */
   onOptionsEdit?: (property: PropertyDefinition) => void
   /**
+   * Draws the value where it's a button that opens an editor: a choice, a date
+   * or a color. `undefined` keeps ours. Typed values are fields of their own.
+   */
+  renderValue?: (
+    property: PropertyDefinition,
+    value: unknown
+  ) => React.ReactNode
+  /**
    * Mounted by a press on the value, such as a table's cell: its sheet is open
    * or its field has the cursor from the start.
    */
@@ -109,7 +117,12 @@ type PropertyEditorProps = {
 
 type PropertyEditorController = Pick<
   PropertyEditorProps,
-  "onOptionCreate" | "onFilesAdd" | "onOptionsEdit" | "startsOpen" | "onClose"
+  | "onOptionCreate"
+  | "onFilesAdd"
+  | "onOptionsEdit"
+  | "renderValue"
+  | "startsOpen"
+  | "onClose"
 > & {
   /** With its type's settings in place. */
   property: PropertyDefinition
@@ -153,7 +166,9 @@ function PropertyEditor({
   if (property.isReadOnly || definition?.isReadOnly)
     return (
       <View className="cn-properties-inset justify-center">
-        <PropertyValue property={property} value={value} />
+        {options.renderValue?.(property, value) ?? (
+          <PropertyValue property={property} value={value} />
+        )}
       </View>
     )
 
@@ -324,6 +339,7 @@ function PropertyTrigger({
   value,
   onPress,
 }: Pick<PropertyEditorProps, "property" | "value"> & { onPress: () => void }) {
+  const { renderValue } = usePropertyEditor()
   const types = usePropertyTypes()
   const format = usePropertyFormat()
   return (
@@ -333,7 +349,9 @@ function PropertyTrigger({
       className="cn-properties-trigger justify-center"
       onPress={onPress}
     >
-      <PropertyValue property={property} value={value} />
+      {renderValue?.(property, value) ?? (
+        <PropertyValue property={property} value={value} />
+      )}
     </Pressable>
   )
 }
@@ -971,7 +989,11 @@ function getInputText(value: unknown) {
 const keyboards: Record<
   string,
   React.ComponentProps<typeof TextInput>["keyboardType"]
-> = { email: "email-address", phone: "phone-pad", url: "url" }
+> = {
+  email: "email-address",
+  phone: "phone-pad",
+  url: "url",
+}
 
 /** Text, a number of minutes, an address or a link, typed in place. */
 function PropertyTextEditor() {

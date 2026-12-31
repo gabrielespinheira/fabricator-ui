@@ -338,8 +338,57 @@ function Parts() {
   )
 }
 
+/** Columns no wider than their names, one without an icon, one that filters. */
+const narrowColumns = helper.columns([
+  helper.accessor("name", {
+    size: 240,
+    meta: { type: "text", label: "Task", primary: true, editable: true },
+  }),
+  helper.accessor("owner", {
+    size: 100,
+    meta: { type: "person", label: "Reviewer", options: PEOPLE },
+  }),
+  helper.accessor("stage", {
+    size: 100,
+    meta: { type: "status", label: "Stage", icon: null, options: [...STAGES] },
+  }),
+  helper.accessor("points", {
+    size: 120,
+    meta: { type: "number", label: "Points" },
+  }),
+])
+const isScored = [{ id: "points", value: { operator: "gte", value: 0 } }]
+function Heads() {
+  return (
+    <DataTable
+      data={few}
+      columns={narrowColumns}
+      getRowId={getId}
+      settings={false}
+      initialState={{ columnFilters: isScored }}
+      onCellChange={change}
+      style={{ height: 560, width: 560 }}
+    />
+  )
+}
+
+/** A saved view that groups by a column the app has since taken away. */
+function Gone() {
+  return (
+    <DataTable
+      data={few}
+      columns={columns}
+      getRowId={getId}
+      defaultGrouping={{ by: "gone" }}
+      style={box}
+    />
+  )
+}
+
 mountFixture({
   line: Line,
+  heads: Heads,
+  gone: Gone,
   groups: () => <Groups />,
   pages: () => <Groups data={few} paginate />,
   remote: Remote,

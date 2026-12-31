@@ -319,7 +319,9 @@ function KanbanCardFace<Item>({
             />
           )}
           {renderCard(item)}
-          <div className="cn-kanban-card-actions absolute">{actions}</div>
+          <div data-over="" className="cn-kanban-card-actions absolute">
+            {actions}
+          </div>
         </div>
       ) : (
         <div className="cn-kanban-card-content flex min-w-0 flex-col">

@@ -9,6 +9,7 @@ import { openFixtures, runAxe } from "./fixture-page.mjs"
 
 const fixtures = await openFixtures("kanban", { stylesheet: true })
 const ERROR = '[data-slot="kanban-error"]'
+const MOD = process.platform === "darwin" ? "Meta" : "Control"
 
 const titles = (page, column) =>
   page.$$eval(`[data-kanban-column="${column}"] [data-kanban-id]`, (cards) =>
@@ -236,15 +237,15 @@ const saves = (page) =>
   assert.deepEqual(await titles(page, "todo"), ["a", "b", "c", "saved-1"])
   // Undo, twice: the rename, then the card, by the id it has now.
   await focusCard(page, "a")
-  await page.keyboard.down("Control")
+  await page.keyboard.down(MOD)
   await page.keyboard.press("z")
-  await page.keyboard.up("Control")
+  await page.keyboard.up(MOD)
   await sent(3)
   await answer()
   await page.waitForSelector("[data-pending]", { hidden: true })
-  await page.keyboard.down("Control")
+  await page.keyboard.down(MOD)
   await page.keyboard.press("z")
-  await page.keyboard.up("Control")
+  await page.keyboard.up(MOD)
   await sent(4)
   await answer()
   await page.waitForSelector('[data-kanban-id="saved-1"]', { hidden: true })
@@ -491,6 +492,42 @@ const saves = (page) =>
   assert.ok(room.card >= 64, `the last card has ${room.card}px`)
   assert.ok(room.floats >= 64 + 8, `the messages have ${room.floats}px`)
   assert.deepEqual(await runAxe(page), [])
+  await page.close()
+}
+
+// A card an app draws keeps its corner while it's open: its menu's button waits
+// for the pointer. A folded column's name stays put as its count arrives.
+{
+  const page = await fixtures.open("face")
+  const isMenuShown = (id) =>
+    page.$eval(
+      `[data-kanban-id="${id}"] button[aria-haspopup="menu"]`,
+      (button) => getComputedStyle(button).opacity === "1"
+    )
+  assert.ok(await page.$('[data-kanban-id="a"][data-open]'))
+  assert.equal(await isMenuShown("a"), false, "the open card's corner is clear")
+  await page.hover('[data-kanban-id="a"]')
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(
+        document.querySelector(
+          '[data-kanban-id="a"] button[aria-haspopup="menu"]'
+        )
+      ).opacity === "1"
+  )
+
+  const rail = '[data-kanban-column="done"][data-collapsed]'
+  const nameTop = () =>
+    page.$eval(
+      `${rail} button > :last-child`,
+      (name) => name.getBoundingClientRect().top
+    )
+  assert.ok(await page.$(`${rail} [data-slot="skeleton"]`))
+  const waiting = await nameTop()
+  await press(page, "Load")
+  await page.waitForSelector(`${rail} [data-slot="skeleton"]`, { hidden: true })
+  const known = await nameTop()
+  assert.ok(Math.abs(known - waiting) < 0.5, `${waiting} became ${known}`)
   await page.close()
 }
 

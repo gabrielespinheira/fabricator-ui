@@ -459,7 +459,7 @@ Statuses sort in the order of their `options`, like a pipeline. Numbers and date
 | `type`         | see above                                         | The cell, filter, editor, sort, alignment, width and calculations                        |
 | `label`        | `string`                                          | The header, and the column's name in menus                                               |
 | `emptyValues`  | `"first" \| "last"`                               | Which end empty cells sort to; the table's own by default                                |
-| `icon`         | `ComponentType`                                   | Replaces the type's icon in the header                                                   |
+| `icon`         | `ComponentType \| null`                           | Replaces the type's icon in the header, or with `null` leaves the name on its own        |
 | `options`      | `{ value, label, tone?, color?, image? }[]`       | Values of a status, tags or person column; `tone` or `color` colours the Badge           |
 | `format`       | `{ currency, compact, fractionDigits, relative }` | How numbers and dates read                                                               |
 | `aggregate`    | `"count" \| "sum" \| "average" \| …`              | The footer's calculation; people can change it                                           |
