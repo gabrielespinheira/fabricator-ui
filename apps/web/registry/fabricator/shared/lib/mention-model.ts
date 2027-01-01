@@ -50,11 +50,12 @@ function getCandidates(token: string, sigil: string) {
 /**
  * Splits text into plain text and mentions. Without `isKnown`, a mention is
  * its sigil and the name up to the next space, less any punctuation that ends
- * the sentence. With it, the longest of those the predicate knows. `holdEnd`
- * leaves a mention that runs to the end of the text as text, for a reply that
- * is still arriving: the next character decides where its name ends. The
- * segments join back into the text exactly, so an overlay drawn from them
- * lines up with it.
+ * the sentence. With it, the longest of those the predicate knows. An empty
+ * sigil offers every word to the predicate, for names that have none, such as
+ * a file path. `holdEnd` leaves a mention that runs to the end of the text as
+ * text, for a reply that is still arriving: the next character decides where
+ * its name ends. The segments join back into the text exactly, so an overlay
+ * drawn from them lines up with it.
  */
 function splitMentions(
   text: string,
@@ -62,25 +63,32 @@ function splitMentions(
   isKnown?: (mention: string) => boolean,
   holdEnd = false
 ): MentionSegment[] {
-  if (sigils.length === 0 || text === "") return [{ text }]
-  // Longest sigil first, so "@@" wins over "@".
-  const ordered = [...sigils].sort((a, b) => b.length - a.length)
-  const pattern = new RegExp(
-    `(^|[${BEFORE_SIGIL}])((?:${ordered.map(escapeForPattern).join("|")})[^\\s]+)`,
-    "g"
-  )
+  // Longest sigil first, so "@@" wins over "@". Only the predicate can tell a
+  // name with no sigil from any other word.
+  const ordered = sigils
+    .filter((sigil) => sigil !== "" || isKnown)
+    .sort((a, b) => b.length - a.length)
+  if (ordered.length === 0 || text === "") return [{ text }]
+  const starts = ordered
+    .map((sigil) => escapeForPattern(sigil) || `(?![${BEFORE_SIGIL}])`)
+    .join("|")
+  const pattern = new RegExp(`(^|[${BEFORE_SIGIL}])((?:${starts})[^\\s]+)`, "g")
   const segments: MentionSegment[] = []
   let cursor = 0
-  for (const match of text.matchAll(pattern)) {
-    const start = (match.index ?? 0) + (match[1]?.length ?? 0)
+  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+    const start = match.index + (match[1]?.length ?? 0)
     const token = match[2] ?? ""
     const sigil = ordered.find((candidate) => token.startsWith(candidate))
-    if (!sigil) continue
+    if (sigil === undefined) continue
     const candidates = getCandidates(token, sigil)
     const mention = isKnown
       ? candidates.find((candidate) => isKnown(candidate))
       : candidates.at(-1)
-    if (!mention || mention.length <= sigil.length) continue
+    if (!mention || mention.length <= sigil.length) {
+      // A word that names nothing may still hold a mention, as in "see(@a.ts)".
+      if (sigil === "") pattern.lastIndex = start + 1
+      continue
+    }
     const end = start + mention.length
     if (holdEnd && end === text.length) continue
     if (start > cursor) segments.push({ text: text.slice(cursor, start) })

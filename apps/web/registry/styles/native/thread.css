@@ -177,6 +177,11 @@
   @apply max-h-80 min-w-0;
 }
 
+/* What an edit would change, as tall as a plan before it scrolls. */
+.cn-thread-changes {
+  @apply max-h-80 min-w-0;
+}
+
 /* A word or two over a question, such as "Database". */
 .cn-thread-question-header {
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;

@@ -106,6 +106,7 @@ describe("splitMentions", () => {
 
   it("returns the text whole without sigils", () => {
     expect(splitMentions("@a /b", [])).toEqual([{ text: "@a /b" }])
+    expect(splitMentions("a/b.ts", [""])).toEqual([{ text: "a/b.ts" }])
     expect(splitMentions("", sigils)).toEqual([{ text: "" }])
   })
 
@@ -137,6 +138,37 @@ describe("getMentionTone", () => {
     expect(getMentionTone({ sigil: "%" })).toBe("primary")
     expect(getMentionTone({ kind: "person" })).toBe("primary")
     expect(getMentionTone({})).toBe("primary")
+  })
+})
+
+describe("splitMentions with an empty sigil", () => {
+  const isFile = (name: string) => /^@?(?:\w+\/)+\w+\.ts(?::\d+)?$/.test(name)
+  const found = (text: string) =>
+    splitMentions(text, ["@", ""], isFile).flatMap(({ text: name, sigil }) =>
+      sigil === undefined ? [] : [[sigil, name]]
+    )
+
+  it("finds a name that has none, less the punctuation around it", () => {
+    expect(found("Read src/cart.ts:12, then (lib/totals.ts).")).toEqual([
+      ["", "src/cart.ts:12"],
+      ["", "lib/totals.ts"],
+    ])
+  })
+
+  it("still finds a sigil, and one inside a word that names nothing", () => {
+    expect(found("Open @src/cart.ts or see(@lib/totals.ts)")).toEqual([
+      ["@", "@src/cart.ts"],
+      ["@", "@lib/totals.ts"],
+    ])
+  })
+
+  it("joins back into the text", () => {
+    const text = "A word, src/cart.ts, and more (words)."
+    expect(
+      splitMentions(text, ["@", ""], isFile)
+        .map((segment) => segment.text)
+        .join("")
+    ).toBe(text)
   })
 })
 

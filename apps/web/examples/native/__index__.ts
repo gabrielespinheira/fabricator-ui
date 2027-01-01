@@ -315,8 +315,14 @@ export const NATIVE_TITLES: Record<string, string> = {
 /** Demos new or updated in a recent release: the docs sidebar's badges. */
 export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "app-shell": "updated",
+  "chain-of-thought": "updated",
+  "chat-input": "updated",
   "data-table": "updated",
   "event-calendar": "updated",
+  "markdown": "updated",
+  "message": "updated",
+  "message-response": "updated",
+  "message-scroller": "updated",
   "properties": "updated",
   "sidebar": "updated",
   "tab-strip": "updated",

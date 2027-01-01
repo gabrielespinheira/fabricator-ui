@@ -501,6 +501,7 @@ function MarkdownTableGrid({
                         className="cn-markdown-table-head"
                       >
                         <MarkdownText
+                          selectable
                           numberOfLines={1}
                           className="cn-markdown-table-head-text"
                         >
@@ -517,6 +518,7 @@ function MarkdownTableGrid({
                         className="cn-markdown-table-row cn-markdown-table-cell"
                       >
                         <MarkdownText
+                          selectable
                           numberOfLines={1}
                           className="cn-markdown-table-cell-text"
                         >
@@ -804,6 +806,7 @@ function MarkdownBlock({
         <MarkdownTextScope level={level}>
           <TextStyle className={markdownHeadingVariants({ size })}>
             <MarkdownText
+              selectable
               data-slot="markdown-heading"
               data-first={isFirst}
               accessibilityRole="header"
@@ -825,7 +828,7 @@ function MarkdownBlock({
           className="cn-markdown-quote"
         >
           <TextStyle className="cn-markdown-quote-text">
-            <MarkdownText>{inline}</MarkdownText>
+            <MarkdownText selectable>{inline}</MarkdownText>
           </TextStyle>
         </View>
       )
@@ -876,6 +879,7 @@ function MarkdownBlock({
       }
       return (
         <MarkdownText
+          selectable
           data-slot="markdown-paragraph"
           className="cn-markdown-paragraph"
         >
@@ -946,7 +950,7 @@ function MarkdownListItemContent({
 }) {
   if (block.type !== "task") {
     return (
-      <MarkdownText>
+      <MarkdownText selectable>
         <MarkdownInline
           runs={block.content}
           components={components}
@@ -959,7 +963,7 @@ function MarkdownListItemContent({
   return (
     <MarkdownTextScope checked={isChecked}>
       <TextStyle className="cn-markdown-task-text">
-        <MarkdownText data-slot="markdown-task-text">
+        <MarkdownText selectable data-slot="markdown-task-text">
           <MarkdownInline
             runs={block.content}
             components={components}
@@ -1142,12 +1146,13 @@ function Markdown({
 }) {
   const [cache] = React.useState(createMarkdownBlockCache)
   // Sigils by value, so a literal array doesn't redraw every block per token.
-  const sigilKey = mentions?.join(" ") ?? ""
+  const sigilKey = mentions?.length ? mentions.join(" ") : undefined
   const resolved = React.useMemo<MarkdownComponents | undefined>(() => {
     const Mention = components?.mention
-    if (!Mention || (sigilKey === "" && !isKnownMention)) return components
+    if (!Mention || (sigilKey === undefined && !isKnownMention))
+      return components
     const options: MentionOptions = {
-      sigils: sigilKey === "" ? [] : sigilKey.split(" "),
+      sigils: sigilKey?.split(" ") ?? [],
       isKnown: isKnownMention,
       Mention,
     }

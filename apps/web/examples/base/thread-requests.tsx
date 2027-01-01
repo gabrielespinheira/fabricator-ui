@@ -20,7 +20,8 @@ import {
 } from "@/styles/base-fabricator/ui/thread"
 
 // What a coding agent really asks: three questions at once, a plan to go
-// ahead with, and a command that leaves the sandbox, with its reason. From
+// ahead with, a change to a file before it's made, and a command that leaves
+// the sandbox, with its reason. From
 // an empty field, ↵ goes to the request; Esc denies it.
 
 type Request = Omit<ChainToolStep, "type" | "status"> &
@@ -95,6 +96,22 @@ const REQUESTS: readonly Request[] = [
       plan: "1. Add a `drafts` table with the text and its files\n2. Save half a second after the last key\n3. Put the draft back when the page opens\n\nNothing changes for a person who never leaves a draft.",
       scopes: [{ id: "edits", label: "Yes, and accept edits" }],
     },
+  },
+  {
+    id: "edit",
+    name: "Edit",
+    kind: "edit",
+    diffs: [
+      {
+        path: "src/composer/draft.ts",
+        oldText:
+          "export function saveDraft(text: string) {\n  sessionStorage.setItem(KEY, text)\n}",
+        newText:
+          "export async function saveDraft(text: string, files: File[]) {\n  await db.drafts.put({ text, files })\n}",
+      },
+    ],
+    approval: "requested",
+    request: { scopes: [{ id: "edits", label: "Every edit in this session" }] },
   },
   {
     id: "push",

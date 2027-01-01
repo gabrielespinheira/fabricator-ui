@@ -39,6 +39,7 @@ import {
   getChainWindow,
   getLineSources,
   getOnlyTool,
+  getShownDiffs,
   getStepQuestions,
   getToolEntry,
   getToolStepPhrase,
@@ -87,7 +88,11 @@ import {
   useChatComponents,
 } from "@/registry/native/ui/chat-component"
 import { CitationFavicon } from "@/registry/native/ui/citation"
-import { FileDiffContent, FileDiffStats } from "@/registry/native/ui/file-diff"
+import {
+  FileDiffContent,
+  FileDiffPath,
+  FileDiffStats,
+} from "@/registry/native/ui/file-diff"
 import {
   Markdown,
   type MarkdownComponents,
@@ -204,6 +209,11 @@ type ChainToolView = {
   phrase?: (step: ChainToolStep) => ChainToolPhrase
   /** Always on screen, outside the fold, with no line over it. */
   isPinned?: boolean
+  /**
+   * Its calls share a line with their neighbours as the kit's do, and each
+   * opens onto the view from there. On its own a view keeps a line per call.
+   */
+  isMergeable?: boolean
 }
 
 /**
@@ -439,10 +449,14 @@ function useIsOwnStep() {
   const { tools } = React.use(ChainViewContext)
   return React.useMemo(() => {
     if (!components?.length && !tools) return undefined
-    return (step: ChainStep) =>
-      getToolView(tools, step) !== undefined ||
-      ((step.type === "tool" || step.type === "data") &&
-        matchChatComponent(step, components) !== undefined)
+    return (step: ChainStep) => {
+      const view = getToolView(tools, step)
+      if (view && !view.isMergeable) return true
+      return (
+        (step.type === "tool" || step.type === "data") &&
+        matchChatComponent(step, components) !== undefined
+      )
+    }
   }, [components, tools])
 }
 
@@ -1710,12 +1724,6 @@ function ChainOfThoughtMessage({
 const stringify = (value: unknown) =>
   typeof value === "string" ? value : JSON.stringify(value, null, 2)
 
-/** Diffs with lines to show. */
-const getShownDiffs = (step: ChainToolStep) =>
-  step.diffs?.filter(
-    (diff) => diff.patch !== undefined || diff.newText !== undefined
-  ) ?? []
-
 /** Arguments the line doesn't already say. */
 const hasArguments = (step: ChainToolStep) =>
   step.input !== undefined &&
@@ -1755,26 +1763,61 @@ function hasToolBody(step: ChainToolStep) {
 function ChainDiffView({
   diff,
   showPath,
+  isWhole = false,
 }: {
   diff: ChainDiff
   showPath: boolean
+  /** As tall as its lines, in something that scrolls. */
+  isWhole?: boolean
 }) {
   const lines = getChainDiffLines(diff)
-  if (!lines?.length) return null
+  if (!lines?.length && !showPath) return null
   const { name } = splitFilePath(diff.path)
   return (
     <View className="cn-chain-of-thought-diff min-w-0">
-      {showPath ? (
-        <Text numberOfLines={1} className="cn-chain-of-thought-diff-path">
-          {diff.path}
-        </Text>
+      {showPath ? <FileDiffPath path={diff.path} /> : null}
+      {lines?.length ? (
+        <FileDiffContent
+          lines={lines}
+          language={getLanguageFromFilename(diff.path) ?? undefined}
+          accessibilityLabel={`Changes to ${name}`}
+          className={cn(
+            "cn-chain-of-thought-diff-content",
+            isWhole && "max-h-none"
+          )}
+        />
       ) : null}
-      <FileDiffContent
-        lines={lines}
-        language={getLanguageFromFilename(diff.path) ?? undefined}
-        accessibilityLabel={`Changes to ${name}`}
-        className="cn-chain-of-thought-diff-content"
-      />
+    </View>
+  )
+}
+
+/**
+ * Every change a call makes, whole and each under its file's path: what an
+ * approval asks about. Nothing when the call names files without their change.
+ */
+function ChainOfThoughtDiffs({
+  step,
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof View>, "children"> & {
+  step: ChainToolStep
+}) {
+  const diffs = getShownDiffs(step)
+  if (diffs.length === 0) return null
+  return (
+    <View
+      data-slot="chain-of-thought-diffs"
+      className={cn("cn-chain-of-thought-diffs min-w-0", className)}
+      {...props}
+    >
+      {diffs.map((diff, index) => (
+        <ChainDiffView
+          key={`${diff.path}-${index}`}
+          diff={diff}
+          showPath
+          isWhole
+        />
+      ))}
     </View>
   )
 }
@@ -2250,6 +2293,7 @@ function ChainNoticeStepView({ step }: { step: ChainNoticeStep }) {
 export {
   ChainOfThought,
   ChainOfThoughtContent,
+  ChainOfThoughtDiffs,
   ChainOfThoughtHeader,
   ChainOfThoughtImage,
   ChainOfThoughtMessage,

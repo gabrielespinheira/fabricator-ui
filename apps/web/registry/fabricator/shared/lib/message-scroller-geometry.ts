@@ -116,8 +116,8 @@ function getMessageScrollerItems(
   )
 }
 
-function getNewScrollAnchor(items: HTMLElement[], previousItemCount: number) {
-  for (let index = previousItemCount; index < items.length; index++) {
+function getNewScrollAnchor(items: HTMLElement[], firstNewIndex: number) {
+  for (let index = firstNewIndex; index < items.length; index++) {
     const item = items[index]
 
     if (item?.dataset.scrollAnchor === "true") {
@@ -143,11 +143,11 @@ function getUnanchoredScrollAnchor(
 
 function hasMultipleNewScrollAnchors(
   items: HTMLElement[],
-  previousItemCount: number
+  firstNewIndex: number
 ) {
   let count = 0
 
-  for (let index = previousItemCount; index < items.length; index++) {
+  for (let index = firstNewIndex; index < items.length; index++) {
     const item = items[index]
 
     if (item?.dataset.scrollAnchor !== "true") {

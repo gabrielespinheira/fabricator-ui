@@ -357,13 +357,13 @@ function MessageText({
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const [isExpanded, setExpanded] = React.useState(false)
   const canFold = maxLines !== false && maxLines > 0
-  const sigilKey = mentions?.join(" ")
+  const sigilKey = mentions?.length ? mentions.join(" ") : undefined
   const segments = React.useMemo(
     () =>
       getMessageTextSegments({
         text: children,
         parts,
-        mentions: sigilKey ? sigilKey.split(" ") : undefined,
+        mentions: sigilKey?.split(" "),
         isKnownMention,
       }),
     [children, parts, sigilKey, isKnownMention]

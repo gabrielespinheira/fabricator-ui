@@ -59,5 +59,5 @@ export const githubRepo = new URL(siteConfig.links.github).pathname.replace(
 
 export const META_THEME_COLORS = {
   light: "#ffffff",
-  dark: "#09090b",
+  dark: "#171717",
 }

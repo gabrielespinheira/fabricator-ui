@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og"
 
+import { LOGO_PATHS } from "@/components/icons"
+
 async function loadAssets(): Promise<
   { name: string; data: Buffer; weight: 400 | 600; style: "normal" }[]
 > {
@@ -45,31 +47,22 @@ export async function GET(request: Request) {
 
   return new ImageResponse(
     <div
-      tw="flex h-full w-full bg-black text-white"
+      tw="flex h-full w-full bg-[#171717] text-[#f5f5f5]"
       style={{ fontFamily: "Geist Sans" }}
     >
-      <div tw="flex border absolute border-stone-700 border-dashed inset-y-0 left-16 w-[1px]" />
-      <div tw="flex border absolute border-stone-700 border-dashed inset-y-0 right-16 w-[1px]" />
-      <div tw="flex border absolute border-stone-700 inset-x-0 h-[1px] top-16" />
-      <div tw="flex border absolute border-stone-700 inset-x-0 h-[1px] bottom-16" />
-      <div tw="flex absolute flex-row items-center bottom-24 right-24 text-white">
+      <div tw="flex border absolute border-neutral-700 border-dashed inset-y-0 left-16 w-[1px]" />
+      <div tw="flex border absolute border-neutral-700 border-dashed inset-y-0 right-16 w-[1px]" />
+      <div tw="flex border absolute border-neutral-700 inset-x-0 h-[1px] top-16" />
+      <div tw="flex border absolute border-neutral-700 inset-x-0 h-[1px] bottom-16" />
+      <div tw="flex absolute flex-row items-center bottom-24 right-24">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          width={44}
-          height={44}
-          fill="none"
+          viewBox="0 0 20 20"
+          width={40}
+          height={40}
         >
-          <rect
-            x="3"
-            y="3"
-            width="12"
-            height="12"
-            rx="1.5"
-            stroke="white"
-            stroke-width="2"
-          ></rect>
-          <rect x="9" y="9" width="12" height="12" rx="1.5" fill="white"></rect>
+          <path fill="#f5f5f5" d={LOGO_PATHS.surface} />
+          <path fill="#6b97ff" d={LOGO_PATHS.component} />
         </svg>
         <div
           tw="ml-4 text-[32px]"
@@ -91,7 +84,7 @@ export async function GET(request: Request) {
           {title}
         </div>
         <div
-          tw="text-[40px] leading-[1.5] flex-grow-1 text-stone-400"
+          tw="text-[40px] leading-[1.5] flex-grow-1 text-neutral-400"
           style={{
             fontWeight: 500,
             textWrap: "balance",

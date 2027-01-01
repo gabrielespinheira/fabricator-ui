@@ -1,0 +1,62 @@
+---
+title: Unreleased
+description: In a chat, an approval shows the change it makes and every argument it sends. Calls your app draws can share a line, and opening an earlier day no longer moves the page to the end.
+updated:
+  - chain-of-thought
+  - chat-input
+  - markdown
+  - message
+  - message-response
+  - message-scroller
+  - thread
+---
+
+## Updated components
+
+### Thread
+
+An approval for an edit shows the change, file by file. It named only the file, so a person said yes to lines they couldn't see. A call whose `diffs` hold just a path still names it.
+
+An approval accounts for every argument of the call. It showed the first four and left out lists and objects, with no sign that there was more. Now the first four short ones show, and **Show details** opens the rest. A file is named by its whole path, and a request by its whole address, not its host.
+
+A tool in `tools` takes `isMergeable`. Its calls then share a line with their neighbours, such as "Called get_issue ×3", and each one opens onto your view.
+
+### Chain of Thought
+
+`ChainOfThoughtDiffs` draws every change a call makes, each under its file's path, for an approval card of your own.
+
+### Markdown
+
+`mentions` takes `""` to ask `isKnownMention` about every word, so a path in a sentence such as `src/cart.ts:12` can become your link or chip. It works in Thread, Message Response and Message too.
+
+On React Native, hold a paragraph, heading, list item or table cell to copy it. Only code could be copied before.
+
+## Fixes
+
+### Chat Input
+
+On React Native, the field always has a height. When a screen opened, it could end up with none, so there was no place to type until you opened the screen again.
+
+### Thread
+
+Copy, Edit and the time under a message you sent sit below it. They covered its last line.
+
+↵ in an empty field goes to the approval's first answer. In a card with a plan or a diff, it could land on a button inside that.
+
+The line over the composer says a section's `summary` when there is no step, plan or `label` to name. On a phone it was an empty line.
+
+### Message Scroller
+
+Rows that open in the middle, such as an earlier day's, no longer move the page to a message further down. The scroller took the rows they pushed down for new ones.
+
+A jump to a message now finishes when earlier messages land with it, such as a search result on a page that has only just loaded. The page went back to where it was before the jump.
+
+Sending a message too tall for the view now follows its reply. The page stayed at the top of the message, so the whole reply ran out of sight.
+
+## Docs
+
+### Logo
+
+Fabricator UI has a new logo: a surface with one component in its corner, which reads as an F. It's in the site's header, the docs sidebar and the demo apps' icons. On the site, the component takes the primary colour you pick.
+
+A new Tauri app made with the CLI starts with it as its icon. An app you already have keeps its own.

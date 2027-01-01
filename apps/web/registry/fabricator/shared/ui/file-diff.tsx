@@ -881,6 +881,7 @@ function FileDiffGroup({
 export {
   FileDiff,
   FileDiffContent,
+  FileDiffPath,
   FileDiffGroup,
   FileDiffStats,
   type FileDiffLine,

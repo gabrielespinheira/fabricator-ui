@@ -887,12 +887,13 @@ function Markdown({
   // it parses once and neither memo holds anything.
   const cache = React.useMemo(createMarkdownBlockCache, [])
   // Sigils by value, so a literal array doesn't redraw every block per token.
-  const sigilKey = mentions?.join(" ") ?? ""
+  const sigilKey = mentions?.length ? mentions.join(" ") : undefined
   const resolved = React.useMemo<MarkdownComponents | undefined>(() => {
     const Mention = components?.mention
-    if (!Mention || (sigilKey === "" && !isKnownMention)) return components
+    if (!Mention || (sigilKey === undefined && !isKnownMention))
+      return components
     const options: MentionOptions = {
-      sigils: sigilKey === "" ? [] : sigilKey.split(" "),
+      sigils: sigilKey?.split(" ") ?? [],
       isKnown: isKnownMention,
       Mention,
     }

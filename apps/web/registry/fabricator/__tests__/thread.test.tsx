@@ -113,6 +113,140 @@ describe("Allowing several calls at once", () => {
   })
 })
 
+describe("Approving a call by its arguments", () => {
+  const draw = (kind: string, input: unknown) =>
+    drawReply({
+      run: {
+        status: "running",
+        steps: [
+          {
+            id: "call",
+            type: "tool",
+            name: "create_note",
+            kind,
+            status: "pending",
+            approval: "requested",
+            input,
+          },
+        ],
+      },
+    })
+
+  it("puts what doesn't fit behind Show details, and never drops it", () => {
+    const html = draw("mcp", {
+      project: "site",
+      kind: "text",
+      title: "Launch",
+      draft: true,
+      brief: "Keep it short",
+      labels: { area: "web" },
+    })
+    const details = html.indexOf('data-slot="tool-approval-details"')
+    expect(html.indexOf("Launch")).toBeLessThan(details)
+    expect(html.indexOf("Keep it short")).toBeGreaterThan(details)
+    expect(html).toContain("{&quot;area&quot;:&quot;web&quot;}")
+  })
+
+  it("has no details when everything shows", () => {
+    expect(draw("mcp", { title: "Launch" })).not.toContain("Show details")
+    expect(draw("terminal", { command: "ls" })).not.toContain("Show details")
+  })
+})
+
+describe("Approving an edit", () => {
+  const draw = (diffs: unknown[]) =>
+    drawReply({
+      run: {
+        status: "running",
+        steps: [
+          {
+            id: "edit",
+            type: "tool",
+            name: "Edit",
+            kind: "edit",
+            status: "pending",
+            approval: "requested",
+            input: { file_path: "src/limits.ts" },
+            diffs,
+          },
+        ],
+      },
+    })
+  const request = (html: string) =>
+    html.slice(html.indexOf('data-slot="tool-approval"'))
+  // A path is drawn in two parts, so its folder can shorten and its name can't.
+  const words = (html: string) => html.replace(/<[^>]+>/g, "")
+
+  it("shows every file's change under its path", () => {
+    const html = request(
+      draw([
+        { path: "src/limits.ts", oldText: "size = 5", newText: "size = 20" },
+        { path: "src/copy.ts", oldText: "", newText: "limit" },
+      ])
+    )
+    expect(html).toContain("Make this change?")
+    expect(words(html)).toContain("src/limits.ts")
+    expect(words(html)).toContain("src/copy.ts")
+    expect(html.split('data-slot="file-diff-content"').length - 1).toBe(2)
+  })
+
+  it("names an emptied file, which has no lines to show", () => {
+    const html = request(
+      draw([{ path: "src/limits.ts", oldText: "", newText: "" }])
+    )
+    expect(words(html)).toContain("src/limits.ts")
+  })
+
+  it("names the file when the change didn't come with it", () => {
+    const html = request(draw([{ path: "src/limits.ts" }]))
+    expect(words(html)).toContain("limits.ts")
+    expect(html).not.toContain('data-slot="file-diff-content"')
+  })
+})
+
+describe("Calls the app draws itself", () => {
+  const call = (id: string) => ({
+    id,
+    type: "tool",
+    name: "get_issue",
+    kind: "custom",
+    status: "success",
+  })
+  const draw = (isMergeable?: boolean) =>
+    drawReply(
+      { run: { status: "running", steps: [call("one"), call("two")] } },
+      {
+        tools: { get_issue: { view: () => null, isMergeable } },
+      }
+    )
+
+  it("keep a line each, or share one when the view allows it", () => {
+    expect(draw()).not.toContain("×2")
+    expect(draw(true)).toContain("×2")
+  })
+})
+
+describe("The line over the composer", () => {
+  const section = { id: "agents", title: "Agents", content: null }
+  const draw = (label?: string) => {
+    const html = renderToString(
+      <Thread controller={controller}>
+        <ThreadComposer
+          activity={[{ ...section, label, summary: "2 working" }]}
+        />
+      </Thread>
+    )
+    const says = (part: string) =>
+      html.match(new RegExp(`cn-thread-activity-${part} [^>]*>([^<]*)<`))?.[1]
+    return [says("label"), says("summary")]
+  }
+
+  it("says a section's few words when there's no step to name", () => {
+    expect(draw("Ship the limits")).toEqual(["Ship the limits", "2 working"])
+    expect(draw()).toEqual(["2 working", undefined])
+  })
+})
+
 describe("A settled reply", () => {
   const run = {
     status: "success",

@@ -149,6 +149,158 @@ try {
   )
   assert.ok(selection.resumed, `resumes after: ${JSON.stringify(selection)}`)
   console.log("✓ following pauses while text is selected, then resumes")
+  // Rows that arrive in the middle, such as an earlier day's: the messages
+  // they push down were there already, so the page stays where it is.
+  await page.goto(url, { waitUntil: "networkidle2" })
+  await page.waitForSelector(`${CONTENT} > [data-message-id]`)
+  await page.hover(VIEWPORT)
+  await page.mouse.wheel({ deltaY: -60 })
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  const middle = await page.evaluate(
+    async (viewportSelector, contentSelector) => {
+      const viewport = document.querySelector(viewportSelector)
+      const content = document.querySelector(contentSelector)
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 300))
+      const row = (id, isAnchor) => {
+        const element = document.createElement("div")
+        element.dataset.messageId = id
+        element.dataset.scrollAnchor = String(isAnchor)
+        element.style.height = "120px"
+        element.style.flexShrink = "0"
+        return element
+      }
+      const rows = () => [
+        ...content.querySelectorAll(":scope > [data-message-id]"),
+      ]
+      const [first] = rows()
+      viewport.scrollTop = 0
+      await settle()
+      const before = first.getBoundingClientRect().top
+      first.after(row("day-1", true), row("day-2", false), row("day-3", true))
+      await settle()
+      const inserted = first.getBoundingClientRect().top
+      // A row replaced later doesn't make the day's messages new either.
+      content
+        .querySelector("[data-message-id=day-2]")
+        .replaceWith(row("day-2b", false))
+      await settle()
+      const swapped = first.getBoundingClientRect().top
+      // One sent after them all is new.
+      rows().at(-1).after(row("sent", true))
+      await settle()
+      const sent = content
+        .querySelector("[data-message-id=sent]")
+        .getBoundingClientRect()
+      const box = viewport.getBoundingClientRect()
+      return {
+        before,
+        inserted,
+        swapped,
+        isSentInView: sent.top >= box.top - 1 && sent.top < box.bottom,
+      }
+    },
+    VIEWPORT,
+    CONTENT
+  )
+  assert.ok(
+    Math.abs(middle.inserted - middle.before) <= 1 &&
+      Math.abs(middle.swapped - middle.before) <= 1,
+    `rows in the middle don't move it: ${JSON.stringify(middle)}`
+  )
+  assert.ok(middle.isSentInView, `a sent one does: ${JSON.stringify(middle)}`)
+  console.log("✓ rows that arrive in the middle leave the page where it is")
+  // Earlier rows that land with a jump, as when a search result is on a page
+  // that has only just loaded: the jump still finishes.
+  await page.goto(
+    url.replace("message-scroller-demo", "message-scroller-commands"),
+    { waitUntil: "networkidle2" }
+  )
+  await page.waitForSelector(`${CONTENT} > [data-message-id]`)
+  await page.click("[data-slot=dropdown-menu-trigger]")
+  await page.waitForSelector("[data-slot=dropdown-menu-item]")
+  const jump = await page.evaluate(
+    async (viewportSelector, contentSelector) => {
+      const viewport = document.querySelector(viewportSelector)
+      const content = document.querySelector(contentSelector)
+      const target = content.querySelector("[data-message-id=command-compare]")
+      const top = () =>
+        target.getBoundingClientRect().top -
+        viewport.getBoundingClientRect().top
+      const before = top()
+      document.querySelectorAll("[data-slot=dropdown-menu-item]")[1].click()
+      const rows = Array.from({ length: 3 }, (_, index) => {
+        const row = document.createElement("div")
+        row.dataset.messageId = `earlier-${index}`
+        row.style.height = "200px"
+        row.style.flexShrink = "0"
+        return row
+      })
+      content.prepend(...rows)
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      return { before, after: top() }
+    },
+    VIEWPORT,
+    CONTENT
+  )
+  assert.ok(
+    jump.before < -100 && jump.after >= 0 && jump.after < 100,
+    `a jump finishes as rows land above it: ${JSON.stringify(jump)}`
+  )
+  console.log("✓ a jump finishes when earlier rows land with it")
+  // A message taller than the view leaves no room for its reply, so the page
+  // follows the reply. A short one still goes to the top.
+  for (const [height, follows] of [
+    [1600, true],
+    [120, false],
+  ]) {
+    await page.goto(url, { waitUntil: "networkidle2" })
+    await page.waitForSelector(`${CONTENT} > [data-message-id]`)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    const sent = await page.evaluate(
+      async (viewportSelector, contentSelector, messageHeight) => {
+        const viewport = document.querySelector(viewportSelector)
+        const content = document.querySelector(contentSelector)
+        const settle = () => new Promise((resolve) => setTimeout(resolve, 300))
+        const row = (id, isAnchor, rowHeight) => {
+          const element = document.createElement("div")
+          element.dataset.messageId = id
+          element.dataset.scrollAnchor = String(isAnchor)
+          element.style.height = `${rowHeight}px`
+          element.style.flexShrink = "0"
+          return element
+        }
+        const rows = content.querySelectorAll(":scope > [data-message-id]")
+        const message = row("sent", true, messageHeight)
+        const reply = row("reply", false, 60)
+        rows[rows.length - 1].after(message, reply)
+        await settle()
+        const top = Math.round(
+          message.getBoundingClientRect().top -
+            viewport.getBoundingClientRect().top
+        )
+        const distances = []
+        for (let index = 1; index <= 3; index++) {
+          reply.style.height = `${60 + index * 90}px`
+          await settle()
+          distances.push(
+            Math.round(
+              viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop
+            )
+          )
+        }
+        return { distances, top }
+      },
+      VIEWPORT,
+      CONTENT,
+      height
+    )
+    assert.ok(
+      sent.distances.every((distance) => distance <= 8) &&
+        (follows ? sent.top < 0 : sent.top >= 0),
+      `a sent message of ${height}px: ${JSON.stringify(sent)}`
+    )
+  }
+  console.log("✓ a message too tall to leave room for its reply is followed")
   // Swapping the transcript with a `scrollKey`: each one keeps its own place.
   await page.goto(url.replace("message-scroller-demo", "thread-days"), {
     waitUntil: "networkidle2",

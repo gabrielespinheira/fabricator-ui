@@ -10,8 +10,8 @@ import {
   type ChainToolStep,
   flattenSteps,
   getChainChanges,
+  getShownDiffs,
   getStepQuestions,
-  getToolStepTarget,
   isChainRequest,
   isChainRunLive,
   splitChainTurn,
@@ -43,6 +43,7 @@ import {
   getThreadDay,
   getThreadMessageText,
   getThreadPresence,
+  getThreadRequestCommand,
   getThreadRequestParameters,
   type ThreadAttachment,
   type ThreadAuthor,
@@ -50,12 +51,14 @@ import {
   type ThreadInput,
   type ThreadMessage,
   type ThreadReplyChanges,
+  type ThreadRequestParameter,
   type ThreadStatus,
 } from "@/registry/bases/__base__/lib/thread-model"
 import { AgentMark } from "@/registry/bases/__base__/ui/agent-mark"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   ChainOfThought,
+  ChainOfThoughtDiffs,
   type ChainRenderStep,
   type ChainToolViews,
   isToolViewPinned,
@@ -165,6 +168,7 @@ import {
   ToolApproval,
   ToolApprovalCode,
   ToolApprovalDescription,
+  ToolApprovalDetails,
   ToolApprovalParameter,
   ToolApprovalParameters,
 } from "@/registry/bases/__base__/ui/tool-approval"
@@ -496,7 +500,7 @@ function Thread({
     [hasMentions, givenComponents]
   )
   // By value, so a literal array doesn't draw every reply again.
-  const sigilKey = mentions?.join(" ")
+  const sigilKey = mentions?.length ? mentions.join(" ") : undefined
   const mentionSigils = React.useMemo(() => sigilKey?.split(" "), [sigilKey])
   const composerRef = React.useRef<ChatInputApi | null>(null)
   const references = React.useRef(
@@ -2347,26 +2351,30 @@ const APPROVAL_TITLES: Partial<Record<ChainToolStep["kind"], string>> = {
   request: "Send this request?",
 }
 
-function getStepCommand(step: ChainToolStep) {
-  const input = step.input as Record<string, unknown> | undefined
-  const command = input?.command ?? input?.cmd
-  if (typeof command === "string") return command
-  if (Array.isArray(command)) return command.join(" ")
-  return getToolStepTarget(step)
-}
-
-/** What would run: the command, or the arguments. */
-function ThreadRequestDetails({ step }: { step: ChainToolStep }) {
-  const command = getStepCommand(step)
-  if (command) return <ToolApprovalCode code={command} />
+/** What would run, and every argument that comes with it. */
+function ThreadRequestDetails({
+  command,
+  parameters: { shown, more },
+}: {
+  command: string | undefined
+  parameters: ReturnType<typeof getThreadRequestParameters>
+}) {
+  const rows = (parameters: readonly ThreadRequestParameter[]) =>
+    parameters.map(({ name, label, value }) => (
+      <ToolApprovalParameter key={name} label={label}>
+        {value}
+      </ToolApprovalParameter>
+    ))
   return (
-    <ToolApprovalParameters>
-      {getThreadRequestParameters(step).map(({ name, label, value }) => (
-        <ToolApprovalParameter key={name} label={label}>
-          {value}
-        </ToolApprovalParameter>
-      ))}
-    </ToolApprovalParameters>
+    <>
+      {command ? <ToolApprovalCode code={command} /> : null}
+      {shown.length > 0 ? (
+        <ToolApprovalParameters>{rows(shown)}</ToolApprovalParameters>
+      ) : null}
+      {more.length > 0 ? (
+        <ToolApprovalDetails>{rows(more)}</ToolApprovalDetails>
+      ) : null}
+    </>
   )
 }
 
@@ -2390,7 +2398,8 @@ function focusRequest(
   const control = event.currentTarget
     .closest("[data-slot=thread]")
     ?.querySelector<HTMLElement>(
-      "[data-slot=message-scroller-content] [data-slot=thread-request] :is(button, input):not(:disabled)"
+      // Not a button in what it asks about, such as a diff's folded lines.
+      "[data-slot=message-scroller-content] [data-slot=thread-request] :is(button, input):not(:disabled, [data-slot=tool-approval-body] *)"
     )
   if (!control) return
   event.preventDefault()
@@ -2433,9 +2442,9 @@ function ThreadRequest({
   const approvals = requests.filter((step) => step.approval === "requested")
   const together = approvals.filter(canAllowTogether)
   const { plan, risk } = request.request ?? {}
-  const hasDetails =
-    Boolean(getStepCommand(request)) ||
-    getThreadRequestParameters(request).length > 0
+  const hasChanges = getShownDiffs(request).length > 0
+  const command = getThreadRequestCommand(request)
+  const parameters = getThreadRequestParameters(request)
 
   return (
     <div
@@ -2511,8 +2520,16 @@ function ThreadRequest({
             >
               <Markdown size="sm">{plan}</Markdown>
             </div>
-          ) : hasDetails ? (
-            <ThreadRequestDetails step={request} />
+          ) : hasChanges ? (
+            <ChainOfThoughtDiffs
+              step={request}
+              role="region"
+              aria-label="Changes"
+              className="cn-thread-changes"
+            />
+          ) : command ||
+            parameters.shown.length + parameters.more.length > 0 ? (
+            <ThreadRequestDetails command={command} parameters={parameters} />
           ) : null}
         </ToolApproval>
       ) : request.questions?.length ? (
@@ -2824,7 +2841,7 @@ function ThreadActivity({
           sections.find((section) => section.label)?.label ??
           queue[0]?.input.text ??
           (isWorking ? "Working" : undefined))
-  const label = words ?? restingLabel
+  const step = words ?? restingLabel
   const count =
     !request && plan ? `${activity.completed} of ${activity.total}` : undefined
   const summaries = [
@@ -2835,6 +2852,11 @@ function ThreadActivity({
       ? [{ id: "queue", summary: `${queue.length} queued` }]
       : []),
   ]
+  // With no step to name, the sections' few words are what the line says.
+  const isSummary = step == null && summaries.length > 0
+  const label = isSummary
+    ? summaries.map(({ summary }) => summary).join(", ")
+    : step
   const line = (
     <>
       {mark ? (
@@ -2879,11 +2901,16 @@ function ThreadActivity({
         </span>
       ) : null}
       <span className="cn-thread-activity-end ms-auto flex shrink-0 items-center">
-        {summaries.map(({ id, summary }) => (
-          <span key={id} className="cn-thread-activity-summary tabular-nums">
-            {summary}
-          </span>
-        ))}
+        {isSummary
+          ? null
+          : summaries.map(({ id, summary }) => (
+              <span
+                key={id}
+                className="cn-thread-activity-summary tabular-nums"
+              >
+                {summary}
+              </span>
+            ))}
         {hasList ? (
           <IconPlaceholder
             lucide="ChevronUpIcon"

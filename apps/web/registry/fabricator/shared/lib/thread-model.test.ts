@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   applyChainEvent,
   type ChainRun,
+  type ChainToolStep,
   isChainRequest,
 } from "./chain-of-thought-model"
 import {
@@ -17,6 +18,7 @@ import {
   getThreadMessageText,
   getThreadPath,
   getThreadPresence,
+  getThreadRequestCommand,
   getThreadRequestParameters,
   getThreadStatus,
   getThreadUsage,
@@ -911,25 +913,68 @@ describe("getThreadActivity", () => {
 })
 
 describe("getThreadRequestParameters", () => {
-  it("names the first plain arguments in words", () => {
+  const ask = (kind: ChainToolStep["kind"], input: unknown) =>
+    ({
+      id: "t",
+      type: "tool",
+      name: "t",
+      status: "pending",
+      kind,
+      input,
+    }) as ChainToolStep
+  const names = (kind: ChainToolStep["kind"], input: unknown) => {
+    const { shown, more } = getThreadRequestParameters(ask(kind, input))
+    return [shown, more].map((part) => part.map(({ name }) => name))
+  }
+
+  it("names the first short arguments in words, and keeps the others", () => {
     expect(
-      getThreadRequestParameters({
-        input: {
+      getThreadRequestParameters(
+        ask("custom", {
+          note: "",
           place: "Taberna da Rua",
           party_size: 2,
-          startsAt: "20:00",
           guests: [{ name: "Ada" }],
+          tags: ["quiet", "late"],
           terrace: true,
-          note: "Window seat",
-        },
-      })
-    ).toEqual([
-      { name: "place", label: "Place", value: "Taberna da Rua" },
-      { name: "party_size", label: "Party size", value: "2" },
-      { name: "startsAt", label: "Starts at", value: "20:00" },
-      { name: "terrace", label: "Terrace", value: "true" },
+        })
+      )
+    ).toEqual({
+      shown: [
+        { name: "place", label: "Place", value: "Taberna da Rua" },
+        { name: "party_size", label: "Party size", value: "2" },
+        { name: "guests", label: "Guests", value: '[{"name":"Ada"}]' },
+        { name: "tags", label: "Tags", value: "quiet, late" },
+      ],
+      more: [
+        { name: "note", label: "Note", value: '""' },
+        { name: "terrace", label: "Terrace", value: "true" },
+      ],
+    })
+    expect(names("custom", "ls")).toEqual([[], []])
+  })
+
+  it("leaves a long text for the details, and drops nothing", () => {
+    expect(names("mcp", { title: "Launch", body: "One\nTwo" })).toEqual([
+      ["title"],
+      ["body"],
     ])
-    expect(getThreadRequestParameters({ input: "ls" })).toEqual([])
+  })
+
+  it("says what a command, a path and an address are in full, once", () => {
+    expect(
+      names("terminal", { command: ["rm", "-rf", "dist"], cwd: "/srv" })
+    ).toEqual([[], ["cwd"]])
+    const read = ask("read", { file_path: "/etc/app/.env", limit: 5 })
+    expect(getThreadRequestCommand(read)).toBe("/etc/app/.env")
+    expect(getThreadRequestParameters(read).more).toEqual([
+      { name: "limit", label: "Limit", value: "5" },
+    ])
+    expect(
+      getThreadRequestCommand(
+        ask("request", { url: "https://a.b/pay?to=1", method: "POST" })
+      )
+    ).toBe("https://a.b/pay?to=1")
   })
 })
 

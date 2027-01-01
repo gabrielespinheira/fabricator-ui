@@ -77,8 +77,9 @@
 
 /* MARK: Messages */
 
+/* Its actions sit over the row's gap, so the row holds them, not the message. */
 .cn-thread-user-message {
-  @apply min-w-0;
+  @apply static min-w-0;
 }
 
 /* Copy, Edit and the versions, over the gap under the message, so a hidden
@@ -139,6 +140,11 @@
 /* A plan that waits for approval reads in place and scrolls once it's long. */
 .cn-thread-plan {
   @apply max-h-80 min-w-0 overflow-y-auto rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+/* What an edit would change, as tall as a plan before it scrolls. */
+.cn-thread-changes {
+  @apply max-h-80 min-w-0 overflow-y-auto rounded-(--radius-control);
 }
 
 /* A word or two over a question, such as "Database". */

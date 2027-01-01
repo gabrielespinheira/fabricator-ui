@@ -239,13 +239,17 @@ function useMessageScrollerCommands({
       })
 
       setTailSpacerHeight(nextSpacerHeight)
-      // Seed the prepend anchor with the jump target so a prepend that lands
-      // before this scroll settles still preserves the jumped-to row; once it
-      // settles, syncAfterScroll's capturePrependAnchor re-captures it from the
-      // first visible row.
+      // Seed the prepend anchor with the jump target where the jump puts it, so
+      // a prepend that lands with this scroll, or before it settles, finishes the
+      // jump rather than taking the row back to where it was; once it settles,
+      // syncAfterScroll's capturePrependAnchor re-captures it from the first
+      // visible row.
       prependRestoreRef.current = {
         element,
-        viewportTop: getElementViewportTop(element, viewport),
+        viewportTop:
+          getElementViewportTop(element, viewport) +
+          viewport.scrollTop -
+          Math.max(0, scrollTop),
       }
 
       modeRef.current = keepPreviousPeek

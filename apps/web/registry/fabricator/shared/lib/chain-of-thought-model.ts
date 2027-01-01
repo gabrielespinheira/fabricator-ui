@@ -908,6 +908,8 @@ const PATH_KEYS = [
   "target_file",
 ] as const
 
+const URL_KEYS = ["url", "href", "uri"] as const
+
 const basename = (path: string) =>
   path.split(/[\\/]/).filter(Boolean).pop() ?? path
 
@@ -935,7 +937,7 @@ function getToolStepTarget(step: ChainToolStep) {
         "regex",
       ])
     case "request": {
-      const url = readString(step.input, ["url", "href", "uri"])
+      const url = readString(step.input, URL_KEYS)
       if (!url) return undefined
       try {
         return new URL(url).host
@@ -952,6 +954,24 @@ function getToolStepTarget(step: ChainToolStep) {
       ])
     default:
       return undefined
+  }
+}
+
+/**
+ * What a call that asks first would run or reach, in full. Its line shortens
+ * a path to its file and an address to its host, too little to say yes to.
+ */
+function getToolRequestTarget(step: ChainToolStep) {
+  switch (step.kind) {
+    case "read":
+    case "edit":
+      return step.locations?.length
+        ? step.locations.join("\n")
+        : readString(step.input, PATH_KEYS)
+    case "request":
+      return readString(step.input, URL_KEYS)
+    default:
+      return getToolStepTarget(step)
   }
 }
 
@@ -1789,6 +1809,15 @@ function getChainHeader(run: ChainRun, now?: number): ChainHeader {
   }
 }
 
+/** The files a call changes that come with their change, not just a path. */
+function getShownDiffs(step: Pick<ChainToolStep, "diffs">) {
+  return (
+    step.diffs?.filter(
+      (diff) => diff.patch !== undefined || diff.newText !== undefined
+    ) ?? []
+  )
+}
+
 // Beyond this many cells the diff skips the table and shows the old lines
 // removed and the new ones added, so a huge write never stalls a frame.
 const DIFF_CELL_LIMIT = 250_000
@@ -1983,6 +2012,7 @@ export {
   getChainAnswerOutput,
   getChainChanges,
   getChainDiffLines,
+  getShownDiffs,
   getChainFailure,
   getChainHeader,
   getChainLines,
@@ -2000,6 +2030,7 @@ export {
   getToolEntry,
   getToolStepPhrase,
   getToolStepResult,
+  getToolRequestTarget,
   getToolStepTarget,
   getToolStepTitle,
   inferToolKind,

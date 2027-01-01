@@ -426,6 +426,49 @@ function useMessageScrollerController({
     scrollToStart,
   ])
 
+  // A turn that was just sent opens at the reading line, with room for the
+  // reply below it. A message that leaves no room would hide the reply for as
+  // long as it runs, so the view follows the end instead. A reply that came
+  // along whole and is taller than the view still opens at its message.
+  const showNewTurn = React.useCallback(
+    (anchor: HTMLElement) => {
+      handledScrollAnchorsRef.current.add(anchor)
+      scrollToElement(anchor, { align: "start" }, { keepPreviousPeek: true })
+
+      const content = contentRef.current
+      const viewport = viewportRef.current
+
+      if (
+        !autoScrollRef.current ||
+        !content ||
+        !viewport ||
+        spacerHeightRef.current > 0
+      ) {
+        return
+      }
+
+      const anchorBottom =
+        getElementTop(anchor, viewport) + anchor.getBoundingClientRect().height
+      const replyHeight =
+        getContentBottom({ content, spacer: spacerRef.current, viewport }) -
+        anchorBottom
+
+      if (replyHeight <= viewport.clientHeight) {
+        scrollToEnd({ behavior: "auto" })
+      }
+    },
+    [
+      autoScrollRef,
+      contentRef,
+      handledScrollAnchorsRef,
+      spacerHeightRef,
+      spacerRef,
+      viewportRef,
+      scrollToElement,
+      scrollToEnd,
+    ]
+  )
+
   const handleContentChange = React.useCallback(() => {
     const content = contentRef.current
 
@@ -435,6 +478,7 @@ function useMessageScrollerController({
 
     const items = getMessageScrollerItems(content, spacerRef.current)
     const previousFirstItem = firstItemRef.current
+    const previousLastItem = itemsRef.current.at(-1)
     // Another transcript took this one's place: no message of it is left
     // (a day's label may be). The rows open where a first load does,
     // instead of anchoring to the first one as if it had just been sent.
@@ -451,6 +495,20 @@ function useMessageScrollerController({
     if (isReplaced) {
       streamingTurnRef.current = null
       defaultScrollPositionAppliedRef.current = false
+    }
+
+    // Rows that came in above the last one, such as an earlier page or a day
+    // someone opened, were never sent just now either.
+    const previousLastIndex = previousLastItem
+      ? items.indexOf(previousLastItem)
+      : -1
+
+    if (items.length > previousItemCount) {
+      for (const item of items.slice(0, Math.max(previousLastIndex, 0))) {
+        if (item.dataset.scrollAnchor === "true") {
+          handledScrollAnchorsRef.current.add(item)
+        }
+      }
     }
 
     // Reconcile the scroll position with the new content. Every path re-captures
@@ -503,7 +561,10 @@ function useMessageScrollerController({
       }
 
       if (items.length > previousItemCount) {
-        const anchor = getNewScrollAnchor(items, previousItemCount)
+        // Rows that open in the middle push the last one further down, and
+        // only what's under it was sent just now.
+        const firstNewIndex = Math.max(previousItemCount, previousLastIndex + 1)
+        const anchor = getNewScrollAnchor(items, firstNewIndex)
 
         if (anchor) {
           // While the reader is following the live end, a batch of several
@@ -513,18 +574,13 @@ function useMessageScrollerController({
           if (
             autoScrollRef.current &&
             modeRef.current === "following-bottom" &&
-            hasMultipleNewScrollAnchors(items, previousItemCount)
+            hasMultipleNewScrollAnchors(items, firstNewIndex)
           ) {
             scrollToEnd({ behavior: "auto" })
             return
           }
 
-          scrollToElement(
-            anchor,
-            { align: "start" },
-            { keepPreviousPeek: true }
-          )
-          handledScrollAnchorsRef.current.add(anchor)
+          showNewTurn(anchor)
           return
         }
       }
@@ -536,12 +592,7 @@ function useMessageScrollerController({
         )
 
         if (anchor) {
-          scrollToElement(
-            anchor,
-            { align: "start" },
-            { keepPreviousPeek: true }
-          )
-          handledScrollAnchorsRef.current.add(anchor)
+          showNewTurn(anchor)
           return
         }
       }
@@ -576,8 +627,8 @@ function useMessageScrollerController({
     flushPendingScrollToMessage,
     restorePrependedAnchor,
     scheduleVisibilitySync,
-    scrollToElement,
     scrollToEnd,
+    showNewTurn,
   ])
 
   // A manual scroll during an anchored streaming turn releases the anchor

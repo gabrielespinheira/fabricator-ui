@@ -481,7 +481,7 @@ function useContentHeight() {
   const style = useAnimatedStyle(() =>
     isMeasured ? { height: height.value } : {}
   )
-  return { isMeasured, style, onLayout }
+  return { style, onLayout }
 }
 
 /**
@@ -1085,10 +1085,9 @@ function ChatInput({
         disabled={disabled}
         onPress={focus}
         data-layout={layout}
-        className={cn(
-          "cn-chat-input-clip justify-end overflow-hidden",
-          height.isMeasured ? "absolute inset-0" : undefined
-        )}
+        // In the flow, and never pinned to the card: a card whose eased height
+        // hasn't landed then takes the content's own height, not none.
+        className="cn-chat-input-clip shrink grow justify-end overflow-hidden"
         style={corner}
       >
         {isVoiceActive ? (

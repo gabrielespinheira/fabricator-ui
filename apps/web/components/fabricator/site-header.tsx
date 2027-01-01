@@ -33,11 +33,9 @@ export function SiteHeader() {
           <Link
             href="/"
             aria-label={siteConfig.name}
-            className="flex items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-tight outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+            className="flex h-8 min-w-8 items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-tight outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
           >
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-foreground text-background">
-              <Icons.logo className="size-4.5" />
-            </span>
+            <Icons.logo className="size-[25px]" />
             <span className="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">
               {siteConfig.name}
             </span>

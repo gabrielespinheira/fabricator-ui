@@ -172,7 +172,7 @@ function FileDiff({
       </View>
       {change === "renamed" && previousPath ? (
         <>
-          <FileDiffPath path={previousPath} />
+          <FileDiffPath path={previousPath} isPrevious />
           <TextStyle className="cn-file-diff-arrow">
             <ArrowRightIcon size={separatorSize} />
           </TextStyle>
@@ -310,20 +310,22 @@ function FileDiff({
 function FileDiffPath({
   path,
   isDeleted = false,
+  isPrevious = false,
 }: {
   path: string
   isDeleted?: boolean
+  isPrevious?: boolean
 }) {
   const { directory, name } = splitFilePath(path)
   // The folder and the name are Texts of their own: the context gives both
-  // the caption mono.
+  // the caption mono. A renamed file's old path is cut before its new one.
   return (
     <TextStyle className="cn-file-diff-path">
       <Text
         data-slot="file-diff-path"
         numberOfLines={1}
         ellipsizeMode="head"
-        className="shrink"
+        className={isPrevious ? "shrink-[50]" : "shrink"}
       >
         {directory ? (
           <Text className="cn-file-diff-directory">{directory}</Text>
@@ -819,6 +821,7 @@ function FileDiffGroup({
 export {
   FileDiff,
   FileDiffContent,
+  FileDiffPath,
   FileDiffGroup,
   FileDiffStats,
   type FileDiffLine,

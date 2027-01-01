@@ -172,7 +172,7 @@ For formulas in a `math` block, use KaTeX's `renderToString(code, { displayMode:
 
 ### Mentions
 
-`components.mention` turns files, skills and other mentions into chips. Give `mentions` the sigils to look for and `isKnownMention` to say which names are real: `@checkout.ts` and `/review` in text, and inline code such as `` `src/cart/totals.ts` `` (asked with `{ code: true }`), become the component you pass. Code blocks, link text and email addresses are never scanned, and while `streaming`, a mention at the very end waits for the next character so it never flickers between text and chip. [Message Response](/docs/components/message-response) wires this to Message's chips.
+`components.mention` turns files, skills and other mentions into chips. Give `mentions` the sigils to look for and `isKnownMention` to say which names are real: `@checkout.ts` and `/review` in text, and inline code such as `` `src/cart/totals.ts` `` (asked with `{ code: true }`), become the component you pass. Code blocks, link text and email addresses are never scanned, and while `streaming`, a mention at the very end waits for the next character so it never flickers between text and chip. Add `""` to `mentions` and every word is asked about too, for names with no sigil: `src/cart/totals.ts:12` in a sentence. [Message Response](/docs/components/message-response) wires this to Message's chips.
 
 Keep `isKnownMention` stable, like `components`: a new function on every render redraws every block, and a new one when the known names change redraws them with those names.
 

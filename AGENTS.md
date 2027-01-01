@@ -81,6 +81,8 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 
 Write "Fabricator UI", "the CLI" (`npx fabcli@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabcli` and `@fab-js/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (legacy stylesheet detection, external CLI examples) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
 
+The logo is the nested F, a surface with one component in its corner (`LOGO_PATHS` in `apps/web/components/icons.tsx`). The surface is `foreground` and the component is `focus-ring`, each in its light or dark value. In the site's header and docs sidebar the component takes the visitor's primary, and `focus-ring` while that is neutral; icon files and share images keep the fixed blue. Use one colour only where a platform tints the icon, keep the mark flat below about 200px, and never put it on a blue ground. App icons and favicons hold the same drawing: small ones fill 20 of 32 units so every edge lands on a pixel, large ones 18.
+
 ## Definition of done
 
 Report each applicable line as passed, or name what wasn't run and why.

@@ -175,7 +175,7 @@ Try it in the demo at the top: press send, then scroll up while the reply stream
 
 ### Anchoring Turns
 
-Mark the row that starts a turn with `scrollAnchor`, usually the reader's own message. When an anchor is appended, it settles near the top with `scrollPreviousItemPeek` pixels (64 by default) of the previous row above it, so the reply has room to stream into and the thread stays connected. Once the reply fills the view, following takes over.
+Mark the row that starts a turn with `scrollAnchor`, usually the reader's own message. When an anchor is appended, it settles near the top with `scrollPreviousItemPeek` pixels (64 by default) of the previous row above it, so the reply has room to stream into and the thread stays connected. Once the reply fills the view, following takes over. A message too tall to leave room for its reply is followed from the start.
 
 Set `aria-busy` on `MessageScrollerContent` while the reply streams. When it clears and the reply came out shorter than the view, the room held for it goes and the turn glides down onto the composer, so no empty band is left under the answer. A reader who scrolled away stays where they are.
 

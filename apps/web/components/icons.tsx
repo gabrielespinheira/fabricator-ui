@@ -2,24 +2,32 @@ import { FileIcon } from "@fabricator-ui/icons"
 
 type IconProps = React.HTMLAttributes<SVGElement>
 
+// The logo: a surface with one component in its corner, reading as an F. Drawn
+// on 10 units of 2: gap 1, foot 2, surface 3, component 4. The corners are the
+// library's superellipse, concentric out from the component's.
+export const LOGO_PATHS = {
+  surface:
+    "M0 13.5C0 3.321 3.321 0 13.5 0L17.975 0C19.502 0 20 0.498 20 2.025L20 3.975C20 5.502 19.502 6 17.975 6L11.4 6C7.328 6 6 7.328 6 11.4L6 17.975C6 19.502 5.502 20 3.975 20L2.025 20C0.498 20 0 19.502 0 17.975Z",
+  component:
+    "M8 10.7C8 8.664 8.664 8 10.7 8L13.3 8C15.336 8 16 8.664 16 10.7L16 13.3C16 15.336 15.336 16 13.3 16L10.7 16C8.664 16 8 15.336 8 13.3Z",
+}
+
+// On the site the component takes the visitor's primary, and the brand blue
+// while that is neutral. Its share grows over the first 0.02 of chroma, so a
+// near-grey primary can't turn the component into a second dark shape.
+const LOGO_COMPONENT_FILL =
+  "color-mix(in oklab, var(--primary-mark) calc(min(1, var(--primary-chroma) / 0.02) * 100%), var(--focus-ring))"
+
 export const Icons = {
   logo: (props: IconProps) => (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
+      viewBox="0 0 20 20"
+      aria-hidden="true"
       {...props}
     >
-      <rect
-        x="3"
-        y="3"
-        width="12"
-        height="12"
-        rx="1.5"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <rect x="9" y="9" width="12" height="12" rx="1.5" fill="currentColor" />
+      <path fill="currentColor" d={LOGO_PATHS.surface} />
+      <path fill={LOGO_COMPONENT_FILL} d={LOGO_PATHS.component} />
     </svg>
   ),
   twitter: (props: IconProps) => (

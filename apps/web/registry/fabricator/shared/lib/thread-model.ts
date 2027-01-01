@@ -19,6 +19,7 @@ import {
   flattenSteps,
   getChainAnswerOutput,
   getLatestPlan,
+  getToolRequestTarget,
   isChainRequest,
   isChainRunLive,
   splitChainTurn,
@@ -1255,21 +1256,60 @@ function getParameterLabel(name: string) {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-/** What a request without a command would send: its first few arguments. */
-function getThreadRequestParameters({ input }: Pick<ChainToolStep, "input">) {
-  if (typeof input !== "object" || input === null || Array.isArray(input)) {
-    return []
-  }
-  return Object.entries(input)
-    .flatMap(([name, value]) =>
-      typeof value === "string" ||
-      typeof value === "number" ||
-      typeof value === "boolean"
-        ? [{ name, label: getParameterLabel(name), value: String(value) }]
-        : []
-    )
-    .slice(0, MAX_REQUEST_PARAMETERS)
+type ThreadRequestParameter = { name: string; label: string; value: string }
+
+/** What a request would run or reach, in full: its command, its paths, its address or its search. */
+function getThreadRequestCommand(step: ChainToolStep) {
+  const input = step.input as Record<string, unknown> | undefined
+  const command = input?.command ?? input?.cmd
+  if (typeof command === "string") return command
+  if (Array.isArray(command)) return command.join(" ")
+  return getToolRequestTarget(step)
 }
+
+/**
+ * Every argument of a request that its command doesn't say already. The first
+ * few short ones are `shown`; the others are `more`, so nothing a person
+ * allows goes unsaid.
+ */
+function getThreadRequestParameters(step: ChainToolStep): {
+  shown: ThreadRequestParameter[]
+  more: ThreadRequestParameter[]
+} {
+  const { input } = step
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return { shown: [], more: [] }
+  }
+  const command = getThreadRequestCommand(step)
+  const all = Object.entries(input).flatMap(([name, value]) => {
+    if (value === undefined) return []
+    const text = getParameterText(value)
+    const isSaid = name === "command" || name === "cmd" || text === command
+    return command && isSaid
+      ? []
+      : [{ name, label: getParameterLabel(name), value: text }]
+  })
+  const shown = command
+    ? []
+    : all.filter(isShortParameter).slice(0, MAX_REQUEST_PARAMETERS)
+  return { shown, more: all.filter((entry) => !shown.includes(entry)) }
+}
+
+/** An argument as text: words as they are, a list of them with commas, anything else as JSON. */
+function getParameterText(value: unknown): string {
+  if (typeof value === "string" && value !== "") return value
+  if (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((entry) => typeof entry === "string" && entry !== "")
+  ) {
+    return value.join(", ")
+  }
+  return JSON.stringify(value) ?? String(value)
+}
+
+const isShortParameter = ({ value }: ThreadRequestParameter) =>
+  value !== '""' && value.length <= 200 && !value.includes("\n")
 
 export {
   canEditMessage,
@@ -1283,6 +1323,7 @@ export {
   getThreadMessageText,
   getThreadPath,
   getThreadPresence,
+  getThreadRequestCommand,
   getThreadRequestParameters,
   getThreadStatus,
   getThreadUsage,
@@ -1308,6 +1349,7 @@ export {
   type ThreadQueuedMessage,
   type ThreadReplyChanges,
   type ThreadReplyMeta,
+  type ThreadRequestParameter,
   type ThreadResponse,
   type ThreadState,
   type ThreadStatus,

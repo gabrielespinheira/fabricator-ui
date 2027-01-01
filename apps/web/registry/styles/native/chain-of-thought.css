@@ -75,6 +75,11 @@
   @apply shrink-0;
 }
 
+/* Several files' changes, a step apart. */
+.cn-chain-of-thought-diffs {
+  @apply gap-(--density-10);
+}
+
 /* A diff under its line, on Syntax Highlight's well: the line is its header. */
 .cn-chain-of-thought-diff {
   @apply gap-(--density-4);
@@ -82,10 +87,6 @@
 
 .cn-chain-of-thought-diff-content {
   @apply rounded-(--radius-surface) border-t-0 bg-muted py-(--density-6);
-}
-
-.cn-chain-of-thought-diff-path {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A failed call's message, in the destructive text colour. */

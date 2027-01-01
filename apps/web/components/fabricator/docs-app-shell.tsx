@@ -18,6 +18,7 @@ import { getDocsNavIcon } from "@/lib/explorer-icons"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
+import { Icons } from "@/components/icons"
 import { AppShellContent } from "@/styles/base-fabricator/ui/app-shell"
 import { OptionShell } from "@/app/(view)/app-shell/_components/option-shell"
 import {
@@ -117,9 +118,12 @@ export function DocsAppShell({
         brand={
           <Link
             href="/"
-            className="flex h-8 items-center rounded-lg px-2 text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden"
+            className="flex h-8 items-center gap-(--density-8) rounded-lg px-(--density-8) text-lg font-semibold tracking-tight whitespace-nowrap transition-[padding] duration-feedback outline-none group-data-[collapsible=icon]:w-(--density-32) group-data-[collapsible=icon]:px-[calc((var(--density-32)-var(--density-icon-20))/2)] focus-visible:ring-1 focus-visible:ring-focus-ring"
           >
-            Fabricator UI
+            <Icons.logo className="size-(--density-icon-20) shrink-0" />
+            <span className="group-data-[collapsible=icon]:sr-only">
+              Fabricator UI
+            </span>
           </Link>
         }
         pageTitle={title}
