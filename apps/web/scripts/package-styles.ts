@@ -13,10 +13,12 @@ import postcss from "postcss"
 
 import type { CssObject } from "@/registry/fabricator/css-object"
 import {
+  DARK_VARIANT,
   FABRICATOR_FOUNDATIONS,
   FABRICATOR_PALETTE,
-  PALETTE_LINKS,
+  splitColorTokens,
   TEXT_RENDERING,
+  THEME_SCOPES,
 } from "@/registry/fabricator/foundations"
 import {
   CODE_FONT_STACK,
@@ -98,7 +100,7 @@ function utilityImports() {
     `@import "tailwindcss/theme.css" layer(theme) prefix(${PACKAGE_CLASS_PREFIX});`,
     `@import "tailwindcss/utilities.css" layer(components) prefix(${PACKAGE_CLASS_PREFIX}) source(none);`,
     '@import "tw-animate-css";',
-    "@custom-variant dark (&:where(.dark, .dark *));",
+    `@custom-variant dark (${DARK_VARIANT});`,
     getThemeCss(),
     // The app's own --font-mono wins.
     renderCss({ "@theme inline": { "--font-mono": PACKAGE_CODE_FAMILY } }),
@@ -165,7 +167,7 @@ const ELEMENT_RESET: Record<string, CssObject> = {
 
 /** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
 function baseRules(options: { pageBase?: CssObject } = {}) {
-  const { cssVars } = FABRICATOR_FOUNDATIONS
+  const tokens = splitColorTokens()
   const { base, rules } = getFoundations()
   const scope = `:where([class^="${PACKAGE_CLASS_PREFIX}:"], [class*=" ${PACKAGE_CLASS_PREFIX}:"])`
   const code = `:where(.${PACKAGE_CLASS_PREFIX}\\:font-mono)`
@@ -180,16 +182,9 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
         // The palette follows the colour seeds (`--primary-hue`, `--surface-chroma`),
         // so a theme sets two numbers per role. At the default seeds the links
         // draw the literal palette.
-        ":where(:root)": variables({
-          ...cssVars.light,
-          ...FABRICATOR_PALETTE.light,
-          ...PALETTE_LINKS.light,
-        }),
-        ":where(.dark)": variables({
-          ...cssVars.dark,
-          ...FABRICATOR_PALETTE.dark,
-          ...PALETTE_LINKS.dark,
-        }),
+        ":where(:root)": variables(tokens.rest),
+        [`:where(:root, ${THEME_SCOPES.light})`]: variables(tokens.light),
+        [`:where(.dark, ${THEME_SCOPES.dark})`]: variables(tokens.dark),
         ...(pageBase ?? {
           // Components draw in the theme's face even where the page sets none.
           [scope]: {
@@ -519,7 +514,7 @@ export async function buildPackageTailwindTheme() {
   if (!animate) throw new Error("tw-animate-css is not installed in apps/web")
   return [
     '/* Fabricator UI for your app\'s Tailwind: @import "tailwindcss"; then this file. */',
-    "@custom-variant dark (&:where(.dark, .dark *));",
+    `@custom-variant dark (${DARK_VARIANT});`,
     await readFile(animate, "utf8"),
     getThemeCss(),
     // The default faces for the app's own `font-sans`, which data-font

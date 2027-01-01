@@ -63,6 +63,9 @@ const GUIDE_SECTIONS: {
   { label: "Changelog", prefixes: [CHANGELOG_URL] },
 ]
 
+// A folder of references several components share nests under one of them.
+const REFERENCE_OWNERS = new Map([["charts", "line-chart"]])
+
 /**
  * The reference pages each component's sidebar row nests: App Shell's regions
  * in the shell's order, and Advanced references by title. The React Native
@@ -74,7 +77,8 @@ export function getComponentReferences<Page extends ExplorerPage>(
   const references = new Map<string, Page[]>()
   for (const page of pages) {
     if (!page.url.startsWith(ADVANCED_REFERENCE_PATH)) continue
-    const slug = page.url.slice(ADVANCED_REFERENCE_PATH.length).split("/")[0]
+    const folder = page.url.slice(ADVANCED_REFERENCE_PATH.length).split("/")[0]
+    const slug = REFERENCE_OWNERS.get(folder) ?? folder
     references.set(slug, [...(references.get(slug) ?? []), page])
   }
   for (const list of references.values()) {

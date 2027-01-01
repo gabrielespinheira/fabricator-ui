@@ -148,7 +148,7 @@ function SwitchingOverlay({ workspace }: { workspace: Workspace }) {
   const scope = usePortalScope()
   const { entering, exiting } = useSurfaceAnimation("move")
   return (
-    <Portal name={name}>
+    <Portal name={name} hostName={scope.hostName}>
       <PortalScope {...scope}>
         <Animated.View
           data-slot="workspace-switcher-overlay"

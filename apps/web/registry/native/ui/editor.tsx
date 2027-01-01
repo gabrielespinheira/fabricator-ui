@@ -144,14 +144,11 @@ import { useFeedback } from "@/registry/native/lib/feedback"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { StateFill } from "@/registry/native/lib/press-wash"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
 import { Button } from "@/registry/native/ui/button"
-import {
-  DensityScope,
-  useControlSize,
-  useDensity,
-} from "@/registry/native/ui/density"
+import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 import {
   Dialog,
   DialogContent,
@@ -1916,7 +1913,7 @@ function EditorKeyboardBar({
 }: React.ComponentProps<typeof View>) {
   const context = useEditorContext()
   const { store, isFocused, readOnly, viewRef } = context
-  const density = useDensity()
+  const scope = usePortalScope()
   const name = React.useId()
   const insets = useSafeAreaInsets()
   const isKeyboardVisible = useKeyboardState((state) => state.isVisible)
@@ -1929,9 +1926,9 @@ function EditorKeyboardBar({
   ).filter((group) => group.length > 0)
   return (
     // A portal leaves the React tree, so the bar takes the editor along.
-    <Portal name={name}>
+    <Portal name={name} hostName={scope.hostName}>
       <EditorContext value={context}>
-        <DensityScope density={density}>
+        <PortalScope {...scope}>
           <ToolbarBarContext value="keyboard">
             <View
               pointerEvents="box-none"
@@ -1988,7 +1985,7 @@ function EditorKeyboardBar({
               </KeyboardStickyView>
             </View>
           </ToolbarBarContext>
-        </DensityScope>
+        </PortalScope>
       </EditorContext>
     </Portal>
   )

@@ -27,6 +27,7 @@ import {
   getMultiSelectItemKey,
   getMultiSelectItemLabel,
 } from "@/registry/bases/base/lib/multi-select-model"
+import { useLivePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { useDensity } from "@/registry/bases/base/ui/density"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -263,9 +264,10 @@ function MultiSelectContent({
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
   const density = useDensity()
+  const container = useLivePortalContainer()
 
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal container={container}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

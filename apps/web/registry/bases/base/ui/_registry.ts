@@ -990,7 +990,13 @@ export const ui: Registry["items"] = [
     name: "toast",
     type: "registry:ui",
     dependencies: ["@base-ui/react"],
-    registryDependencies: ["button", "toast-stack", "fluid-hover", "locale"],
+    registryDependencies: [
+      "button",
+      "density",
+      "toast-stack",
+      "fluid-hover",
+      "locale",
+    ],
     files: [
       {
         path: "ui/toast.tsx",

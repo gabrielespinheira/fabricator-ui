@@ -18,36 +18,81 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
-import { G, Line, Text as SvgText } from "react-native-svg"
+import Svg, { G, Line, Text as SvgText } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import { MOTION_SPEED_NAMES, MOTION_SPEEDS } from "@/registry/fabricator/motion"
-import { type ChartTick } from "@/registry/fabricator/shared/lib/chart-cartesian-model"
 import {
+  CHART_LABEL_GAP,
+  type ChartTick,
+} from "@/registry/fabricator/shared/lib/chart-cartesian-model"
+import {
+  CHART_LABELS,
+  type ChartLabels,
+} from "@/registry/fabricator/shared/lib/chart-labels"
+import {
+  type ChartActive,
   type ChartConfig,
-  type ChartPaint,
+  type ChartDatum,
+  type ChartDomain,
   type ChartPoint,
   type ChartSeries,
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  type ChartTooltipState,
+  formatChartNumber,
+  formatChartPercent,
+  getChartSeries,
   getCubicBezier,
+  getNearestIndex,
   getScrubTick,
   getSteadyDrawOrder,
   getSteppedIndex,
   getTooltipPosition,
+  getTooltipText,
   parseCubicBezier,
 } from "@/registry/fabricator/shared/lib/chart-model"
+import {
+  type ChartScale,
+  type ChartStack,
+  getChartRows,
+  getLineChartModel,
+  getLineTable,
+  getLineTooltip,
+  getSeriesCover,
+  interpolateLineSeries,
+  type LineSeriesGeometry,
+} from "@/registry/fabricator/shared/lib/chart-plot-model"
+import {
+  getWeekStart,
+  useLabels,
+  useLocale,
+} from "@/registry/fabricator/shared/lib/locale"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
+import {
+  ChartFrame,
+  ChartLayers,
+  ChartLayersProvider,
+  type ChartPlotFrame,
+  ChartReferences,
+  getChartCanvas,
+  getChartColor,
+  readColor,
+  useChartColors,
+  useFadeIn,
+} from "@/registry/native/ui/chart-layers"
 import { Skeleton } from "@/registry/native/ui/skeleton"
-import { Text } from "@/registry/native/ui/text"
+import { renderTextChildren, Text } from "@/registry/native/ui/text"
 
 // The parts every chart is drawn with on React Native, under the website's
 // names: the measured plot, motion read from the theme, gridlines and axes in
 // SVG, the crosshair, dots and tooltip as views animated on the UI thread,
-// the legend, and the inspector a finger scrubs and VoiceOver adjusts. The
-// geometry comes from the same models the website draws.
+// the legend, and the inspector a finger scrubs and VoiceOver adjusts. Chart
+// Plot puts them together around marks of an app's own, and the line and area
+// charts around theirs. The geometry comes from the same models the website
+// draws.
 
 // The plot, gridline and axis rules are read as styles and drawn into SVG.
 const AnimatedG = Animated.createAnimatedComponent(G)
@@ -374,56 +419,20 @@ function useChartLegendState(config: ChartConfig) {
   return { hidden, toggle, spotlight, setSpotlight }
 }
 
-// --- Paint ---------------------------------------------------------------------
-
 /**
- * Every token the paints name, resolved to colours from the theme, so a look
- * applied at runtime repaints the chart.
+ * The value axis's ends as one object while they stay the same: an app writes
+ * them in place, `domain={[0, 100]}`, which is a new list every render.
  */
-function useChartColors(paints: readonly ChartPaint[]) {
-  const tokens = [
-    ...new Set(
-      paints.flatMap((paint) => ("token" in paint ? [`--${paint.token}`] : []))
-    ),
-  ]
-  const values = useCSSVariable(tokens)
-  return Object.fromEntries(
-    tokens.map((token, index) => [token, String(values[index] ?? "")])
+function useChartDomain(domain: ChartDomain | undefined) {
+  const low = domain?.[0]
+  const high = domain?.[1]
+  return React.useMemo<ChartDomain | undefined>(
+    () => (low === undefined || high === undefined ? undefined : [low, high]),
+    [low, high]
   )
-}
-
-/** A paint as a colour, from the resolved tokens. */
-function getChartColor(paint: ChartPaint, colors: Record<string, string>) {
-  return "token" in paint ? (colors[`--${paint.token}`] ?? "") : paint.value
-}
-
-function readColor(
-  style: ReturnType<typeof useResolveClassNames>,
-  key: "color" | "backgroundColor"
-) {
-  const value = style[key]
-  return typeof value === "string" ? value : undefined
 }
 
 // --- SVG parts -----------------------------------------------------------------
-
-/**
- * A group of the chart's frame (gridlines, axis labels): it fades in once on
- * the tooltip role when the chart first draws, so the frame doesn't pop
- * while the marks draw in. Never keyed, so it doesn't fade again.
- */
-function ChartFrame({ children, ...props }: React.ComponentProps<typeof G>) {
-  // Under Reduce Motion the plot's ChartRevealFade fades the whole chart, so
-  // the frame doesn't fade a second time inside it.
-  const isReduced = useMotion("tooltip").isReduced
-  const opacity = useFadeIn(isReduced)
-  const fadeProps = useAnimatedProps(() => ({ opacity: opacity.get() }))
-  return (
-    <AnimatedG {...props} animatedProps={fadeProps}>
-      {children}
-    </AnimatedG>
-  )
-}
 
 function ChartGrid({
   ticks,
@@ -613,30 +622,6 @@ function useGlide(value: number, isReady = true) {
   return shared
 }
 
-/**
- * An opacity that fades in on the tooltip role when an overlay mounts.
- * Reanimated jumps a timing to its end under Reduce Motion by default; a
- * fade isn't movement, so it stays. `isInstant` skips it for a part whose
- * fade something around it already carries.
- */
-function useFadeIn(isInstant = false, leaving = false) {
-  const tooltip = useMotion("tooltip")
-  const opacity = useSharedValue(0)
-  React.useEffect(() => {
-    const target = leaving ? 0 : 1
-    opacity.set(
-      isInstant || tooltip.isOff
-        ? target
-        : withTiming(target, {
-            duration: leaving ? tooltip.exitMs : tooltip.enterMs,
-            easing: leaving ? tooltip.exitEasing : tooltip.enterEasing,
-            reduceMotion: ReduceMotion.Never,
-          })
-    )
-  }, [isInstant, leaving, opacity, tooltip])
-  return opacity
-}
-
 // Native reads tooltip timing from the theme, independent of the chart host.
 function useChartPresence<TValue extends number | string>(
   _ref: React.RefObject<unknown>,
@@ -795,6 +780,7 @@ function ChartTooltip({
   side = "top",
   leaving,
   className,
+  children,
 }: {
   content: ChartTooltipContent
   anchor: ChartPoint
@@ -803,6 +789,8 @@ function ChartTooltip({
   side?: "end" | "top"
   leaving?: boolean
   className?: string
+  /** Replaces the title, the rows and the note inside the surface. */
+  children?: React.ReactNode
 }) {
   const [size, setSize] = React.useState<ChartSize | null>(null)
   const position = size
@@ -843,57 +831,95 @@ function ChartTooltip({
         data-slot="chart-tooltip-content"
         className="cn-chart-tooltip-content"
       >
-        <Text
-          data-slot="chart-tooltip-title"
-          className="cn-chart-tooltip-title"
-        >
-          {content.title}
-        </Text>
-        {content.rows.map((row) => (
-          <View
-            key={row.key}
-            data-slot="chart-tooltip-row"
-            className="cn-chart-tooltip-row flex-row items-center"
-          >
-            <View
-              data-slot="chart-tooltip-key"
-              data-dashed={row.dashed}
-              className="cn-chart-tooltip-key flex-row justify-between"
-              style={
-                row.dashed
-                  ? undefined
-                  : { backgroundColor: getChartColor(row.paint, colors) }
-              }
-            >
-              {row.dashed && (
-                <DashedKey color={getChartColor(row.paint, colors)} />
-              )}
-            </View>
-            <Text
-              data-slot="chart-tooltip-label"
-              numberOfLines={1}
-              className="cn-chart-tooltip-label shrink"
-            >
-              {row.label}
-            </Text>
-            <Text
-              data-slot="chart-tooltip-value"
-              className="cn-chart-tooltip-value"
-            >
-              {row.value}
-            </Text>
-          </View>
-        ))}
-        {content.note ? (
-          <Text
-            data-slot="chart-tooltip-note"
-            className="cn-chart-tooltip-note"
-          >
-            {content.note}
-          </Text>
-        ) : null}
+        {children === undefined ? (
+          <ChartTooltipRows content={content} colors={colors} />
+        ) : (
+          renderTextChildren(children)
+        )}
       </View>
     </Animated.View>
+  )
+}
+
+/** The tooltip's own content: a title, a row per series and a note. */
+function ChartTooltipRows({
+  content,
+  colors,
+}: {
+  content: ChartTooltipContent
+  colors: Record<string, string>
+}) {
+  return (
+    <>
+      <Text data-slot="chart-tooltip-title" className="cn-chart-tooltip-title">
+        {content.title}
+      </Text>
+      {content.rows.map((row) => (
+        <View
+          key={row.key}
+          data-slot="chart-tooltip-row"
+          className="cn-chart-tooltip-row flex-row items-center"
+        >
+          <View
+            data-slot="chart-tooltip-key"
+            data-dashed={row.dashed}
+            className="cn-chart-tooltip-key flex-row justify-between"
+            style={
+              row.dashed
+                ? undefined
+                : { backgroundColor: getChartColor(row.paint, colors) }
+            }
+          >
+            {row.dashed && (
+              <DashedKey color={getChartColor(row.paint, colors)} />
+            )}
+          </View>
+          <Text
+            data-slot="chart-tooltip-label"
+            numberOfLines={1}
+            className="cn-chart-tooltip-label shrink"
+          >
+            {row.label}
+          </Text>
+          <Text
+            data-slot="chart-tooltip-value"
+            className="cn-chart-tooltip-value"
+          >
+            {row.value}
+          </Text>
+        </View>
+      ))}
+      {content.note ? (
+        <Text data-slot="chart-tooltip-note" className="cn-chart-tooltip-note">
+          {content.note}
+        </Text>
+      ) : null}
+    </>
+  )
+}
+
+/** The tooltip, with an app's own content when it draws some. */
+function ChartReadout<TDatum extends ChartDatum>({
+  index,
+  datum,
+  content,
+  renderTooltip,
+  ...props
+}: Omit<React.ComponentProps<typeof ChartTooltip>, "children"> & {
+  index: number
+  datum: TDatum
+  renderTooltip?: (state: ChartTooltipState<TDatum>) => React.ReactNode
+}) {
+  if (!renderTooltip) return <ChartTooltip content={content} {...props} />
+  const children = renderTooltip({ index, datum, content })
+  // Nothing to show for this row, so no empty surface either.
+  if (children === null || children === undefined || children === false) {
+    return null
+  }
+  return (
+    <ChartTooltip content={content} {...props}>
+      {children}
+    </ChartTooltip>
   )
 }
 
@@ -929,6 +955,7 @@ function ChartLegend({
   onSpotlight,
   colors,
   shape = "square",
+  labels,
   className,
 }: {
   series: readonly ChartSeries[]
@@ -937,13 +964,15 @@ function ChartLegend({
   onSpotlight: (key: string | null) => void
   colors: Record<string, string>
   shape?: "line" | "square"
+  labels?: Partial<ChartLabels>
   className?: string
 }) {
+  const words = useLabels(CHART_LABELS, labels)
   const feedback = useFeedback()
   return (
     <View
       data-slot="chart-legend"
-      accessibilityLabel="Series"
+      accessibilityLabel={words.series}
       className={cn(
         "cn-chart-legend flex-row flex-wrap items-center",
         className
@@ -1019,6 +1048,7 @@ function ChartInspector({
   getStep = getSteppedIndex,
   scrub = "drag",
   valueText,
+  labels,
   className,
   ...props
 }: Omit<ViewProps, "children"> & {
@@ -1032,8 +1062,10 @@ function ChartInspector({
   /** What starts a scrub: a sideways drag, or a press and hold. */
   scrub?: "drag" | "hold"
   valueText?: string
+  labels?: Partial<ChartLabels>
   className?: string
 }) {
+  const words = useLabels(CHART_LABELS, labels)
   const feedback = useFeedback()
   const last = React.useRef<number | null>(null)
   const isScrubbing = useSharedValue(false)
@@ -1142,7 +1174,7 @@ function ChartInspector({
         data-slot="chart-inspector"
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={`${label}: inspect values`}
+        accessibilityLabel={words.inspect(label)}
         accessibilityValue={valueText ? { text: valueText } : undefined}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(event) => {
@@ -1170,7 +1202,11 @@ function ChartInspector({
  * TalkBack read every value through the inspector instead, one mark at a
  * time. Kept so a chart's parts are the same on both platforms.
  */
-function ChartDataTable(_props: { label: string; table: ChartTableData }) {
+function ChartDataTable(_props: {
+  label: string
+  table: ChartTableData
+  labels?: Partial<ChartLabels>
+}) {
   return null
 }
 
@@ -1202,13 +1238,16 @@ function ChartEnds({
 /** A plot with nothing to draw: why, or a placeholder until its first data is in. */
 function ChartEmpty({
   loading = false,
+  labels,
   children,
   className,
 }: {
   loading?: boolean
+  labels?: Partial<ChartLabels>
   children?: React.ReactNode
   className?: string
 }) {
+  const words = useLabels(CHART_LABELS, labels)
   if (loading)
     return (
       <Skeleton
@@ -1225,11 +1264,448 @@ function ChartEmpty({
       )}
     >
       {typeof children === "string" || children === undefined ? (
-        <Text className="cn-chart-empty-text">{children ?? "No data"}</Text>
+        <Text className="cn-chart-empty-text">{children ?? words.empty}</Text>
       ) : (
         children
       )}
     </View>
+  )
+}
+
+// --- Plot ----------------------------------------------------------------------
+
+type ChartPlotProps<TDatum extends ChartDatum> = {
+  data: readonly TDatum[]
+  config: ChartConfig
+  /** The field each datum is placed by along the index axis. */
+  index: keyof TDatum & string
+  /** The chart's accessible name. */
+  label: string
+  /**
+   * Rows side by side, or each at its date. A time axis reads a `Date`, an ISO
+   * string or a timestamp, sorts the rows and leaves out dates it can't read.
+   */
+  scale?: ChartScale
+  /** The value axis's ends. One left `"auto"` is worked out from the data. */
+  domain?: ChartDomain
+  formatValue?: (value: number, key: string) => string
+  formatIndex?: (value: string, datum: TDatum) => string
+  /** Draws what's inside the tooltip; nothing returned shows no tooltip. */
+  renderTooltip?: (state: ChartTooltipState<TDatum>) => React.ReactNode
+  legend?: boolean
+  /**
+   * No axes or gridlines, only the first and last labels under the plot: for
+   * charts in small cards. Horizontal bars keep their labels.
+   */
+  minimal?: boolean
+  tooltip?: boolean
+  loading?: boolean
+  empty?: React.ReactNode
+  onActiveChange?: (active: ChartActive<TDatum> | null) => void
+  /** What a time axis writes its dates in; the root's language by default. */
+  locale?: string
+  labels?: Partial<ChartLabels>
+  /** Reference lines and areas, and layers of your own marks. */
+  children?: React.ReactNode
+} & Omit<ViewProps, "children">
+
+/** What a chart built on the plot draws its marks from. */
+type ChartMarks = {
+  /** Unique in the app, for the marks' gradients. */
+  id: string
+  /** Each series as drawn now: between two layouts while they morph. */
+  series: readonly LineSeriesGeometry[]
+  positions: readonly number[]
+  spotlight: string | null
+  /** The theme's colours by token, for the series' paints. */
+  colors: Record<string, string>
+}
+
+const FALLBACK_SIZE = { width: 320, height: 200 }
+const NO_SERIES: LineSeriesGeometry[] = []
+
+function getSeriesKey(item: LineSeriesGeometry) {
+  return item.key
+}
+
+function toSvgId(id: string) {
+  return id.replace(/[^a-zA-Z0-9_-]/g, "")
+}
+
+/**
+ * The plot Line Chart, Area Chart and Chart Plot share: gridlines and axes in
+ * SVG, and over them an app's layers, the crosshair, dots and tooltip a finger
+ * moves. Marks reveal from the start edge once the plot has a size, and morph
+ * point by point when the data, the stacking, the domain or the visible series
+ * change.
+ */
+function ChartSeriesPlot<TDatum extends ChartDatum>({
+  data,
+  config,
+  index,
+  label,
+  scale = "even",
+  domain: ownDomain,
+  stack = "none",
+  formatValue,
+  formatIndex,
+  renderTooltip,
+  legend,
+  legendShape,
+  minimal = false,
+  tooltip = true,
+  animate = true,
+  loading = false,
+  empty,
+  onActiveChange,
+  locale: ownLocale,
+  labels: ownLabels,
+  renderMarks,
+  children,
+  className,
+  plotClassName,
+  ...props
+}: ChartPlotProps<TDatum> & {
+  stack?: ChartStack
+  animate?: boolean
+  legendShape?: "line" | "square"
+  /** The chart's marks. A plot without them leaves every mark to the app. */
+  renderMarks?: (marks: ChartMarks) => React.ReactNode
+  plotClassName?: string
+}) {
+  const id = toSvgId(React.useId())
+  const { onLayout, size, fontSize } = useChartSize()
+  const { hidden, toggle, spotlight, setSpotlight } =
+    useChartLegendState(config)
+  const [active, setActive] = React.useState<number | null>(null)
+  const locale = useLocale(ownLocale)
+  const labels = useLabels(CHART_LABELS, ownLabels)
+  const domain = useChartDomain(ownDomain)
+  const weekStart = React.useMemo(
+    () => (scale === "time" ? getWeekStart(locale) : undefined),
+    [scale, locale]
+  )
+
+  const allSeries = React.useMemo(() => getChartSeries(config), [config])
+  const colors = useChartColors(allSeries.map((item) => item.paint))
+  const rows = React.useMemo(
+    () => getChartRows(data, index, scale),
+    [data, index, scale]
+  )
+  const model = React.useMemo(
+    () =>
+      getLineChartModel({
+        data: rows.data,
+        time: rows.time,
+        config,
+        index,
+        size: size ?? FALLBACK_SIZE,
+        fontSize,
+        stack,
+        hidden,
+        formatIndex,
+        minimal,
+        domain,
+        locale,
+        weekStart,
+      }),
+    [
+      rows,
+      config,
+      index,
+      size,
+      fontSize,
+      stack,
+      hidden,
+      formatIndex,
+      minimal,
+      domain,
+      locale,
+      weekStart,
+    ]
+  )
+  const dataVersion = React.useMemo(
+    () => ({ rows, config, stack, hidden, domain }),
+    [rows, config, stack, hidden, domain]
+  )
+  const plotRef = React.useRef<React.ComponentRef<typeof View>>(null)
+  const reveal = useChartRevealValue(size !== null, animate, plotRef)
+  const series = useChartTween(
+    size ? model.series : NO_SERIES,
+    interpolateLineSeries,
+    animate ? dataVersion : null
+  )
+  const drawnSeries = useChartDrawOrder(series, getSeriesKey)
+
+  const count = rows.data.length
+  const activeIndex = active !== null && active < count ? active : null
+  const activeDatum = activeIndex === null ? undefined : rows.data[activeIndex]
+  const content =
+    activeIndex === null
+      ? null
+      : getLineTooltip(model, activeIndex, formatValue)
+  const table = React.useMemo(
+    () => getLineTable(model, formatValue),
+    [model, formatValue]
+  )
+
+  /** A drawn row's place in the data given: a time axis may have sorted it. */
+  const toDataIndex = (position: number) => rows.order?.[position] ?? position
+  const inspect = (next: number | null) => {
+    setActive(next)
+    const datum = next === null ? undefined : rows.data[next]
+    onActiveChange?.(
+      next === null || datum === undefined
+        ? null
+        : { index: toDataIndex(next), datum }
+    )
+  }
+
+  const hasMarks = renderMarks !== undefined
+  const { plot, valueTicks } = model.layout
+  const frame = React.useMemo<ChartPlotFrame>(
+    () => ({
+      plot: model.layout.plot,
+      size: size ?? FALLBACK_SIZE,
+      fontSize,
+      orientation: model.layout.orientation,
+      step: 0,
+      toX: model.indexAxis.toPosition,
+      toY: model.layout.scale.toPixel,
+      formatIndex: model.indexAxis.toLabel,
+      formatValue: (value) =>
+        stack === "expand"
+          ? formatChartPercent(value)
+          : (formatValue?.(value, model.series[0]?.key ?? "") ??
+            formatChartNumber(value)),
+      getCover: (rect) => getSeriesCover(model, rect, hasMarks),
+      positions: model.positions,
+      data: rows.data,
+      series: model.series.map((item) => ({
+        key: item.key,
+        label: item.label,
+        color: getChartColor(item.paint, colors),
+      })),
+      labels,
+    }),
+    [model, size, fontSize, stack, formatValue, hasMarks, rows, colors, labels]
+  )
+
+  const isEmpty = count === 0
+  const hasLayers =
+    !isEmpty &&
+    children !== undefined &&
+    children !== null &&
+    children !== false
+  const showLegend = legend ?? allSeries.length > 1
+  const plotStart = plot.x
+  const plotWidth = plot.width
+  const plotEnd = plot.y + plot.height
+  const fullWidth = size?.width ?? 0
+  // The draw-in only widens a window on the marks, so it runs on the UI thread
+  // and the plot doesn't re-render per frame. The window is a view: Android
+  // never redraws what an animated ClipPath uncovers.
+  const revealStyle = useAnimatedStyle(() => ({
+    width: reveal.get() >= 1 ? fullWidth : plotStart + plotWidth * reveal.get(),
+  }))
+  // A fixed domain can leave values outside, whose marks end at the plot.
+  const clip = domain
+    ? { top: plot.y - 1, height: plot.height + 2 }
+    : { top: 0, height: size?.height ?? 0 }
+  const activeTops =
+    activeIndex === null
+      ? []
+      : series
+          .filter((item) => !item.isLeaving)
+          .map((item) => ({ item, top: item.top[activeIndex] }))
+          .filter(
+            (entry): entry is { item: LineSeriesGeometry; top: number } =>
+              entry.top !== null && entry.top !== undefined
+          )
+  const highest = Math.min(...activeTops.map((entry) => entry.top))
+  const anchor =
+    activeIndex === null
+      ? null
+      : {
+          x: model.positions[activeIndex] ?? 0,
+          y: activeTops.length
+            ? domain
+              ? Math.min(Math.max(highest, plot.y), plotEnd)
+              : highest
+            : plot.y + plot.height / 2,
+        }
+  const front = hasLayers && <ChartLayers pass="front">{children}</ChartLayers>
+
+  return (
+    <ChartLayersProvider frame={frame} activeIndex={activeIndex}>
+      <View
+        data-loading={loading}
+        aria-busy={loading}
+        className={cn("flex-col", className)}
+        {...props}
+      >
+        <View
+          ref={plotRef}
+          data-slot="chart-plot"
+          data-loading={loading && !isEmpty}
+          onLayout={onLayout}
+          className={cn("cn-chart-plot relative min-h-0 flex-1", plotClassName)}
+        >
+          {size && !isEmpty && (
+            <ChartRevealFade isReady={size !== null} enabled={animate}>
+              <Svg
+                {...getChartCanvas(size)}
+                importantForAccessibility="no-hide-descendants"
+              >
+                <ChartGrid
+                  ticks={valueTicks}
+                  start={plot.x}
+                  end={plot.x + plot.width}
+                />
+                <ChartAxis
+                  side="start"
+                  ticks={valueTicks}
+                  offset={plot.x - CHART_LABEL_GAP}
+                />
+                <ChartAxis
+                  side="bottom"
+                  offset={plotEnd + CHART_LABEL_GAP}
+                  ticks={model.indexTicks}
+                />
+                {hasLayers && (
+                  <ChartLayers pass="behind">{children}</ChartLayers>
+                )}
+                {!hasMarks && front}
+              </Svg>
+              {renderMarks && (
+                <Animated.View
+                  style={[
+                    {
+                      position: "absolute",
+                      left: 0,
+                      overflow: "hidden",
+                      ...clip,
+                    },
+                    revealStyle,
+                  ]}
+                >
+                  <Svg
+                    width={size.width}
+                    height={size.height}
+                    style={{ marginTop: -clip.top }}
+                    importantForAccessibility="no-hide-descendants"
+                  >
+                    {renderMarks({
+                      id,
+                      series: drawnSeries,
+                      positions: model.positions,
+                      spotlight,
+                      colors,
+                    })}
+                  </Svg>
+                </Animated.View>
+              )}
+              {hasMarks && front && (
+                <Svg
+                  {...getChartCanvas(size)}
+                  importantForAccessibility="no-hide-descendants"
+                >
+                  {front}
+                </Svg>
+              )}
+            </ChartRevealFade>
+          )}
+          {activeIndex !== null && (
+            <ChartCrosshair
+              x={model.positions[activeIndex] ?? 0}
+              top={plot.y}
+              bottom={plotEnd}
+            />
+          )}
+          {hasMarks &&
+            activeTops
+              .filter(
+                ({ top }) => !domain || (top >= clip.top && top <= plotEnd + 1)
+              )
+              .map(({ item, top }) => (
+                <ChartDot
+                  key={item.key}
+                  point={{ x: model.positions[activeIndex ?? 0] ?? 0, y: top }}
+                  color={getChartColor(item.paint, colors)}
+                />
+              ))}
+          {isEmpty && (
+            <ChartEmpty loading={loading} labels={labels}>
+              {empty}
+            </ChartEmpty>
+          )}
+          {tooltip &&
+            size &&
+            content &&
+            anchor &&
+            activeIndex !== null &&
+            activeDatum !== undefined && (
+              <ChartReadout
+                index={toDataIndex(activeIndex)}
+                datum={activeDatum}
+                content={content}
+                renderTooltip={renderTooltip}
+                anchor={anchor}
+                frame={size}
+                colors={colors}
+              />
+            )}
+          {!isEmpty && (
+            <ChartInspector
+              label={label}
+              count={count}
+              active={activeIndex}
+              onActiveChange={inspect}
+              getIndexAt={(point) => getNearestIndex(model.positions, point.x)}
+              valueText={content ? getTooltipText(content) : undefined}
+              labels={labels}
+            />
+          )}
+          {hasLayers && <ChartReferences>{children}</ChartReferences>}
+        </View>
+        {minimal && (!isEmpty || loading) && (
+          <ChartEnds
+            labels={[0, count - 1].slice(0, count).map(model.getLabel)}
+          />
+        )}
+        {showLegend && (
+          <ChartLegend
+            series={allSeries}
+            hidden={hidden}
+            onToggle={toggle}
+            onSpotlight={setSpotlight}
+            colors={colors}
+            shape={legendShape}
+            labels={labels}
+          />
+        )}
+        <ChartDataTable label={label} table={table} labels={labels} />
+      </View>
+    </ChartLayersProvider>
+  )
+}
+
+/**
+ * A chart with no marks of its own: axes, gridlines, the inspector, the
+ * tooltip, the legend and the hidden table around the layers you give it.
+ * Build a scatter, bubbles or error bars from `ChartLayer`.
+ */
+function ChartPlot<TDatum extends ChartDatum>({
+  className,
+  ...props
+}: ChartPlotProps<TDatum>) {
+  return (
+    <ChartSeriesPlot
+      data-slot="chart-plot-root"
+      className={cn("cn-chart-plot-root", className)}
+      {...props}
+      animate={false}
+    />
   )
 }
 
@@ -1238,8 +1714,22 @@ export type {
   ChartColor,
   ChartConfig,
   ChartDatum,
+  ChartDomain,
   ChartSeriesConfig,
+  ChartTooltipContent,
+  ChartTooltipState,
 } from "@/registry/fabricator/shared/lib/chart-model"
+export { type ChartScale } from "@/registry/fabricator/shared/lib/chart-plot-model"
+export {
+  ChartLayer,
+  type ChartPlotState,
+  ChartReferenceArea,
+  type ChartReferenceAreaProps,
+  ChartReferenceLine,
+  type ChartReferenceLineProps,
+  useChartPlot,
+} from "@/registry/native/ui/chart-layers"
+export { CHART_LABELS, type ChartLabels }
 
 export {
   ChartAxis,
@@ -1255,10 +1745,16 @@ export {
   ChartInspector,
   ChartLabelPresence,
   ChartLegend,
+  type ChartMarks,
+  ChartPlot,
+  type ChartPlotProps,
+  ChartReadout,
   ChartRevealFade,
+  ChartSeriesPlot,
   ChartTooltip,
   getChartColor,
   useChartColors,
+  useChartDomain,
   useChartDrawOrder,
   useChartLegendState,
   useChartPresence,

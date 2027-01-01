@@ -3896,6 +3896,30 @@
   @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
+/* A plot for marks of an app's own: the size every chart has. */
+.cn-chart-plot-root {
+  @apply h-72 w-full gap-(--density-12);
+}
+
+/* A reference line is drawn at full strength, a whole point wide where the
+     gridlines are a hairline. Applied to its SVG. */
+.cn-chart-reference-line {
+  @apply opacity-100;
+}
+
+/* How strong a reference area's wash is: faint enough for gridlines and
+     marks to read over it. Applied to its SVG. */
+.cn-chart-reference-area {
+  @apply opacity-12;
+}
+
+/* A reference's name, in the text colour so it reads whatever the
+     reference's own is. The border is read as its halo in the surface, which
+     keeps it legible over a line or a bar. */
+.cn-chart-reference-label {
+  @apply border-card text-(length:--type-xs-size) leading-(--type-xs-leading) text-foreground;
+}
+
 .cn-chart-crosshair {
   @apply z-10;
 }
@@ -6288,7 +6312,25 @@
 }
 
 .cn-data-table-head {
-  @apply h-(--density-32) px-(--density-12) data-[grid=true]:border-e data-[grid=true]:border-border/60 data-[kind=actions]:px-0 data-[kind=select]:px-0;
+  @apply h-(--density-32) px-(--density-12) data-[grid=true]:border-e data-[grid=true]:border-border/60 data-[kind=actions]:px-0 data-[kind=select]:px-0 data-[tall=true]:h-auto data-[tall=true]:self-stretch;
+}
+
+/* The name over a group of columns, with a rule as wide as its columns: the
+     space between two rules is what tells one group from the next. */
+.cn-data-table-head-group {
+  @apply h-(--density-32);
+}
+
+.cn-data-table-head-group-content {
+  @apply px-(--density-12);
+}
+
+.cn-data-table-head-group-label {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
+}
+
+.cn-data-table-head-group-rule {
+  @apply absolute inset-x-(--density-12) bottom-0 h-px bg-border;
 }
 
 /* The head's content: the button, filling the head. */
@@ -6365,6 +6407,24 @@
   @apply min-h-(--density-40) px-(--density-12);
 }
 
+/* Rows under a row: each level steps in by the chevron's width, and a row
+     with nothing under it keeps the chevron's room, so names line up. */
+.cn-data-table-tree {
+  @apply -ms-(--density-4) self-stretch;
+}
+
+.cn-data-table-tree-step {
+  @apply w-(--density-20) shrink-0;
+}
+
+.cn-data-table-row-toggle {
+  @apply size-(--density-24) shrink-0 rounded-(--radius-inner) active:bg-hover;
+}
+
+.cn-data-table-tree-content {
+  @apply ps-(--density-4);
+}
+
 /* MARK: Groups */
 
 /* A group's header is as tall as a row and holds the top while its rows pass
@@ -6432,8 +6492,12 @@
   @apply p-(--density-12);
 }
 
+.cn-data-table-loading-step {
+  @apply h-(--density-32);
+}
+
 .cn-data-table-loading-bar {
-  @apply top-(--density-32) h-0.5 bg-primary-mark/40;
+  @apply mt-(--density-32) h-0.5 bg-primary-mark/40;
 }
 
 /* MARK: Editing */

@@ -11,6 +11,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/base/lib/fluid-hover"
+import { useLivePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { useDensity } from "@/registry/bases/base/ui/density"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -105,9 +106,10 @@ function SelectContent({
   const menuStagger = useMenuStagger<HTMLDivElement>()
   const mergedRef = useMergedRef(menuStagger, ref)
   const density = useDensity()
+  const container = useLivePortalContainer()
 
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

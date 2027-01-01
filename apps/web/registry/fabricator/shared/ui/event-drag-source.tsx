@@ -22,6 +22,10 @@ import {
   type Frame,
   startFrames,
 } from "@/registry/bases/__base__/lib/frame-scheduler"
+import {
+  getPortalNode,
+  usePortalContainer,
+} from "@/registry/bases/__base__/lib/portal-scope"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 
@@ -239,6 +243,7 @@ function EventDragSource<TData = unknown>({
     return { cancel, handleDown }
   })
   React.useEffect(() => () => handlers.cancel(), [handlers])
+  const container = usePortalContainer()
 
   const element = useRender({
     defaultTagName: "div",
@@ -292,7 +297,7 @@ function EventDragSource<TData = unknown>({
                 {item.title}
               </span>
             </div>,
-            document.body
+            getPortalNode(container)
           )
         : null}
     </>

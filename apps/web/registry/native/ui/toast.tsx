@@ -132,7 +132,7 @@ function ToastPortal({
   // The host lists its portals by position: without a key, a dialog closing under
   // this one would remount every toast, and each would chime again.
   return (
-    <Portal name={name}>
+    <Portal name={name} hostName={scope.hostName}>
       <ToastManagerContext key={name} value={manager}>
         <PortalScope {...scope}>
           <View

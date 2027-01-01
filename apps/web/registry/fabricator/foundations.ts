@@ -21,7 +21,7 @@ import {
   SURFACE_PALETTE_LINKS,
 } from "@/registry/fabricator/foundation-tokens"
 import { ICON_STYLE_SWITCH_CSS } from "@/registry/fabricator/icon-style"
-import { LOADER_CSS } from "@/registry/fabricator/loader"
+import { LOADER_CSS, LOADER_ROOT_VARS } from "@/registry/fabricator/loader"
 import { MOTION_CSS } from "@/registry/fabricator/motion"
 import {
   RADIUS_BASE_CSS,
@@ -34,6 +34,7 @@ import {
   SPINNER_VALUES,
 } from "@/registry/fabricator/shared/lib/spinner-model"
 import { strongInputEdgeCss } from "@/registry/fabricator/surface-tint"
+import { THEME_SEEDS } from "@/registry/fabricator/theme"
 import {
   CODE_WEIGHT,
   LEGACY_TYPE_ROLES,
@@ -77,6 +78,63 @@ function getSpinnerSwitchCss(): CssObject {
       ),
     ]),
   ])
+}
+
+/**
+ * The parts of a page with colours of their own (FabricatorScope). The palette
+ * is declared on them again, because a token linked to a seed or a scheme
+ * keeps the value it had where it was declared. An empty value follows the
+ * page; `light` and `dark` say which, and a dark one has the `dark` class too.
+ */
+export const THEME_SCOPES = {
+  light: "[data-theme-scope]",
+  dark: '.dark [data-theme-scope=""]',
+}
+
+/** What `dark:` means: dark is on the page or around, and no light part is nearer. */
+export const DARK_VARIANT =
+  '&:where(.dark, .dark *):not(:where([data-theme-scope="light"], [data-theme-scope="light"] *))'
+
+const TOKEN_REFERENCE = /var\(--([\w-]+)/g
+
+/**
+ * Every token a theme's colours decide, apart from the rest. They are the ones
+ * that change in the dark and the ones built on those or on a seed. The seeds
+ * stay out, so a part that only turns dark keeps the page's brand, and so do
+ * the loader's, which `data-loader` declares.
+ */
+export function splitColorTokens() {
+  const light: Record<string, string> = {
+    ...FABRICATOR_FOUNDATIONS.cssVars.light,
+    ...FABRICATOR_PALETTE.light,
+    ...PALETTE_LINKS.light,
+  }
+  const dark: Record<string, string> = {
+    ...FABRICATOR_FOUNDATIONS.cssVars.dark,
+    ...FABRICATOR_PALETTE.dark,
+    ...PALETTE_LINKS.dark,
+  }
+  const seeds = new Set<string>(THEME_SEEDS.map((name) => name.slice(2)))
+  const colors = new Set([...seeds, ...Object.keys(dark)])
+  let size: number
+  do {
+    size = colors.size
+    for (const [name, value] of Object.entries(light)) {
+      const isLinked = [...value.matchAll(TOKEN_REFERENCE)].some(([, token]) =>
+        colors.has(token!)
+      )
+      if (isLinked && !(name in LOADER_ROOT_VARS)) colors.add(name)
+    }
+  } while (colors.size > size)
+  const isColor = ([name]: [string, string]) =>
+    colors.has(name) && !seeds.has(name)
+  return {
+    rest: Object.fromEntries(
+      Object.entries(light).filter((token) => !isColor(token))
+    ),
+    light: Object.fromEntries(Object.entries(light).filter(isColor)),
+    dark,
+  }
 }
 
 export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
@@ -141,8 +199,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
       // The system's Increase Contrast: fields draw their edge at 3:1.
       // `!important` in the base layer beats the project's own palette.
       "@media (prefers-contrast: more)": {
-        ":root": { "--input": `${strongInputEdgeCss("light")} !important` },
-        ".dark": { "--input": `${strongInputEdgeCss("dark")} !important` },
+        [`:root, ${THEME_SCOPES.light}`]: {
+          "--input": `${strongInputEdgeCss("light")} !important`,
+        },
+        [`.dark, ${THEME_SCOPES.dark}`]: {
+          "--input": `${strongInputEdgeCss("dark")} !important`,
+        },
       },
       // The system's Reduce Transparency: no surface blurs what is behind
       // it. The ones that leaned on the blur to be read turn solid in their
@@ -331,10 +393,12 @@ export function toFabricatorStylesheet({
   light = "html:root",
   dark = "html.dark",
 }: { light?: string; dark?: string } = {}) {
+  const tokens = splitColorTokens()
   return [
     "/* Generated from registry/fabricator/foundations.ts by scripts/build-registry.mts. Do not edit. */",
-    `${light} {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.light, ...FABRICATOR_PALETTE.light, ...PALETTE_LINKS.light })}\n}`,
-    `${dark} {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.dark, ...FABRICATOR_PALETTE.dark, ...PALETTE_LINKS.dark })}\n}`,
+    `${light} {\n${vars(tokens.rest)}\n}`,
+    `${light}, ${THEME_SCOPES.light} {\n${vars(tokens.light)}\n}`,
+    `${dark}, .dark[data-theme-scope="dark"], ${THEME_SCOPES.dark} {\n${vars(tokens.dark)}\n}`,
     `@theme inline {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.theme, ...FABRICATOR_PALETTE.theme })}\n}`,
     serializeCss(FABRICATOR_FOUNDATIONS.css),
     "",

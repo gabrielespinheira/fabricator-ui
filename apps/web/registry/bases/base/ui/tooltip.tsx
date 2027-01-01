@@ -6,6 +6,7 @@ import { cn } from "cn"
 import { useTooltipScroll } from "@/registry/bases/base/hooks/use-tooltip-scroll"
 import { useTooltipTravel } from "@/registry/bases/base/hooks/use-tooltip-travel"
 import { useMergedRef } from "@/registry/bases/base/lib/fluid-hover"
+import { usePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { useDensity } from "@/registry/bases/base/ui/density"
 
 // Fabricator override of the upstream tooltip: the content takes the density of
@@ -73,12 +74,13 @@ function TooltipContent({
     arrow?: boolean
   }) {
   const density = useDensity()
+  const container = usePortalContainer()
   // Moving between triggers, the tooltip travels instead of reappearing.
   const travelRef = useTooltipTravel()
   const mergedRef = useMergedRef(travelRef, ref)
 
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

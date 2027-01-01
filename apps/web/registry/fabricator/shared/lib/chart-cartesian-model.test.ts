@@ -4,6 +4,7 @@ import {
   getBandPositions,
   getCartesianLayout,
   getPointPositions,
+  getRowAxis,
 } from "./chart-cartesian-model"
 
 const labels = ["Jan", "Feb", "Mar", "Apr"]
@@ -158,5 +159,59 @@ describe("getBandPositions", () => {
     expect(bands.centers).toEqual([50, 150, 250, 350])
     expect(bands.bandwidth).toBeLessThan(100)
     expect(bands.bandwidth).toBeGreaterThan(50)
+  })
+})
+
+describe("a fixed domain", () => {
+  const frame = {
+    size: { width: 400, height: 200 },
+    labels: ["Jan", "Feb"],
+    min: -30,
+    max: 480,
+    fontSize: 12,
+  }
+
+  it("ends exactly on the values given", () => {
+    const { plot, scale } = getCartesianLayout({ ...frame, domain: [0, 99.9] })
+    expect(scale.domain).toEqual([0, 99.9])
+    expect(scale.toPixel(99.9)).toBeCloseTo(plot.y)
+  })
+
+  it("works out the end left to the data", () => {
+    const { scale } = getCartesianLayout({ ...frame, domain: ["auto", 99.9] })
+    expect(scale.domain[0]).toBeLessThanOrEqual(-30)
+    expect(scale.domain[1]).toBe(99.9)
+  })
+
+  it("keeps its gridlines inside the plot", () => {
+    const { plot, valueTicks } = getCartesianLayout({
+      ...frame,
+      domain: [13, 99.9],
+    })
+    expect(valueTicks.length).toBeGreaterThan(1)
+    for (const tick of valueTicks) {
+      expect(tick.position).toBeGreaterThanOrEqual(plot.y - 0.01)
+      expect(tick.position).toBeLessThanOrEqual(plot.y + plot.height + 0.01)
+    }
+  })
+})
+
+describe("getRowAxis", () => {
+  const axis = getRowAxis({
+    data: [{ month: "Jan" }, { month: "Feb" }, { month: "Jan" }],
+    index: "month",
+    positions: [10, 20, 30],
+    getLabel: (position) => `Row ${position}`,
+  })
+
+  it("finds the first row with a value", () => {
+    expect(axis.toPosition("Jan")).toBe(10)
+    expect(axis.toPosition("Feb")).toBe(20)
+    expect(axis.toLabel("Feb")).toBe("Row 1")
+  })
+
+  it("has no place for a value that isn't a row", () => {
+    expect(axis.toPosition("Mar")).toBeNull()
+    expect(axis.toLabel("Mar")).toBe("Mar")
   })
 })

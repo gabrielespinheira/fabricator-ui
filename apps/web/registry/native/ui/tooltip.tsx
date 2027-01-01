@@ -215,7 +215,7 @@ function TooltipContent({
   }, [setHint, text])
   const isVertical = placement?.side === "top" || placement?.side === "bottom"
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal hostName={scope.hostName}>
       <PortalScope {...scope}>
         <TooltipPrimitive.Overlay className="absolute inset-0">
           <TooltipPrimitive.Content

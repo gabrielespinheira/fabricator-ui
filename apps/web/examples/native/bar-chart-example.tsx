@@ -4,7 +4,11 @@ import { View } from "react-native"
 
 import { BarChart } from "@/registry/native/ui/bar-chart"
 import { Button } from "@/registry/native/ui/button"
-import { type ChartConfig } from "@/registry/native/ui/chart-kit"
+import {
+  type ChartConfig,
+  ChartReferenceArea,
+  ChartReferenceLine,
+} from "@/registry/native/ui/chart-kit"
 
 const regions = [
   {
@@ -45,6 +49,15 @@ const pages = [
   { page: "/blog", visits: 11_870 },
   { page: "/changelog", visits: 8_240 },
   { page: "/careers", visits: 3_160 },
+]
+
+const signups = [
+  { month: "May", signups: 312 },
+  { month: "Jun", signups: 348 },
+  { month: "Jul", signups: 296 },
+  { month: "Aug", signups: 271 },
+  { month: "Sep", signups: 405 },
+  { month: "Oct", signups: 438 },
 ]
 
 function StackedSwitch() {
@@ -106,6 +119,18 @@ export function BarChartExample() {
           layout="horizontal"
           className="h-56 w-full"
         />
+      </Example>
+      <Example title="Against a goal" className="items-stretch">
+        <BarChart
+          data={signups}
+          index="month"
+          config={{ signups: { label: "Sign-ups" } }}
+          label="Sign-ups by month"
+          className="h-60 w-full"
+        >
+          <ChartReferenceArea x={["Jul", "Aug"]} label="Ads paused" />
+          <ChartReferenceLine y={350} label="Goal" color="foreground" dashed />
+        </BarChart>
       </Example>
     </ExampleWrapper>
   )

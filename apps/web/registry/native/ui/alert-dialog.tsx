@@ -7,7 +7,11 @@ import Animated from "react-native-reanimated"
 import { useMountFeedback } from "@/registry/native/lib/feedback"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
-import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
+import {
+  PortalScope,
+  usePortalHost,
+  usePortalScope,
+} from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { Button } from "@/registry/native/ui/button"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -49,8 +53,13 @@ function AlertDialogTrigger({
 }
 
 function AlertDialogPortal(props: AlertDialogPrimitive.PortalProps) {
+  const hostName = usePortalHost()
   return (
-    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
+    <AlertDialogPrimitive.Portal
+      data-slot="alert-dialog-portal"
+      hostName={hostName}
+      {...props}
+    />
   )
 }
 

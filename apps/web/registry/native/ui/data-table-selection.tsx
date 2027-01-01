@@ -17,6 +17,7 @@ import {
   type DataTableFeatures,
   getDataTableRows,
 } from "@/registry/fabricator/shared/hooks/use-data-table"
+import { getPickedUnder } from "@/registry/fabricator/shared/lib/data-table-tree-model"
 import { useDataTableIconSizes } from "@/registry/native/lib/data-table-frame"
 import { Button } from "@/registry/native/ui/button"
 import { DataTableCheckbox } from "@/registry/native/ui/data-table-cells"
@@ -26,6 +27,8 @@ import {
   type DataTableTable,
   formatCount,
   getLabels,
+  getRowName,
+  useDataTableLine,
   useDataTablePart,
   useDataTableRowScope,
   useDataTableView,
@@ -86,9 +89,16 @@ function DataTableSelectRow<TData extends RowData>({
   const { view } = useDataTableView("DataTableContent")
   const { state, isPickable } = useDataTableRowScope("The checkbox column")
   const isPicking = React.use(DataTablePickingContext)
+  const { columns, treeColumnId } = useDataTableLine<TData>(
+    "The checkbox column"
+  )
+  const isUnder = state.depth > 0
   const number = formatCount(table, state.number)
   const canPick = isPickable && row.getCanSelect()
-  const label = getLabels(table).selectRow(number)
+  // A row under another has no number of its own.
+  const label = getLabels(table).selectRow(
+    isUnder ? getRowName(row, columns, treeColumnId) : number
+  )
   const select = (value: boolean) =>
     table.options.meta?.runCommand("select", {
       rowId: row.id,
@@ -96,7 +106,7 @@ function DataTableSelectRow<TData extends RowData>({
       value,
     })
   // The figure is the checkbox until someone starts picking.
-  if (view.numbered && !isPicking)
+  if (view.numbered && !isPicking && !isUnder)
     return (
       <Pressable
         role="checkbox"
@@ -109,13 +119,35 @@ function DataTableSelectRow<TData extends RowData>({
         <Text className="cn-data-table-row-number">{number}</Text>
       </Pressable>
     )
+  const isSelected = row.getIsSelected()
+  const checkbox = { accessibilityLabel: label, disabled: !canPick }
+  const isAlone = table.options.enableSubRowSelection === false
+  if (row.subRows.length === 0 || isAlone)
+    return (
+      <DataTableCheckbox
+        {...checkbox}
+        checked={isSelected}
+        onCheckedChange={select}
+      />
+    )
+  // With rows under it, it also says how many of those are picked.
   return (
-    <DataTableCheckbox
-      accessibilityLabel={label}
-      checked={row.getIsSelected()}
-      disabled={!canPick}
-      onCheckedChange={select}
-    />
+    <Subscribe
+      source={table.store}
+      selector={({ rowSelection }) => {
+        const { all, some } = getPickedUnder(row, rowSelection)
+        return all ? "all" : some ? "some" : "none"
+      }}
+    >
+      {(under) => (
+        <DataTableCheckbox
+          {...checkbox}
+          checked={isSelected}
+          indeterminate={!isSelected && under !== "none"}
+          onCheckedChange={() => select(!isSelected && under !== "all")}
+        />
+      )}
+    </Subscribe>
   )
 }
 

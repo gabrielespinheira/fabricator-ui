@@ -1,0 +1,95 @@
+---
+title: "Data Table tree"
+description: "Open a row to the rows under it, at any depth, from data you have or data that loads when it opens."
+---
+
+<ComponentPreview
+  name="data-table-tree"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+`getSubRows` says what is under a record. The table then puts a chevron in its name's column, steps each level in and keeps everything else: sorting, filters, groups, editing and selection.
+
+```tsx
+<DataTable
+  data={projects}
+  columns={columns}
+  getRowId={(item) => item.id}
+  getSubRows={(item) => item.items}
+  initialState={{ expanded: { checkout: true } }}
+/>
+```
+
+Only the rows in view are in the page, however many are open. Give every record an id with `getRowId`, or an open row can lose its place when the data changes.
+
+## What is open
+
+`expanded` holds it: `true` for every row, or an object of ids. Start with `initialState`, or control it with `state.expanded` and `onExpandedChange`:
+
+```tsx
+const [expanded, setExpanded] = React.useState<ExpandedState>({})
+
+<DataTable
+  data={projects}
+  columns={columns}
+  getSubRows={(item) => item.items}
+  state={{ expanded }}
+  onExpandedChange={setExpanded}
+/>
+```
+
+The settings gain **Expand all rows** and **Collapse all rows**. With a row focused, Right opens it and Left closes it, or goes to the row it is under.
+
+## Rows that load when they open
+
+`getRowCanExpand` gives a row its chevron before you have its children. Until they arrive, a skeleton row holds their place. Fetch them in the `toggle-row` command:
+
+```tsx
+<DataTable
+  data={folders}
+  columns={columns}
+  getSubRows={(folder) => folder.files}
+  getRowCanExpand={(row) => row.original.fileCount > 0}
+  commands={{
+    "toggle-row": {
+      run: ({ row, runDefault }) => {
+        runDefault()
+        if (!row.original.files) loadFiles(row.id)
+      },
+    },
+  }}
+/>
+```
+
+With `load`, return each row with what is under it. The server counts, sorts and pages the rows at the top.
+
+## Searching, picking and adding up
+
+| By default                                                                | To change it                           |
+| ------------------------------------------------------------------------- | -------------------------------------- |
+| A search or a filter shows a match with the rows it is under              | TanStack's `filterFromLeafRows: false` |
+| Picking a row picks everything under it                                   | `enableSubRowSelection: false`         |
+| The footer reads the rows at the top, whose figures often sum up the rest | `calculateOver`: `"leaves"` or `"all"` |
+| Pages and groups count the rows at the top                                |                                        |
+| The chevron is in the `primary` column                                    | `treeColumn`, with another column's id |
+
+A row with some of its rows picked shows a dash in its checkbox.
+
+## A chevron of your own
+
+`treeColumn={false}` leaves the chevrons and the steps out. Put `DataTableRowToggle` in a cell, or open rows from a command. Inside a row, `useDataTableRow()` says how deep it is:
+
+```tsx
+column.display({
+  id: "open",
+  cell: function OpenCell() {
+    const { depth, isExpanded } = useDataTableRow<Folder>()
+    return (
+      <div data-open={isExpanded} style={{ marginInlineStart: depth * 16 }}>
+        <DataTableRowToggle />
+      </div>
+    )
+  },
+})
+```

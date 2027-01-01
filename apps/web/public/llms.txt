@@ -317,6 +317,9 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [Canvas interaction](https://fabricator.sharphaw.com/docs/advanced/canvas/interaction.md): Edit, view and static modes, panning like a design tool or a map, touch, a stylus, and the keyboard.
 - [Canvas layout](https://fabricator.sharphaw.com/docs/advanced/canvas/layout.md): Arrange a graph automatically with dagre, as a tree, with ELK in a worker, or with an engine of your own.
 - [Canvas nodes](https://fabricator.sharphaw.com/docs/advanced/canvas/nodes.md): Build node components from the node parts, with status, colour, problems, notes, groups and placeholders.
+- [Chart layers](https://fabricator.sharphaw.com/docs/advanced/charts/layers.md): Mark a threshold, a healthy band or a deploy, draw marks of your own in a chart, or build one from an empty plot.
+- [Data Table features](https://fabricator.sharphaw.com/docs/advanced/data-table/features.md): Turn on TanStack Table's other features, such as ranges of cells, and put props of yours on any cell.
+- [Data Table column groups](https://fabricator.sharphaw.com/docs/advanced/data-table/column-groups.md): Put columns under a shared header, and show hundreds of them without slowing down.
 - [DataTableColumnHeader and Filter](https://fabricator.sharphaw.com/docs/advanced/data-table/columns.md): Compose a column header or place the filter for one column in a separate panel.
 - [Data Table commands](https://fabricator.sharphaw.com/docs/advanced/data-table/commands.md): Turn off, change, wrap or add what people can do in a table, once for every menu, key, drag and press.
 - [DataTableContent](https://fabricator.sharphaw.com/docs/advanced/data-table/content.md): Render the virtualized body and handle its empty, loading, and error states.
@@ -324,6 +327,7 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [Data Table groups](https://fabricator.sharphaw.com/docs/advanced/data-table/groups.md): Put rows under a header each, by a column or a rule of your own, in memory or from a server.
 - [DataTablePagination](https://fabricator.sharphaw.com/docs/advanced/data-table/pagination.md): Offer page navigation and a page-size selector.
 - [Data Table rows and parts](https://fabricator.sharphaw.com/docs/advanced/data-table/parts.md): Draw one row, menu, footer or message your way, and lay the table out from its parts.
+- [Data Table tree](https://fabricator.sharphaw.com/docs/advanced/data-table/tree.md): Open a row to the rows under it, at any depth, from data you have or data that loads when it opens.
 - [DataTableSelectionBar](https://fabricator.sharphaw.com/docs/advanced/data-table/selection.md): Add bulk actions to the rows selected by the checkbox column.
 - [DataTableToolbar and Search](https://fabricator.sharphaw.com/docs/advanced/data-table/toolbar.md): Arrange search and page actions above a table.
 - [EditorContent and useEditor](https://fabricator.sharphaw.com/docs/advanced/editor/content.md): Render the editable document and connect actions to its command store.

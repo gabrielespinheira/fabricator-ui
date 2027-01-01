@@ -1,0 +1,47 @@
+---
+title: "Data Table column groups"
+description: "Put columns under a shared header, and show hundreds of them without slowing down."
+---
+
+<ComponentPreview
+  name="data-table-column-groups"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+`column.group` puts columns under one name, and groups can hold groups. Each column keeps its own sort, filter, menu and calculation.
+
+```tsx
+const column = createDataTableColumnHelper<Region>()
+const columns = column.columns([
+  column.accessor("name", {
+    meta: { type: "text", label: "Region", primary: true, pin: "start" },
+  }),
+  column.group({
+    id: "q1",
+    header: "Q1 2026",
+    columns: column.columns([
+      column.accessor("q1Plan", { meta: { type: "currency", label: "Plan" } }),
+      column.accessor("q1Sold", { meta: { type: "currency", label: "Sold" } }),
+    ]),
+  }),
+])
+```
+
+- A group's name stays in view while its columns scroll.
+- A column moves within its group, and a column outside passes a whole group at once.
+- A pinned column leaves its group and takes the group's name with it.
+- Hiding every column of a group hides its name.
+
+`header` also takes a component, as on a column.
+
+## Many columns
+
+From 20 columns that scroll, the table draws the ones in view and a few on each side. With 200 columns it holds about as much in the page as with 12. Widths, totals, pinned columns and the scrollbar stay exact, and there is nothing to turn on.
+
+Two things follow from that:
+
+- The browser's own find on page doesn't reach a column out of view, as it doesn't reach a row out of view. The table's search reads them all.
+- `DataTableRowCells` and `DataTableFooterRow` leave out what isn't drawn. A row you draw without them should be a `DataTableRowSpan`.
+
+An open editor stays where it is when its column scrolls away, and the arrow keys scroll to the next editable cell.

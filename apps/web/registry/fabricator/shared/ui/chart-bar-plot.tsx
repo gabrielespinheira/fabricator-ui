@@ -18,15 +18,26 @@ import {
   type ChartOrientation,
 } from "@/registry/bases/__base__/lib/chart-cartesian-model"
 import {
+  CHART_LABELS,
+  type ChartLabels,
+} from "@/registry/bases/__base__/lib/chart-labels"
+import {
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  type ChartDomain,
   type ChartSeries,
+  type ChartTooltipState,
+  formatChartNumber,
+  formatChartPercent,
   getChartSeries,
   getNearestIndex,
   getStaggeredProgress,
+  getTooltipText,
   interpolateNumber,
 } from "@/registry/bases/__base__/lib/chart-model"
+import { getRectsCover } from "@/registry/bases/__base__/lib/chart-reference-model"
+import { useLabels } from "@/registry/bases/__base__/lib/locale"
 import {
   ChartAxis,
   ChartBand,
@@ -36,8 +47,9 @@ import {
   ChartGrid,
   ChartInspector,
   ChartLegend,
-  ChartTooltip,
+  ChartReadout,
   getChartColor,
+  useChartDomain,
   useChartDrawOrder,
   useChartLegendState,
   useChartPresence,
@@ -45,6 +57,12 @@ import {
   useChartSize,
   useChartTween,
 } from "@/registry/bases/__base__/ui/chart-kit"
+import {
+  ChartLayers,
+  ChartLayersProvider,
+  type ChartPlotFrame,
+  ChartReferences,
+} from "@/registry/bases/__base__/ui/chart-layers"
 
 // The plot Bar Chart and Composition Chart share: gridlines and axes, bars
 // that grow from zero in a quick wave the first time the chart is on screen,
@@ -61,8 +79,15 @@ type ChartBarPlotProps<TDatum extends ChartDatum> = {
   label: string
   layout?: ChartOrientation
   stack?: BarStack
+  /**
+   * The value axis's ends, in shares from 0 to 1 when the stack is expanded.
+   * One left `"auto"` is worked out from the data.
+   */
+  domain?: ChartDomain
   formatValue?: (value: number, key: string) => string
   formatIndex?: (value: string, datum: TDatum) => string
+  /** Draws what's inside the tooltip; nothing returned shows no tooltip. */
+  renderTooltip?: (state: ChartTooltipState<TDatum>) => React.ReactNode
   legend?: boolean
   /**
    * No axes or gridlines, only the first and last labels under the plot: for
@@ -74,6 +99,9 @@ type ChartBarPlotProps<TDatum extends ChartDatum> = {
   loading?: boolean
   empty?: React.ReactNode
   onActiveChange?: (active: ChartActive<TDatum> | null) => void
+  labels?: Partial<ChartLabels>
+  /** Reference lines and areas, and layers of your own marks. */
+  children?: React.ReactNode
   /** Wider bars and narrower gaps, for 100% columns read as one figure. */
   maxThickness?: number
   bandPadding?: number
@@ -154,8 +182,10 @@ function ChartBarPlot<TDatum extends ChartDatum>({
   label,
   layout = "vertical",
   stack = "none",
+  domain: ownDomain,
   formatValue,
   formatIndex,
+  renderTooltip,
   legend,
   minimal = false,
   tooltip = true,
@@ -163,16 +193,21 @@ function ChartBarPlot<TDatum extends ChartDatum>({
   loading = false,
   empty,
   onActiveChange,
+  labels: ownLabels,
   maxThickness,
   bandPadding,
   renderLegend,
+  children,
   className,
   ...props
 }: ChartBarPlotProps<TDatum>) {
+  const referencesId = `${React.useId()}-references`
   const { ref: plotRef, size, fontSize } = useChartSize<HTMLDivElement>()
   const { hidden, toggle, spotlight, setSpotlight } =
     useChartLegendState(config)
   const [active, setActive] = React.useState<number | null>(null)
+  const labels = useLabels(CHART_LABELS, ownLabels)
+  const domain = useChartDomain(ownDomain)
 
   const allSeries = React.useMemo(() => getChartSeries(config), [config])
   const model = React.useMemo(
@@ -190,6 +225,7 @@ function ChartBarPlot<TDatum extends ChartDatum>({
         bandPadding,
         formatIndex,
         minimal,
+        domain,
       }),
     [
       data,
@@ -204,11 +240,12 @@ function ChartBarPlot<TDatum extends ChartDatum>({
       bandPadding,
       formatIndex,
       minimal,
+      domain,
     ]
   )
   const dataVersion = React.useMemo(
-    () => ({ data, config, layout, stack, hidden }),
-    [data, config, layout, stack, hidden]
+    () => ({ data, config, layout, stack, hidden, domain }),
+    [data, config, layout, stack, hidden, domain]
   )
   const reveal = useChartReveal(plotRef, animate)
   const bars = useChartTween(
@@ -230,6 +267,7 @@ function ChartBarPlot<TDatum extends ChartDatum>({
   const shown = useChartPresence(plotRef, activeIndex)
   const shownIndex =
     shown.value !== null && shown.value < data.length ? shown.value : null
+  const shownDatum = shownIndex === null ? undefined : data[shownIndex]
   const content =
     shownIndex === null ? null : getBarTooltip(model, shownIndex, formatValue)
   const table = React.useMemo(
@@ -247,7 +285,39 @@ function ChartBarPlot<TDatum extends ChartDatum>({
 
   const isVertical = layout === "vertical"
   const { plot, valueTicks } = model.layout
+  const frame = React.useMemo<ChartPlotFrame>(
+    () => ({
+      plot: model.layout.plot,
+      size: size ?? FALLBACK_SIZE,
+      fontSize,
+      orientation: model.orientation,
+      step: model.step,
+      toX: model.indexAxis.toPosition,
+      toY: model.layout.scale.toPixel,
+      formatIndex: model.indexAxis.toLabel,
+      formatValue: (value) =>
+        stack === "expand"
+          ? formatChartPercent(value)
+          : (formatValue?.(value, model.series[0]?.key ?? "") ??
+            formatChartNumber(value)),
+      getCover: (rect) => getRectsCover(rect, model.bars),
+      positions: model.centers,
+      data,
+      series: model.series.map((item) => ({
+        key: item.key,
+        label: item.label,
+        color: getChartColor(item.paint),
+      })),
+      labels,
+    }),
+    [model, size, fontSize, stack, formatValue, data, labels]
+  )
   const isEmpty = data.length === 0
+  const hasLayers =
+    !isEmpty &&
+    children !== undefined &&
+    children !== null &&
+    children !== false
   const showLegend = legend ?? allSeries.length > 1
   // The tooltip sits on the bars as drawn now, so during a morph it travels
   // with them instead of arriving first.
@@ -282,117 +352,137 @@ function ChartBarPlot<TDatum extends ChartDatum>({
   })
 
   return (
-    <div
-      data-loading={loading || undefined}
-      aria-busy={loading || undefined}
-      className={cn("flex flex-col", className)}
-      {...props}
-    >
+    <ChartLayersProvider frame={frame} activeIndex={activeIndex}>
       <div
-        ref={plotRef}
-        data-slot="chart-plot"
-        className="cn-chart-plot relative min-h-0 flex-1"
+        data-loading={loading || undefined}
+        aria-busy={loading || undefined}
+        className={cn("flex flex-col", className)}
+        {...props}
       >
-        {size && !isEmpty && (
-          <svg
-            aria-hidden
-            width={size.width}
-            height={size.height}
-            className="absolute inset-0 overflow-visible"
-          >
-            <ChartGrid
-              ticks={valueTicks}
-              orientation={isVertical ? "horizontal" : "vertical"}
-              start={isVertical ? plot.x : plot.y}
-              end={isVertical ? plot.x + plot.width : plot.y + plot.height}
-            />
-            {band && <ChartBand rect={band} leaving={shown.isLeaving} />}
-            {isVertical ? (
-              <>
-                <ChartAxis
-                  side="start"
-                  ticks={valueTicks}
-                  offset={plot.x - CHART_LABEL_GAP}
-                />
-                <ChartAxis
-                  side="bottom"
-                  ticks={indexTicks}
-                  offset={plot.y + plot.height + CHART_LABEL_GAP}
-                />
-              </>
-            ) : (
-              <>
-                <ChartAxis
-                  side="start"
-                  ticks={indexTicks}
-                  offset={plot.x - CHART_LABEL_GAP}
-                />
-                <ChartAxis
-                  side="bottom"
-                  ticks={valueTicks}
-                  offset={plot.y + plot.height + CHART_LABEL_GAP}
-                />
-              </>
+        <div
+          ref={plotRef}
+          data-slot="chart-plot"
+          className="cn-chart-plot relative min-h-0 flex-1"
+        >
+          {size && !isEmpty && (
+            <svg
+              aria-hidden
+              width={size.width}
+              height={size.height}
+              className="absolute inset-0 overflow-visible"
+            >
+              <ChartGrid
+                ticks={valueTicks}
+                orientation={isVertical ? "horizontal" : "vertical"}
+                start={isVertical ? plot.x : plot.y}
+                end={isVertical ? plot.x + plot.width : plot.y + plot.height}
+              />
+              {band && <ChartBand rect={band} leaving={shown.isLeaving} />}
+              {isVertical ? (
+                <>
+                  <ChartAxis
+                    side="start"
+                    ticks={valueTicks}
+                    offset={plot.x - CHART_LABEL_GAP}
+                  />
+                  <ChartAxis
+                    side="bottom"
+                    ticks={indexTicks}
+                    offset={plot.y + plot.height + CHART_LABEL_GAP}
+                  />
+                </>
+              ) : (
+                <>
+                  <ChartAxis
+                    side="start"
+                    ticks={indexTicks}
+                    offset={plot.x - CHART_LABEL_GAP}
+                  />
+                  <ChartAxis
+                    side="bottom"
+                    ticks={valueTicks}
+                    offset={plot.y + plot.height + CHART_LABEL_GAP}
+                  />
+                </>
+              )}
+              {hasLayers && <ChartLayers pass="behind">{children}</ChartLayers>}
+              <ChartBars
+                bars={drawnBars}
+                reveal={reveal}
+                count={data.length}
+                baseline={model.baseline}
+                layout={layout}
+                spotlight={spotlight}
+              />
+              {hasLayers && <ChartLayers pass="front">{children}</ChartLayers>}
+            </svg>
+          )}
+          {isEmpty && (
+            <ChartEmpty loading={loading} labels={labels}>
+              {empty}
+            </ChartEmpty>
+          )}
+          {tooltip &&
+            size &&
+            content &&
+            anchor &&
+            shownIndex !== null &&
+            shownDatum !== undefined && (
+              <ChartReadout
+                index={shownIndex}
+                datum={shownDatum}
+                content={content}
+                renderTooltip={renderTooltip}
+                anchor={anchor}
+                frame={size}
+                leaving={shown.isLeaving}
+              />
             )}
-            <ChartBars
-              bars={drawnBars}
-              reveal={reveal}
+          {!isEmpty && (
+            <ChartInspector
+              label={label}
               count={data.length}
-              baseline={model.baseline}
-              layout={layout}
-              spotlight={spotlight}
-            />
-          </svg>
-        )}
-        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
-        {tooltip && size && content && anchor && (
-          <ChartTooltip
-            content={content}
-            anchor={anchor}
-            frame={size}
-            leaving={shown.isLeaving}
-          />
-        )}
-        {!isEmpty && (
-          <ChartInspector
-            label={label}
-            count={data.length}
-            active={activeIndex}
-            onActiveChange={inspect}
-            getIndexAt={(point) =>
-              getNearestIndex(model.centers, isVertical ? point.x : point.y)
-            }
-            valueText={
-              activeIndex !== null && content
-                ? `${content.title}: ${content.rows
-                    .map((row) => `${row.label} ${row.value}`)
-                    .join(", ")}`
-                : undefined
-            }
-          />
-        )}
-      </div>
-      {minimal && isVertical && (!isEmpty || loading) && (
-        <ChartEnds labels={model.labels} />
-      )}
-      {renderLegend
-        ? renderLegend({
-            series: allSeries,
-            hidden,
-            onToggle: toggle,
-            onSpotlight: setSpotlight,
-            activeIndex,
-          })
-        : showLegend && (
-            <ChartLegend
-              series={allSeries}
-              hidden={hidden}
-              onToggle={toggle}
-              onSpotlight={setSpotlight}
+              active={activeIndex}
+              onActiveChange={inspect}
+              getIndexAt={(point) =>
+                getNearestIndex(model.centers, isVertical ? point.x : point.y)
+              }
+              valueText={
+                activeIndex !== null && content
+                  ? getTooltipText(content)
+                  : undefined
+              }
+              aria-describedby={hasLayers ? referencesId : undefined}
+              labels={labels}
             />
           )}
-      <ChartDataTable label={label} table={table} />
-    </div>
+        </div>
+        {minimal && isVertical && (!isEmpty || loading) && (
+          <ChartEnds labels={model.labels} />
+        )}
+        {renderLegend
+          ? renderLegend({
+              series: allSeries,
+              hidden,
+              onToggle: toggle,
+              onSpotlight: setSpotlight,
+              activeIndex,
+            })
+          : showLegend && (
+              <ChartLegend
+                series={allSeries}
+                hidden={hidden}
+                onToggle={toggle}
+                onSpotlight={setSpotlight}
+                labels={labels}
+              />
+            )}
+        {hasLayers && (
+          <ChartReferences id={referencesId}>{children}</ChartReferences>
+        )}
+        <ChartDataTable label={label} table={table} labels={labels} />
+      </div>
+    </ChartLayersProvider>
   )
 }
 

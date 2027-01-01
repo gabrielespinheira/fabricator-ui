@@ -112,7 +112,7 @@ function PopoverContent({
     align,
   })
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal hostName={scope.hostName}>
       <PortalScope {...scope}>
         <PopoverFeedback />
         <PopoverPrimitive.Overlay aria-modal className="absolute inset-0">

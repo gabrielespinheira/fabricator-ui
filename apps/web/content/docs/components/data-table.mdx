@@ -337,6 +337,8 @@ This media library uses all of them but the last. A picture's thumbnail has an e
 | The header ends in the settings                        | `settings: false`, then `DataTableSettings` anywhere, or `renderSettings` |
 | Rows are one height, by density                        | `--data-table-row-height` for all, `renderRow` for a row of its own       |
 | The footer shows each column's calculation             | `aggregates`, `view.footer`, a column's own `footer`, or `renderFooter`   |
+| A tree's footer reads the rows at the top              | `calculateOver`                                                           |
+| Picking a row picks the rows under it                  | `enableSubRowSelection: false`                                            |
 | The search reads text, statuses, people and tags       | `enableGlobalFilter` on a column, `globalFilterFn` on the table           |
 | No rows, no matches and a failed load have a message   | `empty` and `error`                                                       |
 
@@ -357,6 +359,27 @@ Here each row also has commands of the app's: Archive, with an Undo, from the ro
 />
 
 See [Groups](/docs/advanced/data-table/groups) for groups of your own, controlling them, and groups from a server.
+
+## Rows under rows
+
+`getSubRows` says what is under a record, at any depth. The name's column gets a chevron, and each level steps in.
+
+```tsx
+<DataTable
+  data={projects}
+  columns={columns}
+  getRowId={(item) => item.id}
+  getSubRows={(item) => item.items}
+/>
+```
+
+<ComponentPreview
+  name="data-table-tree"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+See [Tree](/docs/advanced/data-table/tree) for what is open, rows that load when they open, and how picking and totals work.
 
 ## Loading rows
 
@@ -509,6 +532,29 @@ Each is a plain column definition: put yours beside them, or change one by its `
 A column's `size` is the least room it takes, 130 to 240px by type. When the table is wider than its columns, they grow to fill it, and text, links, emails and tags take more of the room than numbers, dates and statuses. When it's narrower, every column keeps its size and the table scrolls. Set `maxSize` to stop a column growing.
 
 Drag a head's edge to set a width, or double-click it to fit the longest value among the rows drawn, up to three quarters of the table. A width someone sets stays, the columns before it hold still and the ones after it take up the difference. **Reset columns** in the settings brings the automatic widths back, and `initialState.columnSizing` sets widths to start from.
+
+### Columns under a header
+
+`column.group` puts columns under a shared name. Each keeps its own sort, filter and calculation, and a column moves within its group.
+
+```tsx
+column.group({
+  id: "q1",
+  header: "Q1 2026",
+  columns: column.columns([
+    column.accessor("q1Plan", { meta: { type: "currency", label: "Plan" } }),
+    column.accessor("q1Sold", { meta: { type: "currency", label: "Sold" } }),
+  ]),
+})
+```
+
+<ComponentPreview
+  name="data-table-column-groups"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+[Column groups](/docs/advanced/data-table/column-groups) also covers tables with hundreds of columns.
 
 ### Filters
 
@@ -740,6 +786,11 @@ Every TanStack `useTable` option except `features`, plus:
 | `grouping`, `defaultGrouping` | `{ by, collapsed, hidden }`                             | -               | [Rows in groups](/docs/advanced/data-table/groups)            |
 | `onGroupingChange`            | `(grouping) => void`                                    | -               | People grouped, folded or hid one                             |
 | `getGroup`                    | `(record, by) => group`                                 | the column's    | A record's group: an id, or `{ id, label, color }`            |
+| `getSubRows`                  | `(record) => record[]`                                  | -               | [Rows under a row](/docs/advanced/data-table/tree)            |
+| `getRowCanExpand`             | `(row) => boolean`                                      | has sub rows    | A chevron before its rows have loaded                         |
+| `treeColumn`                  | `string \| false`                                       | the `primary`   | The column with the chevrons, or none                         |
+| `calculateOver`               | `"top" \| "leaves" \| "all"`                            | `"top"`         | The rows of a tree the footer reads                           |
+| `features`                    | `TableFeatures`                                         | -               | [More of TanStack's](/docs/advanced/data-table/features)      |
 | `compareGroups`               | `(a, b) => number`                                      | options, name   | The order of groups                                           |
 | `manual`                      | `boolean`                                               | `false`         | `data` is already sorted, filtered and paged; pass `rowCount` |
 | `emptyValues`                 | `"first" \| "last"`                                     | `"last"`        | Which end empty cells sort to, both ways                      |
@@ -779,6 +830,7 @@ Takes `table`, or the options of `useDataTable` to make one. The props of `DataT
 | `onRowClick`         | `(row) => void`                                             | -                        |
 | `openId`             | `string`                                                    | -                        |
 | `renderRow`          | `({ row, number, isSelected, isOpen, group }) => ReactNode` | `<DataTableRow />`       |
+| `getCellProps`       | `(cell) => props`                                           | -                        |
 | `renderGroup`        | `(group) => ReactNode`                                      | `<DataTableGroupRow />`  |
 | `renderColumnMenu`   | `(column) => ReactNode`                                     | ours                     |
 | `renderSettings`     | `() => ReactNode`                                           | ours                     |
@@ -804,7 +856,11 @@ Takes `table`, or the options of `useDataTable` to make one. The props of `DataT
 | `data-slot="data-table-row"`                  | each row             | always                   |
 | `data-state="selected"`                       | a row                | it's picked              |
 | `data-open`                                   | a row                | it's the `openId`        |
+| `data-depth`                                  | a row                | it's under another       |
+| `data-slot="data-table-row-toggle"`           | a row's chevron      | it has rows under it     |
 | `data-slot="data-table-group-row"`            | a group's header     | rows are in groups       |
+| `data-slot="data-table-head-group"`           | a group of columns   | columns share a header   |
+| `data-gap`                                    | a cell of a row      | it holds columns' room   |
 | `data-pinned="start" \| "end"`                | a cell or head       | its column is pinned     |
 | `data-pin-edge="start" \| "end"`              | a cell or head       | it draws the pinned line |
 | `data-editable`                               | a cell               | its column edits         |
@@ -827,6 +883,8 @@ Takes `table`, or the options of `useDataTable` to make one. The props of `DataT
 - Columns move without a pointer: **Move left** and **Move right** in a column's options, and Alt+Shift+Up and Alt+Shift+Down on a column in the settings, which keeps its focus as it moves.
 - The resize edge is a focusable `separator` with its width as its value: Left and Right resize by 16px, with Shift by 48px. Enter or a double-click fits the column to its contents.
 - Checkboxes are named "Select row N" and "Select all rows"; Shift with a click or Space picks a range. Rows excluded by `enableRowSelection` have disabled checkboxes and are skipped in ranges. The selection bar announces the count.
+- A row with rows under it has a button named "Rows under" and its name, with `aria-expanded`, and each row under another says its level. Right and Left open and close the focused row.
+- A wide table leaves columns out of the page, so it has `aria-colcount` and each cell its `aria-colindex`.
 - A group's header is a button with its name, its count and `aria-expanded`. A row's menu opens from its button at the end, with a right-click, or with the Menu key.
 - With `onRowClick`, rows are focusable and Enter activates them; clicks on buttons, links and checkboxes inside a row don't.
 
@@ -835,6 +893,7 @@ Takes `table`, or the options of `useDataTable` to make one. The props of `DataT
 The table is built to stay smooth with tens of thousands of rows and a page that re-renders around it:
 
 - **Rows.** Only the rows in view, and `overscan` rows around them, are in the DOM. Rows have a fixed height, so the virtualizer never measures them.
+- **Columns.** From 20 that scroll, only the columns in view and three on each side are in the DOM. Scrolling 40 rows in a table of 200 columns takes about as long as in one of 12.
 - **Redraws.** Each row, each cell, the header and the footer redraw only when what they show changes. Picking a row redraws its checkbox, not its badges and avatars. The select-all checkbox and the resize handles follow their own slice of state through `Subscribe`, so a selection or a drag doesn't redraw the header. Footer figures are worked out again only when the rows or the calculations change.
 - **Column widths.** The shares of a wide table are CSS lengths, so filling it takes no measuring and no redraw when the window changes. Widths go on the `<col>`s and pinned offsets in a rule that matches the pinned cells only, so a drag lays the table out again without restyling its cells. The viewport is layout- and paint-contained.
 - **Light parts per row.** The checkboxes in rows are drawn on plain buttons with the Checkbox's look. Avatar pictures are plain images over the initials. Editors, pickers and menus mount their popover the first time they open.

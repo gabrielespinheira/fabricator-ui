@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
 import { useLabels } from "@/registry/bases/__base__/lib/locale"
+import { usePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { Button } from "@/registry/bases/base/ui/button"
 import { useDensity } from "@/registry/bases/base/ui/density"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -28,7 +29,14 @@ function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
 }
 
 function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
+  const container = usePortalContainer()
+  return (
+    <SheetPrimitive.Portal
+      data-slot="sheet-portal"
+      container={container}
+      {...props}
+    />
+  )
 }
 
 function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {

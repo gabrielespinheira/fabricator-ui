@@ -125,6 +125,7 @@ const COLUMNS = [
   "commits",
   "renders",
   "renderMs",
+  "updateMs",
   "nodes",
   "nodesAdded",
   "allocatedKB",
@@ -142,6 +143,7 @@ const COLUMNS = [
   "moved",
   "dropped",
   "tooltips",
+  "pathKB",
 ]
 
 function printTable(name, current, before) {

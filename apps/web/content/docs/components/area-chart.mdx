@@ -50,8 +50,38 @@ npm install -D @types/d3-shape @types/d3-scale
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/chart-labels.ts"
+  title="lib/chart-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-time-model.ts"
+  title="lib/chart-time-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-plot-model.ts"
+  title="lib/chart-plot-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-reference-model.ts"
+  title="lib/chart-reference-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/lib/chart-line-model.ts"
   title="lib/chart-line-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/chart-layers.tsx"
+  title="components/ui/chart-layers.tsx"
 />
 
 <ComponentSource
@@ -123,6 +153,29 @@ Values print in full (`1,234`) until you pass `formatValue`. It also formats the
 
 <ComponentPreview name="area-chart-curves" />
 
+### Dates, limits and thresholds
+
+Area Chart takes the same `scale`, `domain`, `renderTooltip` and children as Line Chart:
+
+```tsx
+<AreaChart
+  data={data}
+  index="date"
+  scale="time"
+  config={config}
+  label="Disk used"
+  domain={[0, 100]}
+>
+  <ChartReferenceLine y={80} label="Upgrade" color="warning-mark" dashed />
+</AreaChart>
+```
+
+`scale="time"` places rows at their [dates](/docs/components/line-chart#dates) instead of side by side, and `domain` fixes the [ends of the value axis](/docs/components/line-chart#axis-limits). With `stack="expand"` the ends are shares, from `0` to `1`. [Chart layers](/docs/advanced/charts/layers) covers reference lines, bands and marks of your own.
+
+### Long data
+
+A chart with more rows than the plot has pixels draws fewer points: the lowest and the highest of every pixel column, so no peak is lost. The pointer and the keyboard still reach every row.
+
 ### Following the inspected row
 
 `onActiveChange` reports the row under the pointer, the finger or the keyboard, and `null` when there is none, so a number above the chart can follow it. Switching the data morphs the areas to the new values.
@@ -145,7 +198,7 @@ The palette ships with the foundations, chosen separately for light and dark. Ev
 ## Motion
 
 - **Draw-in:** the first time the chart scrolls into view, the areas sweep in from the start edge on the `reveal` role, once per mount.
-- **Morph:** when `data`, `config`, `stack` or the visible series change, each point moves to its new place on the `move` role. A series being shown grows from its baseline; one being hidden shrinks into it. Data with a different number of rows redraws instead.
+- **Morph:** when `data`, `config`, `stack`, `domain` or the visible series change, each point moves to its new place on the `move` role. A series being shown grows from its baseline; one being hidden shrinks into it. Data with a different number of rows redraws instead.
 - **Glide:** the crosshair, dots and tooltip glide between rows on the `glide` role.
 
 All three follow the [motion speed](/docs/foundations/motion) of the region they sit in. Reduce Motion and the `instant` speed draw the chart at once and drop the glide; `animate={false}` does the same for one chart.
@@ -156,23 +209,39 @@ All three follow the [motion speed](/docs/foundations/motion) of the region they
 
 All other props go to the root `<div>`.
 
-| Prop             | Type                                            | Default                       |
-| ---------------- | ----------------------------------------------- | ----------------------------- |
-| `data`           | `TDatum[]`                                      | required                      |
-| `config`         | `ChartConfig`                                   | required                      |
-| `index`          | `keyof TDatum`                                  | required                      |
-| `label`          | `string`                                        | required: the accessible name |
-| `curve`          | `"smooth" \| "linear" \| "step"`                | `"smooth"`                    |
-| `stack`          | `"none" \| "stacked" \| "expand"`               | `"none"`                      |
-| `formatValue`    | `(value: number, key: string) => string`        | `1,234`                       |
-| `formatIndex`    | `(value: string, datum: TDatum) => string`      | the field as text             |
-| `legend`         | `boolean`                                       | on for two or more series     |
-| `minimal`        | `boolean`                                       | `false`                       |
-| `tooltip`        | `boolean`                                       | `true`                        |
-| `animate`        | `boolean`                                       | `true`                        |
-| `loading`        | `boolean`                                       | `false`                       |
-| `empty`          | `ReactNode`                                     | "No data"                     |
-| `onActiveChange` | `(active: ChartActive<TDatum> \| null) => void` | -                             |
+| Prop             | Type                                              | Default                       |
+| ---------------- | ------------------------------------------------- | ----------------------------- |
+| `data`           | `TDatum[]`                                        | required                      |
+| `config`         | `ChartConfig`                                     | required                      |
+| `index`          | `keyof TDatum`                                    | required                      |
+| `label`          | `string`                                          | required: the accessible name |
+| `curve`          | `"smooth" \| "linear" \| "step"`                  | `"smooth"`                    |
+| `stack`          | `"none" \| "stacked" \| "expand"`                 | `"none"`                      |
+| `scale`          | `"even" \| "time"`                                | `"even"`                      |
+| `domain`         | `[number \| "auto", number \| "auto"]`            | worked out from the data      |
+| `formatValue`    | `(value: number, key: string) => string`          | `1,234`                       |
+| `formatIndex`    | `(value: string, datum: TDatum) => string`        | the field as text             |
+| `renderTooltip`  | `(state: ChartTooltipState<TDatum>) => ReactNode` | a row per series              |
+| `legend`         | `boolean`                                         | on for two or more series     |
+| `minimal`        | `boolean`                                         | `false`                       |
+| `tooltip`        | `boolean`                                         | `true`                        |
+| `animate`        | `boolean`                                         | `true`                        |
+| `loading`        | `boolean`                                         | `false`                       |
+| `empty`          | `ReactNode`                                       | "No data"                     |
+| `onActiveChange` | `(active: ChartActive<TDatum> \| null) => void`   | -                             |
+| `locale`         | `string`                                          | the root's language           |
+| `labels`         | `Partial<ChartLabels>`                            | English                       |
+| `children`       | `ReactNode`                                       | -                             |
+
+### ChartTooltipState
+
+What `renderTooltip` gets.
+
+| Field     | Type                  | What it is                                                        |
+| --------- | --------------------- | ----------------------------------------------------------------- |
+| `index`   | `number`              | The row's place in `data`                                         |
+| `datum`   | `TDatum`              | The row                                                           |
+| `content` | `ChartTooltipContent` | The chart's own `title` and `rows`, each with `label` and `value` |
 
 ### ChartConfig
 
@@ -196,7 +265,8 @@ All other props go to the root `<div>`.
 ## Accessibility
 
 - The chart's plot is a slider named after `label` ("Monthly revenue: inspect values"). Tab to it, then Left and Right step through the rows, Home and End jump to the first and last, and Escape lets go. Its value text reads the tooltip: the row and every series' value.
-- Every value is also in a table hidden from sight, so a screen reader can read the data without inspecting it.
+- Every value is also in a table hidden from sight, so a screen reader can read the data without inspecting it. Past 500 rows it holds 500 of them, evenly spaced, and its caption says so.
+- Reference lines and areas are read as text after the plot's name: "Alert: 500 ms".
 - With two or more series the legend always shows, so no series is told apart by colour alone. Its items are toggle buttons with `aria-pressed`.
 - Text never takes a series colour: values and labels stay in the text colours, beside a coloured key.
 - `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend takes its room from `config`, so nothing moves when it lands.

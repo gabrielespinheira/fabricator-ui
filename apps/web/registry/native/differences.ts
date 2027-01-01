@@ -18,13 +18,19 @@ const CHART = {
   note: "Size the chart within a measured native view and include a text summary for screen readers. Browser SVG selectors and CSS do not apply.",
 } satisfies { tier: NativeTier; note: string }
 
+// The charts an app can draw on.
+const CHART_WITH_LAYERS = {
+  tier: "engine",
+  note: `${CHART.note} A ChartLayer draws with the marks of react-native-svg, such as Circle, and text in renderTooltip goes in a Text.`,
+} satisfies { tier: NativeTier; note: string }
+
 export const NATIVE_DIFFERENCES: Record<
   string,
   { tier: NativeTier; note?: string }
 > = {
   "data-table": {
     tier: "engine",
-    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Tap a header for its sheet: sort, the filter its type offers, move, pin and hide. The sliders at the header's end set lines, stripes, row numbers, calculations, density, groups and visible columns. Tap a group's header to fold it. Hold a row to start a selection, or to open its menu in a table without checkboxes; the button at the row's end opens the menu too. Pinned columns hold their edge while the others scroll. Text and number cells edit in place; dates, statuses, people and tags edit from a sheet. For rows of another height, use `renderRow`: `--data-table-row-height` does nothing here. Native has no drag handles, hover menus or column resizing.",
+    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Tap a header for its sheet: sort, the filter its type offers, move, pin and hide. The sliders at the header's end set lines, stripes, row numbers, calculations, density, groups and visible columns. Tap a group's header to fold it, and a row's chevron to show the rows under it. Hold a row to start a selection, or to open its menu in a table without checkboxes; the button at the row's end opens the menu too. Pinned columns hold their edge while the others scroll. Text and number cells edit in place; dates, statuses, people and tags edit from a sheet. For rows of another height, use `renderRow`: `--data-table-row-height` does nothing here. Native has no drag handles, hover menus or column resizing.",
   },
   "date-picker": {
     tier: "touch",
@@ -115,16 +121,16 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "touch",
     note: "Native renders the usage indicator with native views.",
   },
-  "area-chart": CHART,
-  "bar-chart": CHART,
+  "area-chart": CHART_WITH_LAYERS,
+  "bar-chart": CHART_WITH_LAYERS,
   "bump-chart": CHART,
-  "candlestick-chart": CHART,
-  "composition-chart": CHART,
+  "candlestick-chart": CHART_WITH_LAYERS,
+  "composition-chart": CHART_WITH_LAYERS,
   "donut-chart": CHART,
   "funnel-chart": CHART,
   "heat-calendar": CHART,
   "instrument-dial": CHART,
-  "line-chart": CHART,
+  "line-chart": CHART_WITH_LAYERS,
   "particle-chart": CHART,
   "pie-chart": CHART,
   "radar-chart": CHART,

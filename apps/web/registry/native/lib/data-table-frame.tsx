@@ -12,6 +12,7 @@ import {
   getColumnAlign,
   getPinEdge,
   useDataTableLayout,
+  useDataTableLine,
   useDataTableView,
 } from "@/registry/native/ui/data-table-context"
 
@@ -94,6 +95,51 @@ function DataTableCellFrame<TData extends RowData>({
   )
 }
 
+/**
+ * One line of the table: a cell for each column it draws, and the exact room
+ * of the ones out of view.
+ */
+function DataTableLine<TData extends RowData>({
+  children,
+}: {
+  children: (column: DataTableColumn<TData>) => React.ReactNode
+}) {
+  const { widths } = useDataTableLayout("A row")
+  const { columns, tracks } = useDataTableLine<TData>("A row")
+  return tracks.map((track) => {
+    // The columns share the width left over, so there's no empty one.
+    if (track.kind === "filler") return null
+    if (track.kind === "gap")
+      return (
+        <DataTableGap
+          key={`gap-${track.from}`}
+          width={getColumnsWidth(columns, widths, track.from, track.span)}
+        />
+      )
+    const column = columns[track.index]
+    return column ? (
+      <React.Fragment key={column.id}>{children(column)}</React.Fragment>
+    ) : null
+  })
+}
+
+/** The room of columns that aren't drawn. */
+function DataTableGap({ width }: { width: number }) {
+  return <View aria-hidden data-slot="data-table-gap" style={{ width }} />
+}
+
+/** How wide some columns are together. */
+function getColumnsWidth<TData extends RowData>(
+  columns: readonly DataTableColumn<TData>[],
+  widths: Readonly<Record<string, number>>,
+  from: number,
+  span: number
+) {
+  return columns
+    .slice(from, from + span)
+    .reduce((sum, column) => sum + (widths[column.id] ?? column.getSize()), 0)
+}
+
 /** Across every column, in view however far the table scrolls sideways. */
 function DataTableSpanFrame({
   style,
@@ -124,9 +170,12 @@ function useDataTableIconSizes() {
 
 export {
   DataTableCellFrame,
+  DataTableGap,
+  DataTableLine,
   DataTableSpanFrame,
   DataTableTintContext,
   DataTableTintLayer,
+  getColumnsWidth,
   useDataTableIconSizes,
   type DataTableTint,
 }

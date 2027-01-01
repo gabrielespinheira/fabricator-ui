@@ -5,8 +5,6 @@ html:root {
   --surface-chroma: 0;
   --surface-light: 0.965;
   --surface-dark: 0.205;
-  --role-text: calc(0.392 - 0.65 * max(0, 0.965 - var(--surface-light)));
-  --role-mark: calc(0.595 - 0.85 * max(0, 0.965 - var(--surface-light)));
   --motion-scale: 1;
   --motion-feedback: 150ms;
   --motion-feedback-exit: 100ms;
@@ -215,31 +213,7 @@ html:root {
   --loader-outline-width: 0px;
   --loader-pen: transparent;
   --loader-trace: none;
-  --surface-0: oklch(min(var(--surface-light) + 0.08, 1 - min(var(--surface-chroma), 0.045) * 0.3) calc(var(--surface-chroma) * 0.2) var(--surface-hue));
-  --surface-1: oklch(min(var(--surface-light) + 0, 1 - min(var(--surface-chroma), 0.045) * 0.75) calc(var(--surface-chroma) * 0.44) var(--surface-hue));
-  --shadow-1: 0 0 0 1px var(--shadow-color);
-  --surface-2: oklch(min(var(--surface-light) + 0.012, 1 - min(var(--surface-chroma), 0.045) * 0.68) calc(var(--surface-chroma) * 0.395) var(--surface-hue));
-  --shadow-2: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color);
-  --surface-3: oklch(min(var(--surface-light) + 0.035, 1 - min(var(--surface-chroma), 0.045) * 0.55) calc(var(--surface-chroma) * 0.36) var(--surface-hue));
-  --shadow-3: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color);
-  --surface-4: oklch(min(var(--surface-light) + 0.045, 1 - min(var(--surface-chroma), 0.045) * 0.5) calc(var(--surface-chroma) * 0.325) var(--surface-hue));
-  --shadow-4: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color);
-  --surface-5: oklch(min(var(--surface-light) + 0.055, 1 - min(var(--surface-chroma), 0.045) * 0.45) calc(var(--surface-chroma) * 0.29) var(--surface-hue));
-  --shadow-5: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color);
-  --surface-6: oklch(min(var(--surface-light) + 0.06, 1 - min(var(--surface-chroma), 0.045) * 0.41) calc(var(--surface-chroma) * 0.265) var(--surface-hue));
-  --shadow-6: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color);
-  --surface-7: oklch(min(var(--surface-light) + 0.065, 1 - min(var(--surface-chroma), 0.045) * 0.37) calc(var(--surface-chroma) * 0.24) var(--surface-hue));
-  --shadow-7: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color);
-  --surface-8: oklch(min(var(--surface-light) + 0.07, 1 - min(var(--surface-chroma), 0.045) * 0.33) calc(var(--surface-chroma) * 0.215) var(--surface-hue));
-  --shadow-8: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color), 0 96px 96px -48px var(--shadow-color);
   --shadow-color: oklch(0 0 0 / 0.06);
-  --overlay: 0 0 0;
-  --hover: oklch(0 0 0 / 0.04);
-  --active: oklch(0 0 0 / 0.07);
-  --selected: oklch(0.87 calc(var(--surface-chroma) * 0.3) var(--surface-hue));
-  --tint: oklch(0 0 0 / 0.08);
-  --tint-hover: oklch(0 0 0 / 0.065);
-  --skeleton-edge: oklch(0 0 0 / 0.06);
   --primary-hue: 0;
   --primary-chroma: 0;
   --primary-lightness: 0.48;
@@ -258,6 +232,40 @@ html:root {
   --destructive-hue: 27;
   --destructive-chroma: 0.215;
   --destructive-lightness: 0.54;
+  --syntax-keyword-hue: 315;
+  --syntax-keyword-chroma: 0.16;
+  --syntax-type-hue: 195;
+  --syntax-type-chroma: 0.08;
+  --radius: 0.625rem;
+}
+
+html:root, [data-theme-scope] {
+  --role-text: calc(0.392 - 0.65 * max(0, 0.965 - var(--surface-light)));
+  --role-mark: calc(0.595 - 0.85 * max(0, 0.965 - var(--surface-light)));
+  --surface-0: oklch(min(var(--surface-light) + 0.08, 1 - min(var(--surface-chroma), 0.045) * 0.3) calc(var(--surface-chroma) * 0.2) var(--surface-hue));
+  --surface-1: oklch(min(var(--surface-light) + 0, 1 - min(var(--surface-chroma), 0.045) * 0.75) calc(var(--surface-chroma) * 0.44) var(--surface-hue));
+  --shadow-1: 0 0 0 1px var(--shadow-color);
+  --surface-2: oklch(min(var(--surface-light) + 0.012, 1 - min(var(--surface-chroma), 0.045) * 0.68) calc(var(--surface-chroma) * 0.395) var(--surface-hue));
+  --shadow-2: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color);
+  --surface-3: oklch(min(var(--surface-light) + 0.035, 1 - min(var(--surface-chroma), 0.045) * 0.55) calc(var(--surface-chroma) * 0.36) var(--surface-hue));
+  --shadow-3: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color);
+  --surface-4: oklch(min(var(--surface-light) + 0.045, 1 - min(var(--surface-chroma), 0.045) * 0.5) calc(var(--surface-chroma) * 0.325) var(--surface-hue));
+  --shadow-4: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color);
+  --surface-5: oklch(min(var(--surface-light) + 0.055, 1 - min(var(--surface-chroma), 0.045) * 0.45) calc(var(--surface-chroma) * 0.29) var(--surface-hue));
+  --shadow-5: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color);
+  --surface-6: oklch(min(var(--surface-light) + 0.06, 1 - min(var(--surface-chroma), 0.045) * 0.41) calc(var(--surface-chroma) * 0.265) var(--surface-hue));
+  --shadow-6: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color);
+  --surface-7: oklch(min(var(--surface-light) + 0.065, 1 - min(var(--surface-chroma), 0.045) * 0.37) calc(var(--surface-chroma) * 0.24) var(--surface-hue));
+  --shadow-7: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color);
+  --surface-8: oklch(min(var(--surface-light) + 0.07, 1 - min(var(--surface-chroma), 0.045) * 0.33) calc(var(--surface-chroma) * 0.215) var(--surface-hue));
+  --shadow-8: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color), 0 96px 96px -48px var(--shadow-color);
+  --overlay: 0 0 0;
+  --hover: oklch(0 0 0 / 0.04);
+  --active: oklch(0 0 0 / 0.07);
+  --selected: oklch(0.87 calc(var(--surface-chroma) * 0.3) var(--surface-hue));
+  --tint: oklch(0 0 0 / 0.08);
+  --tint-hover: oklch(0 0 0 / 0.065);
+  --skeleton-edge: oklch(0 0 0 / 0.06);
   --primary-fill: calc(0.205 + (var(--primary-lightness) - 0.205) * min(1, var(--primary-chroma) / 0.02));
   --primary-long: calc(var(--primary-fill) + var(--primary-chroma) * (0.39633778 * cos(var(--primary-hue) * 1deg) + 0.21580376 * sin(var(--primary-hue) * 1deg)));
   --primary-medium: calc(var(--primary-fill) + var(--primary-chroma) * (-0.10556135 * cos(var(--primary-hue) * 1deg) + -0.06385417 * sin(var(--primary-hue) * 1deg)));
@@ -367,10 +375,6 @@ html:root {
   --destructive-surface-6: oklch(0.995 min(var(--destructive-chroma) * 0.168, 0.0168) clamp(10, var(--destructive-hue), 50));
   --destructive-surface-7: oklch(0.997 min(var(--destructive-chroma) * 0.1505, 0.0151) clamp(10, var(--destructive-hue), 50));
   --destructive-surface-8: oklch(0.999 min(var(--destructive-chroma) * 0.1365, 0.0137) clamp(10, var(--destructive-hue), 50));
-  --syntax-keyword-hue: 315;
-  --syntax-keyword-chroma: 0.16;
-  --syntax-type-hue: 195;
-  --syntax-type-chroma: 0.08;
   --syntax-keyword: oklch(calc(0.205 + 0.265 * min(1, var(--syntax-keyword-chroma) / 0.06)) calc(var(--syntax-keyword-chroma) * 0.85 * min(1, var(--syntax-keyword-chroma) / 0.06)) var(--syntax-keyword-hue));
   --syntax-function: oklch(calc(0.205 + 0.265 * min(1, (var(--info-chroma) * min(1, 0.47 / var(--info-lightness))) / 0.06)) calc((var(--info-chroma) * min(1, 0.47 / var(--info-lightness))) * 0.85 * min(1, (var(--info-chroma) * min(1, 0.47 / var(--info-lightness))) / 0.06)) clamp(215, var(--info-hue), 275));
   --syntax-string: oklch(calc(0.205 + 0.265 * min(1, (var(--success-chroma) * min(1, 0.47 / var(--success-lightness))) / 0.06)) calc((var(--success-chroma) * min(1, 0.47 / var(--success-lightness))) * 0.85 * min(1, (var(--success-chroma) * min(1, 0.47 / var(--success-lightness))) / 0.06)) clamp(125, var(--success-hue), 175));
@@ -388,7 +392,6 @@ html:root {
   --chart-series-7: oklch(0.527 0.197 283.4);
   --chart-series-8: oklch(0.594 0.191 25.5);
   --focus-ring: oklch(0.54 0.21 265.2);
-  --radius: 0.625rem;
   --background: var(--surface-1);
   --foreground: oklch(0.205 0 0);
   --card: var(--surface-3);
@@ -422,7 +425,7 @@ html:root {
   --sidebar-ring: oklch(0.54 0.21 265.2);
 }
 
-html.dark {
+html.dark, .dark[data-theme-scope="dark"], .dark [data-theme-scope=""] {
   --role-text: calc(0.83 + 0.95 * max(0, var(--surface-dark) - 0.205));
   --role-mark: calc(0.655 + 0.95 * max(0, var(--surface-dark) - 0.205));
   --surface-0: oklch(max(0, var(--surface-dark) - 0.03) calc(min(var(--surface-chroma), 0.045 - 0.026 * max(0, cos((var(--surface-hue) - 80) * 1deg))) * 0.8) var(--surface-hue));
@@ -878,10 +881,10 @@ html.dark {
     }
   }
   @media (prefers-contrast: more) {
-    :root {
+    :root, [data-theme-scope] {
       --input: oklch(calc(0.62 - 0.85 * max(0, 0.965 - var(--surface-light))) 0 0) !important;
     }
-    .dark {
+    .dark, .dark [data-theme-scope=""] {
       --input: oklch(calc(0.568 + 0.92 * max(0, var(--surface-dark) - 0.205)) 0 0) !important;
     }
   }

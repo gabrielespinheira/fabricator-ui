@@ -52,8 +52,38 @@ npm install -D @types/d3-scale
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/chart-labels.ts"
+  title="lib/chart-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-time-model.ts"
+  title="lib/chart-time-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-plot-model.ts"
+  title="lib/chart-plot-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-reference-model.ts"
+  title="lib/chart-reference-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/lib/chart-candlestick-model.ts"
   title="lib/chart-candlestick-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/chart-layers.tsx"
+  title="components/ui/chart-layers.tsx"
 />
 
 <ComponentSource
@@ -106,6 +136,24 @@ Data without a `volume` field draws no volume band; `volume={false}` leaves it o
 
 <ComponentPreview name="candlestick-chart-plain" />
 
+### Price levels and events
+
+Put [reference lines and areas](/docs/advanced/charts/layers) inside the chart for a level, a range or a day worth marking. `y` is a price and `x` a period. A line at a period runs over the volume too.
+
+```tsx
+<CandlestickChart
+  data={data}
+  index="day"
+  label="ACME daily prices"
+  domain={[170, 190]}
+>
+  <ChartReferenceArea y={[178, 180]} label="Support" />
+  <ChartReferenceLine x="Nov 11" label="Earnings" dashed />
+</CandlestickChart>
+```
+
+`domain` sets the ends of the price axis exactly. A candle that goes past one is cut there, and the last-close line hides when the close is outside.
+
 ## Colours
 
 Rising periods take `success` and falling ones `destructive`, the status roles, so they follow the theme in light and dark. The tooltip always writes the change with its sign, so the direction never rests on colour alone. Give either direction its own name or colour with `config`:
@@ -138,21 +186,35 @@ All three follow the [motion speed](/docs/foundations/motion) of the region they
 
 All other props go to the root `<div>`.
 
-| Prop             | Type                                            | Default                            |
-| ---------------- | ----------------------------------------------- | ---------------------------------- |
-| `data`           | `TDatum[]`                                      | required                           |
-| `index`          | `keyof TDatum`                                  | required                           |
-| `label`          | `string`                                        | required: the accessible name      |
-| `config`         | `CandlestickConfig`                             | Up in success, Down in destructive |
-| `volume`         | `boolean`                                       | on when the data has volume        |
-| `formatValue`    | `(value: number, key: string) => string`        | `1,234.50`, volume `4.8M`          |
-| `formatIndex`    | `(value: string, datum: TDatum) => string`      | the field as text                  |
-| `legend`         | `boolean`                                       | `false`                            |
-| `tooltip`        | `boolean`                                       | `true`                             |
-| `animate`        | `boolean`                                       | `true`                             |
-| `loading`        | `boolean`                                       | `false`                            |
-| `empty`          | `ReactNode`                                     | "No data"                          |
-| `onActiveChange` | `(active: ChartActive<TDatum> \| null) => void` | -                                  |
+| Prop             | Type                                              | Default                            |
+| ---------------- | ------------------------------------------------- | ---------------------------------- |
+| `data`           | `TDatum[]`                                        | required                           |
+| `index`          | `keyof TDatum`                                    | required                           |
+| `label`          | `string`                                          | required: the accessible name      |
+| `config`         | `CandlestickConfig`                               | Up in success, Down in destructive |
+| `volume`         | `boolean`                                         | on when the data has volume        |
+| `domain`         | `[number \| "auto", number \| "auto"]`            | worked out from the prices         |
+| `formatValue`    | `(value: number, key: string) => string`          | `1,234.50`, volume `4.8M`          |
+| `formatIndex`    | `(value: string, datum: TDatum) => string`        | the field as text                  |
+| `renderTooltip`  | `(state: ChartTooltipState<TDatum>) => ReactNode` | the prices, volume and change      |
+| `legend`         | `boolean`                                         | `false`                            |
+| `tooltip`        | `boolean`                                         | `true`                             |
+| `animate`        | `boolean`                                         | `true`                             |
+| `loading`        | `boolean`                                         | `false`                            |
+| `empty`          | `ReactNode`                                       | "No data"                          |
+| `onActiveChange` | `(active: ChartActive<TDatum> \| null) => void`   | -                                  |
+| `labels`         | `Partial<ChartLabels>`                            | English                            |
+| `children`       | `ReactNode`                                       | -                                  |
+
+### ChartTooltipState
+
+What `renderTooltip` gets.
+
+| Field     | Type                  | What it is                                                        |
+| --------- | --------------------- | ----------------------------------------------------------------- |
+| `index`   | `number`              | The row's place in `data`                                         |
+| `datum`   | `TDatum`              | The row                                                           |
+| `content` | `ChartTooltipContent` | The chart's own `title` and `rows`, each with `label` and `value` |
 
 ### CandlestickConfig
 
@@ -179,7 +241,8 @@ All other props go to the root `<div>`.
 ## Accessibility
 
 - The plot is a slider named after `label` ("ACME daily prices: inspect values"). Tab to it, then the arrow keys step through the periods, Home and End jump to the first and last, and Escape lets go. Its value text reads the tooltip: the period, its prices, its volume and its signed change.
-- Every value is also in a table hidden from sight, with the change for each period, so a screen reader can read the data without inspecting it.
+- Every value is also in a table hidden from sight, with the change for each period, so a screen reader can read the data without inspecting it. Past 500 periods it holds 500 of them, evenly spaced, and its caption says so.
+- Reference lines and areas are read as text after the plot's name: "Support: 178.00 to 180.00".
 - Up and down are told apart by the sign of the change as well as by colour; `legend` names the two colours for readers who want a key.
 - Text never takes a candle's colour: prices and labels stay in the text colours.
 - `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot, so nothing moves when it lands.

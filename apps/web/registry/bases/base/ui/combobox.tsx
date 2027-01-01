@@ -19,6 +19,7 @@ import {
   useMergedRef,
 } from "@/registry/bases/base/lib/fluid-hover"
 import { useLabels } from "@/registry/bases/base/lib/locale"
+import { useLivePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { Button } from "@/registry/bases/base/ui/button"
 import { useDensity } from "@/registry/bases/base/ui/density"
 import {
@@ -167,9 +168,10 @@ function ComboboxContent({
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
   const density = useDensity()
+  const container = useLivePortalContainer()
 
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal container={container}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

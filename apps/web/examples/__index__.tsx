@@ -353,9 +353,17 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-interactive",
       filePath: "examples/base/bar-chart-interactive.tsx",
     },
+    "bar-chart-ranges": {
+      name: "bar-chart-ranges",
+      filePath: "examples/base/bar-chart-ranges.tsx",
+    },
     "bar-chart-stacked": {
       name: "bar-chart-stacked",
       filePath: "examples/base/bar-chart-stacked.tsx",
+    },
+    "bar-chart-target": {
+      name: "bar-chart-target",
+      filePath: "examples/base/bar-chart-target.tsx",
     },
     "blueprint-demo": {
       name: "blueprint-demo",
@@ -1289,6 +1297,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "data-picker-with-dropdowns",
       filePath: "examples/base/data-picker-with-dropdowns.tsx",
     },
+    "data-table-cells-range": {
+      name: "data-table-cells-range",
+      filePath: "examples/base/data-table-cells-range.tsx",
+    },
+    "data-table-column-groups": {
+      name: "data-table-column-groups",
+      filePath: "examples/base/data-table-column-groups.tsx",
+    },
     "data-table-composed": {
       name: "data-table-composed",
       filePath: "examples/base/data-table-composed.tsx",
@@ -1320,6 +1336,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "data-table-states": {
       name: "data-table-states",
       filePath: "examples/base/data-table-states.tsx",
+    },
+    "data-table-tree": {
+      name: "data-table-tree",
+      filePath: "examples/base/data-table-tree.tsx",
     },
     "data-table-variants": {
       name: "data-table-variants",
@@ -1636,6 +1656,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "event-calendar-loader": {
       name: "event-calendar-loader",
       filePath: "examples/base/event-calendar-loader.tsx",
+    },
+    "fabricator-scope-demo": {
+      name: "fabricator-scope-demo",
+      filePath: "examples/base/fabricator-scope-demo.tsx",
     },
     "field-checkbox": {
       name: "field-checkbox",
@@ -2233,9 +2257,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "line-chart-demo",
       filePath: "examples/base/line-chart-demo.tsx",
     },
+    "line-chart-references": {
+      name: "line-chart-references",
+      filePath: "examples/base/line-chart-references.tsx",
+    },
+    "line-chart-scatter": {
+      name: "line-chart-scatter",
+      filePath: "examples/base/line-chart-scatter.tsx",
+    },
     "line-chart-series": {
       name: "line-chart-series",
       filePath: "examples/base/line-chart-series.tsx",
+    },
+    "line-chart-time": {
+      name: "line-chart-time",
+      filePath: "examples/base/line-chart-time.tsx",
+    },
+    "line-chart-tooltip": {
+      name: "line-chart-tooltip",
+      filePath: "examples/base/line-chart-tooltip.tsx",
     },
     "loader-compare": {
       name: "loader-compare",
@@ -4201,9 +4241,17 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-interactive",
       filePath: "examples/__styles__/base-fabricator/bar-chart-interactive.tsx",
     },
+    "bar-chart-ranges": {
+      name: "bar-chart-ranges",
+      filePath: "examples/__styles__/base-fabricator/bar-chart-ranges.tsx",
+    },
     "bar-chart-stacked": {
       name: "bar-chart-stacked",
       filePath: "examples/__styles__/base-fabricator/bar-chart-stacked.tsx",
+    },
+    "bar-chart-target": {
+      name: "bar-chart-target",
+      filePath: "examples/__styles__/base-fabricator/bar-chart-target.tsx",
     },
     "blueprint-demo": {
       name: "blueprint-demo",
@@ -5180,6 +5228,16 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/data-picker-with-dropdowns.tsx",
     },
+    "data-table-cells-range": {
+      name: "data-table-cells-range",
+      filePath:
+        "examples/__styles__/base-fabricator/data-table-cells-range.tsx",
+    },
+    "data-table-column-groups": {
+      name: "data-table-column-groups",
+      filePath:
+        "examples/__styles__/base-fabricator/data-table-column-groups.tsx",
+    },
     "data-table-composed": {
       name: "data-table-composed",
       filePath: "examples/__styles__/base-fabricator/data-table-composed.tsx",
@@ -5211,6 +5269,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "data-table-states": {
       name: "data-table-states",
       filePath: "examples/__styles__/base-fabricator/data-table-states.tsx",
+    },
+    "data-table-tree": {
+      name: "data-table-tree",
+      filePath: "examples/__styles__/base-fabricator/data-table-tree.tsx",
     },
     "data-table-variants": {
       name: "data-table-variants",
@@ -5540,6 +5602,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "event-calendar-loader": {
       name: "event-calendar-loader",
       filePath: "examples/__styles__/base-fabricator/event-calendar-loader.tsx",
+    },
+    "fabricator-scope-demo": {
+      name: "fabricator-scope-demo",
+      filePath: "examples/__styles__/base-fabricator/fabricator-scope-demo.tsx",
     },
     "field-checkbox": {
       name: "field-checkbox",
@@ -6157,9 +6223,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "line-chart-demo",
       filePath: "examples/__styles__/base-fabricator/line-chart-demo.tsx",
     },
+    "line-chart-references": {
+      name: "line-chart-references",
+      filePath: "examples/__styles__/base-fabricator/line-chart-references.tsx",
+    },
+    "line-chart-scatter": {
+      name: "line-chart-scatter",
+      filePath: "examples/__styles__/base-fabricator/line-chart-scatter.tsx",
+    },
     "line-chart-series": {
       name: "line-chart-series",
       filePath: "examples/__styles__/base-fabricator/line-chart-series.tsx",
+    },
+    "line-chart-time": {
+      name: "line-chart-time",
+      filePath: "examples/__styles__/base-fabricator/line-chart-time.tsx",
+    },
+    "line-chart-tooltip": {
+      name: "line-chart-tooltip",
+      filePath: "examples/__styles__/base-fabricator/line-chart-tooltip.tsx",
     },
     "loader-compare": {
       name: "loader-compare",

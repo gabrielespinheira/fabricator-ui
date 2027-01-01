@@ -41,6 +41,8 @@ export type ChartActive<TDatum = ChartDatum> = {
 export type ChartTableData = {
   columns: string[]
   rows: { header: string; cells: string[] }[]
+  /** How many rows the data has, when the table holds only some of them. */
+  total?: number
 }
 
 export type ChartTooltipRow = {
@@ -59,6 +61,19 @@ export type ChartTooltipContent = {
   title: string
   rows: ChartTooltipRow[]
   note?: string
+}
+
+/** What an app's own tooltip is drawn from. */
+export type ChartTooltipState<TDatum = ChartDatum> = {
+  /** The row's place in the data given. */
+  index: number
+  datum: TDatum
+  content: ChartTooltipContent
+}
+
+/** A readout as one line of text, for the inspector's value. */
+export function getTooltipText({ title, rows }: ChartTooltipContent) {
+  return `${title}: ${rows.map((row) => `${row.label} ${row.value}`).join(", ")}`
 }
 
 /** Written where a value is missing. */
@@ -81,6 +96,9 @@ const ROLE_TOKENS = [
 ]
 
 const TOKEN_PATTERN = /^(chart-series-[1-8]|chart-[1-5])$/
+/** A role's shade for thin shapes, 3:1 on every surface. */
+const MARK_PATTERN =
+  /^(primary|secondary|info|success|warning|destructive)-mark$/
 const VARIABLE_PATTERN = /^var\(--([\w-]+)\)$/
 
 /**
@@ -98,7 +116,11 @@ export function getChartPaint(
   }
   const variable = VARIABLE_PATTERN.exec(color)?.[1]
   if (variable !== undefined) return { token: variable }
-  if (TOKEN_PATTERN.test(color) || ROLE_TOKENS.includes(color)) {
+  if (
+    TOKEN_PATTERN.test(color) ||
+    MARK_PATTERN.test(color) ||
+    ROLE_TOKENS.includes(color)
+  ) {
     return { token: color }
   }
   return { value: color }
@@ -150,8 +172,15 @@ export function readChartNumber(datum: ChartDatum, key: string) {
 
 /** A datum's field as text, for index labels and names. */
 export function readChartText(datum: ChartDatum, key: string) {
-  const value = datum[key]
-  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  return toChartText(datum[key])
+}
+
+/** A value as the text it is matched and labelled by. */
+export function toChartText(value: unknown) {
+  if (value instanceof Date) {
+    // An invalid date has no ISO form, and asking for one throws.
+    return Number.isNaN(value.getTime()) ? "" : value.toISOString().slice(0, 10)
+  }
   if (typeof value === "string") return value
   if (
     typeof value === "number" ||
@@ -237,6 +266,39 @@ export type ValueScale = {
   toPixel: (value: number) => number
 }
 
+/** The value axis's two ends: a number fixes one, `"auto"` works it out. */
+export type ChartDomain = readonly [number | "auto", number | "auto"]
+
+function readDomainEnd(end: number | "auto" | undefined) {
+  return typeof end === "number" && Number.isFinite(end) ? end : undefined
+}
+
+/** The fixed ends, lowest first. Two equal ones fix only the low end. */
+function readChartDomain(domain: ChartDomain | undefined) {
+  const low = readDomainEnd(domain?.[0])
+  const high = readDomainEnd(domain?.[1])
+  if (low === undefined || high === undefined) return { low, high }
+  if (low === high) return { low, high: undefined }
+  return { low: Math.min(low, high), high: Math.max(low, high) }
+}
+
+/** The smallest and the largest of several lists, from `low` and `high`. */
+export function getChartExtent(
+  lists: readonly (readonly (number | null)[])[],
+  low = Infinity,
+  high = -Infinity
+): [number, number] {
+  // A loop: spreading a long list into Math.max overflows the stack.
+  for (const list of lists) {
+    for (const value of list) {
+      if (value === null) continue
+      if (value < low) low = value
+      if (value > high) high = value
+    }
+  }
+  return [low, high]
+}
+
 /** One tick for roughly every 56px of axis, never fewer than two. */
 export function getTickCount(length: number, spacing = 56) {
   return Math.max(2, Math.floor(length / spacing))
@@ -244,7 +306,8 @@ export function getTickCount(length: number, spacing = 56) {
 
 /**
  * A linear scale with a domain rounded to clean ticks. Bars and areas grow
- * from zero, so it is included unless the values are prices or ranks.
+ * from zero, so it is included unless the values are prices or ranks. An end
+ * `domain` fixes is exactly that value, and only the other is rounded.
  */
 export function getValueScale({
   min,
@@ -252,16 +315,24 @@ export function getValueScale({
   range,
   tickCount,
   includeZero = true,
+  domain,
 }: {
   min: number
   max: number
   range: [number, number]
   tickCount: number
   includeZero?: boolean
+  domain?: ChartDomain
 }): ValueScale {
-  let low = includeZero ? Math.min(0, min) : min
-  let high = includeZero ? Math.max(0, max) : max
-  if (low === high) {
+  const fixed = readChartDomain(domain)
+  let low = fixed.low ?? (includeZero ? Math.min(0, min) : min)
+  let high = fixed.high ?? (includeZero ? Math.max(0, max) : max)
+  if (fixed.low !== undefined && high <= low) {
+    // Every value is under the fixed end, so the other makes room above it.
+    high = low + (Math.abs(low) * 0.05 || 1)
+  } else if (fixed.high !== undefined && low >= high) {
+    low = high - (Math.abs(high) * 0.05 || 1)
+  } else if (low === high) {
     if (includeZero || low === 0) high = low + 1
     else {
       low -= Math.abs(low) * 0.05
@@ -270,7 +341,10 @@ export function getValueScale({
   }
   const scale = scaleLinear().domain([low, high]).range(range).nice(tickCount)
   // A linear scale's domain has the two ends it was given, niced.
-  const [start = low, end = high] = scale.domain()
+  const [niceLow = low, niceHigh = high] = scale.domain()
+  const start = fixed.low ?? niceLow
+  const end = fixed.high ?? niceHigh
+  scale.domain([start, end])
   return {
     domain: [start, end],
     ticks: scale.ticks(tickCount),
@@ -340,6 +414,22 @@ export function getIndexLabelIndices(
     if ((count - 1 - index) % step === 0) indices.push(index)
   }
   return indices
+}
+
+/** The most rows a chart's hidden table holds: more than a year of days. */
+export const CHART_TABLE_ROWS = 500
+
+/**
+ * The rows a hidden table holds: every one, or an even spread from the first
+ * to the last when there are more than it has room for.
+ */
+export function getChartTableIndices(count: number, limit = CHART_TABLE_ROWS) {
+  const length = Math.min(count, limit)
+  return Array.from({ length }, (_, position) =>
+    count <= limit
+      ? position
+      : Math.round((position * (count - 1)) / (limit - 1))
+  )
 }
 
 /**

@@ -138,7 +138,7 @@ type SheetSurfaceProps = Omit<
   overlayMode?: DrawerOverlay
   /** Fills the edge behind a panel pulled past open. Off for a floating one. */
   bleed?: boolean
-  /** A named PortalHost, instead of FabricatorRoot's. */
+  /** A named PortalHost, instead of the nearest FabricatorScope's or FabricatorRoot's. */
   hostName?: string
   /** On the outermost portalled view. */
   rootProps?: SlotProps
@@ -509,7 +509,7 @@ function SheetSurface({
   const handleExited = React.useCallback(() => setIsMounted(false), [])
   if (!isMounted) return null
   return (
-    <Portal name={name} hostName={hostName}>
+    <Portal name={name} hostName={hostName ?? scope.hostName}>
       <PortalScope key={name} {...scope}>
         <SheetPanel
           open={open}

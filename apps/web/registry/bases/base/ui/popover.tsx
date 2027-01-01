@@ -4,6 +4,7 @@ import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "cn"
 
+import { usePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { useDensity } from "@/registry/bases/base/ui/density"
 
 // Fabricator override of the upstream popover: the content takes the density of
@@ -32,9 +33,10 @@ function PopoverContent({
     "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
   >) {
   const density = useDensity()
+  const container = usePortalContainer()
 
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
         anchor={anchor}
         align={align}

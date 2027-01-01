@@ -88,10 +88,10 @@ export const foundationItems: Registry["items"] = [
     type: "registry:ui",
     title: "Fabricator Root",
     description:
-      "Wraps the app once: the theme, gestures, the keyboard, safe-area classes, the sizes for this device and the place overlays render.",
+      "Wraps the app once: the theme, gestures, the keyboard, safe-area classes, the sizes for this device and the place overlays render. FabricatorScope gives one part of a screen a theme of its own.",
     dependencies: [
-      "@fabricator-ui/icons-react-native",
       "@rn-primitives/portal",
+      "cn",
       "react-native-gesture-handler",
       "react-native-keyboard-controller",
       "react-native-safe-area-context",
@@ -187,7 +187,7 @@ export const foundationItems: Registry["items"] = [
     title: "Density",
     description:
       "DensityProvider sets compact, default or spacious for everything inside it, including the overlays it opens.",
-    dependencies: ["uniwind@^1.14.1"],
+    dependencies: ["@fabricator-ui/icons-react-native", "uniwind@^1.14.1"],
     registryDependencies: ["@fabricator/locale"],
     files: [
       { path: "ui/density.tsx", type: "registry:ui" },
@@ -198,6 +198,7 @@ export const foundationItems: Registry["items"] = [
       tokenFile("density"),
       tokenFile("type-scale"),
       tokenFile("density-variables"),
+      tokenFile("icon-style"),
       tokenFile("radius"),
     ],
     meta: {

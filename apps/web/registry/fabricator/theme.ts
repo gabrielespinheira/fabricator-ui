@@ -7,6 +7,7 @@ import {
   COLOR_ROLES,
   type ColorRole,
   roleSeeds,
+  roleVariables,
 } from "@/registry/fabricator/color-roles"
 import {
   DEFAULT_DENSITY,
@@ -31,7 +32,10 @@ import {
   DEFAULT_SPINNER,
   type SpinnerName,
 } from "@/registry/fabricator/spinner"
-import { surfaceVariables } from "@/registry/fabricator/surface-tint"
+import {
+  SURFACE_LIGHTNESS,
+  surfaceVariables,
+} from "@/registry/fabricator/surface-tint"
 import { DEFAULT_TYPEFACE, type Typeface } from "@/registry/fabricator/typeface"
 
 /** A resolved theme: every field set, colours as hue and chroma. */
@@ -75,6 +79,8 @@ export const THEME_ATTRIBUTES = [
   "data-font-heading",
 ] as const
 export type ThemeAttribute = (typeof THEME_ATTRIBUTES)[number]
+
+type ThemeSeed = (typeof THEME_SEEDS)[number]
 
 /** The colour seeds a theme can set, as custom properties. */
 export const THEME_SEEDS = [
@@ -182,7 +188,7 @@ export function getThemeAttributes(
  */
 export function getThemeStyle(
   theme: Theme
-): Partial<Record<(typeof THEME_SEEDS)[number], string>> {
+): Partial<Record<ThemeSeed, string>> {
   const style: Record<string, string> = {}
   const seeds = {
     ...surfaceVariables(theme.surface),
@@ -190,4 +196,70 @@ export function getThemeStyle(
   }
   for (const [name, value] of Object.entries(seeds)) style[`--${name}`] = value
   return style
+}
+
+/** A theme for part of a page, and what that part wears to draw it. */
+export type ScopedTheme = {
+  theme: Theme
+  attributes: Partial<Record<ThemeAttribute, string>>
+  style: Partial<Record<ThemeSeed, string>>
+  /** Whether it sets a colour, so the tokens linked to the seeds are declared again. */
+  isRecolored: boolean
+}
+
+/** Whether a theme is a whole one, from `defineTheme`, and not a patch. */
+function isWholeTheme(theme: Theme | ThemeInput): theme is Theme {
+  return "colors" in theme
+}
+
+/**
+ * `patch` over `theme` for one part of a page. Only what the patch names is
+ * written, and it is written even at its default, because the page around may
+ * have changed it. A whole theme names every field.
+ */
+export function scopeTheme(
+  theme: Theme,
+  patch: Theme | ThemeInput
+): ScopedTheme {
+  const isWhole = isWholeTheme(patch)
+  const scoped = isWhole ? patch : mergeTheme(theme, patch)
+  const names = (field: keyof ThemeInput) =>
+    isWhole || (patch[field] !== undefined && patch[field] !== "")
+
+  const attributes: ScopedTheme["attributes"] = {}
+  if (names("radius") || names("shape"))
+    attributes["data-radius"] = scoped.radius
+  if (names("density")) attributes["data-density"] = scoped.density
+  if (names("motion")) attributes["data-motion"] = scoped.motion
+  if (names("loader")) attributes["data-loader"] = scoped.loader
+  if (names("spinner")) attributes["data-spinner"] = scoped.spinner
+  if (names("iconStyle")) attributes["data-icon-style"] = scoped.iconStyle
+  if (names("font")) attributes["data-font"] = scoped.font
+  // A font sets its headings too, so a heading face of its own follows it.
+  if (scoped.fontHeading && (names("font") || names("fontHeading")))
+    attributes["data-font-heading"] = scoped.fontHeading
+
+  const { surface } = scoped
+  const seeds: Record<string, string> = names("surface")
+    ? {
+        "surface-hue": String(surface.hue),
+        "surface-chroma": String(surface.chroma),
+        "surface-light": String(surface.light ?? SURFACE_LIGHTNESS.light),
+        "surface-dark": String(surface.dark ?? SURFACE_LIGHTNESS.dark),
+      }
+    : {}
+  const roles = roleVariables(scoped.colors)
+  for (const role of COLOR_ROLES) {
+    if (!names(role)) continue
+    for (const part of ["hue", "chroma", "lightness"])
+      seeds[`${role}-${part}`] = roles[`${role}-${part}`]!
+  }
+  return {
+    theme: scoped,
+    attributes,
+    style: Object.fromEntries(
+      Object.entries(seeds).map(([name, value]) => [`--${name}`, value])
+    ),
+    isRecolored: Object.keys(seeds).length > 0,
+  }
 }

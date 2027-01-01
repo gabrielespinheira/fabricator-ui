@@ -30,6 +30,18 @@ describe("getComponentReferences", () => {
   })
 })
 
+describe("references several components share", () => {
+  it("nest under the component that stands for them", () => {
+    const references = getComponentReferences([
+      { url: "/docs/advanced/charts/layers", title: "Chart layers" },
+    ])
+    expect(references.get("line-chart")?.map((page) => page.url)).toEqual([
+      "/docs/advanced/charts/layers",
+    ])
+    expect(references.has("charts")).toBe(false)
+  })
+})
+
 describe("docs explorer", () => {
   it("nests Advanced references under their component", () => {
     const overview = "/docs/components/file-tree"

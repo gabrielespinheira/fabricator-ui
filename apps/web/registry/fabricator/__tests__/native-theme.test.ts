@@ -13,11 +13,14 @@ import {
   APP_SHELL_FRAME_MUTED_BLACK,
   getLookFromUrl,
   getNativeCssVariables,
+  getNativeRuntimeVariables,
+  getNativeScopeVariables,
   getNativeTheme,
   RADIUS_SCALE,
   resolveNativeColor,
 } from "@/registry/fabricator/native-theme"
 import { APP_SHELL_CONTENT_WIDTHS } from "@/registry/fabricator/shared/lib/app-shell-model"
+import { defineTheme } from "@/registry/fabricator/theme"
 
 // The website's computed values, measured in a browser on /app-shell.
 describe("native palette literals", () => {
@@ -203,6 +206,35 @@ describe("getNativeTheme with a look", () => {
     expect(
       getNativeTheme("light", look({ motion: "off" })).motion
     ).toMatchObject({ sheetEnterMs: 0, sheetExitMs: 0, moveMs: 0 })
+  })
+})
+
+describe("getNativeScopeVariables", () => {
+  const app = defineTheme({ primary: "violet" })
+
+  it("sets only what the part draws differently, and no size", () => {
+    expect(getNativeScopeVariables("light", app, app)).toEqual({})
+    const brand = defineTheme({
+      primary: "#e11d48",
+      radius: "xlarge",
+      density: "spacious",
+    })
+    const names = Object.keys(getNativeScopeVariables("light", brand, app))
+    expect(names).toContain("--primary")
+    expect(names).not.toContain("--foreground")
+    expect(
+      names.filter((name) => /^--(density|radius|type)-/.test(name))
+    ).toEqual([])
+  })
+
+  it("sets back what the part around it changed", () => {
+    const brand = defineTheme({ primary: "#e11d48" })
+    const around = getNativeScopeVariables("light", brand, app)
+    const inner = getNativeScopeVariables("dark", app, app, around)
+    expect(Object.keys(inner).sort()).toEqual(Object.keys(around).sort())
+    expect(inner["--primary"]).toBe(
+      getNativeRuntimeVariables("dark", app)["--primary"]
+    )
   })
 })
 

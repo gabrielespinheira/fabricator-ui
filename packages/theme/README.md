@@ -62,6 +62,7 @@ Buttons use exactly the colour you give, in light and dark. The theme picks a wh
 | `themeToInput(theme)`        | The object that defines the theme, to save as code or JSON                                              |
 | `getThemeAttributes(theme)`  | The `data-*` attributes for `<html>`, to render on the server                                           |
 | `getThemeStyle(theme)`       | The colour seeds that differ from the default, as CSS custom properties                                 |
+| `scopeTheme(theme, patch)`   | What one part of a page writes to have its own theme: `{ theme, attributes, style, isRecolored }`       |
 | `DEFAULT_THEME`              | The theme you get with no keys                                                                          |
 
 Two more entries serve renderers and tools: `@fabricator-ui/theme/native` holds the React Native tokens, and `@fabricator-ui/theme/fonts` each typeface's font stack and Fontsource stylesheet.

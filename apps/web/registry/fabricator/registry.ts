@@ -187,10 +187,11 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Fabricator Root",
     description:
-      "Wraps the app once: the theme on the page (shape, density, motion, loader, typeface and colours), light and dark, and the providers the components share.",
+      "Wraps the app once: the theme on the page (shape, density, motion, loader, typeface and colours), light and dark, and the providers the components share. FabricatorScope gives one part of it, or another window, a theme of its own.",
     dependencies: ["@fabricator-ui/theme"],
     registryDependencies: [
       "@fabricator/tooltip",
+      "@fabricator/density",
       "@fabricator/network",
       "locale",
     ],
@@ -209,7 +210,10 @@ export const fabricatorItems = [
     description:
       "DensityProvider sets compact, default or spacious for everything inside it, including the popups and dialogs it opens.",
     registryDependencies: ["foundations"],
-    files: [{ path: "ui/density.tsx", type: "registry:ui" }],
+    files: [
+      { path: "ui/density.tsx", type: "registry:ui" },
+      { path: "lib/portal-scope.ts", type: "registry:lib" },
+    ],
     meta: {
       fabricator: true,
       links: {
@@ -487,6 +491,7 @@ export const fabricatorItems = [
     description:
       "An MCP server's own UI in an AI chat, by the MCP Apps spec: the tool's ui:// page in a sandboxed frame under the CSP its resource declares, themed with the project's tokens in light and dark, sized as the page grows, full screen in place without reloading, with tool calls checked against their visibility, links confirmed by the person and messages drafted into the composer. mcpAppComponent renders every call whose tool has a page inside Thread; getMcpAppSandboxPage is the proxy page to serve from a second origin.",
     registryDependencies: [
+      "density",
       "agent-status",
       "artifact",
       "button",
@@ -1469,10 +1474,12 @@ export const fabricatorItems = [
       { path: "hooks/use-data-table.ts", type: "registry:hook" },
       { path: "hooks/use-data-table-commands.ts", type: "registry:hook" },
       { path: "hooks/use-data-table-loader.ts", type: "registry:hook" },
+      { path: "lib/data-table-column-model.ts", type: "registry:lib" },
       { path: "lib/data-table-features.ts", type: "registry:lib" },
       { path: "lib/data-table-group-model.ts", type: "registry:lib" },
       { path: "lib/data-table-labels.ts", type: "registry:lib" },
       { path: "lib/data-table-model.ts", type: "registry:lib" },
+      { path: "lib/data-table-tree-model.ts", type: "registry:lib" },
     ],
     categories: ["data"],
     meta: {
@@ -1780,6 +1787,7 @@ export const fabricatorItems = [
     description:
       "The header's parts, event details, form, menu and dialogs the Event Calendar and the Resource Timeline share.",
     registryDependencies: [
+      "density",
       "command-set",
       "event-calendar-model",
       "frame-scheduler",
@@ -2091,7 +2099,13 @@ export const fabricatorItems = [
     title: "Canvas Export",
     description:
       "Files for the Canvas: export to its own JSON, JSON Canvas, Mermaid, SVG and PNG, import the first three, and paste diagrams, pictures, links and text. What comes in is checked, and whatever a format can't hold is listed.",
-    registryDependencies: ["canvas", "canvas-layout", "button", "progress"],
+    registryDependencies: [
+      "density",
+      "canvas",
+      "canvas-layout",
+      "button",
+      "progress",
+    ],
     files: [
       { path: "ui/canvas-export.tsx", type: "registry:ui" },
       { path: "lib/canvas-export-model.ts", type: "registry:lib" },
@@ -2265,16 +2279,21 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Chart Kit",
     description:
-      "What every chart is drawn with: series colours from the chart palette, number formatting, value scales, the tooltip, the legend, axes, the keyboard inspector and the hidden data table. The same model lays charts out on React Native.",
+      "What every chart is drawn with: series colours from the chart palette, number formatting, value and time scales, the tooltip, the legend, axes, the keyboard inspector and the hidden data table. Also what an app adds to one: reference lines and areas, layers of its own marks, and a plot with no marks to build a scatter from. The same model lays charts out on React Native.",
     // d3-scale (ISC, no DOM) rounds value domains to clean ticks; tree-shaken
     // to the linear scale. Pinned: the model relies on its tick rules.
     dependencies: ["d3-scale@^4.0.3"],
     devDependencies: ["@types/d3-scale@^4.0.9"],
-    registryDependencies: ["motion-policy", "skeleton"],
+    registryDependencies: ["locale", "motion-policy", "skeleton"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
+      { path: "ui/chart-layers.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
       { path: "lib/chart-cartesian-model.ts", type: "registry:lib" },
+      { path: "lib/chart-labels.ts", type: "registry:lib" },
+      { path: "lib/chart-plot-model.ts", type: "registry:lib" },
+      { path: "lib/chart-reference-model.ts", type: "registry:lib" },
+      { path: "lib/chart-time-model.ts", type: "registry:lib" },
     ],
     categories: ["charts"],
     meta: { fabricator: true },
@@ -2334,7 +2353,7 @@ export const fabricatorItems = [
     title: "Bar Chart",
     description:
       "Magnitude by category: bars side by side or stacked, as columns or rows, at most 24px thick with rounded data ends, a highlight that glides between categories, a tooltip, a legend that hides and spotlights series, bars that grow in and morph with the data.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: ["chart-kit", "locale"],
     files: [
       { path: "ui/bar-chart.tsx", type: "registry:ui" },
       { path: "ui/chart-bar-plot.tsx", type: "registry:ui" },
@@ -2405,7 +2424,7 @@ export const fabricatorItems = [
     title: "Composition Chart",
     description:
       "How the mix of a whole changes over time: a 100% column per period, each part its share, with a legend that reads every part's share of the inspected column, a highlight that glides between columns, a tooltip, columns that grow in and morph with the data.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: ["chart-kit", "locale"],
     files: [
       { path: "ui/composition-chart.tsx", type: "registry:ui" },
       { path: "ui/chart-bar-plot.tsx", type: "registry:ui" },
@@ -2428,7 +2447,7 @@ export const fabricatorItems = [
     title: "Candlestick Chart",
     description:
       "Open, high, low and close per period, rising in the success colour and falling in destructive, with an optional volume band, a dashed line at the latest close with its price, a crosshair and tooltip with the signed change, bodies that grow in and candles that slide when a period is added.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: ["chart-kit", "locale"],
     files: [
       { path: "ui/candlestick-chart.tsx", type: "registry:ui" },
       { path: "lib/chart-candlestick-model.ts", type: "registry:lib" },
@@ -3370,6 +3389,7 @@ export const fabricatorItems = [
     description:
       "Switches the organization or workspace: a menu for a few, a searchable dialog for many, and an overlay while the next one loads.",
     registryDependencies: [
+      "density",
       "app-shell",
       "sidebar",
       "command",

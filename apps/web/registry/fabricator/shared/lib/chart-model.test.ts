@@ -10,6 +10,7 @@ import {
   getAxisFormatter,
   getChartPaint,
   getChartSeries,
+  getChartTableIndices,
   getCubicBezier,
   getIndexLabelIndices,
   getNearestIndex,
@@ -25,6 +26,7 @@ import {
   parseCssDuration,
   parseCubicBezier,
   readChartNumber,
+  toChartText,
 } from "./chart-model"
 
 describe("getChartPaint", () => {
@@ -44,6 +46,7 @@ describe("getChartPaint", () => {
     expect(getChartPaint("chart-2", 0)).toEqual({ token: "chart-2" })
     expect(getChartPaint("primary", 0)).toEqual({ token: "primary" })
     expect(getChartPaint("success", 0)).toEqual({ token: "success" })
+    expect(getChartPaint("warning-mark", 0)).toEqual({ token: "warning-mark" })
   })
 
   it("reads var() as the variable's token", () => {
@@ -199,6 +202,52 @@ describe("getValueScale", () => {
     expect(
       getValueScale({ min: 0, max: 0, range: [100, 0], tickCount: 4 }).domain
     ).toEqual([0, 1])
+  })
+
+  const fixed = (domain: readonly [number | "auto", number | "auto"]) =>
+    getValueScale({
+      min: 12,
+      max: 76,
+      range: [200, 0],
+      tickCount: 4,
+      domain,
+    }).domain
+
+  it("takes either end as given and works out the other", () => {
+    expect(fixed([0, 99.9])).toEqual([0, 99.9])
+    expect(fixed([7, "auto"])).toEqual([7, 80])
+    expect(fixed(["auto", 50])).toEqual([0, 50])
+    expect(fixed(["auto", "auto"])).toEqual([0, 80])
+  })
+
+  it("still draws when the ends are swapped, equal or not numbers", () => {
+    expect(fixed([100, 20])).toEqual([20, 100])
+    const [low, high] = fixed([50, 50])
+    expect(low).toBe(50)
+    expect(high).toBeGreaterThan(50)
+    expect(fixed([Number.NaN, 90])).toEqual([0, 90])
+  })
+})
+
+describe("getChartTableIndices", () => {
+  it("lists every row of short data", () => {
+    expect(getChartTableIndices(4)).toEqual([0, 1, 2, 3])
+    expect(getChartTableIndices(0)).toEqual([])
+  })
+
+  it("spreads over long data and keeps both ends", () => {
+    const indices = getChartTableIndices(20_000, 5)
+    expect(indices).toHaveLength(5)
+    expect(indices[0]).toBe(0)
+    expect(indices.at(-1)).toBe(19_999)
+    const gaps = indices.slice(1).map((at, step) => at - (indices[step] ?? 0))
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe("toChartText", () => {
+  it("writes an unreadable date as nothing rather than throwing", () => {
+    expect(toChartText(new Date(Number.NaN))).toBe("")
   })
 })
 

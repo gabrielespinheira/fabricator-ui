@@ -90,6 +90,7 @@ function useControlSize(size?: string | null) {
 }
 
 export {
+  DensityContext,
   DensityProvider,
   DensityScope,
   useControlSize,

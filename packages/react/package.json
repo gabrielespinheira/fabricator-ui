@@ -227,6 +227,10 @@
       "types": "./dist/ui/chart-kit.d.ts",
       "default": "./dist/ui/chart-kit.js"
     },
+    "./chart-layers": {
+      "types": "./dist/ui/chart-layers.d.ts",
+      "default": "./dist/ui/chart-layers.js"
+    },
     "./chart-line-plot": {
       "types": "./dist/ui/chart-line-plot.d.ts",
       "default": "./dist/ui/chart-line-plot.js"
@@ -1255,6 +1259,10 @@
       "types": "./dist/lib/chart-heat-calendar-model.d.ts",
       "default": "./dist/lib/chart-heat-calendar-model.js"
     },
+    "./lib/chart-labels": {
+      "types": "./dist/lib/chart-labels.d.ts",
+      "default": "./dist/lib/chart-labels.js"
+    },
     "./lib/chart-line-model": {
       "types": "./dist/lib/chart-line-model.d.ts",
       "default": "./dist/lib/chart-line-model.js"
@@ -1271,6 +1279,10 @@
       "types": "./dist/lib/chart-pie-model.d.ts",
       "default": "./dist/lib/chart-pie-model.js"
     },
+    "./lib/chart-plot-model": {
+      "types": "./dist/lib/chart-plot-model.d.ts",
+      "default": "./dist/lib/chart-plot-model.js"
+    },
     "./lib/chart-radar-model": {
       "types": "./dist/lib/chart-radar-model.d.ts",
       "default": "./dist/lib/chart-radar-model.js"
@@ -1278,6 +1290,10 @@
     "./lib/chart-radial-model": {
       "types": "./dist/lib/chart-radial-model.d.ts",
       "default": "./dist/lib/chart-radial-model.js"
+    },
+    "./lib/chart-reference-model": {
+      "types": "./dist/lib/chart-reference-model.d.ts",
+      "default": "./dist/lib/chart-reference-model.js"
     },
     "./lib/chart-sankey-model": {
       "types": "./dist/lib/chart-sankey-model.d.ts",
@@ -1290,6 +1306,10 @@
     "./lib/chart-status-bar-model": {
       "types": "./dist/lib/chart-status-bar-model.d.ts",
       "default": "./dist/lib/chart-status-bar-model.js"
+    },
+    "./lib/chart-time-model": {
+      "types": "./dist/lib/chart-time-model.d.ts",
+      "default": "./dist/lib/chart-time-model.js"
     },
     "./lib/chart-treemap-model": {
       "types": "./dist/lib/chart-treemap-model.d.ts",
@@ -1463,6 +1483,10 @@
       "types": "./dist/lib/controls-model.d.ts",
       "default": "./dist/lib/controls-model.js"
     },
+    "./lib/data-table-column-model": {
+      "types": "./dist/lib/data-table-column-model.d.ts",
+      "default": "./dist/lib/data-table-column-model.js"
+    },
     "./lib/data-table-features": {
       "types": "./dist/lib/data-table-features.d.ts",
       "default": "./dist/lib/data-table-features.js"
@@ -1478,6 +1502,10 @@
     "./lib/data-table-model": {
       "types": "./dist/lib/data-table-model.d.ts",
       "default": "./dist/lib/data-table-model.js"
+    },
+    "./lib/data-table-tree-model": {
+      "types": "./dist/lib/data-table-tree-model.d.ts",
+      "default": "./dist/lib/data-table-tree-model.js"
     },
     "./lib/date-locale": {
       "types": "./dist/lib/date-locale.d.ts",
@@ -1794,6 +1822,10 @@
     "./lib/pointer-focus-model": {
       "types": "./dist/lib/pointer-focus-model.d.ts",
       "default": "./dist/lib/pointer-focus-model.js"
+    },
+    "./lib/portal-scope": {
+      "types": "./dist/lib/portal-scope.d.ts",
+      "default": "./dist/lib/portal-scope.js"
     },
     "./lib/preview-rail-model": {
       "types": "./dist/lib/preview-rail-model.d.ts",

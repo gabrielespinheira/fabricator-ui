@@ -1,9 +1,21 @@
 ---
 title: Unreleased
-description: In a chat, an approval shows the change it makes and every argument it sends. Calls your app draws can share a line, and opening an earlier day no longer moves the page to the end.
+description: Draw your own marks on a chart, open a table's rows to the ones under them, and give one part of your app its own theme. In a chat, an approval shows the change it makes.
+new:
+  - /docs/advanced/charts/layers
+  - /docs/advanced/data-table/tree
+  - /docs/advanced/data-table/column-groups
+  - /docs/advanced/data-table/features
 updated:
+  - area-chart
+  - bar-chart
+  - candlestick-chart
   - chain-of-thought
   - chat-input
+  - composition-chart
+  - data-table
+  - /docs/foundations/theme
+  - line-chart
   - markdown
   - message
   - message-response
@@ -12,6 +24,33 @@ updated:
 ---
 
 ## Updated components
+
+### Charts
+
+Line, Area, Bar, Composition and Candlestick Chart can now be drawn on. [Chart layers](/docs/advanced/charts/layers) is the guide, and all of it works on React Native too.
+
+- **Layers:** put `ChartReferenceLine` in a chart for a target or a deploy, and `ChartReferenceArea` for a healthy range or an incident. Screen readers read both. `ChartLayer` draws marks of your own, and `useChartPlot` gives a component inside the chart the plot's size and positions.
+- **`ChartPlot`:** the axes, tooltip, keyboard and table of a chart, with no marks. Draw a scatter, bubbles or error bars in it.
+- **Dates:** `scale="time"` on Line and Area Chart places each row at its date. 1 January, 2 January and 31 December were the same distance apart.
+- **Axis limits:** `domain={[0, 100]}` sets the ends of the value axis, and `"auto"` leaves an end to the data.
+- **Your own tooltip:** `renderTooltip` draws what's inside it, from the whole row.
+- **Long data:** a line or area with 20,000 rows updates about 20 times faster. It draws the lowest and highest row of every pixel column, and the pointer still reaches them all. The table for screen readers holds 500 rows at most and says so.
+- **Language:** `labels` and [`CHART_LABELS`](/docs/foundations/language) put the charts' own words in your language.
+
+### Data Table
+
+Everything here works on React Native too.
+
+- **Rows under rows:** `getSubRows` opens a record to the ones under it, at any depth, with sorting, search, picking and editing inside. Rows can load when they open. [Tree](/docs/advanced/data-table/tree) is the guide.
+- **Columns under a header:** `column.group` puts columns under a shared name, which stays in view as they scroll. See [Column groups](/docs/advanced/data-table/column-groups).
+- **Wide tables:** from 20 columns that scroll, only the ones in view are in the page. A table of 200 columns opens about 7 times faster and scrolls down about 5 times faster.
+- **More of TanStack Table:** `features` turns on a feature Data Table has no interface for, and `getCellProps` puts a class, a style or a handler on any cell. The [example](/docs/advanced/data-table/features) selects ranges of cells.
+
+### Theme
+
+`FabricatorScope` gives one part of your app a theme of its own, such as a customer's brand, a live preview or a dark panel. Menus, dialogs and tooltips opened from it follow. See [One part of the page](/docs/foundations/theme#one-part-of-the-page).
+
+Popups now open inside an element that fills the screen, where they used to stay hidden behind it. Render a scope into a second window and its popups open there. On React Native, `container="self"` keeps them inside a native modal screen.
 
 ### Thread
 
@@ -32,6 +71,10 @@ A tool in `tools` takes `isMergeable`. Its calls then share a line with their ne
 On React Native, hold a paragraph, heading, list item or table cell to copy it. Only code could be copied before.
 
 ## Fixes
+
+### Charts
+
+A chart with many rows no longer makes the page longer than what's on it. Its table for screen readers is hidden from sight, but the page kept the table's full height.
 
 ### Chat Input
 

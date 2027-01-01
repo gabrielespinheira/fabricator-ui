@@ -1,0 +1,47 @@
+---
+title: "Data Table features"
+description: "Turn on TanStack Table's other features, such as ranges of cells, and put props of yours on any cell."
+---
+
+<ComponentPreview
+  name="data-table-cells-range"
+  align="start"
+  previewClassName="items-start h-auto px-4 md:px-8"
+/>
+
+This table has 104 weeks of orders. Press a cell and then another with Shift, and the toolbar adds up what's between them. The ranges are TanStack Table's `cellSelectionFeature`, which Data Table has no interface for, so the example draws them itself.
+
+## Features
+
+`features` takes any [TanStack Table feature](https://tanstack.com/table/latest/docs/overview), or one you wrote. Its options go beside the table's, and its state and methods come back typed on the table:
+
+```tsx
+import { cellSelectionFeature } from "@tanstack/react-table"
+
+const features = { cellSelectionFeature }
+
+const table = useDataTable({ data, columns, features })
+
+table.state.cellSelection
+table.getSelectedCellRangesData()
+```
+
+Define the object outside the component: the table reads it once. The table draws from its own features, so those always win over one of the same name.
+
+## Props on a cell
+
+`getCellProps` returns props for a cell of a row: a class, a style, a handler, a title. They go on the `td`, beside the table's own.
+
+```tsx
+<DataTable
+  table={table}
+  getCellProps={(cell) => ({
+    className: picked.has(cell.id) ? "bg-primary/10" : undefined,
+    onPointerDown: () => table.setFocusedCell(cell.row.id, cell.column.id),
+  })}
+>
+```
+
+Rows in view draw again when the function changes, so keep it between renders (`React.useCallback`, or the React Compiler) and let it change with what it reads.
+
+The table is a `<table>` and not a grid, so a cell can't take `aria-selected`. Say what is picked in text, as the toolbar does here.

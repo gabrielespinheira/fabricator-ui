@@ -1151,7 +1151,13 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "toast-stack", "fluid-hover", "locale"],
+      registryDependencies: [
+        "button",
+        "density",
+        "toast-stack",
+        "fluid-hover",
+        "locale",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/toast.tsx",

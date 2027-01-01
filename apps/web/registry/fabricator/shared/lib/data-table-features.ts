@@ -9,6 +9,7 @@ import {
   type ColumnDef,
   columnFacetingFeature,
   columnFilteringFeature,
+  type ColumnHelper,
   columnOrderingFeature,
   columnPinningFeature,
   type ColumnPinningState,
@@ -26,6 +27,7 @@ import {
   metaHelper,
   type Row,
   type RowData,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -66,6 +68,12 @@ import {
   matchesFilter,
   toSearchText,
 } from "./data-table-model"
+import {
+  createTreeLayout,
+  flattenRows,
+  getRowsUnder,
+  isRowOpen,
+} from "./data-table-tree-model"
 
 /** What a column tells the Data Table about itself, under `meta`. */
 export type DataTableColumnMeta = {
@@ -139,7 +147,10 @@ export type DataTableCellChange<TData> = {
   rowId: string
   columnId: string
   value: unknown
-  /** With `load`: puts the edited row in place, so the change shows at once. */
+  /**
+   * With `load`: puts the edited row in place, so the change shows at once.
+   * Not for a row under another: only the app knows where it goes.
+   */
   replaceRow?: (row: TData) => void
 }
 
@@ -154,6 +165,16 @@ export type DataTableGrouping = {
     by: string
   ) => DataTableGroup | string | null | undefined
   compareGroups?: DataTableGroupOrder
+}
+
+/** Which rows of a tree the calculations in the footer read. */
+export type DataTableTreeScope = "top" | "leaves" | "all"
+
+/** Rows with rows under them: which column draws them, and what counts. */
+export type DataTableTree = {
+  /** The column with the chevrons; undefined leaves the choice to the table. */
+  columnId?: string | false
+  calculateOver: DataTableTreeScope
 }
 
 export type DataTableLoaderStatus = "loading" | "refreshing" | "error" | "idle"
@@ -216,6 +237,8 @@ export type DataTableMeta = {
   loader?: DataTableLoaderState
   /** Only for a table that groups. */
   grouping?: DataTableGrouping
+  /** Only for a table whose rows can have rows under them. */
+  tree?: DataTableTree
   editCell?: (rowId: string, columnId: string, value: unknown) => void
   /** Runs a command from a cell or a header, always the latest one. */
   runCommand: (id: string, cell: DataTableCellCommand) => boolean
@@ -230,6 +253,7 @@ export const dataTableFeatures = tableFeatures({
   columnSizingFeature,
   columnVisibilityFeature,
   globalFilteringFeature,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -244,15 +268,39 @@ export const dataTableFeatures = tableFeatures({
 
 export type DataTableFeatures = typeof dataTableFeatures
 
-/** TanStack's column helper, typed for the Data Table's features. */
-export function createDataTableColumnHelper<TData extends RowData>() {
-  return createColumnHelper<DataTableFeatures, TData>()
-}
-
 export type DataTableColumns<TData extends RowData> = TableOptions<
   DataTableFeatures,
   TData
 >["columns"]
+
+/**
+ * TanStack's column helper, typed for the Data Table's features. With features
+ * of your own on the table, name them, and a cell's row and table have them
+ * too: `createDataTableColumnHelper<Deal, typeof features>()`.
+ */
+export function createDataTableColumnHelper<
+  TData extends RowData,
+  // Without features of its own, a table has only ours.
+  // oxlint-disable-next-line typescript/no-empty-object-type
+  TExtra extends TableFeatures = {},
+>() {
+  const helper = createColumnHelper<DataTableFeatures & TExtra, TData>()
+  // A table takes columns by our features; what a cell of these reads beside
+  // them is there once the table has the features it names.
+  return helper as unknown as DataTableColumnHelper<TData, TExtra>
+}
+
+type DataTableColumnHelper<
+  TData extends RowData,
+  TExtra extends TableFeatures,
+> = [keyof TExtra] extends [never]
+  ? ColumnHelper<DataTableFeatures, TData>
+  : Omit<ColumnHelper<DataTableFeatures & TExtra, TData>, "columns"> & {
+      columns: (
+        // Each column has a value type of its own, as TanStack's helper does.
+        columns: readonly ColumnDef<DataTableFeatures & TExtra, TData, any>[]
+      ) => ColumnDef<DataTableFeatures, TData, any>[]
+    }
 
 // MARK: Columns
 
@@ -318,11 +366,34 @@ export function isOptionsColumn<TData extends RowData>(
   return cell === OPTIONS_COLUMN.cell
 }
 
+type DataTableColumnDef<TData extends RowData> = DataTableColumns<TData>[number]
+
+/** The columns with cells: groups left out, and the ones in them let in. */
+function getLeafColumns<TData extends RowData>(
+  columns: DataTableColumns<TData>
+): DataTableColumnDef<TData>[] {
+  return columns.flatMap((column) => {
+    const own = getOwnColumns(column)
+    return own ? getLeafColumns(own) : [column]
+  })
+}
+
+/** The columns under a group, or nothing for a column with cells. */
+function getOwnColumns<TData extends RowData>(
+  column: DataTableColumnDef<TData>
+): DataTableColumns<TData> | undefined {
+  return "columns" in column && column.columns?.length
+    ? (column.columns as DataTableColumns<TData>)
+    : undefined
+}
+
 function withOptionsColumn<TData extends RowData>(
   columns: DataTableColumns<TData>
 ): DataTableColumns<TData> {
-  if (columns.some((column) => column.meta?.kind === "actions")) return columns
-  return [...columns, OPTIONS_COLUMN]
+  const hasActions = getLeafColumns(columns).some(
+    (column) => column.meta?.kind === "actions"
+  )
+  return hasActions ? columns : [...columns, OPTIONS_COLUMN]
 }
 
 export function withTypeDefaults<TData extends RowData>(
@@ -332,6 +403,12 @@ export function withTypeDefaults<TData extends RowData>(
   settings: boolean
 ): DataTableColumns<TData> {
   return (settings ? withOptionsColumn(columns) : columns).map((column) => {
+    const own = getOwnColumns(column)
+    if (own)
+      return {
+        ...column,
+        columns: withTypeDefaults(own, locale, emptyValues, false),
+      }
     const meta = column.meta ?? {}
     if (meta.kind) {
       const size = DISPLAY_SIZES[meta.kind]
@@ -367,7 +444,7 @@ export function getInitialPinning<TData extends RowData>(
 ): ColumnPinningState {
   const start: string[] = []
   const end: string[] = []
-  for (const column of columns) {
+  for (const column of getLeafColumns(columns)) {
     const id = getColumnId(column)
     if (!id) continue
     const meta = column.meta
@@ -457,6 +534,8 @@ export type DataTableRows<TData extends RowData> = {
   isGrouped: boolean
   /** Headers and rows to draw: a page of them, or all. */
   size: number
+  /** The same over every page. */
+  lineCount: number
   at: (position: number) => DataTableRowEntry<TData> | undefined
   keyAt: (position: number) => string
   /** Every group with rows, hidden ones included. */
@@ -471,9 +550,18 @@ export type DataTableRows<TData extends RowData> = {
   headerOf: (position: number) => number | undefined
   /** The positions a loader needs between two places. */
   getRanges: (first: number, last: number) => readonly DataTableRowRange[]
+  /** Rows to page through: of a tree, the top ones. */
   rowCount: number
   pageCount: number
   pageIndex: number
+}
+
+/** The same before rows of a tree open. */
+type DataTableTopRows<TData extends RowData> = DataTableRows<TData> & {
+  /** The rows here: a page of them, all, or what a loader has. */
+  source: readonly Row<DataTableFeatures, TData>[]
+  /** Where one of them is drawn; not at all in a folded group. */
+  positionOf: (index: number) => number | undefined
 }
 
 const GROUP_TYPES: ReadonlySet<DataTableColumnType> = new Set([
@@ -523,6 +611,7 @@ function groupTableRows<TData extends RowData>(
 // the header and the pages all ask for it.
 const groupedRows = new WeakMap<object, Kept>()
 const rowViews = new WeakMap<object, Kept>()
+const treeViews = new WeakMap<object, Kept>()
 
 type Kept = { from: readonly unknown[]; result: unknown }
 
@@ -565,11 +654,110 @@ function canGroupRows<TData extends RowData>(
 
 /**
  * The rows a table draws, in order: the page, everything in one scroll, or
- * groups with their headers. It takes the table a cell or a header gets too.
+ * groups with their headers, and under each open row the ones it holds. It
+ * takes the table a cell or a header gets too.
  */
 export function getDataTableRows<TData extends RowData>(
   table: Table<DataTableFeatures, TData>
 ): DataTableRows<TData> {
+  const top = getTopRows(table)
+  const { meta, getIsRowExpanded, getRowCanExpand } = table.options
+  if (!meta?.tree) return top
+  return keep(
+    treeViews,
+    top,
+    [
+      meta.tree,
+      table.atoms.expanded.get(),
+      isSearchingHere(table),
+      getIsRowExpanded,
+      getRowCanExpand,
+    ],
+    () => createTreeRows(table, top)
+  )
+}
+
+/** Whether rows are left out here, and not by a server that knows better. */
+function isSearchingHere<TData extends RowData>(
+  table: Table<DataTableFeatures, TData>
+) {
+  return (
+    !table.options.manualFiltering &&
+    (table.atoms.columnFilters.get().length > 0 ||
+      String(table.atoms.globalFilter.get() ?? "").trim() !== "")
+  )
+}
+
+/** Whether a row shows what is under it, unless an app has its own rule. */
+export function getIsTreeRowOpen<TData extends RowData>(
+  row: Row<DataTableFeatures, TData>
+) {
+  const { table } = row
+  return isRowOpen(table.atoms.expanded.get(), row.id, isSearchingHere(table))
+}
+
+function createTreeRows<TData extends RowData>(
+  table: Table<DataTableFeatures, TData>,
+  top: DataTableTopRows<TData>
+): DataTableRows<TData> {
+  const calculateOver = table.options.meta?.tree?.calculateOver ?? "top"
+  const isOpen = (row: Row<DataTableFeatures, TData>) =>
+    row.getIsExpanded() && row.getCanExpand()
+  const opened: { position: number; count: number }[] = []
+  const under = new Map<
+    number,
+    readonly (Row<DataTableFeatures, TData> | undefined)[]
+  >()
+  top.source.forEach((row, index) => {
+    if (!isOpen(row)) return
+    const position = top.positionOf(index)
+    if (position === undefined) return
+    const rows = getRowsUnder(row, isOpen)
+    opened.push({ position, count: rows.length })
+    under.set(position, rows)
+  })
+  // A loader's windows arrive in any order.
+  opened.sort((a, b) => a.position - b.position)
+  const layout = createTreeLayout({ size: top.size, opened })
+  const at = (place: number): DataTableRowEntry<TData> | undefined => {
+    const { position, child } = layout.at(place)
+    const entry = top.at(position)
+    if (child === undefined || entry?.kind !== "row") return entry
+    return { ...entry, row: under.get(position)?.[child] }
+  }
+  return {
+    ...top,
+    size: layout.size,
+    lineCount: top.lineCount + layout.size - top.size,
+    at,
+    keyAt: (place) => {
+      const { position, child } = layout.at(place)
+      if (child === undefined) return top.keyAt(position)
+      return (
+        under.get(position)?.[child]?.id ??
+        `pending-${top.keyAt(position)}-${child}`
+      )
+    },
+    selectable: flattenRows(top.selectable),
+    getGroupRows: (id) => flattenRows(top.getGroupRows(id)),
+    counted:
+      calculateOver === "top"
+        ? top.counted
+        : flattenRows(top.counted).filter(
+            (row) => calculateOver === "all" || row.subRows.length === 0
+          ),
+    headerOf: (place) => {
+      const header = top.headerOf(layout.at(place).position)
+      return header === undefined ? undefined : layout.placeOf(header)
+    },
+    getRanges: (first, last) =>
+      top.getRanges(layout.at(first).position, layout.at(last).position),
+  }
+}
+
+function getTopRows<TData extends RowData>(
+  table: Table<DataTableFeatures, TData>
+): DataTableTopRows<TData> {
   const { meta } = table.options
   const { loader, grouping, paginate = false } = meta ?? {}
   const by = grouping?.state.by
@@ -592,9 +780,14 @@ export function getDataTableRows<TData extends RowData>(
       return index === undefined ? undefined : rows[index]
     }
     const size = isWindowed ? (loader?.total ?? 0) : rows.length
+    const rowCount = table.getRowCount()
     return {
       isGrouped: false,
+      source: rows,
+      positionOf: (index) =>
+        isWindowed ? (loader?.positionOf(index) ?? index) : index,
       size,
+      lineCount: rowCount,
       at: (position) =>
         position < 0 || position >= size
           ? undefined
@@ -611,7 +804,7 @@ export function getDataTableRows<TData extends RowData>(
       counted: table.getFilteredRowModel().rows,
       headerOf: () => undefined,
       getRanges: (first, last) => [{ start: first, end: last + 1 }],
-      rowCount: table.getRowCount(),
+      rowCount,
       pageCount: page ? table.getPageCount() : 1,
       pageIndex: page?.pageIndex ?? 0,
     }
@@ -622,7 +815,7 @@ function createGroupedRows<TData extends RowData>(
   table: Table<DataTableFeatures, TData>,
   source: readonly Row<DataTableFeatures, TData>[],
   by: string
-): DataTableRows<TData> {
+): DataTableTopRows<TData> {
   const { meta } = table.options
   const { loader, grouping, paginate } = meta ?? {}
   const { rows, groups }: Grouped<TData> = loader
@@ -666,7 +859,11 @@ function createGroupedRows<TData extends RowData>(
   }
   return {
     isGrouped: true,
+    source: rows,
+    positionOf: (index) =>
+      layout.positionOf(loader ? loader.positionOf(index) : index),
     size: layout.size,
+    lineCount: layout.size,
     at,
     keyAt: (position) => {
       const entry = at(position)

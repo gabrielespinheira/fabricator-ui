@@ -315,10 +315,15 @@ export const NATIVE_TITLES: Record<string, string> = {
 /** Demos new or updated in a recent release: the docs sidebar's badges. */
 export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "app-shell": "updated",
+  "area-chart": "updated",
+  "bar-chart": "updated",
+  "candlestick-chart": "updated",
   "chain-of-thought": "updated",
   "chat-input": "updated",
+  "composition-chart": "updated",
   "data-table": "updated",
   "event-calendar": "updated",
+  "line-chart": "updated",
   "markdown": "updated",
   "message": "updated",
   "message-response": "updated",
@@ -360,10 +365,16 @@ export const NATIVE_REFERENCES: Record<string, { slug: string; title: string; de
     { slug: "layout", title: "Canvas layout", description: "Arrange a graph automatically with dagre, as a tree, with ELK in a worker, or with an engine of your own.", url: "/docs/advanced/canvas/layout" },
     { slug: "nodes", title: "Canvas nodes", description: "Build node components from the node parts, with status, colour, problems, notes, groups and placeholders.", url: "/docs/advanced/canvas/nodes" },
   ],
+  "line-chart": [
+    { slug: "layers", title: "Chart layers", description: "Mark a threshold, a healthy band or a deploy, draw marks of your own in a chart, or build one from an empty plot.", url: "/docs/advanced/charts/layers", release: "new" },
+  ],
   "data-table": [
+    { slug: "column-groups", title: "Data Table column groups", description: "Put columns under a shared header, and show hundreds of them without slowing down.", url: "/docs/advanced/data-table/column-groups", release: "new" },
     { slug: "commands", title: "Data Table commands", description: "Turn off, change, wrap or add what people can do in a table, once for every menu, key, drag and press.", url: "/docs/advanced/data-table/commands" },
+    { slug: "features", title: "Data Table features", description: "Turn on TanStack Table's other features, such as ranges of cells, and put props of yours on any cell.", url: "/docs/advanced/data-table/features", release: "new" },
     { slug: "groups", title: "Data Table groups", description: "Put rows under a header each, by a column or a rule of your own, in memory or from a server.", url: "/docs/advanced/data-table/groups" },
     { slug: "parts", title: "Data Table rows and parts", description: "Draw one row, menu, footer or message your way, and lay the table out from its parts.", url: "/docs/advanced/data-table/parts" },
+    { slug: "tree", title: "Data Table tree", description: "Open a row to the rows under it, at any depth, from data you have or data that loads when it opens.", url: "/docs/advanced/data-table/tree", release: "new" },
     { slug: "columns", title: "DataTableColumnHeader and Filter", description: "Compose a column header or place the filter for one column in a separate panel.", url: "/docs/advanced/data-table/columns" },
     { slug: "content", title: "DataTableContent", description: "Render the virtualized body and handle its empty, loading, and error states.", url: "/docs/advanced/data-table/content" },
     { slug: "pagination", title: "DataTablePagination", description: "Offer page navigation and a page-size selector.", url: "/docs/advanced/data-table/pagination" },

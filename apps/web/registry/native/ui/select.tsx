@@ -380,7 +380,7 @@ function SelectContent({
   }
 
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal hostName={scope.hostName}>
       <PortalScope {...scope}>
         <PopoverPrimitive.Overlay aria-modal className="absolute inset-0">
           <PopoverPrimitive.Content

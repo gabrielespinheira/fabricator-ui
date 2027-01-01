@@ -21,4 +21,6 @@ const columns = [createDataTableSelectColumn<Deal>(), ...dealColumns]
 
 Use stable record IDs with `getRowId` and send those IDs to the bulk action. With server paging, selected IDs can outlive their loaded rows. Disable the action while saving and clear the selection after a successful save.
 
+In a [tree](./tree), picking a row picks everything under it, and the action gets all of them. TanStack's `enableSubRowSelection: false` picks each row alone.
+
 An action that also belongs in a row's menu is better as a [command](./commands) with `surfaces: ["row-menu", "selection-bar"]`: the bar shows it before its children, and it gets the picked rows as `rows`.

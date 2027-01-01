@@ -2,22 +2,25 @@
 // column or the row they are in, and small readings every part repeats.
 import * as React from "react"
 import {
+  type Cell,
   type Column,
   type Row,
   type RowData,
   type Table,
 } from "@tanstack/react-table"
-import { type Animated } from "react-native"
+import { type Animated, type View } from "react-native"
 
 import {
   type DataTableFeatures,
   type DataTableInstance,
 } from "@/registry/fabricator/shared/hooks/use-data-table"
+import { type DataTableTrack } from "@/registry/fabricator/shared/lib/data-table-column-model"
 import { type DataTableGroupPlace } from "@/registry/fabricator/shared/lib/data-table-group-model"
 import { DATA_TABLE_LABELS } from "@/registry/fabricator/shared/lib/data-table-labels"
 import {
   type DataTableAlign,
   formatDataTableValue,
+  getSearchText,
 } from "@/registry/fabricator/shared/lib/data-table-model"
 import { type Density } from "@/registry/native/ui/density"
 
@@ -157,6 +160,30 @@ function useDataTableContext<TData extends RowData>(): DataTableTable<TData> {
   return table as DataTableTable<TData>
 }
 
+// MARK: A line
+
+/**
+ * What every line of the table holds: its columns in order, and the ones it
+ * draws. A wide table draws the columns in view and leaves room for the rest.
+ */
+type DataTableLineScope<TData extends RowData = RowData> = {
+  columns: readonly DataTableColumn<TData>[]
+  tracks: readonly DataTableTrack[]
+  /** The column that opens rows with others under them. */
+  treeColumnId?: string
+}
+
+const DataTableLineContext = React.createContext<unknown>(null)
+
+function useDataTableLine<TData extends RowData>(
+  part: string
+): DataTableLineScope<TData> {
+  const scope = React.use(DataTableLineContext)
+  if (!scope) throw new DataTableContextError(part, "<DataTableContent>")
+  // Only the content writes it, with the columns of the table around it.
+  return scope as DataTableLineScope<TData>
+}
+
 // MARK: The column
 
 const DataTableColumnContext = React.createContext<unknown>(null)
@@ -193,6 +220,8 @@ type DataTableLayout = {
   width: number
   viewportWidth: number
   pins: DataTablePins
+  /** How far it is scrolled sideways, on the native driver. */
+  scrollX: Animated.Value
 }
 
 const DataTableLayoutContext = React.createContext<DataTableLayout | null>(null)
@@ -211,11 +240,17 @@ const DataTablePickingContext = React.createContext(false)
 /** A row being drawn. */
 type DataTableRowState<TData extends RowData = RowData> = {
   row: Row<DataTableFeatures, TData>
-  /** Its number, from 1, across pages and folded groups. */
+  /** Its number, from 1, across pages and folded groups; of a row under
+   * another, that one's. */
   number: number
   isSelected: boolean
   /** The one `openId` names. */
   isOpen: boolean
+  /** How many rows it is under. */
+  depth: number
+  /** Whether it can show rows under it, and does. */
+  canExpand: boolean
+  isExpanded: boolean
   group?: DataTableGroupPlace
 }
 
@@ -224,13 +259,14 @@ type DataTableRowScope<TData extends RowData = RowData> = {
   /** Its place among the rows and headers drawn. */
   position: number
   isOdd: boolean
-  columns: readonly DataTableColumn<TData>[]
   /** The columns whose cells edit in this row. */
   editable: ReadonlySet<string>
   isClickable: boolean
   /** Whether it can be picked: there is a checkbox column, and no rule against. */
   isPickable: boolean
   hasMenu: boolean
+  /** What an app puts on a cell, beside ours. */
+  getCellProps?: DataTableCellProps<TData>
   /** Whether a press picks rows for now, asked at the press. */
   isPicking: () => boolean
   onOpen: (row: Row<DataTableFeatures, TData>) => void
@@ -238,6 +274,11 @@ type DataTableRowScope<TData extends RowData = RowData> = {
   /** Opens its menu. */
   onMenu: (row: Row<DataTableFeatures, TData>, number: number) => void
 }
+
+/** Props of an app's own for a cell of a row: a color, a handler, a label. */
+type DataTableCellProps<TData extends RowData = RowData> = (
+  cell: Cell<DataTableFeatures, TData, unknown>
+) => React.ComponentProps<typeof View> | undefined
 
 const DataTableRowContext = React.createContext<unknown>(null)
 
@@ -295,6 +336,32 @@ function getColumnAlign<TData extends RowData>(
   return meta?.align ?? (meta?.kind ? "center" : "start")
 }
 
+/** The column that opens rows: the one asked for, the record's name, or the first. */
+function getTreeColumnId<TData extends RowData>(
+  columns: readonly DataTableColumn<TData>[],
+  asked: string | undefined
+) {
+  const data = columns.filter((column) => !column.columnDef.meta?.kind)
+  const column =
+    data.find(({ id }) => id === asked) ??
+    data.find(({ columnDef }) => columnDef.meta?.primary) ??
+    data[0]
+  return column?.id
+}
+
+/** A row by the name its tree shows it under, for the words of its controls. */
+function getRowName<TData extends RowData>(
+  row: Row<DataTableFeatures, TData>,
+  columns: readonly DataTableColumn<TData>[],
+  columnId: string | undefined
+) {
+  const id = columnId ?? getTreeColumnId(columns, undefined)
+  const column = columns.find((other) => other.id === id)
+  return column
+    ? getSearchText(row.getValue(column.id), column.columnDef.meta?.options)
+    : row.id
+}
+
 /**
  * The pinned column whose cells draw the line rows scroll under: the last
  * one pinned to the start, the first one pinned to the end.
@@ -350,6 +417,7 @@ export {
   DataTableContextError,
   DataTableGroupContext,
   DataTableLayoutContext,
+  DataTableLineContext,
   DataTableMemo,
   DataTablePickingContext,
   DataTableRowContext,
@@ -361,6 +429,8 @@ export {
   getFormat,
   getLabels,
   getPinEdge,
+  getRowName,
+  getTreeColumnId,
   SIZE_DENSITY,
   useDataTableColumn,
   useDataTableContext,
@@ -368,15 +438,18 @@ export {
   useDataTableGroup,
   useDataTableGroupScope,
   useDataTableLayout,
+  useDataTableLine,
   useDataTablePart,
   useDataTableRow,
   useDataTableRowScope,
   useDataTableView,
   useOptionalDataTable,
+  type DataTableCellProps,
   type DataTableColumn,
   type DataTableCoreTable,
   type DataTableGroupScope,
   type DataTableLayout,
+  type DataTableLineScope,
   type DataTablePins,
   type DataTableRowScope,
   type DataTableRowState,

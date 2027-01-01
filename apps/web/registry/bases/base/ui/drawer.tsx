@@ -4,6 +4,7 @@ import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "cn"
 
+import { usePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { useDensity } from "@/registry/bases/base/ui/density"
 
 // Fabricator override of the upstream drawer: the content takes the density of
@@ -80,7 +81,14 @@ function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
 }
 
 function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />
+  const container = usePortalContainer()
+  return (
+    <DrawerPrimitive.Portal
+      data-slot="drawer-portal"
+      container={container}
+      {...props}
+    />
+  )
 }
 
 function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {

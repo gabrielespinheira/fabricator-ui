@@ -34,6 +34,30 @@
   @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
+/* A plot for marks of an app's own: the size every chart has. */
+.cn-chart-plot-root {
+  @apply h-72 w-full gap-(--density-12);
+}
+
+/* A reference line is drawn at full strength, a whole point wide where the
+     gridlines are a hairline. Applied to its SVG. */
+.cn-chart-reference-line {
+  @apply opacity-100;
+}
+
+/* How strong a reference area's wash is: faint enough for gridlines and
+     marks to read over it. Applied to its SVG. */
+.cn-chart-reference-area {
+  @apply opacity-12;
+}
+
+/* A reference's name, in the text colour so it reads whatever the
+     reference's own is. The border is read as its halo in the surface, which
+     keeps it legible over a line or a bar. */
+.cn-chart-reference-label {
+  @apply border-card text-(length:--type-xs-size) leading-(--type-xs-leading) text-foreground;
+}
+
 .cn-chart-crosshair {
   @apply z-10;
 }

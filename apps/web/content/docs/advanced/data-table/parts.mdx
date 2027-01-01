@@ -50,7 +50,12 @@ Inside a row or a cell, `useDataTableRow<Asset>()` gives the row:
 | `number`     | Its number from 1, across pages             |
 | `isSelected` | It's picked                                 |
 | `isOpen`     | It's the `openId`                           |
+| `depth`      | How many rows it's [under](./tree)          |
+| `canExpand`  | It can show rows under it                   |
+| `isExpanded` | It does                                     |
 | `group`      | The group it's in                           |
+
+To change cells and keep the rows, `getCellProps` puts a class, a style or a handler on any of them. See [Features](./features#props-on-a-cell).
 
 ## Menus, footer and messages
 

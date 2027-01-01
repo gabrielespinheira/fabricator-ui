@@ -281,7 +281,7 @@ Tokens are named after their default value. Write `h-(--density-36)`, `px-(--den
 - **Never write a fixed control size.** Derived geometry is a `calc()` of tokens (an inline addon sits `(group height − content height) / 2` from the edge; a menu inset is two row paddings plus an icon).
 - **`size` is not a density:** `sm` adds `control-sm` (32px, 14px text) and `lg` adds `control-lg` (40px, 16px), from `CONTROL_SIZES`; the default follows the region. Button `xs` is a fixed 24px floor, and so are its icons: 14px, 12px trailing, with their strokes.
 - **Containers** (card, item, avatar, sidebar rows) take their sizes as steps of the scale, so they grow and shrink with it.
-- **Portalled parts** (menus, select, combobox, popover, hover card, tooltip, dialog, sheet, drawer) read `useDensity()` from `DensityProvider` before the portal and set `data-density`, so a popup matches the region it opened from. A new overlay does the same. A bar or menu anchored to something other than a trigger (the editor's selection bar) opens in the top layer instead, through `popover="manual"`, where no parent crops it and it keeps its region. Toasts follow `<html>`.
+- **Portalled parts** (menus, select, combobox, popover, hover card, tooltip, dialog, sheet, drawer) read `useDensity()` from `DensityProvider` before the portal and set `data-density`, so a popup matches the region it opened from. They also pass `usePortalContainer()` (`lib/portal-scope`) to the portal's `container`, which puts the popup in the right window, in the fullscreen element and in the theme of the `FabricatorScope` around it. A new overlay does both. A bar or menu anchored to something other than a trigger (the editor's selection bar) opens in the top layer instead, through `popover="manual"`, where no parent crops it and it keeps its region. Toasts follow `<html>`.
 
 ### Shape
 
@@ -424,7 +424,7 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 - **Motion through hooks:** `useMotion(role)`, `useSurfaceAnimation`, `usePressScale`; eased fills with `PressWash` and `StateFill`, because `active:` snaps.
 - **Fluid hover on touch:** a press lights the row, a drag moves the highlight where `track` is set, and lists that scroll wait 90ms before lighting (`FluidHoverList`, `FluidHoverScrollList`, `useFluidRow`).
 - **Sizes for the device:** phones default to 40pt controls and 16pt text, tablets to 38pt and 15pt; `size` goes through `useControlSize`, and small controls reach 44pt through `getTouchSlop`. `md:` (768pt) is the tablet layout.
-- **Overlays** read `useDensity()` before the portal, wrap content in `DensityScope`, and handle Android back and outside press.
+- **Overlays** read `usePortalScope()` before the portal, pass its `hostName` to the portal, wrap the content in `PortalScope` (density, language and the theme of a `FabricatorScope`), and handle Android back and outside press.
 - Icons import from `@fabricator-ui/icons-react-native` by value. Native source never imports from `demos/react-native`.
 
 ## Accessibility

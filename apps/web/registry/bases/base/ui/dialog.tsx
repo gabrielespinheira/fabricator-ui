@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
 import { useLabels } from "@/registry/bases/__base__/lib/locale"
+import { usePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { Button } from "@/registry/bases/base/ui/button"
 import { useDensity } from "@/registry/bases/base/ui/density"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -23,7 +24,14 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  const container = usePortalContainer()
+  return (
+    <DialogPrimitive.Portal
+      data-slot="dialog-portal"
+      container={container}
+      {...props}
+    />
+  )
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {

@@ -175,3 +175,58 @@ describe("getBarTooltip", () => {
     })
   })
 })
+
+describe("a fixed domain", () => {
+  it("cuts a bar at the plot's edge, square where it goes on", () => {
+    const { bars, layout } = model({ domain: [0, 50] })
+    const tall = bars.find((bar) => bar.id === "online:North")
+    expect(tall?.y).toBe(layout.plot.y)
+    expect(tall?.rounded).toBe("none")
+    const short = bars.find((bar) => bar.id === "online:South")
+    expect(short?.rounded).toBe("top")
+  })
+
+  it("draws nothing of a bar that is all past an end", () => {
+    const { bars } = model({ domain: [0, 50] })
+    expect(bars.find((bar) => bar.id === "retail:South")?.height).toBe(0)
+  })
+
+  it("grows its bars from the edge when zero is outside", () => {
+    const { baseline, layout, bars } = model({ domain: [10, 80] })
+    const bottom = layout.plot.y + layout.plot.height
+    expect(baseline).toBe(bottom)
+    for (const bar of bars) {
+      expect(bar.y).toBeGreaterThanOrEqual(layout.plot.y)
+      expect(bar.y + bar.height).toBeCloseTo(bottom)
+    }
+  })
+
+  it("cuts rows along x", () => {
+    const { bars, layout } = model({ layout: "horizontal", domain: [0, 50] })
+    const long = bars.find((bar) => bar.id === "online:North")
+    expect((long?.x ?? 0) + (long?.width ?? 0)).toBeCloseTo(
+      layout.plot.x + layout.plot.width
+    )
+    expect(long?.rounded).toBe("none")
+  })
+
+  it("leaves every bar alone when the domain holds them", () => {
+    const own = model()
+    const [low, high] = own.layout.scale.domain
+    expect(model({ domain: [low, high] }).bars).toEqual(own.bars)
+  })
+
+  it("still reads the value it cut", () => {
+    const tooltip = getBarTooltip(model({ domain: [0, 50] }), 0)
+    expect(tooltip.rows[0]?.value).toBe("60")
+  })
+})
+
+describe("places along the categories", () => {
+  it("finds a category's centre and the width of its band", () => {
+    const { indexAxis, centers, step, bands } = model()
+    expect(indexAxis.toPosition("South")).toBe(centers[1] ?? 0)
+    expect(indexAxis.toPosition("West")).toBeNull()
+    expect(step).toBe(bands[0]?.width ?? 0)
+  })
+})

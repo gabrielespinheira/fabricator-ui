@@ -80,6 +80,7 @@ export {
   DataTableRow,
   DataTableRowCells,
   DataTableRowSpan,
+  DataTableRowToggle,
 } from "@/registry/bases/__base__/ui/data-table-rows"
 export {
   DataTableSettings,
@@ -181,6 +182,7 @@ const CONTENT_OPTIONS: ReadonlySet<string> = new Set<
   "aggregates",
   "empty",
   "error",
+  "getCellProps",
   "hasMore",
   "loading",
   "loadingMore",

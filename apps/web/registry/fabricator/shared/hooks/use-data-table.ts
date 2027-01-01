@@ -3,10 +3,15 @@
 import * as React from "react"
 import {
   type ColumnFiltersState,
+  type ExtractFeatureMapTypes,
   type PaginationState,
   type RowData,
   type SortingState,
+  type Table_FeatureMap,
+  type TableFeatures,
   type TableOptions,
+  type TableOptions_FeatureMap,
+  type TableState,
   useTable,
 } from "@tanstack/react-table"
 
@@ -27,7 +32,10 @@ import {
   dataTableFeatures,
   type DataTableGrouping,
   type DataTableMeta,
+  type DataTableTree,
+  type DataTableTreeScope,
   getInitialPinning,
+  getIsTreeRowOpen,
   searchRow,
   withTypeDefaults,
 } from "@/registry/bases/__base__/lib/data-table-features"
@@ -71,6 +79,7 @@ export {
   type DataTableLoaderState,
   type DataTableLoaderStatus,
   type DataTableMeta,
+  type DataTableTreeScope,
   getDataTableRows,
 } from "@/registry/bases/__base__/lib/data-table-features"
 export {
@@ -101,11 +110,42 @@ type DataSource<TData extends RowData> =
       data?: undefined
     }
 
-export type UseDataTableOptions<TData extends RowData> = Omit<
-  TableOptions<DataTableFeatures, TData>,
-  "features" | "meta" | "data"
-> &
+/** What features of an app's own add to the options, typed by our rows. */
+type ExtraOptions<
+  TData extends RowData,
+  TExtra extends TableFeatures,
+> = ExtractFeatureMapTypes<
+  TExtra,
+  TableOptions_FeatureMap<DataTableFeatures, TData>
+> & {
+  initialState?: Partial<TableState<TExtra>>
+  state?: Partial<TableState<TExtra>>
+}
+
+/** And to the table. */
+type ExtraTable<
+  TData extends RowData,
+  TExtra extends TableFeatures,
+> = ExtractFeatureMapTypes<
+  TExtra,
+  Table_FeatureMap<DataTableFeatures, TData>
+> & { state: TableState<TExtra> }
+
+export type UseDataTableOptions<
+  TData extends RowData,
+  // Without features of its own, a table has only ours.
+  // oxlint-disable-next-line typescript/no-empty-object-type
+  TExtra extends TableFeatures = {},
+> = Omit<TableOptions<DataTableFeatures, TData>, "features" | "meta" | "data"> &
+  ExtraOptions<TData, TExtra> &
   DataSource<TData> & {
+    /**
+     * Features of TanStack Table beside the ones we draw: picking cells,
+     * pinning rows, or a feature you wrote. Their options go beside these and
+     * their methods come back on the table. Define the object outside the
+     * component; the table reads it once.
+     */
+    features?: TExtra
     /** Locale for numbers and dates. Default: the root's, else en-US. */
     locale?: string
     /** Replaces any of the table's words. */
@@ -154,6 +194,19 @@ export type UseDataTableOptions<TData extends RowData> = Omit<
     /** The order of groups. Default: the options', then by name, none last. */
     compareGroups?: DataTableGroupOrder
     /**
+     * The column that opens rows with others under them (`getSubRows`) and
+     * steps them in. Default: the `primary` one, else the first with data.
+     * `false` leaves the chevrons out: put a `DataTableRowToggle` in a cell of
+     * yours.
+     */
+    treeColumn?: string | false
+    /**
+     * Which rows of a tree the footer's calculations read: the `top` ones,
+     * whose figures often sum up what's under them, the `leaves`, with nothing
+     * under them, or `all`. Default `top`.
+     */
+    calculateOver?: DataTableTreeScope
+    /**
      * Which end empty cells sort to, whichever way a column is sorted. A
      * column's `meta.emptyValues` wins, and its own `sortFn` decides for
      * itself. Default last.
@@ -175,7 +228,13 @@ export type UseDataTableOptions<TData extends RowData> = Omit<
  * commands people run, and rows from `data` (sorted and filtered here) or
  * from `load` (a page at a time).
  */
-export function useDataTable<TData extends RowData>({
+export function useDataTable<
+  TData extends RowData,
+  // Without features of its own, a table has only ours.
+  // oxlint-disable-next-line typescript/no-empty-object-type
+  TExtra extends TableFeatures = {},
+>({
+  features: extraFeatures,
   columns,
   data,
   load,
@@ -193,6 +252,8 @@ export function useDataTable<TData extends RowData>({
   onGroupingChange,
   getGroup,
   compareGroups,
+  treeColumn,
+  calculateOver = "top",
   emptyValues = "last",
   settings = true,
   onCellChange,
@@ -204,7 +265,16 @@ export function useDataTable<TData extends RowData>({
   onGlobalFilterChange,
   onPaginationChange,
   ...options
-}: UseDataTableOptions<TData>): DataTableInstance<TData> {
+}: UseDataTableOptions<TData, TExtra>): DataTableInstance<TData> &
+  ExtraTable<TData, TExtra> {
+  // Ours are all the parts ask for; the app's are there for the app.
+  const [features] = React.useState((): DataTableFeatures =>
+    extraFeatures
+      ? { ...extraFeatures, ...dataTableFeatures }
+      : dataTableFeatures
+  )
+  const isTree =
+    options.getSubRows !== undefined || options.getRowCanExpand !== undefined
   const [mountedAt] = React.useState(() => Date.now())
   const locale = useLocale(ownLocale)
   const labels = useLabels(DATA_TABLE_LABELS, ownLabels)
@@ -221,7 +291,7 @@ export function useDataTable<TData extends RowData>({
         if (rows) return rows
         return row && !row.getIsSelected()
           ? [row]
-          : instance.getSelectedRowModel().rows
+          : instance.getSelectedRowModel().flatRows
       },
     }),
   })
@@ -303,9 +373,11 @@ export function useDataTable<TData extends RowData>({
         rowId,
         columnId,
         value,
-        replaceRow: hasLoader
-          ? createRowReplacer(row.index, row.original)
-          : undefined,
+        // Under another row, its index is among that row's own.
+        replaceRow:
+          hasLoader && row.depth === 0
+            ? createRowReplacer(row.index, row.original)
+            : undefined,
       })
     },
     [createRowReplacer]
@@ -329,6 +401,10 @@ export function useDataTable<TData extends RowData>({
   )
   const editable = onCellChange !== undefined
   const tableNow = now ?? mountedAt
+  const tree = React.useMemo<DataTableTree | undefined>(
+    () => (isTree ? { columnId: treeColumn, calculateOver } : undefined),
+    [isTree, treeColumn, calculateOver]
+  )
   const meta = React.useMemo<DataTableMeta>(
     () => ({
       locale,
@@ -339,6 +415,7 @@ export function useDataTable<TData extends RowData>({
       hasRowMenu,
       loader: loader.state,
       grouping,
+      tree,
       editCell: editable ? editCell : undefined,
       runCommand,
     }),
@@ -351,6 +428,7 @@ export function useDataTable<TData extends RowData>({
       hasRowMenu,
       loader.state,
       grouping,
+      tree,
       editable,
       editCell,
       runCommand,
@@ -366,6 +444,7 @@ export function useDataTable<TData extends RowData>({
   )
 
   const table = useCoreTable<TData>({
+    features,
     columns: typedColumns,
     data: hasLoader ? loader.rows : (data ?? []),
     defaultColumn: resolvedDefaultColumn,
@@ -383,10 +462,18 @@ export function useDataTable<TData extends RowData>({
     },
     rowCount: hasLoader ? loader.total : undefined,
     autoResetPageIndex: false,
+    // Rows with others under them: the table keeps the top ones, which pages,
+    // groups and a loader count, and `getDataTableRows` puts the rest between
+    // them. A match under a row keeps the row.
+    manualExpanding: true,
+    autoResetExpanded: false,
+    filterFromLeafRows: isTree,
+    getIsRowExpanded: isTree ? getIsTreeRowOpen : undefined,
     // Rows from a loader keep their place in the view as their id, so a
     // selection holds while windows load around it. Your getRowId wins.
     getRowId: hasLoader
-      ? (_row, index) => String(loader.positionOf(index))
+      ? (_row, index, parent) =>
+          parent ? `${parent.id}.${index}` : String(loader.positionOf(index))
       : undefined,
     state: {
       sorting,
@@ -422,14 +509,15 @@ export function useDataTable<TData extends RowData>({
     tableRef.current = instance
   })
 
-  return instance
+  // The extra features are in the table; only its type is ours alone.
+  return instance as DataTableInstance<TData> & ExtraTable<TData, TExtra>
 }
 
 // Its options and what it returns, once for every row type.
 function useCoreTable<TData extends RowData>(
-  options: Omit<TableOptions<DataTableFeatures, TData>, "features">
+  options: TableOptions<DataTableFeatures, TData>
 ) {
-  return useTable({ features: dataTableFeatures, ...options })
+  return useTable(options)
 }
 
 type DataTableCore<TData extends RowData> = ReturnType<

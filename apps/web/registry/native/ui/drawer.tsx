@@ -20,6 +20,7 @@ import { CONTROL_LABELS } from "@/registry/fabricator/shared/lib/control-labels"
 import { useLabels } from "@/registry/fabricator/shared/lib/locale"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
+import { usePortalHost } from "@/registry/native/lib/portal-scope"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   type DrawerOverlay,
@@ -209,8 +210,9 @@ function DrawerPortal({
   children?: React.ReactNode
 }) {
   const name = React.useId()
+  const around = usePortalHost()
   return (
-    <Portal data-slot="drawer-portal" name={name} hostName={hostName}>
+    <Portal data-slot="drawer-portal" name={name} hostName={hostName ?? around}>
       <React.Fragment key={name}>{children}</React.Fragment>
     </Portal>
   )

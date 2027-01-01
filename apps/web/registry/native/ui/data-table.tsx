@@ -77,6 +77,7 @@ export {
   DataTableRow,
   DataTableRowCells,
   DataTableRowSpan,
+  DataTableRowToggle,
 } from "@/registry/native/ui/data-table-rows"
 export {
   DataTableSettings,
@@ -166,6 +167,7 @@ const CONTENT_OPTIONS: ReadonlySet<string> = new Set<
   "aggregates",
   "empty",
   "error",
+  "getCellProps",
   "hasMore",
   "loading",
   "loadingMore",

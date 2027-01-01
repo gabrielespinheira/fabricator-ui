@@ -7,6 +7,9 @@ import {
   getThemeStyle,
   mergeTheme,
   parseTheme,
+  scopeTheme,
+  THEME_ATTRIBUTES,
+  THEME_SEEDS,
   themeToInput,
   themeToString,
 } from "@/registry/fabricator/theme"
@@ -130,5 +133,64 @@ describe("getThemeStyle", () => {
       "--surface-hue": "80",
       "--surface-chroma": "0.01",
     })
+  })
+})
+
+describe("scopeTheme", () => {
+  const page = defineTheme({
+    primary: "violet",
+    radius: "large",
+    density: "compact",
+    fontHeading: "geist",
+  })
+
+  it("writes what the patch names and nothing else", () => {
+    const scope = scopeTheme(page, { radius: "small" })
+    expect(scope.attributes).toEqual({ "data-radius": "small" })
+    expect(scope.style).toEqual({})
+    expect(scope.isRecolored).toBe(false)
+    expect(scope.theme).toEqual({ ...page, radius: "small" })
+  })
+
+  it("writes a default too, since the page around may have changed it", () => {
+    expect(scopeTheme(page, { density: "default" }).attributes).toEqual({
+      "data-density": "default",
+    })
+  })
+
+  it("sets every part of the colours the patch names", () => {
+    const scope = scopeTheme(page, { info: "#2563eb", surface: "sand" })
+    expect(Object.keys(scope.style).sort()).toEqual([
+      "--info-chroma",
+      "--info-hue",
+      "--info-lightness",
+      "--surface-chroma",
+      "--surface-dark",
+      "--surface-hue",
+      "--surface-light",
+    ])
+    expect(scope.isRecolored).toBe(true)
+  })
+
+  it("keeps the page's heading face under a new font", () => {
+    expect(scopeTheme(page, { font: "noto-sans" }).attributes).toEqual({
+      "data-font": "noto-sans",
+      "data-font-heading": "geist",
+    })
+  })
+
+  it("writes every field of a whole theme", () => {
+    const scope = scopeTheme(page, defineTheme({ fontHeading: "geist" }))
+    expect(Object.keys(scope.attributes).sort()).toEqual(
+      [...THEME_ATTRIBUTES].sort()
+    )
+    expect(Object.keys(scope.style).sort()).toEqual([...THEME_SEEDS].sort())
+    expect(scope.attributes["data-radius"]).toBe("medium")
+    // The page's violet doesn't reach into it.
+    expect(scope.style["--primary-chroma"]).toBe("0")
+  })
+
+  it("ignores a field left undefined", () => {
+    expect(scopeTheme(page, { radius: undefined }).attributes).toEqual({})
   })
 })

@@ -496,6 +496,29 @@ export function getNativeRuntimeVariables(
   )
 }
 
+/** Sizes, which a part of a screen takes from its density and its radius. */
+const SIZE_VARIABLE = /^--(density|radius|type)-/
+
+/**
+ * What a part of a screen with a theme of its own sets over the app's: the
+ * variables the two themes draw differently in this mode, and the ones
+ * `around` has changed already. Sizes stay out, since the device adjusts them.
+ */
+export function getNativeScopeVariables(
+  mode: NativeMode,
+  look: FabricatorLook,
+  app: FabricatorLook,
+  around: NativeVariables = {}
+): NativeVariables {
+  const base = getNativeRuntimeVariables(mode, app)
+  return Object.fromEntries(
+    Object.entries(getNativeRuntimeVariables(mode, look)).filter(
+      ([name, value]) =>
+        !SIZE_VARIABLE.test(name) && (base[name] !== value || name in around)
+    )
+  )
+}
+
 export function toNativeStylesheet(look: FabricatorLook = DEFAULT_NATIVE_LOOK) {
   const mode = (name: NativeMode) =>
     `    @variant ${name} {\n${toCssBlock(getNativeCssVariables(name, look), "      ")}\n    }`

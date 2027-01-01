@@ -75,6 +75,11 @@ import {
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { isMotionStill } from "@/registry/bases/__base__/lib/motion-policy"
 import {
+  getPortalNode,
+  isInDark,
+  usePortalContainer,
+} from "@/registry/bases/__base__/lib/portal-scope"
+import {
   Attachment,
   AttachmentPreview,
   AttachmentRemove,
@@ -178,13 +183,13 @@ function useStreamLevel(stream: MediaStream | null | undefined) {
   return read
 }
 
-/** Whether an element sits in a dark theme (`.dark` on it or an ancestor), following changes to <html>. */
+/** Whether an element is drawn dark, following changes to <html>. */
 function useIsDark(element: HTMLElement | null) {
   const [isDark, setDark] = React.useState(false)
 
   React.useEffect(() => {
     if (!element) return
-    const update = () => setDark(element.closest(".dark") !== null)
+    const update = () => setDark(isInDark(element))
     update()
     const observer = new MutationObserver(update)
     observer.observe(document.documentElement, {
@@ -2327,6 +2332,7 @@ function ChatInputCommands({
     addMention,
   } = usePart(ChatInputActionsContext, "ChatInputCommands")
   const density = useDensity()
+  const container = usePortalContainer()
   const id = React.useId()
   const listId = `${id}-list`
   const listRef = React.useRef<HTMLDivElement>(null)
@@ -2988,7 +2994,7 @@ function ChatInputCommands({
             </div>
           )}
         </div>,
-        document.body
+        getPortalNode(container)
       )}
     </>
   )

@@ -5,23 +5,28 @@
 
 import {
   type CartesianLayout,
+  type ChartIndexAxis,
   type ChartOrientation,
   type ChartRect,
   getBandPositions,
   getCartesianLayout,
+  getRowAxis,
+  getWidestLabel,
 } from "./chart-cartesian-model"
 import {
   type ChartConfig,
   type ChartDatum,
+  type ChartDomain,
   type ChartPaint,
   type ChartSeries,
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
-  estimateTextWidth,
   formatChartNumber,
   formatChartPercent,
+  getChartExtent,
   getChartSeries,
+  getChartTableIndices,
   getIndexLabelIndices,
   interpolateNumber,
   MISSING_VALUE,
@@ -55,9 +60,13 @@ export type BarChartModel = {
   bands: ChartRect[]
   /** Each category's centre along the index axis, for snapping. */
   centers: number[]
+  /** From one category's centre to the next. */
+  step: number
+  /** Finds a category's centre, for an app's own marks. */
+  indexAxis: ChartIndexAxis
   labels: string[]
   labelIndices: number[]
-  /** The zero line along the value axis, in pixels. */
+  /** The zero line in pixels, or the plot's edge nearest to it. */
   baseline: number
   values: (number | null)[][]
 }
@@ -79,6 +88,7 @@ export function getBarChartModel<TDatum extends ChartDatum>({
   bandPadding = 0.3,
   formatIndex,
   minimal = false,
+  domain,
 }: {
   data: readonly TDatum[]
   config: ChartConfig
@@ -93,6 +103,8 @@ export function getBarChartModel<TDatum extends ChartDatum>({
   formatIndex?: (value: string, datum: TDatum) => string
   /** No axes or gridlines; the chart writes its first and last labels. */
   minimal?: boolean
+  /** The value axis's ends; a bar past one is cut there. */
+  domain?: ChartDomain
 }): BarChartModel {
   const series = getChartSeries(config, hidden)
   const labels = data.map((datum) => {
@@ -117,13 +129,14 @@ export function getBarChartModel<TDatum extends ChartDatum>({
   const negativeTotals = data.map((_, position) =>
     values.reduce((sum, list) => sum + Math.min(0, list[position] ?? 0), 0)
   )
-  const flat = values.flat().filter((value): value is number => value !== null)
   const [min, max] =
     stack === "expand"
       ? [0, 1]
-      : stack === "stacked"
-        ? [Math.min(0, ...negativeTotals), Math.max(0, ...positiveTotals)]
-        : [Math.min(0, ...flat), Math.max(0, ...flat)]
+      : getChartExtent(
+          stack === "stacked" ? [negativeTotals, positiveTotals] : values,
+          0,
+          0
+        )
 
   const layout = getCartesianLayout({
     size,
@@ -135,13 +148,17 @@ export function getBarChartModel<TDatum extends ChartDatum>({
     valueFormat: stack === "expand" ? "percent" : "number",
     bandLabels: true,
     minimal: minimal && orientation === "vertical",
+    domain,
   })
   const { plot, scale } = layout
   const isVertical = orientation === "vertical"
   const bandsAxis = isVertical
     ? getBandPositions(data.length, plot.x, plot.width, bandPadding)
     : getBandPositions(data.length, plot.y, plot.height, bandPadding)
-  const baseline = scale.toPixel(0)
+  const [valueStart, valueEnd] = isVertical
+    ? [plot.y, plot.y + plot.height]
+    : [plot.x, plot.x + plot.width]
+  const baseline = clamp(scale.toPixel(0), valueStart, valueEnd)
 
   const thickness = (count: number) =>
     Math.max(
@@ -230,7 +247,7 @@ export function getBarChartModel<TDatum extends ChartDatum>({
             : isNegative
               ? "start"
               : "end"
-      bars.push({
+      const bar = {
         ...rect,
         id,
         key: item.key,
@@ -238,7 +255,8 @@ export function getBarChartModel<TDatum extends ChartDatum>({
         paint: item.paint,
         value,
         rounded,
-      })
+      }
+      bars.push(domain ? cutBar(bar, plot, isVertical) : bar)
     })
   })
 
@@ -257,10 +275,7 @@ export function getBarChartModel<TDatum extends ChartDatum>({
           height: bandsAxis.step,
         }
   )
-  const labelWidth = Math.max(
-    0,
-    ...labels.map((label) => estimateTextWidth(label, fontSize))
-  )
+  const labelWidth = getWidestLabel(labels, fontSize)
   const labelIndices =
     minimal && isVertical
       ? []
@@ -276,10 +291,44 @@ export function getBarChartModel<TDatum extends ChartDatum>({
     bars,
     bands,
     centers: bandsAxis.centers,
+    step: bandsAxis.step,
+    indexAxis: getRowAxis({
+      data,
+      index,
+      positions: bandsAxis.centers,
+      getLabel: (position) => labels[position] ?? "",
+    }),
     labels,
     labelIndices,
     baseline,
     values,
+  }
+}
+
+function clamp(value: number, low: number, high: number) {
+  return Math.min(Math.max(value, low), high)
+}
+
+/**
+ * A bar cut at the plot's edges, for a domain it reaches past. A cut data end
+ * is square: a rounded one would say the value stops there.
+ */
+function cutBar(bar: BarRect, plot: ChartRect, isVertical: boolean): BarRect {
+  const from = isVertical ? bar.y : bar.x
+  const to = from + (isVertical ? bar.height : bar.width)
+  const low = isVertical ? plot.y : plot.x
+  const high = low + (isVertical ? plot.height : plot.width)
+  const start = clamp(from, low, high)
+  const length = clamp(to, low, high) - start
+  const isFirstEnd = bar.rounded === "top" || bar.rounded === "start"
+  // Half a pixel: a bar that ends on the edge isn't cut by it.
+  const isCut = isFirstEnd ? from < low - 0.5 : to > high + 0.5
+  return {
+    ...bar,
+    ...(isVertical
+      ? { y: start, height: length }
+      : { x: start, width: length }),
+    rounded: isCut ? "none" : bar.rounded,
   }
 }
 
@@ -408,15 +457,20 @@ export function getBarTooltip(
   }
 }
 
-/** The data as a table: a row per category, a column per series. */
+/**
+ * The data as a table: a row per category, a column per series. Long data
+ * gives an even spread of its rows, and says how many there are.
+ */
 export function getBarTable(
   model: BarChartModel,
   formatValue: (value: number, key: string) => string = formatDefault
 ): ChartTableData {
+  const count = model.labels.length
+  const indices = getChartTableIndices(count)
   return {
     columns: model.series.map((series) => series.label),
-    rows: model.labels.map((label, position) => ({
-      header: label,
+    rows: indices.map((position) => ({
+      header: model.labels[position] ?? "",
       cells: model.series.map((series, seriesIndex) => {
         const value = model.values[seriesIndex]?.[position]
         return value === null || value === undefined
@@ -424,5 +478,6 @@ export function getBarTable(
           : formatValue(value, series.key)
       }),
     })),
+    ...(indices.length < count && { total: count }),
   }
 }

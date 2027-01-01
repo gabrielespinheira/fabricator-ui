@@ -29,6 +29,7 @@ import { useBottomBarClaim } from "@/registry/native/lib/bottom-bar"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import { StateFill } from "@/registry/native/lib/press-wash"
 import {
   CodeEditorContext,
@@ -36,11 +37,7 @@ import {
   useCodeEditorOptions,
   useCodeEditorStore,
 } from "@/registry/native/ui/code-editor-context"
-import {
-  DensityScope,
-  useControlSize,
-  useDensity,
-} from "@/registry/native/ui/density"
+import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
@@ -185,7 +182,7 @@ function CodeEditorKeyboardBar({
   const store = useCodeEditorStore()
   const { setBarHeight } = useCodeEditorOptions()
   const { engine, isFocused, isReadOnly } = useCodeEditor()
-  const density = useDensity()
+  const scope = usePortalScope()
   const name = React.useId()
   const isKeyboardVisible = useKeyboardState((state) => state.isVisible)
   const isActive = isFocused && isKeyboardVisible && !isReadOnly
@@ -199,9 +196,9 @@ function CodeEditorKeyboardBar({
   if (!isActive) return null
   return (
     // A portal leaves the React tree, so the bar takes the editor along.
-    <Portal name={name}>
+    <Portal name={name} hostName={scope.hostName}>
       <CodeEditorContext value={store}>
-        <DensityScope density={density}>
+        <PortalScope {...scope}>
           <View
             pointerEvents="box-none"
             className="absolute inset-x-0 bottom-0"
@@ -247,7 +244,7 @@ function CodeEditorKeyboardBar({
               </View>
             </KeyboardStickyView>
           </View>
-        </DensityScope>
+        </PortalScope>
       </CodeEditorContext>
     </Portal>
   )

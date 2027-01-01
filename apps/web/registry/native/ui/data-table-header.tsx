@@ -8,12 +8,13 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { FlexRender, type Header, type RowData } from "@tanstack/react-table"
 import { cn } from "cn"
-import { I18nManager, Pressable, View } from "react-native"
+import { Animated, I18nManager, Pressable, View } from "react-native"
 
 import { type DataTableFeatures } from "@/registry/fabricator/shared/hooks/use-data-table"
 import { isOptionsColumn } from "@/registry/fabricator/shared/lib/data-table-features"
 import {
   DataTableCellFrame,
+  getColumnsWidth,
   useDataTableIconSizes,
 } from "@/registry/native/lib/data-table-frame"
 import {
@@ -35,6 +36,7 @@ import {
   getLabels,
   useDataTableColumn,
   useDataTableContext,
+  useDataTableLayout,
   useDataTablePart,
 } from "@/registry/native/ui/data-table-context"
 import {
@@ -321,6 +323,7 @@ function DataTableColumnHeader<TData extends RowData>({
 function DataTableHead<TData extends RowData>({
   header,
   table,
+  rowSpan = 1,
   ...props
 }: Omit<
   React.ComponentProps<typeof DataTableColumnHeader<TData>>,
@@ -328,17 +331,114 @@ function DataTableHead<TData extends RowData>({
 > & {
   header: Header<DataTableFeatures, TData, unknown>
   table: DataTableTable<TData>
+  /** As tall as the header, beside the groups of its other columns. */
+  rowSpan?: number
 }) {
   const { column } = header
+  const content = (
+    <DataTableColumnHeader header={header} table={table} {...props} />
+  )
   return (
     <DataTableCellFrame
       column={column}
       data-slot="data-table-head"
+      data-tall={rowSpan > 1}
       role="columnheader"
       className="cn-data-table-head"
     >
-      <DataTableColumnHeader header={header} table={table} {...props} />
+      {rowSpan > 1 ? (
+        // Its name stays on the line of the others.
+        <>
+          <View style={{ flex: rowSpan - 1 }} />
+          <View className="flex-1 justify-center">{content}</View>
+        </>
+      ) : (
+        content
+      )}
     </DataTableCellFrame>
+  )
+}
+
+/**
+ * The name over a group of columns, and their heads under it. The name stays
+ * in view while its columns scroll.
+ */
+function DataTableHeadGroup<TData extends RowData>({
+  header,
+  columns,
+  from,
+  span,
+  children,
+}: {
+  header: Header<DataTableFeatures, TData, unknown>
+  /** Every column of the table, and which ones are under it. */
+  columns: readonly DataTableColumn<TData>[]
+  from: number
+  span: number
+  children: React.ReactNode
+}) {
+  const { widths, scrollX, pins } = useDataTableLayout("A group's head")
+  const [labelWidth, setLabelWidth] = React.useState(0)
+  const { column } = header
+  const pin = columns[from]?.getIsPinned()
+  const own = getColumnsWidth(columns, widths, from, span)
+  const before = getColumnsWidth(columns, widths, 0, from)
+  const pinned = columns.filter((other) => other.getIsPinned() === "start")
+  const pinnedWidth = getColumnsWidth(pinned, widths, 0, pinned.length)
+  const room = own - labelWidth
+  const shift = React.useMemo(() => {
+    // Right to left, iOS and Android count the scroll from different ends:
+    // the name stays at the start of its columns there.
+    if (pin || labelWidth === 0 || room <= 0 || I18nManager.isRTL) return 0
+    const start = before - pinnedWidth
+    return scrollX.interpolate({
+      inputRange: [start, start + room],
+      outputRange: [0, room],
+      extrapolate: "clamp",
+    })
+  }, [pin, labelWidth, room, before, pinnedWidth, scrollX])
+  return (
+    <View style={{ width: own, zIndex: pin ? 2 : undefined }}>
+      <Animated.View
+        data-slot="data-table-head-group"
+        role="columnheader"
+        style={
+          pin
+            ? {
+                transform: [
+                  { translateX: pin === "start" ? pins.start : pins.end },
+                ],
+              }
+            : undefined
+        }
+        className={cn(
+          "cn-data-table-head-group justify-center",
+          pin && "cn-data-table-pinned"
+        )}
+      >
+        <Animated.View
+          onLayout={({ nativeEvent }) =>
+            setLabelWidth(nativeEvent.layout.width)
+          }
+          style={{ transform: [{ translateX: shift }] }}
+          className="cn-data-table-head-group-content max-w-full self-start"
+        >
+          {hasOwnHeader(column) ? (
+            <FlexRender header={header} />
+          ) : (
+            <Text
+              data-slot="data-table-head-group-label"
+              numberOfLines={1}
+              className="cn-data-table-head-group-label"
+            >
+              {getColumnLabel(column)}
+            </Text>
+          )}
+        </Animated.View>
+        <View aria-hidden className="cn-data-table-head-group-rule" />
+      </Animated.View>
+      <View className="flex-row">{children}</View>
+    </View>
   )
 }
 
@@ -378,6 +478,7 @@ export {
   DataTableColumnMenuSort,
   DataTableColumnMenuTitle,
   DataTableHead,
+  DataTableHeadGroup,
   DataTableSortStatus,
   DataTableTypeFilterContext,
 }

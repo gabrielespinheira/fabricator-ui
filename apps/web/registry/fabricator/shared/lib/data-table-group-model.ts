@@ -48,6 +48,8 @@ export type DataTableGroupLayout = {
   at: (position: number) => DataTableEntry | undefined
   /** Where the header of the group around a place is. */
   headerOf: (position: number) => number | undefined
+  /** Where a row is drawn, by its index among every row; folded ones aren't. */
+  positionOf: (index: number) => number | undefined
   /** Every group with rows, hidden ones included, in order. */
   groups: readonly (DataTableGroupCount & { isHidden: boolean })[]
   /** The rows drawn between two places, for a loader. */
@@ -155,12 +157,13 @@ export function createGroupLayout({
     place += group.count
   }
 
-  function findSegment(position: number) {
+  /** The last segment whose `part` is at or before `value`. */
+  function findSegment(value: number, part: "position" | "first" = "position") {
     let low = 0
     let high = segments.length - 1
     while (low < high) {
       const middle = Math.ceil((low + high) / 2)
-      if ((segments[middle]?.position ?? 0) <= position) low = middle
+      if ((segments[middle]?.[part] ?? 0) <= value) low = middle
       else high = middle - 1
     }
     return low
@@ -190,6 +193,13 @@ export function createGroupLayout({
     headerOf(position) {
       if (position < 0 || position >= size) return undefined
       return segments[findSegment(position)]?.position
+    },
+    positionOf(index) {
+      const segment = segments[findSegment(index, "first")]
+      const offset = index - (segment?.first ?? 0)
+      return segment && offset >= 0 && offset < segment.length
+        ? segment.position + 1 + offset
+        : undefined
     },
     getRanges(first, last) {
       const ranges: DataTableRowRange[] = []

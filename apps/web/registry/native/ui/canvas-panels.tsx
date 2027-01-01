@@ -42,6 +42,7 @@ import { ControlSheet } from "@/registry/native/lib/control-sheet"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
+import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
 import {
   Alert,
   AlertAction,
@@ -430,6 +431,7 @@ function CanvasLibraryRow({
     [at, isEditable, letGo, pickUp]
   )
   const name = React.useId()
+  const scope = usePortalScope()
   return (
     <GestureDetector gesture={gesture}>
       <Pressable
@@ -455,8 +457,10 @@ function CanvasLibraryRow({
           )}
         </View>
         {isCarried && (
-          <Portal name={name}>
-            <CanvasCarried entry={entry} at={at} />
+          <Portal name={name} hostName={scope.hostName}>
+            <PortalScope {...scope}>
+              <CanvasCarried entry={entry} at={at} />
+            </PortalScope>
           </Portal>
         )}
       </Pressable>

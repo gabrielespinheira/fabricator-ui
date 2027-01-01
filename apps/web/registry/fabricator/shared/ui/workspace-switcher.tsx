@@ -19,6 +19,10 @@ import { cn } from "cn"
 import { createPortal } from "react-dom"
 
 import {
+  getPortalNode,
+  usePortalContainer,
+} from "@/registry/bases/__base__/lib/portal-scope"
+import {
   useShellShortcut,
   useShortcutLabel,
 } from "@/registry/bases/__base__/ui/app-shell"
@@ -163,6 +167,7 @@ function CommandHints() {
 }
 
 function SwitchingOverlay({ workspace }: { workspace: Workspace }) {
+  const container = usePortalContainer()
   return createPortal(
     <div
       role="status"
@@ -178,7 +183,7 @@ function SwitchingOverlay({ workspace }: { workspace: Workspace }) {
         Switching to {workspace.name}…
       </span>
     </div>,
-    document.body
+    getPortalNode(container)
   )
 }
 

@@ -1,0 +1,183 @@
+---
+title: "Chart layers"
+description: "Mark a threshold, a healthy band or a deploy, draw marks of your own in a chart, or build one from an empty plot."
+---
+
+<ComponentPreview name="line-chart-references" previewClassName="h-auto" />
+
+[Line](/docs/components/line-chart), [Area](/docs/components/area-chart), [Bar](/docs/components/bar-chart), [Composition](/docs/components/composition-chart) and [Candlestick](/docs/components/candlestick-chart) charts draw their children in the plot. Give them reference lines, reference areas and layers of your own marks. All of them come from `chart-kit`:
+
+```tsx
+import {
+  ChartLayer,
+  ChartPlot,
+  ChartReferenceArea,
+  ChartReferenceLine,
+  useChartPlot,
+} from "@/components/ui/chart-kit"
+```
+
+## Mark a value or an event
+
+`ChartReferenceLine` takes `y` for a value, such as a limit or a target, or `x` for a place along the index, such as a deploy. `x` is the value of the row's `index` field. On a [time axis](/docs/components/line-chart#dates) it can be any date, with or without a row.
+
+```tsx
+<LineChart
+  data={data}
+  index="time"
+  config={config}
+  label="Checkout p95 latency"
+>
+  <ChartReferenceLine y={500} label="Alert" color="destructive-mark" dashed />
+  <ChartReferenceLine x="12:00" label="Deploy 4f6a5f1" />
+</LineChart>
+```
+
+The line goes in front of the chart's marks. A value outside the axis isn't drawn: set the chart's `domain` to keep room for it.
+
+## Shade a range
+
+`ChartReferenceArea` takes `y` for a range of values, `x` for a span of the index, or both. `Infinity` leaves an end open. The wash sits behind the marks and its label in front of them.
+
+```tsx
+<ChartReferenceArea y={[0, 300]} label="Healthy" color="success" />
+<ChartReferenceArea y={[500, Infinity]} label="Breach" color="destructive" />
+<ChartReferenceArea x={["12:30", "14:00"]} label="Incident" />
+```
+
+On bars, an area covers the whole band of each category it names. `x={["Jul", "Jul"]}` shades one.
+
+A label keeps inside the plot and takes the corner with the least of the data under it. `color` paints the line or the wash only. The label stays in the text colour, so a yellow line still has a name you can read.
+
+For a line in a status colour, take the role's `-mark` token, such as `destructive-mark` or `warning-mark`. It is the shade made for thin shapes, in light and in dark.
+
+On horizontal bars the axes trade places: `y` is still the value and `x` still the category.
+
+## Draw your own marks
+
+`ChartLayer` takes a function of the plot's geometry and draws what it returns in the chart's SVG. Here each bar is a median, and the layer adds a whisker from the fastest parcels to the slowest:
+
+<ComponentPreview name="bar-chart-ranges" />
+
+`toY` turns a value into a place, `positions` holds the place of each row of `data`, and `toX` finds an index value that isn't a row. Draw in `behind` or in `front`, the default, with `placement`.
+
+```tsx
+<ChartLayer<Carrier>>
+  {({ data, positions, toY }) =>
+    data.map((row, position) => (
+      <line
+        key={row.carrier}
+        x1={positions[position]}
+        x2={positions[position]}
+        y1={toY(row.slowest)}
+        y2={toY(row.fastest)}
+        stroke="currentColor"
+      />
+    ))
+  }
+</ChartLayer>
+```
+
+- **The axis knows only the series in `config`.** Set `domain` when your marks reach further than they do.
+- **Marks past a fixed `domain` are yours to leave out.** The chart cuts its own marks at the plot, and not those of a layer.
+- **Put every mark in a `ChartLayer`.** A chart draws its children three times, behind, in front and as text for screen readers, and each part shows itself once. An SVG element placed among the children without a layer shows every time. A component of your own can return layers and references.
+- **The function runs again each time another row is inspected**, with its place in `activeIndex`. For thousands of marks, return a memoized component that takes `positions` and `data`.
+
+Inside a layer, `useChartPlot()` gives a component the same geometry without passing it down.
+
+## Start from an empty plot
+
+`ChartPlot` has everything around the marks and none of its own: the axes and gridlines, the crosshair, the tooltip, the legend and the table for screen readers. Add layers to build a scatter, bubbles or error bars.
+
+<ComponentPreview name="line-chart-scatter" previewClassName="h-auto" />
+
+It takes the props of [Line Chart](/docs/components/line-chart#linechart) except `curve`, `stack` and `animate`. `series` lists the ones the legend hasn't hidden, each with the `color` to draw it in, so a layer that draws from it follows the legend.
+
+The crosshair moves along the index, one row at a time. Give each row its own place there, as a date or a name.
+
+## Act on the inspected row
+
+A chart's inspector covers the plot and takes the pointer, so a mark never gets a click of its own. Ask the chart which row is inspected and listen on its root. The keyboard then works too:
+
+```tsx
+const [active, setActive] = React.useState<ChartActive<Ticket> | null>(null)
+const open = () => active && openTicket(active.datum)
+
+<ChartPlot
+  {...chart}
+  onActiveChange={setActive}
+  onClick={open}
+  onKeyDown={(event) => {
+    if (event.key === "Enter") open()
+  }}
+/>
+```
+
+## Accessibility
+
+- Each reference line and area is also text beside the plot, hidden from sight: "Alert: 500 ms", "Healthy: 0 ms to 300 ms". The plot's slider points to it with `aria-describedby`. Values are written by the chart's `formatValue`.
+- A layer's marks aren't read. Put what they show in the series, in `formatIndex` or in text near the chart.
+- To translate how a reference is read, change `referenceLine` and `referenceArea` in [`CHART_LABELS`](/docs/foundations/language).
+
+## On React Native
+
+The same parts take the same props. Draw a layer with the elements of `react-native-svg` (`Circle`, `Line`, `Path`), and use the `color` of `series`, which is already resolved from the theme. Of `className`, the SVG takes the opacity.
+
+## API Reference
+
+### ChartReferenceLine
+
+| Prop        | Type                       | Default              |
+| ----------- | -------------------------- | -------------------- |
+| `y`         | `number`                   | `y` or `x` is needed |
+| `x`         | `string \| number \| Date` | `y` or `x` is needed |
+| `label`     | `string`                   | -                    |
+| `color`     | `ChartColor`               | `muted-foreground`   |
+| `dashed`    | `boolean`                  | `false`              |
+| `className` | `string`                   | -                    |
+
+### ChartReferenceArea
+
+| Prop        | Type                                                   | Default            |
+| ----------- | ------------------------------------------------------ | ------------------ |
+| `y`         | `[number, number]`                                     | every value        |
+| `x`         | `[string \| number \| Date, string \| number \| Date]` | the whole index    |
+| `label`     | `string`                                               | -                  |
+| `color`     | `ChartColor`                                           | `muted-foreground` |
+| `className` | `string`                                               | -                  |
+
+### ChartLayer
+
+| Prop        | Type                                          | Default   |
+| ----------- | --------------------------------------------- | --------- |
+| `children`  | `(plot: ChartPlotState<TDatum>) => ReactNode` | required  |
+| `placement` | `"behind" \| "front"`                         | `"front"` |
+| `className` | `string`                                      | -         |
+
+### ChartPlotState
+
+What a layer's function gets and `useChartPlot<TDatum>()` returns. Places are in pixels from the top left of the SVG.
+
+| Field         | Type                             | What it is                                                                     |
+| ------------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| `plot`        | `{ x, y, width, height }`        | Where values are drawn, inside the axis labels                                 |
+| `size`        | `{ width, height }`              | The whole SVG                                                                  |
+| `fontSize`    | `number`                         | The axis labels' size                                                          |
+| `orientation` | `"vertical" \| "horizontal"`     | `horizontal` on horizontal bars                                                |
+| `toX`         | `(indexValue) => number \| null` | An index value's place, or `null` without one. From the top on horizontal bars |
+| `toY`         | `(value: number) => number`      | A value's place. From the left on horizontal bars                              |
+| `positions`   | `number[]`                       | The place of each row of `data`                                                |
+| `data`        | `TDatum[]`                       | The rows as drawn: in date order on a time axis                                |
+| `series`      | `{ key, label, color }[]`        | The series the legend hasn't hidden. Empty on candlesticks                     |
+| `activeIndex` | `number \| null`                 | The inspected row's place in `data`                                            |
+
+### Data attributes
+
+| Attribute                           | Element                       | Present when              |
+| ----------------------------------- | ----------------------------- | ------------------------- |
+| `data-slot="chart-plot-root"`       | `ChartPlot`'s root            | always                    |
+| `data-slot="chart-reference-line"`  | a line                        | its value is on the axis  |
+| `data-slot="chart-reference-area"`  | an area's wash                | part of it is in the plot |
+| `data-slot="chart-reference-label"` | a reference's label           | it has a `label`          |
+| `data-slot="chart-layer"`           | a layer                       | always                    |
+| `data-slot="chart-references"`      | the references as hidden text | the chart has children    |

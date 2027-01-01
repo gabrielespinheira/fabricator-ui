@@ -126,7 +126,10 @@ function HoverCardContent({
     align,
   })
   return (
-    <HoverCardPrimitive.Portal data-slot="hover-card-portal">
+    <HoverCardPrimitive.Portal
+      data-slot="hover-card-portal"
+      hostName={scope.hostName}
+    >
       <PortalScope {...scope}>
         <HoverCardFeedback />
         <HoverCardPrimitive.Overlay aria-modal className="absolute inset-0">

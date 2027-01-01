@@ -7,12 +7,16 @@
 
 import {
   type CartesianLayout,
+  type ChartIndexAxis,
   type ChartRect,
   getBandPositions,
   getCartesianLayout,
+  getRowAxis,
+  getWidestLabel,
 } from "./chart-cartesian-model"
 import {
   type ChartDatum,
+  type ChartDomain,
   type ChartPaint,
   type ChartSeriesConfig,
   type ChartSize,
@@ -21,13 +25,16 @@ import {
   type ChartTooltipRow,
   estimateTextWidth,
   formatChartNumber,
+  getChartExtent,
   getChartPaint,
+  getChartTableIndices,
   getIndexLabelIndices,
   interpolateNumber,
   MISSING_VALUE,
   readChartNumber,
   readChartText,
 } from "./chart-model"
+import { getRectsCover } from "./chart-reference-model"
 
 export type CandlestickField = "open" | "high" | "low" | "close" | "volume"
 
@@ -61,6 +68,8 @@ export type Candle = {
   close: number
   /** The volume bar's top and bottom, null without volume. */
   volume: { top: number; bottom: number } | null
+  /** The open and the close are both past a fixed domain: no body to draw. */
+  isBodyHidden?: boolean
   /** Set while a candle that left the data slides out. */
   isLeaving?: boolean
 }
@@ -83,6 +92,10 @@ export type CandlestickChartModel = {
   candles: Candle[]
   /** Each period's centre along the index axis, for snapping. */
   centers: number[]
+  /** From one period's centre to the next. */
+  step: number
+  /** Finds a period's centre, for an app's own marks. */
+  indexAxis: ChartIndexAxis
   labels: string[]
   labelIndices: number[]
   values: (CandlestickValues | null)[]
@@ -152,6 +165,7 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
   volume,
   formatValue = formatCandlestickValue,
   formatIndex,
+  domain,
 }: {
   data: readonly TDatum[]
   index: string
@@ -162,6 +176,8 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
   volume?: boolean
   formatValue?: (value: number, key: string) => string
   formatIndex?: (value: string, datum: TDatum) => string
+  /** The price axis's ends; a candle past one is cut there. */
+  domain?: ChartDomain
 }): CandlestickChartModel {
   const labels = data.map((datum) => {
     const text = readChartText(datum, index)
@@ -188,12 +204,12 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
     value.volume === null ? [] : [Math.max(0, value.volume)]
   )
   const showVolume = (volume ?? volumes.length > 0) && volumes.length > 0
-  const min = candlesIn.length
-    ? Math.min(...candlesIn.map((value) => value.low))
-    : 0
-  const max = candlesIn.length
-    ? Math.max(...candlesIn.map((value) => value.high))
-    : 1
+  const [min, max] = candlesIn.length
+    ? getChartExtent([
+        candlesIn.map((value) => value.low),
+        candlesIn.map((value) => value.high),
+      ])
+    : [0, 1]
 
   const lastIndex = values.findLastIndex((value) => value !== null)
   const last = lastIndex >= 0 ? values[lastIndex] : null
@@ -212,6 +228,7 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
       max,
       fontSize,
       includeZero: false,
+      domain,
     })
   const full = layoutFor(size.height)
   const volumeHeight = showVolume
@@ -243,7 +260,13 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
   )
   // An odd width puts the 1px wick on the body's middle column.
   const candleWidth = bodyWidth % 2 === 0 ? bodyWidth - 1 : bodyWidth
-  const toPixel = priceLayout.scale.toPixel
+  const [lowest, highest] = priceLayout.scale.domain
+  const isPastDomain = (low: number, high: number) =>
+    low > highest || high < lowest
+  // Bodies and wicks are straight, so holding their ends inside the prices'
+  // part of the plot cuts them there.
+  const toPixel = (value: number) =>
+    priceLayout.scale.toPixel(Math.min(Math.max(value, lowest), highest))
   const loudest = Math.max(1, ...volumes)
   const ids = getIds(data.map((datum) => readChartText(datum, index)))
 
@@ -274,14 +297,15 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
       low: toPixel(value.low),
       close: toPixel(value.close),
       volume: volumeBar,
+      ...(isPastDomain(
+        Math.min(value.open, value.close),
+        Math.max(value.open, value.close)
+      ) && { isBodyHidden: true }),
     })
   })
 
   const lastY = last ? toPixel(last.close) : 0
-  const labelWidth = Math.max(
-    0,
-    ...labels.map((label) => estimateTextWidth(label, fontSize))
-  )
+  const labelWidth = getWidestLabel(labels, fontSize)
 
   return {
     layout,
@@ -289,6 +313,13 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
     volumeArea,
     candles,
     centers: bands.centers,
+    step: bands.step,
+    indexAxis: getRowAxis({
+      data,
+      index,
+      positions: bands.centers,
+      getLabel: (position) => labels[position] ?? "",
+    }),
     labels,
     labelIndices: getIndexLabelIndices(
       data.length,
@@ -297,23 +328,24 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
     ),
     values,
     directions,
-    lastClose: last
-      ? {
-          value: last.close,
-          label: pillLabel,
-          y: lastY,
-          frameHeight: size.height,
-          pill: placePill(
-            {
-              x: plot.x + plot.width + PILL_GAP,
-              width: pillWidth,
-              height: pillHeight,
-            },
-            lastY,
-            size.height
-          ),
-        }
-      : null,
+    lastClose:
+      last && !isPastDomain(last.close, last.close)
+        ? {
+            value: last.close,
+            label: pillLabel,
+            y: lastY,
+            frameHeight: size.height,
+            pill: placePill(
+              {
+                x: plot.x + plot.width + PILL_GAP,
+                width: pillWidth,
+                height: pillHeight,
+              },
+              lastY,
+              size.height
+            ),
+          }
+        : null,
   }
 }
 
@@ -360,7 +392,9 @@ export function getCandleBody(candle: Candle): ChartRect {
     x: Math.round(candle.x - candle.width / 2),
     y: top,
     width: candle.width,
-    height: Math.max(1, Math.abs(candle.open - candle.close)),
+    height: candle.isBodyHidden
+      ? 0
+      : Math.max(1, Math.abs(candle.open - candle.close)),
   }
 }
 
@@ -524,15 +558,22 @@ export function getCandlestickTooltip(
   return { title: model.labels[position] ?? "", rows }
 }
 
-/** The data as a table: a row per period, a column per field and the change. */
+/**
+ * The data as a table: a row per period, a column per field and the change.
+ * Long data gives an even spread of its rows, and says how many there are.
+ */
 export function getCandlestickTable(
   model: CandlestickChartModel,
   formatValue: (value: number, key: string) => string = formatCandlestickValue
 ): ChartTableData {
   const fields = getFields(model)
+  const count = model.labels.length
+  const indices = getChartTableIndices(count)
   return {
     columns: [...fields.map((field) => FIELD_LABELS[field]), "Change"],
-    rows: model.labels.map((label, position) => {
+    ...(indices.length < count && { total: count }),
+    rows: indices.map((position) => {
+      const label = model.labels[position] ?? ""
       const value = model.values[position]
       const change = getChange(model, position)
       return {
@@ -547,4 +588,20 @@ export function getCandlestickTable(
       }
     }),
   }
+}
+
+/** How much of the width of `rect` the bodies and wicks run through. */
+export function getCandlestickCover(
+  candles: readonly Candle[],
+  rect: ChartRect
+) {
+  return getRectsCover(
+    rect,
+    candles.map((candle) => ({
+      x: candle.x - candle.width / 2,
+      y: candle.high,
+      width: candle.width,
+      height: candle.low - candle.high,
+    }))
+  )
 }

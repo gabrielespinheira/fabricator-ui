@@ -6,12 +6,14 @@ import {
   getThemeAttributes,
   getThemeStyle,
   mergeTheme,
+  scopeTheme,
   type Theme,
   THEME_ATTRIBUTES,
   THEME_SEEDS,
   type ThemeInput,
   themeToString,
 } from "@fabricator-ui/theme"
+import { cn } from "cn"
 
 import {
   type LabelSet,
@@ -22,6 +24,16 @@ import {
   type NetworkMode,
   subscribeToConnection,
 } from "@/registry/bases/__base__/lib/network"
+import {
+  createScopeContainer,
+  getSchemeClass,
+  isInDark,
+  PortalContainerContext,
+} from "@/registry/bases/__base__/lib/portal-scope"
+import {
+  DensityContext,
+  useDensity,
+} from "@/registry/bases/__base__/ui/density"
 import { TooltipProvider } from "@/registry/bases/__base__/ui/tooltip"
 
 type ColorScheme = "light" | "dark" | "system"
@@ -193,4 +205,233 @@ function FabricatorRoot({
   )
 }
 
-export { FabricatorRoot, useTheme }
+type Scheme = "light" | "dark"
+
+/** What a scope hands the ones inside it: the theme their popups start from. */
+type ScopeValue = {
+  attributes: Record<string, string>
+  style: Record<string, string | undefined>
+  scheme: Scheme | undefined
+}
+
+const PAGE_SCOPE: ScopeValue = { attributes: {}, style: {}, scheme: undefined }
+const ScopeContext = React.createContext(PAGE_SCOPE)
+
+const NO_PATCH: ThemeInput = {}
+const DARK_QUERY = "(prefers-color-scheme: dark)"
+
+function subscribeToSystem(onChange: () => void) {
+  const query = window.matchMedia(DARK_QUERY)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
+function subscribeToPage(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  })
+  return () => observer.disconnect()
+}
+
+const subscribeToNothing = () => () => {}
+
+/** Whether the system, or the page when a scope is in another window, is dark. */
+function useIsDark(source: "system" | "page" | undefined) {
+  return React.useSyncExternalStore(
+    source === "system"
+      ? subscribeToSystem
+      : source === "page"
+        ? subscribeToPage
+        : subscribeToNothing,
+    () =>
+      source === "system"
+        ? window.matchMedia(DARK_QUERY).matches
+        : source === "page" && isInDark(document.documentElement),
+    () => false
+  )
+}
+
+/** The classes a scope's element and its popups' element share. */
+function getScopeClassName(attributes: Record<string, string>) {
+  const scheme = attributes["data-theme-scope"]
+  return cn(
+    scheme !== undefined && "text-foreground",
+    scheme === "light" && "scheme-light",
+    scheme === "dark" && "scheme-dark",
+    attributes["data-font"] && "font-sans"
+  )
+}
+
+/**
+ * A theme for one part of the page, or for another window: everything inside
+ * it, and every popup opened from it, draws with that theme. `useTheme` inside
+ * reads and changes this part's theme alone. It adds no box of its own unless
+ * it gets a `className` or a `style`.
+ */
+function FabricatorScope({
+  theme: given = NO_PATCH,
+  colorScheme,
+  container: target,
+  className,
+  style,
+  ref,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** What changes here: a patch over the theme around it, or a whole theme from `defineTheme`. */
+  theme?: Theme | ThemeInput
+  /** Light, dark or the system's. Leave it out to follow what is around it. */
+  colorScheme?: ColorScheme
+  /**
+   * Where popups opened from here go. They go to the end of the page this is
+   * in by default; `self` keeps them inside this element.
+   */
+  container?:
+    | "self"
+    | HTMLElement
+    | ShadowRoot
+    | React.RefObject<HTMLElement | ShadowRoot | null>
+}) {
+  const around = React.useContext(ThemeContext)?.theme ?? DEFAULT_THEME
+  const outer = React.useContext(ScopeContext)
+  const outerDensity = useDensity()
+  const [scope, setScope] = React.useState<HTMLElement | null>(null)
+  const attachScope = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      setScope(node)
+      if (typeof ref !== "function") {
+        if (ref) ref.current = node
+        return
+      }
+      const detach = ref(node)
+      if (!detach) return
+      return () => {
+        setScope(null)
+        detach()
+      }
+    },
+    [ref]
+  )
+
+  const key = JSON.stringify(given)
+  const [state, setState] = React.useState({ key, given, changes: NO_PATCH })
+  // A new `theme` replaces whatever setTheme changed; the same values don't.
+  if (state.key !== key) setState({ key, given, changes: NO_PATCH })
+
+  // Another window has none of this page's theme, so it wears all of it.
+  const isAway = scope !== null && scope.ownerDocument !== document
+  const isDark = useIsDark(
+    colorScheme === "system"
+      ? "system"
+      : isAway && !colorScheme && !outer.scheme
+        ? "page"
+        : undefined
+  )
+  const ownScheme: Scheme | undefined =
+    colorScheme === "system" || (isAway && !colorScheme && !outer.scheme)
+      ? isDark
+        ? "dark"
+        : "light"
+      : colorScheme
+
+  const { theme, value } = React.useMemo(() => {
+    const patched =
+      "colors" in state.given
+        ? mergeTheme(state.given, state.changes)
+        : { ...state.given, ...state.changes }
+    const first = scopeTheme(around, patched)
+    const scoped = isAway ? scopeTheme(around, first.theme) : first
+    const scheme = ownScheme ?? outer.scheme
+    const attributes: Record<string, string> = { ...scoped.attributes }
+    // The colours are declared again where a seed or the scheme changes, and
+    // the loader, which is drawn in them, with them.
+    if (ownScheme || scoped.isRecolored) {
+      attributes["data-theme-scope"] = scheme ?? ""
+      attributes["data-loader"] = scoped.theme.loader
+    }
+    return {
+      theme: scoped.theme,
+      value: { attributes, style: { ...scoped.style }, scheme },
+    }
+  }, [around, isAway, outer.scheme, ownScheme, state.changes, state.given])
+
+  // What a popup needs at the end of the page, where no scope is around it.
+  const inner = React.useMemo<ScopeValue>(
+    () => ({
+      attributes: { ...outer.attributes, ...value.attributes },
+      style: { ...outer.style, ...value.style },
+      scheme: value.scheme,
+    }),
+    [outer, value]
+  )
+
+  const popups = React.useMemo(
+    () =>
+      scope &&
+      createScopeContainer(scope, () =>
+        target === "self"
+          ? scope
+          : target && "current" in target
+            ? target.current
+            : target
+      ),
+    [scope, target]
+  )
+  React.useLayoutEffect(() => {
+    const scheme = inner.attributes["data-theme-scope"]
+    popups?.wear({
+      attributes: inner.attributes,
+      style: inner.style,
+      className: cn(
+        getScopeClassName(inner.attributes),
+        getSchemeClass(scheme)
+      ),
+    })
+  }, [inner, popups])
+  React.useLayoutEffect(() => () => popups?.remove(), [popups])
+
+  const context = React.useMemo(
+    () => ({
+      theme,
+      setTheme: (patch: ThemeInput) =>
+        setState((current) => ({
+          ...current,
+          changes: { ...current.changes, ...patch },
+        })),
+    }),
+    [theme]
+  )
+  return (
+    <ThemeContext value={context}>
+      <ScopeContext value={inner}>
+        <PortalContainerContext value={popups}>
+          <DensityContext
+            value={
+              value.attributes["data-density"] ? theme.density : outerDensity
+            }
+          >
+            <div
+              ref={attachScope}
+              data-slot="fabricator-scope"
+              {...value.attributes}
+              className={cn(
+                className === undefined && style === undefined && "contents",
+                getScopeClassName(value.attributes),
+                getSchemeClass(value.attributes["data-theme-scope"]),
+                className
+              )}
+              style={{ ...value.style, ...style }}
+              {...props}
+            >
+              {children}
+            </div>
+          </DensityContext>
+        </PortalContainerContext>
+      </ScopeContext>
+    </ThemeContext>
+  )
+}
+
+export { FabricatorRoot, FabricatorScope, useTheme }

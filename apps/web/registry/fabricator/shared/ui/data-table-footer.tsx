@@ -24,12 +24,13 @@ import { getColumnLabel } from "@/registry/bases/__base__/ui/data-table-cells"
 import {
   type DataTableColumn,
   DataTableContextError,
+  DataTableLine,
+  DataTableMemo,
   type DataTableTable,
   getColumnAlign,
   getPinColumn,
   getPinEdge,
 } from "@/registry/bases/__base__/ui/data-table-context"
-import { DataTableFiller } from "@/registry/bases/__base__/ui/data-table-rows"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,7 +47,6 @@ type DataTableAggregateState = Readonly<
 type DataTableFooterScope = {
   labels: DataTableLabels
   headers: readonly Header<DataTableFeatures, RowData, unknown>[]
-  fillerIndex: number
   aggregates: DataTableAggregateState
   /** What each one comes to: short in its cell, exact in the title. */
   values: Record<string, { short: string; full: string }>
@@ -228,14 +228,13 @@ function DataTableAggregateMenu<TData extends RowData>({
 function DataTableFooterRow(
   props: Omit<React.ComponentProps<"tr">, "children">
 ) {
-  const { headers, fillerIndex } = useDataTableFooter("<DataTableFooterRow>")
+  const scope = useDataTableFooter("<DataTableFooterRow>")
   return (
     <tr {...props}>
-      {headers.map((header, index) => {
-        const { column } = header
-        return (
-          <React.Fragment key={column.id}>
-            {index === fillerIndex && <DataTableFiller />}
+      <DataTableLine>
+        {(column, index, cellProps) => {
+          const header = scope.headers[index]
+          return (
             <td
               data-slot="data-table-footer-cell"
               data-pinned={column.getIsPinned() || undefined}
@@ -243,18 +242,23 @@ function DataTableFooterRow(
               data-align={getColumnAlign(column)}
               data-pin-column={getPinColumn(column)}
               data-pin-edge={getPinEdge(column)}
+              {...cellProps}
               className="cn-data-table-footer-cell"
             >
-              {column.columnDef.footer === undefined ? (
-                <DataTableAggregateMenu column={column} />
-              ) : (
-                <FlexRender footer={header} />
-              )}
+              {/* Its menu stays as it is while columns come into view. */}
+              <DataTableMemo deps={[column, header, scope]}>
+                {() =>
+                  column.columnDef.footer === undefined || !header ? (
+                    <DataTableAggregateMenu column={column} />
+                  ) : (
+                    <FlexRender footer={header} />
+                  )
+                }
+              </DataTableMemo>
             </td>
-          </React.Fragment>
-        )
-      })}
-      {fillerIndex >= headers.length && <DataTableFiller />}
+          )
+        }}
+      </DataTableLine>
     </tr>
   )
 }

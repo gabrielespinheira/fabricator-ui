@@ -21,6 +21,10 @@ import {
   type CommandPatch,
 } from "@/registry/bases/__base__/lib/command-set"
 import {
+  type DataTableColumnPath,
+  getColumnMoveTarget,
+} from "@/registry/bases/__base__/lib/data-table-column-model"
+import {
   canGroupColumn,
   type DataTableFeatures,
   type DataTableGrouping,
@@ -32,6 +36,11 @@ import {
 } from "@/registry/bases/__base__/lib/data-table-group-model"
 import { type DataTableLabels } from "@/registry/bases/__base__/lib/data-table-labels"
 import { getMovedColumnLayout } from "@/registry/bases/__base__/lib/data-table-model"
+import {
+  flattenRows,
+  pickTreeRows,
+  toggleRowOpen,
+} from "@/registry/bases/__base__/lib/data-table-tree-model"
 
 type DataTableCoreTable<TData extends RowData> = Table<DataTableFeatures, TData>
 type DataTableCommandColumn<TData extends RowData> = Column<
@@ -66,8 +75,9 @@ export type DataTableCommandContext<TData extends RowData = RowData> = {
   group?: DataTableGroupPlace
   /**
    * The new value: a column's filter for `filter`, an edge or `false` for
-   * `pin`, whether to check for `select` and `select-all`, and `true` to bring
-   * something back with `hide` and `hide-group`.
+   * `pin`, whether to check for `select` and `select-all`, whether to open for
+   * `toggle-row`, and `true` to bring something back with `hide` and
+   * `hide-group`.
    */
   value?: unknown
   /** The column whose place it takes, for `reorder`. */
@@ -139,6 +149,9 @@ type DataTableCommandPatches<TData extends RowData> = {
   readonly "expand-all"?: OnTable<TData>
   readonly "hide-group"?: OnGroup<TData>
   readonly "select-group"?: OnGroup<TData>
+  readonly "toggle-row"?: On<TData, "row">
+  readonly "expand-rows"?: OnTable<TData>
+  readonly "collapse-rows"?: OnTable<TData>
   readonly "open-row"?: On<TData, "row">
   readonly "edit-cell"?: On<TData, "row" | "column">
   readonly select?: OnTable<TData>
@@ -195,6 +208,31 @@ export function getSideColumns<TData extends RowData>(
   return columns.filter(canMoveColumn)
 }
 
+/** The groups over a column, by id, from the outermost. */
+export function getColumnPath<TData extends RowData>(
+  column: DataTableCommandColumn<TData>
+): DataTableColumnPath {
+  return column.parent
+    ? [...getColumnPath(column.parent), column.parent.id]
+    : []
+}
+
+/** The column a move goes to, so it splits no group; none when it can't. */
+function getMoveTarget<TData extends RowData>(
+  table: DataTableCoreTable<TData>,
+  column: DataTableCommandColumn<TData>,
+  targetId: string
+) {
+  const columns = getSideColumns(table, column.getIsPinned(), false)
+  const paths = new Map(columns.map((side) => [side.id, getColumnPath(side)]))
+  return getColumnMoveTarget({
+    ids: [...paths.keys()],
+    id: column.id,
+    targetId,
+    pathOf: (id) => paths.get(id) ?? [],
+  })
+}
+
 /** Moves column `id` to `targetId`'s place, inside its pinned side. */
 function moveColumn<TData extends RowData>(
   table: DataTableCoreTable<TData>,
@@ -220,12 +258,31 @@ export function hasFilters<TData extends RowData>(
   )
 }
 
+/** Whether picking a row picks what is under it. */
+function isPickingUnder<TData extends RowData>(
+  table: DataTableCoreTable<TData>
+) {
+  const { meta, enableMultiRowSelection, enableSubRowSelection } = table.options
+  return (
+    meta?.tree !== undefined &&
+    enableMultiRowSelection !== false &&
+    enableSubRowSelection !== false
+  )
+}
+
 /** Checks or unchecks rows, leaving the others as they are. */
 function pickRows<TData extends RowData>(
   table: DataTableCoreTable<TData>,
   rows: readonly Row<DataTableFeatures, TData>[],
   isPicked: boolean
 ) {
+  if (isPickingUnder(table)) {
+    const { rowsById } = table.getCoreRowModel()
+    table.setRowSelection((selection) =>
+      pickTreeRows({ selection, rows, isPicked, getRow: (id) => rowsById[id] })
+    )
+    return
+  }
   table.setRowSelection((selection) => {
     const next = { ...selection }
     for (const row of rows) {
@@ -242,6 +299,15 @@ function changeGrouping<TData extends RowData>(
   patch: Parameters<DataTableGrouping["change"]>[0]
 ) {
   table.options.meta?.grouping?.change(patch)
+}
+
+/** The ids of the rows that can open, whatever the table is filtered to. */
+function getOpenableIds<TData extends RowData>(
+  table: DataTableCoreTable<TData>
+) {
+  return flattenRows(table.getCoreRowModel().rows)
+    .filter((row) => row.getCanExpand())
+    .map(({ id }) => id)
 }
 
 /** What a Data Table does by itself, in the order its menus show it. */
@@ -267,7 +333,8 @@ function createDataTableCommands<TData extends RowData>(
     if (!column) return undefined
     const columns = getSideColumns(table, column.getIsPinned())
     const place = columns.findIndex(({ id }) => id === column.id)
-    return columns[place + (direction === "rtl" ? -step : step)]?.id
+    const next = columns[place + (direction === "rtl" ? -step : step)]
+    return next && (getMoveTarget(table, column, next.id) ?? undefined)
   }
   const moveBy = (step: -1 | 1) => ({
     surfaces: ["column-menu"],
@@ -285,6 +352,7 @@ function createDataTableCommands<TData extends RowData>(
   })
   const getState = ({ table }: Own) => table.options.meta?.grouping?.state
   const isGrouped = (context: Own) => !!getState(context)?.by
+  const isTree = ({ table }: Own) => table.options.meta?.tree !== undefined
   const canPick = ({ table }: Own) =>
     table.options.enableRowSelection !== false &&
     table
@@ -309,7 +377,9 @@ function createDataTableCommands<TData extends RowData>(
       label: labels.move,
       isShown: ({ column }) => !column || canMoveColumn(column),
       run: ({ table, column, targetId }) => {
-        if (column && targetId) moveColumn(table, column.id, targetId)
+        const target =
+          column && targetId && getMoveTarget(table, column, targetId)
+        if (target) moveColumn(table, column.id, target)
       },
     },
     { id: "move-left", label: labels.moveLeft, ...moveBy(-1) },
@@ -465,6 +535,41 @@ function createDataTableCommands<TData extends RowData>(
     },
 
     {
+      id: "toggle-row",
+      label: ({ row }) =>
+        row?.getIsExpanded() ? labels.collapse : labels.expand,
+      isShown: ({ row }) => row?.getCanExpand() ?? false,
+      isActive: ({ row }) => row?.getIsExpanded() ?? false,
+      run: ({ table, row, value }) => {
+        if (!row) return
+        const isOpen = typeof value === "boolean" ? value : !row.getIsExpanded()
+        table.setExpanded((expanded) =>
+          toggleRowOpen(expanded, row.id, isOpen, () => getOpenableIds(table))
+        )
+      },
+    },
+    {
+      id: "expand-rows",
+      label: labels.expandRows,
+      surfaces: ["table-settings"],
+      isShown: isTree,
+      run: ({ table }) => table.setExpanded(true),
+    },
+    {
+      id: "collapse-rows",
+      label: labels.collapseRows,
+      surfaces: ["table-settings"],
+      isShown: isTree,
+      // By name: while the table is searched, a row not named opens itself.
+      run: ({ table }) =>
+        table.setExpanded(
+          hasFilters(table)
+            ? Object.fromEntries(getOpenableIds(table).map((id) => [id, false]))
+            : {}
+        ),
+    },
+
+    {
       id: "open-row",
       label: labels.open,
       surfaces: ["row-menu"],
@@ -484,7 +589,8 @@ function createDataTableCommands<TData extends RowData>(
       run: ({ table, rows, value }) => {
         // One row keeps to the table's own rule, such as a single choice.
         const [only] = rows
-        if (rows.length === 1 && only) only.toggleSelected(value !== false)
+        if (rows.length === 1 && only && !isPickingUnder(table))
+          only.toggleSelected(value !== false)
         else pickRows(table, rows, value !== false)
       },
     },

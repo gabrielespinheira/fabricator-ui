@@ -8,6 +8,7 @@ import { useToastStack } from "@/registry/bases/__base__/hooks/use-toast-stack"
 import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 import { useLabels } from "@/registry/bases/__base__/lib/locale"
+import { useLivePortalContainer } from "@/registry/bases/base/lib/portal-scope"
 import { Button } from "@/registry/bases/base/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -21,7 +22,14 @@ function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
 }
 
 function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
-  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />
+  const container = useLivePortalContainer()
+  return (
+    <ToastPrimitive.Portal
+      data-slot="toast-portal"
+      container={container}
+      {...props}
+    />
+  )
 }
 
 function ToastViewport({

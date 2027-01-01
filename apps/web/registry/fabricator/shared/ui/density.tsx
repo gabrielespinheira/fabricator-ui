@@ -39,4 +39,4 @@ function useDensity() {
   return React.use(DensityContext)
 }
 
-export { DensityProvider, useDensity, type Density }
+export { DensityContext, DensityProvider, useDensity, type Density }

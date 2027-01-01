@@ -324,7 +324,7 @@ function NavigationMenuPositioner({
   }
 
   return (
-    <NavigationMenuPrimitive.Portal>
+    <NavigationMenuPrimitive.Portal hostName={scope.hostName}>
       <PortalScope {...scope}>
         <Pressable
           aria-modal

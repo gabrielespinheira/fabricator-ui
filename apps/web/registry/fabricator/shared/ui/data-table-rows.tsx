@@ -3,12 +3,7 @@
 // A Data Table's rows: one with its cells, the header of a group, the
 // skeleton of one on its way, and what shows when there are none.
 import * as React from "react"
-import {
-  type Cell,
-  FlexRender,
-  type Row,
-  type RowData,
-} from "@tanstack/react-table"
+import { type Cell, FlexRender, type RowData } from "@tanstack/react-table"
 import { cn } from "cn"
 
 import {
@@ -29,16 +24,19 @@ import {
 } from "@/registry/bases/__base__/ui/data-table-cells"
 import { DataTableRowMenuButton } from "@/registry/bases/__base__/ui/data-table-commands"
 import {
-  type DataTableColumn,
+  DataTableLine,
   DataTableMemo,
+  type DataTableRowState,
   type DataTableTable,
   formatCount,
   getColumnAlign,
   getLabels,
   getPinColumn,
   getPinEdge,
+  getRowName,
   useDataTableContext,
   useDataTableGroupScope,
+  useDataTableLine,
   useDataTablePart,
   useDataTableRowScope,
 } from "@/registry/bases/__base__/ui/data-table-context"
@@ -84,7 +82,7 @@ function DataTableRow({
 }: React.ComponentProps<"tr">) {
   const scope = useDataTableRowScope("<DataTableRow>")
   const { state, isClickable, hasMenu, onOpen, onMenu, measure } = scope
-  const { row, isSelected, isOpen } = state
+  const { row, isSelected, isOpen, depth } = state
   return (
     <tr
       ref={measure}
@@ -94,6 +92,7 @@ function DataTableRow({
       data-open={isOpen ? "" : undefined}
       data-odd={scope.isOdd ? "" : undefined}
       data-clickable={isClickable ? "" : undefined}
+      data-depth={depth || undefined}
       aria-current={isOpen || undefined}
       aria-rowindex={scope.rowIndex}
       tabIndex={isClickable ? 0 : undefined}
@@ -116,8 +115,9 @@ function DataTableRow({
           ? (event) => {
               onKeyDown?.(event)
               if (!isClickable || event.defaultPrevented) return
-              if (event.key === "Enter" && event.target === event.currentTarget)
-                onOpen(row, "key")
+              if (event.target !== event.currentTarget) return
+              if (event.key === "Enter") onOpen(row, "key")
+              else moveInTree(event, state)
             }
           : undefined
       }
@@ -175,71 +175,70 @@ function getCellDeps<TData extends RowData>(
   return [cell]
 }
 
-function getVisibleCells<TData extends RowData>(
-  row: Row<DataTableFeatures, TData>
-) {
-  return [
-    ...row.getStartVisibleCells(),
-    ...row.getCenterVisibleCells(),
-    ...row.getEndVisibleCells(),
-  ]
-}
-
 /** A row's cells, for a `DataTableRow` of yours that adds to them. */
 function DataTableRowCells() {
   const scope = useDataTableRowScope("<DataTableRowCells>")
-  const { state, columns, fillerIndex, editable, isPickable, hasMenu } = scope
+  const { treeColumnId } = useDataTableLine("<DataTableRowCells>")
+  const { state, editable, isPickable, hasMenu, getCellProps } = scope
   const { row, isSelected, number } = state
   const labels = getLabels(row.table)
+  const cells = row.getAllCellsByColumnId()
   return (
-    <>
-      {getVisibleCells(row).map((cell, index) => {
-        const { column } = cell
+    <DataTableLine>
+      {(column, _, props) => {
+        const cell = cells[column.id]
+        if (!cell) return null
         const meta = column.columnDef.meta
         const isEditable = editable.has(column.id)
-        return (
-          <React.Fragment key={cell.id}>
-            {index === fillerIndex && <DataTableFiller />}
-            <td
-              data-slot="data-table-cell"
-              data-pinned={column.getIsPinned() || undefined}
-              data-kind={meta?.kind}
-              data-type={meta?.type}
-              data-editable={isEditable ? "" : undefined}
-              data-primary={meta?.primary ? "" : undefined}
-              data-align={getColumnAlign(column)}
-              data-pin-column={getPinColumn(column)}
-              data-pin-edge={getPinEdge(column)}
-              className="cn-data-table-cell"
-            >
-              {hasMenu && isOptionsColumn(column) ? (
-                <DataTableRowMenuButton />
-              ) : (
-                <DataTableMemo
-                  deps={getCellDeps(
-                    cell,
-                    labels,
-                    isEditable,
-                    isSelected,
-                    isPickable,
-                    number
-                  )}
-                >
-                  {() =>
-                    isEditable ? (
-                      <DataTableEditableCell cell={cell} />
-                    ) : (
-                      <FlexRender cell={cell} />
-                    )
-                  }
-                </DataTableMemo>
+        const own = getCellProps?.(cell)
+        const isTree = column.id === treeColumnId
+        const content =
+          hasMenu && isOptionsColumn(column) ? (
+            <DataTableRowMenuButton />
+          ) : (
+            <DataTableMemo
+              deps={getCellDeps(
+                cell,
+                labels,
+                isEditable,
+                isSelected,
+                isPickable,
+                number
               )}
-            </td>
-          </React.Fragment>
+            >
+              {() =>
+                isEditable ? (
+                  <DataTableEditableCell cell={cell} />
+                ) : (
+                  <FlexRender cell={cell} />
+                )
+              }
+            </DataTableMemo>
+          )
+        return (
+          <td
+            data-slot="data-table-cell"
+            data-pinned={column.getIsPinned() || undefined}
+            data-kind={meta?.kind}
+            data-type={meta?.type}
+            data-editable={isEditable ? "" : undefined}
+            data-primary={meta?.primary ? "" : undefined}
+            data-align={getColumnAlign(column)}
+            data-pin-column={getPinColumn(column)}
+            data-pin-edge={getPinEdge(column)}
+            {...props}
+            {...own}
+            className={cn("cn-data-table-cell", own?.className)}
+          >
+            {isTree ? (
+              <DataTableTreeCell>{content}</DataTableTreeCell>
+            ) : (
+              content
+            )}
+          </td>
         )
-      })}
-      {fillerIndex >= columns.length && <DataTableFiller />}
-    </>
+      }}
+    </DataTableLine>
   )
 }
 
@@ -252,7 +251,7 @@ function DataTableRowSpan({
   children,
   ...props
 }: React.ComponentProps<"td">) {
-  const { columns } = useDataTableRowScope("<DataTableRowSpan>")
+  const { columns } = useDataTableLine("<DataTableRowSpan>")
   return (
     <td
       data-slot="data-table-row-span"
@@ -267,9 +266,129 @@ function DataTableRowSpan({
   )
 }
 
-/** The empty column that takes the room the others leave. */
-function DataTableFiller() {
-  return <td aria-hidden className="cn-data-table-filler" />
+// MARK: Rows under a row
+
+const ROW_TOGGLE = '[data-slot="data-table-row-toggle"]'
+
+/** Opens or closes a row through its command, always the latest one. */
+function toggleRow<TData extends RowData>(
+  { row }: DataTableRowState<TData>,
+  source: "button" | "key",
+  value?: boolean
+) {
+  row.table.options.meta?.runCommand("toggle-row", {
+    rowId: row.id,
+    source,
+    value,
+  })
+}
+
+/**
+ * Right opens a row and Left closes it, as in any tree, from the row or from
+ * its chevron. Left on a closed one goes to the row it is under.
+ */
+function moveInTree<TData extends RowData>(
+  event: React.KeyboardEvent<HTMLElement>,
+  state: DataTableRowState<TData>
+) {
+  const { key, currentTarget } = event
+  if (key !== "ArrowLeft" && key !== "ArrowRight") return
+  const isRtl = getComputedStyle(currentTarget).direction === "rtl"
+  const isForward = (key === "ArrowRight") !== isRtl
+  const { canExpand, isExpanded, depth } = state
+  if (canExpand && isForward !== isExpanded) {
+    event.preventDefault()
+    toggleRow(state, "key", isForward)
+    return
+  }
+  if (isForward || depth === 0) return
+  const line = currentTarget.closest("tr")
+  let other = line?.previousElementSibling
+  while (
+    other instanceof HTMLElement &&
+    Number(other.dataset.depth ?? 0) >= depth
+  )
+    other = other.previousElementSibling
+  const target =
+    currentTarget === line ? other : other?.querySelector(ROW_TOGGLE)
+  if (!(target instanceof HTMLElement)) return
+  event.preventDefault()
+  target.focus()
+}
+
+/**
+ * The chevron that opens a row with others under it. The table puts one in its
+ * tree's column; with `treeColumn: false`, place it in a cell of yours. It
+ * draws nothing in a row with nothing under it.
+ */
+function DataTableRowToggle({
+  className,
+  onClick,
+  onKeyDown,
+  ...props
+}: React.ComponentProps<"button">) {
+  const { state } = useDataTableRowScope("<DataTableRowToggle>")
+  const { columns, treeColumnId } = useDataTableLine("<DataTableRowToggle>")
+  const { row, canExpand, isExpanded } = state
+  if (!canExpand) return null
+  const labels = getLabels(row.table)
+  return (
+    <button
+      type="button"
+      data-slot="data-table-row-toggle"
+      aria-expanded={isExpanded}
+      aria-label={labels.rowsUnder(getRowName(row, columns, treeColumnId))}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) toggleRow(state, "button")
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (!event.defaultPrevented) moveInTree(event, state)
+      }}
+      className={cn(
+        "cn-data-table-row-toggle relative grid shrink-0 place-items-center after:absolute after:-inset-x-1 after:-inset-y-2",
+        className
+      )}
+      {...props}
+    >
+      <IconPlaceholder
+        lucide="ChevronRightIcon"
+        tabler="IconChevronRight"
+        hugeicons="ArrowRight01Icon"
+        phosphor="CaretRightIcon"
+        remixicon="RiArrowRightSLine"
+        className="cn-data-table-group-chevron"
+      />
+    </button>
+  )
+}
+
+/** The cell that opens a row: the chevron, stepped in by how deep the row is. */
+function DataTableTreeCell({ children }: { children: React.ReactNode }) {
+  const { state } = useDataTableRowScope("The tree's column")
+  const { row, depth, canExpand } = state
+  return (
+    <div
+      data-slot="data-table-tree"
+      style={{ "--data-table-depth": depth } as React.CSSProperties}
+      className="cn-data-table-tree flex items-center"
+    >
+      {depth > 0 && (
+        <span className="sr-only">
+          {getLabels(row.table).rowLevel(formatCount(row.table, depth + 1))}
+        </span>
+      )}
+      {canExpand ? (
+        <DataTableRowToggle />
+      ) : (
+        <span aria-hidden className="cn-data-table-row-toggle" />
+      )}
+      <div className="cn-data-table-tree-content min-w-0 flex-1">
+        {children}
+      </div>
+    </div>
+  )
 }
 
 // MARK: A group
@@ -385,36 +504,25 @@ const SKELETON_WIDTHS = ["w-3/4", "w-1/2", "w-5/6", "w-2/5", "w-2/3"]
  * A position whose window hasn't arrived: a skeleton row while it loads,
  * and where it failed, a retry on the first such row in view.
  */
-function DataTablePendingRow<TData extends RowData>({
+function DataTablePendingRow({
   position,
-  columns,
-  fillerIndex,
   loader,
   labels,
   firstInView,
   height,
 }: {
   position: number
-  columns: DataTableColumn<TData>[]
-  fillerIndex: number
   loader: DataTableLoaderState | undefined
   labels: DataTableLabels
   firstInView: boolean
   /** The height its row had, where an app's rows have their own. */
   height?: number
 }) {
+  const { columns } = useDataTableLine("A row on its way")
   const window = loader ? Math.floor(position / loader.windowSize) : 0
   const failed = loader?.failedWindows.has(window) ?? false
   if (!failed || !loader) {
-    return (
-      <DataTableSkeletonRows
-        columns={columns}
-        count={1}
-        fillerIndex={fillerIndex}
-        seed={position}
-        height={height}
-      />
-    )
+    return <DataTableSkeletonRows count={1} seed={position} height={height} />
   }
   const first = firstInView || position % loader.windowSize === 0
   return (
@@ -450,16 +558,12 @@ function DataTablePendingRow<TData extends RowData>({
   )
 }
 
-function DataTableSkeletonRows<TData extends RowData>({
-  columns,
+function DataTableSkeletonRows({
   count,
-  fillerIndex,
   seed = 0,
   height,
 }: {
-  columns: DataTableColumn<TData>[]
   count: number
-  fillerIndex: number
   /** Shifts the bar widths, so rows drawn one at a time still vary. */
   seed?: number
   height?: number
@@ -472,11 +576,10 @@ function DataTableSkeletonRows<TData extends RowData>({
       style={{ height }}
       className="cn-data-table-row"
     >
-      {columns.map((column, columnIndex) => {
-        const kind = column.columnDef.meta?.kind
-        return (
-          <React.Fragment key={column.id}>
-            {columnIndex === fillerIndex && <DataTableFiller />}
+      <DataTableLine>
+        {(column, columnIndex) => {
+          const kind = column.columnDef.meta?.kind
+          return (
             <td
               data-pinned={column.getIsPinned() || undefined}
               data-align={getColumnAlign(column)}
@@ -495,10 +598,9 @@ function DataTableSkeletonRows<TData extends RowData>({
                 />
               )}
             </td>
-          </React.Fragment>
-        )
-      })}
-      {fillerIndex >= columns.length && <DataTableFiller />}
+          )
+        }}
+      </DataTableLine>
     </tr>
   ))
 }
@@ -621,12 +723,12 @@ function DataTableErrorState<TData extends RowData>({
 export {
   DataTableEmptyState,
   DataTableErrorState,
-  DataTableFiller,
   DataTableGroupRow,
   DataTablePendingRow,
   DataTableRow,
   DataTableRowCells,
   DataTableRowSpan,
+  DataTableRowToggle,
   DataTableSkeletonRows,
   isInteractiveTarget,
 }

@@ -21,7 +21,10 @@ import {
   getAggregateValue,
 } from "@/registry/fabricator/shared/lib/data-table-model"
 import { ControlSheet } from "@/registry/native/lib/control-sheet"
-import { DataTableCellFrame } from "@/registry/native/lib/data-table-frame"
+import {
+  DataTableCellFrame,
+  DataTableLine,
+} from "@/registry/native/lib/data-table-frame"
 import { getColumnLabel } from "@/registry/native/ui/data-table-cells"
 import {
   type DataTableColumn,
@@ -231,23 +234,24 @@ function DataTableFooterRow({
   const { headers } = useDataTableFooter("<DataTableFooterRow>")
   return (
     <View role="row" className={cn("flex-row", className)} {...props}>
-      {headers.map((header) => {
-        const { column } = header
-        return (
-          <DataTableCellFrame
-            key={column.id}
-            column={column}
-            data-slot="data-table-footer-cell"
-            className="cn-data-table-footer-cell"
-          >
-            {column.columnDef.footer === undefined ? (
-              <DataTableAggregateMenu column={column} />
-            ) : (
-              <FlexRender footer={header} />
-            )}
-          </DataTableCellFrame>
-        )
-      })}
+      <DataTableLine>
+        {(column) => {
+          const header = headers.find((other) => other.column.id === column.id)
+          return (
+            <DataTableCellFrame
+              column={column}
+              data-slot="data-table-footer-cell"
+              className="cn-data-table-footer-cell"
+            >
+              {header && column.columnDef.footer !== undefined ? (
+                <FlexRender footer={header} />
+              ) : (
+                <DataTableAggregateMenu column={column} />
+              )}
+            </DataTableCellFrame>
+          )
+        }}
+      </DataTableLine>
     </View>
   )
 }

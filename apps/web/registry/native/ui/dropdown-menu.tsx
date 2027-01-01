@@ -50,7 +50,11 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
-import { PortalScope, usePortalScope } from "@/registry/native/lib/portal-scope"
+import {
+  PortalScope,
+  usePortalHost,
+  usePortalScope,
+} from "@/registry/native/lib/portal-scope"
 import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -156,9 +160,14 @@ function DropdownMenuPortal({
   ...props
 }: DropdownMenuPrimitive.PortalProps) {
   const isInside = React.use(DropdownMenuInsideContext)
+  const hostName = usePortalHost()
   if (isInside) return children
   return (
-    <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props}>
+    <DropdownMenuPrimitive.Portal
+      data-slot="dropdown-menu-portal"
+      hostName={hostName}
+      {...props}
+    >
       {children}
     </DropdownMenuPrimitive.Portal>
   )

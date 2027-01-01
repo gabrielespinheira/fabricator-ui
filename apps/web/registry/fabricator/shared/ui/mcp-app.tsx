@@ -34,6 +34,7 @@ import {
   type McpAppTool,
 } from "@/registry/bases/__base__/lib/mcp-app-model"
 import { getMcpAppSandboxPage } from "@/registry/bases/__base__/lib/mcp-app-sandbox"
+import { isInDark } from "@/registry/bases/__base__/lib/portal-scope"
 import {
   Artifact,
   ArtifactContent,
@@ -111,7 +112,7 @@ function readTheme(
   )
   const scheme = getComputedStyle(root).colorScheme
   probe.remove()
-  const isDark = root.closest(".dark") !== null || /^dark\b/.test(scheme)
+  const isDark = isInDark(root) || /^dark\b/.test(scheme)
   return {
     theme: isDark ? "dark" : "light",
     styles: {

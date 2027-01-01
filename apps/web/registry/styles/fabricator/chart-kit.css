@@ -32,6 +32,32 @@
   @apply fill-muted-foreground text-(length:--type-xs-size) leading-(--type-xs-leading) tabular-nums duration-tooltip ease-enter fade-in-0 select-none motion-safe:animate-in;
 }
 
+/* A plot for marks of an app's own: the size every chart has, its
+     container's width and 18rem tall until the page gives it a height. */
+.cn-chart-plot-root {
+  @apply h-72 w-full gap-(--density-12);
+}
+
+/* A reference line is as sharp as the gridlines and fades in with them, so
+     only its colour and its name set it apart. */
+.cn-chart-reference-line {
+  @apply duration-tooltip ease-enter fade-in-0 motion-safe:animate-in [&_line]:[shape-rendering:crispEdges];
+}
+
+/* A reference area is a wash in the reference's colour, faint enough for
+     gridlines and marks to read over it. */
+.cn-chart-reference-area {
+  @apply duration-tooltip ease-enter fade-in-0 [fill-opacity:0.12] motion-safe:animate-in;
+}
+
+/* A reference's name is in the text colour, not the reference's: a warning
+     yellow isn't readable at this size. The halo keeps it legible where a line
+     or a bar runs under it: the surface, with an area's own wash mixed in at
+     the strength it's drawn, so the letters don't glow on it. */
+.cn-chart-reference-label {
+  @apply fill-foreground [stroke:color-mix(in_srgb,var(--chart-reference-wash,var(--card))_12%,var(--card))] [stroke-width:3] text-(length:--type-xs-size) leading-(--type-xs-leading) duration-tooltip ease-enter fade-in-0 select-none [paint-order:stroke] [stroke-linejoin:round] motion-safe:animate-in;
+}
+
 /* The crosshair glides between indices on the glide role; its line fades
      in where it first lands and out on the tooltip role's exit when
      inspection ends, as the dots, the band and the tooltip do. Reduced

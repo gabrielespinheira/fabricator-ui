@@ -76,21 +76,23 @@ A `shortcut` works on the focused row, and on the picked rows while the focus is
 
 ## The commands
 
-| Id                                             | Where                                   | By default                                             |
-| ---------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
-| `sort-ascending`, `sort-descending`            | A column's menu, a press on its name    | Sorts by it; with Shift, after the others              |
-| `filter`                                       | A column's menu                         | Sets the column's filter to `value`                    |
-| `clear-filter`                                 | A column's menu                         | Drops that filter                                      |
-| `move-left`, `move-right`                      | A column's menu                         | Runs `reorder` with the neighbour                      |
-| `reorder`                                      | A drag, the settings                    | Moves the column to `targetId`'s place                 |
-| `pin`, `hide`                                  | A column's menu, the settings           | Pins to the start, or hides it                         |
-| `group`                                        | A column's menu, the settings           | [Groups](/docs/advanced/data-table/groups) by it       |
-| `clear-filters`, `clear-sort`, `reset-columns` | The settings                            | Back to no filters, no sort, or the columns as defined |
-| `collapse`, `select-group`, `hide-group`       | A group's menu                          | Folds it, picks its rows, or leaves it out             |
-| `collapse-all`, `expand-all`                   | A group's menu                          | Folds or opens them all                                |
-| `open-row`                                     | A press on a row, Enter, the row's menu | Calls `onRowClick`                                     |
-| `edit-cell`                                    | A press on an editable cell             | Opens the cell's editor                                |
-| `select`, `select-all`, `clear-selection`      | The checkboxes, the bar                 | Picks rows                                             |
+| Id                                             | Where                                   | By default                                                               |
+| ---------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
+| `sort-ascending`, `sort-descending`            | A column's menu, a press on its name    | Sorts by it; with Shift, after the others                                |
+| `filter`                                       | A column's menu                         | Sets the column's filter to `value`                                      |
+| `clear-filter`                                 | A column's menu                         | Drops that filter                                                        |
+| `move-left`, `move-right`                      | A column's menu                         | Runs `reorder` with the neighbour                                        |
+| `reorder`                                      | A drag, the settings                    | Moves the column to `targetId`'s place                                   |
+| `pin`, `hide`                                  | A column's menu, the settings           | Pins to the start, or hides it                                           |
+| `group`                                        | A column's menu, the settings           | [Groups](/docs/advanced/data-table/groups) by it                         |
+| `clear-filters`, `clear-sort`, `reset-columns` | The settings                            | Back to no filters, no sort, or the columns as defined                   |
+| `collapse`, `select-group`, `hide-group`       | A group's menu                          | Folds it, picks its rows, or leaves it out                               |
+| `collapse-all`, `expand-all`                   | A group's menu                          | Folds or opens them all                                                  |
+| `toggle-row`                                   | A row's chevron, Right and Left         | Shows the rows [under it](/docs/advanced/data-table/tree), or hides them |
+| `expand-rows`, `collapse-rows`                 | The settings of a tree                  | Opens or closes every row                                                |
+| `open-row`                                     | A press on a row, Enter, the row's menu | Calls `onRowClick`                                                       |
+| `edit-cell`                                    | A press on an editable cell             | Opens the cell's editor                                                  |
+| `select`, `select-all`, `clear-selection`      | The checkboxes, the bar                 | Picks rows                                                               |
 
 ## Fields
 

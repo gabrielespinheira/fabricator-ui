@@ -4,6 +4,10 @@ import * as React from "react"
 import { cn } from "cn"
 import { createPortal } from "react-dom"
 
+import {
+  getPortalNode,
+  usePortalContainer,
+} from "@/registry/bases/__base__/lib/portal-scope"
 import { useDensity } from "@/registry/bases/__base__/ui/density"
 
 export type AvatarParting = "before" | "active" | "after"
@@ -222,6 +226,7 @@ export function AvatarGroupLabel({
   names: ReadonlyMap<string, React.ReactNode>
 }) {
   const density = useDensity()
+  const container = usePortalContainer()
   const label = React.useRef<HTMLDivElement>(null)
   const isMounted = React.useSyncExternalStore(
     subscribeToMount,
@@ -302,6 +307,6 @@ export function AvatarGroupLabel({
         ))}
       </div>
     </div>,
-    document.body
+    getPortalNode(container)
   )
 }

@@ -18,6 +18,7 @@ import {
 } from "@/registry/bases/__base__/hooks/use-data-table"
 import { type CommandView } from "@/registry/bases/__base__/lib/command-set"
 import { getRangeSelection } from "@/registry/bases/__base__/lib/data-table-model"
+import { getPickedUnder } from "@/registry/bases/__base__/lib/data-table-tree-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { DataTableCheckbox } from "@/registry/bases/__base__/ui/data-table-cells"
 import {
@@ -25,6 +26,8 @@ import {
   type DataTableTable,
   formatCount,
   getLabels,
+  getRowName,
+  useDataTableLine,
   useDataTablePart,
   useDataTableRowScope,
   useDataTableView,
@@ -89,11 +92,44 @@ function DataTableSelectRow<TData extends RowData>({
 }) {
   const { view } = useDataTableView("DataTableContent")
   const { state, isPickable } = useDataTableRowScope("The checkbox column")
-  const { number } = state
+  const { columns, treeColumnId } = useDataTableLine<TData>(
+    "The checkbox column"
+  )
+  const { number, depth } = state
   const labels = getLabels(table)
+  // A row under another has no number of its own.
+  const name =
+    depth > 0
+      ? getRowName(row, columns, treeColumnId)
+      : formatCount(table, number)
 
   const select = (value: boolean, rowIds: readonly string[]) =>
     table.options.meta?.runCommand("select", { rowId: row.id, rowIds, value })
+
+  const pick = (isPicked: boolean, isRange: boolean) => {
+    const anchor = selectionAnchors.get(table)
+    // Shift with a click, or with Space (the key's click carries it), picks
+    // the range from the last row picked.
+    if (isRange && anchor !== undefined) {
+      const rowIds = getRangeSelection(
+        getDataTableRows(table)
+          .selectable.filter((item) => item.getCanSelect())
+          .map((item) => item.id),
+        anchor,
+        row.id
+      )
+      select(isPicked, rowIds)
+    } else {
+      select(isPicked, [row.id])
+    }
+    selectionAnchors.set(table, row.id)
+  }
+  const checkbox = {
+    checked: row.getIsSelected(),
+    disabled: !isPickable || !row.getCanSelect(),
+    "aria-label": labels.selectRow(name),
+    className: cn("cn-data-table-checkbox col-start-1 row-start-1"),
+  }
 
   return (
     <span
@@ -101,7 +137,7 @@ function DataTableSelectRow<TData extends RowData>({
       data-numbered={view.numbered ? "" : undefined}
       className="cn-data-table-select group/data-table-select grid place-items-center"
     >
-      {view.numbered && (
+      {view.numbered && depth === 0 && (
         <span
           aria-hidden
           className="cn-data-table-row-number col-start-1 row-start-1"
@@ -109,32 +145,43 @@ function DataTableSelectRow<TData extends RowData>({
           {formatCount(table, number)}
         </span>
       )}
-      <DataTableCheckbox
-        checked={row.getIsSelected()}
-        disabled={!isPickable || !row.getCanSelect()}
-        onCheckedChange={(checked, event) => {
-          const anchor = selectionAnchors.get(table)
-          // Shift with a click, or with Space (the key's click carries it),
-          // picks the range from the last row picked.
-          if (event.shiftKey && anchor !== undefined) {
-            const rowIds = getRangeSelection(
-              getDataTableRows(table)
-                .selectable.filter((item) => item.getCanSelect())
-                .map((item) => item.id),
-              anchor,
-              row.id
-            )
-            select(checked, rowIds)
-          } else {
-            select(checked, [row.id])
-          }
-          selectionAnchors.set(table, row.id)
-        }}
-        aria-label={labels.selectRow(formatCount(table, number))}
-        className="cn-data-table-checkbox col-start-1 row-start-1"
-      />
+      {row.subRows.length === 0 ? (
+        <DataTableCheckbox
+          {...checkbox}
+          onCheckedChange={(checked, event) => pick(checked, event.shiftKey)}
+        />
+      ) : (
+        // With rows under it, it also says how many of those are picked.
+        <Subscribe
+          source={table.store}
+          selector={({ rowSelection }) => {
+            const { all, some } = getPickedUnder(row, rowSelection)
+            return all ? "all" : some ? "some" : "none"
+          }}
+        >
+          {(under) => (
+            <DataTableCheckbox
+              {...checkbox}
+              indeterminate={
+                !checkbox.checked && under !== "none" && !isAlone(table)
+              }
+              onCheckedChange={(_, event) =>
+                pick(
+                  !checkbox.checked && (under !== "all" || isAlone(table)),
+                  event.shiftKey
+                )
+              }
+            />
+          )}
+        </Subscribe>
+      )}
     </span>
   )
+}
+
+/** Whether each row is picked on its own, whatever it is under. */
+function isAlone<TData extends RowData>(table: DataTableCoreTable<TData>) {
+  return table.options.enableSubRowSelection === false
 }
 
 /**

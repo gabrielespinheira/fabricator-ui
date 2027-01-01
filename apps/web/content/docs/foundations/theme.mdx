@@ -118,6 +118,51 @@ function CompactToggle() {
 }
 ```
 
+## One part of the page
+
+`FabricatorScope`, from `@fab-js/react/fabricator-root`, gives one part of the app a theme of its own: a live preview, a customer's brand, a dark panel on a light page.
+
+```tsx
+<FabricatorScope theme={{ primary: customer.color, radius: "large" }}>
+  <StorefrontPreview />
+</FabricatorScope>
+```
+
+<ComponentPreview name="fabricator-scope-demo" />
+
+`theme` is a patch over the theme around it, or a whole one from `defineTheme`. `colorScheme` makes the part light, dark or the system's. Everything inside follows, and so does every menu, dialog and tooltip opened from it. Inside, `useTheme()` reads and changes this part's theme alone. Toasts keep the theme of the `Toaster` that shows them.
+
+| Prop          | Type                            | Default             |
+| ------------- | ------------------------------- | ------------------- |
+| `theme`       | A patch, or a theme             | the one around it   |
+| `colorScheme` | `"light" \| "dark" \| "system"` | the one around it   |
+| `container`   | `"self"`, an element, or a ref  | the end of the page |
+
+It adds no box to your layout unless you give it a `className` or a `style`.
+
+### Where popups open
+
+Popups go to the end of the page. When an element fills the screen, they open inside it, with nothing to set up. `container` sends them somewhere else: `"self"` keeps them in the scope, or pass an element.
+
+A scope rendered into another window carries the whole theme there, and its popups open in that window. The window needs your stylesheets:
+
+```tsx
+const other = window.open("", "details", "width=700,height=500")
+for (const sheet of document.querySelectorAll("style, link")) {
+  other.document.head.append(sheet.cloneNode(true))
+}
+createPortal(
+  <FabricatorScope>
+    <Details />
+  </FabricatorScope>,
+  other.document.body
+)
+```
+
+For a popup of your own, `usePortalContainer()` from `lib/portal-scope` returns the `container` to give its portal.
+
+On React Native, `container="self"` draws popups in the scope's own view. Use it inside a native modal screen, which covers the rest of the app. A scope there changes everything but fonts, which the app embeds once.
+
 ## How it works
 
 The theme never copies tokens into your app. The package's stylesheet holds every token, and the theme picks among them with a few attributes and colour seeds on `<html>`:
@@ -145,4 +190,4 @@ Because every token comes from the package, an update reaches your app's look to
 
 ## Copy-in projects
 
-With [copy-in](/docs/installation/install-methods), the look is written into your stylesheet as CSS variables when you install, and the [shape](/docs/foundations/radius), [density](/docs/foundations/density), [motion](/docs/foundations/motion), [loader](/docs/foundations/loader) and [spinner](/docs/components/spinner#project-default) attributes switch them at runtime. The icon style does too, when you install with `--icon-style fill` or `duotone`; a project installed with Outline imports plain outline icons, which don't change. Install `fabricator-root` to use `FabricatorRoot` and `useTheme` there too.
+With [copy-in](/docs/installation/install-methods), the look is written into your stylesheet as CSS variables when you install, and the [shape](/docs/foundations/radius), [density](/docs/foundations/density), [motion](/docs/foundations/motion), [loader](/docs/foundations/loader) and [spinner](/docs/components/spinner#project-default) attributes switch them at runtime. The icon style does too, when you install with `--icon-style fill` or `duotone`; a project installed with Outline imports plain outline icons, which don't change. Install `fabricator-root` to use `FabricatorRoot`, `FabricatorScope` and `useTheme` there too. A scope in a copy-in project changes shape, density, motion, the loader and the spinner, makes a part dark, and carries all of it into popups. It can't change colours or make part of a dark page light, because those are written into your stylesheet.

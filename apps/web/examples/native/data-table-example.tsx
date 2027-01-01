@@ -565,6 +565,145 @@ function AssetsTable() {
   )
 }
 
+type WorkItem = {
+  id: string
+  name: string
+  owner: string
+  hours: number
+  items?: WorkItem[]
+}
+
+const workItems: WorkItem[] = [
+  {
+    id: "checkout",
+    name: "Faster checkout",
+    owner: "Maya Chen",
+    hours: 56,
+    items: [
+      {
+        id: "wallets",
+        name: "Apple Pay and Google Pay",
+        owner: "Leo Park",
+        hours: 18,
+        items: [
+          {
+            id: "domain",
+            name: "Verify the store's domain",
+            owner: "Leo Park",
+            hours: 4,
+          },
+          {
+            id: "button",
+            name: "Show the button on the cart",
+            owner: "Leo Park",
+            hours: 14,
+          },
+        ],
+      },
+      {
+        id: "address",
+        name: "Fill in the address",
+        owner: "Ana Souza",
+        hours: 38,
+      },
+    ],
+  },
+  {
+    id: "search",
+    name: "Search by photo",
+    owner: "Ana Souza",
+    hours: 40,
+    items: [
+      { id: "index", name: "Index photos", owner: "Maya Chen", hours: 40 },
+    ],
+  },
+]
+
+const work = createDataTableColumnHelper<WorkItem>()
+const workColumns = [
+  createDataTableSelectColumn<WorkItem>(),
+  ...work.columns([
+    work.accessor("name", {
+      meta: { type: "text", label: "Name", primary: true },
+      size: 260,
+    }),
+    work.accessor("owner", { meta: { type: "text", label: "Owner" } }),
+    work.accessor("hours", {
+      meta: { type: "number", label: "Hours", aggregate: "sum" },
+      size: 120,
+    }),
+  ]),
+]
+
+/** Rows under rows: a tap on a row's chevron shows what it holds. */
+function TreeTable() {
+  return (
+    <DataTable
+      data={workItems}
+      columns={workColumns}
+      getRowId={(item) => item.id}
+      getSubRows={(item) => item.items}
+      initialState={{ expanded: { checkout: true } }}
+      accessibilityLabel="Roadmap"
+      className="h-96 w-full"
+    />
+  )
+}
+
+type Region = { id: string; name: string; plan: number[]; sold: number[] }
+
+const regions: Region[] = ["Nordics", "Iberia", "Germany", "Brazil"].map(
+  (name, index) => ({
+    id: `region-${index + 1}`,
+    name,
+    plan: [0, 1, 2, 3].map(
+      (quarter) => 180 + ((index * 73 + quarter * 41) % 90)
+    ),
+    sold: [0, 1, 2, 3].map(
+      (quarter) => 160 + ((index * 51 + quarter * 67) % 120)
+    ),
+  })
+)
+
+const region = createDataTableColumnHelper<Region>()
+const regionColumns = region.columns([
+  region.accessor("name", {
+    meta: { type: "text", label: "Region", primary: true, pin: "start" },
+    size: 120,
+  }),
+  ...[0, 1, 2, 3].map((quarter) =>
+    region.group({
+      id: `q${quarter + 1}`,
+      header: `Q${quarter + 1} 2026`,
+      columns: region.columns([
+        region.accessor((item) => item.plan[quarter], {
+          id: `q${quarter + 1}-plan`,
+          meta: { type: "number", label: "Plan", aggregate: "sum" },
+          size: 120,
+        }),
+        region.accessor((item) => item.sold[quarter], {
+          id: `q${quarter + 1}-sold`,
+          meta: { type: "number", label: "Sold", aggregate: "sum" },
+          size: 120,
+        }),
+      ]),
+    })
+  ),
+])
+
+/** Columns under a shared header, whose name stays in view as they scroll. */
+function ColumnGroupsTable() {
+  return (
+    <DataTable
+      data={regions}
+      columns={regionColumns}
+      getRowId={(item) => item.id}
+      accessibilityLabel="Sales by quarter"
+      className="h-80 w-full"
+    />
+  )
+}
+
 function DataTableExample() {
   return (
     <ExampleWrapper>
@@ -576,6 +715,12 @@ function DataTableExample() {
       </Example>
       <Example title="Groups and a menu per row" framed={false}>
         <GroupedTable />
+      </Example>
+      <Example title="Rows under rows" framed={false}>
+        <TreeTable />
+      </Example>
+      <Example title="Columns under a header" framed={false}>
+        <ColumnGroupsTable />
       </Example>
       <Example title="Columns from properties" framed={false}>
         <AssetsTable />

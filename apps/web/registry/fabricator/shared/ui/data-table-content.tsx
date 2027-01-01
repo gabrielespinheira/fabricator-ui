@@ -12,12 +12,23 @@ import {
   type VirtualItem,
 } from "@tanstack/react-virtual"
 import { cn } from "cn"
+import { flushSync } from "react-dom"
 
 import {
   type DataTableFeatures,
   getDataTableRows,
 } from "@/registry/bases/__base__/hooks/use-data-table"
 import { isCommandChanged } from "@/registry/bases/__base__/hooks/use-data-table-commands"
+import {
+  createColumnLine,
+  type DataTableColumnWindow,
+  getColumnOffsets,
+  getColumnWindow,
+  getDrawnColumns,
+  getHeadRows,
+  getHeadTracks,
+  WINDOWED_COLUMN_COUNT,
+} from "@/registry/bases/__base__/lib/data-table-column-model"
 import { type DataTableGroupPlace } from "@/registry/bases/__base__/lib/data-table-group-model"
 import {
   getColumnShares,
@@ -28,9 +39,12 @@ import {
   type DataTableRowMenuState,
 } from "@/registry/bases/__base__/ui/data-table-commands"
 import {
+  type DataTableCellProps,
   type DataTableColumn,
   DataTableGroupContext,
   type DataTableGroupScope,
+  DataTableLineContext,
+  type DataTableLineScope,
   DataTableMemo,
   DataTableRowContext,
   type DataTableRowScope,
@@ -39,6 +53,7 @@ import {
   DataTableTableScope,
   getCssName,
   getLabels,
+  getTreeColumnId,
   useDataTablePart,
   useDataTableView,
 } from "@/registry/bases/__base__/ui/data-table-context"
@@ -52,6 +67,7 @@ import {
 import {
   DataTableColumnDrag,
   DataTableHead,
+  DataTableHeadGroup,
   DataTableSortStatus,
   useResizeGuide,
 } from "@/registry/bases/__base__/ui/data-table-header"
@@ -67,6 +83,8 @@ import { DataTableScrollLayer } from "@/registry/bases/__base__/ui/data-table-sc
 
 /** The viewport before it's measured, so the first render draws rows. */
 const INITIAL_RECT = { width: 0, height: 720 }
+/** Its width then, for a table with more columns than it draws. */
+const INITIAL_WIDTH = 1440
 /** Pixels a millisecond above which rows coming in draw as skeletons. */
 const SKIM_SPEED = 4
 /** How long after the last fast scroll the real rows come back. */
@@ -107,6 +125,12 @@ type DataTableContentOptions<TData extends RowData> = {
    * function between renders, or every row in view draws again with it.
    */
   renderRow?: (row: DataTableRowState<TData>) => React.ReactNode
+  /**
+   * Props for a cell of a row beside ours: a color by its value, a title, or
+   * the handlers of a feature you added. Keep the function between renders;
+   * a new one draws the rows in view again, which is how it follows state.
+   */
+  getCellProps?: DataTableCellProps<TData>
   /** Draws a group's header, as a `DataTableGroupRow` with content of yours. */
   renderGroup?: (group: DataTableGroupPlace) => React.ReactNode
   /** What a column's menu holds, in place of ours. */
@@ -166,9 +190,11 @@ function getColumnWidths<TData extends RowData>(
  */
 function getPinRules<TData extends RowData>(
   columns: readonly DataTableColumn<TData>[],
-  scope: string
+  scope: string,
+  startWidth: number
 ) {
-  let rules = ""
+  // The name of a group of columns stops where the pinned ones end.
+  let rules = `[data-pin-scope="${scope}"] [data-slot="data-table-head-group"]:not([data-pinned]) [data-slot="data-table-head-group-label"]{inset-inline-start:calc(${startWidth}px + var(--density-12))}`
   for (const column of columns) {
     const pinned = column.getIsPinned()
     if (!pinned) continue
@@ -177,6 +203,75 @@ function getPinRules<TData extends RowData>(
     rules += `[data-pin-scope="${scope}"] [data-pin-column="${getCssName(column.id)}"]{inset-inline-${pinned}:${offset}px}`
   }
   return rules
+}
+
+/**
+ * The columns in view, for a table with many: a row of 200 cells costs 200
+ * cells for the twelve on screen. Columns keep their widths in the `<col>`s,
+ * so the room of the others is exact and nothing moves as they come and go.
+ */
+function useColumnWindow<TData extends RowData>({
+  table,
+  columns,
+  viewportRef,
+}: {
+  table: DataTableTable<TData>
+  /** The columns that scroll. */
+  columns: readonly DataTableColumn<TData>[]
+  viewportRef: React.RefObject<HTMLDivElement | null>
+}): DataTableColumnWindow | undefined {
+  const isOn = columns.length >= WINDOWED_COLUMN_COUNT
+  const sizing = table.state.columnSizing
+  const pinnedWidth = table.getStartTotalSize() + table.getEndTotalSize()
+  const offsets = React.useMemo(
+    () =>
+      isOn && sizing ? getColumnOffsets(columns.map((c) => c.getSize())) : [0],
+    [isOn, columns, sizing]
+  )
+  const view = React.useRef({ start: 0, width: INITIAL_WIDTH })
+  const [window, setWindow] = React.useState<DataTableColumnWindow>()
+  const find = (current: DataTableColumnWindow | undefined) =>
+    getColumnWindow({
+      offsets,
+      start: view.current.start,
+      end: view.current.start + Math.max(0, view.current.width - pinnedWidth),
+      current,
+    })
+  const latest = React.useRef(find)
+  React.useLayoutEffect(() => {
+    latest.current = find
+  })
+
+  React.useEffect(() => {
+    const viewport = viewportRef.current
+    if (!isOn || !viewport) return
+    const update = () => setWindow((current) => latest.current(current))
+    const onScroll = () => {
+      const start = Math.abs(viewport.scrollLeft)
+      if (start === view.current.start) return
+      view.current.start = start
+      // In the frame of the scroll, like the rows: a paint later, the edge of
+      // a fast one would be empty.
+      flushSync(update)
+    }
+    const observer = new ResizeObserver(() => {
+      view.current = {
+        start: Math.abs(viewport.scrollLeft),
+        width: viewport.clientWidth,
+      }
+      update()
+    })
+    observer.observe(viewport)
+    viewport.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      observer.disconnect()
+      viewport.removeEventListener("scroll", onScroll)
+    }
+  }, [isOn, viewportRef])
+
+  // Worked out again as it draws, so columns that were resized, moved or
+  // hidden never leave the view short for a frame.
+  return isOn ? find(window) : undefined
 }
 
 // MARK: Scrolling
@@ -259,8 +354,10 @@ function useSkimming(viewportRef: React.RefObject<HTMLDivElement | null>) {
 function DataTableContent<TData extends RowData>({
   table: ownTable,
   className,
+  style,
   children,
   onKeyDown,
+  onFocusCapture,
   ...ownOptions
 }: Omit<React.ComponentProps<"div">, "onClick"> &
   DataTableContentOptions<TData> & { table?: DataTableTable<TData> }) {
@@ -280,6 +377,7 @@ function DataTableContent<TData extends RowData>({
     onRowClick,
     openId = null,
     renderRow,
+    getCellProps,
     renderGroup,
     renderColumnMenu,
     renderSettings,
@@ -316,15 +414,80 @@ function DataTableContent<TData extends RowData>({
     [startColumns, centerColumns, endColumns]
   )
   const columnCount = columns.length + 1
-  const fillerIndex = startColumns.length + centerColumns.length
   const headers = [
     ...table.getStartLeafHeaders(),
     ...table.getCenterLeafHeaders(),
     ...table.getEndLeafHeaders(),
   ]
+  const startGroups = table.getStartHeaderGroups()
+  const centerGroups = table.getCenterHeaderGroups()
+  const endGroups = table.getEndHeaderGroups()
+  const headRows = React.useMemo(
+    () => getHeadRows([startGroups, centerGroups, endGroups]),
+    [startGroups, centerGroups, endGroups]
+  )
+  const headCount = Math.max(1, headRows.length)
   const tableWidth = table.getTotalSize()
+  const startWidth = table.getStartTotalSize()
   const pinScope = React.useId().replace(/[^\w-]/g, "")
-  const columnWidths = getColumnWidths(table, columns)
+  const { columnSizing } = state
+  const columnWidths = React.useMemo(
+    () => getColumnWidths(table, columns),
+    // The table is new on every render; these are what its widths come from.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [columns, columnSizing, tableWidth]
+  )
+
+  // What a line draws: every column, or in a wide table the ones in view and
+  // those in use (an editor that is open, a head being dragged or resized).
+  const window = useColumnWindow({ table, columns: centerColumns, viewportRef })
+  const [focused, setFocused] = React.useState<string>()
+  const [dragged, setDragged] = React.useState<string | null>(null)
+  const resized = state.columnResizing.isResizingColumn
+  const kept = window
+    ? columns
+        .flatMap(({ id }, index) =>
+          id === focused || id === dragged || id === resized ? [index] : []
+        )
+        .join(" ")
+    : ""
+  const startCount = startColumns.length
+  const endCount = endColumns.length
+  const first = window?.first
+  const last = window?.last
+  const tracks = React.useMemo(
+    () =>
+      createColumnLine({
+        startCount,
+        centerCount: columns.length - startCount - endCount,
+        endCount,
+        window:
+          first === undefined || last === undefined
+            ? undefined
+            : { first, last },
+        kept: kept ? kept.split(" ").map(Number) : [],
+      }),
+    [columns, startCount, endCount, first, last, kept]
+  )
+  const tree = table.options.meta?.tree
+  const treeColumnId =
+    tree && tree.columnId !== false
+      ? getTreeColumnId(columns, tree.columnId)
+      : undefined
+  const isWindowed = window !== undefined
+  const line = React.useMemo<DataTableLineScope<TData>>(
+    () => ({ columns, tracks, isWindowed, treeColumnId }),
+    [columns, tracks, isWindowed, treeColumnId]
+  )
+
+  /** The column a cell is in. */
+  function getCellColumn(cell: HTMLTableCellElement | null) {
+    if (!cell) return undefined
+    const { columnId } = cell.dataset
+    if (columnId) return columns.find(({ id }) => id === columnId)
+    const track = tracks[cell.cellIndex]
+    return track?.kind === "column" ? columns[track.index] : undefined
+  }
 
   // The rows in view: every one is as tall as the density says, unless an
   // app draws them. Stable callbacks: a new one makes the virtualizer measure
@@ -385,14 +548,21 @@ function DataTableContent<TData extends RowData>({
 
   // The windows in view load as the scroll reaches them (again when a new
   // view's rows arrive).
-  const isWindowed = loader?.isWindowed ?? false
+  const isLoadingWindows = loader?.isWindowed ?? false
   const requestRanges = loader?.requestRanges
   const resultKey = loader?.resultKey
   const { getRanges } = drawn
   React.useEffect(() => {
-    if (!isWindowed || !requestRanges || lastIndex < 0) return
+    if (!isLoadingWindows || !requestRanges || lastIndex < 0) return
     requestRanges(getRanges(firstIndex, lastIndex))
-  }, [isWindowed, requestRanges, resultKey, getRanges, firstIndex, lastIndex])
+  }, [
+    isLoadingWindows,
+    requestRanges,
+    resultKey,
+    getRanges,
+    firstIndex,
+    lastIndex,
+  ])
 
   // Infinite scroll: once per approach to the end, never while loading.
   const requested = React.useRef(-1)
@@ -471,10 +641,15 @@ function DataTableContent<TData extends RowData>({
     "isShown",
   ])
   const isPickRuled = isCommandChanged(table, "select", ["canRun", "isShown"])
+  const isToggleRuled = isCommandChanged(table, "toggle-row", [
+    "canRun",
+    "isShown",
+  ])
   const hasCommand = (id: string) =>
     table.commands.some((command) => command.id === id)
   const isOpenOn = canOpen && hasCommand("open-row")
   const isPickOn = hasCommand("select")
+  const isToggleOn = tree !== undefined && hasCommand("toggle-row")
   const canEdit = editCell !== undefined && hasCommand("edit-cell")
   const editableColumns = React.useMemo<ReadonlySet<string>>(
     () =>
@@ -495,6 +670,11 @@ function DataTableContent<TData extends RowData>({
     isPickable:
       isPickOn &&
       (!isPickRuled || table.canRunCommand("select", { row, rows: [row] })),
+    canExpand:
+      isToggleOn &&
+      (isToggleRuled
+        ? table.canRunCommand("toggle-row", { row })
+        : row.getCanExpand()),
     editable: isEditRuled
       ? [...editableColumns].filter((id) =>
           table.canRunCommand("edit-cell", { row, column: table.getColumn(id) })
@@ -511,8 +691,12 @@ function DataTableContent<TData extends RowData>({
   }
 
   // Rows count on from the pages before; headers of groups count as rows.
-  const first = drawn.at(0)
-  const firstPlace = first?.kind === "row" && !drawn.isGrouped ? first.place : 0
+  const firstEntry = drawn.at(0)
+  const firstPlace =
+    firstEntry?.kind === "row" && !drawn.isGrouped ? firstEntry.place : 0
+  /** The header's rows come first. */
+  const getRowIndex = (position: number) =>
+    headCount + firstPlace + position + 1
 
   /** A command on a key, about the row and the column the focus is in. */
   function runKey(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -522,14 +706,13 @@ function DataTableContent<TData extends RowData>({
     // Panels and menus are elsewhere in the page.
     if (!currentTarget.contains(target) || target.closest(TEXT_FIELDS)) return
     const line = target.closest('[data-slot="data-table-row"]')
-    const cell = target.closest<HTMLTableCellElement>("td, th")?.cellIndex ?? -1
     const position =
-      Number(line?.getAttribute("aria-rowindex")) - 2 - firstPlace
+      Number(line?.getAttribute("aria-rowindex")) - getRowIndex(0)
     const entry = line ? drawn.at(position) : undefined
     const row = entry?.kind === "row" ? entry.row : undefined
     const id = table.runShortcut(event.nativeEvent, {
       row,
-      column: columns[cell > fillerIndex ? cell - 1 : cell],
+      column: getCellColumn(target.closest<HTMLTableCellElement>("td, th")),
       source: "key",
       openRow: row && canOpen ? () => onRowClick?.(row) : undefined,
     })
@@ -540,13 +723,20 @@ function DataTableContent<TData extends RowData>({
     return (
       <DataTableMemo
         key={item.key}
-        deps={[group, item.index, item.start, columnCount, renderGroup]}
+        deps={[
+          group,
+          item.index,
+          item.start,
+          headCount,
+          columnCount,
+          renderGroup,
+        ]}
       >
         {() => {
           const scope: DataTableGroupScope = {
             group,
             position: item.index,
-            rowIndex: item.index + 2,
+            rowIndex: getRowIndex(item.index),
             columnCount,
             onToggle: () => toggleGroup(group, item.start),
           }
@@ -566,21 +756,11 @@ function DataTableContent<TData extends RowData>({
     return (
       <DataTableMemo
         key={`pending-${item.index}`}
-        deps={[
-          index,
-          columns,
-          fillerIndex,
-          loader,
-          labels,
-          isFirstInView,
-          height,
-        ]}
+        deps={[index, loader, labels, isFirstInView, height]}
       >
         {() => (
           <DataTablePendingRow
             position={index}
-            columns={columns}
-            fillerIndex={fillerIndex}
             loader={loader}
             labels={labels}
             firstInView={isFirstInView}
@@ -599,7 +779,8 @@ function DataTableContent<TData extends RowData>({
     if (!row || isSkimming) return drawPending(item, entry.index)
     const isSelected = Boolean(state.rowSelection[row.id])
     const isOpen = row.id === openId
-    const { isClickable, isPickable, editable } = getRules(row)
+    const { isClickable, isPickable, canExpand, editable } = getRules(row)
+    const isExpanded = canExpand && row.getIsExpanded()
     return (
       <DataTableMemo
         key={row.id}
@@ -609,30 +790,42 @@ function DataTableContent<TData extends RowData>({
           isOpen,
           item.index,
           firstPlace,
+          headCount,
           place,
           columns,
           isClickable,
           isPickable,
+          canExpand,
+          isExpanded,
           editableColumns,
           editable?.join(" "),
           hasRowMenu,
           labels,
+          getCellProps,
           renderRow,
           renderRow ? group : group?.id,
         ]}
       >
         {() => {
           const scope: DataTableRowScope<TData> = {
-            state: { row, number: place + 1, isSelected, isOpen, group },
+            state: {
+              row,
+              number: place + 1,
+              isSelected,
+              isOpen,
+              depth: row.depth,
+              canExpand,
+              isExpanded,
+              group,
+            },
             position: item.index,
-            rowIndex: firstPlace + item.index + 2,
+            rowIndex: getRowIndex(item.index),
             isOdd: (drawn.isGrouped ? place : item.index) % 2 === 1,
-            columns,
-            fillerIndex,
             editable: editable ? new Set(editable) : editableColumns,
             isClickable,
             isPickable,
             hasMenu: hasRowMenu,
+            getCellProps,
             measure: renderRow ? virtualizer.measureElement : undefined,
             ...actions,
           }
@@ -670,190 +863,270 @@ function DataTableContent<TData extends RowData>({
     if (items.length > 0) addGap(virtualizer.getTotalSize())
   }
 
+  // What every head draws again for; a scroll across the columns isn't in it.
+  const headDeps = [
+    columns,
+    rows,
+    state.sorting,
+    state.columnFilters,
+    state.globalFilter,
+    state.columnVisibility,
+    state.pagination,
+    grouping,
+    table.commands,
+    labels,
+    renderColumnMenu,
+    renderSettings,
+  ]
+
+  function drawHeadRow(cells: (typeof headRows)[number], rowAt: number) {
+    const parts: React.ReactNode[] = []
+    const span = headCount > 1 ? headCount : undefined
+    const filler =
+      rowAt > 0 ? null : (
+        <th
+          key="filler"
+          aria-hidden
+          rowSpan={span}
+          className="cn-data-table-filler"
+        />
+      )
+    const style =
+      rowAt > 0
+        ? ({ "--data-table-head-row": rowAt } as React.CSSProperties)
+        : undefined
+    const centerEnd = columns.length - endCount
+    let hasFiller = false
+    for (const track of getHeadTracks(cells, getDrawnColumns(tracks))) {
+      const from = track.kind === "gap" ? track.from : track.cell.from
+      if (!hasFiller && from >= centerEnd) {
+        parts.push(filler)
+        hasFiller = true
+      }
+      if (track.kind === "gap") {
+        parts.push(
+          <th
+            key={`gap-${from}`}
+            aria-hidden
+            data-gap=""
+            colSpan={track.span}
+            rowSpan={track.rowSpan > 1 ? track.rowSpan : undefined}
+            style={style}
+            className="cn-data-table-filler"
+          />
+        )
+        continue
+      }
+      const { head, isGroup, rowSpan } = track.cell
+      const place = {
+        style,
+        "aria-colindex": isWindowed ? from + 1 : undefined,
+      }
+      parts.push(
+        <DataTableMemo
+          key={head.id}
+          deps={[...headDeps, head, from, rowAt, rowSpan, isWindowed]}
+        >
+          {() =>
+            isGroup ? (
+              <DataTableHeadGroup
+                header={head}
+                columns={columns.slice(from, from + track.cell.span)}
+                place={place}
+              />
+            ) : (
+              <DataTableHead
+                header={head}
+                table={table}
+                rowSpan={rowSpan > 1 ? rowSpan : undefined}
+                place={place}
+                renderMenu={renderColumnMenu}
+                renderSettings={renderSettings}
+              />
+            )
+          }
+        </DataTableMemo>
+      )
+    }
+    if (!hasFiller) parts.push(filler)
+    return (
+      <tr key={rowAt} aria-rowindex={rowAt + 1}>
+        {parts}
+      </tr>
+    )
+  }
+
   return (
     <DataTableTableScope table={table}>
-      <div
-        data-slot="data-table-content"
-        data-variant={variant}
-        data-footer={view.footer ? "" : undefined}
-        data-resizing={isResizing ? "" : undefined}
-        onPointerDownCapture={resizeGuide.onPointerDownCapture}
-        onKeyDown={runKey}
-        className={cn(
-          "cn-data-table-content relative flex min-h-0 flex-1 flex-col",
-          className
-        )}
-        {...props}
-      >
-        <DataTableSortStatus table={table} />
-        <DataTableColumnDrag table={table} viewportRef={viewportRef}>
-          <style>{getPinRules(columns, pinScope)}</style>
-          <div
-            ref={viewportRef}
-            data-slot="data-table-viewport"
-            data-empty={isEmpty || error ? "" : undefined}
-            data-grouped={drawn.isGrouped ? "" : undefined}
-            // A size container has no width of its own; this keeps the table's
-            // for a parent that shrinks to fit.
-            style={{ containIntrinsicInlineSize: tableWidth }}
-            className="cn-data-table-viewport @container relative min-h-0 flex-1 overflow-auto overscroll-none"
+      <DataTableLineContext value={line}>
+        <div
+          data-slot="data-table-content"
+          data-variant={variant}
+          data-footer={view.footer ? "" : undefined}
+          data-resizing={isResizing ? "" : undefined}
+          data-tall-header={headCount > 1 ? "" : undefined}
+          style={
+            headCount > 1
+              ? ({
+                  "--data-table-head-rows": headCount,
+                  ...style,
+                } as React.CSSProperties)
+              : style
+          }
+          onPointerDownCapture={resizeGuide.onPointerDownCapture}
+          onKeyDown={runKey}
+          onFocusCapture={(event) => {
+            onFocusCapture?.(event)
+            const { target, currentTarget } = event
+            // A panel opened from a cell is elsewhere; its column stays.
+            if (!isWindowed || !currentTarget.contains(target)) return
+            const cell = target.closest<HTMLTableCellElement>("td, th")
+            setFocused(getCellColumn(cell)?.id)
+          }}
+          className={cn(
+            "cn-data-table-content relative flex min-h-0 flex-1 flex-col",
+            className
+          )}
+          {...props}
+        >
+          <DataTableSortStatus table={table} />
+          <DataTableColumnDrag
+            table={table}
+            viewportRef={viewportRef}
+            onDragChange={setDragged}
           >
-            <span
-              ref={rowProbeRef}
-              aria-hidden
-              className="pointer-events-none invisible absolute h-(--data-table-row-height) w-px"
-            />
-            <table
-              data-slot="data-table-table"
-              aria-rowcount={
-                1 + (drawn.isGrouped ? drawn.size : drawn.rowCount)
-              }
-              aria-busy={loading || loadingMore}
-              data-pin-scope={pinScope}
-              style={{ minWidth: tableWidth }}
-              className="cn-data-table-table w-full table-fixed border-separate border-spacing-0"
+            <style>{getPinRules(columns, pinScope, startWidth)}</style>
+            <div
+              ref={viewportRef}
+              data-slot="data-table-viewport"
+              data-empty={isEmpty || error ? "" : undefined}
+              data-grouped={drawn.isGrouped ? "" : undefined}
+              // A size container has no width of its own; this keeps the table's
+              // for a parent that shrinks to fit.
+              style={{ containIntrinsicInlineSize: tableWidth }}
+              className="cn-data-table-viewport @container relative min-h-0 flex-1 overflow-auto overscroll-none"
             >
-              <colgroup>
-                {columns.map((column, index) => (
-                  <React.Fragment key={column.id}>
-                    {index === fillerIndex && <col />}
-                    <col style={{ width: columnWidths[index] }} />
-                  </React.Fragment>
-                ))}
-                {fillerIndex >= columns.length && <col />}
-              </colgroup>
-              <thead
-                data-slot="data-table-header"
-                className="cn-data-table-header"
+              <span
+                ref={rowProbeRef}
+                aria-hidden
+                className="pointer-events-none invisible absolute h-(--data-table-row-height) w-px"
+              />
+              <table
+                data-slot="data-table-table"
+                aria-rowcount={headCount + drawn.lineCount}
+                aria-colcount={isWindowed ? columns.length : undefined}
+                aria-busy={loading || loadingMore}
+                data-pin-scope={pinScope}
+                style={{ minWidth: tableWidth }}
+                className="cn-data-table-table w-full table-fixed border-separate border-spacing-0"
               >
-                <DataTableMemo
-                  deps={[
-                    columns,
-                    rows,
-                    state.sorting,
-                    state.columnFilters,
-                    state.globalFilter,
-                    state.columnVisibility,
-                    state.pagination,
-                    grouping,
-                    table.commands,
-                    labels,
-                    renderColumnMenu,
-                    renderSettings,
-                  ]}
-                >
+                <DataTableMemo deps={[columns, columnWidths, endCount]}>
                   {() => (
-                    <tr aria-rowindex={1}>
-                      {headers.map((header, index) => (
-                        <React.Fragment key={header.id}>
-                          {index === fillerIndex && (
-                            <th aria-hidden className="cn-data-table-filler" />
-                          )}
-                          <DataTableHead
-                            header={header}
-                            table={table}
-                            renderMenu={renderColumnMenu}
-                            renderSettings={renderSettings}
-                          />
+                    <colgroup>
+                      {columns.map((column, index) => (
+                        <React.Fragment key={column.id}>
+                          {index === columns.length - endCount && <col />}
+                          <col style={{ width: columnWidths[index] }} />
                         </React.Fragment>
                       ))}
-                      {fillerIndex >= columns.length && (
-                        <th aria-hidden className="cn-data-table-filler" />
-                      )}
-                    </tr>
+                      {endCount === 0 && <col />}
+                    </colgroup>
                   )}
                 </DataTableMemo>
-              </thead>
-              <tbody
-                data-slot="data-table-body"
-                data-refetching={isRefetching ? "" : undefined}
-                className="cn-data-table-body"
-              >
-                {lines}
-                {!error && (isFirstLoad || loadingMore) && (
-                  <DataTableSkeletonRows
-                    columns={columns}
-                    count={isFirstLoad ? 12 : 3}
-                    fillerIndex={fillerIndex}
-                  />
-                )}
-              </tbody>
-              {view.footer && (
-                <tfoot
-                  data-slot="data-table-footer"
-                  className="cn-data-table-footer"
+                <thead
+                  data-slot="data-table-header"
+                  className="cn-data-table-header"
                 >
-                  <DataTableMemo
-                    deps={[
-                      columns,
-                      drawn,
-                      labels,
-                      footer.aggregates,
-                      footer.values,
-                      renderFooter,
-                    ]}
-                  >
-                    {() => {
-                      // A footer reads its header alone, whatever the rows are.
-                      const scope = {
-                        ...footer,
-                        headers,
-                        fillerIndex,
-                      } as unknown as DataTableFooterScope
-                      return (
-                        <DataTableFooterContext value={scope}>
-                          {renderFooter ? (
-                            renderFooter()
-                          ) : (
-                            <DataTableFooterRow />
-                          )}
-                        </DataTableFooterContext>
-                      )
-                    }}
+                  <DataTableMemo deps={[...headDeps, headRows, tracks]}>
+                    {() => headRows.map(drawHeadRow)}
                   </DataTableMemo>
-                </tfoot>
-              )}
-            </table>
-          </div>
-          <DataTableScrollLayer
-            viewportRef={viewportRef}
-            startWidth={table.getStartTotalSize()}
-            endWidth={table.getEndTotalSize()}
-          />
-          {isRefetching && (
-            <div
-              aria-hidden
-              data-slot="data-table-loading-bar"
-              className="cn-data-table-loading-bar pointer-events-none absolute inset-x-0 z-30"
-            />
-          )}
-          {resizeGuide.guide !== null && (
-            <div
-              aria-hidden
-              data-slot="data-table-resize-guide"
-              style={{ left: resizeGuide.guide }}
-              className="cn-data-table-resize-guide pointer-events-none absolute inset-y-0 z-30"
-            />
-          )}
-          {(isEmpty || error) && (
-            <div
-              data-slot="data-table-empty"
-              className="cn-data-table-empty absolute inset-x-0 bottom-0 z-10 flex items-center justify-center"
-            >
-              {error ?? empty ?? <DataTableEmptyState table={table} />}
+                </thead>
+                <tbody
+                  data-slot="data-table-body"
+                  data-refetching={isRefetching ? "" : undefined}
+                  className="cn-data-table-body"
+                >
+                  {lines}
+                  {!error && (isFirstLoad || loadingMore) && (
+                    <DataTableSkeletonRows count={isFirstLoad ? 12 : 3} />
+                  )}
+                </tbody>
+                {view.footer && (
+                  <tfoot
+                    data-slot="data-table-footer"
+                    className="cn-data-table-footer"
+                  >
+                    <DataTableMemo
+                      deps={[
+                        columns,
+                        drawn,
+                        labels,
+                        footer.aggregates,
+                        footer.values,
+                        renderFooter,
+                      ]}
+                    >
+                      {() => {
+                        // A footer reads its header alone, whatever the rows are.
+                        const scope = {
+                          ...footer,
+                          headers,
+                        } as unknown as DataTableFooterScope
+                        return (
+                          <DataTableFooterContext value={scope}>
+                            {renderFooter ? (
+                              renderFooter()
+                            ) : (
+                              <DataTableFooterRow />
+                            )}
+                          </DataTableFooterContext>
+                        )
+                      }}
+                    </DataTableMemo>
+                  </tfoot>
+                )}
+              </table>
             </div>
+            <DataTableScrollLayer
+              viewportRef={viewportRef}
+              startWidth={startWidth}
+              endWidth={table.getEndTotalSize()}
+            />
+            {isRefetching && (
+              <div
+                aria-hidden
+                data-slot="data-table-loading-bar"
+                className="cn-data-table-loading-bar pointer-events-none absolute inset-x-0 z-30"
+              />
+            )}
+            {resizeGuide.guide !== null && (
+              <div
+                aria-hidden
+                data-slot="data-table-resize-guide"
+                style={{ left: resizeGuide.guide }}
+                className="cn-data-table-resize-guide pointer-events-none absolute inset-y-0 z-30"
+              />
+            )}
+            {(isEmpty || error) && (
+              <div
+                data-slot="data-table-empty"
+                className="cn-data-table-empty absolute inset-x-0 bottom-0 z-10 flex items-center justify-center"
+              >
+                {error ?? empty ?? <DataTableEmptyState table={table} />}
+              </div>
+            )}
+            {children}
+          </DataTableColumnDrag>
+          {menu && (
+            <DataTableRowMenu
+              table={table}
+              menu={menu}
+              openRow={canOpen ? (row) => onRowClick?.(row) : undefined}
+              onClose={() => setMenu(null)}
+            />
           )}
-          {children}
-        </DataTableColumnDrag>
-        {menu && (
-          <DataTableRowMenu
-            table={table}
-            menu={menu}
-            openRow={canOpen ? (row) => onRowClick?.(row) : undefined}
-            onClose={() => setMenu(null)}
-          />
-        )}
-      </div>
+        </div>
+      </DataTableLineContext>
     </DataTableTableScope>
   )
 }

@@ -1155,6 +1155,13 @@
     "date": "2026-11-15"
   },
   {
+    "item": "chart-layers",
+    "kind": "demo",
+    "name": "examples/native/chart-kit-example.tsx",
+    "reason": "Chart Layers is a file of Chart Kit, which has no page of its own on either platform. Line Chart's demo shows a reference line, a reference area and a layer of an app's own marks.",
+    "date": "2027-01-01"
+  },
+  {
     "item": "agent-status",
     "kind": "demo",
     "name": "examples/native/agent-status-example.tsx",
@@ -1779,6 +1786,20 @@
   },
   {
     "item": "data-table-content",
+    "kind": "slot",
+    "name": "data-table-head-group",
+    "reason": "The web content writes a style rule that keeps a group's name clear of the pinned columns. Native moves the name with an animated value in data-table-header.",
+    "date": "2027-01-01"
+  },
+  {
+    "item": "data-table-content",
+    "kind": "slot",
+    "name": "data-table-head-group-label",
+    "reason": "The web content writes a style rule that keeps a group's name clear of the pinned columns. Native moves the name with an animated value in data-table-header.",
+    "date": "2027-01-01"
+  },
+  {
+    "item": "data-table-content",
     "kind": "placeholder",
     "name": "cn-data-table-body",
     "reason": "ScrollView and VirtualizedList own the native viewport, spacing and scroll indicators.",
@@ -1841,11 +1862,46 @@
     "date": "2026-12-30"
   },
   {
+    "item": "data-table-context",
+    "kind": "export",
+    "name": "DataTableFiller",
+    "reason": "Native columns always fill the viewport, so no cell fills what is left.",
+    "date": "2027-01-01"
+  },
+  {
+    "item": "data-table-context",
+    "kind": "export",
+    "name": "DataTableLine",
+    "reason": "Native draws a line of cells with DataTableLine from lib/data-table-frame, which also holds the pinned ones in place.",
+    "date": "2027-01-01"
+  },
+  {
+    "item": "data-table-context",
+    "kind": "prop",
+    "name": "span",
+    "reason": "How many table columns a web cell spans. A native gap is a view with a width.",
+    "date": "2027-01-01"
+  },
+  {
+    "item": "data-table-context",
+    "kind": "placeholder",
+    "name": "cn-data-table-filler",
+    "reason": "Native columns always fill the viewport, so no cell fills what is left.",
+    "date": "2027-01-01"
+  },
+  {
     "item": "data-table-editors",
     "kind": "slot",
     "name": "data-table-picker-option",
     "reason": "Native opens a column's sort, filter and hide from a sheet: the head is one button, and filter and option choices are the sheet's rows.",
     "date": "2026-12-14"
+  },
+  {
+    "item": "data-table-editors",
+    "kind": "slot",
+    "name": "data-table-viewport",
+    "reason": "Arrow keys scroll the web table to the next cell that edits. A touch table has no arrow keys.",
+    "date": "2027-01-01"
   },
   {
     "item": "data-table-editors",
@@ -2000,6 +2056,20 @@
     "name": "viewportRef",
     "reason": "Native has no column drag or resize: Move left and Move right in the column's sheet change the order.",
     "date": "2026-12-30"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "prop",
+    "name": "onDragChange",
+    "reason": "Native has no column drag or resize: Move left and Move right in the column's sheet change the order.",
+    "date": "2027-01-01"
+  },
+  {
+    "item": "data-table-header",
+    "kind": "prop",
+    "name": "place",
+    "reason": "Where a head sits in the HTML table: its column's number and how many rows it spans. A native head takes rowSpan alone.",
+    "date": "2027-01-01"
   },
   {
     "item": "data-table-header",
@@ -2165,29 +2235,8 @@
   {
     "item": "data-table-rows",
     "kind": "export",
-    "name": "DataTableFiller",
-    "reason": "Native columns always fill the viewport, so no cell fills what is left.",
-    "date": "2026-12-30"
-  },
-  {
-    "item": "data-table-rows",
-    "kind": "export",
     "name": "isInteractiveTarget",
     "reason": "A press on a button inside a native row stays with that button.",
-    "date": "2026-12-30"
-  },
-  {
-    "item": "data-table-rows",
-    "kind": "prop",
-    "name": "columns",
-    "reason": "A row on its way is one bar across the table on native, as tall as the rows around it, so it takes no columns, seed or height.",
-    "date": "2026-12-30"
-  },
-  {
-    "item": "data-table-rows",
-    "kind": "prop",
-    "name": "fillerIndex",
-    "reason": "Native columns always fill the viewport, so no cell fills what is left.",
     "date": "2026-12-30"
   },
   {

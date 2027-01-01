@@ -22,8 +22,9 @@
 @custom-variant style-fabricator (&:where(.style-fabricator *));
 
 /* A [data-theme-scene=light] preview stays light inside the dark site (the
-   Colors page shows both themes side by side). */
-@custom-variant dark (&:is(.dark *):not([data-theme-scene="light"] *));
+   Colors page shows both themes side by side), and so does a light
+   FabricatorScope. */
+@custom-variant dark (&:is(.dark *):not([data-theme-scene="light"] *, [data-theme-scope="light"], [data-theme-scope="light"] *));
 @custom-variant fixed (&:is(.layout-fixed *));
 
 @theme inline {

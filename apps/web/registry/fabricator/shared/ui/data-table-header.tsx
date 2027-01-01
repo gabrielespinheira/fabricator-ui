@@ -11,7 +11,11 @@ import {
 } from "@tanstack/react-table"
 
 import { type DataTableFeatures } from "@/registry/bases/__base__/hooks/use-data-table"
-import { canMoveColumn } from "@/registry/bases/__base__/hooks/use-data-table-commands"
+import {
+  canMoveColumn,
+  getColumnPath,
+} from "@/registry/bases/__base__/hooks/use-data-table-commands"
+import { canDropBetween } from "@/registry/bases/__base__/lib/data-table-column-model"
 import {
   type DataTableColumnMeta,
   isOptionsColumn,
@@ -384,6 +388,60 @@ function DataTableColumnHeader<TData extends RowData>({
   )
 }
 
+/** Where a head is: its column in a wide table, its row in a tall header. */
+type DataTableHeadPlace = Pick<
+  React.ComponentProps<"th">,
+  "aria-colindex" | "style"
+>
+
+/**
+ * The name over a group of columns, across all of them. It stays in view
+ * while they scroll sideways.
+ */
+function DataTableHeadGroup<TData extends RowData>({
+  header,
+  columns,
+  place,
+}: {
+  header: Header<DataTableFeatures, TData, unknown>
+  /** The columns under it, in order. */
+  columns: readonly DataTableColumn<TData>[]
+  place?: DataTableHeadPlace
+}) {
+  const { column } = header
+  const first = columns[0]
+  const last = columns.at(-1)
+  // Pinned, it holds to the edge with the column of it nearest to that.
+  const side = first?.getIsPinned() || undefined
+  const anchor = side === "end" ? last : first
+  const edge = side === "end" ? first : last
+  return (
+    <th
+      scope="colgroup"
+      colSpan={columns.length}
+      data-slot="data-table-head-group"
+      data-pinned={side}
+      data-pin-column={anchor && getPinColumn(anchor)}
+      data-pin-edge={edge && getPinEdge(edge)}
+      {...place}
+      className="cn-data-table-head-group"
+    >
+      <div className="cn-data-table-head-group-content flex items-center">
+        <span
+          data-slot="data-table-head-group-label"
+          className="cn-data-table-head-group-label min-w-0 truncate"
+        >
+          {hasOwnHeader(column) ? (
+            <FlexRender header={header} />
+          ) : (
+            getColumnLabel(column)
+          )}
+        </span>
+      </div>
+    </th>
+  )
+}
+
 /**
  * A column's head: sticky, sorting from its label, and the handle that
  * drags the column to a new place (a column of checkboxes or settings
@@ -392,10 +450,15 @@ function DataTableColumnHeader<TData extends RowData>({
 function DataTableHead<TData extends RowData>({
   header,
   table,
+  rowSpan,
+  place,
   ...renderers
 }: {
   header: Header<DataTableFeatures, TData, unknown>
   table: DataTableTable<TData>
+  /** As tall as the header, outside the groups of its other columns. */
+  rowSpan?: number
+  place?: DataTableHeadPlace
 } & Pick<
   React.ComponentProps<typeof DataTableColumnHeader<TData>>,
   "renderMenu" | "renderSettings"
@@ -424,6 +487,9 @@ function DataTableHead<TData extends RowData>({
       }
       data-pin-column={getPinColumn(column)}
       data-pin-edge={getPinEdge(column)}
+      rowSpan={rowSpan}
+      data-tall={rowSpan ? "" : undefined}
+      {...place}
       className="cn-data-table-head"
     >
       <DataTableColumnHeader header={header} table={table} {...renderers} />
@@ -434,7 +500,8 @@ function DataTableHead<TData extends RowData>({
 
 // MARK: Dragging a column
 
-const HEAD_SELECTOR = 'th[data-slot="data-table-head"][data-movable]'
+const HEAD = 'th[data-slot="data-table-head"]'
+const HEAD_SELECTOR = `${HEAD}[data-movable]`
 
 /** The column dragged by its head, and its pinned side. */
 type DataTableColumnDragState = {
@@ -446,16 +513,19 @@ type DataTableColumnDragState = {
  * Dragging columns by their heads. The head stays put and a copy of it
  * follows the pointer along the header; the column dims, and a line shows
  * the gap it lands in. Unpinned columns scroll into reach near the edges.
- * Columns move inside their pinned side; the keyboard moves them from the
- * column's options.
+ * Columns move inside their pinned side and never split a group; the keyboard
+ * moves them from the column's options.
  */
 function DataTableColumnDrag<TData extends RowData>({
   table,
   viewportRef,
+  onDragChange,
   children,
 }: {
   table: DataTableTable<TData>
   viewportRef: React.RefObject<HTMLDivElement | null>
+  /** The column being dragged, which has to stay drawn. */
+  onDragChange: (id: string | null) => void
   children: React.ReactNode
 }) {
   const [drag, setDrag] = React.useState<DataTableColumnDragState | null>(null)
@@ -466,6 +536,10 @@ function DataTableColumnDrag<TData extends RowData>({
   const shadeRef = React.useRef<HTMLDivElement>(null)
   const startWidth = table.getStartTotalSize()
   const endWidth = table.getEndTotalSize()
+  const latestTable = React.useRef(table)
+  React.useLayoutEffect(() => {
+    latestTable.current = table
+  })
 
   // One frame loop while dragging: scroll near the edges, find the gap,
   // and place the line and the dim straight on the DOM, so nothing redraws.
@@ -478,6 +552,11 @@ function DataTableColumnDrag<TData extends RowData>({
     if (!drag || !viewport || !root || !marker || !shade) return
     const rtl = getComputedStyle(viewport).direction === "rtl"
     const side = drag.side || ""
+    const paths = new Map(
+      latestTable.current
+        .getAllLeafColumns()
+        .map((column) => [column.id, getColumnPath(column)])
+    )
     let frame = 0
     let held = 0
     let placed = ""
@@ -506,6 +585,10 @@ function DataTableColumnDrag<TData extends RowData>({
         id: head.dataset.columnId ?? "",
         rect: head.getBoundingClientRect(),
       }))
+      // A group with no other column in it moves along.
+      const own = (paths.get(drag.id) ?? []).filter((group) =>
+        rects.some(({ id }) => id !== drag.id && paths.get(id)?.includes(group))
+      )
       const next = getColumnDropSlot({
         boxes: rects.map(({ id, rect }) => ({
           id,
@@ -514,6 +597,12 @@ function DataTableColumnDrag<TData extends RowData>({
         })),
         sourceId: drag.id,
         position: axis(point.x),
+        canDrop: (before, after) =>
+          canDropBetween(
+            own,
+            before === undefined ? undefined : paths.get(before),
+            after === undefined ? undefined : paths.get(after)
+          ),
       })
       slot.current = next
       const clamp = (x: number) => Math.min(Math.max(x, lower), upper)
@@ -562,6 +651,7 @@ function DataTableColumnDrag<TData extends RowData>({
         slot.current = null
         dragged.current = id
         setDrag({ id, side: column.getIsPinned() })
+        onDragChange(id)
       }}
       onMove={(point) => {
         pointer.current = point
@@ -573,6 +663,7 @@ function DataTableColumnDrag<TData extends RowData>({
         slot.current = null
         dragged.current = null
         setDrag(null)
+        onDragChange(null)
         const column = id ? table.getColumn(id) : undefined
         if (point && target && column)
           table.runCommand("reorder", {
@@ -715,12 +806,21 @@ function DataTableResizeHandle<TData extends RowData>({
   // under the pointer; the ones after it take up the difference.
   const setWidth = (head: HTMLElement, width: number) => {
     const held: Record<string, number> = {}
-    for (const other of head.parentElement?.children ?? []) {
-      if (other === head) break
-      if (!(other instanceof HTMLElement)) continue
-      const id = other.dataset.columnId
-      if (!id || other.dataset.kind) continue
-      held[id] = other.getBoundingClientRect().width
+    const heads = new Map(
+      [...(head.closest("thead")?.querySelectorAll<HTMLElement>(HEAD) ?? [])]
+        // In a header of groups, heads aren't all in one row.
+        .map((other) => [other.dataset.columnId, other])
+    )
+    for (const other of [
+      ...table.getStartVisibleLeafColumns(),
+      ...table.getCenterVisibleLeafColumns(),
+      ...table.getEndVisibleLeafColumns(),
+    ]) {
+      if (other.id === column.id) break
+      // One out of view has the width it was given: there is no room to share.
+      const shown = heads.get(other.id)
+      if (!shown || other.columnDef.meta?.kind) continue
+      held[other.id] = shown.getBoundingClientRect().width
     }
     table.setColumnSizing((sizes) => ({
       ...held,
@@ -842,6 +942,7 @@ export {
   DataTableColumnMenuSort,
   DataTableColumnMenuTitle,
   DataTableHead,
+  DataTableHeadGroup,
   DataTableSortStatus,
   useResizeGuide,
 }

@@ -1187,15 +1187,18 @@ export type DataTableColumnBox = { id: string; start: number; end: number }
  * nearest the pointer, as the column it moves to (`targetId`) and the gap's
  * position (`edge`). Null in the gaps on either side of the column itself,
  * where nothing would move. Boxes are in order, on one inline axis.
+ * `canDrop` leaves out gaps, by the boxes on either side of one.
  */
 export function getColumnDropSlot({
   boxes,
   sourceId,
   position,
+  canDrop = () => true,
 }: {
   boxes: readonly DataTableColumnBox[]
   sourceId: string
   position: number
+  canDrop?: (before: string | undefined, after: string | undefined) => boolean
 }): { targetId: string; edge: number } | null {
   const source = boxes.findIndex((box) => box.id === sourceId)
   const last = boxes.at(-1)
@@ -1207,6 +1210,7 @@ export function getColumnDropSlot({
   let distance = Infinity
   for (const [index, at] of gaps.entries()) {
     if (Math.abs(at - position) >= distance) continue
+    if (!canDrop(boxes[index - 1]?.id, boxes[index]?.id)) continue
     gap = index
     edge = at
     distance = Math.abs(at - position)

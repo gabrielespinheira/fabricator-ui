@@ -785,6 +785,15 @@ export const Components: Record<string, any> = {
       ) || "bar-chart-interactive"
     return { default: mod.default || mod[exportName] }
   }),
+  "bar-chart-ranges": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/bar-chart-ranges")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "bar-chart-ranges"
+    return { default: mod.default || mod[exportName] }
+  }),
   "bar-chart-stacked": React.lazy(async () => {
     const mod =
       await import("@/examples/__styles__/base-fabricator/bar-chart-stacked")
@@ -792,6 +801,15 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "bar-chart-stacked"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "bar-chart-target": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/bar-chart-target")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "bar-chart-target"
     return { default: mod.default || mod[exportName] }
   }),
   "blueprint-demo": React.lazy(async () => {
@@ -2882,6 +2900,24 @@ export const Components: Record<string, any> = {
       ) || "data-picker-with-dropdowns"
     return { default: mod.default || mod[exportName] }
   }),
+  "data-table-cells-range": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/data-table-cells-range")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "data-table-cells-range"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "data-table-column-groups": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/data-table-column-groups")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "data-table-column-groups"
+    return { default: mod.default || mod[exportName] }
+  }),
   "data-table-composed": React.lazy(async () => {
     const mod =
       await import("@/examples/__styles__/base-fabricator/data-table-composed")
@@ -2952,6 +2988,15 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "data-table-states"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "data-table-tree": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/data-table-tree")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "data-table-tree"
     return { default: mod.default || mod[exportName] }
   }),
   "data-table-variants": React.lazy(async () => {
@@ -3660,6 +3705,15 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "event-calendar-loader"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "fabricator-scope-demo": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/fabricator-scope-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "fabricator-scope-demo"
     return { default: mod.default || mod[exportName] }
   }),
   "field-checkbox": React.lazy(async () => {
@@ -4988,6 +5042,24 @@ export const Components: Record<string, any> = {
       ) || "line-chart-demo"
     return { default: mod.default || mod[exportName] }
   }),
+  "line-chart-references": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/line-chart-references")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "line-chart-references"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "line-chart-scatter": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/line-chart-scatter")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "line-chart-scatter"
+    return { default: mod.default || mod[exportName] }
+  }),
   "line-chart-series": React.lazy(async () => {
     const mod =
       await import("@/examples/__styles__/base-fabricator/line-chart-series")
@@ -4995,6 +5067,24 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "line-chart-series"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "line-chart-time": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/line-chart-time")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "line-chart-time"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "line-chart-tooltip": React.lazy(async () => {
+    const mod =
+      await import("@/examples/__styles__/base-fabricator/line-chart-tooltip")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "line-chart-tooltip"
     return { default: mod.default || mod[exportName] }
   }),
   "loader-compare": React.lazy(async () => {

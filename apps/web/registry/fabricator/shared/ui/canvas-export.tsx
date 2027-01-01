@@ -50,6 +50,7 @@ import {
   SVG_THEMES,
   writeCanvasSvg,
 } from "@/registry/bases/__base__/lib/canvas-svg"
+import { isInDark } from "@/registry/bases/__base__/lib/portal-scope"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   CanvasNode,
@@ -122,7 +123,7 @@ function createColorReader() {
 }
 
 function getOwnScheme(frame: Element): CanvasSvgScheme {
-  return frame.closest(".dark") ? "dark" : "light"
+  return isInDark(frame) ? "dark" : "light"
 }
 
 /**

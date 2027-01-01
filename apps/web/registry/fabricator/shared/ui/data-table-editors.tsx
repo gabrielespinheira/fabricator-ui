@@ -136,23 +136,36 @@ function DataTableTypeEditor() {
 
 const EDIT_TRIGGER = '[data-slot="data-table-edit-trigger"]'
 
+type EditorCell = DataTableEditorScope["cell"]
+
 /** Moves focus to the editable cell beside this one, as arrow keys do in a sheet. */
-function focusNeighbor(from: HTMLElement, key: string) {
-  const cell = from.closest("td")
-  const row = cell?.parentElement
-  if (!cell || !(row instanceof HTMLTableRowElement)) return false
+function focusNeighbor(
+  from: HTMLElement,
+  key: string,
+  cell: EditorCell,
+  passedId?: string
+): boolean {
+  const own = from.closest("td")
+  const row = own?.parentElement
+  if (!own || !(row instanceof HTMLTableRowElement)) return false
   const find = (target: Element | null | undefined) =>
     target?.querySelector<HTMLElement>(EDIT_TRIGGER)
   let next: HTMLElement | null | undefined
   if (key === "ArrowLeft" || key === "ArrowRight") {
     const step = key === "ArrowLeft" ? -1 : 1
+    let isCut = false
     for (
-      let index = cell.cellIndex + step;
+      let index = own.cellIndex + step;
       !next && index >= 0 && index < row.cells.length;
       index += step
     ) {
-      next = find(row.cells[index])
+      const target = row.cells[index]
+      isCut ||= target?.hasAttribute("data-gap") ?? false
+      // Once scrolled to, the next one stands past the columns left out.
+      if (isCut && passedId === undefined) break
+      next = find(target)
     }
+    if (!next && isCut) return focusBeyond(from, key, cell, passedId)
   } else {
     const sibling = (element: Element | null) =>
       key === "ArrowUp"
@@ -163,7 +176,7 @@ function focusNeighbor(from: HTMLElement, key: string) {
       target = sibling(target)
     }
     if (target instanceof HTMLTableRowElement) {
-      next = find(target.cells[cell.cellIndex])
+      next = find(target.cells[own.cellIndex])
     }
   }
   if (!next) return false
@@ -171,9 +184,49 @@ function focusNeighbor(from: HTMLElement, key: string) {
   return true
 }
 
-function handleCellKeys(event: React.KeyboardEvent<HTMLElement>) {
+/**
+ * The same when the next one is among columns a wide table hasn't drawn: it
+ * scrolls there, and the cell is in the page a frame later.
+ */
+function focusBeyond(
+  from: HTMLElement,
+  key: string,
+  cell: EditorCell,
+  passedId?: string
+) {
+  const viewport = from.closest<HTMLElement>(
+    '[data-slot="data-table-viewport"]'
+  )
+  if (!viewport) return false
+  const { column } = cell
+  const { table } = cell.getContext()
+  const columns = table.getCenterVisibleLeafColumns()
+  const step = key === "ArrowLeft" ? -1 : 1
+  const passed = columns.findIndex(({ id }) => id === (passedId ?? column.id))
+  const start =
+    passed < 0 && column.getIsPinned() === "end" ? columns.length : passed
+  let index = start + step
+  while (columns[index] && !columns[index]?.columnDef.meta?.editable)
+    index += step
+  const target = columns[index]
+  if (!target) return false
+  const room =
+    viewport.clientWidth - table.getStartTotalSize() - table.getEndTotalSize()
+  const left = target.getStart("center")
+  const position = Math.max(0, step < 0 ? left : left + target.getSize() - room)
+  const isRtl = getComputedStyle(viewport).direction === "rtl"
+  viewport.scrollLeft = isRtl ? -position : position
+  requestAnimationFrame(() => focusNeighbor(from, key, cell, target.id))
+  return true
+}
+
+function handleCellKeys(
+  event: React.KeyboardEvent<HTMLElement>,
+  cell: EditorCell
+) {
   if (!event.key.startsWith("Arrow")) return false
-  if (focusNeighbor(event.currentTarget, event.key)) event.preventDefault()
+  if (focusNeighbor(event.currentTarget, event.key, cell))
+    event.preventDefault()
   return true
 }
 
@@ -259,7 +312,7 @@ function DataTableTextEditor() {
         data-slot="data-table-edit-trigger"
         onClick={() => edit({ text: getEditText(type, value), select: true })}
         onKeyDown={(event) => {
-          if (handleCellKeys(event)) return
+          if (handleCellKeys(event, cell)) return
           if (event.key === "F2") {
             event.preventDefault()
             edit({ text: getEditText(type, value), select: true })
@@ -329,7 +382,7 @@ function DataTableEditorPopover({
         aria-haspopup="dialog"
         aria-expanded={false}
         data-slot="data-table-edit-trigger"
-        onKeyDown={handleCellKeys}
+        onKeyDown={(event) => handleCellKeys(event, cell)}
         onClick={open}
         className="cn-data-table-edit-trigger"
       >
@@ -345,7 +398,7 @@ function DataTableEditorPopover({
       <PopoverTrigger
         render={<button type="button" />}
         data-slot="data-table-edit-trigger"
-        onKeyDown={handleCellKeys}
+        onKeyDown={(event) => handleCellKeys(event, cell)}
         className="cn-data-table-edit-trigger"
       >
         {content}

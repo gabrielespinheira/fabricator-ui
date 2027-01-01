@@ -1,12 +1,27 @@
 import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
-import { Appearance, View } from "react-native"
+import { Appearance, Modal, View } from "react-native"
 import { Uniwind, useUniwind } from "uniwind"
 
 import {
   THEME_TOGGLE_STARTS,
   THEME_TOGGLE_TRANSITIONS,
 } from "@/registry/fabricator/shared/lib/theme-toggle-model"
+import { Button } from "@/registry/native/ui/button"
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/registry/native/ui/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/registry/native/ui/dropdown-menu"
+import { FabricatorScope } from "@/registry/native/ui/fabricator-root"
 import { Text } from "@/registry/native/ui/text"
 import { ThemeToggle } from "@/registry/native/ui/theme-toggle"
 
@@ -16,6 +31,7 @@ function ThemeToggleExample() {
     Appearance.setColorScheme(next)
     Uniwind.setTheme(next)
   }
+  const [isOpen, setIsOpen] = React.useState(false)
   const resolvedTheme = theme === "dark" ? "dark" : "light"
   return (
     <ExampleWrapper fit>
@@ -110,7 +126,62 @@ function ThemeToggleExample() {
           />
         </View>
       </Example>
+      <Example title="One part with a theme of its own">
+        <FabricatorScope theme={{ primary: "#c2410c", radius: "xlarge" }}>
+          <InvoiceCard />
+        </FabricatorScope>
+        <FabricatorScope theme={{ primary: "#15803d" }} colorScheme="dark">
+          <InvoiceCard />
+        </FabricatorScope>
+      </Example>
+      <Example title="A native modal screen">
+        <Button variant="outline" onPress={() => setIsOpen(true)}>
+          Open the invoice
+        </Button>
+        <Modal
+          visible={isOpen}
+          animationType="slide"
+          presentationStyle="pageSheet"
+          onRequestClose={() => setIsOpen(false)}
+        >
+          {/* The screen covers the app, so its popups draw inside it. */}
+          <FabricatorScope
+            theme={{ primary: "#6d28d9" }}
+            container="self"
+            className="gap-4 bg-background p-6"
+          >
+            <InvoiceCard />
+            <Button variant="outline" onPress={() => setIsOpen(false)}>
+              Close
+            </Button>
+          </FabricatorScope>
+        </Modal>
+      </Example>
     </ExampleWrapper>
+  )
+}
+
+/** Its menu opens in the theme around it. */
+function InvoiceCard() {
+  return (
+    <Card className="self-stretch">
+      <CardHeader>
+        <CardTitle>$1,240.00</CardTitle>
+        <CardDescription>Invoice 1042, due 14 February</CardDescription>
+      </CardHeader>
+      <CardFooter className="gap-2">
+        <Button>Pay invoice</Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
+            More
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Download PDF</DropdownMenuItem>
+            <DropdownMenuItem>Ask a question</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </CardFooter>
+    </Card>
   )
 }
 

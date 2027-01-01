@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.15.2: 1037 elements from 141 components, and 52 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.15.2: 1044 elements from 141 components, and 52 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -1613,7 +1613,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### combobox
 
-- `<fab-combobox>` `form` string, `id` string, `disabled` boolean, `name` string, `grid` boolean, `inline` boolean, `modal` boolean, `open` boolean, `default-open` boolean, `items` json, `loop-focus` boolean, `read-only` boolean, `required` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string, `multiple` string, `auto-complete` string, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `default-value` string, `actions-ref` json, `value` string.
+- `<fab-combobox>` `form` string, `id` string, `disabled` boolean, `name` string, `grid` boolean, `inline` boolean, `modal` boolean, `open` boolean, `default-open` boolean, `locale` string, `items` json, `loop-focus` boolean, `read-only` boolean, `required` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `filtered-items` json, `virtualized` boolean, `limit` number, `multiple` string, `auto-complete` string, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `default-value` string, `actions-ref` json, `value` string.
 - `<fab-combobox-chip>` `render` slot, `show-remove` boolean.
 - `<fab-combobox-chips>` `render` slot.
 - `<fab-combobox-chips-input>` `disabled` boolean, `render` slot.
@@ -1890,7 +1890,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### multi-select
 
-- `<fab-multi-select>` `default-value` json, `form` string, `id` string, `disabled` boolean, `name` string, `value` json, `grid` boolean, `inline` boolean, `modal` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `items` json, `loop-focus` boolean, `auto-complete` string, `read-only` boolean, `required` boolean, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string.
+- `<fab-multi-select>` `default-value` json, `form` string, `id` string, `disabled` boolean, `name` string, `value` json, `grid` boolean, `inline` boolean, `modal` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `locale` string, `items` json, `loop-focus` boolean, `auto-complete` string, `read-only` boolean, `required` boolean, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `filtered-items` json, `virtualized` boolean, `limit` number.
 - `<fab-multi-select-collection>`
 - `<fab-multi-select-content>` `initial-focus` json, `final-focus` json, `render` slot, `anchor` json, `align` "center" | "end" | "start", `align-offset` number, `side` "bottom" | "inline-end" | "inline-start" | "left" | "right" | "top", `side-offset` number.
 - `<fab-multi-select-empty>` `render` slot.
@@ -2031,8 +2031,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### area-chart
 
-- `<fab-area-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `config` json (required), `index` string (required), `curve` "linear" | "smooth" | "step", `stack` "expand" | "none" | "stacked", `minimal` boolean, `loading` boolean, `empty` slot. No children.
-- `<fab-chart-line-plot>` `variant` "area" | "line" (required), `data` json (required), `config` json (required), `index` string (required), `label` string (required), `curve` "linear" | "smooth" | "step", `stack` "expand" | "none" | "stacked", `legend` boolean, `minimal` boolean, `tooltip` boolean, `animate` boolean, `loading` boolean, `empty` slot, `plot-class-name` string.
+- `<fab-area-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `labels` json, `config` json (required), `index` string (required), `scale` "even" | "time", `domain` json, `minimal` boolean, `loading` boolean, `empty` slot, `locale` string, `curve` "linear" | "smooth" | "step", `stack` "expand" | "none" | "stacked". No children.
+- `<fab-chart-line-plot>` `data` json (required), `config` json (required), `index` string (required), `label` string (required), `scale` "even" | "time", `domain` json, `legend` boolean, `minimal` boolean, `tooltip` boolean, `loading` boolean, `empty` slot, `locale` string, `labels` json, `variant` "area" | "line" (required), `curve` "linear" | "smooth" | "step", `stack` "expand" | "none" | "stacked", `animate` boolean, `plot-class-name` string.
 
 ```html
 <fab-area-chart data='[{"quarter":"Q1 2025","starter":420,"team":310,"enterprise":120},{"quarter":"Q2 2025","starter":460,"team":380,"enterprise":150},{"quarter":"Q3 2025","starter":430,"team":450,"enterprise":210},{"quarter":"Q4 2025","starter":400,"team":520,"enterprise":260},{"quarter":"Q1 2026","starter":380,"team":610,"enterprise":330},{"quarter":"Q2 2026","starter":350,"team":660,"enterprise":410}]' index="quarter" config='{"starter":{"label":"Starter"},"team":{"label":"Team"},"enterprise":{"label":"Enterprise"}}' label="Subscriptions by plan" stack="expand" class="max-w-2xl"></fab-area-chart>
@@ -2040,8 +2040,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### bar-chart
 
-- `<fab-bar-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `config` json (required), `index` string (required), `minimal` boolean, `loading` boolean, `empty` slot, `layout` "horizontal" | "vertical", `stack` "none" | "stacked". No children.
-- `<fab-chart-bar-plot>` `data` json (required), `config` json (required), `index` string (required), `label` string (required), `layout` "horizontal" | "vertical", `stack` "expand" | "none" | "stacked", `legend` boolean, `minimal` boolean, `tooltip` boolean, `animate` boolean, `loading` boolean, `empty` slot, `max-thickness` number, `band-padding` number.
+- `<fab-bar-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `labels` json, `config` json (required), `index` string (required), `domain` json, `minimal` boolean, `loading` boolean, `empty` slot, `layout` "horizontal" | "vertical", `stack` "none" | "stacked". No children.
+- `<fab-chart-bar-plot>` `data` json (required), `config` json (required), `index` string (required), `label` string (required), `layout` "horizontal" | "vertical", `stack` "expand" | "none" | "stacked", `domain` json, `legend` boolean, `minimal` boolean, `tooltip` boolean, `animate` boolean, `loading` boolean, `empty` slot, `labels` json, `max-thickness` number, `band-padding` number.
 
 ```html
 <fab-bar-chart data='[{"page":"/pricing","visits":18420},{"page":"/docs/getting-started","visits":15310},{"page":"/blog/launch-week","visits":11870},{"page":"/changelog","visits":8240},{"page":"/integrations","visits":6930},{"page":"/careers","visits":3160}]' index="page" config='{"visits":{"label":"Visits"}}' label="Top pages by visits" layout="horizontal" class="max-w-2xl"></fab-bar-chart>
@@ -2065,7 +2065,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### candlestick-chart
 
-- `<fab-candlestick-chart>` `data` json (required), `index` string (required), `label` string (required), `config` json, `volume` boolean, `legend` boolean, `tooltip` boolean, `animate` boolean, `loading` boolean, `empty` slot. No children.
+- `<fab-candlestick-chart>` `data` json (required), `index` string (required), `label` string (required), `config` json, `volume` boolean, `domain` json, `legend` boolean, `tooltip` boolean, `animate` boolean, `loading` boolean, `empty` slot, `labels` json. No children.
 
 ```html
 <fab-candlestick-chart data='[{"week":"Sep 7","open":171.2,"high":176.4,"low":169.8,"close":175.1},{"week":"Sep 14","open":175.1,"high":178.9,"low":172.3,"close":173},{"week":"Sep 21","open":173,"high":174.2,"low":166.5,"close":167.9},{"week":"Sep 28","open":167.9,"high":172.8,"low":165.1,"close":171.6},{"week":"Oct 5","open":171.6,"high":179.5,"low":170.9,"close":178.8},{"week":"Oct 12","open":178.8,"high":183.2,"low":176.4,"close":181.7},{"week":"Oct 19","open":181.7,"high":182.6,"low":175.3,"close":176.2},{"week":"Oct 26","open":176.2,"high":181,"low":174.8,"close":180.3},{"week":"Nov 2","open":180.3,"high":187.1,"low":179,"close":182.8},{"week":"Nov 9","open":182.8,"high":183.8,"low":177.3,"close":180.4},{"week":"Nov 16","open":180.4,"high":184.4,"low":173.9,"close":175.9},{"week":"Nov 23","open":175.9,"high":185,"low":175.4,"close":182.8}]' index="week" label="ACME weekly prices" legend class="max-w-2xl"></fab-candlestick-chart>
@@ -2073,7 +2073,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### composition-chart
 
-- `<fab-composition-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `config` json (required), `index` string (required), `minimal` boolean, `loading` boolean, `empty` slot. No children.
+- `<fab-composition-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `labels` json, `config` json (required), `index` string (required), `domain` json, `minimal` boolean, `loading` boolean, `empty` slot. No children.
 
 ```html
 <fab-card class="w-full max-w-2xl">
@@ -2129,7 +2129,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### line-chart
 
-- `<fab-line-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `config` json (required), `index` string (required), `curve` "linear" | "smooth" | "step", `stack` "expand" | "none" | "stacked", `minimal` boolean, `loading` boolean, `empty` slot.
+- `<fab-line-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `labels` json, `config` json (required), `index` string (required), `scale` "even" | "time", `domain` json, `minimal` boolean, `loading` boolean, `empty` slot, `locale` string, `curve` "linear" | "smooth" | "step", `stack` "expand" | "none" | "stacked".
 
 ### particle-chart
 
@@ -2331,6 +2331,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-agent-mark>` `agent` json (required).
 - `<fab-chain-of-thought>` `run` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `started-at` number, `ended-at` number, `answering` boolean, `open` boolean, `default-open` boolean, `collapse-on-complete` boolean, `collapse-offscreen` boolean, `live-edge` number, `keep-mounted` boolean, `narration` "inside" | "interleaved", `show-pinned` boolean, `hide-plan` boolean, `expect-work` boolean, `request` slot, `components` json, `tools` json, `markdown-components` json, `mentions` json.
 - `<fab-chain-of-thought-content>`
+- `<fab-chain-of-thought-diffs>` `step` json (required).
 - `<fab-chain-of-thought-header>` `title` slot, `description` slot, `icon` slot, `actions` slot. No children.
 - `<fab-chain-of-thought-image>` `src` string (required), `alt` string, `caption` slot.
 - `<fab-chain-of-thought-message>` `step` json.
@@ -2426,6 +2427,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-file-diff>` `path` string, `lines` json, `patch` string, `status` "complete" | "error" | "streaming", `change` "added" | "deleted" | "modified" | "renamed", `previous-path` string, `view` "split" | "unified", `language` string, `added` number, `removed` number, `binary` boolean, `error` slot, `collapse-on-complete` boolean, `open` boolean, `default-open` boolean.
 - `<fab-file-diff-content>` `lines` json (required), `language` string, `view` "split" | "unified", `is-streaming` boolean.
 - `<fab-file-diff-group>` `title` slot, `open` boolean, `default-open` boolean.
+- `<fab-file-diff-path>` `path` string (required), `is-deleted` boolean, `is-previous` boolean.
 - `<fab-file-diff-stats>` `added` number (required), `removed` number (required), `show-share` boolean.
 
 ### image-generation
@@ -2934,25 +2936,29 @@ order by billed desc" class="w-full max-w-xl"></fab-code-editor>
 - `<fab-data-table-empty-state>` `table` json.
 - `<fab-data-table-empty-value>`
 - `<fab-data-table-error-state>` `table` json.
-- `<fab-data-table-filler>`
+- `<fab-data-table-filler>` `span` number.
 - `<fab-data-table-footer-context>`
 - `<fab-data-table-footer-row>`
 - `<fab-data-table-group-context>`
 - `<fab-data-table-group-row>`
 - `<fab-data-table-group-value>` `type` "boolean" | "currency" | "date" | "email" | "link" | "number" | "percent" | "person" | "progress" | "status" | "tags" | "text", `group` json (required).
-- `<fab-data-table-head>` `header` json (required), `table` json (required).
+- `<fab-data-table-head>` `header` json (required), `table` json (required), `row-span` number, `place` json.
+- `<fab-data-table-head-group>` `header` json (required), `columns` json (required), `place` json.
 - `<fab-data-table-header-label>` `column` json (required), `header` json (required), `table` json (required).
+- `<fab-data-table-line>`
+- `<fab-data-table-line-context>`
 - `<fab-data-table-memo>` `deps` json (required).
 - `<fab-data-table-option-editor>`
 - `<fab-data-table-pagination>` `table` json, `page-sizes` json.
 - `<fab-data-table-panel-command>` `view` json (required), `is-on` boolean.
-- `<fab-data-table-pending-row>` `position` number (required), `columns` json (required), `filler-index` number (required), `loader` json (required), `labels` json (required), `first-in-view` boolean (required), `height` number.
+- `<fab-data-table-pending-row>` `position` number (required), `loader` json (required), `labels` json (required), `first-in-view` boolean (required), `height` number.
 - `<fab-data-table-row>`
 - `<fab-data-table-row-cells>`
 - `<fab-data-table-row-context>`
 - `<fab-data-table-row-menu>` `table` json (required), `menu` json (required).
 - `<fab-data-table-row-menu-button>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `loading` boolean.
 - `<fab-data-table-row-span>`
+- `<fab-data-table-row-toggle>`
 - `<fab-data-table-scroll-layer>` `viewport-ref` json (required), `start-width` number (required), `end-width` number (required).
 - `<fab-data-table-search>` `clear-label` string, `group-props` json, `table` json, `label` string.
 - `<fab-data-table-selection-bar>` `table` json.
@@ -2963,7 +2969,7 @@ order by billed desc" class="w-full max-w-xl"></fab-code-editor>
 - `<fab-data-table-settings-grouping>`
 - `<fab-data-table-settings-layout>`
 - `<fab-data-table-settings-switch>` `checked` boolean (required).
-- `<fab-data-table-skeleton-rows>` `columns` json (required), `count` number (required), `filler-index` number (required), `seed` number, `height` number.
+- `<fab-data-table-skeleton-rows>` `count` number (required), `seed` number, `height` number.
 - `<fab-data-table-sort-status>` `table` json (required).
 - `<fab-data-table-table-scope>` `table` json (required).
 - `<fab-data-table-text-editor>`
@@ -3194,7 +3200,7 @@ export function Notes() {
 - `<fab-builder-popover>` `label` string (required), `trigger-label` string (required), `trigger` slot (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "center" | "end" | "start", `open` boolean.
 - `<fab-builder-property-picker>` `label` string (required), `trigger-label` string (required), `trigger` slot (required), `labels` json (required), `properties` json (required), `selected` string, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary".
 - `<fab-builder-surface-provider>` `surface` "drawer" | "page" | "popover" (required).
-- `<fab-filter-builder>` `value` json (required), `labels` json, `commands` json, `locale` string, `properties` json (required), `max-depth` number, `operators` json.
+- `<fab-filter-builder>` `value` json (required), `labels` json, `locale` string, `commands` json, `properties` json (required), `max-depth` number, `operators` json.
 - `<fab-filter-builder-actions>`
 - `<fab-filter-builder-add>`
 - `<fab-filter-builder-add-group>`
@@ -3210,7 +3216,7 @@ export function Notes() {
 - `<fab-filter-builder-rows>`
 - `<fab-filter-builder-value>`
 - `<fab-picker-chevron>`
-- `<fab-sort-builder>` `value` json (required), `labels` json, `commands` json, `locale` string, `properties` json (required).
+- `<fab-sort-builder>` `value` json (required), `labels` json, `locale` string, `commands` json, `properties` json (required).
 - `<fab-sort-builder-actions>`
 - `<fab-sort-builder-add>`
 - `<fab-sort-builder-clear>`
@@ -3384,14 +3390,14 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-property-icon-grid>` `property` json (required).
 - `<fab-property-icon-provider>` `icons` json (required).
 - `<fab-property-image>` `file` json (required).
-- `<fab-property-list>` `label-width` number, `default-label-width` number, `is-label-resizable` boolean, `labels` json, `commands` json, `colors` json, `locale` string, `properties` json (required), `conversion` json, `creatable-types` json, `settings` boolean.
+- `<fab-property-list>` `label-width` number, `default-label-width` number, `is-label-resizable` boolean, `labels` json, `locale` string, `commands` json, `colors` json, `properties` json (required), `conversion` json, `creatable-types` json, `settings` boolean.
 - `<fab-property-list-messages>`
 - `<fab-property-list-more>`
 - `<fab-property-list-root>` `settings` boolean, `list` json, `properties` json, `conversion` json, `creatable-types` json, `colors` json, `commands` json, `shows-hidden` boolean, `labels` json, `locale` string.
 - `<fab-property-list-row>` `property` json (required).
 - `<fab-property-list-rows>` `end` slot, `label-width` number, `default-label-width` number, `is-label-resizable` boolean.
 - `<fab-property-list-value>` `property` json (required).
-- `<fab-property-manager>` `labels` json, `commands` json, `colors` json, `locale` string, `conversion` json, `creatable-types` json, `properties` json, `visible-ids` json.
+- `<fab-property-manager>` `labels` json, `locale` string, `commands` json, `colors` json, `conversion` json, `creatable-types` json, `properties` json, `visible-ids` json.
 - `<fab-property-manager-row>` `property` json (required), `index` number (required).
 - `<fab-property-manager-rows>`
 - `<fab-property-mark>` `mark` json (required).
@@ -3402,7 +3408,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-property-phone-editor>`
 - `<fab-property-rating-editor>`
 - `<fab-property-row>` `property` json (required).
-- `<fab-property-setting-input>` `format` json, `locale` string, `data-native-number` boolean, `small-step` number, `large-step` number, `allow-wheel-scrub` boolean, `snap-on-step` boolean, `allow-out-of-range` boolean, `steppers` "both" | "end" | "none" | "stacked", `scrub` "false" | "horizontal" | "true" | "vertical", `decrement-label` string, `increment-label` string, `indeterminate` boolean, `start-addon` slot, `end-addon` slot, `value` string (required).
+- `<fab-property-setting-input>` `locale` string, `format` json, `data-native-number` boolean, `small-step` number, `large-step` number, `allow-wheel-scrub` boolean, `snap-on-step` boolean, `allow-out-of-range` boolean, `steppers` "both" | "end" | "none" | "stacked", `scrub` "false" | "horizontal" | "true" | "vertical", `decrement-label` string, `increment-label` string, `indeterminate` boolean, `start-addon` slot, `end-addon` slot, `value` string (required).
 - `<fab-property-setting-list>`
 - `<fab-property-setting-row>` `label` string (required), `value` string (required), `panel` string.
 - `<fab-property-setting-switch>` `label` string (required), `checked` boolean (required).
@@ -3436,7 +3442,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-record-view-cover-area>`
 - `<fab-record-view-error>`
 - `<fab-record-view-footer>`
-- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `error` slot, `context` slot, `state` "error" | "loading" | "missing" | "ready", `labels` json, `loading` slot, `cover` slot, `width` number, `commands` json, `mode` "center" | "page" | "side", `actions` slot, `description` string, `is-read-only` boolean, `locale` string, `record-id` string, `title-placeholder` string, `title-max-length` number, `center-size` "default" | "wide", `missing` slot, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `mode-menu` slot.
+- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `error` slot, `context` slot, `state` "error" | "loading" | "missing" | "ready", `labels` json, `loading` slot, `locale` string, `cover` slot, `width` number, `commands` json, `mode` "center" | "page" | "side", `actions` slot, `description` string, `is-read-only` boolean, `record-id` string, `title-placeholder` string, `title-max-length` number, `center-size` "default" | "wide", `missing` slot, `default-width` number, `min-width` number, `max-width` number, `is-resizable` boolean, `mode-menu` slot.
 - `<fab-record-view-header>` `context` slot, `actions` slot, `description` string, `is-read-only` boolean, `mode-menu` slot.
 - `<fab-record-view-header-context>`
 - `<fab-record-view-layout>`
@@ -3543,6 +3549,7 @@ export function Badge({
 
 ### density
 
+- `<fab-density-context>`
 - `<fab-density-provider>` `density` "compact" | "default" | "spacious".
 
 ## Blocks

@@ -88,6 +88,14 @@ type DataTableLabels = {
   hiddenGroups: string
   showGroup(name: string): string
 
+  // Rows with others under them
+  /** The button that opens a row, by the row's name. */
+  rowsUnder(row: string): string
+  expandRows: string
+  collapseRows: string
+  /** Before a name under another, for a screen reader. Top rows are 1. */
+  rowLevel(level: string): string
+
   // Rows
   open: string
   edit: string
@@ -240,6 +248,11 @@ const DATA_TABLE_LABELS: DataTableLabels = {
   selectGroup: "Select group",
   hiddenGroups: "Hidden groups",
   showGroup: (name) => `Show ${name}`,
+
+  rowsUnder: (row) => `Rows under ${row}`,
+  expandRows: "Expand all rows",
+  collapseRows: "Collapse all rows",
+  rowLevel: (level) => `Level ${level}`,
 
   open: "Open",
   edit: "Edit",

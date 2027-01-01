@@ -52,6 +52,31 @@ npm install -D @types/d3-scale
 />
 
 <ComponentSource
+  src="styles/base-fabricator/lib/chart-labels.ts"
+  title="lib/chart-labels.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-time-model.ts"
+  title="lib/chart-time-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-plot-model.ts"
+  title="lib/chart-plot-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chart-reference-model.ts"
+  title="lib/chart-reference-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/locale.ts"
+  title="lib/locale.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/lib/chart-bar-model.ts"
   title="lib/chart-bar-model.ts"
 />
@@ -59,6 +84,11 @@ npm install -D @types/d3-scale
 <ComponentSource
   src="styles/base-fabricator/lib/chart-composition-model.ts"
   title="lib/chart-composition-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/chart-layers.tsx"
+  title="components/ui/chart-layers.tsx"
 />
 
 <ComponentSource
@@ -122,6 +152,21 @@ With a few columns each one stops at 40px and the rest of its band is air, so a 
 
 <ComponentPreview name="composition-chart-plans" />
 
+### A line at a share
+
+The value axis counts in shares, so `1` is the whole column. A [reference line](/docs/advanced/charts/layers) at `0.5` marks half of it, and `domain={[0, 0.6]}` shows only the lower part.
+
+```tsx
+<CompositionChart
+  data={data}
+  index="date"
+  config={config}
+  label="Share of visits"
+>
+  <ChartReferenceLine y={0.5} label="Half" color="foreground" dashed />
+</CompositionChart>
+```
+
 ## Colours
 
 Parts take the chart palette in the order of `config`, and keep their colour when another is hidden. Give a part its own with `color`: a palette slot, an upstream chart token (`chart-1` … `chart-5`), a role (`primary`, `info`, `success`, …), a CSS variable (`var(--brand)`) or any CSS colour.
@@ -138,7 +183,7 @@ The palette ships with the foundations, chosen separately for light and dark, ev
 ## Motion
 
 - **Grow:** the first time the chart scrolls into view, the columns grow from the baseline in a quick wave, on the `reveal` role, once per mount.
-- **Morph:** when `data`, `config` or the visible parts change, each part moves and resizes to its new share on the `move` role. A part being shown grows in; one being hidden shrinks away while the others take its room.
+- **Morph:** when `data`, `config`, `domain` or the visible parts change, each part moves and resizes to its new share on the `move` role. A part being shown grows in; one being hidden shrinks away while the others take its room.
 - **Glide:** the column highlight and the tooltip glide between columns on the `glide` role.
 
 All three follow the [motion speed](/docs/foundations/motion) of the region they sit in. Reduce Motion and the `instant` speed draw the chart at once and drop the glide; `animate={false}` does the same for one chart.
@@ -149,21 +194,35 @@ All three follow the [motion speed](/docs/foundations/motion) of the region they
 
 All other props go to the root `<div>`.
 
-| Prop             | Type                                            | Default                       |
-| ---------------- | ----------------------------------------------- | ----------------------------- |
-| `data`           | `TDatum[]`                                      | required                      |
-| `config`         | `ChartConfig`                                   | required                      |
-| `index`          | `keyof TDatum`                                  | required                      |
-| `label`          | `string`                                        | required: the accessible name |
-| `formatValue`    | `(value: number, key: string) => string`        | `1,234`                       |
-| `formatIndex`    | `(value: string, datum: TDatum) => string`      | the field as text             |
-| `legend`         | `boolean`                                       | on for two or more parts      |
-| `minimal`        | `boolean`                                       | `false`                       |
-| `tooltip`        | `boolean`                                       | `true`                        |
-| `animate`        | `boolean`                                       | `true`                        |
-| `loading`        | `boolean`                                       | `false`                       |
-| `empty`          | `ReactNode`                                     | "No data"                     |
-| `onActiveChange` | `(active: ChartActive<TDatum> \| null) => void` | -                             |
+| Prop             | Type                                              | Default                       |
+| ---------------- | ------------------------------------------------- | ----------------------------- |
+| `data`           | `TDatum[]`                                        | required                      |
+| `config`         | `ChartConfig`                                     | required                      |
+| `index`          | `keyof TDatum`                                    | required                      |
+| `label`          | `string`                                          | required: the accessible name |
+| `formatValue`    | `(value: number, key: string) => string`          | `1,234`                       |
+| `domain`         | `[number \| "auto", number \| "auto"]`            | `[0, 1]`                      |
+| `formatIndex`    | `(value: string, datum: TDatum) => string`        | the field as text             |
+| `renderTooltip`  | `(state: ChartTooltipState<TDatum>) => ReactNode` | a row per series              |
+| `legend`         | `boolean`                                         | on for two or more parts      |
+| `minimal`        | `boolean`                                         | `false`                       |
+| `tooltip`        | `boolean`                                         | `true`                        |
+| `animate`        | `boolean`                                         | `true`                        |
+| `loading`        | `boolean`                                         | `false`                       |
+| `empty`          | `ReactNode`                                       | "No data"                     |
+| `onActiveChange` | `(active: ChartActive<TDatum> \| null) => void`   | -                             |
+| `labels`         | `Partial<ChartLabels>`                            | English                       |
+| `children`       | `ReactNode`                                       | -                             |
+
+### ChartTooltipState
+
+What `renderTooltip` gets.
+
+| Field     | Type                  | What it is                                                        |
+| --------- | --------------------- | ----------------------------------------------------------------- |
+| `index`   | `number`              | The row's place in `data`                                         |
+| `datum`   | `TDatum`              | The row                                                           |
+| `content` | `ChartTooltipContent` | The chart's own `title` and `rows`, each with `label` and `value` |
 
 ### ChartConfig
 
@@ -188,7 +247,8 @@ All other props go to the root `<div>`.
 ## Accessibility
 
 - The plot is a slider named after `label` ("Share of visits by source: inspect values"). Tab to it, then the arrow keys step through the columns, Home and End jump to the first and last, and Escape lets go. Its value text reads the tooltip: the column and every part's value and share.
-- Every value is also in a table hidden from sight, so a screen reader can read the data without inspecting it.
+- Every value is also in a table hidden from sight, so a screen reader can read the data without inspecting it. Past 500 rows it holds 500 of them, evenly spaced, and its caption says so.
+- Reference lines and areas are read as text after the plot's name: "Half: 50%".
 - With two or more parts the legend always shows, so no part is told apart by colour alone. Its items are toggle buttons with `aria-pressed`, and each one's name includes its share.
 - Text never takes a part's colour: names and shares stay in the text colours, beside a coloured key.
 - `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend takes its room from `config`, so nothing moves when it lands.

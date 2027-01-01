@@ -5,14 +5,9 @@ import {
   ChevronRightIcon,
   MoreHorizontalIcon,
 } from "@fabricator-ui/icons-react-native"
-import {
-  type Cell,
-  FlexRender,
-  type Row,
-  type RowData,
-} from "@tanstack/react-table"
+import { type Cell, FlexRender, type RowData } from "@tanstack/react-table"
 import { cn } from "cn"
-import { Pressable, View } from "react-native"
+import { I18nManager, Pressable, View } from "react-native"
 
 import {
   type DataTableFeatures,
@@ -26,6 +21,7 @@ import { type DataTableLabels } from "@/registry/fabricator/shared/lib/data-tabl
 import { ControlSheet } from "@/registry/native/lib/control-sheet"
 import {
   DataTableCellFrame,
+  DataTableLine,
   DataTableSpanFrame,
   type DataTableTint,
   DataTableTintContext,
@@ -43,12 +39,15 @@ import {
 } from "@/registry/native/ui/data-table-commands"
 import {
   DataTableMemo,
+  type DataTableRowState,
   type DataTableTable,
   formatCount,
   getLabels,
+  getRowName,
   useDataTableContext,
   useDataTableGroupScope,
   useDataTableLayout,
+  useDataTableLine,
   useDataTablePart,
   useDataTableRowScope,
   useDataTableView,
@@ -65,8 +64,9 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 function DataTableActionRow(props: React.ComponentProps<typeof Pressable>) {
   const scope = useDataTableRowScope("<DataTableRow>")
   const table = useDataTableContext()
+  const { columns, treeColumnId } = useDataTableLine("<DataTableRow>")
   const { state, isPickable, hasMenu, onOpen, onPick } = scope
-  const { row, number, isSelected } = state
+  const { row, isSelected, canExpand } = state
   const details = {
     row,
     source: "menu",
@@ -82,13 +82,21 @@ function DataTableActionRow(props: React.ComponentProps<typeof Pressable>) {
   if (isPickable)
     actions.push({
       name: "select",
-      label: getLabels(table).selectRow(formatCount(table, number)),
+      label: getLabels(table).selectRow(
+        getRowNumber(table, state, columns, treeColumnId)
+      ),
+    })
+  if (canExpand)
+    actions.push({
+      name: "toggle-row",
+      label: getLabels(table).rowsUnder(getRowName(row, columns, treeColumnId)),
     })
   return (
     <Pressable
       accessibilityActions={actions}
       onAccessibilityAction={({ nativeEvent }) => {
         if (nativeEvent.actionName === "select") onPick(row, !isSelected)
+        else if (nativeEvent.actionName === "toggle-row") toggleRow(state)
         else table.runCommand(nativeEvent.actionName, details)
       }}
       {...props}
@@ -113,7 +121,8 @@ function DataTableRow({
   const scope = useDataTableRowScope("<DataTableRow>")
   const { view } = useDataTableView("DataTableContent")
   const { state, isClickable, isPickable, isPicking, hasMenu } = scope
-  const { row, number, isSelected, isOpen } = state
+  const { row, number, isSelected, isOpen, depth, canExpand, isExpanded } =
+    state
   const content = children ?? <DataTableRowCells />
   const getTint = (pressed: boolean): DataTableTint => {
     if (isOpen) return "open"
@@ -122,7 +131,9 @@ function DataTableRow({
     return view.striped && scope.isOdd ? "striped" : false
   }
   const Row =
-    isClickable && (hasMenu || isPickable) ? DataTableActionRow : Pressable
+    isClickable && (hasMenu || isPickable || canExpand)
+      ? DataTableActionRow
+      : Pressable
   return (
     <Row
       data-slot="data-table-row"
@@ -130,7 +141,19 @@ function DataTableRow({
       data-open={isOpen}
       role="row"
       accessible={isClickable}
-      accessibilityState={{ selected: isSelected }}
+      accessibilityState={{
+        selected: isSelected,
+        expanded: canExpand ? isExpanded : undefined,
+      }}
+      accessibilityValue={
+        depth > 0
+          ? {
+              text: getLabels(row.table).rowLevel(
+                formatCount(row.table, depth + 1)
+              ),
+            }
+          : undefined
+      }
       onPress={(event) => {
         onPress?.(event)
         if (isPicking() && isPickable) scope.onPick(row, !isSelected)
@@ -179,76 +202,95 @@ function getCellDeps<TData extends RowData>(
   return [cell]
 }
 
-function getVisibleCells<TData extends RowData>(
-  row: Row<DataTableFeatures, TData>
-) {
-  return [
-    ...row.getStartVisibleCells(),
-    ...row.getCenterVisibleCells(),
-    ...row.getEndVisibleCells(),
-  ]
-}
-
 /** A row's cells, for a `DataTableRow` of yours that adds to them. */
 function DataTableRowCells() {
-  const { state, editable, isPickable, hasMenu } = useDataTableRowScope(
-    "<DataTableRowCells>"
-  )
+  const scope = useDataTableRowScope("<DataTableRowCells>")
+  const { treeColumnId } = useDataTableLine("<DataTableRowCells>")
+  const { state, editable, isPickable, hasMenu, getCellProps } = scope
   const { row, isSelected, number } = state
   const labels = getLabels(row.table)
-  return getVisibleCells(row).map((cell) => {
-    const { column } = cell
-    const isEditable = editable.has(column.id)
-    const deps = getCellDeps(
-      cell,
-      labels,
-      isEditable,
-      isSelected,
-      isPickable,
-      number
-    )
-    if (isEditable)
-      return <DataTableEditCell key={cell.id} cell={cell} deps={deps} />
-    return (
-      <DataTableCellFrame
-        key={cell.id}
-        column={column}
-        data-slot="data-table-cell"
-        className="cn-data-table-cell"
-      >
-        {hasMenu && isOptionsColumn(column) ? (
-          <View className="cn-data-table-options items-center">
-            <DataTableRowMenuButton />
-          </View>
-        ) : (
-          <DataTableMemo deps={deps}>
-            {() => <FlexRender cell={cell} />}
-          </DataTableMemo>
-        )}
-      </DataTableCellFrame>
-    )
-  })
+  const cells = row.getAllCellsByColumnId()
+  return (
+    <DataTableLine>
+      {(column) => {
+        const cell = cells[column.id]
+        if (!cell) return null
+        const isEditable = editable.has(column.id)
+        const isTree = column.id === treeColumnId
+        const own = getCellProps?.(cell)
+        const deps = getCellDeps(
+          cell,
+          labels,
+          isEditable,
+          isSelected,
+          isPickable,
+          number
+        )
+        if (isEditable)
+          return (
+            <DataTableEditCell
+              cell={cell}
+              deps={deps}
+              isTree={isTree}
+              own={own}
+            />
+          )
+        const content =
+          hasMenu && isOptionsColumn(column) ? (
+            <View className="cn-data-table-options items-center">
+              <DataTableRowMenuButton />
+            </View>
+          ) : (
+            <DataTableMemo deps={deps}>
+              {() => <FlexRender cell={cell} />}
+            </DataTableMemo>
+          )
+        return (
+          <DataTableCellFrame
+            column={column}
+            data-slot="data-table-cell"
+            {...own}
+            className={cn("cn-data-table-cell", own?.className)}
+          >
+            {isTree ? (
+              <DataTableTreeCell>{content}</DataTableTreeCell>
+            ) : (
+              content
+            )}
+          </DataTableCellFrame>
+        )
+      }}
+    </DataTableLine>
+  )
 }
 
 /** A cell that edits: a field in it takes the cell's whole room. */
 function DataTableEditCell<TData extends RowData>({
   cell,
   deps,
+  isTree,
+  own,
 }: {
   cell: Cell<DataTableFeatures, TData, unknown>
   deps: readonly unknown[]
+  isTree: boolean
+  own?: React.ComponentProps<typeof View>
 }) {
   const [isField, setField] = React.useState(false)
+  const content = (
+    <DataTableMemo deps={deps}>
+      {() => <DataTableEditableCell cell={cell} onFieldChange={setField} />}
+    </DataTableMemo>
+  )
   return (
     <DataTableCellFrame
       column={cell.column}
       data-slot="data-table-cell"
       data-editing={isField}
-      className="cn-data-table-cell"
+      {...own}
+      className={cn("cn-data-table-cell", own?.className)}
     >
-      <DataTableMemo deps={deps}>
-        {() => <DataTableEditableCell cell={cell} onFieldChange={setField} />}
-      </DataTableMemo>
+      {isTree ? <DataTableTreeCell>{content}</DataTableTreeCell> : content}
     </DataTableCellFrame>
   )
 }
@@ -270,6 +312,90 @@ function DataTableRowSpan({
     >
       {children}
     </DataTableSpanFrame>
+  )
+}
+
+// MARK: Rows under a row
+
+/** What a row's checkbox calls it: its number, or its name under another. */
+function getRowNumber<TData extends RowData>(
+  table: Parameters<typeof formatCount<TData>>[0],
+  { row, number, depth }: DataTableRowState<TData>,
+  columns: Parameters<typeof getRowName<TData>>[1],
+  treeColumnId: string | undefined
+) {
+  return depth > 0
+    ? getRowName(row, columns, treeColumnId)
+    : formatCount(table, number)
+}
+
+/** Opens or closes a row through its command, always the latest one. */
+function toggleRow<TData extends RowData>({ row }: DataTableRowState<TData>) {
+  row.table.options.meta?.runCommand("toggle-row", {
+    rowId: row.id,
+    source: "button",
+  })
+}
+
+/**
+ * The chevron that opens a row with others under it. The table puts one in its
+ * tree's column; with `treeColumn: false`, place it in a cell of yours. It
+ * draws nothing in a row with nothing under it.
+ */
+function DataTableRowToggle({
+  className,
+  onPress,
+  ...props
+}: Omit<React.ComponentProps<typeof Pressable>, "children">) {
+  const { state } = useDataTableRowScope("<DataTableRowToggle>")
+  const { columns, treeColumnId } = useDataTableLine("<DataTableRowToggle>")
+  const { row, canExpand, isExpanded } = state
+  if (!canExpand) return null
+  return (
+    <Pressable
+      data-slot="data-table-row-toggle"
+      role="button"
+      accessibilityLabel={getLabels(row.table).rowsUnder(
+        getRowName(row, columns, treeColumnId)
+      )}
+      accessibilityState={{ expanded: isExpanded }}
+      hitSlop={8}
+      onPress={(event) => {
+        onPress?.(event)
+        toggleRow(state)
+      }}
+      className={cn(
+        "cn-data-table-row-toggle items-center justify-center",
+        className
+      )}
+      {...props}
+    >
+      <GroupChevron isOpen={isExpanded} />
+    </Pressable>
+  )
+}
+
+/** The cell that opens a row: the chevron, stepped in by how deep the row is. */
+function DataTableTreeCell({ children }: { children: React.ReactNode }) {
+  const { state } = useDataTableRowScope("The tree's column")
+  const { depth, canExpand } = state
+  return (
+    <View
+      data-slot="data-table-tree"
+      className="cn-data-table-tree flex-row items-center"
+    >
+      {Array.from({ length: depth }, (_, level) => (
+        <View key={level} aria-hidden className="cn-data-table-tree-step" />
+      ))}
+      {canExpand ? (
+        <DataTableRowToggle />
+      ) : (
+        <View aria-hidden className="cn-data-table-row-toggle" />
+      )}
+      <View className="cn-data-table-tree-content min-w-0 flex-1">
+        {children}
+      </View>
+    </View>
   )
 }
 
@@ -348,7 +474,11 @@ function GroupChevron({ isOpen }: { isOpen: boolean }) {
   const { icon } = useDataTableIconSizes()
   return (
     <TextStyle className="cn-data-table-group-chevron">
-      <View className={isOpen ? "rotate-90" : undefined}>
+      <View
+        className={
+          isOpen ? "rotate-90" : I18nManager.isRTL ? "rotate-180" : undefined
+        }
+      >
         <ChevronRightIcon size={icon} />
       </View>
     </TextStyle>
@@ -511,5 +641,7 @@ export {
   DataTableRow,
   DataTableRowCells,
   DataTableRowSpan,
+  DataTableRowToggle,
   DataTableSkeletonRows,
+  getRowNumber,
 }

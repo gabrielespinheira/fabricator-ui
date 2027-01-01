@@ -77,3 +77,22 @@ Dev build, docs-site CSS, before → after: scroll frame 108 → 84ms, row check
 ## Finding: `:has()` and inserted rows
 
 On the docs site, every row the virtualizer inserts restyles the whole document (about 4,500–6,000 elements, ~55ms a frame in a development build), so fast scrolling drops to about 10 fps there. The cause is the site stylesheet's ancestor-position `:has()` rules (`group-has-*`, `in-[…:has(…)]`): when an inserted element could match a `:has()` argument (Avatar's `[data-size]`, the Checkbox input's `:disabled`, …), Chrome invalidates every ancestor and their subtrees. With those rules removed the same scroll restyles ~680 elements and style time over the run falls from ~970ms to ~52ms. Reordering the compound doesn't help, and chunking the rows only gathers the same work into longer freezes. The table keeps per-row, header and footer memo boundaries, and editable cells mount their popover only when opened (a popover root per cell cost about a quarter of the scroll work). The fix belongs in the style maps, replacing ancestor-position `:has()` with data attributes set by the parent. Bisecting the 535 `:has()` rules one by one (round 3, with editable rows: about 105ms a frame with them, 37ms without, in a development build) found no single culprit: Sidebar's inset wrapper (`[data-variant]`), Field label's `:focus-visible`, Search's clear button, App Nav's toggle, Multi-Select's `:active` item, App Shell's panels and Select's outline variant each restyle the whole document on their own, because their arguments key on attributes every row carries (`data-slot`, `data-variant`).
+
+## Wide tables, trees and column groups (2027-01-01)
+
+- **Columns in view.** `lib/data-table-column-model.ts` says which columns to draw. From 20 scrolling columns (`WINDOWED_COLUMN_COUNT`), a row, the header and the footer draw the ones in view and three on each side, with one cell spanning each run left out (`data-gap`). Below 20 every cell stays, so find in page and ordinary record tables are unchanged. A cell with an open editor or the focus stays drawn, and the arrow keys scroll to the next editable column.
+- **Trees.** `lib/data-table-tree-model.ts` and TanStack's expanded rows, flattened by the same virtualizer as plain rows. The chevron is in the `primary` column. Calculations read the top rows unless `calculateOver` says otherwise, since a parent's figure is usually the sum of what it holds.
+- **Column groups.** TanStack's header groups as a second header row. A column outside every group spans both rows. Columns move within their group.
+- **Features.** `features` merges under the table's own, so an app can't replace one the table draws from. Cell ranges stay an example (`data-table-cells-range`) until we design an interface for them.
+
+`bun run perf data-table-columns --compare`, before → after, in milliseconds of script / style / layout:
+
+| Columns | Mount                            | Scroll down 40 rows                | Scroll across 40 steps        |
+| ------- | -------------------------------- | ---------------------------------- | ----------------------------- |
+| 12      | 47.6/24.8/8.4 → 46.5/24.4/8.5    | unchanged                          | 1.7/24.5/0.4 → 1.9/32.6/0.5   |
+| 60      | 62.8/83.8/5.1 → 26.5/27.1/2.0    | see below                          | 6.1/44.0/0.5 → 51.0/47.1/6.2  |
+| 200     | 172.8/255.1/20.2 → 27.8/30.6/2.4 | 133.0/355.3/102.8 → 53.0/50.3/18.0 | 10.0/93.2/1.2 → 46.5/41.6/5.5 |
+
+Scrolling across costs more script than before, because columns now mount as they come in, and about the same in total.
+
+**Read `styleRecalcs` before comparing a scroll down.** The fixture scrolls right at the speed where rows turn to skeletons (`SKIM_SPEED`), so a run lands on either side of it: about 135 style passes, or 1,600 to 3,900 and up to five times the style time, before this change as much as after it and at every column count. Compare runs of the same kind. What makes a fast scroll restyle that often is open. It isn't the skeletons' pulse: turning it off changed nothing.

@@ -257,3 +257,25 @@ describe("formatCandlestickValue", () => {
     expect(formatCandlestickValue(1_250_000, "volume")).toBe("1.3M")
   })
 })
+
+describe("a fixed domain", () => {
+  it("cuts a candle at the prices it ends on", () => {
+    const { candles, price, layout } = model({ domain: [100, 110] })
+    expect(layout.scale.domain).toEqual([100, 110])
+    const last = candles[3]
+    expect(last?.high).toBeCloseTo(price.y)
+    const first = candles[0]
+    expect(first?.low).toBeCloseTo(price.y + price.height)
+  })
+
+  it("draws no body for a candle whose open and close are past an end", () => {
+    const { candles } = model({ domain: [102, 105] })
+    expect(candles[2] && getCandleBody(candles[2]).height).toBe(0)
+    expect(candles[1] && getCandleBody(candles[1]).height).toBeGreaterThan(0)
+  })
+
+  it("leaves out a latest close past an end", () => {
+    expect(model({ domain: [95, 105] }).lastClose).toBeNull()
+    expect(model({ domain: [95, 115] }).lastClose?.value).toBe(110)
+  })
+})

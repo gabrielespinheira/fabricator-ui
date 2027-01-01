@@ -3,12 +3,16 @@
 // the value scale, its gridlines and labels, and where each index lands.
 
 import {
+  type ChartDatum,
+  type ChartDomain,
   type ChartSize,
   estimateTextWidth,
   formatChartPercent,
   getAxisFormatter,
   getTickCount,
   getValueScale,
+  readChartText,
+  toChartText,
   type ValueScale,
 } from "./chart-model"
 
@@ -36,7 +40,20 @@ const LABEL_SLACK = 4
 const MINIMAL_TICK_COUNT = 20
 
 export function getAxisLabelHeight(fontSize: number) {
-  return Math.ceil(fontSize * 1.25) + LABEL_GAP
+  return getLineHeight(fontSize) + LABEL_GAP
+}
+
+export function getLineHeight(fontSize: number) {
+  return Math.ceil(fontSize * 1.25)
+}
+
+/** The width of the widest label. A loop, since a long list can't be spread. */
+export function getWidestLabel(labels: readonly string[], fontSize: number) {
+  let widest = 0
+  for (const label of labels) {
+    widest = Math.max(widest, estimateTextWidth(label, fontSize))
+  }
+  return widest
 }
 
 /**
@@ -58,7 +75,9 @@ export function getCartesianLayout({
   formatTick,
   edgeLabels = false,
   bandLabels = false,
+  edges = [0, 0],
   minimal = false,
+  domain,
 }: {
   size: ChartSize
   labels: readonly string[]
@@ -72,11 +91,15 @@ export function getCartesianLayout({
   edgeLabels?: boolean
   /** Labels centred on bands: the last may reach past a narrow band's edge. */
   bandLabels?: boolean
+  /** How far labels placed elsewhere reach past the plot's start and its end. */
+  edges?: readonly [number, number]
   /**
    * No axes or gridlines: the plot fills the frame and the chart writes its
    * first and last labels under it. Vertical charts only.
    */
   minimal?: boolean
+  /** The value axis's ends; one left `"auto"` is worked out from the data. */
+  domain?: ChartDomain
 }): CartesianLayout {
   const top = Math.ceil(fontSize / 2) + 2
   const bottom = getAxisLabelHeight(fontSize)
@@ -90,7 +113,7 @@ export function getCartesianLayout({
 
   if (orientation === "horizontal") {
     const start =
-      Math.ceil(Math.max(0, ...labels.map(width))) + LABEL_GAP + LABEL_SLACK
+      Math.ceil(getWidestLabel(labels, fontSize)) + LABEL_GAP + LABEL_SLACK
     const roughEnd = Math.ceil(width(formatFor(max)(max)) / 2) + 2
     const plotWidth = Math.max(1, size.width - start - roughEnd)
     const plot = {
@@ -105,6 +128,7 @@ export function getCartesianLayout({
       range: [plot.x, plot.x + plot.width],
       tickCount: getTickCount(plot.width, 80),
       includeZero,
+      domain,
     })
     const format = formatFor(Math.max(...scale.domain.map(Math.abs)))
     return {
@@ -134,6 +158,7 @@ export function getCartesianLayout({
       // No axis to label, so round the top only a little.
       tickCount: MINIMAL_TICK_COUNT,
       includeZero,
+      domain,
     })
     return { orientation, plot, scale, valueTicks: [] }
   }
@@ -145,19 +170,25 @@ export function getCartesianLayout({
     range: [top + plotHeight, top],
     tickCount: getTickCount(plotHeight),
     includeZero,
+    domain,
   })
   const format = formatFor(Math.max(...scale.domain.map(Math.abs)))
   const tickLabels = scale.ticks.map(format)
   const gutter =
     Math.ceil(Math.max(0, ...tickLabels.map(width))) + LABEL_GAP + LABEL_SLACK
   const firstHalf = edgeLabels ? width(labels[0] ?? "") / 2 + LABEL_SLACK : 0
-  const start = Math.ceil(Math.max(gutter, firstHalf))
+  const start = Math.ceil(Math.max(gutter, firstHalf, edges[0]))
   const lastHalf = width(labels.at(-1) ?? "") / 2 + LABEL_SLACK
   // A band label sits half a band in from the edge; estimate the band from
   // the room left, since the end padding is what decides it.
   const bandHalf = (size.width - start) / Math.max(1, labels.length) / 2
   const end = Math.ceil(
-    Math.max(2, edgeLabels ? lastHalf : 0, bandLabels ? lastHalf - bandHalf : 0)
+    Math.max(
+      2,
+      edgeLabels ? lastHalf : 0,
+      bandLabels ? lastHalf - bandHalf : 0,
+      edges[1]
+    )
   )
   const plot = {
     x: start,
@@ -208,5 +239,50 @@ export function getBandPositions(
       { length: count },
       (_, index) => start + step * index + step / 2
     ),
+  }
+}
+
+// --- The index axis -------------------------------------------------------------
+
+/** Where an app's own marks find a row, by the value of its index field. */
+export type ChartIndexAxis = {
+  /** Null for a value the axis has no place for. */
+  toPosition: (value: unknown) => number | null
+  toLabel: (value: unknown) => string
+}
+
+/** An axis with a place for each row and none between them. */
+export function getRowAxis<TDatum extends ChartDatum>({
+  data,
+  index,
+  positions,
+  getLabel,
+}: {
+  data: readonly TDatum[]
+  index: string
+  positions: readonly number[]
+  getLabel: (position: number) => string
+}): ChartIndexAxis {
+  let rows: Map<string, number> | undefined
+  // Built on the first lookup: most charts never make one.
+  const find = (value: unknown) => {
+    if (!rows) {
+      rows = new Map()
+      for (const [position, datum] of data.entries()) {
+        const text = readChartText(datum, index)
+        if (!rows.has(text)) rows.set(text, position)
+      }
+    }
+    return rows.get(toChartText(value))
+  }
+  return {
+    toPosition: (value) => {
+      const row = find(value)
+      return row === undefined ? null : (positions[row] ?? null)
+    },
+    toLabel: (value) => {
+      const row = find(value)
+      return row === undefined ? toChartText(value) : getLabel(row)
+    },
   }
 }

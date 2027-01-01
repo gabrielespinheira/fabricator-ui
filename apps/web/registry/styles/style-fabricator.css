@@ -3634,6 +3634,32 @@
   @apply fill-muted-foreground text-(length:--type-xs-size) leading-(--type-xs-leading) tabular-nums duration-tooltip ease-enter fade-in-0 select-none motion-safe:animate-in;
 }
 
+/* A plot for marks of an app's own: the size every chart has, its
+     container's width and 18rem tall until the page gives it a height. */
+.cn-chart-plot-root {
+  @apply h-72 w-full gap-(--density-12);
+}
+
+/* A reference line is as sharp as the gridlines and fades in with them, so
+     only its colour and its name set it apart. */
+.cn-chart-reference-line {
+  @apply duration-tooltip ease-enter fade-in-0 motion-safe:animate-in [&_line]:[shape-rendering:crispEdges];
+}
+
+/* A reference area is a wash in the reference's colour, faint enough for
+     gridlines and marks to read over it. */
+.cn-chart-reference-area {
+  @apply duration-tooltip ease-enter fade-in-0 [fill-opacity:0.12] motion-safe:animate-in;
+}
+
+/* A reference's name is in the text colour, not the reference's: a warning
+     yellow isn't readable at this size. The halo keeps it legible where a line
+     or a bar runs under it: the surface, with an area's own wash mixed in at
+     the strength it's drawn, so the letters don't glow on it. */
+.cn-chart-reference-label {
+  @apply fill-foreground [stroke:color-mix(in_srgb,var(--chart-reference-wash,var(--card))_12%,var(--card))] [stroke-width:3] text-(length:--type-xs-size) leading-(--type-xs-leading) duration-tooltip ease-enter fade-in-0 select-none [paint-order:stroke] [stroke-linejoin:round] motion-safe:animate-in;
+}
+
 /* The crosshair glides between indices on the glide role; its line fades
      in where it first lands and out on the tooltip role's exit when
      inspection ends, as the dots, the band and the tooltip do. Reduced
@@ -5836,7 +5862,7 @@
      40-step; pinned and sticky cells paint the surface the table sits on
      (the card, or the page when flat). */
 .cn-data-table {
-  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) [--data-table-head-height:var(--density-40)] [--data-table-ink:var(--foreground)] [--data-table-paper:var(--background)] [--data-table-row-height:var(--density-48)] [--data-table-surface:var(--card)] [--surface-fade-color:var(--data-table-surface)] data-[variant=flat]:[--data-table-surface:var(--background)];
+  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) [--data-table-head-height:var(--data-table-head-row-height)] [--data-table-head-row-height:var(--density-40)] [--data-table-ink:var(--foreground)] [--data-table-paper:var(--background)] [--data-table-row-height:var(--density-48)] [--data-table-surface:var(--card)] [--surface-fade-color:var(--data-table-surface)] data-[variant=flat]:[--data-table-surface:var(--background)];
 }
 
 .cn-data-table-toolbar {
@@ -5851,9 +5877,10 @@
 
 /* Frame: a card (surface 3 on the card shadow, rounded) or nothing.
      While a column resizes or moves, the whole table shows that cursor and
-     nothing under the pointer lights up or selects. */
+     nothing under the pointer lights up or selects. A header with groups of
+     columns is as tall as its rows. */
 .cn-data-table-content {
-  @apply overflow-hidden data-column-dragging:cursor-grabbing data-column-dragging:select-none data-column-dragging:**:pointer-events-none data-resizing:cursor-col-resize data-resizing:select-none data-resizing:**:pointer-events-none data-[variant=card]:rounded-(--radius-surface) data-[variant=card]:bg-card data-[variant=card]:shadow-surface-2;
+  @apply overflow-hidden data-column-dragging:cursor-grabbing data-column-dragging:select-none data-column-dragging:**:pointer-events-none data-resizing:cursor-col-resize data-resizing:select-none data-resizing:**:pointer-events-none data-tall-header:[--data-table-head-height:calc(var(--data-table-head-row-height)*var(--data-table-head-rows))] data-[variant=card]:rounded-(--radius-surface) data-[variant=card]:bg-card data-[variant=card]:shadow-surface-2;
 }
 
 /* The system's scrollbars give way to the table's own for a mouse or
@@ -5888,9 +5915,27 @@
      labels name the columns without outweighing the rows. Once rows scroll
      under it they dissolve into it over 24px (sticky-fade-b, in its own
      surface, below the hairline). Pinned heads sit above the scrolling ones.
-     A head that moves grabs outside its buttons. */
+     A head that moves grabs outside its buttons. Under groups it sticks below
+     their row; beside them it is as tall as both, its name on the line of the
+     others, and its fade keeps off the groups' names. */
 .cn-data-table-head {
-  @apply sticky-fade-b sticky top-0 z-20 h-(--data-table-head-height) cursor-default border-b border-border/60 bg-(--data-table-surface) px-(--density-12) text-start align-middle font-semibold whitespace-nowrap [--sticky-fade-size:var(--density-24)] after:mt-px in-data-[lines=grid]:border-e in-data-[lines=grid]:last:border-e-0 data-movable:cursor-grab data-pin-edge:before:pointer-events-none data-pin-edge:before:absolute data-pin-edge:before:top-0 data-pin-edge:before:bottom-0 data-pin-edge:before:w-(--density-48) data-pin-edge:before:opacity-0 data-pin-edge:before:transition-opacity data-pin-edge:before:duration-move data-pin-edge:before:ease-move data-pin-edge:before:content-[''] data-pinned:z-30 data-[kind=actions]:px-0 data-[kind=select]:px-0 data-[pin-edge=end]:before:end-full data-[pin-edge=end]:before:surface-fade-e in-data-overflow-end:data-[pin-edge=end]:before:opacity-100 data-[pin-edge=start]:before:start-full data-[pin-edge=start]:before:surface-fade-s in-data-overflow-start:data-[pin-edge=start]:before:opacity-100 rtl:data-[pin-edge=end]:before:surface-fade-s rtl:data-[pin-edge=start]:before:surface-fade-e;
+  @apply sticky-fade-b sticky top-[calc(var(--data-table-head-row,0)*var(--data-table-head-row-height))] z-20 h-(--data-table-head-row-height) cursor-default border-b border-border/60 bg-(--data-table-surface) px-(--density-12) text-start align-middle font-semibold whitespace-nowrap [--sticky-fade-size:var(--density-24)] after:mt-px in-data-[lines=grid]:border-e in-data-[lines=grid]:last:border-e-0 data-movable:cursor-grab data-pin-edge:before:pointer-events-none data-pin-edge:before:absolute data-pin-edge:before:top-0 data-pin-edge:before:bottom-0 data-pin-edge:before:w-(--density-48) data-pin-edge:before:opacity-0 data-pin-edge:before:transition-opacity data-pin-edge:before:duration-move data-pin-edge:before:ease-move data-pin-edge:before:content-[''] data-pinned:z-30 data-tall:align-bottom data-[kind=actions]:px-0 data-[kind=select]:px-0 data-[pin-edge=end]:before:end-full data-[pin-edge=end]:before:surface-fade-e in-data-overflow-end:data-[pin-edge=end]:before:opacity-100 data-[pin-edge=start]:before:start-full data-[pin-edge=start]:before:surface-fade-s in-data-overflow-start:data-[pin-edge=start]:before:opacity-100 data-tall:data-[pin-edge=start]:before:top-[calc(var(--data-table-head-height)-var(--data-table-head-row-height))] rtl:data-[pin-edge=end]:before:surface-fade-s rtl:data-[pin-edge=start]:before:surface-fade-e data-tall:[&>[data-slot=data-table-head-content]]:h-[calc(var(--data-table-head-row-height)-1px)];
+}
+
+/* The name over a group of columns, with a rule as wide as its columns: the
+     space between two rules is what tells one group from the next. The name
+     stays in view while its columns scroll. */
+.cn-data-table-head-group {
+  @apply sticky top-[calc(var(--data-table-head-row,0)*var(--data-table-head-row-height))] z-20 h-(--data-table-head-row-height) cursor-default bg-(--data-table-surface) px-(--density-12) text-start align-middle font-medium whitespace-nowrap text-muted-foreground in-data-[lines=grid]:border-e in-data-[lines=grid]:border-border/60 data-pinned:z-30;
+}
+
+/* It takes no part in how wide a column's contents are. */
+.cn-data-table-head-group-content {
+  @apply h-full border-b border-border contain-inline-size;
+}
+
+.cn-data-table-head-group-label {
+  @apply sticky pe-(--density-12);
 }
 
 /* Every head reads from the start with its options at the end, whatever
@@ -5994,6 +6039,20 @@
   @apply shrink-0 text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[tr:hover]:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100;
 }
 
+/* Rows under a row: each level steps in by the chevron's width, and a row
+     with nothing under it keeps the chevron's room, so names line up. */
+.cn-data-table-tree {
+  @apply -ms-(--density-4) gap-(--density-4) ps-[calc(var(--data-table-depth)*var(--density-24))] in-data-editable:ms-0 in-data-editable:ps-[calc(var(--data-table-depth)*var(--density-24)+var(--density-8))];
+}
+
+.cn-data-table-row-toggle {
+  @apply size-(--density-24) shrink-0 rounded-(--radius-inner) outline-none focus-visible:ring-1 focus-visible:ring-ring [button&]:cursor-pointer [button&]:hover:bg-hover;
+}
+
+.cn-data-table-tree-content {
+  @apply truncate in-data-editable:overflow-visible;
+}
+
 .cn-data-table-row-menu-trigger {
   @apply mx-auto grid text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 in-[tr:hover]:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100;
 }
@@ -6016,15 +6075,16 @@
   @apply h-(--data-table-row-height) cursor-default overflow-hidden border-b border-border/60 px-(--density-12) py-0 text-start align-middle text-ellipsis whitespace-nowrap text-muted-foreground in-data-clickable:cursor-pointer in-data-[lines=grid]:border-e in-data-[lines=grid]:last:border-e-0 in-data-[state=selected]:text-foreground in-[tr:hover]:text-foreground data-editable:px-0 data-editable:not-data-pinned:relative data-pin-edge:overflow-clip data-pin-edge:[overflow-clip-margin:var(--density-48)] data-pin-edge:before:pointer-events-none data-pin-edge:before:absolute data-pin-edge:before:top-0 data-pin-edge:before:bottom-0 data-pin-edge:before:w-(--density-48) data-pin-edge:before:opacity-0 data-pin-edge:before:transition-opacity data-pin-edge:before:duration-move data-pin-edge:before:ease-move data-pin-edge:before:content-[''] data-pinned:sticky data-pinned:z-10 data-pinned:bg-(--data-table-surface) data-pinned:bg-[image:var(--data-table-row-tint)] data-primary:font-medium data-primary:text-foreground data-[align=center]:text-center data-[align=end]:text-end data-[kind=actions]:px-0 data-[kind=select]:px-0 data-[pin-edge=end]:before:end-full data-[pin-edge=end]:before:surface-fade-e in-data-overflow-end:data-[pin-edge=end]:before:opacity-100 data-[pin-edge=start]:before:start-full data-[pin-edge=start]:before:surface-fade-s in-data-overflow-start:data-[pin-edge=start]:before:opacity-100 rtl:data-[pin-edge=end]:before:surface-fade-s rtl:data-[pin-edge=start]:before:surface-fade-e data-editable:[&>[data-slot=checkbox]]:mx-auto;
 }
 
-/* The empty column that takes the width the others leave. */
 /* The space above and below the rows drawn: their hairlines, so a fast
      scroll that outruns the rows still shows rows, never a blank. */
 .cn-data-table-spacer {
   @apply bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_calc(var(--data-table-row-height)-1px),color-mix(in_oklab,var(--color-border)_60%,transparent)_calc(var(--data-table-row-height)-1px),color-mix(in_oklab,var(--color-border)_60%,transparent)_var(--data-table-row-height))];
 }
 
+/* The empty column that takes the width the others leave, and the room of
+     columns out of view in a wide table: a row's hairline and nothing else. */
 .cn-data-table-filler {
-  @apply cursor-default border-b border-border/60 p-0 [--sticky-fade-size:var(--density-24)] in-data-[slot=data-table-footer]:sticky-fade-t in-data-[slot=data-table-footer]:sticky in-data-[slot=data-table-footer]:bottom-0 in-data-[slot=data-table-footer]:z-20 in-data-[slot=data-table-footer]:border-t in-data-[slot=data-table-footer]:border-b-0 in-data-[slot=data-table-footer]:bg-(--data-table-surface) in-data-[slot=data-table-footer]:after:mb-px in-data-[slot=data-table-header]:sticky-fade-b in-data-[slot=data-table-header]:sticky in-data-[slot=data-table-header]:top-0 in-data-[slot=data-table-header]:z-20 in-data-[slot=data-table-header]:bg-(--data-table-surface) in-data-[slot=data-table-header]:after:mt-px;
+  @apply cursor-default border-b border-border/60 p-0 [--sticky-fade-size:var(--density-24)] in-data-[slot=data-table-footer]:sticky-fade-t in-data-[slot=data-table-footer]:sticky in-data-[slot=data-table-footer]:bottom-0 in-data-[slot=data-table-footer]:z-20 in-data-[slot=data-table-footer]:border-t in-data-[slot=data-table-footer]:border-b-0 in-data-[slot=data-table-footer]:bg-(--data-table-surface) in-data-[slot=data-table-footer]:after:mb-px in-data-[slot=data-table-header]:sticky-fade-b in-data-[slot=data-table-header]:sticky in-data-[slot=data-table-header]:top-[calc(var(--data-table-head-row,0)*var(--data-table-head-row-height))] in-data-[slot=data-table-header]:z-20 in-data-[slot=data-table-header]:bg-(--data-table-surface) in-data-[slot=data-table-header]:after:mt-px;
 }
 
 .cn-data-table-select {
@@ -6353,11 +6413,11 @@
 /* Editing: the cell is a button that fills it; the editor takes its place
      with an inset ring, Notion's way. */
 .cn-data-table-edit-trigger {
-  @apply flex h-[calc(var(--data-table-row-height)-1px)] w-full min-w-0 cursor-pointer items-center px-(--density-12) text-start outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset in-data-[align=center]:justify-center in-data-[align=end]:justify-end aria-expanded:ring-1 aria-expanded:ring-ring aria-expanded:ring-inset;
+  @apply flex h-[calc(var(--data-table-row-height)-1px)] w-full min-w-0 cursor-pointer items-center px-(--density-12) text-start outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset in-data-[align=center]:justify-center in-data-[align=end]:justify-end in-data-[slot=data-table-tree]:ps-(--density-4) aria-expanded:ring-1 aria-expanded:ring-ring aria-expanded:ring-inset;
 }
 
 .cn-data-table-edit-input {
-  @apply h-[calc(var(--data-table-row-height)-1px)] w-full min-w-0 bg-(--data-table-surface) px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-ring outline-none ring-inset in-data-[align=end]:text-end;
+  @apply h-[calc(var(--data-table-row-height)-1px)] w-full min-w-0 bg-(--data-table-surface) px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-ring outline-none ring-inset in-data-[align=end]:text-end in-data-[slot=data-table-tree]:ps-(--density-4);
 }
 
 .cn-data-table-edit-link {

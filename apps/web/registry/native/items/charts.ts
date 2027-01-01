@@ -12,7 +12,7 @@ export const chartItems: Registry["items"] = [
     type: "registry:lib",
     title: "Chart Kit",
     description:
-      "What every chart is drawn with: series colours from the chart palette, number formatting, value scales, the tooltip, the legend, axes and an inspector a finger scrubs and VoiceOver adjusts.",
+      "What every chart is drawn with: series colours from the chart palette, number formatting, value and time scales, the tooltip, the legend, axes and an inspector a finger scrubs and VoiceOver adjusts. Also what an app adds to one: reference lines and areas, layers of its own marks, and a plot with no marks to build a scatter from.",
     dependencies: [
       "class-variance-authority",
       "cn",
@@ -25,14 +25,20 @@ export const chartItems: Registry["items"] = [
     ],
     registryDependencies: [
       "@fabricator/feedback",
+      "@fabricator/locale",
       "@fabricator/motion",
       "@fabricator/skeleton",
       "@fabricator/text",
     ],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
+      { path: "ui/chart-layers.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
       { path: "lib/chart-cartesian-model.ts", type: "registry:lib" },
+      { path: "lib/chart-labels.ts", type: "registry:lib" },
+      { path: "lib/chart-plot-model.ts", type: "registry:lib" },
+      { path: "lib/chart-reference-model.ts", type: "registry:lib" },
+      { path: "lib/chart-time-model.ts", type: "registry:lib" },
     ],
   },
   {
@@ -91,7 +97,7 @@ export const chartItems: Registry["items"] = [
       "react-native-svg",
       "uniwind@^1.14.1",
     ],
-    registryDependencies: ["@fabricator/chart-kit"],
+    registryDependencies: ["@fabricator/chart-kit", "@fabricator/locale"],
     files: [
       { path: "ui/bar-chart.tsx", type: "registry:ui" },
       { path: "ui/chart-bar-plot.tsx", type: "registry:ui" },
@@ -114,6 +120,7 @@ export const chartItems: Registry["items"] = [
     registryDependencies: [
       "@fabricator/chart-kit",
       "@fabricator/feedback",
+      "@fabricator/locale",
       "@fabricator/text",
     ],
     files: [
@@ -136,7 +143,11 @@ export const chartItems: Registry["items"] = [
       "react-native-svg",
       "uniwind@^1.14.1",
     ],
-    registryDependencies: ["@fabricator/chart-kit", "@fabricator/text"],
+    registryDependencies: [
+      "@fabricator/chart-kit",
+      "@fabricator/locale",
+      "@fabricator/text",
+    ],
     files: [
       { path: "ui/candlestick-chart.tsx", type: "registry:ui" },
       { path: "lib/chart-candlestick-model.ts", type: "registry:lib" },
