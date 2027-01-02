@@ -101,6 +101,28 @@ function Run() {
   )
 }
 
+/** The same run opened on a view of its own, as a saved canvas is. */
+function Opened() {
+  const canvas = useCanvasController({
+    kits: [runKit],
+    defaultNodes: steps,
+    defaultEdges: lines,
+  })
+  React.useEffect(() => {
+    window.canvas = canvas.api
+  }, [canvas.api])
+  return (
+    <Canvas
+      controller={canvas}
+      label="A long run, where it was left"
+      defaultViewport={{ x: -2600, y: -1400, zoom: 1 }}
+      minZoom={0.05}
+      style={{ width: 1280, height: 900 }}
+      minimap={false}
+    />
+  )
+}
+
 const shapes: CanvasNodeRecord[] = Array.from({ length: 24 }, (_, index) => ({
   id: `s${index}`,
   type: "rectangle",
@@ -152,7 +174,7 @@ declare global {
   }
 }
 
-mountFixture({ run: Run, beside: Beside })
+mountFixture({ run: Run, opened: Opened, beside: Beside })
 
 const SIZE = { width: 200, height: 60 }
 

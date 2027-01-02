@@ -1,7 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
 import { View } from "react-native"
-import Animated from "react-native-reanimated"
 
 import { useLiveText } from "@/registry/fabricator/shared/lib/live-text"
 import { useStreamingText } from "@/registry/fabricator/shared/lib/markdown-stream"
@@ -21,7 +20,7 @@ import {
   type MessageMentionData,
   useMessageSize,
 } from "@/registry/native/ui/message"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
 
 // An assistant's reply, as the website's: Markdown with no frame, the full
@@ -63,9 +62,8 @@ function ResponseMention({ label, sigil, code }: MarkdownMentionProps) {
 
 function MessageResponseThinking({ children }: { children: React.ReactNode }) {
   const { isWhole } = useLiveText(false)
-  const pulse = usePulse(!isWhole)
   return (
-    <Animated.View style={pulse} className="self-start">
+    <Pulse isActive={!isWhole} className="self-start">
       <Text
         role="status"
         data-slot="message-response-placeholder"
@@ -73,7 +71,7 @@ function MessageResponseThinking({ children }: { children: React.ReactNode }) {
       >
         {children}
       </Text>
-    </Animated.View>
+    </Pulse>
   )
 }
 

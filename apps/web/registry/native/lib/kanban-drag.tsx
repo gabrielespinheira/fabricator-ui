@@ -9,6 +9,7 @@ import Animated, {
 
 import { getKanbanScrollSpeed } from "@/registry/fabricator/shared/lib/kanban-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
+import { useReleasedCallbacks } from "@/registry/native/lib/released-callbacks"
 
 type Node = React.ComponentRef<typeof View>
 type Column = { columnId: string; laneId: string | null }
@@ -204,10 +205,8 @@ function useKanbanDrag(
     })
   }
 
-  return {
-    register,
-    left,
-    top,
+  // The board's, not a card's: a card that leaves mid-drag still ends it.
+  const callbacks = useReleasedCallbacks({
     start,
     track,
     drop,
@@ -216,6 +215,13 @@ function useKanbanDrag(
       setTarget(null)
       layout.current = []
     },
+  })
+
+  return {
+    register,
+    left,
+    top,
+    ...callbacks,
     scroller,
     scrollOffset,
     activeId,

@@ -396,6 +396,11 @@
   @apply gap-(--density-8);
 }
 
+/* About the picker's own size, in a table's cell, until it's there. */
+.cn-properties-color-loading {
+  @apply h-[calc(128px+var(--density-36)*11/3+var(--density-10)*2)] w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] transition-opacity delay-move duration-move ease-feedback starting:opacity-0;
+}
+
 /* Pulls out by its own padding, so its text sits on the picker's edge. */
 .cn-properties-color-clear {
   @apply -mx-[calc(var(--density-8)+1px)] -mb-(--density-4) self-start px-(--density-8)! font-normal;

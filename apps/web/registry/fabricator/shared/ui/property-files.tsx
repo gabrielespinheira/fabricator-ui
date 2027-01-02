@@ -10,6 +10,11 @@ import { cn } from "cn"
 
 import { usePropertyFile } from "@/registry/bases/__base__/hooks/use-property-files"
 import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
+import {
+  defer,
+  useDeferred,
+  usePreload,
+} from "@/registry/bases/__base__/lib/deferred"
 import { checkFiles } from "@/registry/bases/__base__/lib/file-upload-model"
 import { type PropertyLabels } from "@/registry/bases/__base__/lib/property-labels"
 import {
@@ -27,7 +32,6 @@ import {
   type PropertyDefinition,
   readTextSetting,
 } from "@/registry/bases/__base__/lib/property-types"
-import { AudioPlayer } from "@/registry/bases/__base__/ui/audio-player"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   FileUpload,
@@ -39,7 +43,6 @@ import {
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { ControlPopover } from "@/registry/bases/__base__/ui/property-controls"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
-import { VideoPlayer } from "@/registry/bases/__base__/ui/video-player"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 /** Stores files and returns how to reach them. Throw to say why it can't. */
@@ -585,6 +588,13 @@ function PropertyFilesEditor({
   )
 }
 
+const videoPlayerFile = defer(
+  () => import("@/registry/bases/__base__/ui/video-player")
+)
+const audioPlayerFile = defer(
+  () => import("@/registry/bases/__base__/ui/audio-player")
+)
+
 /** One file: what it is, large enough to see, and what can be done with it. */
 function PropertyFileMenu({
   property,
@@ -610,6 +620,13 @@ function PropertyFileMenu({
   const [open, setOpen] = React.useState(false)
   const link = getFileLink(file)
   const kind = getFileKind(file)
+  const isVideo = kind === "video"
+  const isAudio = kind === "audio"
+  usePreload(videoPlayerFile, isVideo)
+  usePreload(audioPlayerFile, isAudio)
+  const video = useDeferred(videoPlayerFile, open && isVideo)
+  const audio = useDeferred(audioPlayerFile, open && isAudio)
+  const isReady = (!isVideo || video !== null) && (!isAudio || audio !== null)
   function choose(action: () => void) {
     setOpen(false)
     action()
@@ -618,10 +635,10 @@ function PropertyFileMenu({
     <ControlPopover
       label={file.name}
       triggerLabel={null}
-      open={open}
+      open={open && isReady}
       onOpenChange={setOpen}
       isRaised
-      layout={kind === "video" || kind === "audio" ? "media" : "file"}
+      layout={isVideo || isAudio ? "media" : "file"}
       tooltip={
         readTextSetting(property, "display") === "list" ? undefined : file.name
       }
@@ -637,8 +654,8 @@ function PropertyFileMenu({
           )}
         />
       )}
-      {kind === "video" && (
-        <VideoPlayer
+      {isVideo && video && (
+        <video.VideoPlayer
           src={file.url}
           poster={file.thumbnail}
           title={file.name}
@@ -646,9 +663,9 @@ function PropertyFileMenu({
           className="cn-properties-file-player"
         />
       )}
-      {kind === "audio" && (
+      {isAudio && audio && (
         <div className="cn-properties-file-audio">
-          <AudioPlayer
+          <audio.AudioPlayer
             src={file.url}
             title={file.name}
             variant="compact"

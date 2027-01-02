@@ -1,7 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
 import { View } from "react-native"
-import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -20,7 +19,7 @@ import {
   useAgentDuration,
 } from "@/registry/native/ui/agent-status"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 // Trace: lines of work. Each line is one 32pt row with a 16pt icon slot, where
@@ -167,9 +166,8 @@ function TraceTitle({
   children?: React.ReactNode
 }) {
   const { status, isLive } = useTraceLine()
-  const pulseStyle = usePulse(isLive)
   return (
-    <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+    <Pulse className="min-w-0 shrink" isActive={isLive}>
       <Text
         data-slot="trace-title"
         data-status={status}
@@ -180,7 +178,7 @@ function TraceTitle({
       >
         {children}
       </Text>
-    </Animated.View>
+    </Pulse>
   )
 }
 

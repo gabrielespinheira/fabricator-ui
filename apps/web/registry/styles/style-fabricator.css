@@ -1970,6 +1970,12 @@
   @apply mt-(--density-8) px-[calc(var(--cell-gap)/2)] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
+/* A calendar on its way, in a popup: the size of its caption, weekdays and
+     weeks. It shows once the wait is long enough to notice. */
+.cn-calendar-loading {
+  @apply h-[calc(var(--cell-size)*(1+var(--calendar-weeks))+var(--density-8)+var(--density-24))] w-[calc(var(--cell-size)*7)] transition-opacity delay-move duration-move ease-feedback starting:opacity-0;
+}
+
 /* MARK: Candlestick Chart */
 
 /* The chart fills its container's width; 18rem tall until the page gives
@@ -11875,6 +11881,11 @@
 
 .cn-properties-color {
   @apply gap-(--density-8);
+}
+
+/* About the picker's own size, in a table's cell, until it's there. */
+.cn-properties-color-loading {
+  @apply h-[calc(128px+var(--density-36)*11/3+var(--density-10)*2)] w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] transition-opacity delay-move duration-move ease-feedback starting:opacity-0;
 }
 
 /* Pulls out by its own padding, so its text sits on the picker's edge. */

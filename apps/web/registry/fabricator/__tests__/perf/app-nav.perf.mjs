@@ -8,7 +8,8 @@ export const css = `
   [data-slot=sidebar-gap] { width: var(--sidebar-width) }
   [data-slot=sidebar-inner] { width: 100%; overflow: auto }
   [data-slot=sidebar-rail] { position: absolute; inset-block: 0; right: -8px; width: 16px; display: flex }
-  [data-slot=sidebar-menu-item] { position: relative }
+  [data-slot=app-nav-item] { position: relative }
+  svg { width: 16px; height: 16px }
   [data-slot=sidebar-menu-button] { display: flex; width: 100%; height: 32px }
   [data-slot=sidebar-menu-actions] { position: absolute; right: 0; top: 0; opacity: 1 }
   [data-slot=app-nav-toggle] { position: absolute; right: 48px; top: 0; width: 24px; height: 24px }

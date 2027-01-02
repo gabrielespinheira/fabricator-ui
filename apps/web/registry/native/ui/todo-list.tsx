@@ -30,7 +30,7 @@ import {
   useAgentDuration,
   useIconSize,
 } from "@/registry/native/ui/agent-status"
-import { Skeleton, usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse, Skeleton } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
 
 // Todo List: the agent's plan for this run, as a lifted agent card. Folded,
@@ -85,7 +85,6 @@ function TodoList({
   )
   const duration = useAgentDuration(startedAt, endedAt)
   const focus = planning ? undefined : getTodoFocus(items, stopped)
-  const titlePulse = usePulse(planning)
   useTodoAnnouncement(items)
 
   if (variant === "plain") {
@@ -149,7 +148,7 @@ function TodoList({
             <AgentStatusIcon key={status} status={status} label="" />
           )}
           <View className="cn-todo-list-heading min-w-0 flex-1 flex-row items-center">
-            <Animated.View className="min-w-0 shrink" style={titlePulse}>
+            <Pulse className="min-w-0 shrink" isActive={planning}>
               <Text numberOfLines={1} className="cn-todo-list-title">
                 {planning
                   ? "Planning"
@@ -157,7 +156,7 @@ function TodoList({
                     ? `${title} done`
                     : title}
               </Text>
-            </Animated.View>
+            </Pulse>
             {focus ? <TodoListFocus key={focus.id} focus={focus} /> : null}
           </View>
           {planning ? null : (
@@ -188,14 +187,13 @@ function TodoListFocus({
   focus: NonNullable<ReturnType<typeof getTodoFocus>>
 }) {
   const { isOpen } = useAgentDisclosure()
-  const pulseStyle = usePulse(focus.kind === "current" && !isOpen)
   if (isOpen) return null
   return (
     <>
       <Text aria-hidden className="cn-todo-list-separator shrink-0">
         ·
       </Text>
-      <Animated.View className="min-w-0 flex-1" style={pulseStyle}>
+      <Pulse className="min-w-0 flex-1" isActive={focus.kind === "current"}>
         <Text
           numberOfLines={1}
           data-slot="todo-list-focus"
@@ -204,7 +202,7 @@ function TodoListFocus({
         >
           {focus.label}
         </Text>
-      </Animated.View>
+      </Pulse>
     </>
   )
 }
@@ -374,7 +372,6 @@ function TodoListItem({
 }) {
   const status = getTodoStatus(item.status)
   const isRunning = item.status === "in_progress"
-  const pulseStyle = usePulse(isRunning)
   const label = isRunning ? (item.activeForm ?? item.content) : item.content
   const motion = useMotion("move")
   // A task's wording changes as it starts and finishes; when that rewraps
@@ -397,10 +394,7 @@ function TodoListItem({
       <View className="cn-todo-list-mark justify-center">
         <AgentStatusIcon key={status} status={status} />
       </View>
-      <Animated.View
-        className="cn-todo-list-text min-w-0 flex-1"
-        style={pulseStyle}
-      >
+      <Pulse className="cn-todo-list-text min-w-0 flex-1" isActive={isRunning}>
         <Text data-task={item.status} className="cn-todo-list-content">
           {label}
         </Text>
@@ -409,7 +403,7 @@ function TodoListItem({
             {item.detail}
           </Text>
         ) : null}
-      </Animated.View>
+      </Pulse>
     </Animated.View>
   )
 }

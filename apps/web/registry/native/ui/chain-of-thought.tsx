@@ -104,7 +104,7 @@ import {
   ReasoningContent,
   ReasoningTrigger,
 } from "@/registry/native/ui/reasoning"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 import { TodoList } from "@/registry/native/ui/todo-list"
 import {
@@ -991,15 +991,14 @@ function ChainEarlierButton({
 /** "Thinking", pulsing, while nothing else runs. */
 function ChainThinking() {
   const { isWhole } = useLiveText(false)
-  const pulseStyle = usePulse(!isWhole)
   return (
     <View
       data-slot="chain-of-thought-now"
       className="cn-agent-line flex-row items-center"
     >
-      <Animated.View style={pulseStyle}>
+      <Pulse isActive={!isWhole}>
         <Text className="cn-agent-line-text">Thinking</Text>
-      </Animated.View>
+      </Pulse>
     </View>
   )
 }
@@ -2223,7 +2222,6 @@ function ChainOfThoughtNotice({
       : undefined
   const isCounting = seconds !== undefined && seconds > 0
   const { isWhole } = useLiveText(false)
-  const pulseStyle = usePulse((live || isCounting) && !isWhole)
   return (
     <View
       data-slot="chain-of-thought-notice"
@@ -2235,7 +2233,10 @@ function ChainOfThoughtNotice({
       {...props}
     >
       <View className="cn-agent-line cn-chain-of-thought-notice-line min-w-0 shrink flex-row items-center">
-        <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+        <Pulse
+          className="min-w-0 shrink"
+          isActive={(live || isCounting) && !isWhole}
+        >
           <Text
             numberOfLines={2}
             data-severity={severity}
@@ -2243,7 +2244,7 @@ function ChainOfThoughtNotice({
           >
             {children}
           </Text>
-        </Animated.View>
+        </Pulse>
         {isCounting ? (
           <Text className="cn-chain-of-thought-countdown shrink-0">
             Trying again in {seconds}s

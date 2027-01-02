@@ -3,7 +3,7 @@ import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { type GestureResponderEvent, Pressable } from "react-native"
-import Animated, { useAnimatedStyle } from "react-native-reanimated"
+import Animated from "react-native-reanimated"
 
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import {
@@ -13,9 +13,8 @@ import {
 } from "@/registry/native/lib/feedback"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { hideChild, LabelSpinner } from "@/registry/native/lib/loading-label"
-import { usePressScale } from "@/registry/native/lib/motion"
 import { getTextContent } from "@/registry/native/lib/overlay-model"
-import { PressWash } from "@/registry/native/lib/press-wash"
+import { PressEffect, usePress } from "@/registry/native/lib/press-wash"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
@@ -232,14 +231,11 @@ function Button({
     "data-size"?: string | null
   }) {
   const isExpanded = props["aria-expanded"] === true
-  const press = usePressScale({ isHeld: isExpanded })
   const [isPressedIn, setIsPressedIn] = React.useState(false)
   const isLifted = isExpanded || isPressedIn
   const feedback = useFeedback()
   const isJoined = React.use(ButtonJoinedContext)
-  const pressStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: isJoined ? 1 : press.scale.value }],
-  }))
+  const press = usePress({ isHeld: isExpanded, isStill: isJoined })
   const resolvedSize = size ?? "default"
   const groupItem = props["data-group-item"]
   const control = useControlSize(SIZE_STEP[resolvedSize])
@@ -321,7 +317,7 @@ function Button({
           {slotted ?? (
             <AnimatedPressable
               {...shared}
-              style={[pressStyle, style]}
+              style={[press.style, style]}
               onPressIn={(event) => {
                 if (loading) return
                 press.onPressIn()
@@ -334,7 +330,7 @@ function Button({
                 onPressOut?.(event)
               }}
             >
-              <PressWash
+              <PressEffect
                 press={press}
                 className={cn(
                   buttonWashVariants({ variant }),

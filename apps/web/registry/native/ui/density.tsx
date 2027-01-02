@@ -17,6 +17,18 @@ type Density = SizeDensity
 
 const DensityContext = React.createContext<Density | undefined>(undefined)
 
+const scopeVariables = new Map<Density, Record<string, number>>()
+
+/** Worked out once for the app: every small button on a screen asks for the same ones. */
+function getScopeVariables(density: Density) {
+  let variables = scopeVariables.get(density)
+  if (!variables) {
+    variables = getDensityVariables(getDensityTokens(density))
+    scopeVariables.set(density, variables)
+  }
+  return variables
+}
+
 /** A density's tokens for everything inside it, without changing the context. */
 function DensityScope({
   density,
@@ -25,13 +37,12 @@ function DensityScope({
   density?: Density
   children?: React.ReactNode
 }) {
-  const variables = React.useMemo(
-    () =>
-      density ? getDensityVariables(getDensityTokens(density)) : undefined,
-    [density]
+  if (!density) return children
+  return (
+    <ScopedVariables variables={getScopeVariables(density)}>
+      {children}
+    </ScopedVariables>
   )
-  if (!variables) return children
-  return <ScopedVariables variables={variables}>{children}</ScopedVariables>
 }
 
 /**

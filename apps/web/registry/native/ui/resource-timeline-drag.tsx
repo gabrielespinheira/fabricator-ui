@@ -39,6 +39,7 @@ import {
   getSnapUnits,
 } from "@/registry/fabricator/shared/lib/timeline-axis-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
+import { useReleasedCallbacks } from "@/registry/native/lib/released-callbacks"
 import { type EventPanelAnchor } from "@/registry/native/ui/event-calendar-context"
 import {
   ResourceTimelineEvent,
@@ -470,7 +471,12 @@ function useTimelineDrag<TData, TResource>(
 
   // --- UI thread ------------------------------------------------------------
 
-  const { finish, pickUp, tapAt, track } = handlers
+  const { tapAt } = handlers
+  const { finish, pickUp, track } = useReleasedCallbacks({
+    finish: handlers.finish,
+    pickUp: handlers.pickUp,
+    track: handlers.track,
+  })
   const startX = useSharedValue(0)
   const startY = useSharedValue(0)
   const fingerX = useSharedValue(0)
@@ -523,7 +529,7 @@ function useTimelineDrag<TData, TResource>(
     if (top !== scrollY.get()) scrollTo(verticalRef, 0, top, false)
     report(left - originX.get(), top - originY.get())
   }, false)
-  const { setActive } = edges
+  const { setActive } = useReleasedCallbacks({ setActive: edges.setActive })
 
   const gesture = Gesture.Pan()
     .enabled(timeline.isEditable)

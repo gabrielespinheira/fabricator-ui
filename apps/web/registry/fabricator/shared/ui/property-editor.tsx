@@ -10,6 +10,11 @@ import { useDelayedSave } from "@/registry/bases/__base__/hooks/use-delayed-save
 import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import { getLocaleDateFormat } from "@/registry/bases/__base__/lib/date-locale"
+import {
+  defer,
+  useDeferred,
+  usePreload,
+} from "@/registry/bases/__base__/lib/deferred"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { DEFAULT_LOCALE } from "@/registry/bases/__base__/lib/locale"
 import {
@@ -54,14 +59,15 @@ import {
   resolveProperty,
 } from "@/registry/bases/__base__/lib/property-types"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { ColorPicker } from "@/registry/bases/__base__/ui/color-picker"
 import { DatePicker } from "@/registry/bases/__base__/ui/date-picker"
+import { usePreloadCalendar } from "@/registry/bases/__base__/ui/deferred-calendar"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   ControlCalendar,
   ControlCheckbox,
   ControlNumber,
   ControlOptions,
+  ControlPanelContext,
   ControlPopover,
   ControlRangeCalendar,
   ControlSwitch,
@@ -79,6 +85,7 @@ import {
   useToday,
 } from "@/registry/bases/__base__/ui/property-value"
 import { Rating } from "@/registry/bases/__base__/ui/rating"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 import { TimeInput } from "@/registry/bases/__base__/ui/time-input"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -407,6 +414,7 @@ function PropertyDateEditor() {
   const { property, value, save: onSave } = usePropertyEditor()
   const { labels } = usePropertyFormat()
   const [open, setOpen] = useValuePopover()
+  usePreloadCalendar()
   const date = toPropertyDate(value)
   const start = date && parsePropertyDay(date.start)
   const end = date?.end ? parsePropertyDay(date.end) : null
@@ -777,11 +785,20 @@ function PropertyPhoneEditor() {
   )
 }
 
+const colorPickerFile = defer(
+  () => import("@/registry/bases/__base__/ui/color-picker")
+)
+
 /** A color, picked anywhere or from the ones the property offers. */
 function PropertyColorEditor() {
   const { property, value, save: onSave } = usePropertyEditor()
   const { labels } = usePropertyFormat()
   const [open, setOpen] = useValuePopover()
+  // In a table's cell the panel around it is open already, and it's asked for
+  // as it's drawn.
+  const isInPanel = React.use(ControlPanelContext) !== null
+  usePreload(colorPickerFile)
+  const picker = useDeferred(colorPickerFile, open || isInPanel)
   const saved = typeof value === "string" && value ? value : null
   const [draft, setDraft] = React.useState(saved)
   const [seen, setSeen] = React.useState(saved)
@@ -793,7 +810,7 @@ function PropertyColorEditor() {
   return (
     <ControlValuePopover
       label={property.name}
-      open={open}
+      open={open && picker !== null}
       onOpenChange={(next) => {
         if (!next) flush()
         setOpen(next)
@@ -802,14 +819,18 @@ function PropertyColorEditor() {
       trigger={<PropertyTriggerText property={property} value={draft} />}
     >
       <div className="cn-properties-color flex flex-col">
-        <ColorPicker
-          value={draft ?? undefined}
-          swatches={getPropertySwatches(property)}
-          onValueChange={(_, { hex }) => {
-            setDraft(hex)
-            schedule(hex)
-          }}
-        />
+        {picker ? (
+          <picker.ColorPicker
+            value={draft ?? undefined}
+            swatches={getPropertySwatches(property)}
+            onValueChange={(_, { hex }) => {
+              setDraft(hex)
+              schedule(hex)
+            }}
+          />
+        ) : (
+          <Skeleton className="cn-properties-color-loading" />
+        )}
         {draft && !property.required && (
           <Button
             variant="ghost"

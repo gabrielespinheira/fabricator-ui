@@ -3,6 +3,8 @@
 // computes the same style as on HEAD.
 
 export const stylesheet = true
+/** It only has something to say next to HEAD: `bun run perf rules --compare`. */
+export const needsBaseline = true
 
 // A state is read when it has landed, not on its way there.
 export const css = `

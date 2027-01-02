@@ -29,7 +29,6 @@ import {
   toFilterDay,
 } from "@/registry/bases/__base__/lib/data-table-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Calendar } from "@/registry/bases/__base__/ui/calendar"
 import { Checkbox } from "@/registry/bases/__base__/ui/checkbox"
 import {
   DataTableValue,
@@ -46,6 +45,7 @@ import {
   useDataTableCore,
   useDataTablePart,
 } from "@/registry/bases/__base__/ui/data-table-context"
+import { DeferredCalendar } from "@/registry/bases/__base__/ui/deferred-calendar"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { InputSearch } from "@/registry/bases/__base__/ui/input-group"
 import {
@@ -518,7 +518,7 @@ function DataTableColumnFilter<TData extends RowData>({
         )
       } else if (draft.operator === "between") {
         editor = (
-          <Calendar
+          <DeferredCalendar
             mode="range"
             numberOfMonths={1}
             selected={{ from: toDay(days.from), to: toDay(days.to) }}
@@ -535,7 +535,7 @@ function DataTableColumnFilter<TData extends RowData>({
         )
       } else {
         editor = (
-          <Calendar
+          <DeferredCalendar
             mode="single"
             selected={toDay(days.from)}
             defaultMonth={toDay(days.from) ?? new Date(now)}

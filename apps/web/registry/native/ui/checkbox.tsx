@@ -16,8 +16,12 @@ import { useResolveClassNames } from "uniwind"
 
 import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { useFieldControl } from "@/registry/native/lib/field-model"
-import { useMotion, usePressScale } from "@/registry/native/lib/motion"
-import { StateFill } from "@/registry/native/lib/press-wash"
+import { useMotion } from "@/registry/native/lib/motion"
+import {
+  PressEffect,
+  StateFill,
+  usePress,
+} from "@/registry/native/lib/press-wash"
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 const AnimatedPath = Animated.createAnimatedComponent(Path)
@@ -65,6 +69,95 @@ function MarkPath({
   )
 }
 
+type CheckboxState = "checked" | "unchecked" | "indeterminate"
+
+/** The check or the minus, from what the box showed when it mounted to what it shows now. */
+function CheckboxMark({
+  state,
+  startsAt,
+  isInvalid,
+}: {
+  state: CheckboxState
+  startsAt: CheckboxState
+  isInvalid: boolean
+}) {
+  const isOn = state !== "unchecked"
+
+  // It fades in from 0.6 on the feedback timing while its stroke draws
+  // on the move timing, both on the entrance curve; it shrinks and fades on
+  // the feedback exit. Indeterminate draws a minus.
+  const feedbackMotion = useMotion("feedback")
+  const drawMotion = useMotion("move")
+  const visible = useSharedValue(startsAt === "unchecked" ? 0 : 1)
+  const checkDraw = useSharedValue(startsAt === "checked" ? 1 : 0)
+  const minusDraw = useSharedValue(startsAt === "indeterminate" ? 1 : 0)
+  // It mounts as the box stood, so only a change animates.
+  const drawnState = React.useRef(startsAt)
+  React.useEffect(() => {
+    if (drawnState.current === state) return
+    drawnState.current = state
+    const exit = {
+      duration: feedbackMotion.exitMs,
+      easing: feedbackMotion.exitEasing,
+    }
+    // A drawn stroke stays while the mark fades out, then resets; between
+    // checked and indeterminate the mark stays, so the outgoing one retracts.
+    const draw = (isDrawn: boolean) => {
+      if (isDrawn) {
+        return withTiming(1, {
+          duration: drawMotion.enterMs,
+          easing: drawMotion.enterEasing,
+        })
+      }
+      if (isOn) return withTiming(0, exit)
+      return withDelay(exit.duration, withTiming(0, { duration: 0 }))
+    }
+    visible.set(
+      withTiming(
+        isOn ? 1 : 0,
+        isOn
+          ? {
+              duration: feedbackMotion.enterMs,
+              easing: feedbackMotion.enterEasing,
+            }
+          : exit
+      )
+    )
+    checkDraw.set(draw(state === "checked"))
+    minusDraw.set(draw(state === "indeterminate"))
+  }, [checkDraw, drawMotion, feedbackMotion, isOn, minusDraw, state, visible])
+  const indicatorStyle = useAnimatedStyle(() => ({
+    opacity: visible.value,
+    transform: [{ scale: 0.6 + 0.4 * visible.value }],
+  }))
+  return (
+    <Animated.View
+      data-slot="checkbox-indicator"
+      className="cn-checkbox-indicator items-center justify-center"
+      style={indicatorStyle}
+    >
+      <Animated.View data-slot="checkbox-mark" className="cn-checkbox-mark">
+        <Svg width="100%" height="100%" viewBox="0 0 24 24">
+          <MarkPath
+            {...CHECK}
+            progress={checkDraw}
+            className={
+              isInvalid ? checkboxInvalidVariants() : checkboxCheckVariants()
+            }
+          />
+          <MarkPath
+            {...MINUS}
+            progress={minusDraw}
+            className={
+              isInvalid ? checkboxInvalidVariants() : checkboxMinusVariants()
+            }
+          />
+        </Svg>
+      </Animated.View>
+    </Animated.View>
+  )
+}
+
 function Checkbox({
   className,
   checked,
@@ -104,75 +197,23 @@ function Checkbox({
   const isDisabled = disabled ?? field.isDisabled
   const isFieldInvalid = isInvalid ?? field.isInvalid
   const isOn = isChecked || indeterminate
-  const state = indeterminate
+  const state: CheckboxState = indeterminate
     ? "indeterminate"
     : isChecked
       ? "checked"
       : "unchecked"
 
-  // The mark fades in from 0.6 on the feedback timing while its stroke draws
-  // on the move timing, both on the entrance curve; it shrinks and fades on
-  // the feedback exit. Indeterminate draws a minus.
+  // An empty box has no mark to draw, and most boxes on a screen stay as they are.
+  const [startsAt] = React.useState(state)
+  const [hasMark, setHasMark] = React.useState(isOn)
+  if (isOn && !hasMark) setHasMark(true)
   const feedbackMotion = useMotion("feedback")
-  const drawMotion = useMotion("move")
-  const visible = useSharedValue(isOn ? 1 : 0)
-  const checkDraw = useSharedValue(isChecked && !indeterminate ? 1 : 0)
-  const minusDraw = useSharedValue(indeterminate ? 1 : 0)
-  // The mark mounts as it stands, so only a change animates.
-  const drawnState = React.useRef(state)
-  React.useEffect(() => {
-    if (drawnState.current === state) return
-    drawnState.current = state
-    const exit = {
-      duration: feedbackMotion.exitMs,
-      easing: feedbackMotion.exitEasing,
-    }
-    // A drawn stroke stays while the mark fades out, then resets; between
-    // checked and indeterminate the mark stays, so the outgoing one retracts.
-    const draw = (isDrawn: boolean) => {
-      if (isDrawn) {
-        return withTiming(1, {
-          duration: drawMotion.enterMs,
-          easing: drawMotion.enterEasing,
-        })
-      }
-      if (isOn) return withTiming(0, exit)
-      return withDelay(exit.duration, withTiming(0, { duration: 0 }))
-    }
-    visible.set(
-      withTiming(
-        isOn ? 1 : 0,
-        isOn
-          ? {
-              duration: feedbackMotion.enterMs,
-              easing: feedbackMotion.enterEasing,
-            }
-          : exit
-      )
-    )
-    checkDraw.set(draw(isChecked && !indeterminate))
-    minusDraw.set(draw(indeterminate))
-  }, [
-    checkDraw,
-    drawMotion,
-    feedbackMotion,
-    indeterminate,
-    isChecked,
-    isOn,
-    minusDraw,
-    state,
-    visible,
-  ])
-  const indicatorStyle = useAnimatedStyle(() => ({
-    opacity: visible.value,
-    transform: [{ scale: 0.6 + 0.4 * visible.value }],
-  }))
   // Letting go pops the box back on the pop spring, as on the website.
-  const press = usePressScale({ releaseSpring: "pop" })
-  const isFlat = feedbackMotion.isReduced || feedbackMotion.isOff
-  const pressStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: isFlat ? 1 : 1 - PRESS_GIVE * press.progress.value }],
-  }))
+  const press = usePress({
+    releaseSpring: "pop",
+    isStill: feedbackMotion.isReduced || feedbackMotion.isOff,
+    give: PRESS_GIVE,
+  })
 
   return (
     <AnimatedPressable
@@ -189,7 +230,7 @@ function Checkbox({
         "cn-checkbox shrink-0 items-center justify-center disabled:opacity-50",
         className
       )}
-      style={[pressStyle, style]}
+      style={[press.style, style]}
       onPress={(event) => {
         toggle()
         onPress?.(event)
@@ -204,39 +245,19 @@ function Checkbox({
       }}
       {...props}
     >
+      <PressEffect press={press} />
       <StateFill
         isOn={isOn}
         data-invalid={Boolean(isFieldInvalid)}
         className="cn-checkbox-fill"
       />
-      <Animated.View
-        data-slot="checkbox-indicator"
-        className="cn-checkbox-indicator items-center justify-center"
-        style={indicatorStyle}
-      >
-        <Animated.View data-slot="checkbox-mark" className="cn-checkbox-mark">
-          <Svg width="100%" height="100%" viewBox="0 0 24 24">
-            <MarkPath
-              {...CHECK}
-              progress={checkDraw}
-              className={
-                isFieldInvalid
-                  ? checkboxInvalidVariants()
-                  : checkboxCheckVariants()
-              }
-            />
-            <MarkPath
-              {...MINUS}
-              progress={minusDraw}
-              className={
-                isFieldInvalid
-                  ? checkboxInvalidVariants()
-                  : checkboxMinusVariants()
-              }
-            />
-          </Svg>
-        </Animated.View>
-      </Animated.View>
+      {hasMark || isOn ? (
+        <CheckboxMark
+          state={state}
+          startsAt={startsAt}
+          isInvalid={Boolean(isFieldInvalid)}
+        />
+      ) : null}
     </AnimatedPressable>
   )
 }

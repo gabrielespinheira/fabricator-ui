@@ -85,3 +85,9 @@
 .cn-calendar-footer {
   @apply mt-(--density-8) px-[calc(var(--cell-gap)/2)] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
+
+/* A calendar on its way, in a popup: the size of its caption, weekdays and
+     weeks. It shows once the wait is long enough to notice. */
+.cn-calendar-loading {
+  @apply h-[calc(var(--cell-size)*(1+var(--calendar-weeks))+var(--density-8)+var(--density-24))] w-[calc(var(--cell-size)*7)] transition-opacity delay-move duration-move ease-feedback starting:opacity-0;
+}

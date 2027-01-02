@@ -22,10 +22,58 @@ const previous: Record<string, Partial<Size>> = baseline.exports
 const measured: Record<string, Size> = {}
 const failures: string[] = []
 
-for (const [name, entry] of Object.entries(manifest.exports)) {
-  if (typeof entry === "string") continue
+/**
+ * What an app imports from a file that also exports parts it may not use. The
+ * whole file's size hides what one of these brings, so each has its own line.
+ */
+const IMPORTS = [
+  "./app-nav#AppNav",
+  "./chat-input#ChatInput",
+  "./data-table#DataTable",
+  "./date-picker#DatePicker",
+  "./event-calendar#EventCalendar",
+  "./kanban#Kanban",
+  "./properties#PropertyList",
+]
+
+const files = Object.entries(manifest.exports).flatMap(([name, entry]) =>
+  typeof entry === "string"
+    ? []
+    : [[name, path.join(directory, entry.default)] as const]
+)
+const entries = [
+  ...files,
+  ...IMPORTS.map((name) => {
+    const file = new Map(files).get(name.split("#")[0] ?? "")
+    if (!file) throw new Error(`${name} isn't in a package export`)
+    return [name, file] as const
+  }),
+]
+
+for (const [name, file] of entries) {
+  const part = name.split("#")[1]
   const { outputs } = await Bun.build({
-    entrypoints: [path.join(directory, entry.default)],
+    entrypoints: [part ? "import-of-one-part" : file],
+    plugins: part
+      ? [
+          {
+            name: "import-of-one-part",
+            setup(build) {
+              build.onResolve({ filter: /^import-of-one-part$/ }, () => ({
+                path: part,
+                namespace: "import-of-one-part",
+              }))
+              build.onLoad(
+                { filter: /.*/, namespace: "import-of-one-part" },
+                () => ({
+                  contents: `import { ${part} } from ${JSON.stringify(file)}; globalThis.part = ${part}`,
+                  loader: "js",
+                })
+              )
+            },
+          },
+        ]
+      : [],
     target: "browser",
     minify: true,
     splitting: true,

@@ -13,8 +13,7 @@ import {
 } from "@/registry/fabricator/shared/hooks/use-controls"
 import { useFieldControl } from "@/registry/native/lib/field-model"
 import { hideChild, LabelSpinner } from "@/registry/native/lib/loading-label"
-import { usePressScale } from "@/registry/native/lib/motion"
-import { PressWash } from "@/registry/native/lib/press-wash"
+import { PressEffect, usePress } from "@/registry/native/lib/press-wash"
 import {
   Control,
   ControlField,
@@ -304,7 +303,7 @@ function ControlButton({
   children,
   ...props
 }: ControlButtonProps) {
-  const press = usePressScale()
+  const press = usePress()
   return (
     <Control
       label={label}
@@ -331,7 +330,7 @@ function ControlButton({
         onPressOut={press.onPressOut}
         {...props}
       >
-        <PressWash press={press} className="cn-control-wash" />
+        <PressEffect press={press} className="cn-control-wash" />
         <TextStyle className="cn-control-button-text">
           <ControlButtonLabel variant={variant} pending={pending}>
             {children}

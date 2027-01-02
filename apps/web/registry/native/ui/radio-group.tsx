@@ -12,8 +12,12 @@ import Animated, {
 import { getGlideOffset } from "@/registry/fabricator/shared/lib/radio-glide-model"
 import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { useFieldControl } from "@/registry/native/lib/field-model"
-import { useMotion, usePressScale } from "@/registry/native/lib/motion"
-import { StateFill } from "@/registry/native/lib/press-wash"
+import { useMotion } from "@/registry/native/lib/motion"
+import {
+  PressEffect,
+  StateFill,
+  usePress,
+} from "@/registry/native/lib/press-wash"
 import { renderTextChildren } from "@/registry/native/ui/text"
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
@@ -225,10 +229,7 @@ function RadioGroupItem({
     ],
   }))
 
-  const press = usePressScale()
-  const pressStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: isFlat ? 1 : 1 - PRESS_GIVE * press.progress.value }],
-  }))
+  const press = usePress({ isStill: isFlat, give: PRESS_GIVE })
 
   return (
     <AnimatedPressable
@@ -246,7 +247,7 @@ function RadioGroupItem({
         "cn-radio-group-item shrink-0 items-center justify-center disabled:opacity-50",
         className
       )}
-      style={[pressStyle, style]}
+      style={[press.style, style]}
       onPress={(event) => {
         if (!isReadOnly) select()
         onPress?.(event)
@@ -261,6 +262,7 @@ function RadioGroupItem({
       }}
       {...props}
     >
+      <PressEffect press={press} />
       <StateFill
         isOn={isChecked}
         data-invalid={Boolean(isFieldInvalid)}

@@ -71,6 +71,7 @@ import {
 } from "@/registry/fabricator/shared/lib/locale"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
+import { useReleasedCallbacks } from "@/registry/native/lib/released-callbacks"
 import {
   ChartFrame,
   ChartLayers,
@@ -1136,7 +1137,9 @@ function ChartInspector({
     onActiveChange(null)
   }, [cancelPendingTick, onActiveChange])
 
+  const touch = useReleasedCallbacks({ pick, release, tapAt })
   const gesture = React.useMemo(() => {
+    const { pick, release, tapAt } = touch
     const start =
       scrub === "hold"
         ? Gesture.Pan().activateAfterLongPress(SCRUB_HOLD)
@@ -1166,7 +1169,7 @@ function ChartInspector({
       if (isSuccess) runOnJS(tapAt)(event.x, event.y)
     })
     return Gesture.Race(pan, tap)
-  }, [isScrubbing, pick, release, scrub, tapAt])
+  }, [isScrubbing, scrub, touch])
 
   return (
     <GestureDetector gesture={gesture}>

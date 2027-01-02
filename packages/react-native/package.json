@@ -465,6 +465,7 @@
     "./lib/reasoning-model": "./dist/lib/reasoning-model.ts",
     "./lib/record-view-labels": "./dist/lib/record-view-labels.ts",
     "./lib/record-view-model": "./dist/lib/record-view-model.ts",
+    "./lib/released-callbacks": "./dist/lib/released-callbacks.ts",
     "./lib/render": "./dist/lib/render.tsx",
     "./lib/resizable-model": "./dist/lib/resizable-model.ts",
     "./lib/resource-timeline-model": "./dist/lib/resource-timeline-model.ts",

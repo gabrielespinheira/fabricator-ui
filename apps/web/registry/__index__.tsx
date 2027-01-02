@@ -211,10 +211,22 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "select", "date-locale", "locale"],
+      registryDependencies: [
+        "button",
+        "select",
+        "date-locale",
+        "locale",
+        "deferred",
+        "skeleton",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/calendar.tsx",
+          type: "registry:ui",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/ui/deferred-calendar.tsx",
           type: "registry:ui",
           target: "",
         },

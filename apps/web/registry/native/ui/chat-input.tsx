@@ -123,15 +123,11 @@ import {
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
 import { useIconStroke } from "@/registry/native/lib/icon-stroke"
-import {
-  useMotion,
-  usePressScale,
-  useSurfaceAnimation,
-} from "@/registry/native/lib/motion"
+import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
-import { PressWash } from "@/registry/native/lib/press-wash"
+import { PressEffect, usePress } from "@/registry/native/lib/press-wash"
 import {
   Attachment,
   AttachmentPreview,
@@ -2495,7 +2491,7 @@ function ChatInputOption({
 }) {
   const context = React.use(ChatInputOptionsContext)
   const feedback = useFeedback()
-  const press = usePressScale()
+  const press = usePress()
   const checkSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
   if (!context)
     throw new ChatInputContextError("ChatInputOption> in <ChatInputOptions")
@@ -2529,7 +2525,7 @@ function ChatInputOption({
       )}
       {...props}
     >
-      <PressWash press={press} className={chatInputOptionWashVariants()} />
+      <PressEffect press={press} className={chatInputOptionWashVariants()} />
       <TextStyle
         eases
         className={
@@ -3583,7 +3579,7 @@ function ChatInputTrayTrigger({
 }) {
   const { isOpen, setOpen } = useChatInputTrayEntry("ChatInputTrayTrigger")
   const feedback = useFeedback()
-  const press = usePressScale()
+  const press = usePress()
   const motion = useMotion("feedback")
   const turn = useSharedValue(isOpen ? 1 : 0)
   React.useEffect(() => {
@@ -3623,7 +3619,10 @@ function ChatInputTrayTrigger({
       )}
       {...props}
     >
-      <PressWash press={press} className={chatInputTrayTriggerWashVariants()} />
+      <PressEffect
+        press={press}
+        className={chatInputTrayTriggerWashVariants()}
+      />
       {renderTextChildren(children)}
       <Animated.View
         aria-hidden

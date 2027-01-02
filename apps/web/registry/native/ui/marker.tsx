@@ -2,10 +2,9 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { View } from "react-native"
-import Animated from "react-native-reanimated"
 
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 const markerVariants = cva("cn-marker relative w-full flex-row items-center", {
@@ -94,7 +93,6 @@ function MarkerContent({
   // The website's loading text is `className="shimmer"`, so the same class works
   // here, where no utility can animate it.
   const isShimmering = /\bshimmer\b/.test(className ?? "")
-  const pulseStyle = usePulse(isShimmering)
   const content = (
     <Text
       data-slot="marker-content"
@@ -104,11 +102,7 @@ function MarkerContent({
     />
   )
   if (!isShimmering) return content
-  return (
-    <Animated.View className="min-w-0 shrink" style={pulseStyle}>
-      {content}
-    </Animated.View>
-  )
+  return <Pulse className="min-w-0 shrink">{content}</Pulse>
 }
 
 export { Marker, MarkerContent, MarkerIcon, markerVariants }

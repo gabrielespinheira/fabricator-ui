@@ -2,7 +2,6 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { ScrollView, View } from "react-native"
-import Animated from "react-native-reanimated"
 
 import type { AgentStatus } from "@/registry/fabricator/shared/lib/agent-status-model"
 import { useLiveText } from "@/registry/fabricator/shared/lib/live-text"
@@ -24,7 +23,7 @@ import {
   useControllable,
 } from "@/registry/native/ui/agent-status"
 import { Markdown } from "@/registry/native/ui/markdown"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
 
 // Reasoning: one block of a model's thinking, as a line in the reply. While
@@ -193,7 +192,6 @@ function Reasoning({
 function ReasoningLineParts({ children }: { children?: React.ReactNode }) {
   const { label, visibility, text, streaming } = useReasoning()
   const { isWhole } = useLiveText(false)
-  const pulseStyle = usePulse(streaming && !isWhole)
   if (children) {
     return typeof children === "string" ? (
       <Text numberOfLines={1} className={cn(lineTextVariants(), "shrink")}>
@@ -211,9 +209,9 @@ function ReasoningLineParts({ children }: { children?: React.ReactNode }) {
   return (
     <>
       {/* The note gives way first, so the time stays whole. */}
-      <Animated.View
+      <Pulse
         className={hasNote ? "shrink-0" : "min-w-0 shrink"}
-        style={pulseStyle}
+        isActive={streaming && !isWhole}
       >
         <Text
           data-slot="reasoning-label"
@@ -223,7 +221,7 @@ function ReasoningLineParts({ children }: { children?: React.ReactNode }) {
         >
           {label}
         </Text>
-      </Animated.View>
+      </Pulse>
       {hasNote ? (
         <Text
           data-slot="reasoning-hidden"

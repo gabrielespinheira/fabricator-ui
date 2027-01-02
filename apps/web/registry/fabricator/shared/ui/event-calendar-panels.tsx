@@ -21,7 +21,6 @@ export {
 } from "@/registry/bases/__base__/ui/event-calendar-context"
 export {
   EventCalendarCreateButton,
-  EventCalendarMiniMonth,
   EventCalendarNavigation,
   EventCalendarSettings,
   EventCalendarSources,
@@ -56,6 +55,7 @@ export {
   EventFormTitle,
   type EventCalendarEventFormProps,
 } from "@/registry/bases/__base__/ui/event-calendar-form"
+export { EventCalendarMiniMonth } from "@/registry/bases/__base__/ui/event-calendar-mini-month"
 export {
   useEventForm,
   useEventFormState,

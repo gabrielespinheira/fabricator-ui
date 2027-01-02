@@ -52,6 +52,7 @@ export const foundationItems: Registry["items"] = [
       { path: "lib/motion.ts", type: "registry:lib" },
       { path: "lib/motion-tokens.ts", type: "registry:lib" },
       { path: "lib/press-wash.tsx", type: "registry:lib" },
+      { path: "lib/released-callbacks.ts", type: "registry:lib" },
       tokenFile("css-object"),
       tokenFile("motion"),
       // The motion tokens retime their springs with it.

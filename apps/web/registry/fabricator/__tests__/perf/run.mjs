@@ -7,6 +7,8 @@
 //   bun run perf --throttle 4       CPU throttling, for the millisecond columns
 //   bun run perf syntax-highlight --installed  built copy-in item with Fabricator icons
 //   bun run perf --json             machine-readable results
+//   bun run perf --counts           without the budgets in milliseconds, for CI
+//   bun run perf --shard 1/3        a third of them, to split between machines
 //   bun run perf table --profile    where the script time goes, by function
 //
 // A fixture is two files beside this one: `<name>.fixture.tsx` (the page) and
@@ -24,7 +26,7 @@ const option = (name) => {
   return index < 0 ? undefined : args[index + 1]
 }
 const flags = new Set(args.filter((arg) => arg.startsWith("--")))
-const valueOptions = ["--base", "--throttle"]
+const valueOptions = ["--base", "--throttle", "--shard"]
 const names = args.filter(
   (arg, index) =>
     !arg.startsWith("--") && !valueOptions.includes(args[index - 1] ?? "")
@@ -36,6 +38,8 @@ const installed = flags.has("--installed")
 if (installed && isComparing)
   throw new Error("Rebuild each revision to compare installed registry items.")
 const isProfiling = flags.has("--profile")
+/** Whether this machine is quiet enough to hold a fixture to a time. */
+const isTimed = !flags.has("--counts")
 
 // Self time by function over a whole fixture run, from an unminified bundle.
 function printProfile({ nodes, timeDeltas, samples }) {
@@ -114,7 +118,11 @@ const available = readdirSync(here)
   .filter((file) => file.endsWith(".perf.mjs"))
   .map((file) => file.replace(/\.perf\.mjs$/, ""))
   .sort()
-const selected = names.length > 0 ? names : available
+const [shard, shards] = (option("--shard") ?? "1/1").split("/").map(Number)
+if (!(shard >= 1 && shard <= shards)) throw new Error("--shard takes 1/3.")
+const selected = (names.length > 0 ? names : available).filter(
+  (_, index) => index % shards === shard - 1
+)
 const unknown = selected.filter((name) => !available.includes(name))
 if (unknown.length > 0)
   throw new Error(
@@ -171,6 +179,10 @@ const failures = []
 try {
   for (const name of selected) {
     const perf = await import(`./${name}.perf.mjs`)
+    if (perf.needsBaseline && !isComparing) {
+      console.info(`\n${name}: nothing to compare with; add --compare.`)
+      continue
+    }
     const fixture = fileURLToPath(
       new URL(`./${name}.fixture.tsx`, import.meta.url)
     )
@@ -222,12 +234,18 @@ try {
           return undefined
         })
       : undefined
-    const current = await runOnce(false)
+    // One that can't finish fails, and the others still run.
+    const current = await runOnce(false).catch((error) => {
+      failures.push(`${name}: couldn't finish: ${error.message}`)
+    })
+    if (!current) continue
     report[name] = { current: current.results, before: before?.results }
     if (!flags.has("--json")) printTable(name, current.results, before?.results)
     for (const error of current.errors)
       failures.push(`${name}: page error: ${error}`)
-    for (const failure of perf.check?.(current.results, before?.results) ?? [])
+    for (const failure of perf.check?.(current.results, before?.results, {
+      isTimed,
+    }) ?? [])
       failures.push(`${name}: ${failure}`)
   }
 } finally {
@@ -235,9 +253,8 @@ try {
 }
 
 if (flags.has("--json")) console.info(JSON.stringify(report, null, 2))
-if (failures.length > 0) {
-  console.error(`\n${failures.join("\n")}`)
-  process.exitCode = 1
-} else if (!flags.has("--json")) {
+if (failures.length > 0) console.error(`\n${failures.join("\n")}`)
+else if (!flags.has("--json"))
   console.info("\nEvery fixture is within its budget.")
-}
+// After a dozen fixtures something still holds Bun open with the browser gone.
+process.exit(failures.length > 0 ? 1 : 0)

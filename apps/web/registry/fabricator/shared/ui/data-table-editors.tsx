@@ -20,7 +20,6 @@ import {
 } from "@/registry/bases/__base__/lib/data-table-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Calendar } from "@/registry/bases/__base__/ui/calendar"
 import {
   DataTableCheckbox,
   DataTableValue,
@@ -33,6 +32,7 @@ import {
   getLabels,
 } from "@/registry/bases/__base__/ui/data-table-context"
 import { SEARCHABLE_OPTIONS } from "@/registry/bases/__base__/ui/data-table-filters"
+import { DeferredCalendar } from "@/registry/bases/__base__/ui/deferred-calendar"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   Popover,
@@ -543,7 +543,7 @@ function DataTableDateEditor() {
 
   return (
     <DataTableEditorPopover>
-      <Calendar
+      <DeferredCalendar
         mode="single"
         autoFocus
         selected={selected}

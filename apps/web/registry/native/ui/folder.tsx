@@ -28,9 +28,13 @@ import {
   type FolderColors,
   getFolderColors,
 } from "@/registry/native/lib/folder-colors"
-import { useMotion, usePressScale } from "@/registry/native/lib/motion"
+import { useMotion } from "@/registry/native/lib/motion"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
-import { PressWash, StateFill } from "@/registry/native/lib/press-wash"
+import {
+  PressEffect,
+  StateFill,
+  usePress,
+} from "@/registry/native/lib/press-wash"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // A folder as a tile, the way a drive shows one: the folder drawn with its
@@ -197,7 +201,7 @@ function Folder({
   const peekMs = move.isOff || move.isReduced ? 0 : move.enterMs + PEEK_HOLD_MS
   const [width, setWidth] = React.useState(0)
   const colors = useFolderColors(color)
-  const press = usePressScale()
+  const press = usePress()
   const feedback = useFeedback()
   const isInteractive = Boolean(onPress)
   const isOpen = open || isPressed || isHovered
@@ -205,9 +209,6 @@ function Folder({
     () => ({ variant: variant ?? "default", isOpen, colors, width, setWidth }),
     [colors, isOpen, variant, width]
   )
-  const scaleStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: press.scale.value }],
-  }))
 
   return (
     <FolderContext value={state}>
@@ -247,12 +248,12 @@ function Folder({
           setIsHovered(false)
           onHoverOut?.(event)
         }}
-        style={[isInteractive ? scaleStyle : undefined, style]}
+        style={[isInteractive ? press.style : undefined, style]}
         {...props}
       >
         <StateFill isOn={open || isHovered} className="cn-folder-wash-open" />
         {isInteractive && (
-          <PressWash press={press} className="cn-folder-wash-pressed" />
+          <PressEffect press={press} className="cn-folder-wash-pressed" />
         )}
         {children}
       </AnimatedPressable>

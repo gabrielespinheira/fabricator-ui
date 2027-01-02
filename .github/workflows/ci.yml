@@ -16,6 +16,28 @@ env:
   NEXT_PUBLIC_APP_URL: http://localhost:4000
 
 jobs:
+  # Counts and sizes, never milliseconds, so a busy runner can't fail it: what
+  # each fixture renders, restyles, mounts, keeps drawn and moves.
+  rendering-cost:
+    name: Rendering cost (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run --sequential --filter '@fabricator-ui/icons*' build
+      - name: Rendering cost stays within its budgets
+        run: bun run --cwd apps/web perf --counts --shard ${{ matrix.shard }}
+
   check:
     name: Check, test and parity
     runs-on: ubuntu-latest
@@ -62,11 +84,6 @@ jobs:
           bun run html:build
           bash ../../scripts/check-generated-output.sh html:build
           bun run html:smoke
-      # Counts and sizes, never milliseconds, so a busy runner can't fail it:
-      # elements an insert restyles, elements and commits each control mounts
-      # with, and what a loading state moves (nothing).
-      - name: Rendering cost stays within its budgets
-        run: bun run --cwd apps/web perf page controls contexts spinner loading
       # The web typecheck peaks near 5.5 GB; all tasks at
       # once starved the 16 GB hosted runner until it lost contact.
       - name: Format, lint, typecheck

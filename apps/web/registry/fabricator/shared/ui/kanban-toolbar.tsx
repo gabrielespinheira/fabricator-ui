@@ -9,6 +9,7 @@ import {
   type KanbanController,
   useKanbanPart,
 } from "@/registry/bases/__base__/hooks/use-kanban"
+import { defer, useDeferred } from "@/registry/bases/__base__/lib/deferred"
 import {
   getOptionFilter,
   isChoiceProperty,
@@ -19,11 +20,6 @@ import {
   toggleOptionFilter,
 } from "@/registry/bases/__base__/lib/property-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerTitle,
-} from "@/registry/bases/__base__/ui/drawer"
 import { InputSearch } from "@/registry/bases/__base__/ui/input-group"
 import {
   ControlMenu,
@@ -225,6 +221,9 @@ function KanbanSearch<Item>({
   )
 }
 
+// Only a board as narrow as a phone opens one.
+const drawerFile = defer(() => import("@/registry/bases/__base__/ui/drawer"))
+
 /** A popover, or a drawer where a popover would have no room. */
 function KanbanPanel({
   label,
@@ -246,6 +245,7 @@ function KanbanPanel({
   children: React.ReactNode
 }) {
   const isDrawer = React.use(KanbanRoomContext) === "narrow"
+  const drawer = useDeferred(drawerFile, isDrawer)
   if (!isDrawer)
     return (
       <ControlPopover
@@ -274,12 +274,20 @@ function KanbanPanel({
       >
         {trigger}
       </Button>
-      <Drawer open={open} onOpenChange={(next: boolean) => onOpenChange(next)}>
-        <DrawerContent data-kanban-drawer={layout} className="cn-kanban-drawer">
-          <DrawerTitle className="sr-only">{label}</DrawerTitle>
-          {children}
-        </DrawerContent>
-      </Drawer>
+      {drawer && (
+        <drawer.Drawer
+          open={open}
+          onOpenChange={(next: boolean) => onOpenChange(next)}
+        >
+          <drawer.DrawerContent
+            data-kanban-drawer={layout}
+            className="cn-kanban-drawer"
+          >
+            <drawer.DrawerTitle className="sr-only">{label}</drawer.DrawerTitle>
+            {children}
+          </drawer.DrawerContent>
+        </drawer.Drawer>
+      )}
     </>
   )
 }

@@ -41,9 +41,12 @@ import {
   getEmphasisStroke,
   useIconStroke,
 } from "@/registry/native/lib/icon-stroke"
-import { usePressScale } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { PressWash, StateFill } from "@/registry/native/lib/press-wash"
+import {
+  PressEffect,
+  StateFill,
+  usePress,
+} from "@/registry/native/lib/press-wash"
 import {
   getEdgeFade,
   getFadeOpacity,
@@ -435,13 +438,10 @@ function ToolbarItem({
   children?: React.ReactNode
 }) {
   const { orientation, variant } = React.use(ToolbarContext)
-  const press = usePressScale()
+  const press = usePress({ isStill: isOn })
   const [isHeld, setIsHeld] = React.useState(false)
   const control = useControlSize()
   const slop = getTouchSlop(control.height)
-  const pressStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: isOn ? 1 : press.scale.value }],
-  }))
   const isForeground = isOn || isHeld || isLit
   const trailingIconStroke = isForeground
     ? getEmphasisStroke(control.smallIcon)
@@ -464,7 +464,7 @@ function ToolbarItem({
               : { top: slop, bottom: slop })
           }
           className={cn(toolbarButtonVariants({ size }), className)}
-          style={[pressStyle, style]}
+          style={[press.style, style]}
           onPressIn={(event) => {
             press.onPressIn()
             setIsHeld(true)
@@ -483,12 +483,12 @@ function ToolbarItem({
               className={toolbarButtonWashVariants({ variant })}
             />
           ) : null}
-          {paintsPress ? (
-            <PressWash
-              press={press}
-              className={toolbarButtonWashVariants({ variant })}
-            />
-          ) : null}
+          <PressEffect
+            press={press}
+            className={
+              paintsPress ? toolbarButtonWashVariants({ variant }) : undefined
+            }
+          />
           {renderTextChildren(
             withTrailingIconStep(
               children,

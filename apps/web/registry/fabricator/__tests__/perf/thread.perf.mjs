@@ -147,8 +147,14 @@ export async function run(session) {
 const RESTYLED_PER_PASS = 28
 const HALF_FRAME_MS = 8
 
-export function check(results) {
+export function check(results, _before, { isTimed }) {
   const failures = []
+  // Everything but the turns that rendered depends on how often the machine
+  // finds time for a frame.
+  for (const [name, { earlierRenders }] of Object.entries(results))
+    if (earlierRenders > 0)
+      failures.push(`${name} rendered earlier turns ${earlierRenders} times`)
+  if (!isTimed) return failures
   for (const [name, { restyled, styleRecalcs, streamed }] of Object.entries(
     results
   )) {
@@ -165,15 +171,11 @@ export function check(results) {
     ["long", "in a 1,000-turn thread"],
     ["steps", "after 2,000 steps"],
   ]) {
-    const { longTasks, longestTaskMs, earlierRenders, keyMeanMs } =
+    const { longTasks, longestTaskMs, keyMeanMs } =
       results[`${scene}: type while a reply streams`]
     if (longTasks > 0)
       failures.push(
         `${longTasks} main-thread tasks ran over 16 ms ${where}, the longest ${longestTaskMs} ms`
-      )
-    if (earlierRenders > 0)
-      failures.push(
-        `earlier turns rendered ${earlierRenders} times ${where} while a reply streamed`
       )
     if (keyMeanMs > empty.keyMeanMs + HALF_FRAME_MS)
       failures.push(

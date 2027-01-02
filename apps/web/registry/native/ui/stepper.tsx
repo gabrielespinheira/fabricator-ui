@@ -30,13 +30,13 @@ import {
 } from "@/registry/fabricator/shared/lib/stepper-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFeedback } from "@/registry/native/lib/feedback"
-import {
-  useMotion,
-  useMotionSprings,
-  usePressScale,
-} from "@/registry/native/lib/motion"
+import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { PressWash, StateFill } from "@/registry/native/lib/press-wash"
+import {
+  PressEffect,
+  StateFill,
+  usePress,
+} from "@/registry/native/lib/press-wash"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // Stepper: the steps of a flow (checkout, onboarding, a setup) and where the
@@ -251,7 +251,7 @@ function StepperTrigger({
   const item = React.useContext(StepperItemContext)
   const isDisabled = Boolean(disabled) || item.disabled
   const feedback = useFeedback()
-  const press = usePressScale()
+  const press = usePress()
   const height = parseNumber(useCSSVariable("--density-36"), 36)
   return (
     <Pressable
@@ -292,7 +292,7 @@ function StepperTrigger({
     >
       {(state) => (
         <>
-          <PressWash press={press} className="cn-stepper-trigger-wash" />
+          <PressEffect press={press} className="cn-stepper-trigger-wash" />
           {typeof children === "function" ? children(state) : children}
         </>
       )}

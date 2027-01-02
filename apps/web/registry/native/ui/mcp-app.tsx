@@ -10,7 +10,6 @@ import * as React from "react"
 import { AppWindowIcon } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { Alert, Linking, View } from "react-native"
-import Animated from "react-native-reanimated"
 import {
   WebView,
   type WebViewMessageEvent,
@@ -55,7 +54,7 @@ import type {
   ChatComponentItem,
   ChatComponentProps,
 } from "@/registry/native/ui/chat-component"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 
 type FrameHandle = { injectJavaScript: (script: string) => void }
 
@@ -184,7 +183,6 @@ function McpApp({
     platform: "mobile",
     deviceCapabilities: { touch: true, hover: false },
   })
-  const pulse = usePulse(phase !== "ready")
 
   const html = React.useMemo(
     () =>
@@ -322,11 +320,10 @@ function McpApp({
         />
       ) : null}
       {phase !== "ready" && phase !== "closing" ? (
-        <Animated.View
+        <Pulse
           data-slot="mcp-app-loading"
           pointerEvents="none"
           className="cn-mcp-app-loading"
-          style={pulse}
         />
       ) : null}
     </View>

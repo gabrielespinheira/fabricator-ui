@@ -28,8 +28,7 @@ import {
   getEventCommandViews,
 } from "@/registry/native/lib/event-calendar-native-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
-import { usePressScale } from "@/registry/native/lib/motion"
-import { PressWash } from "@/registry/native/lib/press-wash"
+import { PressEffect, usePress } from "@/registry/native/lib/press-wash"
 import {
   dropGrabbed,
   type EventPanelAnchor,
@@ -72,7 +71,7 @@ function AgendaEvent<TData>({
 }) {
   const { calendars, grabbed, labels, timeZone } = calendar
   const ref = React.useRef<React.ComponentRef<typeof View>>(null)
-  const press = usePressScale()
+  const press = usePress()
   const feedback = useFeedback()
   const resolve = React.use(ChipPaletteContext)
   const fill = resolve?.(resolveEventColor(event, calendars)).mark
@@ -129,7 +128,7 @@ function AgendaEvent<TData>({
         )
       }}
     >
-      <PressWash
+      <PressEffect
         press={press}
         className="cn-event-calendar-agenda-event-wash"
       />

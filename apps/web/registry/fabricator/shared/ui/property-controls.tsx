@@ -8,7 +8,6 @@ import * as React from "react"
 import { usePropertyFormat } from "@/registry/bases/__base__/hooks/use-property-format"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Calendar } from "@/registry/bases/__base__/ui/calendar"
 import { Checkbox } from "@/registry/bases/__base__/ui/checkbox"
 import {
   Command,
@@ -26,6 +25,7 @@ import {
   type ControlMenuProps,
   ControlTooltip,
 } from "@/registry/bases/__base__/ui/control-menu"
+import { DeferredCalendar } from "@/registry/bases/__base__/ui/deferred-calendar"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   Popover,
@@ -331,7 +331,7 @@ function ControlOptions({
 
 function ControlCalendar({ value, onSelect }: ControlCalendarProps) {
   return (
-    <Calendar
+    <DeferredCalendar
       mode="single"
       required
       autoFocus
@@ -348,7 +348,7 @@ function ControlRangeCalendar({
   onSelect,
 }: ControlRangeCalendarProps) {
   return (
-    <Calendar
+    <DeferredCalendar
       mode="range"
       required
       autoFocus

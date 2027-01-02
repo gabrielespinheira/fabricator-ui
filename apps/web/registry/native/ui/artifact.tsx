@@ -17,7 +17,6 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { View } from "react-native"
-import Animated from "react-native-reanimated"
 
 import {
   type AgentStatus,
@@ -31,7 +30,7 @@ import type {
 import { AgentStatusIcon } from "@/registry/native/ui/agent-status"
 import { Button } from "@/registry/native/ui/button"
 import type { ChatComponentArtifact } from "@/registry/native/ui/chat-component"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 type ArtifactContextValue = {
@@ -288,9 +287,8 @@ function ArtifactTitle({
   // waits for the person: a pulse means the agent is at work.
   const isPulsing =
     isLive(status) && !isStateShown && !waiting && approval !== "requested"
-  const pulseStyle = usePulse(isPulsing)
   return (
-    <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+    <Pulse className="min-w-0 shrink" isActive={isPulsing}>
       <Text
         data-slot="artifact-title"
         data-live={isPulsing}
@@ -305,7 +303,7 @@ function ArtifactTitle({
           <Text className="cn-artifact-title-note"> denied</Text>
         ) : null}
       </Text>
-    </Animated.View>
+    </Pulse>
   )
 }
 
@@ -549,7 +547,6 @@ function ArtifactState() {
   const { status, progress, error, approval, waiting, retry } =
     useArtifact("ArtifactContent")
   const live = isLive(status)
-  const pulseStyle = usePulse(status === "running")
   const words =
     approval === "requested"
       ? "Waiting for your approval"
@@ -568,14 +565,14 @@ function ArtifactState() {
       accessibilityLiveRegion={status === "error" ? "polite" : "none"}
       className="cn-artifact-state absolute inset-0 items-center justify-center"
     >
-      <Animated.View style={pulseStyle}>
+      <Pulse isActive={status === "running"}>
         <Text
           data-failed={status === "error"}
           className="cn-artifact-state-text text-center"
         >
           {words}
         </Text>
-      </Animated.View>
+      </Pulse>
       {!live && retry ? (
         <Button variant="secondary" size="sm" onPress={retry}>
           Try again

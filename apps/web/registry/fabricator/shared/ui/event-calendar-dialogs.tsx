@@ -12,6 +12,11 @@ import {
 } from "@/registry/bases/__base__/lib/command-set"
 import { CONTROL_LABELS } from "@/registry/bases/__base__/lib/control-labels"
 import {
+  defer,
+  useDeferred,
+  usePreload,
+} from "@/registry/bases/__base__/lib/deferred"
+import {
   type CalendarEvent,
   type RecurrenceScope,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
@@ -26,12 +31,6 @@ import {
   DialogTitle,
 } from "@/registry/bases/__base__/ui/dialog"
 import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/registry/bases/__base__/ui/drawer"
-import {
   type EventShortcutRow,
   findEventChip,
   findEventElement,
@@ -39,7 +38,6 @@ import {
   useEventPanels,
 } from "@/registry/bases/__base__/ui/event-calendar-context"
 import { EventCalendarEventDetails } from "@/registry/bases/__base__/ui/event-calendar-details"
-import { EventCalendarEventForm } from "@/registry/bases/__base__/ui/event-calendar-form"
 import { Field, FieldLabel } from "@/registry/bases/__base__/ui/field"
 import { Kbd, KbdGroup } from "@/registry/bases/__base__/ui/kbd"
 import { Popover, PopoverContent } from "@/registry/bases/__base__/ui/popover"
@@ -48,6 +46,20 @@ import {
   RadioGroupItem,
 } from "@/registry/bases/__base__/ui/radio-group"
 import { toast } from "@/registry/bases/__base__/ui/toast"
+
+// The form is most of a calendar's own code, and people read more events than
+// they write. The drawer is only for a narrow calendar.
+const formFile = defer(
+  () => import("@/registry/bases/__base__/ui/event-calendar-form")
+)
+const drawerFile = defer(() => import("@/registry/bases/__base__/ui/drawer"))
+
+/** Our form, for a panel without one of its own, and whether it can open yet. */
+function useForm(isOurs: boolean, isOpen: boolean) {
+  usePreload(formFile, isOurs)
+  const form = useDeferred(formFile, isOurs && isOpen)
+  return { form, isReady: !isOurs || form !== null }
+}
 
 // --- Beside an event -----------------------------------------------------------
 
@@ -87,17 +99,18 @@ function EventPanelFrame<TData>({
   const handleOpenChange = (open: boolean) => {
     if (!open) calendar.closePanel()
   }
+  const drawer = useDeferred(drawerFile, calendar.isCompact)
   if (calendar.isCompact) {
-    return (
-      <Drawer open={isOpen} onOpenChange={handleOpenChange}>
-        <DrawerContent data-slot="event-calendar-drawer">
-          <DrawerHeader className="sr-only">
-            <DrawerTitle>{label}</DrawerTitle>
-          </DrawerHeader>
+    return drawer ? (
+      <drawer.Drawer open={isOpen} onOpenChange={handleOpenChange}>
+        <drawer.DrawerContent data-slot="event-calendar-drawer">
+          <drawer.DrawerHeader className="sr-only">
+            <drawer.DrawerTitle>{label}</drawer.DrawerTitle>
+          </drawer.DrawerHeader>
           <div className="cn-event-calendar-drawer-body">{children}</div>
-        </DrawerContent>
-      </Drawer>
-    )
+        </drawer.DrawerContent>
+      </drawer.Drawer>
+    ) : null
   }
   return (
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
@@ -162,10 +175,14 @@ function EventCalendarQuickCreate<TData = unknown>({
   const { closePanel, labels, panel, startCreate } = calendar
   const event =
     panel?.kind === "create" && !isFormOpen ? panel.event : undefined
+  const { form, isReady } = useForm(children === undefined, Boolean(event))
   return (
-    <EventPanelFrame event={event} label={labels.newEvent}>
-      {event && children === undefined ? (
-        <EventCalendarEventForm
+    <EventPanelFrame
+      event={isReady ? event : undefined}
+      label={labels.newEvent}
+    >
+      {event && form && children === undefined ? (
+        <form.EventCalendarEventForm
           key={event.id}
           event={event}
           isNew
@@ -192,9 +209,10 @@ function EventCalendarFormDialog<TData = unknown>({
   const { closePanel, labels, panel } = calendar
   const isNew = panel?.kind === "create"
   const event = isFormOpen ? panel?.event : undefined
+  const { form, isReady } = useForm(children === undefined, Boolean(event))
   return (
     <Dialog
-      open={event !== undefined}
+      open={event !== undefined && isReady}
       onOpenChange={(open) => !open && closePanel()}
     >
       <DialogContent
@@ -209,8 +227,12 @@ function EventCalendarFormDialog<TData = unknown>({
             {labels.formDescription}
           </DialogDescription>
         </DialogHeader>
-        {event && children === undefined ? (
-          <EventCalendarEventForm key={event.id} event={event} isNew={isNew} />
+        {event && form && children === undefined ? (
+          <form.EventCalendarEventForm
+            key={event.id}
+            event={event}
+            isNew={isNew}
+          />
         ) : (
           drawChildren(children, event, closePanel)
         )}

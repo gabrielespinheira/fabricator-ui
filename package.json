@@ -29,7 +29,7 @@
     "rebuild-icon-maps": "bun run --cwd apps/web icons:build && bash scripts/check-generated-output.sh icons:build && bun run --cwd apps/web native:differences && bash scripts/check-generated-output.sh native:differences",
     "build-component-packages": "bun run --cwd apps/web react:build && bun run --cwd apps/web react:size && bun run --cwd apps/web react-native:build && bash scripts/check-generated-output.sh 'the component package builds'",
     "html-package": "bun run --cwd packages/icons build && bun run --cwd apps/web html:check && bun run --cwd apps/web html:build && bash scripts/check-generated-output.sh html:build && bun run --cwd apps/web html:smoke",
-    "perf": "bun run --cwd packages/icons build && bun run --cwd apps/web perf page controls contexts spinner loading",
+    "perf": "bun run --cwd packages/icons build && bun run --cwd apps/web perf --counts",
     "native:parity": "bun run --cwd apps/web native:parity --strict",
     "pack:packages": "bun ./scripts/pack-npm.ts packages",
     "pack:cli": "bun ./scripts/pack-npm.ts cli",

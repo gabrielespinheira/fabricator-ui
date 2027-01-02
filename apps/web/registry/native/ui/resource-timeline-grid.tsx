@@ -64,6 +64,7 @@ import {
 } from "@/registry/native/lib/event-calendar-native-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { useReleasedCallbacks } from "@/registry/native/lib/released-callbacks"
 import {
   dropGrabbed,
   type EventPanelAnchor,
@@ -477,17 +478,21 @@ function ResourceTimelineGrid<TData, TResource>({
     (top: number) => setSteps((current) => ({ ...current, top })),
     []
   )
+  const { reachLeft, reachTop } = useReleasedCallbacks({
+    reachLeft: setLeft,
+    reachTop: setTop,
+  })
   const onScrollX = useAnimatedScrollHandler(({ contentOffset }) => {
     const before = Math.floor(scrollX.get() / timeStep)
     const next = Math.max(0, Math.floor(contentOffset.x / timeStep))
     scrollX.set(contentOffset.x)
-    if (before !== next) runOnJS(setLeft)(next)
+    if (before !== next) runOnJS(reachLeft)(next)
   })
   const onScrollY = useAnimatedScrollHandler(({ contentOffset }) => {
     const before = Math.floor(scrollY.get() / SCROLL_STEP)
     const next = Math.max(0, Math.floor(contentOffset.y / SCROLL_STEP))
     scrollY.set(contentOffset.y)
-    if (before !== next) runOnJS(setTop)(next)
+    if (before !== next) runOnJS(reachTop)(next)
   })
   const left = steps.left * timeStep
   const from = (left - timeStep) / slot
@@ -570,19 +575,21 @@ function ResourceTimelineGrid<TData, TResource>({
 
   const [isPinching, setPinching] = React.useState(false)
   const pinch = React.useRef({ zoom: 1, time: 0 })
-  const startPinch = (x: number) => {
-    // From what shows: a zoom under the frame's own width has no effect.
-    pinch.current = {
-      zoom: slot / sizes.slot,
-      time: getAxisTime(axis, (scrollX.get() + x) / slot),
-    }
-    setPinching(true)
-  }
-  const movePinch = (scale: number, x: number) => {
-    zoomAnchor.current = { time: pinch.current.time, x }
-    setZoom(pinch.current.zoom * scale)
-  }
-  const endPinch = () => setPinching(false)
+  const { startPinch, movePinch, endPinch } = useReleasedCallbacks({
+    startPinch: (x: number) => {
+      // From what shows: a zoom under the frame's own width has no effect.
+      pinch.current = {
+        zoom: slot / sizes.slot,
+        time: getAxisTime(axis, (scrollX.get() + x) / slot),
+      }
+      setPinching(true)
+    },
+    movePinch: (scale: number, x: number) => {
+      zoomAnchor.current = { time: pinch.current.time, x }
+      setZoom(pinch.current.zoom * scale)
+    },
+    endPinch: () => setPinching(false),
+  })
   const lastScale = useSharedValue(1)
   const vertical = Gesture.Native()
   const horizontal = Gesture.Native()

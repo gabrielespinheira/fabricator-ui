@@ -18,7 +18,6 @@ import {
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { AccessibilityInfo, Pressable, ScrollView, View } from "react-native"
-import Animated from "react-native-reanimated"
 
 import {
   type AgentStatus,
@@ -52,7 +51,7 @@ import {
   useIconSize,
 } from "@/registry/native/ui/agent-status"
 import { Button } from "@/registry/native/ui/button"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -483,11 +482,10 @@ function ToolCallTitle({
 }) {
   const { status, approval } = useToolCall()
   const isLive = isToolCallLive(status, approval)
-  const pulseStyle = usePulse(isLive)
   return (
-    <Animated.View
+    <Pulse
       className="cn-tool-call-title-row min-w-0 shrink flex-row items-center"
-      style={pulseStyle}
+      isActive={isLive}
     >
       {mark}
       <Text
@@ -503,7 +501,7 @@ function ToolCallTitle({
       >
         {children}
       </Text>
-    </Animated.View>
+    </Pulse>
   )
 }
 
@@ -532,7 +530,6 @@ function ToolCallPhrase({
 }: ToolCallPhraseProps) {
   const { status, approval } = useToolCall()
   const isLive = isToolCallLive(status, approval)
-  const pulseStyle = usePulse(isLive)
   return (
     <View
       data-slot="tool-call-phrase"
@@ -543,7 +540,7 @@ function ToolCallPhrase({
       )}
       {...props}
     >
-      <Animated.View className="shrink-0" style={pulseStyle}>
+      <Pulse className="shrink-0" isActive={isLive}>
         <Text
           data-slot="tool-call-verb"
           data-live={isLive}
@@ -552,7 +549,7 @@ function ToolCallPhrase({
         >
           {verb}
         </Text>
-      </Animated.View>
+      </Pulse>
       {target}
       {suffix ? (
         <Text
@@ -908,7 +905,6 @@ function ToolCallOutput({
   const text = terminal?.text ?? output
   const tail = getToolOutputTail(text, isExpanded ? undefined : maxLines)
   const isEmpty = text.trim() === ""
-  const waitingPulse = usePulse(isEmpty && isStreaming)
   return (
     <View
       data-slot="tool-call-output"
@@ -921,11 +917,11 @@ function ToolCallOutput({
           className="cn-tool-call-output-waiting flex-row items-center"
         >
           <View aria-hidden className="cn-tool-call-caret" />
-          <Animated.View style={waitingPulse}>
+          <Pulse>
             <Text className="cn-tool-call-output-waiting-text">
               Waiting for output
             </Text>
-          </Animated.View>
+          </Pulse>
         </View>
       ) : (
         <View>

@@ -60,13 +60,9 @@ import {
   zoomAttachmentView,
 } from "@/registry/fabricator/shared/lib/attachment-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
-import {
-  useMotion,
-  usePressScale,
-  useSurfaceAnimation,
-} from "@/registry/native/lib/motion"
+import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { PressWash } from "@/registry/native/lib/press-wash"
+import { PressEffect, usePress } from "@/registry/native/lib/press-wash"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { AudioPlayer } from "@/registry/native/ui/audio-player"
 import { Button } from "@/registry/native/ui/button"
@@ -77,7 +73,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/registry/native/ui/dialog"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 import { VideoPlayer } from "@/registry/native/ui/video-player"
@@ -518,16 +514,15 @@ function AttachmentTitle({
 }: React.ComponentProps<typeof Text>) {
   const { state } = React.use(AttachmentContext)
   const isBusy = state === "uploading" || state === "processing"
-  const pulseStyle = usePulse(isBusy)
   return (
-    <Animated.View style={pulseStyle}>
+    <Pulse isActive={isBusy}>
       <Text
         data-slot="attachment-title"
         numberOfLines={1}
         className={cn("cn-attachment-title", className)}
         {...props}
       />
-    </Animated.View>
+    </Pulse>
   )
 }
 
@@ -616,7 +611,7 @@ function AttachmentTrigger({
   RenderProps & { className?: string; children?: React.ReactNode }) {
   const { orientation, size, open } = React.use(AttachmentContext)
   const feedback = useFeedback()
-  const press = usePressScale()
+  const press = usePress()
   const slop = orientation === "horizontal" ? TRIGGER_SLOP[size] : 0
   const shared = {
     "data-slot": "attachment-trigger",
@@ -649,7 +644,7 @@ function AttachmentTrigger({
           onPressOut?.(event)
         }}
       >
-        <PressWash
+        <PressEffect
           press={press}
           className={attachmentTriggerWashVariants({ orientation })}
         />

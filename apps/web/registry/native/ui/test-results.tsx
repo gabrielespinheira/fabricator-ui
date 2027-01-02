@@ -15,7 +15,6 @@ import {
   Pressable,
   View,
 } from "react-native"
-import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -53,7 +52,7 @@ import {
   useIconSize,
 } from "@/registry/native/ui/agent-status"
 import { Button } from "@/registry/native/ui/button"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -160,7 +159,6 @@ function TestResultsLine({
   const finished = counts.passed + counts.failed + counts.skipped
   const agentStatus: AgentStatus =
     status === "complete" && counts.failed > 0 ? "error" : RUN_STATUS[status]
-  const pulseStyle = usePulse(isRunning)
   const result = isRunning
     ? `${finished} of ${counts.total}`
     : isCrashed
@@ -196,7 +194,7 @@ function TestResultsLine({
         {...props}
       >
         <AgentDisclosureTrigger className="cn-agent-line">
-          <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+          <Pulse className="min-w-0 shrink" isActive={isRunning}>
             <Text numberOfLines={1} className="cn-agent-line-text">
               {isRunning ? "Running" : "Ran"}{" "}
               {command ? (
@@ -205,7 +203,7 @@ function TestResultsLine({
                 "the tests"
               )}
             </Text>
-          </Animated.View>
+          </Pulse>
           <Text
             data-status={agentStatus}
             className="cn-agent-line-result shrink-0"
@@ -404,7 +402,6 @@ function TestResultsCard({
     status === "complete" && counts.total > 0 && counts.failed === 0
   const agentStatus: AgentStatus =
     status === "complete" && counts.failed > 0 ? "error" : RUN_STATUS[status]
-  const pulseStyle = usePulse(status === "running")
   const settledMessage =
     status === "complete"
       ? getTestCountsSummary(counts)
@@ -553,14 +550,14 @@ function TestResultsCard({
                 className="cn-test-results-current flex-row items-center"
               >
                 <AgentStatusIcon status="running" label="" />
-                <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+                <Pulse className="min-w-0 shrink">
                   <Text
                     numberOfLines={1}
                     className="cn-test-results-current-text"
                   >
                     {currentTest ?? "Running tests"}
                   </Text>
-                </Animated.View>
+                </Pulse>
               </View>
             ) : (
               <View className="cn-test-results-toolbar flex-row flex-wrap items-center">
@@ -819,7 +816,6 @@ function Test({
   ...props
 }: Omit<React.ComponentProps<typeof View>, "children"> & { test: TestCase }) {
   const status = getTestStatus(test.status)
-  const pulseStyle = usePulse(test.status === "running")
   return (
     <View
       data-slot="test"
@@ -834,7 +830,7 @@ function Test({
             label={test.status === "passed" ? "Passed" : undefined}
           />
         </View>
-        <Animated.View className="min-w-0 flex-1" style={pulseStyle}>
+        <Pulse className="min-w-0 flex-1" isActive={test.status === "running"}>
           <Text
             numberOfLines={2}
             data-test={test.status}
@@ -842,7 +838,7 @@ function Test({
           >
             {test.name}
           </Text>
-        </Animated.View>
+        </Pulse>
         {test.duration === undefined ? null : (
           <Text className="cn-test-duration shrink-0 tabular-nums">
             {formatAgentDuration(test.duration)}

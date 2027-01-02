@@ -42,8 +42,8 @@ import { useFeedback } from "@/registry/native/lib/feedback"
 import { useFieldFrame } from "@/registry/native/lib/field-frame"
 import { FieldContext } from "@/registry/native/lib/field-model"
 import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
-import { useMotion, usePressScale } from "@/registry/native/lib/motion"
-import { PressWash } from "@/registry/native/lib/press-wash"
+import { useMotion } from "@/registry/native/lib/motion"
+import { PressEffect, usePress } from "@/registry/native/lib/press-wash"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/native/ui/drawer"
@@ -773,7 +773,7 @@ function ControlPopup({
     /** Leaves room for the × at its end. */
     hasClear?: boolean
   }) {
-  const press = usePressScale()
+  const press = usePress()
   return (
     <ControlPopupRoot
       open={open}
@@ -796,7 +796,7 @@ function ControlPopup({
         onPressOut={press.onPressOut}
         {...props}
       >
-        <PressWash press={press} className="cn-control-wash" />
+        <PressEffect press={press} className="cn-control-wash" />
         <TextStyle className="cn-control-field-text">{trigger}</TextStyle>
       </ControlPopupTrigger>
       <ControlPopupContent title={title}>{children}</ControlPopupContent>

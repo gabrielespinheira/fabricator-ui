@@ -20,9 +20,11 @@ import {
   MiniMap,
   type MiniMapNodeProps,
   type NodeChangeset,
+  type NodeHandle,
   type NodeTypes,
   type OnConnectStart,
   type OnReconnect,
+  type Position,
   ReactFlow,
   type ReactFlowProps,
   type ReactFlowStoreApi,
@@ -56,6 +58,14 @@ import {
   getEdgeRoute,
   isGrowing,
 } from "@/registry/bases/__base__/lib/canvas-kit-model"
+import {
+  getKnownSizes,
+  getLikelyBoxes,
+  getLikelyHandles,
+  getLikelySize,
+  getNodesInReach,
+  sortByDistance,
+} from "@/registry/bases/__base__/lib/canvas-measure-model"
 import {
   type CanvasConnection,
   type CanvasEdge as CanvasEdgeRecord,
@@ -128,7 +138,9 @@ import {
 // The Canvas's own node and edge types are structural subsets of React
 // Flow's, so React Flow is handed them as they are.
 type CanvasEngineNode = CanvasNode & {
+  initialWidth?: number
   initialHeight?: number
+  handles?: NodeHandle[]
   style?: React.CSSProperties
   className?: string
 }
@@ -208,9 +220,11 @@ function createEngineGraph() {
       nodes: CanvasNode[],
       kit: CanvasKitRegistry,
       canMove: boolean,
-      stillId: string | null
+      stillId: string | null,
+      waiting: ReadonlySet<string>
     ): CanvasEngineNode[] => {
       let hasCopies = false
+      const sizes = waiting.size > 0 ? getKnownSizes(nodes) : null
       const next = nodes.map((node) => {
         const { isShape, isDrawn, isHighlight, least } = getNodeTraits(
           kit,
@@ -220,10 +234,20 @@ function createEngineGraph() {
           Boolean(node.locked) ||
           node.id === stillId ||
           (!canMove && node.draggable)
-        if (!isShape && !isHighlight && !isStill && least === undefined)
+        const likely =
+          sizes && waiting.has(node.id) && !node.measured?.width
+            ? getLikelySize(node, kit, sizes)
+            : null
+        if (
+          !isShape &&
+          !isHighlight &&
+          !isStill &&
+          least === undefined &&
+          !likely
+        )
           return node
         hasCopies = true
-        const key = `${isShape}|${isDrawn}|${isHighlight}|${isStill}|${least !== undefined}`
+        const key = `${isShape}|${isDrawn}|${isHighlight}|${isStill}|${least !== undefined}|${likely ? `${likely.width}x${likely.height}` : ""}`
         const known = nodeCopies.get(node)
         if (known?.key === key) return known.node
         const copy: CanvasEngineNode = {
@@ -238,6 +262,18 @@ function createEngineGraph() {
           ...(least === undefined
             ? {}
             : { height: undefined, initialHeight: least }),
+          // With a size and ports to go by, React Flow can leave it out.
+          ...(likely
+            ? {
+                initialWidth: likely.width,
+                initialHeight: likely.height,
+                handles: getLikelyHandles(node, kit, likely).map((handle) => ({
+                  ...handle,
+                  // React Flow's enum names the same four sides.
+                  position: handle.position as Position,
+                })),
+              }
+            : {}),
           style: {
             ...(isShape && isDrawn ? DRAWN : {}),
             ...(least === undefined ? {} : { minHeight: least }),
@@ -284,7 +320,14 @@ function createEngineGraph() {
  * a call to its `updateNode`.
  */
 function toOwnNode(item: CanvasEngineNode, own: CanvasNode | undefined) {
-  const { style, className: _className, initialHeight: _least, ...node } = item
+  const {
+    style,
+    className: _className,
+    initialWidth: _width,
+    initialHeight: _height,
+    handles: _handles,
+    ...node
+  } = item
   if (node.draggable === false) node.draggable = own?.draggable
   if (style?.minHeight !== undefined) node.height ??= own?.height
   return node
@@ -402,6 +445,146 @@ function useGlide(
     )
   }, [glide, nodes, shown, glides, getElement])
   return shown
+}
+
+// MARK: Measuring a large graph
+
+const NOTHING_WAITS: ReadonlySet<string> = new Set()
+/** Few enough that drawing them to measure them fits in an idle moment. */
+const MEASURED_AT_ONCE = 24
+/** Turns to wait for sizes still on their way: an empty node never has one. */
+const MOST_HELD_TURNS = 30
+
+/**
+ * Calls back after the next frame, once the page has nothing better to do, so
+ * there's always a frame between two turns. Safari has to guess at idle.
+ */
+function onIdle(run: () => void) {
+  let handle = 0
+  const canAsk = typeof requestIdleCallback === "function"
+  const frame = requestAnimationFrame(() => {
+    handle = canAsk
+      ? requestIdleCallback(run, { timeout: 500 })
+      : window.setTimeout(run, 16)
+  })
+  return () => {
+    cancelAnimationFrame(frame)
+    if (canAsk) cancelIdleCallback(handle)
+    else window.clearTimeout(handle)
+  }
+}
+
+/**
+ * The nodes that wait to be measured. React Flow draws a node to measure it,
+ * so a large graph that opens on a view of its own starts with what that view
+ * needs, and the rest are measured from the nearest outwards while the page is
+ * idle: an arrangement, a fit and an export need every size.
+ */
+function useMeasureQueue({
+  nodes,
+  edges,
+  stores,
+  isStaged,
+}: {
+  nodes: readonly CanvasNode[]
+  edges: readonly CanvasEdgeRecord[]
+  stores: React.RefObject<EngineStores | null>
+  /** Read once: what is measured at first is measured for good. */
+  isStaged: boolean
+}) {
+  const { api, kit } = useCanvasContext("CanvasEngine")
+  const [waiting, setWaiting] = React.useState<ReadonlySet<string>>(() =>
+    isStaged
+      ? new Set(
+          nodes.flatMap(({ id, hidden, measured }) =>
+            hidden || measured?.width ? [] : [id]
+          )
+        )
+      : NOTHING_WAITS
+  )
+  const isWaiting = waiting.size > 0
+  const latest = React.useRef({ nodes, edges, waiting })
+  React.useLayoutEffect(() => {
+    latest.current = { nodes, edges, waiting }
+  })
+
+  React.useLayoutEffect(() => {
+    if (!isWaiting || !stores.current) return
+    const { nodesStore, viewportStore } = stores.current
+    let boxed: readonly CanvasNode[] | null = null
+    let boxes: ReturnType<typeof getLikelyBoxes> = new Map()
+    const getBoxes = () => {
+      if (boxed !== latest.current.nodes) {
+        boxed = latest.current.nodes
+        boxes = getLikelyBoxes(boxed, kit)
+      }
+      return boxes
+    }
+    const getView = () => {
+      const { width, height, transform } = viewportStore.getState()
+      const [x, y, zoom] = transform
+      return {
+        zoom,
+        rect: width ? getVisibleRect({ x, y, zoom }, { width, height }) : null,
+      }
+    }
+    const release = (ids: Iterable<string>) =>
+      setWaiting((current) => {
+        const next = new Set(current)
+        for (const id of ids) next.delete(id)
+        return next.size === current.size ? current : next
+      })
+    const isRouted = ({ type, waypoints }: CanvasEdgeRecord) =>
+      isRoutedEdge(
+        getEdgeRoute(kit, type ?? api.getEdgeDefaults().type),
+        waypoints ?? []
+      )
+    const releaseInView = () => {
+      const { rect, zoom } = getView()
+      if (rect)
+        release(
+          getNodesInReach(
+            getBoxes(),
+            latest.current.edges,
+            rect,
+            zoom,
+            isRouted
+          )
+        )
+    }
+    // What was asked for before shows first.
+    const isMeasuring = () => {
+      const { nodeLookup } = nodesStore.getState()
+      return latest.current.nodes.some(
+        ({ id, hidden }) =>
+          !hidden &&
+          !latest.current.waiting.has(id) &&
+          !nodeLookup.get(id)?.measured.width
+      )
+    }
+    let heldTurns = 0
+    let cancelTurn = onIdle(function takeTurn() {
+      const { rect } = getView()
+      if (rect && (!isMeasuring() || ++heldTurns > MOST_HELD_TURNS)) {
+        heldTurns = 0
+        release(
+          sortByDistance([...latest.current.waiting], getBoxes(), rect).slice(
+            0,
+            MEASURED_AT_ONCE
+          )
+        )
+      }
+      cancelTurn = onIdle(takeTurn)
+    })
+    releaseInView()
+    const stop = viewportStore.subscribe(releaseInView)
+    return () => {
+      cancelTurn()
+      stop()
+    }
+  }, [api, isWaiting, kit, stores])
+
+  return waiting
 }
 
 // MARK: Pointers
@@ -834,9 +1017,17 @@ function CanvasEngine({
     }
   }, [parts, nodes, edges, draft, draftSizes])
   const shownNodes = useGlide(drawn.nodes, glide, glides, getRoot)
+  const waiting = useMeasureQueue({
+    nodes: drawn.nodes,
+    edges: drawn.edges,
+    stores,
+    // A fit needs every size first, and a picture of a graph always fits.
+    isStaged:
+      fitsAtFirst === false && !isStatic && drawn.nodes.length > MOST_DRAWN,
+  })
   const engineNodes = React.useMemo(
-    () => parts.graph.getNodes(shownNodes, kit, canMove, stillId),
-    [parts, shownNodes, kit, canMove, stillId]
+    () => parts.graph.getNodes(shownNodes, kit, canMove, stillId, waiting),
+    [parts, shownNodes, kit, canMove, stillId, waiting]
   )
   const engineEdges = React.useMemo(
     () => parts.graph.getEdges(drawn.edges, drawn.nodes, kit, edgeTypes),
@@ -1319,11 +1510,11 @@ function CanvasReason() {
 
 // MARK: Inside React Flow
 
-/** Whether React Flow has measured every node it draws. */
+/** Whether React Flow has a size for every node, measured or to go by. */
 function isMeasured({ nodesStore }: EngineStores) {
   const { nodeLookup } = nodesStore.getState()
   for (const node of nodeLookup.values())
-    if (!node.hidden && !node.measured.width) return false
+    if (!node.hidden && !node.measured.width && !node.initialWidth) return false
   return nodeLookup.size > 0
 }
 
@@ -1390,12 +1581,12 @@ function CanvasEngineBridge({
       nodesById: ReadonlyMap<string, CanvasNode>
     ): CanvasRect => {
       const own = getNodeSize(node)
-      const { measured } =
+      const { measured, initialWidth, initialHeight } =
         stores.nodesStore.getState().nodeLookup.get(node.id) ?? {}
       return {
         ...getAbsolutePosition(node, nodesById),
-        width: own.width || (measured?.width ?? 0),
-        height: own.height || (measured?.height ?? 0),
+        width: own.width || (measured?.width ?? initialWidth ?? 0),
+        height: own.height || (measured?.height ?? initialHeight ?? 0),
       }
     }
     const getBounds = (ids?: readonly string[]): CanvasRect | null => {

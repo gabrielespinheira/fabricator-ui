@@ -358,6 +358,7 @@ export const fabricatorItems = [
       "density",
       "keyboard",
       "motion-policy",
+      "deferred",
     ],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
@@ -1618,6 +1619,8 @@ export const fabricatorItems = [
       "tooltip",
       "video-player",
       "keyboard",
+      "deferred",
+      "skeleton",
     ],
     files: [
       { path: "ui/properties.tsx", type: "registry:ui" },
@@ -1740,6 +1743,7 @@ export const fabricatorItems = [
       "textarea",
       "keyboard",
       "motion-policy",
+      "deferred",
     ],
     files: [
       { path: "ui/kanban.tsx", type: "registry:ui" },
@@ -1811,6 +1815,7 @@ export const fabricatorItems = [
       "switch",
       "textarea",
       "time-input",
+      "deferred",
     ],
     files: [
       { path: "ui/event-calendar-panels.tsx", type: "registry:ui" },
@@ -1819,6 +1824,7 @@ export const fabricatorItems = [
       { path: "ui/event-calendar-details.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-dialogs.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-form.tsx", type: "registry:ui" },
+      { path: "ui/event-calendar-mini-month.tsx", type: "registry:ui" },
       { path: "ui/event-calendar-event.tsx", type: "registry:ui" },
       { path: "ui/event-drag-source.tsx", type: "registry:ui" },
       { path: "hooks/use-event-drop.ts", type: "registry:hook" },
@@ -1979,6 +1985,7 @@ export const fabricatorItems = [
       { path: "lib/canvas-look.ts", type: "registry:lib" },
       { path: "lib/canvas-outline.ts", type: "registry:lib" },
       { path: "lib/canvas-anchors.ts", type: "registry:lib" },
+      { path: "lib/canvas-measure-model.ts", type: "registry:lib" },
       { path: "lib/canvas-edge-model.ts", type: "registry:lib" },
       { path: "lib/canvas-edge-bends.ts", type: "registry:lib" },
       { path: "lib/canvas-routing.ts", type: "registry:lib" },
@@ -3034,6 +3041,16 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "deferred",
+    type: "registry:lib",
+    title: "Deferred code",
+    description:
+      "Code that loads when the page is idle, or at once when someone asks for it: what popups hold, the library behind a drag.",
+    registryDependencies: ["network"],
+    files: [{ path: "lib/deferred.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "frame-scheduler",
     type: "registry:lib",
     title: "Frame scheduler",
@@ -3281,13 +3298,17 @@ export const fabricatorItems = [
     description:
       "The one drag-and-drop adapter: pointer sorting in lists and between groups, used by Tab Strip, App Nav, Kanban and the Data Table.",
     // Pinned exactly: @dnd-kit/react is pre-1.0 and changes its API between
-    // minors. This file is the only one that imports it.
+    // minors. The engine is the only file that imports it.
+    registryDependencies: ["deferred"],
     dependencies: [
       "@dnd-kit/react@^0.5.4",
       "@dnd-kit/dom@^0.5.4",
       "@dnd-kit/abstract@^0.5.4",
     ],
-    files: [{ path: "lib/sortable.tsx", type: "registry:lib" }],
+    files: [
+      { path: "lib/sortable.tsx", type: "registry:lib" },
+      { path: "lib/sortable-engine.tsx", type: "registry:lib" },
+    ],
   },
   {
     name: "app-shell",

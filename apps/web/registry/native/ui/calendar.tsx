@@ -833,7 +833,8 @@ function CalendarMonth({
                       />
                     ) : null}
                     {isEmpty ? null : (
-                      <DayButton
+                      <DayCell
+                        DayButton={DayButton}
                         day={day}
                         modifiers={dayModifiers}
                         locale={locale}
@@ -842,7 +843,7 @@ function CalendarMonth({
                         onPress={() => onDayPress(day.date, dayModifiers)}
                       >
                         {format.day(day.date, formatOptions)}
-                      </DayButton>
+                      </DayCell>
                     )}
                   </View>
                 )
@@ -852,6 +853,59 @@ function CalendarMonth({
         </View>
       )}
     </View>
+  )
+}
+
+type DayCellProps = Pick<
+  CalendarDayButtonProps,
+  "day" | "modifiers" | "locale" | "accessibilityLabel" | "disabled"
+> & {
+  DayButton: NonNullable<CalendarComponents["DayButton"]>
+  children: string
+  onPress: () => void
+}
+
+/**
+ * A pick changes one or two days of the 42, so the rest keep the button they
+ * have. The handler is new every time and is read at the press.
+ */
+function DayCell({ onPress, ...props }: DayCellProps) {
+  const latest = React.useRef(onPress)
+  React.useLayoutEffect(() => {
+    latest.current = onPress
+  })
+  const press = React.useCallback(() => latest.current(), [])
+  return <StillDay {...props} onPress={press} />
+}
+
+const StillDay = React.memo(function StillDay({
+  DayButton,
+  ...props
+}: DayCellProps) {
+  return <DayButton {...props} />
+}, isSameDay)
+
+function isSameDay(
+  { day, modifiers, ...props }: DayCellProps,
+  { day: nextDay, modifiers: nextModifiers, ...nextProps }: DayCellProps
+) {
+  return (
+    day.date.getTime() === nextDay.date.getTime() &&
+    day.displayMonth.getTime() === nextDay.displayMonth.getTime() &&
+    day.outside === nextDay.outside &&
+    isShallowEqual(modifiers, nextModifiers) &&
+    isShallowEqual(props, nextProps)
+  )
+}
+
+function isShallowEqual(
+  current: Record<string, unknown>,
+  next: Record<string, unknown>
+) {
+  const names = Object.keys(current)
+  return (
+    names.length === Object.keys(next).length &&
+    names.every((name) => Object.is(current[name], next[name]))
   )
 }
 

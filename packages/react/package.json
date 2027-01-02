@@ -447,6 +447,10 @@
       "types": "./dist/ui/date-picker.d.ts",
       "default": "./dist/ui/date-picker.js"
     },
+    "./deferred-calendar": {
+      "types": "./dist/ui/deferred-calendar.d.ts",
+      "default": "./dist/ui/deferred-calendar.js"
+    },
     "./delta": {
       "types": "./dist/ui/delta.d.ts",
       "default": "./dist/ui/delta.js"
@@ -526,6 +530,10 @@
     "./event-calendar-form": {
       "types": "./dist/ui/event-calendar-form.d.ts",
       "default": "./dist/ui/event-calendar-form.js"
+    },
+    "./event-calendar-mini-month": {
+      "types": "./dist/ui/event-calendar-mini-month.d.ts",
+      "default": "./dist/ui/event-calendar-mini-month.js"
     },
     "./event-calendar-panels": {
       "types": "./dist/ui/event-calendar-panels.d.ts",
@@ -1103,6 +1111,10 @@
       "types": "./dist/lib/canvas-marquee.d.ts",
       "default": "./dist/lib/canvas-marquee.js"
     },
+    "./lib/canvas-measure-model": {
+      "types": "./dist/lib/canvas-measure-model.d.ts",
+      "default": "./dist/lib/canvas-measure-model.js"
+    },
     "./lib/canvas-mermaid": {
       "types": "./dist/lib/canvas-mermaid.d.ts",
       "default": "./dist/lib/canvas-mermaid.js"
@@ -1515,6 +1527,10 @@
       "types": "./dist/lib/date-picker-model.d.ts",
       "default": "./dist/lib/date-picker-model.js"
     },
+    "./lib/deferred": {
+      "types": "./dist/lib/deferred.d.ts",
+      "default": "./dist/lib/deferred.js"
+    },
     "./lib/delta-model": {
       "types": "./dist/lib/delta-model.d.ts",
       "default": "./dist/lib/delta-model.js"
@@ -1922,6 +1938,10 @@
     "./lib/sortable": {
       "types": "./dist/lib/sortable.d.ts",
       "default": "./dist/lib/sortable.js"
+    },
+    "./lib/sortable-engine": {
+      "types": "./dist/lib/sortable-engine.d.ts",
+      "default": "./dist/lib/sortable-engine.js"
     },
     "./lib/sound-recipes": {
       "types": "./dist/lib/sound-recipes.d.ts",

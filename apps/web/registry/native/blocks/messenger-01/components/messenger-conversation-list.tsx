@@ -1,7 +1,6 @@
 import { BellOffIcon, SearchIcon } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { Pressable, View } from "react-native"
-import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -33,7 +32,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/registry/native/ui/item"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 type ListProps = {
@@ -58,13 +57,12 @@ function findPerson(people: Person[], id: string) {
 
 /** Who is typing, pulsing as the website's shimmer does. */
 function Typing({ name }: { name: string }) {
-  const pulse = usePulse()
   return (
-    <Animated.View style={pulse} className="min-w-0 flex-1">
+    <Pulse className="min-w-0 flex-1">
       <Text variant="sm" tone="muted" numberOfLines={1}>
         {name} is typing…
       </Text>
-    </Animated.View>
+    </Pulse>
   )
 }
 

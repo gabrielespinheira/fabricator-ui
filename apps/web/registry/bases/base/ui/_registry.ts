@@ -168,10 +168,21 @@ export const ui: Registry["items"] = [
     name: "calendar",
     type: "registry:ui",
     dependencies: ["react-day-picker@latest", "date-fns"],
-    registryDependencies: ["button", "select", "date-locale", "locale"],
+    registryDependencies: [
+      "button",
+      "select",
+      "date-locale",
+      "locale",
+      "deferred",
+      "skeleton",
+    ],
     files: [
       {
         path: "ui/calendar.tsx",
+        type: "registry:ui",
+      },
+      {
+        path: "ui/deferred-calendar.tsx",
         type: "registry:ui",
       },
     ],

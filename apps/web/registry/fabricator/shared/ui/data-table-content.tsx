@@ -80,6 +80,7 @@ import {
   DataTableSkeletonRows,
 } from "@/registry/bases/__base__/ui/data-table-rows"
 import { DataTableScrollLayer } from "@/registry/bases/__base__/ui/data-table-scroll"
+import { usePreloadCalendar } from "@/registry/bases/__base__/ui/deferred-calendar"
 
 /** The viewport before it's measured, so the first render draws rows. */
 const INITIAL_RECT = { width: 0, height: 720 }
@@ -955,6 +956,11 @@ function DataTableContent<TData extends RowData>({
       </tr>
     )
   }
+
+  // A date column opens a calendar, in its filter and in its cells.
+  usePreloadCalendar(
+    columns.some(({ columnDef }) => columnDef.meta?.type === "date")
+  )
 
   return (
     <DataTableTableScope table={table}>

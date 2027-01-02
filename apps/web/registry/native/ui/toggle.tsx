@@ -4,13 +4,16 @@ import { useControllableState } from "@rn-primitives/hooks"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { type GestureResponderEvent, Pressable } from "react-native"
-import Animated, { useAnimatedStyle } from "react-native-reanimated"
+import Animated from "react-native-reanimated"
 
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { useIconStroke } from "@/registry/native/lib/icon-stroke"
-import { usePressScale } from "@/registry/native/lib/motion"
-import { StateFill } from "@/registry/native/lib/press-wash"
+import {
+  PressEffect,
+  StateFill,
+  usePress,
+} from "@/registry/native/lib/press-wash"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { ButtonJoinedContext } from "@/registry/native/ui/button"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
@@ -95,12 +98,9 @@ function Toggle({
     onChange: onPressedChange,
   })
   const request = useChangeFeedback(isOn)
-  const press = usePressScale()
   const [isHeld, setIsHeld] = React.useState(false)
   const isJoined = React.use(ButtonJoinedContext)
-  const pressStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: isJoined || isFlat ? 1 : press.scale.value }],
-  }))
+  const press = usePress({ isStill: isJoined || isFlat })
   const resolvedSize = size ?? "default"
   const control = useControlSize(resolvedSize)
   const shared = {
@@ -124,7 +124,7 @@ function Toggle({
   const content = slotted ?? (
     <AnimatedPressable
       {...shared}
-      style={[pressStyle, style]}
+      style={[press.style, style]}
       onPressIn={(event) => {
         press.onPressIn()
         setIsHeld(true)
@@ -136,6 +136,7 @@ function Toggle({
         onPressOut?.(event)
       }}
     >
+      <PressEffect press={press} />
       {paintsOwnFill ? (
         <StateFill
           isOn={isOn || isHeld}

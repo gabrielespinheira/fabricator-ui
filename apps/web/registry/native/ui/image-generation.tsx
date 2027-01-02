@@ -26,6 +26,7 @@ import Animated, {
   runOnJS,
   useAnimatedProps,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -33,9 +34,7 @@ import Animated, {
 import Svg, {
   Circle,
   Defs,
-  Ellipse,
-  G,
-  Mask,
+  Path,
   Pattern,
   RadialGradient,
   Rect,
@@ -68,7 +67,7 @@ import {
   AttachmentTrigger,
 } from "@/registry/native/ui/attachment"
 import { Button } from "@/registry/native/ui/button"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 // Image Generation: an image a model is making, in the space the finished
@@ -141,10 +140,12 @@ function ImageGeneration({
 const fieldVariants = cva("cn-image-generation-field")
 const fieldLightVariants = cva("cn-image-generation-field-light")
 
-const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse)
+const AnimatedGradient = Animated.createAnimatedComponent(RadialGradient)
 
 /** A dot's radius: the website's mask draws it solid to 0.8px, gone by 1.3px. */
 const DOT_RADIUS = 1
+/** One dot, from its left edge. */
+const DOT = `a${DOT_RADIUS} ${DOT_RADIUS} 0 1 0 ${2 * DOT_RADIUS} 0a${DOT_RADIUS} ${DOT_RADIUS} 0 1 0 ${-2 * DOT_RADIUS} 0`
 
 /**
  * The website's drift: where the light sits, as a share of its own box (the
@@ -157,6 +158,11 @@ const LIGHT_DRIFT = [
   { x: -0.18, y: 0.24, scale: 0.9 },
   { x: -0.22, y: -0.18, scale: 1 },
 ]
+/**
+ * How often the light moves: every other frame. It's a soft glow, and each
+ * move draws every dot again.
+ */
+const LIGHT_FRAME_MS = 1000 / 30
 // CSS's ease-in-out, which eases each quarter on the website.
 const easeInOut = Easing.bezierFn(0.42, 0, 0.58, 1)
 
@@ -167,13 +173,16 @@ function getFieldStrength(stage: ImageGenerationStage, hasPreview: boolean) {
   return hasPreview || stage === "refining" ? 0.7 : 1
 }
 
+const LIGHT_LAYER = { position: "absolute", top: 0, left: 0 } as const
+
 const readNumber = (value: unknown, fallback: number) =>
   typeof value === "number" ? value : fallback
 
 /**
  * The dot field a working image shows, as on the website: a quiet dot texture
- * with a soft light drifting through it. The light is a radial gradient that
- * moves on the UI thread under a still dot mask.
+ * with a soft light drifting through it. The light is a second set of dots,
+ * one path painted by a radial gradient that moves on the UI thread, in a
+ * drawing of its own so the quiet dots aren't drawn again with it.
  *
  * Dimmer and slower while queued, quieter over a preview, unlit once
  * stopped. Reduce Motion and motion off hold the light still in the middle;
@@ -196,6 +205,7 @@ function DotField({
   const [size, setSize] = React.useState({ width: 0, height: 0 })
   const phase = useSharedValue(0)
   const strength = getFieldStrength(stage, hasPreview)
+  const glow = readNumber(lightStyle.opacity, 0.8) * strength
   const isStill = motion.isOff || motion.isReduced
   // A loop takes five reveals, eight while queued, as on the website.
   const period =
@@ -220,12 +230,18 @@ function DotField({
   }, [period, phase])
 
   const { width, height } = size
+  const steps = Math.round(period / LIGHT_FRAME_MS)
+  // Held, it stays exactly where it stopped.
+  const at = useDerivedValue(() => {
+    const place = phase.value % 1
+    return steps > 0 ? (Math.round(place * steps) / steps) % 1 : place
+  })
   const lightProps = useAnimatedProps(() => {
     let x = 0
     let y = 0
     let scale = 1
     if (!isStill) {
-      const quarter = (phase.value % 1) * 4
+      const quarter = at.value * 4
       const index = Math.min(3, Math.floor(quarter))
       const from = LIGHT_DRIFT[index]!
       const to = LIGHT_DRIFT[index + 1]!
@@ -236,9 +252,14 @@ function DotField({
     }
     const boxWidth = width * 1.3
     const boxHeight = height * 1.3
+    const cx = width / 2 + x * boxWidth
+    const cy = height / 2 + y * boxHeight
     return {
-      cx: width / 2 + x * boxWidth,
-      cy: height / 2 + y * boxHeight,
+      cx,
+      cy,
+      // React takes the focus from the centre once, so it has to move here too.
+      fx: cx,
+      fy: cy,
       rx: (boxWidth / 2) * scale,
       ry: (boxHeight / 2) * scale,
     }
@@ -248,25 +269,15 @@ function DotField({
   const rows = Math.max(1, Math.floor(height / gap))
   const offsetX = (width - (columns - 1) * gap) / 2
   const offsetY = (height - (rows - 1) * gap) / 2
-  // The light's mask, one circle per dot: iOS draws a pattern inside a mask
-  // in device pixels, too fine by the screen's scale.
-  const maskDots = React.useMemo(() => {
-    const circles: React.ReactNode[] = []
-    if (width === 0) return circles
+  const dots = React.useMemo(() => {
+    let path = ""
+    if (width === 0) return path
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
-        circles.push(
-          <Circle
-            key={`${column}-${row}`}
-            cx={offsetX + column * gap}
-            cy={offsetY + row * gap}
-            r={DOT_RADIUS}
-            fill="#ffffff"
-          />
-        )
+        path += `M${offsetX + column * gap - DOT_RADIUS} ${offsetY + row * gap}${DOT}`
       }
     }
-    return circles
+    return path
   }, [width, columns, rows, offsetX, offsetY, gap])
 
   return (
@@ -292,20 +303,6 @@ function DotField({
             >
               <Circle cx={gap / 2} cy={gap / 2} r={DOT_RADIUS} fill={color} />
             </Pattern>
-            <Mask
-              id="image-generation-light-mask"
-              maskUnits="userSpaceOnUse"
-              x={0}
-              y={0}
-              width={width}
-              height={height}
-            >
-              {maskDots}
-            </Mask>
-            <RadialGradient id="image-generation-light">
-              <Stop offset="0" stopColor={lightColor} stopOpacity={1} />
-              <Stop offset="1" stopColor={lightColor} stopOpacity={0} />
-            </RadialGradient>
           </Defs>
           <Rect
             width="100%"
@@ -313,17 +310,23 @@ function DotField({
             fill="url(#image-generation-dots)"
             opacity={readNumber(dotStyle.opacity, 0.14) * strength}
           />
-          {stage === "cancelled" ? null : (
-            <G
-              mask="url(#image-generation-light-mask)"
-              opacity={readNumber(lightStyle.opacity, 0.8) * strength}
+        </Svg>
+      ) : null}
+      {width > 0 && stage !== "cancelled" ? (
+        <Svg width={width} height={height} style={LIGHT_LAYER}>
+          <Defs>
+            <AnimatedGradient
+              id="image-generation-light"
+              gradientUnits="userSpaceOnUse"
+              animatedProps={lightProps}
             >
-              <AnimatedEllipse
-                animatedProps={lightProps}
-                fill="url(#image-generation-light)"
-              />
-            </G>
-          )}
+              {/* The strength is the light's own: an opacity on the dots
+                  would draw them to an image of their own first. */}
+              <Stop offset="0" stopColor={lightColor} stopOpacity={glow} />
+              <Stop offset="1" stopColor={lightColor} stopOpacity={0} />
+            </AnimatedGradient>
+          </Defs>
+          <Path d={dots} fill="url(#image-generation-light)" />
         </Svg>
       ) : null}
     </View>
@@ -839,7 +842,6 @@ function ImageGenerationStatus({
   const iconSize = useIconSize()
   const label = getImageGenerationLabel(status, duration)
   const isGenerating = status === "generating" || status === "refining"
-  const pulseStyle = usePulse(isGenerating)
   useAnnounce(label)
   const meta =
     status === "queued" && position !== undefined
@@ -864,14 +866,11 @@ function ImageGenerationStatus({
         ) : (
           <AgentStatusIcon status={toImageAgentStatus(status)} label="" />
         )}
-        <Animated.View
-          className="min-w-0 shrink"
-          style={isGenerating ? pulseStyle : undefined}
-        >
+        <Pulse className="min-w-0 shrink" isActive={isGenerating}>
           <Text numberOfLines={1} className="cn-image-generation-status-label">
             {label}
           </Text>
-        </Animated.View>
+        </Pulse>
         {meta ? (
           <Text className="cn-image-generation-status-meta ms-auto shrink-0">
             {meta}

@@ -5,7 +5,7 @@ import { useColorScheme, useWindowDimensions, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaListener } from "react-native-safe-area-context"
-import { ScopedVariables, Uniwind, useCSSVariable, useUniwind } from "uniwind"
+import { Uniwind, useCSSVariable, useUniwind } from "uniwind"
 
 import { getDensityVariables } from "@/registry/fabricator/density-variables"
 import { getNativeScopeVariables } from "@/registry/fabricator/native-theme"
@@ -15,6 +15,7 @@ import {
   LocaleProvider,
 } from "@/registry/fabricator/shared/lib/locale"
 import {
+  DEFAULT_THEME,
   mergeTheme,
   scopeTheme,
   type Theme,
@@ -23,6 +24,7 @@ import {
 } from "@/registry/fabricator/theme"
 import {
   applyLook,
+  fitLook,
   getAppliedLook,
   patchLook,
   subscribeToLook,
@@ -32,6 +34,7 @@ import {
   getDensityTokens,
   getDeviceDensity,
   getDeviceVariables,
+  type SizeDensity,
 } from "@/registry/native/lib/density-scale"
 import { markGesture } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
@@ -44,8 +47,6 @@ import {
   useScopeLook,
 } from "@/registry/native/lib/portal-scope"
 import { DensityContext, useDensity } from "@/registry/native/ui/density"
-
-const NO_VARIABLES = {}
 
 type ThemeValue = { theme: Theme; setTheme: (patch: ThemeInput) => void }
 
@@ -68,21 +69,36 @@ function useTheme(): ThemeValue {
   return scoped ?? { theme, setTheme: patchLook }
 }
 
-/**
- * Resolve the theme for this window, including corners proportional to
- * the control height. The scope stays
- * mounted with nothing in it: a wrapper that came and went with a density
- * change or a resized window would remount the whole app, and lose its state.
- */
-function DeviceDensity({ children }: { children?: React.ReactNode }) {
-  const { width } = useWindowDimensions()
-  const theme = useAppTheme()
-  const base = getDensityName(parseNumber(useCSSVariable("--density-36"), 36))
-  const variables = React.useMemo(
-    () => getDeviceVariables(base, theme.radius, width) ?? NO_VARIABLES,
-    [base, theme.radius, width]
+/** The density the app's stylesheet draws, read before anything is written over it. */
+let stylesheetDensity: SizeDensity | undefined
+
+function readDensity() {
+  return getDensityName(parseNumber(Uniwind.getCSSVariable("--density-36"), 36))
+}
+
+/** Sizes the look for a window this wide, corners in proportion to the control height. */
+function fitWindow(width: number) {
+  stylesheetDensity ??= readDensity()
+  fitLook((look) =>
+    getDeviceVariables(
+      look?.density ?? stylesheetDensity!,
+      (look ?? DEFAULT_THEME).radius,
+      width
+    )
   )
-  return <ScopedVariables variables={variables}>{children}</ScopedVariables>
+}
+
+/** Keeps the sizes fit to the window: in the first render, before anything reads them, and as it changes. */
+function useFitWindow() {
+  const { width } = useWindowDimensions()
+  const isFirstRender = React.useRef(true)
+  if (isFirstRender.current) {
+    isFirstRender.current = false
+    fitWindow(width)
+  }
+  // A stylesheet reloaded in development draws its own sizes again.
+  const [height, corner] = useCSSVariable(["--density-36", "--radius-control"])
+  React.useLayoutEffect(() => fitWindow(width), [width, height, corner])
 }
 
 /**
@@ -132,6 +148,7 @@ function FabricatorRoot({
   labels?: readonly LabelSet[]
   children?: React.ReactNode
 }) {
+  useFitWindow()
   useApplyTheme(theme)
   React.useEffect(() => {
     if (colorScheme) Uniwind.setTheme(colorScheme)
@@ -156,14 +173,12 @@ function FabricatorRoot({
           }}
           style={{ flex: 1 }}
         >
-          <DeviceDensity>
-            <ThemeIcons>
-              <LocaleProvider locale={locale} labels={labels}>
-                {children}
-                <PortalHost />
-              </LocaleProvider>
-            </ThemeIcons>
-          </DeviceDensity>
+          <ThemeIcons>
+            <LocaleProvider locale={locale} labels={labels}>
+              {children}
+              <PortalHost />
+            </LocaleProvider>
+          </ThemeIcons>
         </SafeAreaListener>
       </KeyboardProvider>
     </GestureHandlerRootView>

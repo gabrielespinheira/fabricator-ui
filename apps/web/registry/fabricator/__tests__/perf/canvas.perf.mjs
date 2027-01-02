@@ -23,6 +23,43 @@ export async function run({ page, measure, settle }) {
   )
   facts.ended = await takeRendered()
 
+  // Opened where it was left, a canvas draws what's in view and measures the
+  // rest while the page is idle.
+  await page.evaluate(() => window.__perf.show(null))
+  await settle()
+  await measure("open 1,000 steps on a saved view", async () => {
+    facts.opened = await page.evaluate(async () => {
+      const frame = () => new Promise(requestAnimationFrame)
+      const began = performance.now()
+      const getMs = () => Math.round(performance.now() - began)
+      await window.__perf.show("opened")
+      const isShown = () =>
+        [...document.querySelectorAll(".react-flow__node")].some(
+          ({ style }) => style.visibility === "visible"
+        )
+      while (!isShown()) await frame()
+      const countMeasured = () =>
+        window.canvas.getNodes().filter(({ measured }) => measured?.width > 0)
+          .length
+      const opened = { shownMs: getMs(), measured: countMeasured() }
+      let longestFrameMs = 0
+      while (countMeasured() < 1000) {
+        const from = performance.now()
+        await frame()
+        longestFrameMs = Math.max(longestFrameMs, performance.now() - from)
+      }
+      return {
+        ...opened,
+        allMs: getMs(),
+        longestFrameMs: Math.round(longestFrameMs),
+      }
+    })
+  })
+  await settle()
+  facts.leftDrawn = await page.evaluate(
+    () => document.querySelectorAll("[data-slot=canvas-node]").length
+  )
+
   await page.evaluate(() => window.__perf.show("beside"))
   await page.waitForSelector("[data-slot=canvas-node]")
   await new Promise((resolve) => setTimeout(resolve, 500))
@@ -72,11 +109,18 @@ export async function run({ page, measure, settle }) {
   console.log("canvas", JSON.stringify(facts))
 }
 
-export function check(results) {
+export function check(results, _before, { isTimed }) {
   const failures = []
   for (const name of ["started", "ended"])
     if (String(facts[name]) !== "n500")
       failures.push(`one step ${name}: ${facts[name].length} of 1,000 rendered`)
+  // About 40 steps are in view; before they were staged, all 1,000 were drawn.
+  if (facts.opened.measured > 250)
+    failures.push(
+      `a saved view measured ${facts.opened.measured} of 1,000 steps before it showed`
+    )
+  if (facts.leftDrawn > 150)
+    failures.push(`a saved view keeps ${facts.leftDrawn} steps drawn`)
   for (const name of ["pan for 30 frames", "drag for 30 frames"])
     if (results[name].renders > 0)
       failures.push(
@@ -85,7 +129,7 @@ export function check(results) {
   if (results["select another"].renders === 0)
     failures.push("the inspector didn't follow the selection")
   // Slow machines run this too: the budget is the plan's, not the usual time.
-  if (facts.route.p95 > 8)
+  if (isTimed && facts.route.p95 > 8)
     failures.push(
       `finding the lines of a dragged node: p95 ${facts.route.p95} ms`
     )

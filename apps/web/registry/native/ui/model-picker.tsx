@@ -44,9 +44,13 @@ import {
   shiftHue,
   toEffortFill,
 } from "@/registry/native/lib/model-picker-color"
-import { useMotion, usePressScale } from "@/registry/native/lib/motion"
+import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { PressWash, StateFill } from "@/registry/native/lib/press-wash"
+import {
+  PressEffect,
+  StateFill,
+  usePress,
+} from "@/registry/native/lib/press-wash"
 import { getNotchPitch } from "@/registry/native/lib/slider-model"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -205,7 +209,7 @@ function ModelPickerBack({
 }: Omit<React.ComponentProps<typeof Pressable>, "children"> & {
   children?: React.ReactNode
 }) {
-  const press = usePressScale()
+  const press = usePress()
   const feedback = useFeedback()
   const size = parseNumber(useCSSVariable("--density-icon-16"), 16)
   return (
@@ -235,7 +239,7 @@ function ModelPickerBack({
       }}
       {...props}
     >
-      <PressWash press={press} className="cn-model-picker-back-wash" />
+      <PressEffect press={press} className="cn-model-picker-back-wash" />
       <View data-slot="model-picker-back-icon" className="shrink-0">
         <TextStyle className="cn-model-picker-back-icon">
           <ChevronLeftIcon size={size} />
@@ -265,7 +269,7 @@ function ModelPickerViewTrigger({
 }: Omit<React.ComponentProps<typeof Pressable>, "children"> & {
   children?: React.ReactNode
 }) {
-  const press = usePressScale()
+  const press = usePress()
   const feedback = useFeedback()
   const [icon, chevron] = useCSSVariable([
     "--density-icon-16",
@@ -295,7 +299,10 @@ function ModelPickerViewTrigger({
       }}
       {...props}
     >
-      <PressWash press={press} className="cn-model-picker-view-trigger-wash" />
+      <PressEffect
+        press={press}
+        className="cn-model-picker-view-trigger-wash"
+      />
       <TextStyle className="cn-model-picker-view-trigger-text">
         <IconProvider size={parseNumber(icon, 16)}>
           {renderTextChildren(children)}
@@ -470,7 +477,7 @@ function ModelPickerRoute({
   "aria-pressed"?: boolean
   children?: React.ReactNode
 }) {
-  const press = usePressScale()
+  const press = usePress()
   const [isPressedIn, setIsPressedIn] = React.useState(false)
   const feedback = useFeedback()
   const isToggle = isPressed !== undefined
@@ -507,7 +514,7 @@ function ModelPickerRoute({
       {...props}
     >
       <StateFill isOn={isOn} className="cn-model-picker-route-fill" />
-      <PressWash press={press} className="cn-model-picker-route-wash" />
+      <PressEffect press={press} className="cn-model-picker-route-wash" />
       <TextStyle
         eases
         className={cn(
@@ -588,7 +595,7 @@ function ModelPickerItem({
   selected?: boolean
   children?: React.ReactNode
 }) {
-  const press = usePressScale()
+  const press = usePress()
   const [isPressedIn, setIsPressedIn] = React.useState(false)
   const feedback = useFeedback()
   return (
@@ -620,7 +627,7 @@ function ModelPickerItem({
       {...props}
     >
       <StateFill isOn={selected} className="cn-model-picker-item-fill" />
-      <PressWash press={press} className="cn-model-picker-item-wash" />
+      <PressEffect press={press} className="cn-model-picker-item-wash" />
       <TextStyle
         eases
         className={cn(

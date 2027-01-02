@@ -3,11 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { createPortal } from "react-dom"
-import {
-  getAudioContext,
-  VoiceBeam,
-  type VoiceBeamColorVariant,
-} from "voice-glow"
+import { type VoiceBeamColorVariant } from "voice-glow"
 
 import {
   getAttachmentKind,
@@ -72,6 +68,11 @@ import {
   smoothChatInputVoiceLevel,
   splitChatInputMentions,
 } from "@/registry/bases/__base__/lib/chat-input-model"
+import {
+  defer,
+  useDeferred,
+  usePreload,
+} from "@/registry/bases/__base__/lib/deferred"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { isMotionStill } from "@/registry/bases/__base__/lib/motion-policy"
 import {
@@ -140,6 +141,9 @@ function measureField(field: HTMLElement) {
 // one selection, and moving it re-renders nothing.
 const CARET_SELECTION = { start: 0, end: 0 }
 
+// The glow is two thirds of a composer's code, and most drafts are typed.
+const voiceGlow = defer(() => import("voice-glow"))
+
 /**
  * A getter for the live level of a microphone stream, analysed on the page's
  * shared audio context (voice-glow's): RMS each frame, through the same gate,
@@ -147,9 +151,10 @@ const CARET_SELECTION = { start: 0, end: 0 }
  */
 function useStreamLevel(stream: MediaStream | null | undefined) {
   const [read, setRead] = React.useState<(() => number) | undefined>()
+  const glow = useDeferred(voiceGlow, Boolean(stream))
 
   React.useEffect(() => {
-    const context = stream ? getAudioContext() : null
+    const context = stream ? glow?.getAudioContext() : null
     if (!stream || !context || stream.getAudioTracks().length === 0) {
       setRead(undefined)
       return
@@ -178,7 +183,7 @@ function useStreamLevel(stream: MediaStream | null | undefined) {
       source.disconnect()
       analyser.disconnect()
     }
-  }, [stream])
+  }, [glow, stream])
 
   return read
 }
@@ -671,6 +676,7 @@ function ChatInput({
   const contentRef = React.useRef<HTMLDivElement>(null)
   const height = useContentHeight(contentRef)
   const isDark = useIsDark(card)
+  const glow = useDeferred(voiceGlow, isVoiceActive)
   const streamLevel = useStreamLevel(isVoiceActive ? voiceStream : null)
   // With a stream, the mic icon follows its real level; else the one passed.
   const level = voiceStream ? streamLevel : voiceLevel
@@ -978,18 +984,20 @@ function ChatInput({
                   data-slot="chat-input-voice-glow"
                   className="cn-chat-input-voice-glow pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
                 >
-                  <VoiceBeam
-                    stream={voiceStream}
-                    level={voiceLevel ?? 0}
-                    colorVariant={voiceColor}
-                    theme={getChatInputVoiceTheme({
-                      isDark,
-                      theme: voiceTheme,
-                    })}
-                    className="size-full rounded-[inherit]"
-                  >
-                    <div className="size-full rounded-[inherit]" />
-                  </VoiceBeam>
+                  {glow && (
+                    <glow.VoiceBeam
+                      stream={voiceStream}
+                      level={voiceLevel ?? 0}
+                      colorVariant={voiceColor}
+                      theme={getChatInputVoiceTheme({
+                        isDark,
+                        theme: voiceTheme,
+                      })}
+                      className="size-full rounded-[inherit]"
+                    >
+                      <div className="size-full rounded-[inherit]" />
+                    </glow.VoiceBeam>
+                  )}
                 </div>
               )}
               {isDropping && (
@@ -1787,6 +1795,8 @@ function ChatInputSubmit({
   )
   const blockedReason = commandHint?.blockedReason ?? null
   const isVoiceEnd = sendAction === "voice" && isVoiceActive
+  // It offers voice chat, so the glow is ready by the time someone presses it.
+  usePreload(voiceGlow, sendAction === "voice")
   const label = ariaLabel ?? getChatInputSendLabel(sendAction, isVoiceActive)
   const resolvedVariant =
     variant ??

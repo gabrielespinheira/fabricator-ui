@@ -24,6 +24,36 @@ const PULSE_LOW = 0.5
  * The website's `animate-pulse` and `shimmer` as an animated opacity. React
  * Native can't sweep a gradient through text without a mask, so both pulse. It's
  * decoration, so it holds still when motion is off or reduced, as on the website.
+ *
+ * Work under way pulses for as long as it takes, so it runs on the native
+ * driver, off the layout tree.
+ */
+function Pulse({
+  isActive = true,
+  style,
+  ...props
+}: React.ComponentProps<typeof Animated.View> & {
+  /** Holds still, whole, while false. */
+  isActive?: boolean
+}) {
+  const { isOff } = useMotion("reveal")
+  const clock = useNativeLoop({
+    duration: PULSE_MS,
+    easing: NATIVE_PULSE_EASING,
+    alternates: true,
+    isRunning: isActive && !isOff,
+  })
+  const opacity = React.useMemo(
+    () =>
+      clock.interpolate({ inputRange: [0, 1], outputRange: [1, PULSE_LOW] }),
+    [clock]
+  )
+  return <Animated.View style={[{ opacity }, style]} {...props} />
+}
+
+/**
+ * `Pulse` as a style, for a Reanimated view that animates something else too.
+ * It commits the layout tree on every frame, so use `Pulse` where you can.
  */
 function usePulse(isActive = true) {
   const opacity = useSharedValue(1)
@@ -52,35 +82,19 @@ function usePulse(isActive = true) {
 
 function Skeleton({
   className,
-  style,
   ...props
 }: React.ComponentProps<typeof Animated.View>) {
-  const { isOff } = useMotion("reveal")
-  // A page of placeholders waits as long as the network does, so the pulse
-  // stays off the layout tree.
-  const pulse = useNativeLoop({
-    duration: PULSE_MS,
-    easing: NATIVE_PULSE_EASING,
-    alternates: true,
-    isRunning: !isOff,
-  })
-  const opacity = React.useMemo(
-    () =>
-      pulse.interpolate({ inputRange: [0, 1], outputRange: [1, PULSE_LOW] }),
-    [pulse]
-  )
   return (
-    <Animated.View
+    <Pulse
       // Hidden from assistive tech, as on the web: the loading region names
       // the wait, not each placeholder.
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       data-slot="skeleton"
       className={cn("cn-skeleton", className)}
-      style={[{ opacity }, style]}
       {...props}
     />
   )
 }
 
-export { Skeleton, usePulse }
+export { Pulse, Skeleton, usePulse }

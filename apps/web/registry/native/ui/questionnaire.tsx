@@ -39,9 +39,9 @@ import {
   upsertItem,
 } from "@/registry/fabricator/shared/lib/questionnaire-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
-import { useMotion, usePressScale } from "@/registry/native/lib/motion"
+import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { PressWash } from "@/registry/native/lib/press-wash"
+import { PressEffect, usePress } from "@/registry/native/lib/press-wash"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { Button } from "@/registry/native/ui/button"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -730,14 +730,11 @@ function QuestionnaireChoice({
     : item.answer.selected.includes(value)
   const shortcut = item.shortcuts.get(value)
 
-  const press = usePressScale()
   const motion = useMotion("feedback")
-  const isFlat = motion.isReduced || motion.isOff
-  const markStyle = useAnimatedStyle(() => ({
-    transform: [
-      { scale: isFlat ? 1 : 1 - MARK_PRESS_GIVE * press.progress.value },
-    ],
-  }))
+  const press = usePress({
+    isStill: motion.isReduced || motion.isOff,
+    give: MARK_PRESS_GIVE,
+  })
   const feedback = useFeedback()
 
   React.useLayoutEffect(() => {
@@ -793,7 +790,7 @@ function QuestionnaireChoice({
       }}
       {...props}
     >
-      <PressWash press={press} className="cn-questionnaire-choice-wash" />
+      <PressEffect press={press} className="cn-questionnaire-choice-wash" />
       {shortcut ? (
         <QuestionnaireShortcut
           checked={isChecked}
@@ -817,7 +814,7 @@ function QuestionnaireChoice({
         <Animated.View
           data-slot="questionnaire-choice-input"
           className="cn-questionnaire-choice-input"
-          style={markStyle}
+          style={press.style}
         >
           <QuestionnaireMark
             checked={isChecked}

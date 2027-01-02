@@ -45,8 +45,15 @@ export async function run({ page, measure, settle, results }) {
   })
 }
 
-export function check(results, before) {
+export function check(results, before, { isTimed }) {
   const failures = []
+  if (
+    before &&
+    before["stream the last 2,000 characters"].html !==
+      results["stream the last 2,000 characters"].html
+  )
+    failures.push("the finished reply's HTML changed")
+  if (!isTimed) return failures
   const first = results["stream the first 2,000 characters"]
   const last = results["stream the last 2,000 characters"]
   const thread = results["render a thread of 5 replies again 10 times"]
@@ -70,7 +77,5 @@ export function check(results, before) {
     failures.push(
       `rendering finished replies again costs ${thread.scriptMs} ms of script`
     )
-  if (before && before["stream the last 2,000 characters"].html !== last.html)
-    failures.push("the finished reply's HTML changed")
   return failures
 }

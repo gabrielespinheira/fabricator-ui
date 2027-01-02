@@ -53,7 +53,10 @@ import {
   parseTimeText,
 } from "@/registry/bases/__base__/lib/time-input-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Calendar } from "@/registry/bases/__base__/ui/calendar"
+import {
+  DeferredCalendar,
+  usePreloadCalendar,
+} from "@/registry/bases/__base__/ui/deferred-calendar"
 import {
   InputGroup,
   InputGroupAddon,
@@ -119,7 +122,7 @@ function DatePickerPanel({
   ]
 
   const calendar = (
-    <Calendar
+    <DeferredCalendar
       mode="single"
       required
       autoFocus
@@ -464,6 +467,7 @@ function DatePicker(
     ...inputProps
   } = props
   const hourCycle = useHourCycle(hourCycleProp)
+  usePreloadCalendar(granularity === "day" && !disabled)
   // A month or a year has no time of day.
   const hasTime = hasTimeProp && granularity === "day"
   const isControlled = "value" in props

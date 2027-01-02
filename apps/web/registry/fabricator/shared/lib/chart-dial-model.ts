@@ -318,6 +318,22 @@ export function getDialAngle(layout: DialLayout, fraction: number) {
   return start + fraction * sweep
 }
 
+/** How far the needle's tip travels from one end of the scale to the other. */
+export function getDialNeedleTravel(layout: DialLayout) {
+  return SHAPES[layout.shape].sweep * Math.max(1, layout.needleLength)
+}
+
+/** Each tick's line, written once per layout: a live needle asks every frame. */
+const tickSegments = new WeakMap<DialLayout, string[]>()
+
+function getTickSegments(layout: DialLayout) {
+  const known = tickSegments.get(layout)
+  if (known) return known
+  const segments = layout.ticks.map((tick) => getTickSegment(layout, tick))
+  tickSegments.set(layout, segments)
+  return segments
+}
+
 function getTickSegment(layout: DialLayout, tick: DialTick) {
   const inner = tick.isMajor ? layout.majorInner : layout.minorInner
   const from = polar(layout.center, inner, tick.angle)
@@ -341,8 +357,9 @@ export function getDialTickPaths(
   const reach = fraction + 1e-6
   const layers = new Map<number, string>()
   let track = ""
-  for (const tick of layout.ticks) {
-    const segment = getTickSegment(layout, tick)
+  const segments = getTickSegments(layout)
+  for (const [index, tick] of layout.ticks.entries()) {
+    const segment = segments[index]!
     if (fraction <= 0 || tick.fraction > reach) {
       track += segment
       continue

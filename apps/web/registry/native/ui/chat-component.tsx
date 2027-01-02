@@ -11,7 +11,6 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Linking, View } from "react-native"
-import Animated from "react-native-reanimated"
 
 import {
   type AgentStatus,
@@ -48,7 +47,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/registry/native/ui/sheet"
-import { usePulse } from "@/registry/native/ui/skeleton"
+import { Pulse } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
 
 // ── Props ───────────────────────────────────────────────────────────────────
@@ -314,13 +313,12 @@ function ChatComponentLineText({
   wrap?: boolean
   children: React.ReactNode
 }) {
-  const pulseStyle = usePulse(status === "running")
   return (
-    <Animated.View className="min-w-0 shrink" style={pulseStyle}>
+    <Pulse className="min-w-0 shrink" isActive={status === "running"}>
       <Text numberOfLines={wrap ? undefined : 1} className="cn-agent-line-text">
         {children}
       </Text>
-    </Animated.View>
+    </Pulse>
   )
 }
 

@@ -103,6 +103,7 @@ import {
 } from "@/registry/native/lib/canvas-touch-model"
 import { type FeedbackName } from "@/registry/native/lib/feedback"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
+import { useReleasedCallbacks } from "@/registry/native/lib/released-callbacks"
 import { useCanvasContext } from "@/registry/native/ui/canvas-context"
 import {
   getBentLine,
@@ -1339,9 +1340,10 @@ function useCanvasGestures({
 }: CanvasGestureOptions) {
   const [state] = React.useState(createGestureState)
   const latest = React.useRef<GestureHost>({ ...host, setFollowing: () => {} })
-  const [actions] = React.useState(() =>
+  const [ownActions] = React.useState(() =>
     createGestureActions(surface, state, store, () => latest.current)
   )
+  const actions = useReleasedCallbacks(ownActions)
   const { follow, getAt, start } = React.useMemo(
     () => ({
       ...createFollow(surface, state, actions),
