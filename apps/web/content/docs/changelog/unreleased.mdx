@@ -70,6 +70,21 @@ A tool in `tools` takes `isMergeable`. Its calls then share a line with their ne
 
 On React Native, hold a paragraph, heading, list item or table cell to copy it. Only code could be copied before.
 
+### Performance
+
+Nothing looks or works differently. The React Native times are from an iPhone simulator with a release build, so a phone's will differ.
+
+On React Native:
+
+- **Screens open in about half the time.** Across 14 screens, from Calendar to Kanban, the median mounts in 49% of the time. A hundred Buttons take 33ms, down from 134ms, and a hundred Checkboxes 19ms, down from 208ms. What a press draws is set up by the first touch.
+- **Resource Timeline gives its memory back.** Opening and closing it kept 452 MB; it now keeps 33 MB.
+- **Work in progress uses less of the processor.** Image Generation takes 22% of a core while it waits, down from 86%, and a still Instrument Dial 5%, down from 45%. Trace, Attachment, Chain of Thought, Tool Call, Artifact and Message Response take about half.
+
+On the web:
+
+- **Smaller first load.** What a screen doesn't need to be drawn loads when the page is idle, or at once if you ask for it sooner: drag and drop, the calendar in a date popup, the event form, the colour picker, the players and the voice glow. That takes about 80 KB (gzip) off Properties, 57 KB off Event Calendar, 50 KB off Data Table, 39 KB off Kanban and 37 KB off App Nav and Tab Strip. Chat Input is 15 KB, down from 36 KB.
+- **Canvas opens about four times faster** on a large graph with a saved view: 1,000 steps show in 280ms, down from 1,160ms. It measures the steps in view first and the rest while the page is idle.
+
 ## Fixes
 
 ### Charts
@@ -78,7 +93,7 @@ A chart with many rows no longer makes the page longer than what's on it. Its ta
 
 ### Chat Input
 
-On React Native, the field always has a height. When a screen opened, it could end up with none, so there was no place to type until you opened the screen again.
+On React Native, the field always has a height. When a screen opened, it could end up with none, so there was no place to type until you opened the screen again. A button under it stays pressed while its menu is open.
 
 ### Thread
 

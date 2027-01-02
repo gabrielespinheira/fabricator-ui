@@ -58,11 +58,29 @@ npx fabcli@latest add tab-strip
   `@dnd-kit/dom@0.5.3` and `@dnd-kit/abstract@0.5.3`.
 </Step>
 
-<Step>Copy the drag-and-drop adapter into your project.</Step>
+<Step>
+  Copy the drag-and-drop adapter into your project. It loads dnd-kit once the
+  page is idle.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/network.ts"
+  title="lib/network.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/deferred.ts"
+  title="lib/deferred.ts"
+/>
 
 <ComponentSource
   src="styles/base-fabricator/lib/sortable.tsx"
   title="lib/sortable.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/sortable-engine.tsx"
+  title="lib/sortable-engine.tsx"
 />
 
 <Step>Copy Tab Strip into your project.</Step>

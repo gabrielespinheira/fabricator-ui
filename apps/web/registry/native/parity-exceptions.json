@@ -4982,5 +4982,26 @@
     "name": "cn-sort-builder-grip",
     "reason": "The style of the website's grip that drags a row. React Native drags by holding the row, so there is no grip.",
     "date": "2026-12-29"
+  },
+  {
+    "item": "deferred-calendar",
+    "kind": "component",
+    "name": "deferred-calendar",
+    "reason": "The web Calendar inside a popup, loaded when the page is idle so a page shows before the calendar's code arrives. A native app ships its code in one bundle, so its popups hold Calendar itself.",
+    "date": "2027-01-02"
+  },
+  {
+    "item": "event-calendar-mini-month",
+    "kind": "component",
+    "name": "event-calendar-mini-month",
+    "reason": "The web Event Calendar's small month in a file of its own, so the title's popover can load it later. React Native keeps EventCalendarMiniMonth in event-calendar-panels, where the website exports it too.",
+    "date": "2027-01-02"
+  },
+  {
+    "item": "property-editor",
+    "kind": "placeholder",
+    "name": "cn-properties-color-loading",
+    "reason": "The space the website's colour picker takes in a table cell while its code loads. A native app ships its code in one bundle.",
+    "date": "2027-01-02"
   }
 ]

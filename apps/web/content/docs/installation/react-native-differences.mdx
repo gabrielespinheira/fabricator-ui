@@ -32,6 +32,8 @@ These web components are not available for React Native yet. Each deferral has a
 - **Code Editor Surface** (2026-12-29): A part of the web Code Editor, installed with it. React Native runs it inside the editor's page (packages/code-editor-native) and ships its own `code-editor-content` in code-editor.
 - **Control Menu** (2026-12-30): The website's menu of commands and its tooltip, installed beside the components that open them. React Native opens commands in a sheet, drawn by each component.
 - **Data Table Scroll** (2026-12-30): The web table's scrollbars and pin shadows. ScrollView draws its own indicators, and a pinned cell its own edge.
+- **Deferred Calendar** (2027-01-02): The web Calendar inside a popup, loaded when the page is idle so a page shows before the calendar's code arrives. A native app ships its code in one bundle, so its popups hold Calendar itself.
+- **Event Calendar Mini Month** (2027-01-02): The web Event Calendar's small month in a file of its own, so the title's popover can load it later. React Native keeps EventCalendarMiniMonth in event-calendar-panels, where the website exports it too.
 - **Filter Builder Controls** (2026-12-29): A part of the web Filter Builder, installed with it beside its other UI files. React Native ships the same file with a drawer and sheets in it, checked as filter-builder.
 - **Image Generation Viewer** (2026-12-08): The web Image Generation's full-screen view wired to each base's Dialog, drawn per base beside its other UI files. React Native has one Dialog, so the viewer lives inside Image Generation, checked as image-generation.
 - **Kanban Drag** (2026-12-02): A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.
